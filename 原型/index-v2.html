@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雪轨 Snowtrack v2 · 伪二维原型</title>
+<style>
+  :root{
+    --parchment:#f0e2c0;
+    --parchment-dark:#e3cf9f;
+    --fog:#6b5b3f;
+    --ink:#3d2f1e;
+    --accent:#8a5a2b;
+    --danger:#a33b2b;
+    --ok:#4a7a3d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#2c2318,#4a3a24);
+    color:var(--ink);
+    min-height:100vh;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  header{width:100%; max-width:1100px; display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; color:#f5e9c9;}
+  header h1{font-size:24px; letter-spacing:1px;}
+  header .sub{font-size:13px; opacity:.8;}
+  .hud{display:flex; gap:10px; font-size:14px; align-items:center; flex-wrap:wrap;}
+  .hud span{background:rgba(0,0,0,.3); padding:4px 10px; border-radius:12px;}
+  main{width:100%; max-width:1100px; display:flex; gap:16px; align-items:stretch;}
+  .panel{background:var(--parchment); border:3px solid #6b4f2a; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:14px;}
+  #map-panel{flex:1 1 auto; min-width:0;}
+  #side-panel{flex:0 0 320px; display:flex; flex-direction:column; gap:12px;}
+  canvas{display:block; width:100%; border-radius:8px; background:#cbb98a;}
+
+  .res-row{display:flex; justify-content:space-between; font-size:14px; font-weight:bold; padding:4px 0; border-bottom:1px dashed #b89a63; gap:8px;}
+  .res-row:last-child{border-bottom:none;}
+  .res-row .val{text-align:right;}
+
+  .crew-card{background:var(--parchment-dark); border:2px solid #a07a45; border-radius:10px; padding:8px 10px; margin-bottom:8px;}
+  .crew-head{display:flex; justify-content:space-between; align-items:center; font-weight:bold;}
+  .hp-dots{letter-spacing:2px; font-size:14px;}
+  .crew-role{font-size:12px; opacity:.75;}
+
+  .btn{display:inline-block; background:#6b4f2a; color:#f5e9c9; border:none; border-radius:8px; padding:7px 12px; font-size:13px; font-weight:bold; cursor:pointer; margin:3px 3px 0 0; transition:.15s;}
+  .btn:hover:not(:disabled){filter:brightness(1.15);}
+  .btn:disabled{background:#9a8a6a; cursor:not-allowed; opacity:.55;}
+  .btn.primary{background:#8a5a2b; font-size:15px; padding:10px 16px; width:100%;}
+  .btn.danger{background:var(--danger);}
+  .btn.ok{background:var(--ok);}
+  .route-btn{display:block; width:100%; text-align:left; font-size:14px; padding:10px 14px; margin:6px 0; background:#5a4a2f;}
+  .route-btn small{display:block; font-weight:normal; opacity:.75; font-size:12px;}
+  .route-btn.back{background:#7a6a4a;}
+
+  .action-label{font-size:11px; opacity:.85;}
+
+  .card-tag{display:inline-block; background:var(--accent); color:#f5e9c9; font-size:12px; font-weight:bold; padding:2px 10px; border-radius:10px; letter-spacing:1px;}
+
+  #event-card{display:none; margin-top:12px; background:#f7ecd2; border:3px solid #c0563a; border-radius:12px; padding:16px 18px; box-shadow:0 6px 18px rgba(0,0,0,.45);}
+  #event-card h2{font-size:20px; margin-bottom:6px;}
+  #event-card p{font-size:15px; margin-bottom:12px; line-height:1.5;}
+
+  #log{width:100%; max-width:1100px; margin-top:14px; background:rgba(0,0,0,.3); border-radius:10px; padding:12px; color:#e8d9b0; font-size:13px; height:120px; overflow-y:auto; list-style:none;}
+  #log li{padding:2px 0; border-bottom:1px solid rgba(255,255,255,.08);}
+  #log .good{color:#b8e0a8;}
+  #log .bad{color:#f0b0a0;}
+
+  #overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:10; align-items:center; justify-content:center; flex-direction:column; gap:16px;}
+  #overlay .result{background:var(--parchment); border:4px solid var(--accent); border-radius:18px; padding:36px 48px; text-align:center; font-size:22px; font-weight:bold;}
+
+  #guide-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:20; align-items:center; justify-content:center; padding:20px;}
+  #guide-box{background:var(--parchment); border:4px solid var(--accent); border-radius:18px; padding:26px 30px; max-width:680px; max-height:90vh; overflow-y:auto; font-size:15px; line-height:1.7; color:var(--ink);}
+  #guide-box h2{font-size:22px; margin-bottom:8px;}
+  #guide-box .step{display:flex; gap:10px; margin:6px 0; align-items:baseline;}
+  #guide-box .step b{white-space:nowrap;}
+  #guide-box table{width:100%; border-collapse:collapse; margin:12px 0; font-size:14px;}
+  #guide-box td,#guide-box th{border:1px solid #b89a63; padding:5px 8px; text-align:left;}
+  #guide-box th{background:var(--parchment-dark);}
+  #guide-box .note{font-size:13px; opacity:.85; margin:6px 0;}
+
+  .hint{font-size:12px; opacity:.7; margin-top:4px;}
+
+  #clues-box{background:var(--parchment-dark); border:2px solid #a07a45; border-radius:10px; padding:8px 10px; max-height:130px; overflow-y:auto;}
+  #clues-list{list-style:none; font-size:12px; margin-top:4px; line-height:1.5;}
+  #clues-list li{padding:3px 0; border-bottom:1px dashed #b89a63;}
+  #clues-list li:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🚂 雪轨 <span class="sub">Snowtrack v2 · 伪二维原型</span></h1>
+    <div class="hud">
+      <span>📅 第 <b id="hud-day">1</b> 天</span>
+      <span>📍 <b id="hud-coord">(0,0)</b></span>
+      <span id="hud-weather">☀️ 晴朗</span>
+      <button class="btn" style="background:#8a5a2b" onclick="openGuide()">❓ 玩法</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="panel" id="map-panel">
+      <canvas id="map"></canvas>
+      <div class="hint">🛤️ 灰雾=未探明 · 🚩=制图师已记录坐标 · 岔路口可拐支线，开过头可掉头</div>
+      <div id="event-card"></div>
+    </div>
+    <div class="panel" id="side-panel">
+      <div>
+        <div class="res-row"><span>🍞 食物</span><span class="val" id="res-food">10</span></div>
+        <div class="res-row"><span>🛡️ 列车耐久</span><span class="val" id="res-hull">70/100</span></div>
+        <div class="res-row"><span>🛡️ 护卫护盾</span><span class="val" id="res-shield">无</span></div>
+        <div class="res-row"><span>☀️ 天气</span><span class="val" id="res-weather">—</span></div>
+        <div class="res-row"><span>🕐 时间</span><span class="val" id="res-hour">☀️ 白天 0/12h</span></div>
+        <div class="res-row"><span>🕵️ 线索</span><span class="val" id="res-clues">0 条</span></div>
+      </div>
+      <div id="clues-box">
+        <div style="font-weight:bold;font-size:13px">🕵️ 线索簿</div>
+        <ul id="clues-list"><li style="opacity:.6">还没有线索…去废墟翻翻吧</li></ul>
+      </div>
+      <div id="crew"></div>
+      <div id="route-zone"></div>
+      <div id="primary-zone"></div>
+      <div id="actions" class="hint"></div>
+    </div>
+  </main>
+
+  <ul id="log"></ul>
+
+  <div id="overlay">
+    <div class="result" id="result-text">你赢了！</div>
+    <button class="btn primary" style="width:auto" onclick="location.reload()">再来一局 ↻</button>
+  </div>
+
+  <div id="guide-overlay">
+    <div id="guide-box">
+      <div class="card-tag">🎲 核心机制 · 每到一站抽一张事件牌</div>
+      <h2>🚂 雪轨 v2 · 怎么玩</h2>
+      <p>目标：<b>从起点开到终点站（最右的 🚉）</b>，别让列车散架、别让全员饿死。</p>
+      <div class="step"><b>① 🛤️ 选路</b><span>每天出发前选择去向：主线直冲 or 拐进岔路支线（绕路但可能有村庄补给/废墟线索）。开过头可以掉头花一天回去</span></div>
+      <div class="step"><b>② 🎲 抽牌</b><span>抵达新站抽一张随机事件牌，立即结算</span></div>
+      <div class="step"><b>③ ⚡ 行动</b><span>花体力做事，可做多项</span></div>
+      <div class="step"><b>④ 🌙 结束今天</b><span>结算口粮消耗，进入下一天，体力回满</span></div>
+      <table>
+        <tr><th>角色</th><th>行动</th><th>作用</th></tr>
+        <tr><td>🗺️ 制图师</td><td>测绘(-2) / 记录(-1)</td><td>揭示前方岔路内容 / 把当前站坐标记入图册(🚩)</td></tr>
+        <tr><td>🛡️ 保安</td><td>护卫(-1)</td><td>挡一次耐久伤害</td></tr>
+        <tr><td>🔧 修理工</td><td>修理(-2)</td><td>清除故障 / 恢复 12 点耐久</td></tr>
+        <tr><td>👤 任意一人</td><td>🎒 下车冒险(-2)</td><td>防寒服只有一套！一次 1 人下车抽冒险牌；暴雪天不能下车</td></tr>
+      </table>
+      <div class="note">🍞 口粮：每天基础 1 份 + 花体力折算（每 2 体力 = 1 份）。<br>🗺️ 战争迷雾：岔路支线内容不测绘就看不到；制图师测绘还能标出资源（粮/铁/煤）。<br>🗺️ 制图师「记录坐标」后，选路时可在图册里一键返航到标记点（自动算天数/口粮/磨损，会错过沿途事件）。<br>🕐 一天 12 小时：下车冒险耗时递增（5h→8h→…），拖到夜里遇袭/迷路风险大增。<br>🕵️ 找到的线索收进左侧「线索簿」。<br>🔩 递进式崩溃：列车越残受伤越重（耐久&lt;70 损耗+5%、&lt;50 +10%、&lt;20 +30%）——别撑着跑，该修就修。</div>
+      <button class="btn primary" style="width:100%" onclick="closeGuide()">开始 / 继续 🚂</button>
+    </div>
+  </div>
+
+<script>
+/* ================= 地图：主线 + 岔路支线（伪二维） ================= */
+/* 拓扑：
+   主线: 0(depot)—1—2(岔A)—3—4(村庄)—5(岔B)—6—7(depot终点)
+   支线A: 从岔口2拐出 → 8(村庄)—9(废墟) → 并回主线5
+   支线B: 从岔口5拐出 → 10(森林)—11(村庄) → 并回终点7
+*/
+const STATIONS = [
+  {id:0,  type:'depot',   name:'起点站',  x:0,  y:0,  links:[1], resources:''},
+  {id:1,  type:'plain',   name:'荒原',    x:14, y:0,  links:[0,2], resources:''},
+  {id:2,  type:'fork',    name:'岔路口',  x:28, y:0,  links:[1,3,8], resources:''},
+  {id:3,  type:'plain',   name:'荒原',    x:42, y:0,  links:[2,4], resources:''},
+  {id:4,  type:'village', name:'小镇',    x:56, y:0,  links:[3,5], resources:'粮×2'},
+  {id:5,  type:'fork',    name:'岔路口',  x:70, y:0,  links:[4,6,9,10], resources:''},
+  {id:6,  type:'plain',   name:'荒原',    x:84, y:0,  links:[5,7], resources:''},
+  {id:7,  type:'depot',   name:'终点站',  x:98, y:0,  links:[6], resources:''},
+  {id:8,  type:'village', name:'山村',    x:36, y:20, links:[2,9], resources:'粮×1 铁×1'},
+  {id:9,  type:'ruins',   name:'废墟',    x:52, y:20, links:[8,5], resources:'铁×1 煤×2'},
+  {id:10, type:'forest',  name:'林区',    x:80, y:-20, links:[5,11], resources:'煤×1 粮×1'},
+  {id:11, type:'village', name:'湖畔村',  x:94, y:-20, links:[10,7], resources:'粮×2 铁×1 煤×1'},
+];
+const FORKS = { 2:{branch:'A', entry:8, ids:[8,9]}, 5:{branch:'B', entry:10, ids:[10,11]} };
+const END_ID = 7;
+
+const TILES = {
+  depot:  {name:'车站', icon:'🚉', desc:'补给点'},
+  village:{name:'村庄', icon:'🏘️', desc:'可下车交易'},
+  forest: {name:'森林', icon:'🌲', desc:'可下车采集'},
+  ruins:  {name:'废墟', icon:'🏚️', desc:'可下车翻找线索'},
+  plain:  {name:'荒原', icon:'🌫️', desc:'没什么可做的'},
+  fork:   {name:'岔路口', icon:'🔀', desc:'前方路线分岔'},
+  storm:  {name:'暴风雪', icon:'❄️', desc:'—'},
+};
+
+const WEATHERS = [
+  {name:'晴朗', icon:'☀️', desc:'无特殊影响', effect:'none'},
+  {name:'狂风', icon:'💨', desc:'测绘失效', effect:'wind'},
+  {name:'严寒', icon:'🥶', desc:'当天基础口粮 +1', effect:'cold'},
+  {name:'暴雪', icon:'🌨️', desc:'不能下车冒险，当天结束耐久 -5', effect:'blizzard'},
+];
+
+const ROLES = {
+  cartographer:{name:'制图师', icon:'🗺️', role:'测绘与记录坐标', maxHp:4},
+  guard:       {name:'保安',   icon:'🛡️', role:'护卫列车', maxHp:3},
+  mechanic:    {name:'修理工', icon:'🔧', role:'修理列车', maxHp:3},
+};
+
+const CLUE_POOL = [
+  '半张撕碎的车票，背面写着：『别信 7 号车厢的修理工』',
+  '一页烧焦的日记：『有人趁夜往锅炉里添了什么东西…』',
+  '一副冻住的眼镜，镜腿内侧刻着 KM-13',
+  '列车广播录音带，结尾是一声闷响和急促的脚步声',
+  '儿童涂鸦：一辆画着叉的火车，旁边写着"他们不会到的"',
+  '补给清单，末尾一行字被反复划掉，隐约是"第 14 站"',
+];
+
+/* ================= 事件牌 ================= */
+const EVENTS = [
+  {id:'granary', title:'🏚️ 旧粮仓', text:'站台旁发现一座废弃粮仓，里面还有存粮。',
+   apply:()=>{ addFood(2); addLog('事件：获得 2 份食物','good'); }},
+  {id:'blizzard', title:'❄️ 暴风雪加剧', text:'寒风呼啸，车厢外壳结起厚厚一层冰。',
+   ban:['none'],
+   apply:()=>{ damageHull(15,'暴风雪'); }},
+  {id:'trader', title:'🧳 流浪商人', text:'一个裹着毛毯的商人敲响车门，想用补给换你的食物。',
+   choice:[
+     {label:'用 2 食物换 8 耐久', apply:()=>{
+        if(state.food>=2){ state.food-=2; state.hull=Math.min(100,state.hull+8); addLog('商人交易：-2 食物，+8 耐久','good'); }
+        else{ addLog('食物不足，交易告吹','bad'); }
+     }},
+     {label:'无视他', apply:()=>{ addLog('你挥手让商人离开',''); }},
+   ]},
+  {id:'fault', title:'🔧 机械故障', text:'驱动轮发出刺耳异响，列车随时可能抛锚。',
+   choice:[
+     {label:'让修理工紧急处理（-2体力）', apply:()=>{
+        if(state.crew.mechanic.hp>=2){ state.crew.mechanic.hp-=2; addLog('修理工紧急排障，列车无恙','good'); }
+        else{ damageHull(12,'机械故障'); }
+     }},
+     {label:'赌一把，无视', apply:()=>{ damageHull(12,'机械故障'); }},
+   ]},
+  {id:'fuel', title:'🛢️ 燃料桶', text:'路边翻倒的油桶里还有余油，够补一补锅炉。',
+   apply:()=>{ state.hull=Math.min(100,state.hull+5); addLog('事件：+5 耐久','good'); }},
+  {id:'riot', title:'🗣️ 乘客骚动', text:'三等车厢有人为口粮起了争执，眼看要打起来。',
+   choice:[
+     {label:'保安出面调解（-1体力）', apply:()=>{
+        if(state.crew.guard.hp>=1){ state.crew.guard.hp-=1; addLog('保安平息了骚动','good'); }
+        else{ state.food=Math.max(0,state.food-1); addLog('无人制止，被抢走 1 份食物','bad'); }
+     }},
+     {label:'不去管', apply:()=>{ state.food=Math.max(0,state.food-1); addLog('骚动中损失 1 份食物','bad'); }},
+   ]},
+  {id:'sunny', title:'☀️ 晴日', text:'风雪暂歇，阳光照进车厢，大伙缓过一口气。',
+   ban:['wind','cold','blizzard'],
+   apply:()=>{
+     for(const k in state.crew){
+       const c = state.crew[k];
+       c.hp = Math.min(ROLES[k].maxHp, c.hp+1);
+     }
+     addLog('事件：全员体力 +1','good');
+   }},
+  {id:'frostbite', title:'🧊 冻伤', text:'制图师在瞭望台待得太久，手指冻僵了。',
+   apply:()=>{ state.crew.cartographer.hp=Math.max(0,state.crew.cartographer.hp-1); addLog('事件：制图师体力 -1','bad'); }},
+  {id:'fishing', title:'🐟 冰湖', text:'列车驶过一片结冰的湖面，凿开冰面能钓上冻鱼。',
+   apply:()=>{ addFood(2); addLog('事件：钓上冻鱼 +2 食物','good'); }},
+  {id:'hunter', title:'🏠 猎人小屋', text:'路边一座猎人小屋，炉膛还温着，挂着腌肉。',
+   apply:()=>{ addFood(3); addLog('事件：找到腌肉 +3 食物','good'); }},
+  {id:'wreck', title:'📦 遗落货车', text:'雪地里翻倒的货车，箱子里还有罐头。',
+   apply:()=>{ addFood(2); addLog('事件：捡到罐头 +2 食物','good'); }},
+  {id:'bandits', title:'🔫 劫匪拦路', text:'一群持械匪徒从雪坡后冲出来，逼停列车！',
+   choice:[
+     {label:'保安组织抵抗（-1体力）', apply:()=>{
+        if(state.crew.guard.hp>=1){ state.crew.guard.hp-=1; addLog('保安击退劫匪，列车无恙','good'); }
+        else{ damageHull(15,'劫匪袭击'); }
+     }},
+     {label:'交 2 食物破财免灾', apply:()=>{
+        if(state.food>=2){ state.food-=2; addLog('交出 2 份食物，劫匪散去','bad'); }
+        else{ damageHull(20,'劫匪袭击'); }
+     }},
+     {label:'硬闯过去', apply:()=>{ damageHull(25,'劫匪袭击'); }},
+   ]},
+  {id:'engine', title:'⚙️ 引擎故障', text:'锅炉突然泄压，引擎停转——列车动不了了！',
+   apply:()=>{ state.breakdown='引擎故障'; addLog('⚠️ 引擎故障：无法前进，需修理工修理','bad'); }},
+  {id:'boiler', title:'🔥 锅炉堵塞', text:'煤灰堵死了炉膛，动力全失，列车寸步难行。',
+   apply:()=>{ state.breakdown='锅炉堵塞'; addLog('⚠️ 锅炉堵塞：无法前进，需修理工修理','bad'); }},
+  {id:'survivors', title:'🧊 雪地幸存者', text:'三名冻僵的幸存者敲响车门，恳求上车。',
+   choice:[
+     {label:'收留他们（-1食物）', apply:()=>{
+        state.food=Math.max(0,state.food-1);
+        const npcName = NPC_NAMES[Math.floor(Math.random()*NPC_NAMES.length)];
+        state.npcs.push({name:npcName});
+        addLog(`${npcName}决定留下帮忙（可派去冒险，结果难料）`,'good');
+        if(Math.random()<0.5){ const clue = CLUE_POOL[Math.floor(Math.random()*CLUE_POOL.length)]; if(!state.clues.includes(clue)){ state.clues.push(clue); addLog(`他还透露了一条线索：「${clue}」`,'good'); } }
+     }},
+     {label:'拒绝（关上门）', apply:()=>{ addLog('你狠心关上车门，列车驶离',''); }},
+   ]},
+  {id:'dilemma', title:'📦 物资抉择', text:'一间半塌的仓库，你只能搬走一样东西。',
+   choice:[
+     {label:'搬走口粮（+3食物）', apply:()=>{ addFood(3); addLog('搬走口粮 +3','good'); }},
+     {label:'拆走零件（+12耐久）', apply:()=>{ state.hull=Math.min(100,state.hull+12); addLog('拆走零件 +12耐久','good'); }},
+   ]},
+];
+
+/* ================= 冒险牌池 =================
+   一次下车冒险 = 事件链两段：途中遭遇(TRAVEL) → 抵达目的地(DEST) */
+const TRAVEL_EVENTS = [
+  {id:'smooth', title:'✅ 一路顺风', text:'雪路还算平坦，脚步轻快。', bad:false,
+   apply:()=>{ addLog('顺利走了大半程','good'); }},
+  {id:'trailcache', title:'🥫 路边雪坑', text:'有旅人把罐头藏在雪坑里，被你翻了出来。', bad:false,
+   apply:()=>{ addFood(1); addLog('挖到 1 盒罐头','good'); }},
+  {id:'lost', title:'🧭 迷失方向', text:'风雪里转了向，绕了远路…却撞见一片藏在雪下的野果丛。', bad:false,
+   apply:()=>{ state.hour+=2; addFood(1); addLog('迷路多耗 2h，但意外采到 1 份野果'+(state.hour>12?'（天更黑了）':'')+'',''); }},
+  {id:'detour', title:'🧊 冰面横亘', text:'前面冰面裂开一道缝，只能绕路。', bad:false,
+   apply:()=>{ state.hour+=1; addLog('绕路多耗 1h','bad'); }},
+  {id:'slip', title:'🧊 冰面滑倒', text:'一脚踩上薄冰，摔了个大跟头。', bad:true,
+   apply:()=>{ if(Math.random()<0.5){ state.food=Math.max(0,state.food-1); addLog('背囊里的口粮摔丢了 -1','bad'); } else { const c=state.crew[state.ventureRole]; c.hp=Math.max(0,c.hp-1); addLog('摔得不轻，体力 -1','bad'); } }},
+  {id:'squall', title:'🌨️ 风雪骤起', text:'天色骤变，狂风卷着雪粒打脸。', bad:true, choice:[
+    {label:'找雪坑躲一躲（+1h）', apply:()=>{ state.hour+=1; addLog('躲过一阵风雪','bad'); }},
+    {label:'硬顶着走（-1体力）', apply:()=>{ const c=state.crew[state.ventureRole]; c.hp=Math.max(0,c.hp-1); addLog('被风雪吹得够呛','bad'); }},
+  ]},
+  {id:'nightwolf', title:'🐺 夜里狼嚎', text:'黑暗中传来此起彼伏的嚎叫…', night:true, bad:true,
+   apply:()=>{ const c=state.crew[state.ventureRole]; c.hp=Math.max(0,c.hp-1); addLog('被狼群追着跑，体力 -1','bad'); }},
+  {id:'nightshadow', title:'👤 暗处人影', text:'一个裹着斗篷的身影远远跟着你。', night:true, bad:true, choice:[
+    {label:'躲开绕路', apply:()=>{ if(Math.random()<0.5){ addLog('你绕开了，虚惊一场','good'); } else { state.food=Math.max(0,state.food-1); addLog('人影还是追上了，抢走 1 食物','bad'); } }},
+    {label:'上前搭话', apply:()=>{ const clue=CLUE_POOL[Math.floor(Math.random()*CLUE_POOL.length)]; if(Math.random()<0.5){ if(!state.clues.includes(clue)){ state.clues.push(clue); addLog('🕵️ 那人低声说了句怪话：「'+clue+'」','good'); } else addLog('是位赶夜路的旅人，聊了几句',''); } else { const c=state.crew[state.ventureRole]; c.hp=Math.max(0,c.hp-1); addLog('对方突然暴起，你挨了一棍子','bad'); } }},
+  ]},
+];
+
+const DEST_EVENTS = [
+  {id:'villager', title:'👨‍🌾 热心村民', text:'一位老农邀你进屋烤火，还塞给你干粮。', site:['village'], bad:false,
+   apply:()=>{ addFood(1); addLog('得到 1 份干粮','good');
+     if(Math.random()<0.4){ const clue=CLUE_POOL[Math.floor(Math.random()*CLUE_POOL.length)]; if(!state.clues.includes(clue)){ state.clues.push(clue); addLog('🕵️ 村民低声说：「'+clue+'」','good'); } } }},
+  {id:'market', title:'🧺 村口集市', text:'小集市还开着，摊主招呼你换点东西。', site:['village'], bad:false, choice:[
+    {label:'买补给（-2食物，+10耐久）', apply:()=>{ if(state.food>=2){ state.food-=2; state.hull=Math.min(100,state.hull+10); addLog('-2食物，+10耐久','good'); } else { addLog('口粮不够，买不成','bad'); } }},
+    {label:'只逛逛', apply:()=>{ addLog('你空手而归',''); }},
+  ]},
+  {id:'robbed', title:'🏚️ 被劫掠的村子', text:'这村子刚被洗劫过，但残骸里总有漏网之鱼。', site:['village'], bad:false,
+   apply:()=>{ addFood(1); addLog('在残骸里翻出 1 份口粮','good'); }},
+  {id:'trap', title:'🪤 猎人陷阱', text:'雪地里猎人的铁夹夹住一只冻僵的雪兔。', site:['forest'], bad:false,
+   apply:()=>{ addFood(1); addLog('得到 1 份肉','good'); }},
+  {id:'cache', title:'🌳 树洞存粮', text:'老树洞里藏着不知谁存的干粮。', site:['forest'], bad:false,
+   apply:()=>{ addFood(1); addLog('得到 1 份存粮','good'); }},
+  {id:'bear', title:'🐻 冬眠惊醒的熊', text:'一头被惊动的棕熊守在树丛后，低吼着！', site:['forest'], bad:true, choice:[
+    {label:'硬拼（-1体力）', apply:()=>{ const c=state.crew[state.ventureRole]; if(c.hp>=1){ c.hp-=1; addFood(2); addLog('赶走熊，还捡到它藏的猎物 +2肉','good'); } else { state.food=Math.max(0,state.food-1); addLog('没力气应战，丢下口粮跑了','bad'); } }},
+    {label:'慢慢后退（白跑）', apply:()=>{ addLog('你小心退出林子',''); }},
+  ]},
+  {id:'ledger', title:'📒 浸血的旧账本', text:'废墟深处压着一本账本，纸页已经干硬。', site:['ruins'], bad:false,
+   apply:()=>{ const clue=CLUE_POOL[Math.floor(Math.random()*CLUE_POOL.length)]; if(!state.clues.includes(clue)){ state.clues.push(clue); addLog('🕵️ 账本里夹着线索：「'+clue+'」','good'); } else { addFood(1); addLog('账本没有新信息，顺走 1 份口粮',''); } }},
+  {id:'collapse', title:'🏚️ 废墟塌陷', text:'刚走进去，脚下的楼板就裂了！', site:['ruins'], bad:true, choice:[
+    {label:'抓住边缘爬出来（-1体力）', apply:()=>{ const c=state.crew[state.ventureRole]; if(c.hp>=1){ c.hp-=1; addLog('惊险脱身，灰头土脸','bad'); } else { state.food=Math.max(0,state.food-1); addLog('体力不支，行囊掉进裂缝','bad'); } }},
+    {label:'先撤（白跑）', apply:()=>{ addLog('你退回列车',''); }},
+  ]},
+  {id:'workshop', title:'🔩 废弃工坊', text:'废墟里藏着一间完好些的工坊，工具零件还在。', site:['ruins'], bad:false,
+   apply:()=>{ state.hull=Math.min(100,state.hull+8); addLog('拆到可用零件 +8 耐久','good'); }},
+  {id:'relief', title:'🎗️ 车站救济', text:'站点管事的人认出列车的编号，匀给你一份口粮。', site:['depot'], bad:false,
+   apply:()=>{ addFood(1); addLog('得到 1 份救济口粮','good'); }},
+];
+
+/* ================= NPC ================= */
+const NPC_NAMES = ['🧍 冻僵的少女','🧍 退伍老兵','🧍 锅炉工阿强','🧍 沉默的猎人','🧍 迷路的报童'];
+const NPC_EVENTS = [
+  {id:'np_luck', title:'🍀 好运连连', text:'意外地顺利，还撞上了好运气。', bad:false,
+   apply:()=>{ addFood(2); addLog('带回来 2 份干粮','good'); }},
+  {id:'np_tools', title:'🧰 找到了工具', text:'在角落翻出一整套工具。', bad:false,
+   apply:()=>{ state.hull=Math.min(100,state.hull+10); addLog('带回来可用零件 +10 耐久','good'); }},
+  {id:'np_secret', title:'🤫 打听到秘闻', text:'跟当地人搭上了话。', bad:false,
+   apply:()=>{ const clue=CLUE_POOL[Math.floor(Math.random()*CLUE_POOL.length)]; if(!state.clues.includes(clue)){ state.clues.push(clue); addLog('🕵️ 打听到：「'+clue+'」','good'); } else { addFood(1); addLog('聊了会天，顺了 1 份食物',''); } }},
+  {id:'np_harm', title:'⚠️ 出了岔子', text:'在探险时被困住了，情况不妙。', bad:true, choice:[
+    {label:'去救他（-1食物）', apply:()=>{ state.food=Math.max(0,state.food-1); addLog('把人捞回来了，损失 1 食物','bad'); }},
+    {label:'放弃他', apply:()=>{ const i=state.ventureNpc; if(state.npcs[i]){ state.npcs.splice(i,1); addLog('你把他留在原地，他消失在风雪里','bad'); } }},
+  ]},
+  {id:'np_night', title:'🌑 夜不归宿', text:'天都黑了，他还没回来…', night:true, bad:true, choice:[
+    {label:'打灯去找（-1食物）', apply:()=>{ state.food=Math.max(0,state.food-1); addLog('找到了人，损失 1 食物','bad'); }},
+    {label:'不等了', apply:()=>{ const i=state.ventureNpc; if(state.npcs[i]){ state.npcs.splice(i,1); addLog('他没再回来…','bad'); } }},
+  ]},
+];
+
+/* ================= 状态 ================= */
+let state = null;
+
+function newGame(){
+  state = {
+    day:1,
+    current:0,
+    prev:null,
+    revealed:{0:true},
+    surveyed:{0:true},
+    recorded:[],
+    food:10,
+    hull:60,
+    shield:false,
+    hunger:0,
+    weather:null,
+    breakdown:null,
+    spentStamina:0,
+    hour:0,
+    ventureCount:0,
+    phase:'await',
+    crew:{
+      cartographer:{hp:ROLES.cartographer.maxHp},
+      guard:{hp:ROLES.guard.maxHp},
+      mechanic:{hp:ROLES.mechanic.maxHp},
+    },
+    pending:null,
+    ventureMode:false,
+    ventureRole:null,
+    ventureFood:0,
+    countVentureFood:false,
+    npcs:[],
+    clues:[],
+    log:[]
+  };
+  addLog('列车驶出起点站。前方是茫茫雪原。', '');
+  rollWeather();
+  renderAll();
+  openGuide();
+}
+
+function rollWeather(){
+  state.weather = WEATHERS[Math.floor(Math.random()*WEATHERS.length)];
+  addLog(`天气：${state.weather.icon} ${state.weather.name} — ${state.weather.desc}`,'');
+}
+
+function reveal(id){ state.revealed[id] = true; }
+function cur(){ return STATIONS[state.current]; }
+
+/* ================= 核心逻辑 ================= */
+function addFood(n){
+  const wasStarving = state.food<=0;
+  state.food = Math.max(0, state.food+n);
+  if(wasStarving && state.food>0 && state.hunger>0){
+    state.hunger = 0; // 食物 >0 立即退出饥饿，不用等结算
+    addLog('🍞 补给到位，饥饿解除','good');
+  }
+  if(state.countVentureFood && n>0) state.ventureFood += n; // 冒险收获统计（供保安加成）
+}
+function degRatio(){
+  // 递进式崩溃：列车越残，承受的损伤越重
+  const h = state.hull;
+  if(h < 20) return 0.30;
+  if(h < 50) return 0.10;
+  if(h < 70) return 0.05;
+  return 0;
+}
+function damageHull(amount, source){
+  const amt = Math.max(1, Math.round(amount * (1+degRatio())));
+  if(state.shield){
+    state.shield=false;
+    addLog(`护卫挡住了「${source}」的伤害`,'good');
+    return;
+  }
+  state.hull = Math.max(0, state.hull-amt);
+  const extra = amt>amount ? `（低耐久放大 ${amt-amount}）` : '';
+  addLog(`列车耐久 -${amt}（${source}${extra}）`,'bad');
+}
+
+function moveTo(target){
+  if(state.phase!=='await') return;
+  state.ventureMode = false;
+  state.prev = state.current;
+  state.current = target;
+  reveal(target);
+  state.shield = false;
+  const st = cur();
+  addLog(`第 ${state.day} 天：列车抵达【${TILES[st.type].icon} ${st.name}】(${st.x},${st.y})`,'');
+  // 抽事件牌（过滤掉与当天天气冲突的事件）
+  const we = state.weather && state.weather.effect;
+  const pool = EVENTS.filter(e => !(e.ban && e.ban.includes(we)));
+  const ev = pool[Math.floor(Math.random()*pool.length)];
+  state.phase='event';
+  showEvent(ev);
+  renderAll();
+}
+
+function shortestPath(from, to){
+  if(from===to) return [from];
+  const prev={}; prev[from]=null;
+  const q=[from];
+  while(q.length){
+    const id=q.shift();
+    if(id===to){
+      const p=[]; let x=to;
+      while(x!==null){ p.unshift(x); x=prev[x]; }
+      return p;
+    }
+    STATIONS[id].links.forEach(nb=>{ if(!(nb in prev)){ prev[nb]=id; q.push(nb); } });
+  }
+  return null;
+}
+
+function fastTravelTo(target){
+  if(state.phase!=='await') return;
+  const path = shortestPath(state.current, target);
+  if(!path || path.length<2) return;
+  const days = path.length-1;
+  const st = STATIONS[target];
+  addLog(`📖 制图师图册：沿记录返航 →「${TILES[st.type].icon} ${st.name}」(${st.x},${st.y})`,'');
+  // 逐日快进结算：基础口粮 1/天 + 动态磨损（递进式崩溃，赶路错过沿途事件）
+  for(let d=0; d<days; d++){
+    state.food = Math.max(0, state.food-1);
+    if(state.food<=0){
+      state.hunger++;
+      addLog('返航途中断粮，大家硬撑着…','bad');
+      if(state.hunger>=3){ gameOver('返航途中断粮 3 天，没能撑到目的地。❄️'); return; }
+    } else { state.hunger=0; }
+    const wear = Math.max(1, Math.round(3 * (1+degRatio())));
+    state.hull = Math.max(0, state.hull-wear);
+    if(state.hull<=0){ gameOver('返航途中列车耐久耗尽，抛锚在雪原。💀'); return; }
+    state.day++;
+  }
+  addLog(`返航 ${days} 天：口粮 -${days}，途中持续磨损，抵达目标`,'bad');
+  // 到达：体力回满，今天可行动
+  state.current = target;
+  reveal(target);
+  state.surveyed[target]=true;
+  state.prev = path.length>=2 ? path[path.length-2] : null;
+  for(const k in state.crew){ state.crew[k].hp = ROLES[k].maxHp; }
+  state.hour = 0;
+  state.ventureCount = 0;
+  state.shield = false;
+  state.phase = 'action';
+  rollWeather();
+  addLog(`列车抵达【${TILES[st.type].icon} ${st.name}】，可下车行动`,'');
+  renderAll();
+}
+
+function showEvent(ev, tag){
+  state.pending = ev;
+  const box = document.getElementById('event-card');
+  box.style.display='block';
+  let html = `<div class="card-tag">${tag || '🎲 事件牌 · 抽牌'}</div><h2>${ev.title}</h2><p>${ev.text}</p>`;
+  if(ev.choice){
+    html += ev.choice.map((c,i)=>`<button class="btn ${i===0?'ok':''}" onclick="chooseOption(${i})">${c.label}</button>`).join('');
+  } else {
+    html += `<button class="btn primary" style="width:auto" onclick="resolveEvent()">继续 →</button>`;
+  }
+  box.innerHTML = html;
+}
+
+function resolveEvent(){
+  const ev = state.pending;
+  state.pending = null;
+  document.getElementById('event-card').style.display='none';
+  if(ev.apply) ev.apply();
+  state.phase='action';
+  afterCardResolved();
+}
+
+function chooseOption(i){
+  const ev = state.pending;
+  state.pending = null;
+  document.getElementById('event-card').style.display='none';
+  ev.choice[i].apply();
+  state.phase='action';
+  afterCardResolved();
+}
+
+function afterCardResolved(){
+  if(state.chain){
+    state.chainIdx++;
+    if(state.chainIdx < state.chain.length){
+      showEvent(state.chain[state.chainIdx], state.chainTags[state.chainIdx]);
+      return; // 事件链还有下一段
+    }
+    state.chain=null;
+    state.chainTags=null;
+    ventureSettle();
+  }
+  renderAll();
+  checkDeath();
+}
+
+function ventureSettle(){
+  // 职业特性：保安押运，冒险食物收获 +1
+  if(state.countVentureFood && state.ventureRole==='guard' && state.ventureFood>0){
+    addFood(1);
+    addLog('🛡️ 保安押运老练：多带回 1 份食物','good');
+  }
+  state.countVentureFood = false;
+  state.ventureRole = null;
+  state.ventureFood = 0;
+}
+
+function doAction(key){
+  if(state.phase!=='action') return;
+  const a = ACTIONS[key];
+  if(!a.can()) return;
+  const cost = a.cost;
+  a.run();
+  state.spentStamina += cost;
+  renderAll();
+  checkDeath();
+}
+
+/* ================= 行动定义 ================= */
+const ACTIONS = {
+  survey:{ /* 测绘 */
+    role:'cartographer', name:'🔭 测绘', cost:2,
+    desc:'揭示前方地形，标注沿途资源',
+    can:()=> state.crew.cartographer.hp>=2 && !(state.weather && state.weather.effect==='wind'),
+    run:()=>{
+      state.crew.cartographer.hp-=2;
+      let n=0;
+      const ids = cur().links.slice();
+      const fk = FORKS[state.current];
+      if(fk) ids.push(...fk.ids);
+      ids.forEach(t=>{
+        if(!state.revealed[t]){ reveal(t); n++; }
+        state.surveyed[t]=true; // 测绘连资源一起标出来
+      });
+      addLog(`制图师测绘：探明 ${n} 处地形，标注沿途资源`,'good');
+    }
+  },
+  record:{ /* 记录坐标 */
+    role:'cartographer', name:'🚩 记录坐标', cost:1,
+    desc:'记录本站坐标并标注资源',
+    can:()=> state.crew.cartographer.hp>=1,
+    run:()=>{
+      state.crew.cartographer.hp-=1;
+      const st = cur();
+      if(!state.recorded.includes(state.current)){
+        state.recorded.push(state.current);
+      }
+      state.surveyed[state.current]=true; // 记录=制图师"看到"本站资源
+      addLog(`制图师记录：${st.name} (${st.x},${st.y}) 已入图册，标注资源 🚩`,'good');
+    }
+  },
+  guardAction:{
+    role:'guard', name:'🛡️ 护卫', cost:1,
+    desc:'本回合挡一次耐久伤害',
+    can:()=> state.crew.guard.hp>=1,
+    run:()=>{
+      state.crew.guard.hp-=1;
+      state.shield=true;
+      addLog('保安进入护卫状态','good');
+    }
+  },
+  repair:{
+    role:'mechanic', name:'🔧 修理', cost:2,
+    desc:'清除故障，或恢复 12 耐久',
+    can:()=> state.crew.mechanic.hp>=2,
+    run:()=>{
+      state.crew.mechanic.hp-=2;
+      if(state.breakdown){
+        addLog(`修理工排除故障：「${state.breakdown}」已清除！`,'good');
+        state.breakdown=null;
+      } else {
+        state.hull=Math.min(100,state.hull+12);
+        addLog('修理工修理列车：+12 耐久','good');
+      }
+    }
+  },
+};
+
+function canVenture(){
+  if(state.phase!=='action') return false;
+  if(state.weather && (state.weather.effect==='blizzard')) return false; // 暴雪不能下车
+  const t = TILES[cur().type];
+  return t && !['plain','fork','storm'].includes(cur().type);
+}
+
+function ventureWith(role){
+  if(state.phase!=='action') return;
+  if(!canVenture()) return;
+  const c = state.crew[role];
+  if(c.hp<2) return;
+  state.countVentureFood = true;
+  state.ventureFood = 0;
+  state.ventureRole = role;
+  c.hp -= 2;                 // 出门基础体力
+  state.spentStamina += 2;
+  // 时间系统：一天 12 小时，冒险越做越耗时（5h → 8h → 11h…）
+  const n = state.ventureCount;
+  const cost = 5 + 3*n;
+  state.ventureCount = n+1;
+  state.hour += cost;
+  const night = state.hour > 12;
+  state.ventureMode = false;
+  addLog(`${ROLES[role].name}下车冒险：耗时约 ${cost}h${night?'，天黑才回来！':'（白天）'}`,'');
+  if(night) addLog('🌙 夜幕降临…夜间外出风险大增','bad');
+  // 抽冒险牌（事件链：途中遭遇 → 抵达目的地，两段连续结算）
+  const windy = state.weather && state.weather.effect==='wind';
+  const travel = pickAdventureCard(TRAVEL_EVENTS, night, windy);
+  const dest = pickAdventureCard(DEST_EVENTS, night, windy);
+  state.ventureRole = role;
+  state.chain = [travel, dest];
+  state.chainIdx = 0;
+  state.chainTags = [`🎒 冒险 · 途中 — ${ROLES[role].name}下车`, `🎒 冒险 · 抵达${TILES[cur().type].name}`];
+  showEvent(travel, state.chainTags[0]);
+}
+
+function ventureWithNpc(i){
+  if(state.phase!=='action') return;
+  if(!canVenture()) return;
+  const npc = state.npcs[i];
+  if(!npc) return;
+  state.countVentureFood = true;
+  state.ventureFood = 0;
+  state.ventureRole = 'npc';
+  const n = state.ventureCount;
+  const cost = 5 + 3*n;
+  state.ventureCount = n+1;
+  state.hour += cost;
+  const night = state.hour > 12;
+  state.ventureMode = false;
+  addLog(`${npc.name}下车冒险：耗时约 ${cost}h${night?'，天黑才回来！':'（白天）'}`,'');
+  if(night) addLog('🌙 夜幕降临…','bad');
+  let pool = NPC_EVENTS.filter(e => !e.night || night);
+  if(night){ const bads = pool.filter(e=>e.bad); if(bads.length && Math.random()<0.5) pool = bads; }
+  const card = pool.length ? pool[Math.floor(Math.random()*pool.length)]
+    : {id:'nothing', title:'🌫️ 一无所获', text:'这一趟白跑了。', apply:()=>{ addLog('白跑一趟',''); }};
+  state.ventureNpc = i;
+  state.chain = [card];
+  state.chainIdx = 0;
+  state.chainTags = [`🎒 ${npc.name} 的冒险`];
+  showEvent(card, state.chainTags[0]);
+}
+
+function pickAdventureCard(poolSrc, night, windy){
+  let pool = poolSrc.filter(e => (!e.site || e.site.includes(cur().type)) && (!e.night || night));
+  if(pool.length===0) pool = poolSrc.slice(); // 保底：站类型没匹配牌时也有得抽
+  const bads = pool.filter(e => e.bad);
+  const goods = pool.filter(e => !e.bad);
+  if(night || windy){
+    // 夜晚/狂风：危险牌占比上升（0.5/0.3），但不至于必中
+    if(bads.length && goods.length && Math.random() < (night ? 0.5 : 0.3)) pool = bads;
+  } else {
+    // 白天：好牌优先（60%）——冒险付出了成本，应该大概率有收获
+    if(goods.length && Math.random() < 0.6) pool = goods;
+  }
+  const card = pool[Math.floor(Math.random()*pool.length)];
+  if(card) return card;
+  return {id:'nothing', title:'🌫️ 一无所获', text:'这一趟白跑了。', apply:()=>{ addLog('白跑一趟',''); }};
+}
+
+function endDay(){
+  if(state.phase!=='action') return;
+  state.ventureMode=false;
+  // 口粮：基础1 + 体力折算（每2体力=1食物）
+  let baseFood = 1;
+  if(state.weather && state.weather.effect==='cold') baseFood += 1;
+  const staminaCost = Math.floor(state.spentStamina / 2);
+  const totalFood = baseFood + staminaCost;
+  state.food = Math.max(0, state.food - totalFood);
+  addLog(`口粮消耗 ${totalFood}（基础${baseFood} + 体力${staminaCost}）`,'bad');
+  state.spentStamina = 0;
+  if(state.food<=0){
+    state.hunger++;
+    addLog('食物耗尽！乘务组在挨饿…','bad');
+    if(state.hunger>=3){ gameOver('食物断供 3 天，乘务组没能撑到终点。❄️'); return; }
+  } else {
+    state.hunger=0;
+  }
+  if(state.weather && state.weather.effect==='blizzard'){
+    damageHull(5,'暴雪天气');
+  }
+  // 老列车日常磨损（护卫挡不住；耐久越低磨损越狠——递进式崩溃）
+  const wear = Math.max(1, Math.round(3 * (1+degRatio())));
+  state.hull = Math.max(0, state.hull-wear);
+  addLog(`老列车日常磨损：耐久 -${wear}`,'bad');
+  if(state.hull<=0){ gameOver('列车耐久归零，散架在了雪原上。💀'); return; }
+  // 到达终点
+  if(state.current===END_ID){ gameOver('列车抵达终点站！你们活了下来。🎉'); return; }
+  // 下一天
+  state.day++;
+  for(const k in state.crew){ state.crew[k].hp = ROLES[k].maxHp; }
+  state.hour = 0;
+  state.ventureCount = 0;
+  state.shield=false;
+  if(state.breakdown){
+    state.phase='action';
+    addLog(`—— 第 ${state.day} 天，全员体力恢复，但列车故障未排除，继续修理 ——`,'');
+  } else {
+    state.phase='await';
+    addLog(`—— 第 ${state.day} 天，全员体力恢复，选择去向 ——`,'');
+  }
+  rollWeather();
+  renderAll();
+}
+
+function gameOver(text){
+  state.phase='over';
+  document.getElementById('result-text').textContent = text;
+  document.getElementById('overlay').style.display='flex';
+}
+
+function checkDeath(){
+  if(state.hull<=0 && state.phase==='action'){
+    gameOver('列车耐久归零，散架在了雪原上。💀');
+  }
+}
+
+function openGuide(){ document.getElementById('guide-overlay').style.display='flex'; }
+function closeGuide(){ document.getElementById('guide-overlay').style.display='none'; }
+
+/* ================= 渲染 ================= */
+function addLog(msg, cls){
+  state.log.unshift({msg, cls});
+  if(state.log.length>50) state.log.pop();
+}
+
+function renderAll(){
+  renderMap();
+  renderHud();
+  renderResources();
+  renderClues();
+  renderCrew();
+  renderRoute();
+  renderPrimary();
+  renderActions();
+  renderLog();
+}
+
+function renderClues(){
+  const el = document.getElementById('clues-list');
+  el.innerHTML = state.clues.length
+    ? state.clues.map(c=>`<li>🕵️ ${c}</li>`).join('')
+    : '<li style="opacity:.6">还没有线索…去废墟翻翻吧</li>';
+}
+
+function renderHud(){
+  document.getElementById('hud-day').textContent = state.day;
+  const c = cur();
+  document.getElementById('hud-coord').textContent = `(${c.x},${c.y}) ${TILES[c.type].icon}${c.name}`;
+  const w = state.weather || {icon:'☀️', name:'—', desc:''};
+  document.getElementById('hud-weather').textContent = `${w.icon} ${w.name}`;
+  document.getElementById('hud-weather').title = w.desc || '';
+}
+
+function renderResources(){
+  document.getElementById('res-food').textContent = state.food + (state.hunger>0?` ⚠️饥饿${state.hunger}/3`:'');
+  document.getElementById('res-hull').textContent = state.hull + '/100' + (Math.round(degRatio()*100)>0 ? `（损耗+${Math.round(degRatio()*100)}%）` : '');
+  document.getElementById('res-shield').textContent = state.shield?'有 🛡️':'无';
+  const w = state.weather || {icon:'☀️', name:'—', desc:'—'};
+  document.getElementById('res-weather').textContent = `${w.icon} ${w.name}`;
+  document.getElementById('res-weather').title = w.desc || '';
+  document.getElementById('res-clues').textContent = state.clues.length + ' 条';
+  document.getElementById('res-hour').textContent = state.hour>12 ? '🌙 夜晚 · 高危险' : `☀️ 白天 ${state.hour}/12h`;
+}
+
+function renderCrew(){
+  const el = document.getElementById('crew');
+  let html='';
+  for(const k in ROLES){
+    const r=ROLES[k], c=state.crew[k];
+    const full='●'.repeat(c.hp), empty='○'.repeat(Math.max(0,r.maxHp-c.hp));
+    html += `<div class="crew-card"><div class="crew-head"><span>${r.icon} ${r.name}</span>
+      <span class="hp-dots">${full}${empty}</span></div>
+      <div class="crew-role">${r.role}</div></div>`;
+  }
+  el.innerHTML=html;
+}
+
+function targetLabel(id){
+  const s = STATIONS[id];
+  if(state.revealed[id]){
+    const rec = state.recorded.includes(id) ? ' 🚩' : '';
+    const coord = (state.recorded.includes(id) || id===state.current) ? `坐标 (${s.x},${s.y})` : '坐标未记录（需制图师记录）';
+    return {main:`${TILES[s.type].icon} ${s.name}${rec}`, sub:`${coord}${FORKS[s.id]?' · 岔路口可再选路':''}`};
+  }
+  return {main:'？ 未知路线', sub:'尚未探明，测绘可查看'};
+}
+
+function renderRoute(){
+  const el = document.getElementById('route-zone');
+  if(state.phase!=='await'){ el.innerHTML=''; return; }
+  if(state.breakdown){
+    el.innerHTML = `<div style="font-weight:bold;color:#a33b2b;margin:6px 0">⚠️ 列车故障：${state.breakdown}<br><small>无法前进——让修理工「修理」清除后才能继续</small></div>`;
+    return;
+  }
+  const s = cur();
+  const options = s.links.filter(id => id !== state.prev);
+  let html = `<div style="font-weight:bold;margin-bottom:4px">🛤️ 第 ${state.day} 天 · 选路出发：</div>`;
+  options.forEach(id=>{
+    const lb = targetLabel(id);
+    html += `<button class="btn route-btn" onclick="moveTo(${id})">➡️ ${lb.main}<small>${lb.sub}</small></button>`;
+  });
+  if(state.prev!==null){
+    html += `<button class="btn route-btn back" onclick="moveTo(${state.prev})">↩️ 掉头返回 ${STATIONS[state.prev].name}（多耗一天口粮）<small>开过头了？制图师记录的路在这边</small></button>`;
+  }
+  // 制图师图册：返航到已记录坐标（BFS 最短路，自动算天数与成本）
+  const recTargets = state.recorded.filter(id => id!==state.current);
+  if(recTargets.length){
+    html += `<div style="font-weight:bold;margin-top:10px">🗺️ 制图师图册 · 返航</div>`;
+    recTargets.forEach(id=>{
+      const p = shortestPath(state.current, id);
+      if(!p || p.length<2) return;
+      const s = STATIONS[id];
+      const d = p.length-1;
+      html += `<button class="btn route-btn back" onclick="fastTravelTo(${id})">🗺️ 返航 → ${TILES[s.type].icon} ${s.name}（${s.x},${s.y}）<small>约 ${d} 天 · 口粮 -${d} · 磨损 -${d*3}（赶路会错过沿途事件）</small></button>`;
+    });
+  }
+  el.innerHTML=html;
+}
+
+function renderPrimary(){
+  const el = document.getElementById('primary-zone');
+  if(state.phase==='action'){
+    const label = state.breakdown ? '🌙 休息一晚（列车仍故障，明日继续修）' : '🌙 结束今天（结算口粮）';
+    el.innerHTML = `<button class="btn primary danger" onclick="endDay()">${label}</button>`;
+  } else {
+    el.innerHTML='';
+  }
+}
+
+function renderActions(){
+  const el = document.getElementById('actions');
+  if(state.phase!=='action'){ el.innerHTML=''; return; }
+  const st = cur();
+  const t = TILES[st.type];
+  const resNow = st.resources && state.surveyed[state.current] ? `  ⛏️${st.resources}` : '';
+  let html = `<div style="font-weight:bold;margin:4px 0 2px">📍 ${t.icon} ${st.name}（${st.x},${st.y}）— ${t.desc}${resNow}</div>`;
+  for(const k in ACTIONS){
+    const a=ACTIONS[k];
+    const ok=a.can();
+    const roleName=ROLES[a.role].name;
+    let extra = (k==='survey' && state.weather && state.weather.effect==='wind') ? '（狂风失效）' : '';
+    html += `<button class="btn" ${ok?'':'disabled'} onclick="doAction('${k}')">${a.name}（-${a.cost}体力）</button>
+             <div class="action-label">${roleName} · ${a.desc}${extra}</div>`;
+  }
+  // 下车冒险（两段式：先选角色）
+  const canV = canVenture();
+  if(canV){
+    if(!state.ventureMode){
+      const vCost = 5 + 3*state.ventureCount;
+      const vTip = (state.hour + vCost > 12) ? ' ⚠️会拖到夜里' : '';
+      html += `<button class="btn ok" onclick="toggleVenture(true)">🎒 下车冒险（约${vCost}h·-2体力）${vTip}</button>
+               <div class="action-label">选 1 人下车抽冒险牌：一天 12 小时，越晚越危险</div>`;
+    } else {
+      html += `<div style="font-weight:bold;margin-top:6px">🎒 派谁下车？（已耗时 ${state.hour}h/12h）</div>`;
+      for(const k in ROLES){
+        const ok = state.crew[k].hp>=2;
+        html += `<button class="btn ok" ${ok?'':'disabled'} onclick="ventureWith('${k}')">${ROLES[k].icon} ${ROLES[k].name}${ok?'（-2体力）':'（体力不足）'}</button>`;
+      }
+      for(let i=0;i<state.npcs.length;i++){
+        html += `<button class="btn" onclick="ventureWithNpc(${i})">${state.npcs[i].name}（不耗体力·难料）</button>`;
+      }
+      html += `<button class="btn" onclick="toggleVenture(false)">← 取消</button>`;
+    }
+  } else {
+    const why = (state.weather && state.weather.effect==='blizzard') ? '（暴雪天不能下车）' : '（此地不宜冒险）';
+    html += `<button class="btn" disabled>🎒 下车冒险${why}</button>`;
+  }
+  el.innerHTML=html;
+}
+
+function toggleVenture(on){
+  state.ventureMode = on;
+  renderActions();
+}
+
+function renderMap(){
+  const c = document.getElementById('map');
+  const ctx = c.getContext('2d');
+  const W=900, H=260;
+  c.width = W; c.height = H;
+  ctx.clearRect(0,0,W,H);
+  ctx.font='22px "Segoe UI Emoji","Segoe UI","Microsoft YaHei"';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  // 缩放坐标
+  const px = id => 60 + STATIONS[id].x*7.4;
+  const py = id => H/2 + STATIONS[id].y*3.2;
+  // 连线
+  ctx.lineWidth=5; ctx.strokeStyle='#5a4a2f';
+  const seenLinks = {};
+  STATIONS.forEach(s=>{
+    s.links.forEach(t=>{
+      const key = Math.min(s.id,t)+'-'+Math.max(s.id,t);
+      if(seenLinks[key]) return; seenLinks[key]=true;
+      ctx.beginPath();
+      ctx.moveTo(px(s.id), py(s.id));
+      ctx.lineTo(px(t), py(t));
+      ctx.stroke();
+    });
+  });
+  // 站
+  STATIONS.forEach(s=>{
+    const x=px(s.id), y=py(s.id);
+    const revealed = state.revealed[s.id];
+    // 迷雾背景
+    ctx.fillStyle = revealed ? '#efe0b8' : '#6b5b3f';
+    ctx.strokeStyle = (s.id===state.current) ? '#8a5a2b' : '#a07a45';
+    ctx.lineWidth = (s.id===state.current) ? 3 : 1;
+    ctx.beginPath();
+    ctx.arc(x,y,23,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    if(revealed){
+      ctx.fillStyle='#3d2f1e';
+      ctx.font='22px "Segoe UI Emoji","Segoe UI","Microsoft YaHei"';
+      ctx.fillText(TILES[s.type].icon, x, y-6);
+      ctx.font='10px "Segoe UI","Microsoft YaHei"';
+      const showCoord = state.recorded.includes(s.id) || s.id===state.current;
+      ctx.fillText(showCoord ? `(${s.x},${s.y})` : '坐标未记录', x, y+12);
+      // 资源标注（测绘后可见）
+      if(s.resources){
+        ctx.font='9px "Segoe UI","Microsoft YaHei"';
+        ctx.fillText(state.surveyed[s.id] ? s.resources : '资源??', x, y+24);
+      }
+      ctx.font='22px "Segoe UI Emoji","Segoe UI","Microsoft YaHei"';
+    } else {
+      ctx.fillStyle='#a89a7a';
+      ctx.font='20px "Segoe UI Emoji","Segoe UI","Microsoft YaHei"';
+      ctx.fillText('?', x, y);
+    }
+    // 已记录旗标
+    if(state.recorded.includes(s.id)){
+      ctx.font='16px "Segoe UI Emoji","Segoe UI"';
+      ctx.fillText('🚩', x+16, y-20);
+    }
+    // 列车
+    if(s.id===state.current){
+      ctx.font='26px "Segoe UI Emoji","Segoe UI"';
+      ctx.fillText('🚂', x, y-40);
+    }
+  });
+  // 支线说明
+  ctx.fillStyle='#6b4f2a';
+  ctx.font='11px "Segoe UI","Microsoft YaHei"';
+  ctx.fillText('支线A：岔口2 → 山村 → 废墟 → 并回岔口5', px(8), py(8)+40);
+  ctx.fillText('支线B：岔口5 → 林区 → 湖畔村 → 并回终点', px(10), py(10)-40);
+}
+
+function renderLog(){
+  const el = document.getElementById('log');
+  el.innerHTML = state.log.map(l=>`<li class="${l.cls}">${l.msg}</li>`).join('');
+}
+
+/* ================= 启动 ================= */
+newGame();
+</script>
+</body>
+</html>
