@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪国列车 · Art Bible 实验室</title>
+<style>
+  :root{
+    --bg:#171a21; --bg2:#1e222b; --bg3:#262b36; --line:#333a48;
+    --fg:#e8eaf0; --fg2:#a8b0c0; --acc:#d98a4a; --acc2:#6fa8dc; --ok:#5fbf7f;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.6 "Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;overflow:hidden}
+  #app{display:flex;height:100vh}
+
+  /* ---------- 左侧参数面板 ---------- */
+  #panel{width:330px;flex:0 0 330px;background:var(--bg2);border-right:1px solid var(--line);overflow-y:auto;padding:0 0 60px}
+  #panel::-webkit-scrollbar{width:9px}
+  #panel::-webkit-scrollbar-thumb{background:#39404f;border-radius:5px}
+  .brand{padding:14px 14px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg2);z-index:5}
+  .brand h1{margin:0;font-size:15px;letter-spacing:.4px}
+  .brand p{margin:4px 0 0;font-size:11px;color:var(--fg2)}
+  details.intro{margin:8px 12px 4px;background:var(--bg3);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+  details.intro summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:12px;outline:none}
+  details.intro p{font-size:11.5px;color:var(--fg2);margin:7px 0 0}
+  details.intro b{color:var(--fg)}
+
+  .sec{border-bottom:1px solid var(--line);padding:10px 12px 12px}
+  .sec h2{margin:0 0 9px;font-size:12px;color:var(--acc2);letter-spacing:.5px;font-weight:700}
+  .sec .hint{font-size:10.5px;color:#7d8698;margin:-4px 0 9px;line-height:1.5}
+  .row{margin:0 0 9px}
+  .row .lb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;margin-bottom:3px}
+  .row .lb span:first-child{color:#c8cedb}
+  .row .val{font-family:var(--mono);font-size:10.5px;color:var(--acc);white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;width:100%;height:16px;background:transparent;margin:0;display:block}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;background:#3a4252;border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-4.5px;border-radius:50%;background:var(--acc);border:0;cursor:pointer}
+  input[type=color]{width:100%;height:24px;border:1px solid var(--line);border-radius:5px;background:#000;padding:0;cursor:pointer}
+  select{width:100%;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-size:11.5px;outline:none}
+  .colors{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .colors .cl{font-size:10px;color:#9aa3b4;margin-bottom:2px}
+  .chk{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#c8cedb;margin:0 0 6px;cursor:pointer}
+  .chk input{accent-color:var(--acc);width:14px;height:14px}
+  .derived{background:#14171d;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-family:var(--mono);font-size:10.5px;color:#9fe3b4;line-height:1.7;white-space:pre-wrap}
+
+  /* ---------- 右侧舞台 ---------- */
+  #main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  #topbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+  #topbar .t{font-size:11.5px;color:var(--fg2);margin-right:2px}
+  button{background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:11.5px;cursor:pointer;transition:.12s}
+  button:hover{background:#323947;border-color:#4a5468}
+  button.acc{background:var(--acc);border-color:var(--acc);color:#241505;font-weight:700}
+  button.acc:hover{background:#e79a5c}
+  button.ok{background:#24402f;border-color:#37604a;color:#a8e8bf}
+  #stageWrap{flex:1;overflow:auto;padding:14px;background:
+    linear-gradient(45deg,#14161b 25%,transparent 25%,transparent 75%,#14161b 75%) 0 0/22px 22px,
+    linear-gradient(45deg,#14161b 25%,#1a1d23 25%,#1a1d23 75%,#14161b 75%) 11px 11px/22px 22px}
+  canvas#stage{display:block;border-radius:6px;box-shadow:0 8px 34px rgba(0,0,0,.55);background:#000}
+  #bottom{border-top:1px solid var(--line);background:var(--bg2);padding:10px 12px;display:grid;grid-template-columns:280px 1fr;gap:12px;height:250px;flex:0 0 250px}
+  #thumbBox{display:flex;flex-direction:column;gap:6px}
+  #thumbBox .cap{font-size:10.5px;color:var(--fg2)}
+  #thumbBox canvas{border:1px solid var(--line);border-radius:4px;background:#000;image-rendering:auto}
+  #outBox{display:flex;flex-direction:column;min-width:0}
+  .tabs{display:flex;gap:6px;margin-bottom:7px}
+  .tabs button.on{background:var(--acc);border-color:var(--acc);color:#241505;font-weight:700}
+  pre#out{flex:1;margin:0;overflow:auto;background:#14171d;border:1px solid var(--line);border-radius:6px;padding:9px 11px;font-family:var(--mono);font-size:11px;line-height:1.65;color:#cfd6e2;white-space:pre-wrap;word-break:break-word}
+  pre#out::-webkit-scrollbar{width:9px}pre#out::-webkit-scrollbar-thumb{background:#39404f;border-radius:5px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2c3441;border:1px solid #4a5468;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+  .toast.on{opacity:1;bottom:36px}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div class="brand">
+      <h1>雪国列车 · Art Bible 实验室</h1>
+      <p>拖左边滑块 → 右边实时看。所有数值会同步变成你的 AI 生图 prompt。</p>
+    </div>
+
+    <details class="intro" open>
+      <summary>Art Bible 是什么？（30 秒版）</summary>
+      <p>就是<b>一张写死的规格表</b>，让第 1 张图和第 40 张图长得像同一个世界。</p>
+      <p>AI 出图最怕的不是画得丑，是<b>一致性漂移</b>：光源每张都换方向、雪原每张都换个白、两块地形拼不上。这些只能靠"上游规格"管住，后期修不动。</p>
+      <p>下面七组旋钮 = Art Bible 的七类条款。你调的时候注意：<b>你要选的不是"好不好看"，是"能不能被复制 40 次"。</b></p>
+    </details>
+
+    <div id="knobs"></div>
+  </aside>
+
+  <main id="main">
+    <div id="topbar">
+      <span class="t">预设：</span>
+      <button data-preset="dontstarve">饥荒手绘（基准）</button>
+      <button data-preset="civ">文明6 俯视</button>
+      <button data-preset="polarnight">极夜煤油灯</button>
+      <button data-preset="blizzard">暴雪封路</button>
+      <button data-preset="realistic">写实反例（别选）</button>
+      <span style="flex:1"></span>
+      <button id="btnNewTerrain">换一张地形</button>
+      <button id="btnReset">重置</button>
+    </div>
+
+    <div id="stageWrap"><canvas id="stage"></canvas></div>
+
+    <div id="bottom">
+      <div id="thumbBox">
+        <div class="cap">游戏内真实尺寸预览（25%）<br>AI 图缩到这个大小还能读吗？</div>
+        <canvas id="thumb"></canvas>
+      </div>
+      <div id="outBox">
+        <div class="tabs">
+          <button class="on" data-tab="prompt">AI 生图 Prompt</button>
+          <button data-tab="spec">Art Bible 规格卡</button>
+          <button data-tab="readout">这张图的实测数据</button>
+          <span style="flex:1"></span>
+          <button id="btnCopy">复制当前内容</button>
+          <button id="btnExportJson">导出 JSON</button>
+          <button id="btnImportJson">导入 JSON</button>
+          <button id="btnExportPng" class="acc">导出 PNG</button>
+          <input type="file" id="fileJson" accept=".json" style="display:none">
+        </div>
+        <pre id="out"></pre>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   雪国列车 · Art Bible 实验室
+   零依赖单文件。目的：把 Art Bible 的抽象条款变成能拖的滑块 + 看得见的地图。
+   设计依据：snowtrain-design-doc-v2（迷雾一次性 / 煤油灯 / 伪3D地点 / 制图师测绘）
+   ========================================================================= */
+
+const W = 1000, H = 620;          // 舞台逻辑尺寸（CSS px）
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const $ = (s, r) => (r || document).querySelector(s);
+
+/* roundRect 兜底（老版 Edge / 部分内核不支持） */
+if (!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    var rr = Math.min(typeof r === 'number' ? r : 0, w/2, h/2);
+    this.moveTo(x+rr,y);
+    this.arcTo(x+w,y,x+w,y+h,rr); this.arcTo(x+w,y+h,x,y+h,rr);
+    this.arcTo(x,y+h,x,y,rr);     this.arcTo(x,y,x+w,y,rr);
+    this.closePath(); return this;
+  };
+}
+
+/* ---------------- 状态 ---------------- */
+const DEFAULTS = {
+  terrainSeed: 20260915,
+  // A 尺度与网格
+  gridPx: 64, cellMeters: 20, jitter: 0.38,
+  // B 色板
+  cPaper:'#e7d9bb', cSnow:'#e4ebf2', cIce:'#c6d6e3', cForest:'#4a5a50',
+  cRock:'#5b6472', cRail:'#6e5b45', cInk:'#3a3226', cAccent:'#b4552f',
+  sat: 0.86, bri: 1.0, con: 1.06,
+  // C 笔触与材质
+  outlineW: 2.2, detailW: 1.0, grain: 0.42, stain: 0.3,
+  // D 镜头与投影
+  proj: 'iso', lightAngle: 45, shadowLen: 9,
+  // E 光照与时间
+  hour: 21, lanternR: 0.42, lanternAt: 'tl', lanternPower: 0.95, cLantern: '#ffc470',
+  // F 迷雾与测绘
+  cFog:'#8e9aab', fogDensity: 0.84, fogFeather: 26,
+  revealCorridor: 2.5, surveyRadius: 3.5, revealPOI: true,
+  trainIdx: 4,
+  // G 天气
+  weather: 'snow', snowDensity: 0.5, windAngle: -18, particleSpeed: 1.2, auroraAmt: 0.5,
+  // H 显示开关
+  showGrid:false, showRail:true, showLabels:true, showFog:true, showLight:true,
+  showWeather:true, showSurvey:false
+};
+
+const LS_KEY = 'snowtrain-artbible-v1';
+let S = Object.assign({}, DEFAULTS);
+try { const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (saved && typeof saved === 'object') S = Object.assign(S, saved); } catch (e) {}
+
+/* ---------------- 控件配置 ---------------- */
+const KNOBS = [
+  { sec:'A · 尺度与网格', hint:'像素是美术/切图单位，米是玩法刻度，两者刻意解耦——但各自在全项目内只能有一套，出现第二套就全拼不上。', items:[
+    { k:'gridPx', t:'承载网格（一格 = 多少像素）', min:24, max:140, step:2, f:v=>v+' px' },
+    { k:'cellMeters', t:'一格代表的里程（玩法刻度，与像素解耦）', min:5, max:500, step:5, f:v=>v+' m / 格' },
+    { k:'jitter', t:'边缘不规则度（手绘感）', min:0, max:1, step:0.02, f:v=>v.toFixed(2) },
+    { k:'trainIdx', t:'列车当前位置（第几站）', min:0, max:11, step:1, f:v=>'第 '+(v+1)+' 站' }
+  ]},
+  { sec:'B · 色板', hint:'主色越少越整齐。雪原不是白色，是灰蓝紫；写死 HEX 才能喂给 AI。', items:[
+    { k:'cPaper', t:'纸底', type:'color' }, { k:'cSnow', t:'雪原', type:'color' },
+    { k:'cIce', t:'冰面 / 低地', type:'color' }, { k:'cForest', t:'林线', type:'color' },
+    { k:'cRock', t:'山岩', type:'color' }, { k:'cRail', t:'铁轨', type:'color' },
+    { k:'cInk', t:'描边墨色', type:'color' }, { k:'cAccent', t:'强调色（站点标记）', type:'color' },
+    { k:'sat', t:'全局饱和度', min:0, max:1.6, step:0.02, f:v=>v.toFixed(2) },
+    { k:'bri', t:'全局明度', min:0.6, max:1.5, step:0.02, f:v=>v.toFixed(2) },
+    { k:'con', t:'全局对比', min:0.6, max:1.6, step:0.02, f:v=>v.toFixed(2) }
+  ]},
+  { sec:'C · 笔触与材质', hint:'饥荒风的灵魂是粗描边 + 手绘笔触，不是"画风"这个词。', items:[
+    { k:'outlineW', t:'轮廓线宽', min:0, max:6, step:0.1, f:v=>v.toFixed(1)+' px' },
+    { k:'detailW', t:'细节线宽', min:0, max:3, step:0.1, f:v=>v.toFixed(1)+' px' },
+    { k:'grain', t:'羊皮纸颗粒', min:0, max:1, step:0.02, f:v=>Math.round(v*100)+'%' },
+    { k:'stain', t:'做旧污渍', min:0, max:1, step:0.02, f:v=>Math.round(v*100)+'%' }
+  ]},
+  { sec:'D · 镜头与投影', hint:'文档里地点要"像大富翁的伪3D"。混排能不能成立，只看这一组统一不统一。', items:[
+    { k:'proj', t:'投影方式', type:'select', opts:[['top','正交俯视（全平）'],['iso','80° 斜俯视（地点伪3D）']] },
+    { k:'lightAngle', t:'全局光源方向（光源所在方位）', min:0, max:360, step:5, f:v=>v+'° '+lightDirLabel(v) },
+    { k:'shadowLen', t:'阴影长度', min:0, max:24, step:1, f:v=>v+' px' }
+  ]},
+  { sec:'E · 光照与时间', hint:'文档：夜晚地图只剩左上角煤油灯亮，中午光源直射。所以光照必须是独立一层。', items:[
+    { k:'hour', t:'一天中的时刻', min:0, max:23, step:1, f:v=>String(v).padStart(2,'0')+':00' },
+    { k:'lanternAt', t:'煤油灯位置', type:'select', opts:[['tl','左上角（文档原案）'],['train','跟着列车走']] },
+    { k:'lanternR', t:'煤油灯照亮半径', min:0.05, max:1.2, step:0.01, f:v=>v.toFixed(2) },
+    { k:'lanternPower', t:'煤油灯亮度', min:0, max:1, step:0.02, f:v=>Math.round(v*100)+'%' },
+    { k:'cLantern', t:'灯光颜色', type:'color' }
+  ]},
+  { sec:'F · 迷雾与测绘', hint:'文档：迷雾是一次性的，探过一次就永久享有情报。所以"探过"要留痕。制图师的价值就藏在这两个半径里。', items:[
+    { k:'cFog', t:'迷雾颜色', type:'color' },
+    { k:'fogDensity', t:'迷雾浓度', min:0, max:1, step:0.02, f:v=>Math.round(v*100)+'%' },
+    { k:'fogFeather', t:'迷雾边缘羽化', min:0, max:70, step:2, f:v=>v+' px' },
+    { k:'revealCorridor', t:'列车走廊宽度（经过即见）', min:0.5, max:7, step:0.25, f:v=>v+' 格' },
+    { k:'surveyRadius', t:'制图师测绘半径（要记录才有）', min:0, max:9, step:0.25, f:v=>v+' 格' },
+    { k:'revealPOI', t:'仅显示被测绘记录过的地点与资源', type:'check' },
+    { k:'showSurvey', t:'显示测绘范围圈（调试用）', type:'check' }
+  ]},
+  { sec:'G · 天气', hint:'文档：暴雪粒子发射器更猛烈、有风就往一个方向漂、极光飘在地图上。天气是独立叠层，不改底图。', items:[
+    { k:'weather', t:'天气类型', type:'select', opts:[
+      ['clear','晴朗天'],['snow','小雪天'],['snowstorm','暴雪天'],['blizzard','暴风雪'],
+      ['hail','冰雹天'],['icefog','冰雾天'],['aurora','夜晚的极光'],['moon','月光夜'] ] },
+    { k:'snowDensity', t:'粒子密度', min:0, max:1, step:0.02, f:v=>Math.round(v*100)+'%' },
+    { k:'windAngle', t:'风向偏移', min:-55, max:55, step:1, f:v=>v+'°' },
+    { k:'particleSpeed', t:'粒子速度', min:0, max:3, step:0.05, f:v=>v.toFixed(2)+'×' },
+    { k:'auroraAmt', t:'极光强度', min:0, max:1, step:0.02, f:v=>Math.round(v*100)+'%' }
+  ]},
+  { sec:'H · 显示开关', hint:'这些不影响 AI prompt，只影响你怎么看。', items:[
+    { k:'showGrid', t:'显示承载网格', type:'check' },
+    { k:'showRail', t:'显示铁轨', type:'check' },
+    { k:'showLabels', t:'显示地点名', type:'check' },
+    { k:'showFog', t:'显示迷雾', type:'check' },
+    { k:'showLight', t:'显示昼夜光照', type:'check' },
+    { k:'showWeather', t:'显示天气叠层', type:'check' }
+  ]}
+];
+
+/* ---------------- 地图数据（模拟策划的 L0 结构层） ---------------- */
+const POI_TYPES = [
+  { n:'雪原车站', kind:'station' }, { n:'废弃村落', kind:'village' },
+  { n:'冰封医院', kind:'hospital' }, { n:'观测站遗址', kind:'ruin' },
+  { n:'补给营地', kind:'camp' },    { n:'无线电塔', kind:'tower' },
+  { n:'隧道口',   kind:'tunnel' },  { n:'冰湖渡口', kind:'lake' },
+  { n:'断桥',     kind:'bridge' },  { n:'废弃矿区', kind:'mine' },
+  { n:'狩猎营地', kind:'camp' },    { n:'方舟哨站', kind:'station' }
+];
+const RES_TAGS = [['口粮'],['铁煤'],['药品'],['情报'],['燃料'],['口粮','铁煤'],['药品','情报'],[]];
+
+let NODES = [], BRANCH = null;
+function buildNodes(){
+  NODES = [];
+  const m = 78;
+  for (let i=0;i<12;i++){
+    const x = m + i*(W-2*m)/11;
+    const y = H*0.52 + Math.sin(i*0.95 + 0.6)*H*0.21 + (hash(i*3+1,i*7+2,S.terrainSeed)-0.5)*46;
+    NODES.push({ i, x, y, poi: POI_TYPES[i % POI_TYPES.length], res: RES_TAGS[i % RES_TAGS.length] });
+  }
+  BRANCH = { x: NODES[4].x + 26, y: NODES[4].y - 96, poi:{ n:'岔路·雪崩隘口', kind:'tunnel' }, res:['铁煤'] };
+}
+
+/* ---------------- 工具 ---------------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hash(a,b,s){
+  let t = Math.imul(a|0, 73856093) ^ Math.imul(b|0, 19349663) ^ Math.imul(s|0, 83492791);
+  t = Math.imul(t ^ (t>>>13), 1274126177);
+  return ((t ^ (t>>>16)) >>> 0) / 4294967296;
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function hex2rgb(h){
+  const s = h.replace('#','');
+  return [parseInt(s.substr(0,2),16),parseInt(s.substr(2,2),16),parseInt(s.substr(4,2),16)];
+}
+function rgba(h,a){ const c=hex2rgb(h); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+function mix(h1,h2,t){ const a=hex2rgb(h1),b=hex2rgb(h2); return 'rgb('+Math.round(lerp(a[0],b[0],t))+','+Math.round(lerp(a[1],b[1],t))+','+Math.round(lerp(a[2],b[2],t))+')'; }
+function shade(h,t){ return t<0 ? mix(h,'#000000',-t) : mix(h,'#ffffff',t); }
+function dist(ax,ay,bx,by){ const dx=ax-bx, dy=ay-by; return Math.sqrt(dx*dx+dy*dy); }
+/* 光源所在方位（人话）：阴影偏移方向是 (cos,sin)，光源在相反侧；画布 y 轴向下 */
+function lightDirLabel(deg){
+  const a = deg*Math.PI/180;
+  const lx = -Math.cos(a), ly = -Math.sin(a);
+  const h = lx > 0.35 ? '右' : (lx < -0.35 ? '左' : '');
+  const v = ly > 0.35 ? '下' : (ly < -0.35 ? '上' : '');
+  return (h + v) || '正上方';   // 中文方位横向在前：左上 / 右上 / 左下 / 右下
+}
+
+/* ---------------- 地形高度场 ---------------- */
+let HGRID = null, HCOLS = 0, HROWS = 0, HKEY = '';
+function buildHeight(cols, rows){
+  const key = cols+'_'+rows+'_'+S.terrainSeed;
+  if (HKEY === key && HGRID) return;
+  const rnd = mulberry32(S.terrainSeed);
+  let h = new Float32Array(cols*rows);
+  for (let i=0;i<h.length;i++) h[i] = rnd();
+  for (let p=0;p<4;p++){
+    const n = new Float32Array(cols*rows);
+    for (let y=0;y<rows;y++) for (let x=0;x<cols;x++){
+      let s=0,c=0;
+      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++){
+        const yy=y+dy, xx=x+dx;
+        if (yy<0||xx<0||yy>=rows||xx>=cols) continue;
+        s += h[yy*cols+xx]; c++;
+      }
+      n[y*cols+x] = s/c;
+    }
+    h = n;
+  }
+  let mn=Infinity, mx=-Infinity;
+  for (let i=0;i<h.length;i++){ if(h[i]<mn)mn=h[i]; if(h[i]>mx)mx=h[i]; }
+  const rg = (mx-mn)||1;
+  for (let i=0;i<h.length;i++) h[i] = (h[i]-mn)/rg;
+  HGRID = h; HCOLS = cols; HROWS = rows; HKEY = key;
+}
+function terrainAt(cx,cy){
+  const v = HGRID[cy*HCOLS+cx];
+  if (v < 0.34) return 0;   // 冰面 / 低地
+  if (v < 0.62) return 1;   // 雪原
+  if (v < 0.80) return 2;   // 林线
+  return 3;                 // 山岩
+}
+
+/* ---------------- 离屏画布 ---------------- */
+function mkCanvas(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+const base = mkCanvas(W*DPR, H*DPR);   // 底图（纸+地形+铁轨+地点+网格）
+const fogC = mkCanvas(W*DPR, H*DPR);   // 迷雾层
+const darkC= mkCanvas(W*DPR, H*DPR);   // 昼夜/灯光层
+const stage= $('#stage'), sctx = stage.getContext('2d');
+const thumb= $('#thumb'), tctx = thumb.getContext('2d');
+stage.width = W*DPR; stage.height = H*DPR;
+stage.style.width = W+'px'; stage.style.height = H+'px';
+sctx.setTransform(DPR,0,0,DPR,0,0);
+thumb.width = Math.round(W*0.25); thumb.height = Math.round(H*0.25);
+
+let baseKey='', fogKey='', darkKey='';
+
+/* =========================================================================
+   1) 底图：纸底 → 地形块 → 等高线 → 网格 → 铁轨 → 地点 → 标签 → 做旧
+   ========================================================================= */
+function buildBase(){
+  const g = base.getContext('2d');
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+
+  // --- 纸底 ---
+  g.fillStyle = S.cPaper;
+  g.fillRect(0,0,W,H);
+
+  // --- 地形 ---
+  const gp = S.gridPx;
+  const cols = Math.max(4, Math.floor(W/gp)), rows = Math.max(4, Math.floor(H/gp));
+  const offX = (W - cols*gp)/2, offY = (H - rows*gp)/2;
+  buildHeight(cols, rows);
+  g.save(); g.translate(offX, offY);
+
+  // 顶点（按格点哈希抖动 → 相邻格共享顶点 → 无缝 & 手绘感）
+  const jit = S.jitter*gp*0.22;
+  const VX = [], VY = [];
+  for (let gy=0; gy<=rows; gy++){
+    VX.push([]); VY.push([]);
+    for (let gx=0; gx<=cols; gx++){
+      const edge = (gx===0||gy===0||gx===cols||gy===rows);
+      const jx = edge?0:(hash(gx,gy,S.terrainSeed)-0.5)*2*jit;
+      const jy = edge?0:(hash(gx+31,gy+917,S.terrainSeed+7)-0.5)*2*jit;
+      VX[gy].push(gx*gp+jx); VY[gy].push(gy*gp+jy);
+    }
+  }
+  const TCOL = [S.cIce, S.cSnow, S.cForest, S.cRock];
+  const T = new Uint8Array(cols*rows);
+  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) T[y*cols+x] = terrainAt(x,y);
+
+  // 填充（外扩 1px 防缝）
+  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++){
+    const t = T[y*cols+x];
+    g.fillStyle = TCOL[t];
+    g.beginPath();
+    g.moveTo(VX[y][x]-1, VY[y][x]-1);
+    g.lineTo(VX[y][x+1]+1, VY[y][x+1]-1);
+    g.lineTo(VX[y+1][x+1]+1, VY[y+1][x+1]+1);
+    g.lineTo(VX[y+1][x]-1, VY[y+1][x]+1);
+    g.closePath(); g.fill();
+  }
+
+  // 等高线：只画"地形类型分界"，这是地图读起来清楚的关键
+  if (S.outlineW > 0.05){
+    g.strokeStyle = rgba(S.cInk, 0.5);
+    g.lineWidth = S.outlineW*0.55;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    for (let y=0;y<rows;y++) for (let x=0;x<cols;x++){
+      const t = T[y*cols+x];
+      if (x+1<cols && T[y*cols+x+1]!==t){ g.moveTo(VX[y][x+1],VY[y][x+1]); g.lineTo(VX[y+1][x+1],VY[y+1][x+1]); }
+      if (y+1<rows && T[(y+1)*cols+x]!==t){ g.moveTo(VX[y+1][x],VY[y+1][x]); g.lineTo(VX[y+1][x+1],VY[y+1][x+1]); }
+    }
+    g.stroke();
+  }
+  g.restore();
+
+  // --- 承载网格 ---
+  if (S.showGrid){
+    g.save();
+    g.strokeStyle = rgba(S.cInk, 0.16); g.lineWidth = 1;
+    g.beginPath();
+    for (let x=offX%gp; x<W; x+=gp){ g.moveTo(Math.round(x)+.5,0); g.lineTo(Math.round(x)+.5,H); }
+    for (let y=offY%gp; y<H; y+=gp){ g.moveTo(0,Math.round(y)+.5); g.lineTo(W,Math.round(y)+.5); }
+    g.stroke();
+    g.fillStyle = rgba(S.cInk, 0.4); g.font = '9px ui-monospace,monospace';
+    let ci = 0;
+    for (let x=offX+gp/2; x<W; x+=gp){ let ri=0; for (let y=offY+gp/2; y<H; y+=gp){ if(ri%2===0&&ci%2===0) g.fillText(String.fromCharCode(65+(ci%26))+String(ri+1), x-6, y+3); ri++; } ci++; }
+    g.restore();
+  }
+
+  // --- 纸纹与做旧（叠在地形上，模拟"统一材质层"） ---
+  const rnd = mulberry32(S.terrainSeed+555);
+  if (S.grain > 0.01){
+    const n = Math.round(S.grain*26000);
+    g.save();
+    for (let i=0;i<n;i++){
+      const x = rnd()*W, y = rnd()*H, a = 0.03+rnd()*0.09;
+      g.fillStyle = rnd()<0.5 ? 'rgba(255,255,255,'+a+')' : 'rgba(60,44,26,'+a+')';
+      g.fillRect(x, y, 1+rnd()*1.6, 1+rnd()*1.6);
+    }
+    g.restore();
+  }
+  if (S.stain > 0.01){
+    g.save();
+    for (let i=0;i<9;i++){
+      const x = rnd()*W, y = rnd()*H, r = 90+rnd()*230;
+      const gr = g.createRadialGradient(x,y,0,x,y,r);
+      gr.addColorStop(0, 'rgba(120,86,44,'+(0.10*S.stain)+')');
+      gr.addColorStop(1, 'rgba(120,86,44,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    }
+    g.restore();
+  }
+
+  // --- 铁轨 ---
+  if (S.showRail) drawRail(g);
+
+  // --- 地点 ---
+  drawPOIs(g);
+
+  // --- 暗角 ---
+  const vg = g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.78);
+  vg.addColorStop(0,'rgba(40,28,12,0)'); vg.addColorStop(1,'rgba(40,28,12,0.30)');
+  g.fillStyle = vg; g.fillRect(0,0,W,H);
+}
+
+function drawRail(g){
+  const pts = NODES.map(n=>[n.x,n.y]);
+  const draw = (arr)=>{
+    // 底衬（深色，拉开与雪原的对比）
+    g.lineCap='round'; g.lineJoin='round';
+    g.strokeStyle = rgba(S.cInk, 0.35); g.lineWidth = S.outlineW*0.9 + 3.4;
+    g.beginPath(); g.moveTo(arr[0][0],arr[0][1]);
+    for (let i=1;i<arr.length;i++) g.lineTo(arr[i][0],arr[i][1]);
+    g.stroke();
+    // 主线
+    g.strokeStyle = S.cRail; g.lineWidth = S.outlineW*0.5 + 1.6;
+    g.beginPath(); g.moveTo(arr[0][0],arr[0][1]);
+    for (let i=1;i<arr.length;i++) g.lineTo(arr[i][0],arr[i][1]);
+    g.stroke();
+    // 枕木
+    g.strokeStyle = rgba(S.cInk, 0.42); g.lineWidth = Math.max(0.8, S.detailW*0.8);
+    g.beginPath();
+    for (let i=1;i<arr.length;i++){
+      const ax=arr[i-1][0], ay=arr[i-1][1], bx=arr[i][0], by=arr[i][1];
+      const L = dist(ax,ay,bx,by), ux=(bx-ax)/L, uy=(by-ay)/L, px=-uy, py=ux;
+      for (let d=6; d<L; d+=9){
+        const cx=ax+ux*d, cy=ay+uy*d, hw = 2.6+S.outlineW*0.35;
+        g.moveTo(cx-px*hw, cy-py*hw); g.lineTo(cx+px*hw, cy+py*hw);
+      }
+    }
+    g.stroke();
+  };
+  draw(pts);
+  if (BRANCH){
+    g.setLineDash([5,5]);
+    draw([[NODES[4].x,NODES[4].y],[BRANCH.x,BRANCH.y]]);
+    g.setLineDash([]);
+  }
+}
+
+function drawPOIs(g){
+  // 已记录判定：制图师记录过的节点才显示资源（对应"测绘师是列车的眼睛"）
+  const ang = S.lightAngle*Math.PI/180;
+  const sx = Math.cos(ang)*S.shadowLen, sy = Math.sin(ang)*S.shadowLen;
+  const gp = S.gridPx;
+  const surveyPx = S.surveyRadius*gp;
+
+  const paint = (n, isBranch)=>{
+    const visited = n.i<=S.trainIdx;
+    const surveyed = visited && S.surveyRadius>0;
+    const showFull = !S.revealPOI || surveyed;
+    const x = n.x, y = n.y;
+    const size = clamp(gp*0.52, 18, 40);
+
+    // 阴影（光源方向全局统一 —— 这一条不统一，画面立刻"一眼假"）
+    if (S.shadowLen>0){
+      g.fillStyle = 'rgba(24,30,44,'+(0.30)+')';
+      g.beginPath(); g.ellipse(x+sx, y+sy, size*0.5, size*0.26, 0, 0, 7); g.fill();
+    }
+    g.lineJoin='round'; g.lineCap='round';
+
+    if (S.proj === 'iso'){
+      // 伪3D：屋身 + 屋顶
+      const bw = size*0.72, bh = size*0.46, roofH = size*0.46;
+      g.fillStyle = shade(S.cPaper, -0.12);
+      g.strokeStyle = rgba(S.cInk,0.85); g.lineWidth = Math.max(1, S.outlineW*0.8);
+      g.beginPath();
+      g.rect(x-bw/2, y-bh*0.35, bw, bh); g.fill(); g.stroke();
+      g.fillStyle = showFull ? S.cAccent : shade(S.cAccent,-0.45);
+      g.beginPath();
+      g.moveTo(x-bw/2-size*0.09, y-bh*0.35);
+      g.lineTo(x, y-bh*0.35-roofH);
+      g.lineTo(x+bw/2+size*0.09, y-bh*0.35);
+      g.closePath(); g.fill(); g.stroke();
+    } else {
+      // 正交俯视：平面方块 + 内标
+      g.fillStyle = showFull ? S.cAccent : shade(S.cAccent,-0.45);
+      g.strokeStyle = rgba(S.cInk,0.85); g.lineWidth = Math.max(1, S.outlineW*0.8);
+      g.beginPath(); g.rect(x-size*0.3, y-size*0.3, size*0.6, size*0.6); g.fill(); g.stroke();
+      g.fillStyle = rgba(S.cPaper,0.9);
+      g.beginPath(); g.rect(x-size*0.11, y-size*0.11, size*0.22, size*0.22); g.fill();
+    }
+
+    // 标签
+    if (S.showLabels){
+      g.font = '600 11.5px "Microsoft YaHei",sans-serif';
+      const label = showFull ? n.poi.n : '未记录';
+      const tw = g.measureText(label).width;
+      g.fillStyle = 'rgba(232,222,198,0.90)';
+      g.fillRect(x-tw/2-5, y+size*0.62, tw+10, 16);
+      g.strokeStyle = rgba(S.cInk,0.35); g.lineWidth = 1;
+      g.strokeRect(x-tw/2-5, y+size*0.62, tw+10, 16);
+      g.fillStyle = S.cInk;
+      g.textAlign='left'; g.textBaseline='alphabetic';
+      g.fillText(label, x-tw/2, y+size*0.62+12);
+    }
+    // 资源点（只有记录过才可见 —— 制图师价值）
+    if (showFull && n.res && n.res.length){
+      n.res.forEach((r,k)=>{
+        const rx = x + size*0.62, ry = y - size*0.42 + k*11;
+        g.fillStyle = r==='口粮' ? '#8fae6a' : r==='铁煤' ? '#6f7a86' : r==='药品' ? '#b06a6a' : r==='情报' ? '#7d92b8' : '#c19a4e';
+        g.strokeStyle = rgba(S.cInk,0.7); g.lineWidth = 1;
+        g.beginPath(); g.arc(rx, ry, 3.6, 0, 7); g.fill(); g.stroke();
+      });
+    }
+    // 测绘范围圈（调试）
+    if (S.showSurvey && visited && S.surveyRadius>0){
+      g.setLineDash([4,4]);
+      g.strokeStyle = 'rgba(90,150,220,0.55)'; g.lineWidth = 1;
+      g.beginPath(); g.arc(x,y,surveyPx,0,7); g.stroke();
+      g.setLineDash([]);
+    }
+  };
+
+  NODES.forEach(n=>paint(n,false));
+  if (S.showRail && BRANCH) paint({ i:S.trainIdx, x:BRANCH.x, y:BRANCH.y, poi:BRANCH.poi, res:BRANCH.res }, true);
+  drawTrain(g);
+}
+
+let smokeT = 0;
+function drawTrain(g){
+  const n = NODES[clamp(S.trainIdx,0,NODES.length-1)];
+  const x = n.x, y = n.y - 2, s = clamp(S.gridPx*0.42, 16, 34);
+  g.save();
+  g.lineJoin='round'; g.lineCap='round';
+  // 阴影
+  const ang = S.lightAngle*Math.PI/180;
+  g.fillStyle='rgba(20,26,40,0.34)';
+  g.beginPath(); g.ellipse(x+Math.cos(ang)*S.shadowLen*1.2, y+s*0.42+Math.sin(ang)*S.shadowLen*0.6, s*1.1, s*0.3, 0, 0, 7); g.fill();
+  // 车体（机车 + 两节）
+  g.strokeStyle = rgba(S.cInk,0.92); g.lineWidth = Math.max(1.2, S.outlineW*0.9);
+  g.fillStyle = '#4b3a2f';
+  g.beginPath(); g.roundRect(x-s*1.15, y-s*0.42, s*0.86, s*0.62, 3); g.fill(); g.stroke();
+  g.fillStyle = '#6a5344';
+  g.beginPath(); g.roundRect(x-s*0.22, y-s*0.34, s*0.62, s*0.54, 2); g.fill(); g.stroke();
+  g.beginPath(); g.roundRect(x+s*0.46, y-s*0.34, s*0.62, s*0.54, 2); g.fill(); g.stroke();
+  // 烟囱 + 烟
+  g.fillStyle = '#2f2620';
+  g.beginPath(); g.rect(x-s*1.05, y-s*0.62, s*0.2, s*0.22); g.fill(); g.stroke();
+  const t = smokeT/1000;
+  for (let i=0;i<3;i++){
+    const p = ((t*0.55 + i/3) % 1);
+    g.fillStyle = 'rgba(228,236,246,'+(0.30*(1-p))+')';
+    g.beginPath(); g.arc(x-s*0.98 + Math.sin(p*6+i)*4 + S.windAngle*0.10*p*10, y-s*0.72 - p*s*1.15, 3+p*7, 0, 7); g.fill();
+  }
+  // 灯光标记
+  g.fillStyle = S.cLantern; g.beginPath(); g.arc(x+s*1.0, y-s*0.05, 2.6, 0, 7); g.fill();
+  g.restore();
+}
+
+/* =========================================================================
+   2) 迷雾层：一次性永久迷雾 —— 列车走过 = 永久清楚；制图师记录 = 额外开圈
+   ========================================================================= */
+function buildFog(){
+  const g = fogC.getContext('2d');
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+  g.fillStyle = rgba(S.cFog, S.fogDensity);
+  g.fillRect(0,0,W,H);
+
+  const gp = S.gridPx;
+  const offY = (H - Math.max(4,Math.floor(H/gp))*gp)/2;
+  const offX = (W - Math.max(4,Math.floor(W/gp))*gp)/2;
+
+  g.globalCompositeOperation = 'destination-out';
+  g.lineCap='round'; g.lineJoin='round';
+  g.filter = 'blur('+Math.max(0,S.fogFeather)+'px)';
+
+  // 列车走廊：经过即见（永久，因为 path 只到 trainIdx）
+  const pts = [];
+  for (let i=0;i<=S.trainIdx && i<NODES.length;i++) pts.push([NODES[i].x, NODES[i].y]);
+  if (pts.length){
+    g.strokeStyle = 'rgba(0,0,0,0.98)';
+    g.lineWidth = Math.max(6, S.revealCorridor*gp);
+    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for (let i=1;i<pts.length;i++) g.lineTo(pts[i][0],pts[i][1]);
+    if (pts.length===1) g.lineTo(pts[0][0]+0.1,pts[0][1]);
+    g.stroke();
+  }
+  // 制图师测绘：记录过的节点周围开圈
+  if (S.surveyRadius > 0){
+    g.fillStyle = 'rgba(0,0,0,0.95)';
+    for (let i=0;i<=S.trainIdx && i<NODES.length;i++){
+      g.beginPath(); g.arc(NODES[i].x, NODES[i].y, S.surveyRadius*gp, 0, 7); g.fill();
+    }
+  }
+  g.filter = 'none';
+  g.globalCompositeOperation = 'source-over';
+
+  // 迷雾自带一点"雪雾颗粒"，比纯色好看
+  const rnd = mulberry32(4242);
+  g.save();
+  for (let i=0;i<900;i++){
+    const x=rnd()*W, y=rnd()*H;
+    g.fillStyle = 'rgba(255,255,255,'+(0.05+rnd()*0.10)+')';
+    g.beginPath(); g.arc(x,y, 6+rnd()*22, 0, 7); g.fill();
+  }
+  g.restore();
+  void offX; void offY;
+}
+
+/* =========================================================================
+   3) 昼夜 / 煤油灯：独立叠层，绝不动底图
+   ========================================================================= */
+function dayFactor(hour){
+  const v = Math.sin((hour-6)/12*Math.PI);
+  return clamp(v, 0, 1);
+}
+const WEATHER = {
+  clear:    { label:'晴朗天',  snow:0,    haze:0,    aurora:0, dimMul:0.55, hail:0 },
+  snow:     { label:'小雪天',  snow:0.5,  haze:0.06, aurora:0, dimMul:1.00, hail:0 },
+  snowstorm:{ label:'暴雪天',  snow:0.92, haze:0.20, aurora:0, dimMul:1.10, hail:0 },
+  blizzard: { label:'暴风雪',  snow:1.0,  haze:0.26, aurora:0, dimMul:1.15, hail:0 },
+  hail:     { label:'冰雹天',  snow:0.75, haze:0.14, aurora:0, dimMul:1.20, hail:1 },
+  icefog:   { label:'冰雾天',  snow:0.12, haze:0.44, aurora:0, dimMul:0.95, hail:0 },
+  aurora:   { label:'夜晚的极光', snow:0.16, haze:0.05, aurora:1, dimMul:0.80, hail:0 },
+  moon:     { label:'月光夜',  snow:0.16, haze:0.03, aurora:0, dimMul:0.60, hail:0 }
+};
+function buildDark(){
+  const g = darkC.getContext('2d');
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,W,H);
+  const w = WEATHER[S.weather] || WEATHER.snow;
+  const dim = (1-dayFactor(S.hour))*0.86*w.dimMul;
+  if (dim <= 0.01){ darkKey = 'none'; return; }
+  g.fillStyle = 'rgba(9,13,28,'+clamp(dim,0,0.92)+')';
+  g.fillRect(0,0,W,H);
+
+  // 在黑暗层上"挖洞" = 煤油灯的照亮范围
+  let cx = 0, cy = 0;
+  if (S.lanternAt === 'train'){ const n = NODES[clamp(S.trainIdx,0,NODES.length-1)]; cx = n.x; cy = n.y; }
+  const R = Math.max(40, S.lanternR*Math.min(W,H)*1.25);
+  g.globalCompositeOperation = 'destination-out';
+  const gr = g.createRadialGradient(cx,cy,0,cx,cy,R);
+  gr.addColorStop(0,   'rgba(0,0,0,'+S.lanternPower+')');
+  gr.addColorStop(0.45,'rgba(0,0,0,'+(S.lanternPower*0.72)+')');
+  gr.addColorStop(1,   'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.beginPath(); g.arc(cx,cy,R,0,7); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  darkKey = 'ok';
+}
+
+/* =========================================================================
+   4) 天气粒子
+   ========================================================================= */
+let parts = [], hailParts = [];
+function rebuildParts(){
+  const w = WEATHER[S.weather] || WEATHER.snow;
+  const density = clamp(S.snowDensity, 0, 1);
+  const n = Math.round(density * 620);
+  parts = [];
+  const rnd = mulberry32(7717);
+  for (let i=0;i<n;i++) parts.push({ x:rnd()*W, y:rnd()*H, r:0.7+rnd()*2.1, sp:0.4+rnd()*0.9, ph:rnd()*6.3 });
+  hailParts = [];
+  if (w.hail) for (let i=0;i<150;i++) hailParts.push({ x:rnd()*W, y:rnd()*H, sp:5+rnd()*7, r:1.4+rnd()*1.6 });
+}
+
+/* =========================================================================
+   5) 合成一帧
+   ========================================================================= */
+let hue = 0;
+function frame(){
+  smokeT += 16; hue += 0.006;
+
+  const bKey = [S.terrainSeed,S.gridPx,S.jitter,S.cPaper,S.cSnow,S.cIce,S.cForest,S.cRock,S.cRail,S.cInk,S.cAccent,
+                S.outlineW,S.detailW,S.grain,S.stain,S.proj,S.lightAngle,S.shadowLen,
+                S.showGrid,S.showRail,S.showLabels,S.revealPOI,S.surveyRadius,S.showSurvey,S.trainIdx].join('|');
+  if (bKey !== baseKey){ buildBase(); baseKey = bKey; }
+
+  const fKey = [S.cFog,S.fogDensity,S.fogFeather,S.revealCorridor,S.surveyRadius,S.gridPx,S.trainIdx,S.terrainSeed].join('|');
+  if (fKey !== fogKey){ buildFog(); fogKey = fKey; }
+
+  const dKey = [S.hour,S.lanternR,S.lanternAt,S.lanternPower,S.weather,S.trainIdx].join('|');
+  if (dKey !== darkKey || darkKey===''){ buildDark(); darkKey = dKey; }
+
+  sctx.setTransform(DPR,0,0,DPR,0,0);
+  sctx.clearRect(0,0,W,H);
+
+  // 底图
+  sctx.drawImage(base, 0, 0, W, H);
+
+  // 迷雾
+  if (S.showFog) sctx.drawImage(fogC, 0, 0, W, H);
+
+  // 昼夜 + 灯光
+  const w = WEATHER[S.weather] || WEATHER.snow;
+  if (S.showLight){
+    sctx.drawImage(darkC, 0, 0, W, H);
+    // 暖色灯光晕
+    const dim = (1-dayFactor(S.hour))*0.86*w.dimMul;
+    if (dim > 0.02){
+      let cx=0, cy=0;
+      if (S.lanternAt==='train'){ const n=NODES[clamp(S.trainIdx,0,NODES.length-1)]; cx=n.x; cy=n.y; }
+      const R = Math.max(40, S.lanternR*Math.min(W,H)*1.25);
+      const gr = sctx.createRadialGradient(cx,cy,0,cx,cy,R);
+      gr.addColorStop(0, rgba(S.cLantern, 0.34*S.lanternPower));
+      gr.addColorStop(0.5, rgba(S.cLantern, 0.13*S.lanternPower));
+      gr.addColorStop(1, rgba(S.cLantern, 0));
+      sctx.save(); sctx.globalCompositeOperation='lighter';
+      sctx.fillStyle = gr; sctx.fillRect(0,0,W,H); sctx.restore();
+    }
+  }
+
+  // 天气
+  if (S.showWeather){
+    const wind = S.windAngle/55;
+    // 冰雾 / 霾
+    if (w.haze > 0.005){
+      sctx.save();
+      const gr = sctx.createLinearGradient(0,0,W,H);
+      gr.addColorStop(0,'rgba(226,234,244,'+w.haze+')');
+      gr.addColorStop(1,'rgba(206,218,232,'+(w.haze*0.75)+')');
+      sctx.fillStyle = gr; sctx.fillRect(0,0,W,H);
+      sctx.restore();
+    }
+    // 极光
+    const amt = Math.max(w.aurora, S.auroraAmt*(S.weather==='aurora'?1:0));
+    if (amt > 0.02){
+      sctx.save(); sctx.globalCompositeOperation='screen';
+      for (let b=0;b<3;b++){
+        const gr = sctx.createLinearGradient(0,0,0,H*0.7);
+        gr.addColorStop(0, 'rgba(120,240,190,0)');
+        gr.addColorStop(0.55,'rgba(120,240,190,'+(0.16*amt)+')');
+        gr.addColorStop(0.75,'rgba(130,170,250,'+(0.12*amt)+')');
+        gr.addColorStop(1, 'rgba(130,170,250,0)');
+        sctx.fillStyle = gr;
+        sctx.beginPath(); sctx.moveTo(0,0);
+        for (let x=0;x<=W;x+=14){
+          const y = H*0.14 + b*46 + Math.sin(x*0.011 + hue*2 + b)*30 + Math.sin(x*0.027 - hue*3)*12;
+          sctx.lineTo(x,y);
+        }
+        sctx.lineTo(W,0); sctx.closePath(); sctx.fill();
+      }
+      sctx.restore();
+    }
+    // 雪粒子
+    sctx.save();
+    sctx.fillStyle = 'rgba(255,255,255,0.85)';
+    const sp = S.particleSpeed;
+    for (const p of parts){
+      p.y += (0.5+p.sp)*sp*1.7;
+      p.x += wind*sp*2.4 + Math.sin(hue*3+p.ph)*0.5;
+      if (p.y > H+8){ p.y = -8; p.x = Math.random()*W; }
+      if (p.x > W+8) p.x = -8;
+      if (p.x < -8)  p.x = W+8;
+      sctx.beginPath(); sctx.arc(p.x,p.y,p.r,0,7); sctx.fill();
+    }
+    sctx.restore();
+    // 冰雹
+    if (hailParts.length){
+      sctx.save();
+      sctx.strokeStyle='rgba(255,255,255,0.75)'; sctx.lineWidth=1.4; sctx.lineCap='round';
+      sctx.beginPath();
+      for (const p of hailParts){
+        p.y += p.sp*sp; p.x += wind*sp*5;
+        if (p.y > H+10){ p.y=-10; p.x=Math.random()*W; }
+        sctx.moveTo(p.x,p.y); sctx.lineTo(p.x-1.6,p.y-6);
+      }
+      sctx.stroke(); sctx.restore();
+    }
+  }
+
+  // 导出/缩略图（节流）
+  if ((frameTick++ % 6) === 0){
+    tctx.save();
+    tctx.fillStyle='#000'; tctx.fillRect(0,0,thumb.width,thumb.height);
+    tctx.filter = filterStr();
+    tctx.drawImage(stage, 0,0, thumb.width, thumb.height);
+    tctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+let frameTick = 0;
+function filterStr(){ return 'saturate('+S.sat+') brightness('+S.bri+') contrast('+S.con+')'; }
+
+/* =========================================================================
+   6) 面板构建
+   ========================================================================= */
+function buildPanel(){
+  const host = $('#knobs');
+  let html = '';
+  KNOBS.forEach((sec, si)=>{
+    html += '<div class="sec" data-si="'+si+'"><h2>'+sec.sec+'</h2>';
+    if (sec.hint) html += '<div class="hint">'+sec.hint+'</div>';
+    sec.items.forEach(it=>{
+      const id = 'k_'+it.k;
+      if (it.type === 'color'){
+        html += '<div class="row"><div class="lb"><span>'+it.t+'</span><span class="val" data-v="'+it.k+'">'+S[it.k]+'</span></div>'
+              + '<input type="color" id="'+id+'" data-k="'+it.k+'" value="'+S[it.k]+'"></div>';
+      } else if (it.type === 'select'){
+        html += '<div class="row"><div class="lb"><span>'+it.t+'</span></div><select id="'+id+'" data-k="'+it.k+'">';
+        it.opts.forEach(o=>{ html += '<option value="'+o[0]+'"'+(S[it.k]===o[0]?' selected':'')+'>'+o[1]+'</option>'; });
+        html += '</select></div>';
+      } else if (it.type === 'check'){
+        html += '<label class="chk"><input type="checkbox" id="'+id+'" data-k="'+it.k+'"'+(S[it.k]?' checked':'')+'> '+it.t+'</label>';
+      } else {
+        html += '<div class="row"><div class="lb"><span>'+it.t+'</span><span class="val" data-v="'+it.k+'">'+it.f(S[it.k])+'</span></div>'
+              + '<input type="range" id="'+id+'" data-k="'+it.k+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'" value="'+S[it.k]+'"></div>';
+      }
+    });
+    if (si === 0) html += '<div class="derived" id="derived"></div>';
+    html += '</div>';
+  });
+  host.innerHTML = html;
+
+  host.addEventListener('input', (e)=>{
+    const el = e.target; const k = el.getAttribute('data-k');
+    if (!k) return;
+    let v;
+    if (el.type === 'checkbox') v = el.checked;
+    else if (el.type === 'range' || el.type === 'color') v = el.type==='range' ? parseFloat(el.value) : el.value;
+    else v = el.value;
+    S[k] = v;
+    const span = host.querySelector('[data-v="'+k+'"]');
+    if (span){ const def = findKnob(k); if (def && def.f) span.textContent = def.f(v); else span.textContent = v; }
+    if (k === 'weather'){ syncWeatherKnobs(); }
+    if (k === 'snowDensity' || k === 'weather') rebuildParts();
+    if (k === 'terrainSeed' || k === 'gridPx') buildNodes();
+    if (k === 'trainIdx') buildNodes();
+    save(); refreshText();
+  });
+  host.addEventListener('change', ()=>{ refreshText(); });
+}
+function findKnob(k){
+  for (const s of KNOBS) for (const it of s.items) if (it.k===k) return it;
+  return null;
+}
+function syncFormFromState(){
+  document.querySelectorAll('#knobs [data-k]').forEach(el=>{
+    const k = el.getAttribute('data-k');
+    if (el.type === 'checkbox') el.checked = !!S[k];
+    else el.value = S[k];
+    const span = document.querySelector('#knobs [data-v="'+k+'"]');
+    const def = findKnob(k);
+    if (span) span.textContent = def && def.f ? def.f(S[k]) : S[k];
+  });
+}
+function syncWeatherKnobs(){
+  const w = WEATHER[S.weather];
+  if (!w) return;
+  // 天气类型切换时，顺手把粒子密度调到该天气的合理值（仍可手动覆盖）
+  S.snowDensity = w.snow; syncFormFromState();
+}
+
+/* =========================================================================
+   7) 派生数据 / prompt / 规格卡
+   ========================================================================= */
+function derived(){
+  const gp = S.gridPx;
+  const cols = Math.max(4, Math.floor(W/gp)), rows = Math.max(4, Math.floor(H/gp));
+  const totalM = cols*S.cellMeters;
+  let distCells = 0;
+  for (let i=1;i<NODES.length;i++) distCells += dist(NODES[i-1].x,NODES[i-1].y,NODES[i].x,NODES[i].y)/gp;
+  const km = (totalM/1000).toFixed(2);
+  const lineKm = (distCells*S.cellMeters/1000).toFixed(2);
+  return {
+    cols, rows, totalM, km, lineKm,
+    avgStationM: distCells/(NODES.length-1)*S.cellMeters,
+    gridInfo: cols+' × '+rows+' 格 ｜ 一格 '+gp+'px = '+S.cellMeters+'m',
+    world: '全图 '+(cols*S.cellMeters)+'m × '+(rows*S.cellMeters)+'m（'+km+' km 见方）',
+    line: '主线 '+NODES.length+' 站 ｜ 沿线约 '+Math.round(distCells)+' 格 ≈ '+lineKm+' km　站间平均 '+Math.round(distCells/(NODES.length-1)*S.cellMeters)+'m',
+    decouple: '解耦：美术单位 '+gp+'px/格（切图与 AI 生成按这个）｜玩法刻度 '+S.cellMeters+'m/格（只用于叙事）'
+  };
+}
+function hourDesc(){
+  const d = dayFactor(S.hour);
+  if (d > 0.85) return '正午，光源直射地图表面';
+  if (d > 0.5)  return '白天，光照充足';
+  if (d > 0.15) return '黄昏/清晨，长阴影斜射';
+  return '夜晚，只有煤油灯照亮局部';
+}
+function promptText(){
+  const d = derived();
+  const w = WEATHER[S.weather] || WEATHER.snow;
+  const snowDesc = w.snow<=0.01 ? '无降雪'
+    : (w.hail ? '冰雹粒子，快速下落，风向右偏 '+S.windAngle+'°'
+    : (w.snow>0.8 ? '密集暴雪粒子，风向右偏 '+S.windAngle+'°，速度 '+S.particleSpeed.toFixed(2)+'×'
+    : '稀疏飘雪，风向右偏 '+S.windAngle+'°'));
+  const auroraLine = (S.weather==='aurora') ? '\n极光：低空绿蓝色极光带飘浮在地图上方（强度 '+Math.round(S.auroraAmt*100)+'%）' : '';
+  const fogLine = S.showFog
+    ? '\n迷雾层：未探索区域覆盖 '+Math.round(S.fogDensity*100)+'% 浓度雪雾（颜色 '+S.cFog+'，边缘羽化 '+S.fogFeather+'px），已探索区域永久清晰，不出现"再次变黑"'
+    : '';
+  return [
+'【雪国列车 · 主地图 · AI 生图规格 v?】',
+'手绘羊皮纸风格末日雪原地图，游戏主地图，上帝视角像摊开一张羊皮纸',
+'',
+'视角：' + (S.proj==='iso' ? '正交俯视地形 + 80° 斜俯视地点（地点为伪 3D 单体，类大富翁）' : '完全正交俯视（全平面）'),
+'笔触：高对比粗描边，轮廓 ' + (S.outlineW*2).toFixed(1) + 'px、细节 ' + (S.detailW*2).toFixed(1) + 'px，边缘不规则度 ' + S.jitter.toFixed(2) + '（手绘感，非直线）',
+'阴影：用交叉排线（cross-hatching）表现，禁止渐变',
+'构图：远景山体做剪影，已探索区才保留细节；列车与站点是画面最亮的元素',
+'色板：纸底 ' + S.cPaper + '｜雪原 ' + S.cSnow + '｜冰面/低地 ' + S.cIce + '｜林线 ' + S.cForest + '｜山岩 ' + S.cRock + '｜铁轨 ' + S.cRail + '｜描边墨色 ' + S.cInk + '｜强调色 ' + S.cAccent,
+'色彩：整体低饱和冷色，饱和度 ' + S.sat.toFixed(2) + '、明度 ' + S.bri.toFixed(2) + '、对比 ' + S.con.toFixed(2),
+'材质：羊皮纸颗粒 ' + Math.round(S.grain*100) + '%、做旧污渍 ' + Math.round(S.stain*100) + '%（统一叠加层，不要每块各画各的）',
+'光照：全局光源位于画面' + lightDirLabel(S.lightAngle) + '（' + S.lightAngle + '°），阴影落向相反一侧，阴影长度 ' + S.shadowLen + 'px；当前 ' + String(S.hour).padStart(2,'0') + ':00 —— ' + hourDesc() + '；煤油灯位于' + (S.lanternAt==='tl'?'地图左上角':'列车所在处') + '，暖色 ' + S.cLantern + '，照亮半径 ' + Math.round(S.lanternR*Math.min(W,H)*1.25*100)/100 + '，亮度 ' + Math.round(S.lanternPower*100) + '%',
+'天气：' + w.label + '；' + snowDesc + auroraLine,
+'尺度：美术单位 一格 = ' + S.gridPx + 'px（切图 / AI 生成按此）｜玩法刻度 一格 = ' + S.cellMeters + 'm（只用于叙事，两者刻意解耦）；可见区域约 ' + d.gridInfo + fogLine,
+'',
+'禁止：任何文字/字母/水印、写实照片感、光滑渐变高光、现代建筑、塑料质感、霓虹色、边缘锐利的矢量直线',
+'',
+'--no text, no watermark, no photorealism, no glossy gradient, no modern architecture, no sharp vector lines--'
+  ].join('\n');
+}
+function specText(){
+  const d = derived();
+  const w = WEATHER[S.weather] || WEATHER.snow;
+  return [
+'# 雪国列车 · Art Bible 规格卡',
+'（由实验室导出，可直接填进《美术生产线手册》第 2 节）',
+'',
+'## 1 视角与投影',
+'- 地形：正交俯视　地点：' + (S.proj==='iso'?'80° 斜俯视（伪 3D）':'正交俯视'),
+'- 全局光源方位：画面' + lightDirLabel(S.lightAngle) + '（' + S.lightAngle + '°），阴影落向相反一侧　阴影长度：' + S.shadowLen + 'px',
+'- **站立点规则：所有地点单体以底边中点为对齐点；投影角度与阴影方向不得单独调整**',
+'',
+'## 2 承载网格（像素与米**刻意解耦**；但各自只允许一套）',
+'- **美术单位**：一格 = ' + S.gridPx + ' px —— 切图、图集切分、AI 生成按这个',
+'- **玩法刻度**：一格 = ' + S.cellMeters + ' m —— 只用于叙事（路程 / 天数），**不等于真实比例尺**',
+'- 可见区域：' + d.gridInfo,
+'- ' + d.world,
+'- ' + d.line,
+'',
+'## 3 色板（写死 HEX）',
+'| 用途 | HEX |',
+'|---|---|',
+'| 纸底 | ' + S.cPaper + ' |',
+'| 雪原 | ' + S.cSnow + ' |',
+'| 冰面 / 低地 | ' + S.cIce + ' |',
+'| 林线 | ' + S.cForest + ' |',
+'| 山岩 | ' + S.cRock + ' |',
+'| 铁轨 | ' + S.cRail + ' |',
+'| 描边墨色 | ' + S.cInk + ' |',
+'| 强调色 | ' + S.cAccent + ' |',
+'| 煤油灯 | ' + S.cLantern + ' |',
+'| 迷雾 | ' + S.cFog + ' |',
+'',
+'## 4 笔触与线宽',
+'- 轮廓线宽 ' + S.outlineW.toFixed(1) + ' px　细节线宽 ' + S.detailW.toFixed(1) + ' px',
+'- 边缘不规则度 ' + S.jitter.toFixed(2) + '（手绘，禁止直线）',
+'',
+'## 5 材质层',
+'- 羊皮纸颗粒 ' + Math.round(S.grain*100) + '%　做旧污渍 ' + Math.round(S.stain*100) + '%',
+'- **材质为统一叠加层，不由 AI 逐块生成**',
+'',
+'## 6 明度区间',
+'- 饱和度 ' + S.sat.toFixed(2) + '　明度 ' + S.bri.toFixed(2) + '　对比 ' + S.con.toFixed(2),
+'- 底图压在中间调，预留昼夜 / 天气叠层空间',
+'',
+'## 7 分层规则（主地图四层，别混）',
+'- L0 结构数据：节点/铁轨/岔路/POI 坐标 —— **AI 永不参与**',
+'- L1 地形底图：切块生成，带重叠边，保证可拼接',
+'- L2 地点物件：透明底单体，站立点对齐 L0',
+'- L3 动态叠层：迷雾 / 煤油灯 / 天气 / 极光 / 势力染色 —— 不出现在底图里',
+'',
+'## 8 迷雾与测绘（一次永久）',
+'- 列车走廊宽度 ' + S.revealCorridor + ' 格（经过即见，永久）',
+'- 制图师测绘半径 ' + S.surveyRadius + ' 格（未记录则地点/资源不可见：' + (S.revealPOI?'开启':'关闭') + '）',
+'- 迷雾浓度 ' + Math.round(S.fogDensity*100) + '%　颜色 ' + S.cFog + '　羽化 ' + S.fogFeather + 'px',
+'',
+'## 9 天气（独立叠层）',
+'- 当前档位：' + w.label + '（粒子密度 ' + Math.round(S.snowDensity*100) + '%、风向偏移 ' + S.windAngle + '°、速度 ' + S.particleSpeed.toFixed(2) + '×）',
+'- 文档已列档位：晴朗天 / 小雪天 / 暴雪天 / 暴风雪 / 冰雹天 / 冰雾天 / 夜晚的极光 / 月光夜',
+'',
+'## 10 禁止项',
+'任何文字字母水印、写实照片感、光滑渐变高光、现代建筑、塑料质感、霓虹色、锐利矢量直线',
+'',
+'（生成时间：' + new Date().toLocaleString('zh-CN') + '）'
+  ].join('\n');
+}
+function readoutText(){
+  const d = derived();
+  const w = WEATHER[S.weather] || WEATHER.snow;
+  const dim = (1-dayFactor(S.hour))*0.86*w.dimMul;
+  return [
+'【这张图的实测数据】',
+'',
+'可见区域网格：' + d.gridInfo,
+d.world,
+d.line,
+'',
+'画面尺寸：' + W + ' × ' + H + ' px（逻辑像素）',
+'游戏内可见范围：' + d.totalM + ' m ≈ ' + d.km + ' km（宽）',
+'一格在屏幕上的占比：' + (S.gridPx/W*100).toFixed(1) + '% 宽',
+'缩略图预览：' + Math.round(W*0.25) + ' × ' + Math.round(H*0.25) + '（AI 图缩到这个尺寸还能不能读？不能读就说明细节画太多了）',
+'',
+'昼夜：' + String(S.hour).padStart(2,'0') + ':00 → 黑夜系数 ' + dim.toFixed(2) + '（' + hourDesc() + '）',
+'煤油灯照亮半径：' + Math.round(S.lanternR*Math.min(W,H)*1.25) + ' px ≈ ' + (S.lanternR*Math.min(W,H)*1.25/S.gridPx).toFixed(1) + ' 格',
+'',
+'铁轨：' + NODES.length + ' 站' + (BRANCH?' + 1 条岔路':'') + '，当前在第 ' + (S.trainIdx+1) + ' 站',
+'已探索：' + (S.trainIdx+1) + ' / ' + NODES.length + ' 站（' + Math.round((S.trainIdx+1)/NODES.length*100) + '%）',
+'制图师测绘圈：' + (S.surveyRadius>0 ? S.surveyRadius + ' 格 × ' + (S.trainIdx+1) + ' 个已访站' : '未配备制图师（资源全部不可见）'),
+'未记录地点是否隐藏：' + (S.revealPOI ? '是' : '否'),
+'',
+'天气：' + w.label + '　粒子数：' + parts.length + '　风向偏移：' + S.windAngle + '°',
+'',
+'※ 这些数字就是交接给程序的东西：一格多少 px 决定图集切分，一格多少米决定列车一天走几格。'
+  ].join('\n');
+}
+
+let curTab = 'prompt';
+function refreshText(){
+  const el = $('#out');
+  if (curTab === 'prompt') el.textContent = promptText();
+  else if (curTab === 'spec') el.textContent = specText();
+  else el.textContent = readoutText();
+  const dv = $('#derived');
+  if (dv){ const d = derived(); dv.textContent = d.gridInfo + '\n' + d.world + '\n' + d.line + '\n' + d.decouple; }
+}
+
+/* =========================================================================
+   8) 交互
+   ========================================================================= */
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 1500);
+}
+function applyAll(){ buildNodes(); rebuildParts(); syncFormFromState(); refreshText(); }
+
+const PRESETS = {
+  dontstarve: {},
+  civ: { cPaper:'#e9e2d0', cSnow:'#dfe8ef', cIce:'#bcd2e0', cForest:'#3f5a45', cRock:'#6a6f7a',
+         grain:0.16, stain:0.10, outlineW:1.4, jitter:0.14, sat:1.05, con:1.12, hour:12, proj:'iso',
+         fogDensity:0.72, fogFeather:40, showGrid:true, weather:'clear' },
+  polarnight: { hour:1, lanternR:0.26, lanternPower:1, cLantern:'#ffb44f', fogDensity:0.9,
+         cFog:'#6d7a90', sat:0.72, bri:0.95, weather:'snow', snowDensity:0.35, lanternAt:'tl' },
+  blizzard: { weather:'blizzard', snowDensity:1, windAngle:-38, particleSpeed:2.4, fogDensity:0.86,
+         fogFeather:14, sat:0.6, con:1.2, hour:10, bri:1.05 },
+  realistic: { grain:0.04, stain:0.02, outlineW:0, jitter:0.02, sat:1.5, con:1.35, hour:12,
+         cSnow:'#ffffff', cRock:'#8a8a8a', cPaper:'#ffffff', weather:'clear', showFog:false,
+         proj:'top', shadowLen:16 }
+};
+
+$('#topbar').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if (!btn) return;
+  const p = btn.getAttribute('data-preset');
+  if (p){
+    S = Object.assign({}, DEFAULTS, PRESETS[p] || {});
+    if (p === 'civ' || p === 'realistic') S.terrainSeed = DEFAULTS.terrainSeed;
+    applyAll(); save(); toast('已套用预设：'+btn.textContent);
+    return;
+  }
+  if (btn.id === 'btnNewTerrain'){ S.terrainSeed = Math.floor(Math.random()*1e8); buildNodes(); save(); toast('换了一张地形'); }
+  if (btn.id === 'btnReset'){ S = Object.assign({}, DEFAULTS); applyAll(); save(); toast('已重置'); }
+});
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); curTab = b.getAttribute('data-tab'); refreshText();
+  });
+});
+$('#btnCopy').addEventListener('click', async ()=>{
+  const txt = $('#out').textContent;
+  try { await navigator.clipboard.writeText(txt); toast('已复制到剪贴板'); }
+  catch(err){
+    const ta = document.createElement('textarea'); ta.value = txt;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('已复制到剪贴板'); } catch(e2){ toast('复制失败，请手动选中'); }
+    ta.remove();
+  }
+});
+function download(name, text, mime){
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+$('#btnExportJson').addEventListener('click', ()=>{
+  download('snowtrain-artbible.json', JSON.stringify(S, null, 2), 'application/json');
+  toast('已导出 JSON');
+});
+$('#btnImportJson').addEventListener('click', ()=> $('#fileJson').click());
+$('#fileJson').addEventListener('change', (e)=>{
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try { const o = JSON.parse(String(r.result)); S = Object.assign({}, DEFAULTS, o); applyAll(); save(); toast('已导入 JSON'); }
+    catch(err){ toast('JSON 解析失败'); }
+  };
+  r.readAsText(f, 'utf-8');
+  e.target.value = '';
+});
+$('#btnExportPng').addEventListener('click', ()=>{
+  const out = mkCanvas(W*2, H*2);
+  const g = out.getContext('2d');
+  g.filter = filterStr();
+  g.drawImage(stage, 0, 0, W*2, H*2);
+  out.toBlob((b)=>{
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = 'snowtrain-map-preview.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast('已导出 PNG（2×）');
+  }, 'image/png');
+});
+
+/* ---------------- 启动 ---------------- */
+buildPanel();
+buildNodes();
+rebuildParts();
+syncFormFromState();
+refreshText();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
