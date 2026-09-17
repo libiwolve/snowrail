@@ -1,0 +1,59 @@
+// =============================================================================
+//  CardData.cs —— 卡牌的「图纸」（策划在 Project 面板里配的静态数据）
+//  归属：Core（公共数据契约，手牌系统 / 事件系统 / 探险 / 战斗都要用同一套卡）
+//
+//  ★★ 新手必读：图纸 ≠ 实物 ★★
+//     CardData（本文件，ScriptableObject）= 图纸：一种卡的"模板"。
+//                                           策划在 Project 里配好，运行时**绝对不要改它**！
+//                                           你一改，场上所有同款牌全跟着变（因为共用一张图纸）。
+//     CardInstance（见 GameState.cs）      = 实物：一张具体的牌。
+//                                           谁持有、在哪、是否横置、是否被污染，都存在实物上。
+//
+//  用法：在 Project 面板右键 → Create → Snowrail → 卡牌 图纸，
+//        把生成的 .asset 放进 Assets/Data/Cards/。
+// =============================================================================
+using UnityEngine;
+
+namespace Snowrail.Core
+{
+    [CreateAssetMenu(fileName = "Card_", menuName = "Snowrail/卡牌 图纸", order = 0)]
+    public class CardData : ScriptableObject
+    {
+        [Header("身份")]
+        [Tooltip("唯一 id，代码里用。全小写+下划线，例如 action_dig_snow / item_fishing_rod")]
+        public string Id;
+
+        [Tooltip("显示名（中文，给玩家看）")]
+        public string DisplayName;
+
+        [TextArea(2, 5)]
+        [Tooltip("卡面描述文字")]
+        public string Description;
+
+        [Tooltip("卡牌大类（策划书 7.1）")]
+        public CardKind Kind = CardKind.Item;
+
+        [Tooltip("卡面图标（美术资源，本轮可空着）")]
+        public Sprite Icon;
+
+        [Header("事件牌专用（Kind = Event 时才有意义）")]
+        [Tooltip("允许出现的区域。留空 = 不限区域")]
+        public RegionType[] AllowedRegions;
+
+        [Tooltip("允许出现的地形。留空 = 不限地形")]
+        public TerrainType[] AllowedTerrains;
+
+        [Tooltip("该事件是否允许玩家选择下车（策划书 7.1：事件牌根据属性决定能否下车）")]
+        public bool AllowDisembark = true;
+
+        [Header("数值（按卡类各取所需，先占位）")]
+        [Tooltip("打出/使用的代价（行动点、体力等，先占位）")]
+        public int Cost = 0;
+
+        [Tooltip("效果数值（先占位，等数值同学定）")]
+        public int Value = 0;
+
+        /// <summary>校验：id 是否填了。策划配错时能早点发现。</summary>
+        public bool IsValid => !string.IsNullOrWhiteSpace(Id);
+    }
+}
