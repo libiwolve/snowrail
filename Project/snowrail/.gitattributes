@@ -1,0 +1,52 @@
+# ============================================================
+#  .gitattributes —— 让 6 个人在 Windows / Mac 上不互相改出乱码
+#  位置：工程根目录（snowrail/Project/snowrail/）
+# ============================================================
+
+# ---- 换行符统一成 LF（避免"整个文件都变了"的假 diff）----
+* text=auto
+*.cs         text eol=lf
+*.shader     text eol=lf
+*.json       text eol=lf
+*.md         text eol=lf
+*.asmdef     text eol=lf
+*.yml        text eol=lf
+*.yaml       text eol=lf
+*.gitignore  text eol=lf
+*.gitattributes text eol=lf
+
+# ---- Unity 的文本资产 ----
+# 工程已设 Force Text（场景/预制体存成 YAML）。Unity 自带的 Smart Merge
+# 能合并 YAML，但**配置它对新手的学习成本大于收益**，所以默认不启用。
+# 冲突靠团队纪律避免：一人一场景、一人一目录、不同时改同一个文件
+# （见 Assets/Docs/Git.md）。
+#
+# 将来想启用 Smart Merge：取消下面注释，并让【每人】在本地执行一次
+#   git config merge.unityyamlmerge.name "Unity SmartMerge"
+#   git config merge.unityyamlmerge.driver "\"<Unity安装目录>/Editor/Data/Tools/UnityYAMLMerge.exe\" merge -p %O %B %A %A"
+#   （<Unity安装目录> 用你自己的，例如 C:/Program Files/Unity/Hub/Editor/2022.3.62f3c1）
+#*.unity      merge=unityyamlmerge
+#*.prefab     merge=unityyamlmerge
+#*.asset      merge=unityyamlmerge
+#*.controller merge=unityyamlmerge
+
+# ★ meta 文件一定要提交，而且要保持逐行可读的文本 diff
+*.meta text eol=lf
+
+# ---- 二进制资产：告诉 Git 别去合并 / 别做文本 diff ----
+# 将来美术资源多了、仓库明显变大时，把下面几行改成走 Git LFS：
+#   *.png filter=lfs diff=lfs merge=lfs -text
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.tga   binary
+*.psd   binary
+*.exr   binary
+*.fbx   binary
+*.blend binary
+*.wav   binary
+*.mp3   binary
+*.ogg   binary
+*.ttf   binary
+*.otf   binary
+*.mp4   binary
