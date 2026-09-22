@@ -79,6 +79,27 @@ Assets/
 | `Spirit` 精神力 | float | 占位（策划书待补充） | 六、6.2 |
 | `IsOnTrain` | bool | 外出探险时 = false | 4.4 |
 
+### 3.1b 角色名册 `Characters`（`GameState.Characters`）★ 2026-09-22 改
+
+本局所有人按 **id** 存，内部是 `Dictionary<string, CharacterState>`（以前是 `List`）。
+
+| 成员 | 说明 |
+|---|---|
+| `All` | `id → 角色`。★ 优先用下面的方法；直接写要自己保证 `key == character.Id` |
+| `Add(character)` | 建角流程用。返回 `false` = 没加进去（空 / `Id` 空 / id 重复） |
+| `Get(id)` / `TryGet(id, out c)` | 按 id 查。找不到返回 `null`，**不兜底成"第一个角色"** |
+| `Remove(id)` | 按 id 移除（人死了不一定要移除，看玩法） |
+| `Alive()` | 还活着的角色（**顺序不保证**） |
+| `IsPartyWiped()` | 全灭判定（策划书 2.3）。空名册 = `false` |
+| `GameState.ControlledCharacterId` | ★ 玩家当前操控的角色 id（空 = 还没选人） |
+| `GameState.ControlledCharacter` | 它的查询属性，找不到返回 `null`。UI 层默认显示这个人 |
+
+> ⚠️ **两条代价**：① Unity **不序列化** `Dictionary`，以后做存档要在这个类里手写中转；
+> ② 遍历**顺序不保证**，别依赖"第 0 个是谁" —— 将来要"上阵顺序 / 回合顺序"，请**另存一条数据**。
+> ⚠️ **TODO（策划未定）**：操控的角色死亡后，是自动切下一个存活者还是保持显示？定了再实现，
+> **不要在 `GameState` 里塞自动兜底**。
+> ⚠️ 谁负责在建角完成后设 `ControlledCharacterId`：**建角流程**（尚未实现，现在是空）。
+
 ### 3.2 环境 `WorldState`
 
 | 字段 | 类型 | 说明 | 出处 |

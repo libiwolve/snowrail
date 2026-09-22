@@ -150,19 +150,22 @@ Services.Hand.Add(someCardData, CardZone.Hand);   // 返回造出来的 CardInst
 ### 铁律一：**读**随便读，**写**要走自己系统的方法
 
 ```csharp
-// ✅ 对的：读
-float hp = GameManager.Instance.State.Characters[0].Health;
+// ✅ 对的：读"玩家当前操控的角色"（可能是 null —— 还没建角 / 没设 id）
+var me = GameManager.Instance.State.ControlledCharacter;
+float hp = me != null ? me.Health : 0f;
 
 // ❌ 错的：直接改（别人不知道你改了！）
-GameManager.Instance.State.Characters[0].Health -= 5;
+me.Health -= 5;
 
 // ✅ 对的：改完广播一声
-var c = GameManager.Instance.State.Characters[0];
+var c = GameManager.Instance.State.ControlledCharacter;
 c.Health -= 5;
 GameEvents.RaiseCharacterChanged(c);     // 这一句是关键
 ```
 
 > 记住：**改数据不广播 = 别人看不到**。UI 不会刷新、表现层不会变。
+> 名册按 id 查：`State.Characters.Get("id")`（找不到返回 null）。
+> ⚠️ **名册不保证顺序**，别再写 `State.Characters[0]`；要"当前操控的人"就用 `State.ControlledCharacter`。
 
 ### 铁律二：不要自己存一份
 
@@ -171,7 +174,7 @@ GameEvents.RaiseCharacterChanged(c);     // 这一句是关键
 private float myHealth = 100f;
 
 // ✅ 对的：永远从总表读
-float hp => GameManager.Instance.State.Characters[0].Health;
+CharacterState me => GameManager.Instance.State.ControlledCharacter;
 ```
 
 ### 铁律三：跨系统只走 `Services.XXX` 接口

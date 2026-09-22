@@ -1,0 +1,138 @@
+// =============================================================================
+//  HandPanelToggleView.cs —— 行为层：手牌区「展开 / 收起」
+//  归属：UI/Interior（表现层）。
+//
+//  ★ 这一层只管"点了以后干什么"。点击从哪里来？订阅同节点 HudInteractView 的 Clicked。
+//    （所以本节点上必须有 HudInteractView；Button.onClick 留空，别再挂一遍。）
+//  和图标图标节点结构完全一样：Image + Button + HudInteractView + 本脚本。
+//
+//  行为：点一下 = 展开手牌区，再点一下 = 收起（面板在两个 anchoredPosition 之间滑动）。
+//        ★ 收起后会把面板的交互关掉（CanvasGroup.blocksRaycasts），否则它会挡住下面的点击。
+//  不干什么：**不碰 IHandCardSystem、不增删牌** —— 手牌内容归 Cards 子系统。
+//  别人怎么用：手牌表现层订阅 ExpandedChanged，收起时屏蔽拖拽即可。
+// =============================================================================
+using System;
+using TMPro;
+using UnityEngine;
+
+namespace Snowrail.UI
+{
+    [DisallowMultipleComponent]
+    public class HandPanelToggleView : MonoBehaviour
+    {
+        [Header("引用")]
+        [Tooltip("同节点的交互组件。留空 = 自动找（推荐留空）。")]
+        [SerializeField] private HudInteractView _interact;
+        [Tooltip("要推来推去的面板：手牌区的根节点。")]
+        [SerializeField] private RectTransform _panel;
+        [Tooltip("按钮上的文字（可选）：显示「展开 / 收起」。")]
+        [SerializeField] private TMP_Text _label;
+
+        [Header("两个位置（面板的 anchoredPosition）")]
+        [Tooltip("展开时面板在哪。默认跟生成器建的 HandPanel 一致（底部居中、贴屏幕下沿）。")]
+        [SerializeField] private Vector2 _expandedPosition = new Vector2(0f, 0f);
+        [Tooltip("收起时面板在哪。默认压到屏幕外一个面板高度（面板高 320）。")]
+        [SerializeField] private Vector2 _collapsedPosition = new Vector2(0f, -340f);
+
+        [Header("手感")]
+        [Tooltip("滑动速度（像素/秒）。0 = 瞬间到位（先这样也行，不接 Tween 也能跑）。")]
+        [SerializeField] private float _slideSpeed = 3000f;
+        [Tooltip("开局是否展开。★ 想开局收起就在 Inspector 里取消勾选。")]
+        [SerializeField] private bool _startExpanded = true;
+        // ★ 文案用英文：TMP 默认字体（LiberationSans）没有汉字，中文会变方块。要中文就得上中文字体资产。
+        [SerializeField] private string _labelWhenExpanded = "Hide Hand";
+        [SerializeField] private string _labelWhenCollapsed = "Show Hand";
+
+        [Header("收起时的交互")]
+        [Tooltip("面板的 CanvasGroup（留空 = 自动找，没有就自动加）。收起时关掉它的交互，避免挡住下面的点击。")]
+        [SerializeField] private CanvasGroup _panelGroup;
+
+        /// <summary>当前是否展开。</summary>
+        public bool IsExpanded { get; private set; }
+
+        /// <summary>展开状态变了（true = 展开）。★ 手牌表现层订阅这个来开关拖拽。</summary>
+        public event Action<bool> ExpandedChanged;
+
+        private void Awake()
+        {
+            if (_interact == null) _interact = GetComponent<HudInteractView>();
+            if (_interact == null)
+                Debug.LogWarning($"[UI] {name} 上没有 HudInteractView，这个按钮点了不会有反应。");
+
+            // ★ 收起时靠 CanvasGroup 关交互，所以没有就补一个（CanvasGroup 不影响显示，只影响交互）
+            if (_panelGroup == null && _panel != null)
+            {
+                _panelGroup = _panel.GetComponent<CanvasGroup>();
+                if (_panelGroup == null) _panelGroup = _panel.gameObject.AddComponent<CanvasGroup>();
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (_interact != null) _interact.Clicked += OnInteractClicked;
+
+            // 开局先摆好位置。注意这里会触发一次 ExpandedChanged，
+            // 订阅方（手牌表现层）在自己的 OnEnable 里订阅完后读一次 IsExpanded 对状态，
+            // 别指望能收到"开局那一次"。
+            SetExpanded(_startExpanded, instant: true);
+        }
+
+        private void OnDisable()
+        {
+            if (_interact != null) _interact.Clicked -= OnInteractClicked;
+        }
+
+        private void Update()
+        {
+            if (_panel == null) return;
+
+            var target = IsExpanded ? _expandedPosition : _collapsedPosition;
+            if (_slideSpeed <= 0f)
+            {
+                _panel.anchoredPosition = target;
+                return;
+            }
+            _panel.anchoredPosition = Vector2.MoveTowards(
+                _panel.anchoredPosition, target, _slideSpeed * Time.unscaledDeltaTime);
+        }
+
+        private void OnInteractClicked(HudInteractView _) => Toggle();
+
+        /// <summary>切换展开 / 收起（也可以挂到 HudInteractView 的 _onClicked 上）。</summary>
+        public void Toggle() => SetExpanded(!IsExpanded);
+
+        /// <summary>展开。</summary>
+        public void Expand() => SetExpanded(true);
+
+        /// <summary>收起。</summary>
+        public void Collapse() => SetExpanded(false);
+
+        public void SetExpanded(bool expanded, bool instant = false)
+        {
+            bool changed = IsExpanded != expanded;
+            IsExpanded = expanded;
+
+            if (instant && _panel != null)
+                _panel.anchoredPosition = expanded ? _expandedPosition : _collapsedPosition;
+
+            if (_label != null)
+                _label.text = expanded ? _labelWhenExpanded : _labelWhenCollapsed;
+
+            ApplyPanelInteraction();
+
+            if (changed) ExpandedChanged?.Invoke(expanded);
+
+            // TODO（UI 同学）：想加"抽牌时自动展开 / 摇一摇按钮 / 声音"，
+            //                 订阅 Cards 子系统的 OnHandChanged 后调 Expand() 即可。
+            //                 别在这里判断"有几张牌该不该展开" —— 那是玩法判断。
+        }
+
+        /// <summary>收起后把面板的交互关掉，否则它（哪怕滑到屏幕外）会挡住下面的点击。</summary>
+        private void ApplyPanelInteraction()
+        {
+            if (_panelGroup == null) return;
+            _panelGroup.blocksRaycasts = IsExpanded;
+            _panelGroup.interactable = IsExpanded;
+        }
+    }
+}
