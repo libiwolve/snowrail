@@ -571,7 +571,12 @@ namespace Snowrail.Intro
         /// ★ 待摆放的灰模（列车长室里"以后要有、但还没定位置"的物件）。
         /// 它们**不进 BuildItems()**——否则布局自检会因为这些占位盒都堆在原点而报穿模/共面。
         /// 由编辑器菜单「Snowrail/开场/把待摆灰模追加到场景原点」单独生成，用户再自己拖到想放的位置。
-        /// 位置都先放在地板上一排（y=0、z=0、沿 X 排开），尺寸是占位的合理估算，最终以用户手摆为准。
+        /// 先放在地板上一排（y=0、沿 X 排开）：**第一排 z=0** = 房间陈设；**第二排 z=0.7** = ★ 前景候选。
+        /// 尺寸是占位的合理估算，最终以用户手摆为准。
+        ///
+        /// ★ 前景候选怎么用（造纵深的关键）：
+        ///   只占画面**边缘**（左/右/上），中间那条看向沙盘的视线必须留空；
+        ///   放在**靠近相机那一端**（越近越"近"），开场运镜时它们会快速划过画面 → 视差 = 空间感。
         /// </summary>
         public static List<CabinItem> BuildPendingProps()
         {
@@ -579,6 +584,7 @@ namespace Snowrail.Intro
             float x = -2.2f;
             const float pitch = 0.5f;
 
+            // ---------- 第一排 z=0：房间陈设 ----------
             AddPending(list, "door", "门（右墙·待摆）", x, 0.90f, 2.00f, 0.20f, 0.55f, 0.50f, 0.44f); x += pitch;
             AddPending(list, "books", "前景遮挡·书本（待摆）", x, 0.40f, 0.30f, 0.25f, 0.52f, 0.40f, 0.28f); x += pitch;
             AddPending(list, "stove", "炉子（待摆）", x, 0.60f, 0.85f, 0.50f, 0.30f, 0.28f, 0.26f); x += pitch;
@@ -590,15 +596,25 @@ namespace Snowrail.Intro
             AddPending(list, "sofa", "沙发（待摆）", x, 1.40f, 0.85f, 0.70f, 0.50f, 0.34f, 0.28f); x += pitch;
             AddPending(list, "kettle", "水壶（待摆）", x, 0.25f, 0.30f, 0.25f, 0.72f, 0.48f, 0.26f); x += pitch;
 
+            // ---------- 第二排 z=0.7：★ 前景候选（框画面、造纵深） ----------
+            const float fz = 0.7f;
+            x = -2.2f;
+            AddPending(list, "door_curtain", "前景·防寒门帘（待摆）", x, 0.70f, 1.90f, 0.05f, 0.32f, 0.30f, 0.34f, fz); x += pitch;
+            AddPending(list, "steam_pipe", "前景·顶部蒸汽管（待摆）", x, 3.00f, 0.12f, 0.12f, 0.38f, 0.36f, 0.34f, fz); x += pitch;
+            AddPending(list, "wall_cabinet", "前景·壁橱（待摆）", x, 0.60f, 0.80f, 0.35f, 0.46f, 0.36f, 0.26f, fz); x += pitch;
+            AddPending(list, "shelf", "前景·挂架（待摆）", x, 0.50f, 0.70f, 0.30f, 0.50f, 0.38f, 0.26f, fz); x += pitch;
+            AddPending(list, "bottles", "前景·瓶瓶罐罐（待摆）", x, 0.35f, 0.40f, 0.25f, 0.34f, 0.52f, 0.44f, fz); x += pitch;
+            AddPending(list, "chair_back", "前景·椅子背（待摆）", x, 0.45f, 0.90f, 0.45f, 0.55f, 0.42f, 0.30f, fz); x += pitch;
+
             return list;
         }
 
         private static void AddPending(List<CabinItem> list, string id, string displayName,
                                        float x, float sx, float sy, float sz,
-                                       float r, float g, float b)
+                                       float r, float g, float b, float z = 0f)
         {
             list.Add(new CabinItem(id, displayName, CabinItemKind.Prop,
-                new BoxF(x, 0f, 0f, sx, sy, sz))
+                new BoxF(x, 0f, z, sx, sy, sz))
                 .WithColor(r, g, b));
         }
 
