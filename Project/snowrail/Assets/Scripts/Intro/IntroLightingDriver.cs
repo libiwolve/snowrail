@@ -55,6 +55,39 @@ namespace Snowrail.Intro
         [SerializeField] private float _ambientWeightFloor = 0.35f;
 
         // ---------------------------------------------------------------------
+        //  ★ 天空（= 相机的背景色）
+        //
+        //  为什么要有这一条：相机的 `Clear Flags` 是 **Solid Color**（不是 Skybox），
+        //  所以"地平线以上"看到的就是这个背景色。
+        //  而它原来是**写死的深蓝黑** ⇒ **白天窗外也是黑的** ✗ —— 这是画面里最容易露怯的一处。
+        //
+        //  做法：**天空色 = 环境光色 × 亮度**，亮度随太阳起来而变。
+        //  算式本身写在纯逻辑里（`IntroLightingProfile.SkyColor`）——
+        //  这样"正午的天必须比深夜亮"能被机器守住，而不是只能靠肉眼看。
+        //  本组件只负责把那个颜色**贴到相机上**。
+        // ---------------------------------------------------------------------
+        [Header("天空（相机背景色）")]
+        [Tooltip("勾上 = 本组件接管相机的背景色，让它**跟着时间变**（白天亮、入夜沉下去）。\n" +
+                 "关掉 = 背景色完全由你在相机上摆。\n" +
+                 "⚠️ 只有相机 `Clear Flags = Solid Color` 时这个背景色才看得见。")]
+        [SerializeField] private bool _driveCameraBackground = true;
+
+        [Tooltip("用哪个相机。留空 = Camera.main。")]
+        [SerializeField] private Camera _backgroundCamera;
+
+        [Tooltip("天空比环境光色亮多少。\n" +
+                 "1 = 大致等于环境光色本身；**1.6 大致是雪原上方那片灰白的天**。\n" +
+                 "看着太暗就往上调，太亮就往下调 —— 这是最需要凭眼睛定的一个数。\n" +
+                 "（正午的蓝通道会算到 1 以上、被夹住，属正常。）")]
+        [SerializeField] private float _skyBrightness = IntroLightingProfile.SkyBrightness;
+
+        [Tooltip("夜里天光还剩多少（0 = 纯黑，0.25 = 月色微光）。\n" +
+                 "⚠️ 别照抄「环境光强度」：那个值是灰盒可读性下限、刻意不归零的，\n" +
+                 "拿它当天光亮度会得到一个**深夜也不黑**的天。")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _skyNightLevel = IntroLightingProfile.SkyNightLevel;
+
+        // ---------------------------------------------------------------------
         //  时间来源（手动预览 / 跟随游戏时钟）
         // ---------------------------------------------------------------------
         [Header("时间")]
@@ -112,15 +145,16 @@ namespace Snowrail.Intro
         [SerializeField] private float _fogStartDistance = 10f;
 
         [Tooltip("雾的「终点」（米）：到这里就完全变成雾色。★ **这个值越小 = 雾越浓。**\n" +
-                 "★ 它决定「远处能看多远」—— 现在窗外要摆 25~250m 的雪原风景，\n" +
-                 "所以得给到 250 以上，否则风景会被整片糊掉（老值 18 是按 7m 的车厢调的）。\n" +
-                 "具体浓淡由 IntroLightingProfile 的**雾时刻表**乘上「最浓上限」决定，这里只是量程。")]
-        [SerializeField] private float _fogEndDistance = 260f;
+                 "★ 它是**量程上限**（浓度 0 时能看这么远）—— 窗外要摆 25~250m 的雪原风景，\n" +
+                 "所以得给到 200 以上，否则浓度 0 的时候风景也被糊掉。\n" +
+                 "真正「此刻能看多远」由**雾时刻表**决定，面板上有一行「当前可见距离」直接告诉你。")]
+        [SerializeField] private float _fogEndDistance = 200f;
 
         [Range(0f, 1f)]
-        [Tooltip("最浓时压掉多少可见度（**乘在雾时刻表上**）。\n" +
-                 "例：清晨雾浓度 0.85 × 这里 0.8 = 0.68 → 终点从 260m 收到约 90m。")]
-        [SerializeField] private float _maxFogAmount = 0.8f;
+        [Tooltip("浓度上限（**乘在雾时刻表上**，压住整条曲线）。\n" +
+                 "★ 想要「夜里能见度很低」，这个值**必须是 1.0** —— 否则夜里的浓度会被它压小。\n" +
+                 "例：夜里浓度 0.92 × 这里 0.8 = 0.74 → 可见距离从 25m 变成 63m（就又不明显了）。")]
+        [SerializeField] private float _maxFogAmount = 1f;
 
         // ---------------------------------------------------------------------
         //  运行态 / 只读输出
@@ -150,12 +184,37 @@ namespace Snowrail.Intro
         public bool MoveSunRotationWithTime { get => _moveSunRotationWithTime; set => _moveSunRotationWithTime = value; }
         public bool DriveAmbient { get => _driveAmbient; set => _driveAmbient = value; }
         public bool DriveFog { get => _driveFog; set => _driveFog = value; }
+
+        /// <summary>是否让时间驱动相机的背景色（"天空"）。见 `_driveCameraBackground` 上面的注释。</summary>
+        public bool DriveCameraBackground { get => _driveCameraBackground; set => _driveCameraBackground = value; }
+
+        /// <summary>天空相对环境光的亮度倍率（唯一需要凭眼睛定的数）。</summary>
+        public float SkyBrightness { get => _skyBrightness; set => _skyBrightness = Mathf.Max(0f, value); }
+
+        /// <summary>夜里剩余天光（0 = 纯黑）。</summary>
+        public float SkyNightLevel { get => _skyNightLevel; set => _skyNightLevel = Mathf.Clamp01(value); }
+
+        /// <summary>当前该用哪个相机当"天"（没指定就 Camera.main，可能为 null）。</summary>
+        public Camera BackgroundCamera => _backgroundCamera != null ? _backgroundCamera : Camera.main;
+
+        /// <summary>当前这一帧应该涂上去的天空色（面板用来显示色块/十六进制）。</summary>
+        public RgbF CurrentSkyColor =>
+            IntroLightingProfile.SkyColor(_lastState, _skyBrightness, _skyNightLevel);
+
         public bool WeightFromCamera { get => _weightFromCamera; set => _weightFromCamera = value; }
         public float ManualOutdoorWeight { get => _manualOutdoorWeight; set => _manualOutdoorWeight = Mathf.Clamp01(value); }
         public float OutdoorMultiplier { get => _outdoorMultiplier; set => _outdoorMultiplier = Mathf.Max(0f, value); }
         public float FogStartDistance { get => _fogStartDistance; set => _fogStartDistance = Mathf.Max(0.01f, value); }
         public float FogEndDistance { get => _fogEndDistance; set => _fogEndDistance = Mathf.Max(_fogStartDistance + 0.01f, value); }
         public float MaxFogAmount { get => _maxFogAmount; set => _maxFogAmount = Mathf.Clamp01(value); }
+
+        /// <summary>
+        /// ★ 此刻的**可见距离（米）** —— 就是实际写进 `RenderSettings.fogEndDistance` 的那个数。
+        ///   面板拿它当读数：拖时间滑块时看它从「25 米（深夜）」变到「177 米（正午）」，
+        ///   就知道"夜里能见度低"这件事到底有没有生效（用户 2026-09-23 提的正是这个）。
+        /// </summary>
+        public float CurrentVisibilityMeters =>
+            IntroLightingProfile.FogEndDistanceAt(_currentHour, _fogStartDistance, _fogEndDistance, _maxFogAmount);
 
         // ---------------------------------------------------------------------
         //  生命周期
@@ -272,6 +331,7 @@ namespace Snowrail.Intro
             if (_driveAmbient) ApplyAmbient(st, w);
             if (_driveFog) ApplyFog(st);
             else DisableFog();
+            if (_driveCameraBackground) ApplySky(st);
 
 #if UNITY_EDITOR
             if (!Application.isPlaying) UnityEditor.SceneView.RepaintAll();
@@ -383,19 +443,46 @@ namespace Snowrail.Intro
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = Mathf.Max(0.01f, _fogStartDistance);
 
-            float nearEnd = RenderSettings.fogStartDistance + 0.01f;
-            float farEnd = Mathf.Max(nearEnd, _fogEndDistance);
-
-            // amount = 0 → 雾拉到最远（几乎看不见）；amount = 1 → 一直糊到镜头前
-            float amount = Mathf.Clamp01(st.FogAmount * _maxFogAmount);
-            RenderSettings.fogEndDistance = Mathf.Lerp(farEnd, nearEnd, amount);
-            if (RenderSettings.fogEndDistance < nearEnd) RenderSettings.fogEndDistance = nearEnd;
+            // ★ 算式在纯逻辑里（`IntroLightingProfile.FogEndDistanceAt`）——
+            //   "夜里能见度必须明显低于白天"这条不变量因此可以被自检守住了。
+            RenderSettings.fogEndDistance = IntroLightingProfile.FogEndDistanceAt(
+                st.Hour, _fogStartDistance, _fogEndDistance, _maxFogAmount);
         }
 
         /// <summary>不驱动雾时主动清掉场景里的残留雾设置。</summary>
         private static void DisableFog()
         {
             if (RenderSettings.fog) RenderSettings.fog = false;
+        }
+
+        /// <summary>
+        /// 天空 = 相机的背景色，跟着时间走。
+        ///
+        /// 【为什么是「背景色」而不是「天空球」】
+        ///   相机的 `Clear Flags` 现在是 **Solid Color**（不是 Skybox），
+        ///   所以「地平线以上」看到的就是这个背景色。原来它是**写死的深蓝黑**，
+        ///   ⇒ **大白天窗外也是黑的** —— 这是画面里最容易露怯的一处。
+        ///
+        ///   好处：零性能、立刻能看到时间在走；代价：天是**平的**，没有云也没有渐变。
+        ///   要云/渐变/地平线光晕就得上天空球或天空盒，那是**另一件事**，别在这里混着做。
+        ///
+        /// 【配色逻辑】见 `IntroLightingProfile.SkyColor` 的注释（算式在那边，纯逻辑可断言）。
+        ///   一句话：天空色 = 环境光色 × 亮度，亮度随 `SunIntensity`（太阳露头没有）走。
+        ///   用环境光色的好处是**同源** —— 它同时也是雾色，
+        ///   所以亮度接近 1 时天空会自然接上远处的雾，地平线不突兀。
+        /// </summary>
+        private void ApplySky(IntroLightingState st)
+        {
+            Camera cam = _backgroundCamera != null ? _backgroundCamera : Camera.main;
+            if (cam == null) return;   // 场景里没相机就算了，别在这儿报错刷日志
+
+            RgbF sky = IntroLightingProfile.SkyColor(st, _skyBrightness, _skyNightLevel);
+
+            var c = new Color(sky.R, sky.G, sky.B, 1f);
+            cam.backgroundColor = c;
+
+            // ⚠️ 故意**不动** `cam.clearFlags`：它本来就是 Solid Color。
+            //    改成 Skybox 是另一条路（要给场景配天空盒材质），不是这里顺手能带的。
         }
 
         private static Color ToColor(RgbF c) => new Color(c.R, c.G, c.B, 1f);

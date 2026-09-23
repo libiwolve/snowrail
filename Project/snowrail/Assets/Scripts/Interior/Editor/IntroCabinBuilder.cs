@@ -150,16 +150,42 @@ namespace Snowrail.EditorTools
                 {
                     float fs = EditorGUILayout.Slider("雾起始距离（米）", driver.FogStartDistance, 0.5f, 30f);
                     Apply(driver, () => driver.FogStartDistance = fs);
-                    float fe = EditorGUILayout.Slider("雾最浓距离（米）", driver.FogEndDistance, 1f, 60f);
+                    float fe = EditorGUILayout.Slider("雾最浓距离（米）", driver.FogEndDistance, 1f, 400f);
                     Apply(driver, () => driver.FogEndDistance = fe);
-                    float fa = EditorGUILayout.Slider("最浓程度", driver.MaxFogAmount, 0f, 1f);
+                    // ★ 想要「夜里能见度很低」这个必须是 1.0，否则夜里的浓度会被它压小（见 Tooltip）
+                    float fa = EditorGUILayout.Slider("浓度上限（夜里要 1.0）", driver.MaxFogAmount, 0f, 1f);
                     Apply(driver, () => driver.MaxFogAmount = fa);
+
+                    // ★ 读数：拖时间滑块时盯这一行 —— 深夜 ≈25 米 / 正午 ≈177 米
+                    EditorGUILayout.LabelField("当前可见距离：",
+                        $"{driver.CurrentVisibilityMeters:0.#} 米　（{driver.CurrentState.Label}）");
                 }
 
                 // ---- 环境光 / 引用状态 ----
                 EditorGUILayout.Space();
                 bool amb = EditorGUILayout.Toggle("接管环境光", driver.DriveAmbient);
                 Apply(driver, () => driver.DriveAmbient = amb);
+
+                // ---- 天空（= 相机背景色）----
+                //  ★ 2026-09-23：用户要「加一个天空球…出 v1」。第一步先不上天空球，
+                //    而是让**相机的背景色**跟着时间走（Clear Flags = Solid Color 时，
+                //    地平线以上看到的就是它）。代价是天是**平的**，没有云和渐变。
+                EditorGUILayout.Space();
+                EditorGUILayout.LabelField("天空（= 相机背景色）", EditorStyles.boldLabel);
+                bool skyDrive = EditorGUILayout.Toggle("接管相机背景色（随时间变）", driver.DriveCameraBackground);
+                Apply(driver, () => driver.DriveCameraBackground = skyDrive);
+                if (driver.DriveCameraBackground)
+                {
+                    float skyBright = EditorGUILayout.Slider("天空亮度（越大天越亮）", driver.SkyBrightness, 0.5f, 3f);
+                    Apply(driver, () => driver.SkyBrightness = skyBright);
+                    float skyNight = EditorGUILayout.Slider("夜里剩余天光（0 = 纯黑）", driver.SkyNightLevel, 0f, 0.6f);
+                    Apply(driver, () => driver.SkyNightLevel = skyNight);
+
+                    var skyCam = driver.BackgroundCamera;
+                    EditorGUILayout.LabelField("当前天空色：",
+                        driver.CurrentSkyColor.ToHex() + "　（相机：" +
+                        (skyCam != null ? skyCam.name : "没找到 —— 留空即用 Camera.main") + "）");
+                }
 
                 var st = driver.CurrentState;
                 EditorGUILayout.LabelField("当前光照：", st.OneLine());

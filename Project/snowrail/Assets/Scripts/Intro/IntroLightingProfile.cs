@@ -166,13 +166,18 @@ namespace Snowrail.Intro
         //
         //  ⇒ 现在给雾一张自己的时刻表，形状是：**(清晨最浓) → (中午最薄) → (夜里中偏浓)**，
         //    与真实一致 —— 清晨地面冷、逆温层把水汽压在近地 → **辐射雾**；太阳一晒就散。
+        //    ★ 夜里 2026-09-23 晚又提浓过一轮（"夜里能见度要低"），见下面 `FogAmounts` 上面的注释。
         //
         //  ★ 将来要加「天气」（晴 / 风雪）时：**这张只是"时间形状"**，
         //    天气再乘一个倍率（参考 `IntroLightingDriver._outdoorMultiplier` 那种做法），
         //    不要把"时间"和"天气"两件事揉进同一列数里。
         // ---------------------------------------------------------------------
+        //  ★ 2026-09-23 晚：把**夜里那几档提浓**（用户：「夜晚的时候能见度很低，但现在和白天一样」）。
+        //    原因见 `FogEndDistanceAt` 的注释：夜里 0.70 只能压到 94m，而窗外真正在看的是 11~26m
+        //    ⇒ 差别全跑到看不见的地方去了。现在夜里 0.92~0.95（≈25m），正好把 20m 以后的树吞掉。
+        //    ⚠️ 前提是 `_maxFogAmount` 要给到 1.0（他的场景里存的是 0.8，会把 0.92 压成 0.74）。
         public static readonly float[] FogHours   = { 0f,    3f,    6f,    8f,    10f,   13f,   15f,   17f,   18f,   19f,   21f,   23f   };
-        public static readonly float[] FogAmounts = { 0.70f, 0.75f, 0.90f, 0.85f, 0.35f, 0.12f, 0.25f, 0.45f, 0.60f, 0.68f, 0.70f, 0.70f };
+        public static readonly float[] FogAmounts = { 0.92f, 0.92f, 0.95f, 0.85f, 0.35f, 0.12f, 0.25f, 0.45f, 0.70f, 0.88f, 0.92f, 0.92f };
 
         /// <summary>
         /// 某个时刻的雾浓度（0 = 几乎没有，1 = 最浓）。相邻档线性插值，支持跨 24h 回绕。
@@ -231,6 +236,226 @@ namespace Snowrail.Intro
             st.FogAmount = FogAmountAt(h);   // ★ 独立时刻表，不从光照反推
 
             return st;
+        }
+
+        // ---------------------------------------------------------------------
+        //  ★ 天空（= 相机背景色）
+        //
+        //  用户 2026-09-23：「然后加一个天空球我们似乎就可以出 v1 版本了」
+        //  ⇒ 第一步先不做天空球（那要配材质、要 UV、要处理地平线接缝），
+        //    而是**把相机的背景色接进时间**：相机的 Clear Flags 是 Solid Color，
+        //    地平线以上看到的就是这个颜色。一行成本、零性能、立刻能看到"时间在走"。
+        //    代价：天是**平的**（没有云、没有渐变）—— 这是已知的、可以接受的 v1。
+        //
+        //  放在"纯逻辑"这一侧（不碰 UnityEngine）是有意的：
+        //    这样天空色能被 dotnet 直接跑断言，而不是只能靠肉眼看。
+        //    ⇒ 「正午的天必须比深夜亮」「深夜的天不能是白的」这类不变量可以被机器守住。
+        // ---------------------------------------------------------------------
+
+        /// <summary>夜里天光还剩多少（0 = 纯黑，0.25 = 月色微光）。夜晚没有散射，天空本来就该很暗。</summary>
+        public const float SkyNightLevel = 0.25f;
+
+        /// <summary>天空比环境光色亮多少（**唯一需要凭眼睛定的数**）。</summary>
+        public const float SkyBrightness = 1.6f;
+
+        /// <summary>
+        /// ★ 天空色 = f(时刻)。纯函数（同参数永远同结果 —— 方便截图对稿、复现问题）。
+        ///
+        /// 算法：**天空色 = 环境光色 × 亮度**，亮度随太阳起来而变。
+        ///   ① 用 `AmbientColor` 而不是另起一张色表 —— 那个色本来就是"天光色"（清晨偏蓝、正午偏白）。
+        ///      同源 ⇒ 以后改时刻表时天和光**一起**变，不会一个白一个蓝。
+        ///      白送一个好处：雾色也是拿它当的（见 `IntroLightingDriver.ApplyFog`），
+        ///      所以当亮度 ≈ 1 时**天空会自然接上雾色**，远处被雾糊掉的山和天连成一片。
+        ///
+        ///   ② 亮度为什么不直接用 `AmbientIntensity`：那个值是**灰盒可读性下限**
+        ///      （刻意不归零，怕黑到看不清形状），拿它当天光亮度 ⇒ **深夜里天不会黑**。
+        ///      所以改用 `SunIntensity`（= 太阳露头没有）：没太阳 → `SkyNightLevel`；太阳全出 → 1。
+        ///
+        ///   ③ 结果**两处都夹到 0~1**：正午蓝色通道算出来会超过 1，
+        ///      夹掉是为了让"报告里打印的颜色"和"画面上真正的颜色"完全一致。
+        /// </summary>
+        /// <param name="st">某个时刻的光照状态（只用到 SunIntensity / AmbientColor）。</param>
+        /// <param name="brightness">整体亮度倍率，默认 `SkyBrightness`。</param>
+        /// <param name="nightLevel">夜里剩余天光，默认 `SkyNightLevel`。</param>
+        public static RgbF SkyColor(IntroLightingState st, float brightness, float nightLevel)
+        {
+            float sun = Clamp01(st.SunIntensity);
+            float b = Math.Max(0f, brightness);
+            float nl = Clamp01(nightLevel);
+
+            // 太阳一露头天就亮起来
+            float luma = nl + (1f - nl) * sun;
+            float k = b * luma;
+
+            return new RgbF(Clamp01(st.AmbientColor.R * k),
+                            Clamp01(st.AmbientColor.G * k),
+                            Clamp01(st.AmbientColor.B * k));
+        }
+
+        /// <summary>`SkyColor` 的常用重载（用内置默认亮度）。</summary>
+        public static RgbF SkyColor(IntroLightingState st) => SkyColor(st, SkyBrightness, SkyNightLevel);
+
+        /// <summary>打印全天天空色（给人看的表，对照调参用）。</summary>
+        public static string DescribeSkyTable(float stepHours)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("    时刻   标签      环境光色          环境光强   阳光   天空色(相机背景)    天空亮度");
+            sb.AppendLine("    ------ --------- ---------------- ---------- ------ ------------------ --------");
+            for (float h = 0f; h < 24f - 1e-4f; h += Math.Max(0.25f, stepHours))
+            {
+                var st = Evaluate(h);
+                var sky = SkyColor(st);
+                float lum = Math.Max(sky.R, Math.Max(sky.G, sky.B));
+                sb.AppendLine($"    {FormatClock(h)}  {st.Label,-8}  {st.AmbientColor.ToHex()}      " +
+                              $"{st.AmbientIntensity:0.00}       {st.SunIntensity:0.00}   {sky.ToHex()}          {lum:0.00}");
+            }
+            return sb.ToString();
+        }
+
+        // ---------------------------------------------------------------------
+        //  ★ 窗外雪的受光色（= 粒子该被染成什么颜色）
+        //
+        //  用户 2026-09-23：「**晚上的时候外面的粒子应该也要变色**」
+        //
+        //  为什么不是"夜里给雪乘一个暗色"那么简单：
+        //    雪片是**被天光照亮的白色小东西** —— 白天太阳一照就白得发亮，
+        //    夜里没有太阳，它只剩天光（环境光），于是**变成冷灰蓝**。
+        //    但它**不能跟着天空一起黑下去**：天空可以黑，雪黑了就等于没下雪 ✗
+        //    ⇒ 夜里雪必须**比天空亮**（这条是硬不变量，自检里有断言守着）。
+        //
+        //  做法：**雪色 = 天空色往白里拉，但"往白里拉多少"随太阳走**。
+        //    · 白天（太阳全出）→ 拉满 ⇒ 近白，和雪原一个亮度；
+        //    · 夜里（没太阳）  → 几乎不拉 ⇒ 就是深色的天空色再抬一点，
+        //      结果是**冷灰蓝的暗雪**，只有天空的 2~3 倍亮 —— 看得见，但不发光。
+        //  用天空色当底还有一个白送的好处：**天空、雾、雪三者同源**，
+        //  改时刻表时三者一起变，永远不会出现"天已经黑了雪还是白的"这种穿帮。
+        // ---------------------------------------------------------------------
+
+        /// <summary>雪往白里拉多少（白天）。1 = 正午纯白；0.8 留一点冷色。</summary>
+        public const float SnowWhiteness = 0.8f;
+
+        /// <summary>
+        /// 雪往白里拉多少（**夜里**）。0 = 纯天光色（最蓝最暗）；0.2 是默认（冷灰）；0.5 以上会发灰白（像"夜里下白糖"）。
+        /// ★ 单独给一把旋钮，是为了**不和"白天白度"绑在一起** ——
+        ///   否则"想让夜里更蓝"就得把白天也调灰。
+        /// </summary>
+        public const float SnowNightWhiteness = 0.2f;
+
+        /// <summary>雪的整体亮度倍率（1 = 直接用算出来的颜色）。</summary>
+        public const float SnowBrightness = 1f;
+
+        /// <summary>
+        /// ★ 雪色 = f(时刻)。纯函数（同参数永远同结果）。
+        /// 详见上面那段注释；三个参数就是面板上的三把旋钮。
+        /// </summary>
+        /// <param name="st">某个时刻的光照状态（只用到 SunIntensity / AmbientColor，经由 `SkyColor`）。</param>
+        /// <param name="dayWhiteness">白天往白里拉多少（0~1）。</param>
+        /// <param name="nightWhiteness">夜里往白里拉多少（0~1）。越小越蓝越暗。</param>
+        /// <param name="brightness">整体亮度倍率。</param>
+        public static RgbF SnowColor(IntroLightingState st, float dayWhiteness, float nightWhiteness, float brightness)
+        {
+            RgbF sky = SkyColor(st, SkyBrightness, SkyNightLevel);
+
+            float sun = Clamp01(st.SunIntensity);
+            float dw = Clamp01(dayWhiteness);
+            float nw = Clamp01(nightWhiteness);
+
+            // "往白里拉多少"随太阳走：没太阳时 = nw，太阳全出时 = dw
+            float mix = nw + (dw - nw) * sun;
+            float k = Math.Max(0f, brightness);
+
+            return new RgbF(Clamp01((sky.R + (1f - sky.R) * mix) * k),
+                            Clamp01((sky.G + (1f - sky.G) * mix) * k),
+                            Clamp01((sky.B + (1f - sky.B) * mix) * k));
+        }
+
+        /// <summary>`SnowColor` 的常用重载（用内置默认白度/亮度）。</summary>
+        public static RgbF SnowColor(IntroLightingState st)
+            => SnowColor(st, SnowWhiteness, SnowNightWhiteness, SnowBrightness);
+
+        /// <summary>打印全天雪色（对照天空色看，一眼就能看出"夜里雪比天亮"）。</summary>
+        public static string DescribeSnowTable(float stepHours)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("    时刻   标签      天空色(相机背景)    雪色(粒子染色)      雪/天空亮度比");
+            sb.AppendLine("    ------ --------- ------------------ ------------------ --------------");
+            for (float h = 0f; h < 24f - 1e-4f; h += Math.Max(0.25f, stepHours))
+            {
+                var st = Evaluate(h);
+                var sky = SkyColor(st);
+                var snow = SnowColor(st);
+                float lumSky = Math.Max(sky.R, Math.Max(sky.G, sky.B));
+                float lumSnow = Math.Max(snow.R, Math.Max(snow.G, snow.B));
+                float ratio = lumSky > 1e-5f ? lumSnow / lumSky : 0f;
+                sb.AppendLine($"    {FormatClock(h)}  {st.Label,-8}  {sky.ToHex()}          " +
+                              $"{snow.ToHex()}          {ratio:0.00}×");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// ★ 某个时刻的**可见距离（米）**—— 也就是线性雾的 `fogEndDistance`。
+        ///
+        /// 用户 2026-09-23：「我们应该在**夜晚的时候能见度很低**，但是现在夜晚的时候
+        /// 能见度和白天一样，这样有点奇怪」。
+        ///
+        /// 【为什么原来会"一样"】把数字摊开看就明白了（他的场景：start 10 / far 200 / 最浓 0.8）：
+        ///   夜里 浓度 0.70 × 0.8 = 0.56 → 可见 **94m**
+        ///   正午 浓度 0.12 × 0.8 = 0.096 → 可见 **182m**
+        ///   而窗外真正在看的东西只有 **11~26m**（树林那几层）⇒ 26m 处夜里只被糊了 14%、
+        ///   白天 7% —— **肉眼分不出来**。差别全跑到 100m 以外去了，那里本来就没东西。
+        ///   ⇒ 这就是"量程和实际观看距离不匹配"那个老坑（见经验库里线性雾那条）。
+        ///
+        /// 【修法】让**夜里真的压到几十米**：夜里浓度提到 0.92 左右 + 最浓程度上限给到 1.0
+        ///   ⇒ 可见距离 ≈ 25m，正好把 20m 以后的树吞掉。
+        ///
+        /// ★ 把这段算式放在纯逻辑里（而不是留在驱动里），是为了能被断言：
+        ///   "夜里必须明显比白天近"这条不变量由机器守住，而不是靠肉眼觉得"好像差不多"。
+        /// </summary>
+        /// <param name="hour">时刻（任意值，内部回绕）。</param>
+        /// <param name="startDistance">雾起点（米）：比这更近完全不受雾影响。</param>
+        /// <param name="farEndDistance">量程上限（米）：浓度 0 时能看这么远。</param>
+        /// <param name="maxAmount">浓度上限（0~1）：压住整条曲线，防止一拖糊死画面。</param>
+        public static float FogEndDistanceAt(float hour, float startDistance, float farEndDistance, float maxAmount)
+        {
+            float start = Math.Max(0.01f, startDistance);
+            float nearEnd = start + 0.01f;
+            float farEnd = Math.Max(nearEnd, farEndDistance);
+
+            // amount = 0 → 拉到最远（几乎看不见雾）；amount = 1 → 一直糊到镜头前
+            float amount = Clamp01(FogAmountAt(hour) * Clamp01(maxAmount));
+            float end = farEnd + (nearEnd - farEnd) * amount;
+            return end < nearEnd ? nearEnd : end;
+        }
+
+        /// <summary>
+        /// 线性雾在某距离处的**剩余可见度**（1 = 完全清楚，0 = 已经完全变成雾色）。
+        /// 这是 Unity 线性雾的官方公式 `(end − z) / (end − start)`，写在这里是为了能断言
+        /// 「夜里 26m 处的树被吞掉大半」（= 1 − 本函数）。
+        /// </summary>
+        public static float FogVisibilityAt(float distance, float startDistance, float endDistance)
+        {
+            if (endDistance <= startDistance) return distance >= endDistance ? 0f : 1f;
+            if (distance <= startDistance) return 1f;
+            if (distance >= endDistance) return 0f;
+            return (endDistance - distance) / (endDistance - startDistance);
+        }
+
+        /// <summary>打印全天"能看多远"（对照调雾用；括号里是窗外 26m 那层树被糊掉多少）。</summary>
+        public static string DescribeFogTable(float stepHours, float startDistance, float farEndDistance, float maxAmount)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("    时刻   标签      雾浓度   可见距离      窗外26m处的树被糊掉");
+            sb.AppendLine("    ------ --------- -------- ------------- --------------------");
+            for (float h = 0f; h < 24f - 1e-4f; h += Math.Max(0.25f, stepHours))
+            {
+                var st = Evaluate(h);
+                float vis = FogEndDistanceAt(h, startDistance, farEndDistance, maxAmount);
+                float fogged = 1f - FogVisibilityAt(26f, startDistance, vis);
+                sb.AppendLine($"    {FormatClock(h)}  {st.Label,-8}  {st.FogAmount:0.00}     " +
+                              $"{vis,6:0.#} 米      {fogged * 100f:0}%");
+            }
+            return sb.ToString();
         }
 
         /// <summary>
