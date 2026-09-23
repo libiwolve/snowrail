@@ -175,6 +175,79 @@ namespace Snowrail.Core
         public bool IsAlive => _health > 0f && _bodyTemperature > 0f;
     }
 
+    // -------------------------------------------------------------------------
+    //  角色名册
+    // -------------------------------------------------------------------------
+
+    /// <summary>
+    /// ★ 角色名册：本局所有人（玩家角色 + NPC），按 id 查。
+    ///
+    /// 为什么是 Dictionary 而不是 List：
+    ///   - 保证 id 唯一（List 里两个同 id 会静默并存，查出来是先出现那个，谁都搞不清）；
+    ///   - 按 id 删除不用挪索引。
+    ///
+    /// 两个必须知道的代价：
+    ///   - ★ Unity **不序列化** Dictionary：以后做存档要在这里手写中转（读档时用 Add 一个个灌回来）；
+    ///   - ★ 遍历**顺序不保证**：别依赖“第 0 个是谁”。以后要“上阵顺序 / 回合顺序”，
+    ///     那是**另一条数据**，另存一份，别指望名册保住顺序。
+    ///
+    /// 写入口径：**建角流程用 Add()**，别直接写 All（Add 会保证 key == character.Id）。
+    /// </summary>
+    [Serializable]
+    public class Characters
+    {
+        /// <summary>id → 角色。★ 优先走下面的方法；直接操作它要自己保证 key == character.Id。</summary>
+        public Dictionary<string, CharacterState> All;
+
+        public Characters()
+        {
+            All = new Dictionary<string, CharacterState>();
+        }
+
+        /// <summary>名册人数。</summary>
+        public int Count => All.Count;
+
+        /// <summary>按 id 取角色。找不到返回 null —— ★ 不在这里兜底成“第一个角色”，那是调用方的策略。</summary>
+        public CharacterState Get(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            return All.TryGetValue(id, out var c) ? c : null;
+        }
+
+        /// <summary>
+        /// 加入名册（建角流程用）。
+        /// ★ 返回 false = 没加进去（character 为空 / Id 为空 / id 重复）。
+        ///   本文件刻意不依赖 UnityEngine（不打日志、不抛异常），报不报错由调用方决定。
+        /// </summary>
+        public bool Add(CharacterState character)
+        {
+            if (character == null) return false;
+            if (string.IsNullOrEmpty(character.Id)) return false;
+            if (All.ContainsKey(character.Id)) return false;
+
+            All.Add(character.Id, character);
+            return true;
+        }
+
+        /// <summary>按 id 移除（人死了不一定要移除，看玩法）。</summary>
+        public bool Remove(string id) => !string.IsNullOrEmpty(id) && All.Remove(id);
+
+        /// <summary>还活着的角色（车上/车外都算）。★ 顺序不保证。</summary>
+        public IEnumerable<CharacterState> Alive()
+        {
+            foreach (var c in All.Values)
+                if (c.IsAlive) yield return c;
+        }
+
+        /// <summary>整队是否全灭（策划书 2.3 的“全队失能”）。★ 空名册 = false（还没建角不算全灭）。</summary>
+        public bool IsPartyWiped()
+        {
+            foreach (var c in All.Values)
+                if (c.IsAlive) return false;
+            return All.Count > 0;
+        }
+    }
+
     /// <summary>环境状态：时间 / 天气 / 温度 / 所在区域。</summary>
     [Serializable]
     public class WorldState
@@ -319,7 +392,15 @@ namespace Snowrail.Core
     [Serializable]
     public class GameState
     {
-        public List<CharacterState> Characters;
+        /// <summary>★ 角色名册（按 id 查）。建角流程填，其余系统只读。</summary>
+        public Characters Characters;
+
+        /// <summary>
+        /// ★ 玩家当前操控的角色 id。空 = 还没选人（建角流程还没实现，现在一直是空）。
+        /// 用它的是 UI 层（例如剖面 HUD 默认就显示这个人）。
+        /// </summary>
+        public string ControlledCharacterId;
+
         public WorldState World;
         public TrainState Train;
         public ResourceState Resources;
@@ -329,13 +410,20 @@ namespace Snowrail.Core
         public GameSceneId CurrentScene;
 
         /// <summary>
+        /// 玩家当前操控的角色。找不到（没设 / id 写错 / 人已经没了）返回 null。
+        /// ★ 不在这里兜底成“第一个角色” —— “找不到怎么办”是调用方的策略。
+        /// TODO（策划）：操控的角色死亡之后，是自动切下一个存活者，还是保留显示？（定了再实现）
+        /// </summary>
+        public CharacterState ControlledCharacter => Characters.Get(ControlledCharacterId);
+
+        /// <summary>
         /// ★ 开局状态。GameManager.Awake() 里的 `new GameState()` 拿到的就是这一套。
         /// 想改开局数值只改这里，不要在字段上加默认值。
         /// </summary>
         public GameState()
         {
-            Characters = new List<CharacterState>();   // 开局没有角色，由建角流程填
-
+            Characters = new Characters();   // 开局没有角色，由建角流程填
+            ControlledCharacterId = "";
             World = new WorldState(
                 dayCount: 1,
                 hourOfDay: 8f,
@@ -359,30 +447,6 @@ namespace Snowrail.Core
             Progress = new ProgressState();
 
             CurrentScene = GameSceneId.Boot;
-        }
-
-        // ---- 常用查询（只读便利方法，避免各组员各写一份） ----
-
-        /// <summary>车上还活着的人。</summary>
-        public IEnumerable<CharacterState> AliveCharacters()
-        {
-            foreach (var c in Characters)
-                if (c.IsAlive) yield return c;
-        }
-
-        /// <summary>整队是否全灭（策划书 2.3 的"全队失能"）。</summary>
-        public bool IsPartyWiped()
-        {
-            foreach (var c in Characters)
-                if (c.IsAlive) return false;
-            return Characters.Count > 0;
-        }
-
-        public CharacterState FindCharacter(string id)
-        {
-            foreach (var c in Characters)
-                if (c.Id == id) return c;
-            return null;
         }
     }
 }
