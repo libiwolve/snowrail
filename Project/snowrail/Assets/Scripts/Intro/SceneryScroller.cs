@@ -102,6 +102,20 @@ namespace Snowrail.Intro
         [SerializeField] private float _previewPhase = 0f;
 
         // ---------------------------------------------------------------------
+        //  ★ 贴地（可选）
+        //
+        //  为什么需要它：用户要「地面沿 Z 起伏」，而块是**沿 Z 滚动**的 ——
+        //  写死在块上的 Y 走两下就会浮空 / 陷进地里。
+        //  ⇒ 勾上之后每帧按**当前世界坐标**问一次 `GroundProfile.Height(x, z)` 再纠正回来。
+        //
+        //  不勾的话：高度完全由你在场景里摆（适合本来就该悬空的东西，比如雪粒子、飞鸟）。
+        // ---------------------------------------------------------------------
+        [Header("贴地（地面起伏时必须勾）")]
+        [Tooltip("勾上 = 每帧把每块的高度设成 GroundProfile.Height(世界x, 世界z)，永远贴在地面上。\n" +
+                 "关掉 = 高度完全由你在场景里摆。")]
+        [SerializeField] private bool _snapToGround = false;
+
+        // ---------------------------------------------------------------------
         //  运行态（不序列化：每次启用都从场景当前的样子重新抓基准）
         // ---------------------------------------------------------------------
         private readonly List<Transform> _active = new List<Transform>();
@@ -139,6 +153,9 @@ namespace Snowrail.Intro
 
         public float Speed { get => _speed; set => _speed = Mathf.Max(0f, value); }
         public bool IsPlaying { get => _playing; set => _playing = value; }
+
+        /// <summary>每帧把每块贴到 `GroundProfile` 的地面上（见 `_snapToGround`）。</summary>
+        public bool SnapToGround { get => _snapToGround; set => _snapToGround = value; }
         public bool AnimateInEditMode { get => _animateInEditMode; set => _animateInEditMode = value; }
         public float BandStart { get => _bandStart; set { _bandStart = value; Recapture(); } }
         public float BandEnd { get => _bandEnd; set { _bandEnd = value; Recapture(); } }
@@ -324,6 +341,15 @@ namespace Snowrail.Intro
 
                 float disp = SceneryScrollMath.Displacement(_baseAlong[i], along) + _extraAlong[i];
                 t.localPosition = _basePos[i] + _dirNorm * disp;
+
+                // ★ 贴地：**必须每帧重算** —— 地面高度沿 Z 起伏，而块是沿 Z 走的，
+                //   写死的 Y 走两下就浮空 / 陷地了。用**当前世界坐标**问一次高度，再纠正回来。
+                if (_snapToGround)
+                {
+                    Vector3 w = t.position;                 // localPosition 刚设过，position 是同步的
+                    float dy = GroundProfile.Height(w.x, w.z) - w.y;
+                    t.position = new Vector3(w.x, w.y + dy, w.z);
+                }
 
                 if (_randomizeYawOnRecycle && Mathf.Abs(_extraYaw[i]) > 1e-4f)
                     t.localRotation = _baseRot[i] * Quaternion.Euler(0f, _extraYaw[i], 0f);

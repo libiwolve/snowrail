@@ -107,13 +107,20 @@ namespace Snowrail.Intro
         [Header("雾（默认关）")]
         [SerializeField] private bool _driveFog = false;
 
-        [Tooltip("雾的起止距离（米，线性雾）。4~18m 是「远处轻微发白」，不会糊住画面。")]
-        [SerializeField] private float _fogStartDistance = 4f;
-        [SerializeField] private float _fogEndDistance = 18f;
+        [Tooltip("雾的「起点」（米）：比这更近的东西完全不受雾影响。\n" +
+                 "★ 它决定「室内清不清楚」—— 车厢最长 7m，所以起点只要 ≥8，室内就一点雾都没有。")]
+        [SerializeField] private float _fogStartDistance = 10f;
+
+        [Tooltip("雾的「终点」（米）：到这里就完全变成雾色。★ **这个值越小 = 雾越浓。**\n" +
+                 "★ 它决定「远处能看多远」—— 现在窗外要摆 25~250m 的雪原风景，\n" +
+                 "所以得给到 250 以上，否则风景会被整片糊掉（老值 18 是按 7m 的车厢调的）。\n" +
+                 "具体浓淡由 IntroLightingProfile 的**雾时刻表**乘上「最浓上限」决定，这里只是量程。")]
+        [SerializeField] private float _fogEndDistance = 260f;
 
         [Range(0f, 1f)]
-        [Tooltip("最浓时压掉多少可见度。")]
-        [SerializeField] private float _maxFogAmount = 0.5f;
+        [Tooltip("最浓时压掉多少可见度（**乘在雾时刻表上**）。\n" +
+                 "例：清晨雾浓度 0.85 × 这里 0.8 = 0.68 → 终点从 260m 收到约 90m。")]
+        [SerializeField] private float _maxFogAmount = 0.8f;
 
         // ---------------------------------------------------------------------
         //  运行态 / 只读输出
@@ -354,21 +361,35 @@ namespace Snowrail.Intro
         }
 
         /// <summary>
-        /// 雾：用"米"为单位的线性雾（**不要用密度**——指数雾的密度是悬崖，
-        /// 0.1 往上就把画面糊死，实测被写成过 5.06 导致"全都看不清"）。
+        /// 雾：用「米」为单位的线性雾。
+        ///
+        /// ⚠️ 不要用密度 —— 指数雾的密度是悬崖（实测被写成过 5.06，
+        ///    1 米外只剩 0.1% 可见度，整个画面糊成一片深蓝灰）。
+        ///
+        /// ★★ 2026-09-23 修了一个**两个错叠在一起**的 bug（用户报「为什么中午的雾最浓」）：
+        ///   ① **符号反了**：线性雾里「看得见的距离」就是 `fogEndDistance`，
+        ///      **end 越小 = 雾越浓**。原来写成 `Lerp(start, _fogEndDistance, amount)`，
+        ///      amount 越大 → end 离 start 越远 → 雾**越薄**。正好反。
+        ///   ② **形状错了**：amount 原来是 `1 − 环境光强度`（= "黑不黑"的代理量），
+        ///      跟"雾该多浓"没关系；真正该表达的是"清晨辐射雾、中午晒散"。
+        ///   ⇒ 两个错一叠，**正午反而雾最浓** —— 正是用户看到的现象。
+        ///   现在：浓度由 `IntroLightingProfile.FogAmountAt(hour)` 单独给一张时刻表，
+        ///         并且 end 的计算方向反过来。
         /// </summary>
         private void ApplyFog(IntroLightingState st)
         {
-            float night = Mathf.Clamp01(1f - st.AmbientIntensity);
-            float amount = _maxFogAmount * (0.35f + 0.65f * night);
-
             RenderSettings.fog = true;
             RenderSettings.fogColor = ToColor(st.AmbientColor);
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = Mathf.Max(0.01f, _fogStartDistance);
-            RenderSettings.fogEndDistance = Mathf.Max(
-                RenderSettings.fogStartDistance + 0.01f,
-                Mathf.Lerp(RenderSettings.fogStartDistance + 0.01f, _fogEndDistance, Mathf.Clamp01(amount)));
+
+            float nearEnd = RenderSettings.fogStartDistance + 0.01f;
+            float farEnd = Mathf.Max(nearEnd, _fogEndDistance);
+
+            // amount = 0 → 雾拉到最远（几乎看不见）；amount = 1 → 一直糊到镜头前
+            float amount = Mathf.Clamp01(st.FogAmount * _maxFogAmount);
+            RenderSettings.fogEndDistance = Mathf.Lerp(farEnd, nearEnd, amount);
+            if (RenderSettings.fogEndDistance < nearEnd) RenderSettings.fogEndDistance = nearEnd;
         }
 
         /// <summary>不驱动雾时主动清掉场景里的残留雾设置。</summary>

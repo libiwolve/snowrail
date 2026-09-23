@@ -86,10 +86,15 @@ namespace Snowrail.Intro
         public RgbF AmbientColor;
         public float AmbientIntensity;
 
+        /// <summary>
+        /// 雾的浓度（0~1）。★ 它**刻意不跟光照走** —— 见 `FogAmountAt` 那张独立的时刻表。
+        /// </summary>
+        public float FogAmount;
+
         public string OneLine()
         {
             return $"{Label} {Hour:00.0}h  阳光 {SunIntensity:0.00} {SunColor.ToHex()}  " +
-                   $"灯 {LampIntensity:0.00} {LampColor.ToHex()}  环境 {AmbientIntensity:0.00}";
+                   $"灯 {LampIntensity:0.00} {LampColor.ToHex()}  环境 {AmbientIntensity:0.00}  雾 {FogAmount:0.00}";
         }
     }
 
@@ -121,20 +126,82 @@ namespace Snowrail.Intro
         {
             //  ★ 2026-09-20 用户设定：模拟偏北极区域 → 8 点才基本天亮、18 点基本落日。
             //    白天窗口收窄到 8:00~18:00；夜里(18~次日 8)太阳恒 0，只靠室内光。
+            //
+            //  ★ 2026-09-23 用户拍板「雪原要冷」。**关键认知：冷不来自太阳，来自「环境光 + 雾」。**
+            //    雪几乎不吸光，它是一面**把环境色反射出来的镜子** —— 天是蓝的，雪就是蓝的。
+            //    所以这次只动两列，而且方向要说清：
+            //      · 白天的阳光调得更**白**（正午 5800→6800K）—— 注意不是调"蓝"，
+            //        蓝色的太阳一眼就假；太阳只负责"亮"，冷由环境光给。
+            //      · 环境光整体往**蓝**推（R 压低、B 拉高）—— 这才是"冷"的主要杠杆；
+            //        正午的环境强度 0.52→0.62（雪地会把天光反上来，环境本来就该更亮）。
+            //    ★ 17h / 18h 的那点**暖刻意一个字节都没动**（3500K / 2600K）——
+            //      那是这个场景最好看的东西，也是「窗外冷 vs 窗内暖」对比里的另一半，别丢。
             //  Hour   阳光强  阳光K   仰角  侧偏   灯强   灯K     环境光              环境强  标签
-            new IntroLightingKeyframe( 0f, 0.00f, 4200f, 0.20f, -0.30f, 0.90f, 2050f, new RgbF(0.10f,0.12f,0.20f), 0.20f, "深夜"),
-            new IntroLightingKeyframe( 3f, 0.00f, 4200f, 0.20f, -0.30f, 0.85f, 2050f, new RgbF(0.10f,0.12f,0.20f), 0.20f, "深夜"),
-            new IntroLightingKeyframe( 6f, 0.00f, 4200f, 0.20f, -0.75f, 0.80f, 2000f, new RgbF(0.12f,0.13f,0.22f), 0.22f, "深夜"),
-            new IntroLightingKeyframe( 8f, 0.30f, 3300f, 0.22f, -0.55f, 0.40f, 1950f, new RgbF(0.32f,0.34f,0.44f), 0.34f, "清晨"),
-            new IntroLightingKeyframe(10f, 0.60f, 5000f, 0.50f, -0.20f, 0.15f, 1900f, new RgbF(0.52f,0.56f,0.66f), 0.46f, "上午"),
-            new IntroLightingKeyframe(13f, 0.88f, 5800f, 0.82f,  0.00f, 0.08f, 1850f, new RgbF(0.60f,0.64f,0.72f), 0.52f, "正午"),
-            new IntroLightingKeyframe(15f, 0.52f, 5100f, 0.55f,  0.30f, 0.20f, 1950f, new RgbF(0.52f,0.54f,0.62f), 0.44f, "午后"),
-            new IntroLightingKeyframe(17f, 0.22f, 3500f, 0.24f,  0.65f, 0.50f, 2000f, new RgbF(0.36f,0.34f,0.40f), 0.32f, "日落"),
-            new IntroLightingKeyframe(18f, 0.04f, 2600f, 0.10f,  0.80f, 0.75f, 2050f, new RgbF(0.22f,0.21f,0.30f), 0.24f, "黄昏"),
-            new IntroLightingKeyframe(19f, 0.00f, 4200f, 0.20f, -0.30f, 0.85f, 2050f, new RgbF(0.10f,0.12f,0.20f), 0.20f, "入夜"),
-            new IntroLightingKeyframe(21f, 0.00f, 4200f, 0.20f, -0.30f, 1.00f, 2100f, new RgbF(0.10f,0.12f,0.20f), 0.20f, "深夜"),
-            new IntroLightingKeyframe(23f, 0.00f, 4200f, 0.20f, -0.30f, 0.95f, 2050f, new RgbF(0.10f,0.12f,0.20f), 0.20f, "深夜"),
+            new IntroLightingKeyframe( 0f, 0.00f, 4200f, 0.20f, -0.30f, 0.90f, 2050f, new RgbF(0.08f,0.11f,0.22f), 0.20f, "深夜"),
+            new IntroLightingKeyframe( 3f, 0.00f, 4200f, 0.20f, -0.30f, 0.85f, 2050f, new RgbF(0.08f,0.11f,0.22f), 0.20f, "深夜"),
+            new IntroLightingKeyframe( 6f, 0.00f, 4200f, 0.20f, -0.75f, 0.80f, 2000f, new RgbF(0.10f,0.12f,0.24f), 0.22f, "深夜"),
+            new IntroLightingKeyframe( 8f, 0.30f, 3800f, 0.22f, -0.55f, 0.40f, 1950f, new RgbF(0.26f,0.34f,0.52f), 0.34f, "清晨"),
+            //  ★ 2026-09-23 晚：用户反馈「中午似乎有点太蓝了」→ 白天这几档的**环境光蓝往回收一档**。
+            //    （白天蓝的源头是环境光 —— 它同时还是**雾色**，所以中午"又蓝又糊"是同一个原因。）
+            new IntroLightingKeyframe(10f, 0.60f, 6000f, 0.50f, -0.20f, 0.15f, 1900f, new RgbF(0.45f,0.53f,0.68f), 0.46f, "上午"),
+            new IntroLightingKeyframe(13f, 0.88f, 6800f, 0.82f,  0.00f, 0.08f, 1850f, new RgbF(0.50f,0.58f,0.74f), 0.58f, "正午"),
+            new IntroLightingKeyframe(15f, 0.52f, 6000f, 0.55f,  0.30f, 0.20f, 1950f, new RgbF(0.45f,0.51f,0.66f), 0.44f, "午后"),
+            new IntroLightingKeyframe(17f, 0.22f, 3500f, 0.24f,  0.65f, 0.50f, 2000f, new RgbF(0.30f,0.30f,0.44f), 0.32f, "日落"),
+            new IntroLightingKeyframe(18f, 0.04f, 2600f, 0.10f,  0.80f, 0.75f, 2050f, new RgbF(0.18f,0.19f,0.32f), 0.24f, "黄昏"),
+            new IntroLightingKeyframe(19f, 0.00f, 4200f, 0.20f, -0.30f, 0.85f, 2050f, new RgbF(0.08f,0.11f,0.22f), 0.20f, "入夜"),
+            new IntroLightingKeyframe(21f, 0.00f, 4200f, 0.20f, -0.30f, 1.00f, 2100f, new RgbF(0.08f,0.11f,0.22f), 0.20f, "深夜"),
+            new IntroLightingKeyframe(23f, 0.00f, 4200f, 0.20f, -0.30f, 0.95f, 2050f, new RgbF(0.08f,0.11f,0.22f), 0.20f, "深夜"),
         };
+
+        // ---------------------------------------------------------------------
+        //  ★ 雾的浓度（0~1）—— 单独一张表，**刻意不跟光照走**
+        //
+        //  用户 2026-09-23 报的 bug：「为什么中午的雾效果最浓，不应该是早晨那段时间雾最浓，
+        //  中午就弱了」。根因是**两个错叠在一起**（详见 IntroLightingDriver.ApplyFog 的注释）：
+        //    ① 原来的雾浓度是由【环境光强度】反推的（`1 − ambient`）——
+        //       那是"黑不黑"的代理量，跟"雾该多浓"根本不是一回事；
+        //    ② 算出来的那个值又被拿去算 fogEndDistance，而线性雾里
+        //       **fogEnd 越小才越浓**，于是"浓度"越大反而越薄 —— 符号整个反了。
+        //    两个错一叠 → **正午反而雾最浓**（正是用户看到的现象）。
+        //
+        //  ⇒ 现在给雾一张自己的时刻表，形状是：**(清晨最浓) → (中午最薄) → (夜里中偏浓)**，
+        //    与真实一致 —— 清晨地面冷、逆温层把水汽压在近地 → **辐射雾**；太阳一晒就散。
+        //
+        //  ★ 将来要加「天气」（晴 / 风雪）时：**这张只是"时间形状"**，
+        //    天气再乘一个倍率（参考 `IntroLightingDriver._outdoorMultiplier` 那种做法），
+        //    不要把"时间"和"天气"两件事揉进同一列数里。
+        // ---------------------------------------------------------------------
+        public static readonly float[] FogHours   = { 0f,    3f,    6f,    8f,    10f,   13f,   15f,   17f,   18f,   19f,   21f,   23f   };
+        public static readonly float[] FogAmounts = { 0.70f, 0.75f, 0.90f, 0.85f, 0.35f, 0.12f, 0.25f, 0.45f, 0.60f, 0.68f, 0.70f, 0.70f };
+
+        /// <summary>
+        /// 某个时刻的雾浓度（0 = 几乎没有，1 = 最浓）。相邻档线性插值，支持跨 24h 回绕。
+        /// ★ 要和 `Keyframes` 那张表**分开看**：光照跟太阳走，雾跟"地面温度和日照"走，两者不同源。
+        /// </summary>
+        public static float FogAmountAt(float hour)
+        {
+            int n = Math.Min(FogHours.Length, FogAmounts.Length);
+            if (n <= 0) return 0f;
+            if (n == 1) return Clamp01(FogAmounts[0]);
+
+            float h = Wrap24(hour);
+
+            for (int i = 0; i < n - 1; i++)
+            {
+                if (h >= FogHours[i] && h <= FogHours[i + 1])
+                {
+                    float span = FogHours[i + 1] - FogHours[i];
+                    float t = span <= 1e-6f ? 0f : (h - FogHours[i]) / span;
+                    return Clamp01(FogAmounts[i] + (FogAmounts[i + 1] - FogAmounts[i]) * t);
+                }
+            }
+
+            // 跨 24h 回绕：最后一档 → 第一档
+            float last = FogHours[n - 1], first = FogHours[0];
+            float wrapSpan = (first + 24f) - last;
+            float tw = wrapSpan <= 1e-6f ? 0f : (h - last) / wrapSpan;
+            return Clamp01(FogAmounts[n - 1] + (FogAmounts[0] - FogAmounts[n - 1]) * tw);
+        }
 
         // ---------------------------------------------------------------------
         //  求值
@@ -160,6 +227,8 @@ namespace Snowrail.Intro
 
             st.AmbientColor = kf.Ambient;
             st.AmbientIntensity = Clamp01(kf.AmbientIntensity);
+
+            st.FogAmount = FogAmountAt(h);   // ★ 独立时刻表，不从光照反推
 
             return st;
         }
@@ -375,6 +444,26 @@ namespace Snowrail.Intro
                 issues.Add(new Issue("ERROR",
                     $"太阳侧偏没有从一侧扫到另一侧（9h={biasMorning:0.##}, 15h={biasAfternoon:0.##}）—— 影子方向不会翻转，时间感弱"));
 
+            // ★ 雾的时间形状：**清晨必须明显比正午浓**（用户 2026-09-23 报过"中午雾最浓"的 bug）。
+            //   这条断言就是那个 bug 的复发护栏 —— 谁再把雾的形状改反，这里立刻红。
+            float fogDawn = FogAmountAt(8f);
+            float fogNoon = FogAmountAt(13f);
+            if (!(fogDawn > fogNoon + 0.3f))
+                issues.Add(new Issue("ERROR",
+                    $"清晨的雾没有明显比正午浓（8h={fogDawn:0.##} vs 13h={fogNoon:0.##}）—— 雾的时间曲线方向反了"));
+
+            // 雾的表本身要合法：时刻升序、浓度在 0~1
+            int fogN = Math.Min(FogHours.Length, FogAmounts.Length);
+            if (FogHours.Length != FogAmounts.Length)
+                issues.Add(new Issue("ERROR", $"雾表两列长度不等：时刻 {FogHours.Length} vs 浓度 {FogAmounts.Length}"));
+            for (int i = 0; i < fogN; i++)
+            {
+                if (i > 0 && FogHours[i] <= FogHours[i - 1])
+                    issues.Add(new Issue("ERROR", $"雾表时刻必须严格升序：#{i - 1}={FogHours[i - 1]} → #{i}={FogHours[i]}"));
+                if (FogAmounts[i] < 0f || FogAmounts[i] > 1f)
+                    issues.Add(new Issue("ERROR", $"{FogHours[i]:0.##}h 的雾浓度 {FogAmounts[i]} 超出 0~1"));
+            }
+
             return issues;
         }
 
@@ -398,16 +487,17 @@ namespace Snowrail.Intro
         public static string DescribeTable(float stepHours = 3f)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("时刻    标签    阳光强  阳光色    仰角/侧偏    灯强    灯色      环境强  环境色");
-            sb.AppendLine("------  ------  ------  --------  ----------  ------  --------  ------  --------");
+            sb.AppendLine("时刻    标签    阳光强  阳光色    仰角/侧偏    灯强    灯色      环境强  环境色   雾浓");
+            sb.AppendLine("------  ------  ------  --------  ----------  ------  --------  ------  --------  ----");
             for (float h = 0f; h < 24f; h += stepHours)
             {
                 var st = Evaluate(h);
                 var kf = Interpolate(h);
-                sb.AppendLine(string.Format("{0,-6}  {1,-6}  {2:0.00}    {3,-8}  {4:0.00}/{5,5:0.00}  {6:0.00}    {7,-8}  {8:0.00}    {9}",
+                sb.AppendLine(string.Format("{0,-6}  {1,-6}  {2:0.00}    {3,-8}  {4:0.00}/{5,5:0.00}  {6:0.00}    {7,-8}  {8:0.00}    {9,-8}  {10:0.00}",
                     FormatClock(h), st.Label, st.SunIntensity, st.SunColor.ToHex(),
                     kf.SunElevation, kf.SunSideBias,
-                    st.LampIntensity, st.LampColor.ToHex(), st.AmbientIntensity, st.AmbientColor.ToHex()));
+                    st.LampIntensity, st.LampColor.ToHex(), st.AmbientIntensity, st.AmbientColor.ToHex(),
+                    st.FogAmount));
             }
             return sb.ToString();
         }
