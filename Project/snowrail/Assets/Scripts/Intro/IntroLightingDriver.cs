@@ -156,6 +156,13 @@ namespace Snowrail.Intro
                  "例：夜里浓度 0.92 × 这里 0.8 = 0.74 → 可见距离从 25m 变成 63m（就又不明显了）。")]
         [SerializeField] private float _maxFogAmount = 1f;
 
+        [Tooltip("★ **雾色**额外倍率（1 = 默认）。\n" +
+                 "雾色本身已经会**跟着天黑下去**（= 环境光色 × 天光亮度）；\n" +
+                 "觉得夜里窗外还是发灰蓝就往 0.5~0.7 调 —— 这是让夜更黑的**总闸门**。\n" +
+                 "⚠️ 它**同时影响白天**（白天雾色本来 = 环境光色），所以调低会连白天的远处一起压暗。")]
+        [Range(0f, 1.5f)]
+        [SerializeField] private float _fogColorScale = 1f;
+
         // ---------------------------------------------------------------------
         //  运行态 / 只读输出
         // ---------------------------------------------------------------------
@@ -207,6 +214,11 @@ namespace Snowrail.Intro
         public float FogStartDistance { get => _fogStartDistance; set => _fogStartDistance = Mathf.Max(0.01f, value); }
         public float FogEndDistance { get => _fogEndDistance; set => _fogEndDistance = Mathf.Max(_fogStartDistance + 0.01f, value); }
         public float MaxFogAmount { get => _maxFogAmount; set => _maxFogAmount = Mathf.Clamp01(value); }
+        public float FogColorScale { get => _fogColorScale; set => _fogColorScale = Mathf.Clamp(value, 0f, 1.5f); }
+
+        /// <summary>此刻实际写进 `RenderSettings.fogColor` 的雾色（面板读数用）。</summary>
+        public RgbF CurrentFogColor =>
+            IntroLightingProfile.FogColor(_lastState, _skyBrightness, _skyNightLevel, _fogColorScale);
 
         /// <summary>
         /// ★ 此刻的**可见距离（米）** —— 就是实际写进 `RenderSettings.fogEndDistance` 的那个数。
@@ -439,7 +451,11 @@ namespace Snowrail.Intro
         private void ApplyFog(IntroLightingState st)
         {
             RenderSettings.fog = true;
-            RenderSettings.fogColor = ToColor(st.AmbientColor);
+            // ★ 雾色 = 环境光色 × 天光亮度衰减（算式在纯逻辑 `IntroLightingProfile.FogColor`）。
+            //   **别再写成 `ToColor(st.AmbientColor)`** —— 那样少了"强度/权重"这一层衰减，
+            //   夜里雾色会比实际环境光亮 5.5 倍，窗外整片发灰蓝 = 用户报的"晚上不够黑"。
+            RenderSettings.fogColor = ToColor(IntroLightingProfile.FogColor(
+                st, _skyBrightness, _skyNightLevel, _fogColorScale));
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = Mathf.Max(0.01f, _fogStartDistance);
 

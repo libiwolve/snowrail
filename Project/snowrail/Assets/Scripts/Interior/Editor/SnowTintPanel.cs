@@ -172,6 +172,10 @@ namespace Snowrail.EditorTools
             float bright = EditorGUILayout.Slider("　　整体亮度", tint.Brightness, 0f, 2f);
             Apply(tint, () => tint.Brightness = bright);
 
+            // ★ 雪雾片那一层用 0.05~0.15（大片、很淡 = 风的观感）；雪花本身留 1
+            float alpha = EditorGUILayout.Slider("　　不透明度（雾片用 0.05~0.15）", tint.Alpha, 0f, 1f);
+            Apply(tint, () => tint.Alpha = alpha);
+
             EditorGUILayout.LabelField("　　当前：", tint.OneLine());
         }
 

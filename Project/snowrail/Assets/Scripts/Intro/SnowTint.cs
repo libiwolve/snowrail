@@ -29,10 +29,16 @@
 //      `Start Color` 那个色块，拖时间滑块时它会跟着变。
 //
 //  ---------------------------------------------------------------------------
+//  ★ 两个典型用法（同一个组件，参数不同）：
+//    · **雪花**：默认参数（不透明度 1）—— 小而实、慢慢飘。
+//    · **风吹雪 / 雪雾片**：不透明度 **0.05~0.15**、粒子**大**、速度**快** ——
+//      就是《原神》那种冷地方里"混在雪花中间的白色雾片"，是"风"的观感来源。
+//      做法：**另建一套 ParticleSystem**（别和雪花挤在同一套里），再挂一个本组件。
+//
 //  怎么挂（**别让我替你挂**）：
 //    · 菜单 `Snowrail / 开场 / 雪：给选中的粒子挂上随时间变色`（可多选）
 //    · 或 菜单 `Snowrail / 开场 / 窗外雪面板（编辑器窗口）` → 列出场景里所有粒子系统，
-//      哪套挂了/没挂一眼扫完，点一下挂上/取下，两个参数也在面板里拖。
+//      哪套挂了/没挂一眼扫完，点一下挂上/取下，参数也在面板里拖。
 //    · 或 选中粒子 → Add Component → 搜「窗外雪随时间变色」/「SnowTint」。
 // =============================================================================
 using UnityEngine;
@@ -75,6 +81,13 @@ namespace Snowrail.Intro
                  "觉得夜里雪看不见就往上调（但别超过 2，会像发光）。")]
         [SerializeField] private float _brightness = IntroLightingProfile.SnowBrightness;
 
+        [Tooltip("★ 染上去的**不透明度**。1 = 实心（默认，适合雪花本身）。\n" +
+                 "**0.05~0.15 是「风吹雪 / 雪雾片」那一层该用的值** —— 大片、很淡、飘得快，\n" +
+                 "就是《原神》那种冷地方里混在雪花中间的白色雾片。\n" +
+                 "⚠️ 这个值会**覆盖**粒子系统自己 Start Color 的 alpha，所以别两边各调一半。")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _alpha = 1f;
+
         // ---------------------------------------------------------------------
         //  运行态
         // ---------------------------------------------------------------------
@@ -89,6 +102,7 @@ namespace Snowrail.Intro
         public float Whiteness { get => _whiteness; set => _whiteness = Mathf.Clamp01(value); }
         public float NightWhiteness { get => _nightWhiteness; set => _nightWhiteness = Mathf.Clamp01(value); }
         public float Brightness { get => _brightness; set => _brightness = Mathf.Max(0f, value); }
+        public float Alpha { get => _alpha; set => _alpha = Mathf.Clamp01(value); }
 
         /// <summary>实际要染色的那套粒子系统（字段留空就用自己身上的）。</summary>
         public ParticleSystem Particles => _particles != null ? _particles : GetComponent<ParticleSystem>();
@@ -103,7 +117,8 @@ namespace Snowrail.Intro
             if (_driver == null) return "没找到 IntroLightingDriver（场景里得有它才能算时间）";
             var c = IntroLightingProfile.SnowColor(_driver.CurrentState,
                                                    _whiteness, _nightWhiteness, _brightness);
-            return $"白 {_whiteness:0.##} / 夜白 {_nightWhiteness:0.##} / 亮 {_brightness:0.##} → 当前雪色 {c.ToHex()}";
+            return $"白 {_whiteness:0.##} / 夜白 {_nightWhiteness:0.##} / 亮 {_brightness:0.##} / 透明 {_alpha:0.##}" +
+                   $" → 当前雪色 {c.ToHex()}";
         }
 
         // ---------------------------------------------------------------------
@@ -148,7 +163,7 @@ namespace Snowrail.Intro
 
             var c = IntroLightingProfile.SnowColor(_driver.CurrentState,
                                                    _whiteness, _nightWhiteness, _brightness);
-            var col = new Color(c.R, c.G, c.B, 1f);
+            var col = new Color(c.R, c.G, c.B, _alpha);
 
             // 没变就不写 —— 否则编辑模式下每帧都把场景标脏
             if (!force)

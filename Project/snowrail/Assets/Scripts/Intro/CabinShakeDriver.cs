@@ -15,8 +15,19 @@
 //  ★ 为什么挂在【一个空的父物体】上，而不是直接挂在相机上
 //
 //    只改自己的 localPosition / localRotation —— **相机本身的 transform 一个字节都不动**。
-//    这样以后任何「运镜 / 相机 Director」脚本都可以照常写相机的世界坐标，**互不打架**。
-//    （如果直接改相机的 transform，两边会每帧互相覆盖，谁后跑谁赢。）
+//    这样「运镜 / 相机 Director」和摇晃可以**各写一层**，互不覆盖。
+//
+//    ⚠️ 2026-09-23 **更正一句原来写错的话**：这里曾写"运镜可以照常写相机的**世界坐标**，互不打架"。
+//      **那是错的。** 写世界坐标 = 反算出 local ⇒ 等于把父物体的位移**扣掉** ⇒
+//      **摇晃会当场消失**（谁后跑谁赢，而运镜每帧都在写）。
+//      ⇒ **运镜必须写相机的 `localPosition` / `localRotation`（相对本物体）**，抖动才叠得上去。
+//
+//  ★ 「游戏画面不晃」（用户 2026-09-23）：
+//    运镜的终点是**游戏画面**（俯视沙盘干活那个视角），那里镜头**不该晃**。
+//    所以本脚本提供了一个 0~1 的 **`Weight`（摇晃强度）**：
+//      · 开始界面阶段 = 1（正常晃）
+//      · 运镜期间由运镜脚本按进度把它压到 0 ⇒ 落定时**正好静止**（`1 − t`）
+//    `Weight = 0` 时本脚本**完全不写 transform**（直接把姿态钉回基准），所以不会和运镜抢写。
 //
 //  ★ 绝不碰任何 Light 的 transform —— 用户定的规矩：光源的位置由人摆，系统不许动。
 //    （注意区分：那条规矩管的是「**时间**不许驱动灯的 transform」。
@@ -105,6 +116,13 @@ namespace Snowrail.Intro
         [Tooltip("整体时间倍率。1 = 正常；改成 0 会停住（但保留当前姿态）；2 = 加快一倍。")]
         [SerializeField] private float _timeScale = 1f;
 
+        [Tooltip("★ 摇晃强度 0~1（默认 1 = 正常晃）。\n" +
+                 "**运镜会按进度把它压到 0** ⇒ 进入游戏画面后镜头完全静止（用户要求「游戏画面不该有 CabinShake」）。\n" +
+                 "调 0 = 立刻不晃（并且**完全不写 transform**，不会和运镜抢）。\n" +
+                 "在 Inspector 里拖它可以单独试「晃多少才合适」。")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _weight = 1f;
+
         // ---------------------------------------------------------------------
         //  运行态
         // ---------------------------------------------------------------------
@@ -120,10 +138,19 @@ namespace Snowrail.Intro
         public bool IsPlaying { get => _playing; set => _playing = value; }
         public float TimeScale { get => _timeScale; set => _timeScale = Mathf.Max(0f, value); }
 
+        /// <summary>
+        /// ★ 摇晃强度 0~1。**运镜每帧把它设成「1 − 进度」** ⇒ 落定时正好静止。
+        /// 0 = 完全不写 transform（姿态被钉回基准），所以运镜期间不会两边抢写。
+        /// </summary>
+        public float Weight { get => _weight; set => _weight = Mathf.Clamp01(value); }
+
+        /// <summary>是不是已经完全不晃了（运镜/流程想判断"可以接管了"时用）。</summary>
+        public bool IsStilled => _weight <= 0.0001f;
+
         /// <summary>一行摘要（挂载后想确认它有没有在跑，看这个）。</summary>
         public string OneLine()
             => $"{(Application.isPlaying ? "" : "（非 Play 模式，不会动）")}" +
-               $"晃 {(_playing ? "开" : "关")} / " +
+               $"晃 {(_playing ? "开" : "关")} / 强度 {_weight:0.##} / " +
                $"roll {_rollDegrees:0.##}° @ {_swayHz:0.##}Hz / bob {_bobHz:0.##}Hz / " +
                $"位置 {_positionMeters * 1000f:0.#}mm / " +
                $"哐当 {(_joltEnabled ? $"{_joltIntervalSeconds:0.#}s 一次 {_joltDegrees:0.##}°" : "关")}";
@@ -152,6 +179,16 @@ namespace Snowrail.Intro
             if (!_playing) return;
 
             if (!_captured) Recapture();
+
+            // ★ 强度为 0 = "游戏画面不晃"：把姿态**钉回基准**并且**这一步不再写 transform**，
+            //   免得和正在跑的运镜抢写（运镜写相机的 local，本脚本写父物体的 local ——
+            //   正常情况下不冲突，但 0 强度时干脆别写，语义最干净）。
+            if (_weight <= 0.0001f)
+            {
+                transform.localPosition = _basePos;
+                transform.localRotation = _baseRot;
+                return;
+            }
 
             _time += Time.deltaTime * Mathf.Max(0f, _timeScale);
             Apply();
@@ -199,8 +236,8 @@ namespace Snowrail.Intro
                 (bob * 0.6f + jolt * 0.5f) * _positionMeters,
                 drift * _positionMeters * 0.3f);
 
-            transform.localPosition = _basePos + pos;
-            transform.localRotation = _baseRot * Quaternion.Euler(pitch, yaw, roll);
+            transform.localPosition = _basePos + pos * _weight;
+            transform.localRotation = _baseRot * Quaternion.Euler(pitch * _weight, yaw * _weight, roll * _weight);
         }
 
         /// <summary>

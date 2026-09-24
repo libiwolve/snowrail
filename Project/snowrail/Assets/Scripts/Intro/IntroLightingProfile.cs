@@ -279,13 +279,7 @@ namespace Snowrail.Intro
         /// <param name="nightLevel">夜里剩余天光，默认 `SkyNightLevel`。</param>
         public static RgbF SkyColor(IntroLightingState st, float brightness, float nightLevel)
         {
-            float sun = Clamp01(st.SunIntensity);
-            float b = Math.Max(0f, brightness);
-            float nl = Clamp01(nightLevel);
-
-            // 太阳一露头天就亮起来
-            float luma = nl + (1f - nl) * sun;
-            float k = b * luma;
+            float k = Math.Max(0f, brightness) * SkyLuma(st, nightLevel);
 
             return new RgbF(Clamp01(st.AmbientColor.R * k),
                             Clamp01(st.AmbientColor.G * k),
@@ -294,6 +288,53 @@ namespace Snowrail.Intro
 
         /// <summary>`SkyColor` 的常用重载（用内置默认亮度）。</summary>
         public static RgbF SkyColor(IntroLightingState st) => SkyColor(st, SkyBrightness, SkyNightLevel);
+
+        /// <summary>
+        /// 天光亮度因子（0~1）：**太阳露头没有**决定"天有多亮"。
+        ///   · 没太阳 → `nightLevel`（夜里天光只剩这么多）
+        ///   · 太阳全出 → 1
+        ///
+        /// ★ 单独抽出来，是因为它有**两个用户**：天空色、以及**雾色**（见 `FogColor`）。
+        ///   两处必须用同一个因子，否则会出「天黑了、雾还亮着」——
+        ///   那正是用户 2026-09-23 报的「晚上似乎不够黑」。
+        /// </summary>
+        public static float SkyLuma(IntroLightingState st, float nightLevel)
+        {
+            float sun = Clamp01(st.SunIntensity);
+            float nl = Clamp01(nightLevel);
+            return nl + (1f - nl) * sun;
+        }
+
+        /// <summary>`SkyLuma` 的常用重载。</summary>
+        public static float SkyLuma(IntroLightingState st) => SkyLuma(st, SkyNightLevel);
+
+        /// <summary>
+        /// ★ 雾色（线性雾的颜色）。
+        ///
+        /// 【为什么不能直接拿环境光色当雾色 —— 用户 2026-09-23 报的「晚上不够黑」就是这一条】
+        ///   环境光色只是**未衰减的色相**。真正生效的环境光还要乘「强度 × 权重」：
+        ///     夜里：色 (0.078, 0.110, 0.220) × 强度 0.20 × 权重 0.9 = **(0.014, 0.020, 0.040)** ← 很暗
+        ///   而雾色原来写的是 `fogColor = 环境光色`（**没乘强度、也没乘权重**）：
+        ///     (0.078, 0.110, **0.220**)  ← 蓝通道比实际环境光**亮 5.5 倍**
+        ///   夜里可见距离又只有十几米 ⇒ **窗外几乎整片都是这个亮灰蓝**，所以"不黑"。
+        ///
+        /// 【修法】雾色 = 环境光色 × **天光亮度衰减**（衰减因子就是 `SkyLuma`）：
+        ///   · 白天（太阳高）→ 因子被夹到 1 ⇒ **雾色 = 环境光色，和以前一模一样**（白天一个字节不动）
+        ///   · 夜里（没太阳）→ 因子 ≈ `nightLevel × brightness` ⇒ 雾色跟着天黑下去
+        ///   顺带白送：夜里雾色会**正好等于天空色**，地平线没有缝。
+        /// </summary>
+        /// <param name="colorScale">雾色额外倍率（1 = 默认）。想更黑就往 0 调。</param>
+        public static RgbF FogColor(IntroLightingState st, float brightness, float nightLevel, float colorScale)
+        {
+            float f = Clamp01(SkyLuma(st, nightLevel) * Math.Max(0f, brightness)) * Math.Max(0f, colorScale);
+
+            return new RgbF(Clamp01(st.AmbientColor.R * f),
+                            Clamp01(st.AmbientColor.G * f),
+                            Clamp01(st.AmbientColor.B * f));
+        }
+
+        /// <summary>`FogColor` 的常用重载。</summary>
+        public static RgbF FogColor(IntroLightingState st) => FogColor(st, SkyBrightness, SkyNightLevel, 1f);
 
         /// <summary>打印全天天空色（给人看的表，对照调参用）。</summary>
         public static string DescribeSkyTable(float stepHours)
