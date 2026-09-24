@@ -373,7 +373,8 @@ namespace Snowrail.Cards
             var rect = CreateRect("Label", parent, anchorMin, anchorMax, pivot, position, size, Vector2.zero);
             var text = rect.gameObject.AddComponent<Text>();
             text.text = value ?? string.Empty;
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            // Unity 2022.3 的内置 UI 字体已更名；Arial.ttf 会抛异常并中断 HUD 初始化。
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = fontSize;
             text.color = color;
             text.alignment = TextAnchor.MiddleCenter;
