@@ -19,10 +19,10 @@
 
 ```powershell
 git clone https://github.com/libiwolve/snowrail.git
-cd snowrail/项目/snowrail
+cd snowrail/Project/snowrail
 ```
 
-然后用 **Unity 2022.3.62f3c1** 打开这个目录（Unity Hub → Add → 选 `项目/snowrail`）。
+然后用 **Unity 2022.3.62f3c1** 打开这个目录（Unity Hub → Add → 选 `Project/snowrail`）。
 
 **三件正常现象，别慌：**
 1. **第一次打开很慢**（几分钟）—— Unity 在本地重建 `Library/`，**这个东西不跟着 Git 走**，你本地重新生成的就是对的。

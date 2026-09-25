@@ -11,8 +11,8 @@
 1. **代码骨架已经搭好了**，你不需要从零建工程结构。
    位置：`Assets/Scripts/Core/`（6 个文件）。**这是公共地基，别乱改**，要改先在群里说。
 2. **读两页就够**：
-   - `Assets/Docs/架构与分工.md` —— 谁负责哪块、数据怎么流
-   - `Assets/Docs/新手怎么用这套骨架.md` —— 白话版，教你怎么拿别人的系统、怎么广播状态变化
+   - `Assets/Docs/Architecture.md` —— 谁负责哪块、数据怎么流
+   - `Assets/Docs/GettingStarted.md` —— 白话版，教你怎么拿别人的系统、怎么广播状态变化
 3. **本轮我们只验证玩法，不做美术资产**。例外只有两个：**开始界面**和**转场**（这两个要有观感）。
 
 ---
@@ -292,7 +292,7 @@
 
 已经放好了，三步：
 
-1. **文档位置**：`Assets/Docs/开工任务清单.md`（就是本文件）+ `架构与分工.md` + `新手怎么用这套骨架.md`
+1. **文档位置**：`Assets/Docs/Tasks.md`（就是本文件）+ `Architecture.md` + `GettingStarted.md`
    → 组员 clone 工程后直接在这里看。
 2. **认领方式**：在群里说"我领 T1"，我把"谁领"那一列填上。
    （或者用你本地的工作台把 T1～T9 建成任务，组员点"领取"——**你要的话我一条命令生成**，见文末。）
@@ -305,7 +305,7 @@
 
 ```
 1. 拉工程，用 Unity 2022.3.62f3c1 打开（版本不对会提示升级，别升）
-2. 读 Assets/Docs/新手怎么用这套骨架.md（10 分钟）
+2. 读 Assets/Docs/GettingStarted.md（10 分钟）
 3. 打开 Assets/Scripts/Core/GameState.cs，认一下全局变量长什么样
 4. 新建自己的场景 → 在场景里放一个空物体 → 挂一个脚本 → 让脚本实现 IGameSystem
 5. 在 Start() 里写 GameManager.Instance.RegisterSystem(this)

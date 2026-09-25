@@ -1,7 +1,7 @@
 # Snowrail · 项目架构与分工（开工版 v1）
 
 > 2026-09-16　适用：Unity **2022.3.62f3c1** + **URP 14.0.12**
-> 工程位置：`E:\Desktop\my-project\snowrail\项目\snowrail`
+> 工程位置：`E:\Desktop\my-project\snowrail\Project\snowrail`
 > **本文档的定位**：把「谁负责哪块、彼此怎么说话、全局变量叫什么」先钉死。
 > **本轮不做的事：不写任何玩法方程。** 所有功能都留成接口 + TODO，谁领了谁往里填。
 
@@ -301,7 +301,7 @@ JsonUtility.FromJsonOverwrite(File.ReadAllText(path), GameManager.Instance.State
 ## 9 ⚠️ Unity 工程与 git
 
 - `Library/` 现在 **1865 MB**（自动生成物，**绝不能提交**）。
-- 本地闸门 `.git/info/exclude` 已把 `项目/` 整个挡住 → `git add -A` 不会误传。
+- 本地闸门 `.git/info/exclude` 已把 `工具/`（本机自检脚本）挡住 → `git add -A` 不会误传。
 - **将来要把工程发上 GitHub 时**：必须配标准 Unity `.gitignore`（排除 `Library/ Temp/ Obj/ Logs/ UserSettings/ Build/`），并注意 **`.meta` 文件必须一起提交**。需要我弄的时候说一声。
 
 ---
