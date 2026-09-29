@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,11 +12,13 @@ namespace Snowrail.Cards
         Equip
     }
 
-    /// <summary>手牌拖拽目标：打出、丢弃或装备。</summary>
+    /// <summary>手牌拖拽目标：只发布投放事件，不直接依赖 HUD。</summary>
     [DisallowMultipleComponent]
     public sealed class HandCardDropZone : MonoBehaviour, IDropHandler,
         IPointerEnterHandler, IPointerExitHandler
     {
+        public event Action<HandCardView, HandCardDropAction, PointerEventData> DropRequested;
+
         [SerializeField] private HandCardDropAction _action;
         private Image _image;
         private Color _normalColor;
@@ -34,11 +37,11 @@ namespace Snowrail.Cards
 
         public void OnDrop(PointerEventData eventData)
         {
-            var card = eventData.pointerDrag != null
+            var card = eventData != null && eventData.pointerDrag != null
                 ? eventData.pointerDrag.GetComponent<HandCardView>()
                 : null;
             if (card == null) return;
-            card.Hud?.HandleDrop(card, _action);
+            DropRequested?.Invoke(card, _action, eventData);
             SetHovered(false);
         }
 

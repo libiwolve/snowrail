@@ -22,6 +22,6 @@
 
 根节点含 Image、CanvasGroup、LayoutElement、HandCardView 和新增的 HandCardPrefabTester。子节点为 Title、KindLabel、Icon、Description、Stats、StateLabel；图标和状态覆盖层默认隐藏，仅根背景接收鼠标射线。
 
-关闭/移除 HandCardPrefabTester 可把资源作为普通 UI 卡面复用。若在自定义代码中直接实例化它，须用现有 `HandCardView.Configure(card, hud, color)` 绑定有效数据和 HUD 后才能点击、拖拽。
+关闭/移除 HandCardPrefabTester 可把资源作为普通 UI 卡面复用。若在自定义代码中直接实例化它，须用 `HandCardView.Configure(card, color)` 绑定有效数据；卡牌交互通过 `PointerEntered`、`PointerExited`、`PointerClicked`、`BeginDragRequested`、`Dragged`、`EndDragRequested` 事件响应，不需要持有 HUD 引用。
 
 本次只新增 Prefab、配套测试组件及说明；复用现有 CardData，没有修改任何已有脚本、场景或 Core 全局变量。发牌只在 Play 时通过公开接口创建 CardInstance，不改图纸资源。

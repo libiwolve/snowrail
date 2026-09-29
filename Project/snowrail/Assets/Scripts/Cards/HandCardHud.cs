@@ -61,6 +61,11 @@ namespace Snowrail.Cards
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             GameEvents.SceneChanged -= OnGameSceneChanged;
+            if (_dropZones != null)
+            {
+                for (int i = 0; i < _dropZones.Length; i++)
+                    if (_dropZones[i] != null) _dropZones[i].DropRequested -= OnDropRequested;
+            }
             UnbindHand();
             if (Instance == this) Instance = null;
         }
@@ -125,6 +130,7 @@ namespace Snowrail.Cards
             image.raycastTarget = true;
             var zone = rect.gameObject.AddComponent<HandCardDropZone>();
             zone.Configure(action, normal, hover);
+            zone.DropRequested += OnDropRequested;
             AddLabel(rect, label, 18, Color.white);
             _dropZones[index] = zone;
         }
@@ -229,7 +235,8 @@ namespace Snowrail.Cards
             layout.minHeight = 214f;
 
             var view = go.AddComponent<HandCardView>();
-            view.Configure(card, this, CardColor(card));
+            view.Configure(card, CardColor(card));
+            SubscribeToView(view);
 
             if (card.Data.Icon != null)
             {
@@ -270,6 +277,83 @@ namespace Snowrail.Cards
             if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}（已横置，仍在手牌）");
         }
 
+        private void SubscribeToView(HandCardView view)
+        {
+            if (view == null) return;
+            view.PointerEntered += OnCardPointerEntered;
+            view.PointerExited += OnCardPointerExited;
+            view.PointerClicked += OnCardPointerClicked;
+            view.BeginDragRequested += OnCardBeginDrag;
+            view.Dragged += OnCardDragged;
+            view.EndDragRequested += OnCardEndDrag;
+        }
+
+        private void UnsubscribeFromView(HandCardView view)
+        {
+            if (view == null) return;
+            view.PointerEntered -= OnCardPointerEntered;
+            view.PointerExited -= OnCardPointerExited;
+            view.PointerClicked -= OnCardPointerClicked;
+            view.BeginDragRequested -= OnCardBeginDrag;
+            view.Dragged -= OnCardDragged;
+            view.EndDragRequested -= OnCardEndDrag;
+        }
+
+        private void OnCardPointerEntered(HandCardView view, PointerEventData eventData)
+        {
+            view?.SetHoverVisual(true);
+            if (view != null) view.transform.SetAsLastSibling();
+        }
+
+        private void OnCardPointerExited(HandCardView view, PointerEventData eventData)
+        {
+            view?.SetHoverVisual(false);
+        }
+
+        private void OnCardPointerClicked(HandCardView view, PointerEventData eventData)
+        {
+            if (view != null) PlayCard(view.Card);
+        }
+
+        private void OnCardBeginDrag(HandCardView view, PointerEventData eventData)
+        {
+            if (view == null || _dragLayer == null) return;
+            _dragging = view;
+            view.transform.SetParent(_dragLayer, true);
+            view.transform.SetAsLastSibling();
+            view.SetDraggingVisual();
+            _dragLayer.SetAsLastSibling();
+            for (int i = 0; i < _dropZones.Length; i++)
+                if (_dropZones[i] != null) _dropZones[i].SetHovered(false);
+            OnCardDragged(view, eventData);
+        }
+
+        private void OnCardDragged(HandCardView view, PointerEventData eventData)
+        {
+            if (view == null || !view.IsDragging || eventData == null || _dragLayer == null) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _dragLayer, eventData.position, eventData.pressEventCamera, out var localPoint);
+            view.Rect.localPosition = localPoint;
+        }
+
+        private void OnCardEndDrag(HandCardView view, PointerEventData eventData)
+        {
+            if (view == null) return;
+            view.RestoreDragVisual();
+            if (_dragging == view) _dragging = null;
+
+            // DropZone 先处理投放，成功时 RefreshCards 会销毁旧视图；只有仍存在时才回原位。
+            if (view != null && view.gameObject != null && _dragLayer != null &&
+                view.transform.parent == _dragLayer)
+                view.RestoreOriginalParent();
+        }
+
+        private void OnDropRequested(HandCardView view, HandCardDropAction action,
+                                     PointerEventData eventData)
+        {
+            HandleDrop(view, action);
+        }
+
         public void HandleDrop(HandCardView view, HandCardDropAction action)
         {
             if (view == null || view.Card == null) return;
@@ -293,19 +377,6 @@ namespace Snowrail.Cards
             if (accepted) RefreshCards();
         }
 
-        public void BeginDrag(HandCardView view)
-        {
-            _dragging = view;
-            _dragLayer.SetAsLastSibling();
-            for (int i = 0; i < _dropZones.Length; i++)
-                if (_dropZones[i] != null) _dropZones[i].SetHovered(false);
-        }
-
-        public void EndDrag(HandCardView view)
-        {
-            if (_dragging == view) _dragging = null;
-        }
-
         private string ResolveCharacterId()
         {
             var state = GameManager.Instance != null ? GameManager.Instance.State : null;
@@ -315,7 +386,12 @@ namespace Snowrail.Cards
         private void ClearViews()
         {
             for (int i = 0; i < _views.Count; i++)
-                if (_views[i] != null) Destroy(_views[i].gameObject);
+            {
+                var view = _views[i];
+                if (view == null) continue;
+                UnsubscribeFromView(view);
+                Destroy(view.gameObject);
+            }
             _views.Clear();
         }
 

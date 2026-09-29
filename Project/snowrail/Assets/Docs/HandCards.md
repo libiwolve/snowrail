@@ -24,6 +24,8 @@
 
 `HandCardHud` 自动创建一个持久 Canvas。当前场景若有 UI 生成器创建的 `HandPanel` 就复用，否则使用自己的面板。卡牌支持点击打出、悬停放大和拖拽到 `PLAY CARD`、`DISCARD`、`EQUIP` 三个区域。
 
+交互采用 Cards 模块内的实例级事件：`HandCardView` 发布悬停、点击和拖拽事件，`HandCardHud` 在创建视图后订阅并在销毁前退订；`HandCardDropZone` 同样发布投放事件。指针事件不进入 Core 全局事件总线，因此其它表现组件可以独立订阅，而卡牌视图不需要持有 HUD 引用。
+
 当前 Core 接口用 `string cardId`，而 `CardInstance.Id` 直接映射图纸 Id，所以同一图纸的多张牌并没有独立实例 id。逻辑接口按普通手牌再临时牌的顺序寻找第一张可用实例；拖拽表现通过实例重载避免把正在拖动的重复牌操作错。
 
 `ICardPlayResolver` 是 Cards 目录内的可替换模拟接口。原型阶段保持 `HandCardSystem.PlayResolver = null` 即可；以后事件、战斗或资源系统可实现它来校验消耗并应用牌效，返回失败时牌不会被横置。
