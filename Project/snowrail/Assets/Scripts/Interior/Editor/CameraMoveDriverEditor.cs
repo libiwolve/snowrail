@@ -32,7 +32,7 @@ using Snowrail.Intro;
 namespace Snowrail.EditorTools
 {
     [CustomEditor(typeof(CameraMoveDriver))]
-    public class CameraMoveDriverEditor : Editor
+    public class CameraMoveDriverEditor : UnityEditor.Editor
     {
         private const int PathSamples = 48;
         private static readonly Vector3[] Path = new Vector3[PathSamples];
