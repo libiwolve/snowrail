@@ -1,9 +1,10 @@
 # 计划 · 把剖面手牌面板交给 `HandCardHud` 托管
 
-> 日期：2026-09-29 ｜ 状态：**方案 A 已确认，待进入实施**（本文档阶段未动代码）
+> 日期：2026-09-29 ｜ 状态：**代码已实施；待你在 Unity 里跑一次生成器 + Play 验收**
 > 归属：UI/Interior（节点与 toggle）+ Cards（脚本改造）
-> 关联：`Assets/Scripts/Cards/HandCardHud.cs`、`Assets/Scripts/UI/Interior/HandPanelToggleView.cs`、
-> `Assets/Scripts/UI/Editor/InteriorHudBuilder.cs`、`Assets/Scenes/Interior.unity`
+> 关联：`Assets/Scripts/Cards/HandCardHud.cs`、`Assets/Scripts/Cards/HandCardDropZone.cs`、
+> `Assets/Scripts/UI/Interior/HandPanelToggleView.cs`、`Assets/Scripts/UI/Editor/InteriorHudBuilder.cs`、
+> `Assets/Docs/HandCards.md`、`Assets/Scenes/Interior.unity`
 
 ---
 
@@ -73,9 +74,9 @@ Canvas（Interior 场景）
 > **面板高度算账**：卡牌 214 + 上下 padding 36 = **250**，再加投放区那一条（他原来是 74）≈ 324
 > → **面板建议 1400×380**（留余量），或把投放区放成面板底部的一条。
 >
-> ★★ **两个数字是耦合的**：`_collapsedPosition.y` 必须 ≤ **-(面板高 + 24)**。
-> 面板从 320 加高到 380 后，现在场景里的 `-340` **就不够了**（会残留 40px 在屏幕边缘）→ 应改成 **-404**。
-> **建议由生成器按面板实际高度计算这个值写入**（它是**派生值**，不是手调值，所以不受“不覆盖已有值”的约束）。
+> ★★ **收起位置不再手填**（实施时改掉了）：`HandPanelToggleView` 改成
+> 按**面板实际高度**算偏移 = `面板高 + _collapseMargin(24)`，直接把整块推到屏幕下方之外。
+> 这样面板从 320 改成 380（或以后再加高）都不会“露一截在屏幕边缘”，也不需要两处数字同步。
 
 ---
 
@@ -111,9 +112,9 @@ Canvas（Interior 场景）
 | `HandCardHud` 的引用 | `_panel` = 自身；`_cardRoot` = `Cards`；`_dropZones` = 拖 3 个投放区；`_dragLayer` = 拖 `DragLayer` |
 | `HandPanelToggleView._panel` | 指到改名后的 `HandCardHud` 节点（行为不变：推入/推出屏幕 + 广播 `ExpandedChanged`） |
 | `HandPanelToggleView._startExpanded` | ★ **取消勾选 = 开局收起**（2026-09-29 定），玩家点 `Btn_HandToggle` 才展开；开局按钮文案自然就是 `Show Hand` |
-| `HandPanelToggleView._collapsedPosition` | 改成 **`(0, -404)`**（= 面板高 380 + 24 余量）；★ 建议由生成器按面板高度自动算，避免两处数字脱钩 |
+| ~~`HandPanelToggleView._collapsedPosition`~~ | ✅ **实施时废掉了这个字段**：收起偏移改由脚本按面板高度自动算（`CollapsedPosition` 属性），新字段 `_collapseMargin = 24`（页边余量） |
 | ~~收起时隐藏投放区~~ | ✅ **不需要了**：`DropZones` 是面板的子节点，**跟着面板一起滑出屏幕**；如果以后改成投放区固定在屏幕上、不随面板动，再给 toggle 加一个 `_dropZones` 字段（备选方案） |
-| `InteriorHudBuilder` | 同步：节点名改成 `HandCardHud`（legacyName 迁移）、不再创建 `Hint`、**同一批次里把 `Cards`/`DropZones`/3 个投放区/`DragLayer` 建好并连线**、并**按面板高度写入 `_collapsedPosition`**（与现有“补齐不删已有”的策略一致，只把派生值当例外） |
+| `InteriorHudBuilder` | 同步：节点名改成 `HandCardHud`（legacyName 迁移）、不再创建 `Hint`、**同一批次里把 `Cards`/`DropZones`/3 个投放区/`DragLayer` 建好并连线**（与现有“补齐不删已有”的策略一致）；★ `_collapseMargin` 不需要生成器写（脚本默认 24 就够） |
 
 > 我们**不动** `HudInteractView` / `StatIconView` / 图标那块，本次只碰手牌面板这一条线。
 
@@ -192,10 +193,10 @@ Canvas（Interior 场景）
 ## 7 落地顺序
 
 1. ✅ 方案确认（A）与取舍拍板（§5）—— 2026-09-29 完成；
-2. ⬜ 改 `HandCardHud.cs`（§4.2，UI 侧代改，改完 Cards 同学 review）；
-3. ⬜ 改场景 + 生成器 + toggle（§4.1）；
-4. ⬜ Play 走一遍 §6 的验收清单；
-5. ⬜ 把本文档状态改成 `已实施`，并在 §10 补一行实际改动摘要。
+2. ✅ 改 `HandCardHud.cs` + `HandCardDropZone.cs`（§4.2/§4.3）—— 已完成；
+3. ✅ 改生成器 + toggle（§4.1）—— 已完成；⬜ **待你在 Unity 里点一次 `Tools/Snowrail → 构建 / 补齐剖面 HUD`** 把场景节点建/改名并连线；
+4. ⬜ Play 走一遍 §6 的验收清单（需要你在 Unity 里做）；
+5. ⬜ 验收通过后把本文档状态改成 `已实施（已验收）`，并在 §10 补一行。
 
 ---
 
@@ -228,7 +229,7 @@ Canvas（Interior 场景）
 2. **`AddLabel()` / `CreateRect()` 不能删**（原文档写错了：它们还被 `CreateCardView()` 用着，只能删 `CreatePanel()`）（§4.2-10）；
 3. **生成器同步**：`GeneratedRootNames` 把 `"HandPanel"` 改 `"HandCardHud"`，并加上 `"DragLayer"`；`DragLayer` 建好后要 `SetAsLastSibling()`（§4.1）；
 4. **非破坏式生成器的例外**：允许删除占位子节点 `Hint`（要写进生成器注释，否则下次又冒出来）；
-5. ✅ **开局展开状态：已定 = 收起**（2026-09-29）→ 实施时把 `_startExpanded` 取消勾选，并**同步改 `_collapsedPosition`**（见第三轮发现）
+5. ✅ **开局展开状态：已定 = 收起**（2026-09-29）→ `_startExpanded` 已置 false；收起偏移由脚本自动算（无需同步数字）
 6. **与我们的 HUD 的渲染顺序**：都在同一个 Canvas 里，靠 sibling 顺序定层级 —— `HandCardHud` 要建在 `HUD_Buttons` **之前**，这样按钮画在手牌之上（和现在一致）
 
 ### 9.3 实施顺序（与 §7 一致，加了依赖标注）
@@ -257,7 +258,7 @@ Canvas（Interior 场景）
 
 | # | 发现 | 说明 |
 |---|---|---|
-| 1 | ★ **面板高度与 `_collapsedPosition` 是耦合的** | 面板从 320 → 380 后，`-340` 不够跑（残留 40px）→ 必须同步改 **-404**；建议生成器按面板高度算（§2 硬约束） |
+| 1 | ★ **面板高度与收起距离曾经是耦合的** | 面板 320 → 380 后 `-340` 会露一截 → ✅ **已修**：收起偏移改成按面板实际高度自动算（`CollapsedPosition`），以后改高度不用管这个值 |
 | 2 | **开局收起时 `SetExpanded(false, instant: true)` 是瞬间到位** | ✓ 不会出现“进场景先看到面板滑下去”的闪现 |
 | 3 | **开局收起后，手牌与投放区都不可见也不可点** | ✓ 符合预期：`ApplyPanelInteraction()` 会把 `CanvasGroup.blocksRaycasts/interactable` 一并关掉，不会留隐形热区 |
 | 4 | **`HandCardPrefabTester` 不能再放进面板里调** | `Assets/Prefabs/Cards/README.md` 已经写了“不要放进默认隐藏的面板”；开局收起后这条更要遵守（放进去就看不见） |
@@ -277,3 +278,4 @@ Canvas（Interior 场景）
 | 2026-09-29 | 实施前核对：新增 §9（结论：可实施 + 6 条待补）；修正 §4.2 中“`AddLabel` 可删”的错误（它仍被卡牌视图使用） | — | 待改代码 |
 | 2026-09-29 | 第二轮核对（§9.4）：又查出 8 条实现级问题 —— `_dropZones` 未判空会 NRE、`DragLayer` 属性依赖 `_canvas` 会编译失败、布局值被无条件覆盖、生成器可用 legacyName 迁移、sibling 顺序、别用 inactive 隐藏、`HandCards.md` 需同步 | — | 待改代码 |
 | 2026-09-29 | 决定 **开局收起**（`_startExpanded` 取消勾选）；第三轮核对（§9.5）发现面板高度与 `_collapsedPosition` 耦合 → 面板 320→380、collapsed 改 -404，且由生成器按面板高度计算 | — | 待改代码 |
+| 2026-09-29 | ★ **实施（代码部分）**：① `HandCardHud.cs` 去 AutoBoot / 去 `DontDestroyOnLoad` / 去名字搜索 / 去自建 Canvas+投放区，改场景实例 + `_panel`/`_cardRoot`/`_dropZones`/`_dragLayer` 显式引用；`Refresh()` 取代 `RebindAndRefresh/RebindPanel`；`_dropZones` 判空；`DragLayer` 属性不再依赖 `_canvas`；`ConfigureCardLayout` 只在新建布局组时写默认值；② `HandCardDropZone.cs` 颜色字段序列化 + `Awake` 应用；③ `InteriorHudBuilder` 建 `HandCardHud`(legacyName=HandPanel)/`Cards`/`DropZones`/3 投放区/`DragLayer` 并连线、删 `Hint`、面板高度抬到 380、写 `_startExpanded=false` 与派生的 `_collapsedPosition`；④ `HandPanelToggleView` 默认值改开局收起 / -404；⑤ 同步 `Docs/HandCards.md` | 见“改动文件”列 | **待 Unity 内跑生成器 + Play 验收** |
