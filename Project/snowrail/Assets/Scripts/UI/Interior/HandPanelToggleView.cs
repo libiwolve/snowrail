@@ -29,16 +29,16 @@ namespace Snowrail.UI
         [SerializeField] private TMP_Text _label;
 
         [Header("两个位置（面板的 anchoredPosition）")]
-        [Tooltip("展开时面板在哪。默认跟生成器建的 HandPanel 一致（底部居中、贴屏幕下沿）。")]
+        [Tooltip("展开时面板在哪。默认 (0,0) = 面板底部贴着屏幕下沿（面板是底部锚点）。")]
         [SerializeField] private Vector2 _expandedPosition = new Vector2(0f, 0f);
-        [Tooltip("收起时面板在哪。默认压到屏幕外一个面板高度（面板高 320）。")]
-        [SerializeField] private Vector2 _collapsedPosition = new Vector2(0f, -340f);
+        [Tooltip("收起时在展开位置基础上再往下压多少余量。★ 收起偏移 = 面板高度 + 这个值，保证整块在屏幕下方之外。")]
+        [SerializeField] private float _collapseMargin = 24f;
 
         [Header("手感")]
         [Tooltip("滑动速度（像素/秒）。0 = 瞬间到位（先这样也行，不接 Tween 也能跑）。")]
         [SerializeField] private float _slideSpeed = 3000f;
-        [Tooltip("开局是否展开。★ 想开局收起就在 Inspector 里取消勾选。")]
-        [SerializeField] private bool _startExpanded = true;
+        [Tooltip("开局是否展开。★ 默认收起：玩家点按钮才展开（策划 2026-09-29 定）。")]
+        [SerializeField] private bool _startExpanded = false;
         // ★ 文案用英文：TMP 默认字体（LiberationSans）没有汉字，中文会变方块。要中文就得上中文字体资产。
         [SerializeField] private string _labelWhenExpanded = "Hide Hand";
         [SerializeField] private string _labelWhenCollapsed = "Show Hand";
@@ -49,6 +49,24 @@ namespace Snowrail.UI
 
         /// <summary>当前是否展开。</summary>
         public bool IsExpanded { get; private set; }
+
+        /// <summary>
+        /// 收起位置：★ 按面板**实际高度**算，把整块推到屏幕下方之外。
+        /// 不手填数字（面板变高后老的 -340 会露一截），面板多高就推多远。
+        /// </summary>
+        public Vector2 CollapsedPosition
+        {
+            get
+            {
+                float height = 0f;
+                if (_panel != null)
+                {
+                    height = _panel.rect.height;
+                    if (height <= 0f) height = _panel.sizeDelta.y;   // 布局还没跑时的兜底
+                }
+                return new Vector2(_expandedPosition.x, _expandedPosition.y - (height + _collapseMargin));
+            }
+        }
 
         /// <summary>展开状态变了（true = 展开）。★ 手牌表现层订阅这个来开关拖拽。</summary>
         public event Action<bool> ExpandedChanged;
@@ -86,7 +104,7 @@ namespace Snowrail.UI
         {
             if (_panel == null) return;
 
-            var target = IsExpanded ? _expandedPosition : _collapsedPosition;
+            var target = IsExpanded ? _expandedPosition : CollapsedPosition;
             if (_slideSpeed <= 0f)
             {
                 _panel.anchoredPosition = target;
@@ -113,7 +131,7 @@ namespace Snowrail.UI
             IsExpanded = expanded;
 
             if (instant && _panel != null)
-                _panel.anchoredPosition = expanded ? _expandedPosition : _collapsedPosition;
+                _panel.anchoredPosition = expanded ? _expandedPosition : CollapsedPosition;
 
             if (_label != null)
                 _label.text = expanded ? _labelWhenExpanded : _labelWhenCollapsed;
