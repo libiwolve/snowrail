@@ -45,7 +45,7 @@ public class HexTile : MonoBehaviour
             isDirty = false;
         }
     }
-
+    
     public void RollTileType()
     {
         tileType = (HexTileGenerationSettings.TileType)Random.Range(0, System.Enum.GetValues(typeof(HexTileGenerationSettings.TileType)).Length);
@@ -53,12 +53,11 @@ public class HexTile : MonoBehaviour
 
     public void AddTile()
     {
-        tile = GameObject.Instantiate(settings.GetTile(tileType));
+        tile = GameObject.Instantiate(settings.GetTile(tileType),transform);
         if(gameObject.GetComponent<MeshCollider>() == null)
         {
             MeshCollider collider = gameObject.AddComponent<MeshCollider>();
-            collider.sharedMesh = GetComponentInChildren<MeshFilter>().mesh;
+            collider.sharedMesh = GetComponentInChildren<MeshFilter>().sharedMesh;
         }
-        tile.transform.SetParent(transform);
     }
 }

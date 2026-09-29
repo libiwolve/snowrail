@@ -5,7 +5,7 @@ using Unity.VisualScripting;
 using UnityEditor;
 using UnityEditor.EditorTools;
 using UnityEngine;
-
+using Kilosoft.Tools;
 public class HexGrid : MonoBehaviour
 {
     [Header("Grid Settings")]
@@ -30,7 +30,7 @@ public class HexGrid : MonoBehaviour
             DestroyImmediate(child);
         }
     }
-    
+    [EditorButton("Layout")]
     public void LayoutGrid()
     {
         Clear();
@@ -39,6 +39,8 @@ public class HexGrid : MonoBehaviour
             for(int x = 0;x < gridSize.x;x++)
             {
                 GameObject tile = new GameObject($"Hex_{x}_{y}");
+                tile.transform.position = MapUtils.GetPositionForHexFromCoordinate(x, y,radius);
+                tile.transform.SetParent(transform, true);
 
                 HexTile hexTile = tile.AddComponent<HexTile>();
                 hexTile.settings = settings;
