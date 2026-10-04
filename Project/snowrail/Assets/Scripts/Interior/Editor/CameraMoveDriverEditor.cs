@@ -32,6 +32,11 @@ using Snowrail.Intro;
 namespace Snowrail.EditorTools
 {
     [CustomEditor(typeof(CameraMoveDriver))]
+    // ⚠️ 基类必须写全名 `UnityEditor.Editor`（2026-09-29 修 CS0118）：
+    //    `Assets/Editor/HandCardSystemChecks.cs` 声明了 `namespace Snowrail.Editor`，
+    //    本文件在 `Snowrail.EditorTools` —— C# 名字查找从内往外走到 `Snowrail` 时
+    //    会**先撞上「命名空间 Editor」**，裸写的 `Editor` 就被当成命名空间 ⇒ CS0118。
+    //    ⚠️ 这条对**所有 `Snowrail.*` 下的编辑器脚本**都成立：用到 `Editor` 类型一律写全名。
     public class CameraMoveDriverEditor : UnityEditor.Editor
     {
         private const int PathSamples = 48;
