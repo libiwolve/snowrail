@@ -49,11 +49,16 @@ public class HexGrid : MonoBehaviour
 
                 hexTile.offsetCoordinate = new Vector2Int(x, y);
 
-                hexTile.cubeCoordinate = MapUtils.OffsetToCube(hexTile.offsetCoordinate);
+                hexTile.cubeCoordinate = OffsetToCube(hexTile.offsetCoordinate);
 
             }
         }
     }
 
-    
+    private Vector3Int OffsetToCube(Vector2Int offset)
+    {
+        var q = offset.x - (offset.y + (offset.y & 1)) / 2;
+        var r = offset.y;
+        return new Vector3Int(q,r,-q-r);
+    }
 }

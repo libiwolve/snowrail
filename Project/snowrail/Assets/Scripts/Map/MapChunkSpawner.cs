@@ -8,10 +8,10 @@ public class MapChunkSpawner : MonoBehaviour
     public Vector2Int mapSize;
     public int chunkSize = 7;
     public List<GameObject> chunks;
-    //private void OnEnable()
-    //{
-    //    LayoutGrid();
-    //}
+    private void OnEnable()
+    {
+        LayoutGrid();
+    }
     [EditorButton("Clear")]
     public void Clear()
     {
@@ -40,18 +40,6 @@ public class MapChunkSpawner : MonoBehaviour
                 chunk.name = $"Chunk(C{x},R{y})";
                 chunk.transform.position = MapUtils.GetPositionForHexFromCoordinate(chunkSize * x, chunkSize * y);
                 chunk.transform.SetParent(transform, false);
-
-                Vector2Int chunkCornerCorrdinate = new Vector2Int(chunkSize * x, chunkSize * y);
-
-                foreach (Transform child in chunk.transform)
-                {
-                    HexTile tile = child.GetComponent<HexTile>();
-                    tile.offsetCoordinate += new Vector2Int(chunkCornerCorrdinate.x, chunkCornerCorrdinate.y);
-                    tile.cubeCoordinate = MapUtils.OffsetToCube(tile.offsetCoordinate);
-
-                    tile.name = $"Hex_{tile.offsetCoordinate.x}_{tile.offsetCoordinate.y}";
-
-                }
             }
         }
     }
