@@ -82,6 +82,9 @@ public class HexTile : MonoBehaviour
     public void Reveal()
     {
         gameObject.layer = LayerMask.NameToLayer("Default");
-        fow.SetActive(false);
+        if (fow != null)
+        {
+            fow.SetActive(false);
+        }
     }
 }

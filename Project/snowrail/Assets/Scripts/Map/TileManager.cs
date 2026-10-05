@@ -17,6 +17,15 @@ public class TileManager : MonoBehaviour
 
     public GameObject fogOfWarPrefeb;
 
+    [Header("Fog of War")]
+    [Tooltip("Reveal radius in tiles: 0 = only the tile itself, 1 = the ring of neighbours, 2 = one more ring out.")]
+    [Min(0)]
+    public int revealRadius = 1;
+
+    // Reused by RevealTile so revealing costs no per-step allocation.
+    private readonly List<HexTile> revealFrontier = new List<HexTile>();
+    private readonly HashSet<HexTile> revealVisited = new HashSet<HexTile>();
+
     private void Awake()
     {
         if (instance != null && instance != this)
@@ -55,12 +64,46 @@ public class TileManager : MonoBehaviour
         RevealTile(tile);
     }
 
+    // Reveals every tile within revealRadius steps of the given tile (the tile itself is step 0).
     public void RevealTile(HexTile tile)
     {
-        tile.Reveal();
-        foreach (HexTile neighbor in tile.neighbours)
+        if (tile == null)
         {
-            neighbor.Reveal();
+            return;
+        }
+
+        revealFrontier.Clear();
+        revealVisited.Clear();
+
+        tile.Reveal();
+        revealVisited.Add(tile);
+        revealFrontier.Add(tile);
+
+        int radius = Mathf.Max(0, revealRadius);
+
+        // Level-by-level BFS: at each step, [0, count) of the frontier is the ring we expand from.
+        for (int step = 0; step < radius; step++)
+        {
+            int count = revealFrontier.Count;
+            for (int i = 0; i < count; i++)
+            {
+                List<HexTile> neighbours = revealFrontier[i].neighbours;
+                if (neighbours == null)
+                {
+                    continue;
+                }
+
+                foreach (HexTile neighbour in neighbours)
+                {
+                    if (neighbour == null || !revealVisited.Add(neighbour))
+                    {
+                        continue;
+                    }
+
+                    neighbour.Reveal();
+                    revealFrontier.Add(neighbour);
+                }
+            }
         }
     }
 
