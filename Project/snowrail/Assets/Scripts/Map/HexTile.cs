@@ -16,7 +16,7 @@ public class HexTile : MonoBehaviour
 
     public Vector3Int cubeCoordinate;
 
-    public List<HexTile> neighbors;
+    public List<HexTile> neighbours;
 
     private bool isDirty = false;
 
@@ -58,6 +58,33 @@ public class HexTile : MonoBehaviour
         {
             MeshCollider collider = gameObject.AddComponent<MeshCollider>();
             collider.sharedMesh = GetComponentInChildren<MeshFilter>().sharedMesh;
+        }
+    }
+    private void OnDrawGizmosSelected()
+    {
+        foreach (HexTile neighbour in neighbours)
+        {
+            Gizmos.color = Color.blue;
+            Gizmos.DrawSphere(transform.position, 0.1f);
+            Gizmos.color = Color.red;
+            Gizmos.DrawLine(transform.position, neighbour.transform.position);
+        }
+    }
+    public void OnHightlightTile()
+    {
+        TileManager.instance.OnHighlightTile(this);
+    }
+
+    public void OnSelectTile()
+    {
+        TileManager.instance.OnSelectTile(this);
+    }
+    public void Reveal()
+    {
+        gameObject.layer = LayerMask.NameToLayer("Default");
+        if (fow != null)
+        {
+            fow.SetActive(false);
         }
     }
 }
