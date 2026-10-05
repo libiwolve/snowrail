@@ -46,6 +46,8 @@ namespace Snowrail.Events
         private string _chainId;
         private int _chainIndex;
         private bool _inChain;
+        private bool _autoSpawned;
+        private static bool _autoBootInProgress;
 
         public string SystemName => "Events";
         public event Action<string> ChainStarted;
@@ -66,13 +68,36 @@ namespace Snowrail.Events
         {
             if (Instance != null) return;
             var go = new GameObject("[EventSystem]");
-            go.AddComponent<EventSystem>();
+            _autoBootInProgress = true;
+            try
+            {
+                go.AddComponent<EventSystem>();
+            }
+            finally
+            {
+                _autoBootInProgress = false;
+            }
         }
 
         private void Awake()
         {
+            _autoSpawned = _autoBootInProgress;
+
+            // 三种情况：无实例时直接接管；自动空壳遇到有配置实例时迁移并接管；
+            // 其他重复实例保留先到先得规则并销毁自身。
             if (Instance != null && Instance != this)
             {
+                if (Instance._autoSpawned && HasConfiguration())
+                {
+                    TransferRuntimeStateFrom(Instance);
+                    Destroy(Instance.gameObject);
+                    Instance = this;
+                    if (Application.isPlaying) DontDestroyOnLoad(gameObject);
+                    _offeredRewardsView = new ReadOnlyCollection<CardData>(_offeredRewards);
+                    TryRegister();
+                    return;
+                }
+
                 Destroy(gameObject);
                 return;
             }
@@ -81,6 +106,18 @@ namespace Snowrail.Events
             if (Application.isPlaying) DontDestroyOnLoad(gameObject);
             _offeredRewardsView = new ReadOnlyCollection<CardData>(_offeredRewards);
             TryRegister();
+        }
+
+        private void TransferRuntimeStateFrom(EventSystem source)
+        {
+            if (source == null) return;
+
+            _chainCards.AddRange(source._chainCards);
+            _offeredRewards.AddRange(source._offeredRewards);
+            _currentEvent = source._currentEvent;
+            _chainId = source._chainId;
+            _chainIndex = source._chainIndex;
+            _inChain = source._inChain;
         }
 
         private void Start() => TryRegister();
@@ -153,8 +190,17 @@ namespace Snowrail.Events
 
         public CardData RollTravelEvent()
         {
-            // 触发机制待定，群内讨论后再实现。
-            throw new NotImplementedException("触发机制待定，群内讨论后再实现");
+            // TODO: 触发机制待定，群内讨论后再实现。
+            Debug.LogWarning("[Events] 触发机制待定，尚未实现。");
+            return null;
+        }
+
+        private bool HasConfiguration()
+        {
+            if (_eventCards == null) return false;
+            for (int i = 0; i < _eventCards.Count; i++)
+                if (IsEventCard(_eventCards[i])) return true;
+            return false;
         }
 
         /// <summary>
