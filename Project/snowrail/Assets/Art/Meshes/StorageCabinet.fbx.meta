@@ -1,9 +1,24 @@
 fileFormatVersion: 2
-guid: c8e8941cb765c24459ffff10e64c8a4f
+guid: 9c4f2a71b3d84e05a6f1c8d27be34a90
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: storage_canvas
+    second: {fileID: 2100000, guid: adc8997eb01e389448ac7dd3172ce550, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: storage_metal
+    second: {fileID: 2100000, guid: a6e5f64c81cb2ce4c8fa02dc4940b106, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: storage_wood
+    second: {fileID: 2100000, guid: 8f1a54971cbebf649a96e651754cb9cc, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -35,7 +50,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 100
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -90,7 +105,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 100
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

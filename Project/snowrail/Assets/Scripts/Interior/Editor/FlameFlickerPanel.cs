@@ -178,6 +178,71 @@ namespace Snowrail.EditorTools
             EditorGUILayout.LabelField("　　效果：", flicker.OneLine());
             if (Application.isPlaying)
                 EditorGUILayout.LabelField("　　现在闪到：", $"{(flicker.CurrentFactor * 100f):0}%");
+
+            // ---- 火苗形状帧（2026-10-05 加：多形状 + 同一个抖动因子选帧）----
+            if (flicker.ShapeCount > 1)
+            {
+                EditorGUILayout.LabelField("　　形状帧：",
+                    $"{flicker.ShapeCount} 帧，现在第 {Mathf.Max(flicker.ShapeIndex, 0) + 1} 帧" +
+                    (Application.isPlaying ? "" : "（Play 才会换）"));
+
+                float spread = EditorGUILayout.Slider("　　形状摆幅", flicker.ShapeSpread, 0f, 1f);
+                Apply(flicker, () => flicker.ShapeSpread = spread);
+            }
+
+            if (GUILayout.Button("自动填充火苗形状（LampFlame.fbx 的 6 帧，按高度从小到大）"))
+                AutoFillShapes(flicker);
+        }
+
+        /// <summary>
+        /// 从 `LampFlame.fbx` 里把 6 个火苗形状抓出来，按**高度从小到大**填进「火苗形状」数组。
+        /// 为什么按高度排：数组下标 = 亮度由低到高（下标 0 是「火最小」那一帧），
+        /// 而"火大不大"在剪影上主要看高度 ⇒ 按高度排就是按亮度排，不用手工调顺序。
+        /// ⚠️ 只在点按钮时读一次资产，运行时不碰 AssetDatabase。
+        /// </summary>
+        private static void AutoFillShapes(FlameFlicker f)
+        {
+            const string fbxPath = "Assets/Art/Meshes/LampFlame.fbx";
+
+            var all = AssetDatabase.LoadAllAssetsAtPath(fbxPath);
+            var meshes = new Mesh[all.Length];
+            int n = 0;
+            foreach (var o in all)
+                if (o is Mesh m) meshes[n++] = m;
+            System.Array.Resize(ref meshes, n);
+
+            if (n == 0)
+            {
+                Debug.LogWarning($"没在 {fbxPath} 里找到网格 —— 路径对不对？文件导进来了吗？（先点一下这个 FBX 让 Unity 导入）");
+                return;
+            }
+
+            System.Array.Sort(meshes, (a, b) => a.bounds.size.y.CompareTo(b.bounds.size.y));
+
+            Apply(f, () => f.SetFlameShapes(meshes));
+
+            // ★ 顺手把「中间那一帧」设成火苗物体在**编辑器里**显示的网格，并把「火苗网格」字段填上：
+            //   · 万一 Unity 重导这个 FBX 之后原来的网格引用掉了（MeshFilter 显示 Missing），
+            //     点一下这个按钮就顺手补回来了；
+            //   · 注意 MeshFilter 在**火苗那个子物体**上（不是挂脚本的这盏灯上），所以从 FlameRenderer 拿。
+            var flameGo = (f.FlameRenderer != null) ? f.FlameRenderer.gameObject : null;
+            var mf = (flameGo != null) ? flameGo.GetComponent<MeshFilter>() : null;
+            if (mf != null)
+            {
+                Undo.RecordObject(mf, "Assign flame mesh");
+                mf.sharedMesh = meshes[meshes.Length / 2];
+                EditorUtility.SetDirty(mf);
+                Apply(f, () => f.FlameMeshFilter = mf);
+            }
+            else
+            {
+                Debug.LogWarning("没找到火苗物体上的 Mesh Filter —— 先把它挂到 FlameFlicker 的「火苗」字段上，" +
+                                 "或者在火苗物体上 Add Component → Mesh Filter。");
+            }
+
+            var names = new string[n];
+            for (int i = 0; i < n; i++) names[i] = meshes[i].name;
+            Debug.Log($"已把 {n} 个火苗形状填进「{f.name}」（矮 → 高）：{string.Join("、", names)}");
         }
 
         private static void Apply(FlameFlicker f, System.Action change)

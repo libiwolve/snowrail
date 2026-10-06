@@ -1,9 +1,24 @@
 fileFormatVersion: 2
-guid: 5bb1c1faccb159b4895c6a526a54e60a
+guid: 596b1821a1dfebd499eebfa3fc99cbe7
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cabinet_metal
+    second: {fileID: 2100000, guid: 2f5b604b5435d1144853950cbbd19da8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cabinet_tin
+    second: {fileID: 2100000, guid: 2daaef3b90b741b43ac80e23747cbbaa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: cabinet_wood
+    second: {fileID: 2100000, guid: ccc74a561e2282246a8c0e0027a02bf5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -35,7 +50,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 100
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -90,7 +105,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 100
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0
