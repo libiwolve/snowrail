@@ -17,6 +17,10 @@ public class Train : MonoBehaviour
 
     public LineRenderer _renderer;
 
+    // True from the moment FollowPath is called until the last tile is reached. Drivers
+    // (PathPointManager) poll this to know when the current segment is done.
+    public bool IsMoving { get; private set; }
+
     private Coroutine moveRoutine;
     private readonly List<Vector3> linePoints = new List<Vector3>();
 
@@ -34,6 +38,9 @@ public class Train : MonoBehaviour
         }
 
         currentPath = path;
+        // Set before StartCoroutine: a one-tile path finishes synchronously inside it and
+        // clears the flag itself, so assigning afterwards would wrongly leave IsMoving true.
+        IsMoving = true;
         moveRoutine = StartCoroutine(HandleMovement());
     }
 
@@ -86,6 +93,7 @@ public class Train : MonoBehaviour
         {
             UpdateLineRenderer(null);
             moveRoutine = null;
+            IsMoving = false;
             yield break;
         }
 
@@ -129,6 +137,7 @@ public class Train : MonoBehaviour
         UpdateLineRenderer(null);
 
         moveRoutine = null;
+        IsMoving = false;
     }
 
     // Constant world-space speed along the whole polyline: the distance counter is never reset per
