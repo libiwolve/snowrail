@@ -152,7 +152,8 @@ public class TileManager : MonoBehaviour
     public void OnSelectTile(HexTile tile)
     {
         selector.transform.position = tile.transform.position;
-        player.FollowPath(MapUtils.FindPath(tile, player.currentTile));
+        // Route from the tile the train is actually on: while it sits between tiles, that is the closest one.
+        player.FollowPath(MapUtils.FindPath(tile, player.NearestTile()));
     }
 
     
