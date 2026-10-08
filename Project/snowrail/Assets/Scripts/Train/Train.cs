@@ -12,8 +12,14 @@ public class Train : MonoBehaviour
     [Header("Movement")]
     [Tooltip("Seconds it takes to travel one tile. 0 = snap instantly.")]
     public float moveDuration = 0.2f;
+    [Tooltip("Stopped: holds position and keeps the remaining path until StartTrain is called.")]
+    public bool isStop = false;
 
     public LineRenderer _renderer;
+
+    // True from the moment FollowPath is called until the last tile is reached. Drivers
+    // (PathPointManager) poll this to know when the current segment is done.
+    public bool IsMoving { get; private set; }
 
     private Coroutine moveRoutine;
     private readonly List<Vector3> linePoints = new List<Vector3>();
@@ -32,15 +38,62 @@ public class Train : MonoBehaviour
         }
 
         currentPath = path;
+        // Set before StartCoroutine: a one-tile path finishes synchronously inside it and
+        // clears the flag itself, so assigning afterwards would wrongly leave IsMoving true.
+        IsMoving = true;
         moveRoutine = StartCoroutine(HandleMovement());
     }
 
+    // Stop button: freeze the train where it is. currentPath is left untouched, so StartTrain picks
+    // the remaining route up from exactly this spot.
+    public void StopTrain()
+    {
+        isStop = true;
+    }
+
+    // Go button: continue along the remaining path.
+    public void StartTrain()
+    {
+        isStop = false;
+    }
+
+    // The tile the train is on, or the closest one while it is between tiles.
+    public HexTile NearestTile()
+    {
+        HexTile[] all = TileManager.instance != null ? TileManager.instance.hexTiles : null;
+        if (all == null || all.Length == 0)
+        {
+            return currentTile;
+        }
+
+        Vector3 from = transform.position;
+        HexTile nearest = currentTile;
+        float best = float.MaxValue;
+
+        foreach (HexTile tile in all)
+        {
+            if (tile == null)
+            {
+                continue;
+            }
+
+            float distance = (tile.transform.position - from).sqrMagnitude;
+            if (distance < best)
+            {
+                best = distance;
+                nearest = tile;
+            }
+        }
+
+        return nearest;
+    }
     public IEnumerator HandleMovement()
     {
         if (currentPath == null || currentPath.Count == 0)
         {
             UpdateLineRenderer(null);
             moveRoutine = null;
+            IsMoving = false;
             yield break;
         }
 
@@ -84,6 +137,7 @@ public class Train : MonoBehaviour
         UpdateLineRenderer(null);
 
         moveRoutine = null;
+        IsMoving = false;
     }
 
     // Constant world-space speed along the whole polyline: the distance counter is never reset per
@@ -106,10 +160,21 @@ public class Train : MonoBehaviour
 
         int reached = 0;
         float travelled = 0f;
-        transform.position = points[0];
+
+        // While stopped nothing moves, not even the initial snap.
+        if (!isStop)
+        {
+            transform.position = points[0];
+        }
 
         while (travelled < total)
         {
+            if (isStop)
+            {
+                yield return null;   // hold position: travelled is untouched, so we resume from this exact spot
+                continue;
+            }
+
             while (reached < tiles.Count - 1 && travelled >= travelledTo[reached + 1])
             {
                 reached++;
