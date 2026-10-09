@@ -154,6 +154,19 @@ namespace Snowrail.Intro
         public float Speed { get => _speed; set => _speed = Mathf.Max(0f, value); }
         public bool IsPlaying { get => _playing; set => _playing = value; }
 
+        // ---------------------------------------------------------------------
+        //  ★ 演出倍率（2026-10-09 加）
+        //
+        //  用途：转场时要"开门后风景**平滑停住**"（用户原话：「我在做右边树的时候没有考虑到开门后怎么办，
+        //  所以能不能就是开门后那个滚动代码就不动了」）。做法不是"啪一下停"，而是把速度乘一个 1 → 0 的倍率。
+        //
+        //  为什么做成**静态**：场景里有 7 个 SceneryScroller，做成静态之后导演只要写一个数就能同时管住全部，
+        //  不用抓引用、不用你在 Inspector 上拖七个组件。全局只有一个写者（`IntroOutroDirector`），
+        //  平时它是 1（= 完全按各自的 Speed 跑），所以你的场景行为一点没变。
+        // ---------------------------------------------------------------------
+        /// <summary>所有滚动器共用的速度倍率：1 = 正常，0 = 停。默认 1（不影响任何既有行为）。</summary>
+        public static float GlobalSpeedFactor = 1f;
+
         /// <summary>每帧把每块贴到 `GroundProfile` 的地面上（见 `_snapToGround`）。</summary>
         public bool SnapToGround { get => _snapToGround; set => _snapToGround = value; }
         public bool AnimateInEditMode { get => _animateInEditMode; set => _animateInEditMode = value; }
@@ -219,7 +232,8 @@ namespace Snowrail.Intro
             float span = Span;
             if (span <= SceneryScrollMath.MinSpan) return;
 
-            _travel = SceneryScrollMath.Accumulate(_travel, _speed * Time.deltaTime, _bandStart, _bandEnd);
+            _travel = SceneryScrollMath.Accumulate(_travel,
+                _speed * GlobalSpeedFactor * Time.deltaTime, _bandStart, _bandEnd);
             ApplyPositions(true);
         }
 

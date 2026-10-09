@@ -3,7 +3,27 @@ guid: 3f7c1d94a8e24b6c9d05f2a71b3ce860
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lantern_flame
+    second: {fileID: 2100000, guid: 632b767beea63554d8905fb32fae43cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lantern_glass
+    second: {fileID: 2100000, guid: db225f67fc2812641b03a77a3d968b8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lantern_metal
+    second: {fileID: 2100000, guid: c08d8fea16d8bc84e9c54c093c261232, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lantern_wick
+    second: {fileID: 2100000, guid: fc19c443d364a4b4fa84892450a65aef, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
