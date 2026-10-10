@@ -62,17 +62,26 @@ namespace Snowrail.Intro
         /// <summary>雪淡入用多久（0 → 满）。</summary>
         public const float BlizzardFadeSeconds = 0.35f;
 
-        /// <summary>白闪开始（此刻画面还全看得见，只是开始泛白）。★ 2026-10-09 由 7.00 挪到 10.60 = 出门走到位那一刻。</summary>
-        public const float FlashStart = 10.60f;
+        /// <summary>白闪开始（此刻画面还全看得见，只是开始泛白）。
+        /// ★ 2026-10-09 由 7.00 挪到 10.60 = 出门走到位那一刻；
+        /// ★ 2026-10-10 跟他的场景对齐到 **8.00**（他把片尾剪短、白闪提前，说「闪白这个不用调」）——
+        ///   计划表必须反映**盘上真实在跑的那套数**，否则 Stage 4 的"两处必须一样长"会一直红。
+        ///   他现在场景里填的就是 8.00（实测 `_flashStart: 8`）。</summary>
+        public const float FlashStart = 8.00f;
 
-        /// <summary>白闪从 0 到 1 用多久。</summary>
-        public const float FlashSeconds = 1.30f;
+        /// <summary>白闪从 0 到 1 用多久。★ 2026-10-10 跟他的场景对齐：1.30 → 1.60（实测 `_flashSeconds: 1.6`）。</summary>
+        public const float FlashSeconds = 1.60f;
 
         /// <summary>白闪盖满之后再多停一拍，然后才切场景（留一口气，别切得太急）。</summary>
         public const float HoldWhiteSeconds = 0.30f;
 
-        /// <summary>相机 clip 的长度 = Timeline 的总长（★ 相机 clip 必须正好是这个长度）。★ 2026-10-09 由 8.60 加到 12.20（多出来的两秒 = 出门走进雪里那段）。</summary>
-        public const float ClipSeconds = 12.20f;
+        /// <summary>相机 clip 的长度 = Timeline 的总长（★ 相机 clip 必须正好是这个长度）。
+        /// ★ 2026-10-09 由 8.60 加到 12.20（多出来的两秒 = 出门走进雪里那段）；
+        /// ★ 2026-10-10 他在 Unity 里**自己把片尾剪短了**（`m_StopTime: 11.133333`，末帧姿态没动、
+        ///   剪掉的是末段"站在雪里"的那一拍）⇒ 计划表跟到 **11.1333**。
+        ///   这一条就是被他这次编辑触发的红灯抓出来的（Stage 4：clip 11.13s / 计划 12.20s）。
+        ///   以后改 clip 长度：要么改回 12.20，要么把这里一起改 —— 两处必须一样长。</summary>
+        public const float ClipSeconds = 11.1333f;
 
         /// <summary>相机 clip 里"推门后往里迈一步"的结束时刻（相机 clip 内部的时间表）。</summary>
         public const float StepInEnd = 5.60f;
@@ -178,6 +187,7 @@ namespace Snowrail.Intro
         }
 
         /// <summary>出厂值的校验结果（断言用）。</summary>
+#if UNITY_EDITOR
         public static List<string> Validate() { return Validate(DefaultValues); }
 
         // ---------------------------------------------------------------------
@@ -249,6 +259,7 @@ namespace Snowrail.Intro
         }
 
         // ---------------------------------------------------------------------
+#endif
         //  曲线（纯函数 —— 运行时和断言共用同一份）
         // ---------------------------------------------------------------------
         /// <summary>

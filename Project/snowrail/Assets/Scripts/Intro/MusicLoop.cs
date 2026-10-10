@@ -4,8 +4,24 @@
 //
 //  用户需求（2026-10-06）：「我希望音乐是个淡入淡出，然后这之间也许需要间隔 3-5 分钟
 //  才会循环」，随后追加：「这个脚本咱们就是开局 n 秒后开始播吧，此处的 n 可以调」
+//  2026-10-09 追加：「我想给我们的开头再加一个音乐，所以能不能给我们的 musicloop
+//  source 设置成一个 list，然后这两个音乐轮播」⇒ 见下面「★ 轮播」一节。
 //
 //  ---------------------------------------------------------------------------
+//  ★ 轮播（2026-10-09 新增）
+//
+//    曲目从"1 首"变成**一张列表**，一轮一轮地轮流播：放完这首 → 淡出 → 歇 3~5 分钟
+//    → 换下一首淡入。两种轮播方式：
+//      · 顺序（默认）：1 → 2 → 1 → 2 ……
+//      · 随机：每轮把整张表洗一遍（同一首不会连着播两遍）
+//    两种都用**固定种子**的随机数 ⇒ 和本项目的摇晃/火苗一样，序列可复现、好对稿。
+//
+//    ★ 为什么是"一个 AudioSource 换 clip"，不是"两个 AudioSource 各挂一首"：
+//      这里从来不需要两首同时响（每次只有一首在淡入淡出），所以换 clip 就够了 ——
+//      少一个源、少一份"现在到底谁在响"的账。真要两首叠着做交叉淡化，才需要两个源。
+//    ★ 列表**留空** = 退回老行为：播 AudioSource 上挂的那一首（你现在场景里的用法一点不变）。
+//      想把现在那首收进列表：Inspector 里组件右上角 ⋮ →「把 AudioSource 上的曲子收进列表」。
+//
 //  ★ 为什么不能直接勾 AudioSource 上的 Loop
 //
 //    Loop 是**无缝硬循环** —— 一遍刚唱完，下一遍的第二个音就顶上来了，而且是全音量硬起。
@@ -16,6 +32,7 @@
 //
 //    等播完再压音量，那一下就已经硬切了 —— 你能听见「尾巴被剪掉」。
 //    所以：还剩 `淡出秒数` 的时候就进入淡出，把它压到 0 的那一刻，正好是曲子结束。
+//    （曲子多长是脚本从**当前这首**的 clip.length 现读的 ⇒ 两首长短不一样也不用管。）
 //
 //  ★ 为什么间隔要**随机**
 //
@@ -35,20 +52,43 @@
 //    （比如开场结束要淡出收尾：调 `FadeOutAndStop()` 就行，不用去杀协程）。
 //
 //  ★ 只在 Play 模式跑；退出时会把 AudioSource 停掉。
-//    本脚本只动 AudioSource 的 volume / Play / Stop，不碰别的系统。
+//    本脚本只动 AudioSource 的 clip / volume / Play / Stop，不碰别的系统。
 //  ---------------------------------------------------------------------------
 //  用法（三步）：
-//    ① 场景里选中一个空物体（建议叫 `[音乐]`），Add Component → Audio
-//       → 把 `HOYO-MiX - 坠欢莫拾`.mp3 拖进 `AudioClip`
+//    ① 场景里选中 `[音乐]`，Add Component → Audio
 //       ⚠️ AudioSource 上**不要**勾 `Play On Awake`，**不要**勾 `Loop` —— 时间由本脚本管。
+//       （AudioClip 那一格：填列表时用不到；列表空着才靠它兜底。）
 //    ② 同一个物体上 Add Component → 搜「音乐循环」/`MusicLoop`
-//       （`音频源` 留空会自动抓同一个物体上的 AudioSource）
-//    ③ Play。调「开始延迟」那个 n 决定开局几秒后进音乐。
+//    ③ 在「轮播曲目」那张表里 **+** 加格子，把曲子从 `Assets/Audio/` 拖进去 ——
+//       一格一首，顺序就是你想要的轮流顺序。想调某首的响度就拨它自己的「音量倍率」。
 // =============================================================================
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Snowrail.Intro
 {
+    /// <summary>轮播方式。</summary>
+    public enum MusicRotation
+    {
+        /// <summary>1 → 2 → 3 → 1 …… 按列表顺序一轮轮来。</summary>
+        Sequential = 0,
+        /// <summary>每轮把列表洗一遍（同一首不会连着播两遍）。</summary>
+        Shuffle = 1,
+    }
+
+    /// <summary>列表里的一首曲子。</summary>
+    [System.Serializable]
+    public class MusicTrack
+    {
+        [Tooltip("这首曲子。把 mp3 从 Assets/Audio/ 拖进来。")]
+        public AudioClip clip;
+
+        [Tooltip("只对这首生效的音量倍率：1 = 用下面的全局音量。\n" +
+                 "两首曲子录得响度不一样时，用它把两首拉齐（0.5 = 这首减半）。")]
+        [Range(0f, 2f)]
+        public float volumeScale = 1f;
+    }
+
     [DisallowMultipleComponent]
     [AddComponentMenu("Snowrail/开场/音乐循环 (MusicLoop)")]
     public class MusicLoop : MonoBehaviour
@@ -68,8 +108,23 @@ namespace Snowrail.Intro
         //  数据源
         // ---------------------------------------------------------------------
         [Header("数据源")]
-        [Tooltip("播这首曲子的 AudioSource（同一个物体上的会自动抓，通常不用填）。")]
+        [Tooltip("播曲子的 AudioSource（同一个物体上的会自动抓，通常不用填）。")]
         [SerializeField] private AudioSource _source;
+
+        // ---------------------------------------------------------------------
+        //  轮播曲目
+        // ---------------------------------------------------------------------
+        [Header("轮播曲目（一张表，一轮一轮轮流播）")]
+        [Tooltip("★ 这里列出的曲子会被依次轮流播放。\n" +
+                 "· 留空 = 退回老行为：播 AudioSource 上挂的那一首（老场景不用改）。\n" +
+                 "· 加格子：点右下角 + ，把 mp3 从 Assets/Audio/ 拖进来；顺序 = 轮流顺序。\n" +
+                 "· 想把这台 AudioSource 上现在挂的那首收进第 1 格：组件右上角 ⋮ →" +
+                 "「把 AudioSource 上的曲子收进列表」。")]
+        [SerializeField] private List<MusicTrack> _tracks = new List<MusicTrack>();
+
+        [Tooltip("顺序 = 1→2→3→1…；随机 = 每轮把整张表洗一遍（同一首不会连着播两遍）。\n" +
+                 "两种都用固定种子的随机数 ⇒ 序列可复现。")]
+        [SerializeField] private MusicRotation _rotation = MusicRotation.Sequential;
 
         // ---------------------------------------------------------------------
         //  开始
@@ -106,7 +161,7 @@ namespace Snowrail.Intro
         //  音量
         // ---------------------------------------------------------------------
         [Header("音量")]
-        [Tooltip("这首曲子的目标音量（0~1）。淡入淡出都是在这个值上乘出来的。\n" +
+        [Tooltip("全局目标音量（0~1），再乘上每首自己的「音量倍率」。\n" +
                  "参考：背景音乐 0.25~0.45；想让它更靠后就再小一点。")]
         [Range(0f, 1f)]
         [SerializeField] private float _volume = 0.35f;
@@ -124,8 +179,15 @@ namespace Snowrail.Intro
         private Phase _phase = Phase.WaitingToStart;
         private float _timer;
         private bool _warned;
+        private bool _stopAfterFade;
 
-        /// <summary>固定种子 ⇒ 间隔序列可复现（本项目里所有"随机"都这样）。</summary>
+        private int _currentIndex = -1;      // 正在播的那首在"有效曲目表"里的下标（-1 = 单曲兜底模式）
+        private float _currentScale = 1f;    // 当前这首的音量倍率
+        private int _nextPick;               // 顺序模式：下一次该挑第几格
+        private int _lastPlayed = -1;        // 随机模式：刚播过的那首（防止新的一轮又从头播它）
+        private readonly List<int> _bag = new List<int>();   // 随机模式的牌堆（抽一张少一张）
+
+        /// <summary>固定种子 ⇒ 间隔/洗牌序列可复现（本项目里所有"随机"都这样）。</summary>
         private System.Random _random = new System.Random(20261006);
 
         // ---------------------------------------------------------------------
@@ -134,6 +196,26 @@ namespace Snowrail.Intro
         public bool IsPlaying { get => _playing; set => _playing = value; }
         public AudioSource Source { get => _source; set { _source = value; _warned = false; } }
         public float Volume { get => _volume; set => _volume = Mathf.Clamp01(value); }
+
+        /// <summary>有效曲目数量（列表里挂上 clip 的格数；列表空着时按 1 = 那首兜底的）。</summary>
+        public int TrackCount
+        {
+            get
+            {
+                int n = 0;
+                if (_tracks != null)
+                    for (int i = 0; i < _tracks.Count; i++)
+                        if (_tracks[i] != null && _tracks[i].clip != null) n++;
+                return n > 0 ? n : ((_source != null && _source.clip != null) ? 1 : 0);
+            }
+        }
+
+        /// <summary>正在播的那首的名字（没在播就是空串）。</summary>
+        public string CurrentTrackName =>
+            (_source != null && _source.clip != null) ? _source.clip.name : string.Empty;
+
+        /// <summary>轮播方式（改完立刻生效，不用重开 Play）。</summary>
+        public MusicRotation Rotation { get => _rotation; set => _rotation = value; }
 
         /// <summary>开局等多少秒才开始播（那个 n）。</summary>
         public float StartDelaySeconds
@@ -177,13 +259,54 @@ namespace Snowrail.Intro
                 default: ph = "已停"; break;
             }
 
+            int n = TrackCount;
+            string track = n <= 0
+                ? "没有曲子"
+                : (n == 1 && (_tracks == null || _tracks.Count == 0))
+                    ? "单曲模式（列表没填，播 AudioSource 上那首）"
+                    : $"第 {Mathf.Clamp(_currentIndex + 1, 1, n)}/{n} 首" +
+                      (_rotation == MusicRotation.Shuffle ? "（随机轮播）" : "（顺序轮播）");
+
             string clip = (_source != null && _source.clip != null)
                 ? $"{_source.clip.name}（{_source.clip.length:0.0}s）"
                 : "没挂音频";
 
-            return $"{clip} · {ph} · 音量 {(Application.isPlaying && _source != null ? _source.volume : _volume):0.00}" +
+            string scale = Mathf.Abs(_currentScale - 1f) > 0.001f ? $"（×{_currentScale:0.00}）" : "";
+
+            return $"{track} · {clip} · {ph} · 音量 {(Application.isPlaying && _source != null ? _source.volume : TargetVolume):0.00}{scale}" +
                    $" · 间隔 {_gapMinSeconds:0}~{_gapMaxSeconds:0}s" +
                    (Application.isPlaying ? "" : "（非 Play 模式，不会响）");
+        }
+
+        /// <summary>把 AudioSource 上现在挂的那首曲子收进列表（Inspector 里组件右上角 ⋮ → 调用）。</summary>
+        [ContextMenu("把 AudioSource 上的曲子收进列表")]
+        public void AdoptSourceClipIntoList()
+        {
+            if (_source == null) _source = GetComponent<AudioSource>();
+            if (_source == null || _source.clip == null)
+            {
+                Debug.LogWarning($"「{name}」的 AudioSource 上没有曲子，没东西可收进列表。", this);
+                return;
+            }
+
+            if (_tracks == null) _tracks = new List<MusicTrack>();
+            for (int i = 0; i < _tracks.Count; i++)
+            {
+                if (_tracks[i] != null && _tracks[i].clip == _source.clip)
+                {
+                    Debug.Log($"「{name}」的列表里已经有「{_source.clip.name}」了（第 {i + 1} 格）。", this);
+                    return;
+                }
+            }
+
+            _tracks.Add(new MusicTrack { clip = _source.clip, volumeScale = 1f });
+#if UNITY_EDITOR
+            // ★ 必须显式标脏：从脚本改字段 Unity 不会自动把场景标记为"有改动"，
+            //   不写这一句就是"面板上看着加进去了、Ctrl+S 也存不下来"。
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
+            Debug.Log($"已把「{_source.clip.name}」收进「{name}」的列表第 {_tracks.Count} 格 —— " +
+                      "接着把另外的曲子拖到下一格，它们就会轮流播。", this);
         }
 
         // ---------------------------------------------------------------------
@@ -195,6 +318,13 @@ namespace Snowrail.Intro
             if (_source == null) _source = GetComponent<AudioSource>();
             _phase = Phase.WaitingToStart;
             _timer = Mathf.Max(0f, _startDelaySeconds);
+            // 每进一次 Play 都从列表第 1 格开始轮（不然反复 Play 会记住上次播到哪）
+            _nextPick = 0;
+            _bag.Clear();
+            _lastPlayed = -1;
+            _currentIndex = -1;
+            _currentScale = 1f;
+            _stopAfterFade = false;
         }
 
         private void OnDisable()
@@ -217,13 +347,14 @@ namespace Snowrail.Intro
             if (!_playing) return;
 
             if (_source == null) _source = GetComponent<AudioSource>();
-            if (_source == null || _source.clip == null)
+            if (_source == null || !HasAnyClip())
             {
                 if (!_warned)
                 {
                     _warned = true;
                     Debug.LogWarning($"「{name}」上的 MusicLoop 没有可播的音频 —— 给同一个物体加一个 AudioSource、" +
-                                     "把曲子拖进 AudioClip，它就会开始放。", this);
+                                     "然后要么把曲子拖进「轮播曲目」那张表，要么把一首拖进 AudioSource 的 AudioClip，" +
+                                     "它就会开始放。", this);
                 }
                 return;
             }
@@ -239,10 +370,10 @@ namespace Snowrail.Intro
 
                 case Phase.FadingIn:
                     _timer += dt;
-                    _source.volume = _volume * Mathf.Clamp01(_timer / FadeInSafe);
+                    _source.volume = TargetVolume * Mathf.Clamp01(_timer / FadeInSafe);
                     if (_timer >= FadeInSafe)
                     {
-                        _source.volume = _volume;
+                        _source.volume = TargetVolume;
                         _phase = Phase.Playing;
                     }
                     break;
@@ -262,11 +393,16 @@ namespace Snowrail.Intro
 
                 case Phase.FadingOut:
                     _timer += dt;
-                    _source.volume = _volume * (1f - Mathf.Clamp01(_timer / FadeOutSafe));
+                    _source.volume = TargetVolume * (1f - Mathf.Clamp01(_timer / FadeOutSafe));
                     if (_timer >= FadeOutSafe)
                     {
                         _source.Stop();
-                        _source.volume = _volume;
+                        _source.volume = TargetVolume;
+                        if (_stopAfterFade)
+                        {
+                            _phase = Phase.Stopped;     // 收工：不再挑下一首
+                            break;
+                        }
                         _timer = NextGap();
                         _phase = Phase.Gap;
                     }
@@ -286,7 +422,7 @@ namespace Snowrail.Intro
         //  动作（给流程/联调叫）
         // ---------------------------------------------------------------------
 
-        /// <summary>立刻从 0 音量淡入重放（跳过后面的间隔）。</summary>
+        /// <summary>立刻淡入开始下一轮（跳过后面的静默间隔；列表里有多首时会换到下一首）。</summary>
         public void Restart()
         {
             BeginFadeIn();
@@ -309,7 +445,9 @@ namespace Snowrail.Intro
         // ---------------------------------------------------------------------
         //  内部
         // ---------------------------------------------------------------------
-        private bool _stopAfterFade;
+
+        /// <summary>当前这首的目标音量 = 全局音量 × 这首的音量倍率。</summary>
+        private float TargetVolume => _volume * _currentScale;
 
         private float FadeInSafe
         {
@@ -329,11 +467,96 @@ namespace Snowrail.Intro
             }
         }
 
+        /// <summary>有没有任何可播的东西：列表里的，或者 AudioSource 上兜底那首。</summary>
+        private bool HasAnyClip()
+        {
+            if (_source != null && _source.clip != null) return true;
+            if (_tracks != null)
+                for (int i = 0; i < _tracks.Count; i++)
+                    if (_tracks[i] != null && _tracks[i].clip != null) return true;
+            return false;
+        }
+
+        /// <summary>列表里真正挂上 clip 的那些格子（保持列表顺序）。</summary>
+        private List<MusicTrack> ValidTracks()
+        {
+            var list = new List<MusicTrack>();
+            if (_tracks != null)
+                for (int i = 0; i < _tracks.Count; i++)
+                    if (_tracks[i] != null && _tracks[i].clip != null) list.Add(_tracks[i]);
+            return list;
+        }
+
+        /// <summary>把整张表洗一遍当牌堆（固定种子 ⇒ 可复现；末尾那首不等于刚播过的）。</summary>
+        private void RefillBag(int n)
+        {
+            _bag.Clear();
+            for (int i = 0; i < n; i++) _bag.Add(i);
+            for (int i = n - 1; i > 0; i--)          // Fisher–Yates
+            {
+                int j = _random.Next(i + 1);
+                int tmp = _bag[i]; _bag[i] = _bag[j]; _bag[j] = tmp;
+            }
+            // ★ 抽牌是从末尾拿的 ⇒ 末尾那首不能正好是"刚播过的那首"，否则会出现连着两遍同一曲
+            if (n > 1 && _lastPlayed >= 0 && _lastPlayed < n && _bag[n - 1] == _lastPlayed)
+            {
+                int tmp = _bag[n - 1]; _bag[n - 1] = _bag[0]; _bag[0] = tmp;
+            }
+        }
+
+        /// <summary>挑下一首（按轮播方式），并把它设成 AudioSource 的当前 clip。</summary>
+        private bool PickNextTrack(out AudioClip clip, out float scale)
+        {
+            clip = null;
+            scale = 1f;
+
+            List<MusicTrack> valid = ValidTracks();
+            int n = valid.Count;
+
+            if (n == 0)
+            {
+                // 兼容老场景：列表还没填 ⇒ 播 AudioSource 上挂的那一首（行为和以前一模一样）
+                if (_source == null || _source.clip == null) return false;
+                _currentIndex = -1;
+                _currentScale = 1f;
+                clip = _source.clip;
+                return true;
+            }
+
+            int pick;
+            if (_rotation == MusicRotation.Sequential)
+            {
+                if (_nextPick < 0 || _nextPick >= n) _nextPick = 0;
+                pick = _nextPick;
+                _nextPick = (pick + 1) % n;
+            }
+            else
+            {
+                if (_bag.Count == 0) RefillBag(n);
+                pick = _bag[_bag.Count - 1];
+                _bag.RemoveAt(_bag.Count - 1);
+            }
+
+            _currentIndex = pick;
+            _currentScale = Mathf.Clamp(valid[pick].volumeScale, 0f, 2f);
+            clip = valid[pick].clip;
+            scale = _currentScale;
+            return true;
+        }
+
         private void BeginFadeIn()
         {
+            if (_source == null) _source = GetComponent<AudioSource>();
             if (_source == null) return;
+
+            AudioClip clip;
+            float scale;
+            if (!PickNextTrack(out clip, out scale)) return;
+
+            _lastPlayed = _currentIndex;
             _stopAfterFade = false;
             _source.loop = false;          // ★ 循环由本脚本管，不用 AudioSource 的无缝硬循环
+            _source.clip = clip;           // ★ 换首就换 clip：一个源够了，不需要两首同时响
             _source.volume = 0f;
             _source.Play();
             _phase = Phase.FadingIn;

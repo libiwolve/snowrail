@@ -21,6 +21,8 @@ using System.Collections.Generic;
 using System.Text;
 // RgbF / 色温换算在 Snowrail.Intro（LightingPalette.cs），本文件同命名空间，无需 using
 
+using Snowrail.Utils;
+
 namespace Snowrail.Intro
 {
     /// <summary>一个时刻的完整光照配方。</summary>
@@ -359,23 +361,24 @@ namespace Snowrail.Intro
         ///   ⑤ 色温都在合理区间（1000~10000K），颜色分量都在 0~1
         ///   ⑥ 灯在夜里比白天亮（"暗做在光照层"的手感前提）
         /// </summary>
-        public static List<CabinLayout.LayoutIssue> Validate(List<CabinItem> items = null)
+#if UNITY_EDITOR
+        public static List<Issue> Validate(List<CabinItem> items = null)
         {
             var list = items ?? CabinLayout.BuildItems();
-            var issues = new List<CabinLayout.LayoutIssue>();
+            var issues = new List<Issue>();
             var kfs = Keyframes;
 
             // ---- ① 升序 + 覆盖 ----
             for (int i = 0; i < kfs.Length; i++)
             {
                 if (kfs[i].Hour < 0f || kfs[i].Hour >= 24f)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR", $"关键帧 #{i} 的时刻 {kfs[i].Hour} 不在 [0,24) 内"));
+                    issues.Add(new Issue("ERROR", $"关键帧 #{i} 的时刻 {kfs[i].Hour} 不在 [0,24) 内"));
                 if (i > 0 && kfs[i].Hour <= kfs[i - 1].Hour)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"关键帧时刻必须严格升序：#{i - 1}={kfs[i - 1].Hour} → #{i}={kfs[i].Hour}"));
             }
             if (kfs.Length < 4)
-                issues.Add(new CabinLayout.LayoutIssue("ERROR", $"关键帧太少（{kfs.Length} 个），一天的光不会有层次"));
+                issues.Add(new Issue("ERROR", $"关键帧太少（{kfs.Length} 个），一天的光不会有层次"));
 
             // ---- ② 全天连续可算 + 无跳变 ----
             float prevLamp = float.NaN;
@@ -391,13 +394,13 @@ namespace Snowrail.Intro
 
                 float len = (float)Math.Sqrt(st.SunDirX * st.SunDirX + st.SunDirY * st.SunDirY + st.SunDirZ * st.SunDirZ);
                 if (Math.Abs(len - 1f) > 1e-3f)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR", $"{h:0.##}h 的日照方向不是单位向量（长度 {len:0.####}）"));
+                    issues.Add(new Issue("ERROR", $"{h:0.##}h 的日照方向不是单位向量（长度 {len:0.####}）"));
 
                 if (!float.IsNaN(prevLamp) && Math.Abs(st.LampIntensity - prevLamp) > 0.20f)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"灯光强度在 {h:0.##}h 处跳变过大（{prevLamp:0.###} → {st.LampIntensity:0.###}）—— 曲线可能断开"));
                 if (!float.IsNaN(prevSun) && Math.Abs(st.SunIntensity - prevSun) > 0.20f)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"日照强度在 {h:0.##}h 处跳变过大（{prevSun:0.###} → {st.SunIntensity:0.###}）—— 曲线可能断开"));
 
                 prevLamp = st.LampIntensity;
@@ -408,66 +411,67 @@ namespace Snowrail.Intro
             var at2359 = Evaluate(23.999f, list);
             var at0000 = Evaluate(0f, list);
             if (Math.Abs(at2359.LampIntensity - at0000.LampIntensity) > 0.20f)
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     $"24h 回绕不连续：23.999h 灯强 {at2359.LampIntensity:0.###} vs 0h 灯强 {at0000.LampIntensity:0.###}"));
 
             // ---- ③ 光位在左上 ----
             LampHorizontalDirection(out float dx, out float dz, list);
             if (!(dx < 0f))
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     $"煤油灯不在沙盘地图的左侧（水平方向 dx={dx:0.###} 应为负）——「光从左上打来」不成立"));
             if (!(dz > 0f))
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     $"煤油灯不在沙盘地图的后侧（水平方向 dz={dz:0.###} 应为正）——「光从左上打来」不成立"));
 
             // ---- ④ 仰角真的影响方向（影子长度会随时间变） ----
             SunDirection(0.0f, out float ax1, out float ay1, out float az1, list);
             SunDirection(1.0f, out float ax2, out float ay2, out float az2, list);
             if (Math.Abs(ay1 - ay2) < 0.05f)
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     "仰角变化没有改变日照方向的垂直分量 —— 影子长度不会随时间变，白天没有时间感"));
             if (!(ay2 > ay1))
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     $"仰角参数方向反了：elevation=1 应比 elevation=0 更接近顶光（y {ay1:0.###} → {ay2:0.###}）"));
 
             // 水平方向与时刻无关（原型期光源位置固定；规范只要求色温/明度随时间走）
             SunDirection(0.5f, out float bx, out float by, out float bz, list);
             float horizLen = (float)Math.Sqrt(bx * bx + bz * bz);
             if (horizLen < 1e-4f)
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     "日照方向没有水平分量 —— 会变成正顶光，桌面上看不到方向性阴影"));
 
             // ---- ⑤ 色温区间 ----
             foreach (var k in kfs)
             {
                 if (k.SunKelvin < 1000f || k.SunKelvin > 10000f)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR", $"{k.Hour:0.##}h 日照色温 {k.SunKelvin}K 超出 1000~10000K"));
+                    issues.Add(new Issue("ERROR", $"{k.Hour:0.##}h 日照色温 {k.SunKelvin}K 超出 1000~10000K"));
                 if (k.LampKelvin < 1000f || k.LampKelvin > 10000f)
-                    issues.Add(new CabinLayout.LayoutIssue("ERROR", $"{k.Hour:0.##}h 灯光色温 {k.LampKelvin}K 超出 1000~10000K"));
+                    issues.Add(new Issue("ERROR", $"{k.Hour:0.##}h 灯光色温 {k.LampKelvin}K 超出 1000~10000K"));
             }
 
             // ---- ⑥ 夜里灯比白天亮 ----
             float lampNight = Evaluate(22f, list).LampIntensity;
             float lampNoon = Evaluate(12f, list).LampIntensity;
             if (!(lampNight > lampNoon + 0.3f))
-                issues.Add(new CabinLayout.LayoutIssue("ERROR",
+                issues.Add(new Issue("ERROR",
                     $"夜里煤油灯没有明显比中午亮（22h={lampNight:0.##} vs 12h={lampNoon:0.##}）——「暗做在光照层」做不出来"));
 
             return issues;
         }
 
-        private static void Check01(float v, string name, float hour, List<CabinLayout.LayoutIssue> issues)
+        private static void Check01(float v, string name, float hour, List<Issue> issues)
         {
             if (v < 0f || v > 1f)
-                issues.Add(new CabinLayout.LayoutIssue("ERROR", $"{hour:0.##}h 的 {name}={v:0.###} 超出 0~1"));
+                issues.Add(new Issue("ERROR", $"{hour:0.##}h 的 {name}={v:0.###} 超出 0~1"));
         }
 
-        private static void CheckRgb(RgbF c, string name, float hour, List<CabinLayout.LayoutIssue> issues)
+        private static void CheckRgb(RgbF c, string name, float hour, List<Issue> issues)
         {
             if (c.R < 0f || c.R > 1f || c.G < 0f || c.G > 1f || c.B < 0f || c.B > 1f)
-                issues.Add(new CabinLayout.LayoutIssue("ERROR", $"{hour:0.##}h 的 {name}={c} 分量超出 0~1"));
+                issues.Add(new Issue("ERROR", $"{hour:0.##}h 的 {name}={c} 分量超出 0~1"));
         }
 
+#endif
         private static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
 
         /// <summary>把曲线打成人能读的一张表（文档/日志用）。</summary>

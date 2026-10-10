@@ -33,6 +33,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+using Snowrail.Utils;
+
 namespace Snowrail.Intro
 {
     [DisallowMultipleComponent]
@@ -389,18 +391,11 @@ namespace Snowrail.Intro
         //  自检（编辑器面板 + 外面的机械检查都会用）
         // ---------------------------------------------------------------------
 
-        /// <summary>一条自检问题（与开机界面其它模块共用同一形状）。</summary>
-        public struct Issue
-        {
-            public string Severity;
-            public string Message;
-            public Issue(string sev, string msg) { Severity = sev; Message = msg; }
-            public override string ToString() => $"[{Severity}] {Message}";
-        }
 
         /// <summary>
         /// 场景里**这一份配置**的体检（和纯逻辑的 Validate 不同：这里检查的是你实际摆的东西）。
         /// </summary>
+#if UNITY_EDITOR
         public List<Issue> ValidateSetup()
         {
             var issues = new List<Issue>();
@@ -475,6 +470,7 @@ namespace Snowrail.Intro
             return issues;
         }
 
+#endif
         /// <summary>一行摘要（面板/日志用）。</summary>
         public string OneLine()
         {
