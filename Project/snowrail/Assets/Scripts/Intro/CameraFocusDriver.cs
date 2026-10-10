@@ -281,6 +281,7 @@ namespace Snowrail.Intro
         // ---------------------------------------------------------------------
         //  右键菜单（不用进 Play 也能查）
         // ---------------------------------------------------------------------
+#if UNITY_EDITOR
         [ContextMenu("打印当前读数")]
         private void PrintReadoutNow()
         {
@@ -289,6 +290,7 @@ namespace Snowrail.Intro
             Debug.Log($"[摇焦] {OneLine()}");
             Debug.Log($"[摇焦] {DescribeRange()}");
         }
+#endif
 
         [ContextMenu("按当前进度推一次到 Volume")]
         private void PushOnceNow()

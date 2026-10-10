@@ -131,8 +131,13 @@ namespace Snowrail.Intro
         [Range(0f, 1f)]
         [SerializeField] private float _manualOutdoorWeight = 1f;
 
-        [Tooltip("额外倍率（默认 1）。临时演出用：进山洞时压到 0.2，出洞回 1。")]
+        [Tooltip("★「室外那一整套」的额外倍率（默认 1）。临时演出用：进山洞时压到 0.06，出洞回 1。\n" +
+                 "乘在：太阳强度 × 环境光 × 相机背景天空 × 雾色 上 —— 这四样合起来才是画面里的「室外光」。\n" +
+                 "★ 运行时只有 CavePassDriver 会写它（全工程唯一写者）。")]
         [SerializeField] private float _outdoorMultiplier = 1f;
+
+        /// <summary>上一次真正写进灯光/环境的那一版倍率 —— 用来判「倍率变了没」（见 Update）。</summary>
+        private float _appliedMultiplier = float.NaN;
 
         // ---------------------------------------------------------------------
         //  雾（默认关；要用就见下方参数）
@@ -205,20 +210,40 @@ namespace Snowrail.Intro
         public Camera BackgroundCamera => _backgroundCamera != null ? _backgroundCamera : Camera.main;
 
         /// <summary>当前这一帧应该涂上去的天空色（面板用来显示色块/十六进制）。</summary>
-        public RgbF CurrentSkyColor =>
-            IntroLightingProfile.SkyColor(_lastState, _skyBrightness, _skyNightLevel);
+        public RgbF CurrentSkyColor
+        {
+            get
+            {
+                RgbF s = IntroLightingProfile.SkyColor(_lastState, _skyBrightness, _skyNightLevel);
+                float m = OutdoorMul;   // 面板显示的 = 真正写进相机背景的那个颜色
+                return new RgbF(s.R * m, s.G * m, s.B * m);
+            }
+        }
 
         public bool WeightFromCamera { get => _weightFromCamera; set => _weightFromCamera = value; }
         public float ManualOutdoorWeight { get => _manualOutdoorWeight; set => _manualOutdoorWeight = Mathf.Clamp01(value); }
         public float OutdoorMultiplier { get => _outdoorMultiplier; set => _outdoorMultiplier = Mathf.Max(0f, value); }
+
+        /// <summary>
+        /// 环境光 / 相机背景天空 / 雾色 共用的那个倍率。
+        /// ★ 太阳**不要**再用它 —— 太阳走的是 `w.Outdoor`，那个权重里已经含过它一次（再乘就平方了）。
+        /// </summary>
+        private float OutdoorMul => Mathf.Max(0f, _outdoorMultiplier);
         public float FogStartDistance { get => _fogStartDistance; set => _fogStartDistance = Mathf.Max(0.01f, value); }
         public float FogEndDistance { get => _fogEndDistance; set => _fogEndDistance = Mathf.Max(_fogStartDistance + 0.01f, value); }
         public float MaxFogAmount { get => _maxFogAmount; set => _maxFogAmount = Mathf.Clamp01(value); }
         public float FogColorScale { get => _fogColorScale; set => _fogColorScale = Mathf.Clamp(value, 0f, 1.5f); }
 
-        /// <summary>此刻实际写进 `RenderSettings.fogColor` 的雾色（面板读数用）。</summary>
-        public RgbF CurrentFogColor =>
-            IntroLightingProfile.FogColor(_lastState, _skyBrightness, _skyNightLevel, _fogColorScale);
+        /// <summary>此刻实际写进 `RenderSettings.fogColor` 的雾色（面板读数用，已含进山洞的倍率）。</summary>
+        public RgbF CurrentFogColor
+        {
+            get
+            {
+                RgbF f = IntroLightingProfile.FogColor(_lastState, _skyBrightness, _skyNightLevel, _fogColorScale);
+                float m = OutdoorMul;
+                return new RgbF(f.R * m, f.G * m, f.B * m);
+            }
+        }
 
         /// <summary>
         /// ★ 此刻的**可见距离（米）** —— 就是实际写进 `RenderSettings.fogEndDistance` 的那个数。
@@ -255,17 +280,26 @@ namespace Snowrail.Intro
         {
             if (_manualHour)
             {
-                if (Mathf.Abs(_currentHour - _manualHourValue) > 1e-4f)
-                {
-                    _currentHour = _manualHourValue;
-                    ApplyAll();
-                }
+                bool hourChanged = Mathf.Abs(_currentHour - _manualHourValue) > 1e-4f;
+                if (hourChanged) _currentHour = _manualHourValue;
+
+                // ★★ 2026-10-10 修的真 bug（他报「山洞经过时完全没有压暗，甚至还能看到方向光」）：
+                //   手动钉住时刻时小时**永远不变** ⇒ 以前这里直接 return，
+                //   于是 OnEnable 之后再没有任何人调过 ApplyAll ⇒ `CavePassDriver` 写的
+                //   `OutdoorMultiplier` 进了字段、却永远变不成灯光/环境 ⇒ 画面一个像素都不变。
+                //   现在「那个倍率变了」也算一次变化，照样重算（每帧只是两次浮点比较的代价）。
+                if (hourChanged || MultiplierDirty) ApplyAll();
                 return;
             }
 
             _currentHour = ReadGameHour();
             ApplyAll();
         }
+
+        /// <summary>进山洞那个倍率被外部改过了吗（第一次 `_appliedMultiplier` 是 NaN ⇒ 算改过）。</summary>
+        private bool MultiplierDirty =>
+            float.IsNaN(_appliedMultiplier) ||
+            Mathf.Abs(_outdoorMultiplier - _appliedMultiplier) > 1e-4f;
 
         private void OnTimeAdvanced(int day, float hour)
         {
@@ -344,6 +378,8 @@ namespace Snowrail.Intro
             if (_driveFog) ApplyFog(st);
             else DisableFog();
             if (_driveCameraBackground) ApplySky(st);
+
+            _appliedMultiplier = _outdoorMultiplier;
 
 #if UNITY_EDITOR
             if (!Application.isPlaying) UnityEditor.SceneView.RepaintAll();
@@ -425,7 +461,10 @@ namespace Snowrail.Intro
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
 
             float weight = Mathf.Max(_ambientWeightFloor, w.Ambient);
-            float intensity = Mathf.Max(0.20f, st.AmbientIntensity) * weight;
+            // ★ 2026-10-10：环境光也吃「进山洞」那个倍率。为什么必须加这一刀：
+            //   开场把时刻钉在 21.6 点 ⇒ 那张时刻表里 19h~次日 8h 的 `SunIntensity` 恒为 0
+            //   ⇒ 只压太阳等于什么都没压（这就是「完全没有压暗」的第二半原因）。
+            float intensity = Mathf.Max(0.20f, st.AmbientIntensity) * weight * OutdoorMul;
 
             var c = ToColor(st.AmbientColor);
             c.a = 1f;   // 颜色必须不透明，否则会在 Inspector 里显示得很怪
@@ -454,8 +493,10 @@ namespace Snowrail.Intro
             // ★ 雾色 = 环境光色 × 天光亮度衰减（算式在纯逻辑 `IntroLightingProfile.FogColor`）。
             //   **别再写成 `ToColor(st.AmbientColor)`** —— 那样少了"强度/权重"这一层衰减，
             //   夜里雾色会比实际环境光亮 5.5 倍，窗外整片发灰蓝 = 用户报的"晚上不够黑"。
-            RenderSettings.fogColor = ToColor(IntroLightingProfile.FogColor(
-                st, _skyBrightness, _skyNightLevel, _fogColorScale));
+            // 雾色吃的是那张「时刻表」（不跟环境光一起变）⇒ 不在这里乘一刀，洞里会「亮蒙蒙」。
+            RgbF fog = IntroLightingProfile.FogColor(st, _skyBrightness, _skyNightLevel, _fogColorScale);
+            float fogMul = OutdoorMul;
+            RenderSettings.fogColor = new Color(fog.R * fogMul, fog.G * fogMul, fog.B * fogMul, 1f);
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = Mathf.Max(0.01f, _fogStartDistance);
 
@@ -494,7 +535,9 @@ namespace Snowrail.Intro
 
             RgbF sky = IntroLightingProfile.SkyColor(st, _skyBrightness, _skyNightLevel);
 
-            var c = new Color(sky.R, sky.G, sky.B, 1f);
+            // 进山洞时「天」要跟着黑 —— 不然洞里往外看还是亮的（天空是 Solid Color，一黑就是整片黑）
+            float m = OutdoorMul;
+            var c = new Color(sky.R * m, sky.G * m, sky.B * m, 1f);
             cam.backgroundColor = c;
 
             // ⚠️ 故意**不动** `cam.clearFlags`：它本来就是 Solid Color。

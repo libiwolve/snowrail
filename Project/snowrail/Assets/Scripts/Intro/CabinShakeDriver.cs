@@ -131,6 +131,14 @@ namespace Snowrail.Intro
         private float _time;
         private bool _captured;
 
+        /// <summary>
+        /// ★ 当前这一帧算出来的摇晃量（给车厢里的**悬挂物**读 —— 见 `CabinSwayFollower`）。
+        /// 它们和相机是**同一个数据源** ⇒ 永远同步；各自的"惯性延时"由它们自己算。
+        /// 存的是**未乘 Weight** 的原始值，读的时候再乘（这样 Weight 一变立刻生效）。
+        /// </summary>
+        private float _rollDeg, _pitchDeg, _yawDeg;
+        private Vector3 _offset;
+
         // ---------------------------------------------------------------------
         //  对外
         // ---------------------------------------------------------------------
@@ -146,6 +154,25 @@ namespace Snowrail.Intro
 
         /// <summary>是不是已经完全不晃了（运镜/流程想判断"可以接管了"时用）。</summary>
         public bool IsStilled => _weight <= 0.0001f;
+
+        // ---------------------------------------------------------------------
+        //  ★ 当前摇晃读数（给车厢里的悬挂物用 —— 它们读这个，不自己造波形）
+        //    已经乘过 Weight ⇒ 进游戏画面（Weight→0）时它们会自动归位。
+        //    ⚠️ 读的一方请在 **LateUpdate** 里读：那样永远读到"本帧最新的值"，
+        //       和两个脚本的先后顺序无关（和火苗 vs 灯亮度是同一套规矩）。
+        // ---------------------------------------------------------------------
+
+        /// <summary>当前左右摇的角度（度）。</summary>
+        public float CurrentRollDegrees => _rollDeg * _weight;
+
+        /// <summary>当前点头的角度（度）。</summary>
+        public float CurrentPitchDegrees => _pitchDeg * _weight;
+
+        /// <summary>当前摇头的角度（度）。</summary>
+        public float CurrentYawDegrees => _yawDeg * _weight;
+
+        /// <summary>当前的位置晃动偏移（米，本物体局部空间）。</summary>
+        public Vector3 CurrentOffset => _offset * _weight;
 
         /// <summary>一行摘要（挂载后想确认它有没有在跑，看这个）。</summary>
         public string OneLine()
@@ -187,6 +214,8 @@ namespace Snowrail.Intro
             {
                 transform.localPosition = _basePos;
                 transform.localRotation = _baseRot;
+                _rollDeg = 0f; _pitchDeg = 0f; _yawDeg = 0f;
+                _offset = Vector3.zero;
                 return;
             }
 
@@ -235,6 +264,12 @@ namespace Snowrail.Intro
                 mixed * _positionMeters * 0.5f,
                 (bob * 0.6f + jolt * 0.5f) * _positionMeters,
                 drift * _positionMeters * 0.3f);
+
+            // ★ 存一份"这一帧晃到哪了"给悬挂物读（同一个数据源 ⇒ 它们和画面永远同步）
+            _rollDeg = roll;
+            _pitchDeg = pitch;
+            _yawDeg = yaw;
+            _offset = pos;
 
             transform.localPosition = _basePos + pos * _weight;
             transform.localRotation = _baseRot * Quaternion.Euler(pitch * _weight, yaw * _weight, roll * _weight);

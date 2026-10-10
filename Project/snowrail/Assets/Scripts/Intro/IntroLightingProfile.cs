@@ -19,6 +19,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
+using Snowrail.Utils;
+
 namespace Snowrail.Intro
 {
     /// <summary>一个时刻的完整光照配方（开始界面版）。</summary>
@@ -608,14 +610,6 @@ namespace Snowrail.Intro
         //  自检（无需 Unity）
         // ---------------------------------------------------------------------
 
-        /// <summary>一条自检问题。</summary>
-        public struct Issue
-        {
-            public string Severity;
-            public string Message;
-            public Issue(string sev, string msg) { Severity = sev; Message = msg; }
-            public override string ToString() => $"[{Severity}] {Message}";
-        }
 
         /// <summary>
         /// ★ 曲线自检。检查：
@@ -627,6 +621,7 @@ namespace Snowrail.Intro
         ///  ⑥ 夜里煤油灯明显比正午亮（这是"夜是灯主导"的前提）
         ///  ⑦ 太阳确实会**斜扫**：上午/下午的 sideBias 符号相反（影子方向会翻）
         /// </summary>
+#if UNITY_EDITOR
         public static List<Issue> Validate()
         {
             var issues = new List<Issue>();
@@ -746,6 +741,7 @@ namespace Snowrail.Intro
         }
 
         // ---------------------------------------------------------------------
+#endif
         //  给人看的表（文档/日志）
         // ---------------------------------------------------------------------
 

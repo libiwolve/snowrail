@@ -192,7 +192,9 @@ namespace Snowrail.Intro
             Debug.Log($"[点击开始] 已重新武装：{OneLine()}");
         }
 
+#if UNITY_EDITOR
         [ContextMenu("打印当前状态")]
         private void PrintNow() => Debug.Log($"[点击开始] {OneLine()}");
+#endif
     }
 }
