@@ -253,6 +253,12 @@ namespace Snowrail.Core
         /// <summary>播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。</summary>
         void PlayTransition(GameSceneId from, GameSceneId to, Action onDone);
 
+        /// <summary>
+        /// ★ 请求切到某个场景：内部负责加载 Unity 场景、播转场、调 GameManager.SetScene 记账。
+        /// 外部（按钮 / 剧情 / 调试）要切场景**只调这个** —— 别自己 LoadScene，也别自己改 State.CurrentScene。
+        /// </summary>
+        void RequestSwitch(GameSceneId target);
+
         /// <summary>转场是否正在播放（期间应屏蔽输入）。</summary>
         bool IsTransitioning { get; }
     }

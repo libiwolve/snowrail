@@ -208,10 +208,15 @@ namespace Snowrail.Editor
         {
             public bool IsTransitioning { get; set; }
             public string SystemName => "MockDirector";
+
+            /// <summary>测试用：记下最近一次被请求切到哪（断言用）。</summary>
+            public GameSceneId LastRequestedScene { get; private set; } = GameSceneId.Boot;
+
             public void OnRegister(GameManager manager) { }
             public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
             public void PlayIntro() { }
             public void PlayTransition(GameSceneId from, GameSceneId to, Action onDone) { }
+            public void RequestSwitch(GameSceneId target) => LastRequestedScene = target;
         }
     }
 }

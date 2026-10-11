@@ -46,6 +46,9 @@ namespace Snowrail.Core
         private readonly List<IGameSystem> _registered = new List<IGameSystem>();
         private float _minuteAccumulator;
 
+        /// <summary>Core 自带的场景切换/转场系统；挂在同一个物体上（随之 DontDestroyOnLoad），外部走 `Services.Director`。</summary>
+        private SceneManager _sceneManager;
+
         // ---------------------------------------------------------------------
         //  生命周期
         // ---------------------------------------------------------------------
@@ -75,6 +78,11 @@ namespace Snowrail.Core
 
             State = new GameState();
             RegisterSystemsFromInspector();
+
+            // Core 自带的场景切换/转场：挂到本物体上（它是 MonoBehaviour，自己的 Update 驱动转场），
+            // 外部通过 Services.Director 访问。
+            _sceneManager = gameObject.AddComponent<SceneManager>();
+            RegisterSystem(_sceneManager);
         }
 
         private void OnDestroy()

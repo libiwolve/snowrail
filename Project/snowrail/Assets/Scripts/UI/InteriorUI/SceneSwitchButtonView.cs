@@ -5,11 +5,10 @@
 //  ★ 这一层只管"点了以后干什么"。点击从哪里来？订阅同节点 HudInteractView 的 Clicked。
 //  和状态图标节点结构完全一样：Image + Button + HudInteractView + 本脚本。
 //
-//  ★ 正确做法（架构文档「流程 B」）：不要自己调 GameManager.SetScene、也不要自己加载场景。
-//      点击 → IUISystem.RequestSceneSwitch(target)
-//            → ICameraDirector 播转场 → GameManager.SetScene + 各子系统按事件显示/隐藏
-//  现状：IUISystem 还没人实现，所以这里会打一条 Warning 然后什么都不做 —— 这是对的，
-//        等 UI 同学落地后本脚本**一行都不用改**。
+// ★ 切场景走 `Services.Director`（就是 Core 的 `SceneManager`，由 GameManager 创建持有）：
+//      点击 → Services.Director.RequestSwitch(target)
+//            → 加载 Unity 场景 → GameManager.SetScene + 广播 SceneChanged
+//  过场表现以后加在 SceneManager 的 `PlayTransition` 里，本脚本不用改。
 // =============================================================================
 using Snowrail.Core;
 using UnityEngine;
@@ -23,9 +22,11 @@ namespace Snowrail.UI
         [Tooltip("同节点的交互组件。留空 = 自动找（推荐留空）。")]
         [SerializeField] private HudInteractView _interact;
 
-        [Header("切到哪")]
-        [Tooltip("目标场景。剖面场景里一般是 MainMap（回沙盘）；反过来主场景里填 InteriorCutaway。")]
-        [SerializeField] private GameSceneId _targetScene = GameSceneId.MainMap;
+        [Header("切到哪（这一对场景互切）")]
+        [Tooltip("按钮所在的场景。")]
+        [SerializeField] private GameSceneId _sceneA = GameSceneId.InteriorCutaway;
+        [Tooltip("与上面互为“另一个”的场景（点一下去它）。")]
+        [SerializeField] private GameSceneId _sceneB = GameSceneId.IntroCabin;
 
         [Header("可选限制（玩法待定，先留开关、默认关）")]
         [Tooltip("是否只在列车停稳时才可点（策划书 11 的『停稳才能切剖面』可能用得上）。")]
@@ -60,15 +61,44 @@ namespace Snowrail.UI
                 return;
             }
 
-            var ui = Services.UI;
-            if (ui == null)
+            // ★ 走 Services.Director（= Core 的 SceneManager）：加载场景 + 记账 + 广播都在它里面（唯一写者）
+            var director = Services.Director;
+            if (director == null)
             {
-                Debug.LogWarning($"[UI] {name}：还没有人实现 IUISystem，切换请求被丢弃。" +
-                                 "按架构流程 B 应走 Services.UI.RequestSceneSwitch(target)。");
+                Debug.LogWarning($"[UI] {name}：Services.Director 是空的（SceneManager 没注册），切场景请求被丢弃。");
                 return;
             }
 
-            ui.RequestSceneSwitch(_targetScene);
+            director.RequestSwitch(ResolveTarget());
+        }
+
+        /// <summary>
+        /// 这次点下去要去哪：**先看当前在什么场景，再去“另一个”**。
+        ///   当前在 A → 去 B；当前在 B → 去 A。
+        /// 所以同一个按钮摆在哪边都能用，不需要每个场景各配一个目标。
+        /// </summary>
+        public GameSceneId ResolveTarget()
+        {
+            var current = CurrentSceneId();
+
+            if (current == _sceneA) return _sceneB;
+            if (current == _sceneB) return _sceneA;
+
+            Debug.LogWarning($"[UI] {name}：当前场景 {current} 不在这对（{_sceneA} ⇄ {_sceneB}）里，先按 {_sceneB} 处理。");
+            return _sceneB;
+        }
+
+        /// <summary>
+        /// 当前在哪个逻辑场景。
+        /// ★ 先问引擎“你现在加载的是哪个场景文件”—— 因为直接开某个场景 Play 时，
+        ///   `GameState.CurrentScene` 可能还是 Boot（没任何人设过）。引擎也认不出来时再退回 State。
+        /// </summary>
+        public static GameSceneId CurrentSceneId()
+        {
+            string loaded = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (GameSceneCatalog.TryGetSceneId(loaded, out var id)) return id;
+
+            return GameManager.Instance != null ? GameManager.Instance.State.CurrentScene : GameSceneId.Boot;
         }
 
         /// <summary>当前能不能切。</summary>
