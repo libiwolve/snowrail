@@ -86,7 +86,7 @@ namespace Snowrail.UI.EditorTools
             if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
                 Debug.LogWarning("[UI] 场景里没有 EventSystem，按钮点不动。加一个：Hierarchy 右键 → UI → Event System。");
 
-            EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Selection.activeGameObject = statusPanel.gameObject;
             SceneView.RepaintAll();
 
@@ -109,7 +109,7 @@ namespace Snowrail.UI.EditorTools
                 removed++;
             }
 
-            EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Debug.Log($"[UI] 已清除 {removed} 个生成节点（可 Ctrl+Z 撤销）。");
         }
 

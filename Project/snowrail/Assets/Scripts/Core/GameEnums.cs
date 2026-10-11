@@ -95,11 +95,11 @@ namespace Snowrail.Core
     /// ★ 场景名登记表：`GameSceneId` → Unity 场景文件名。
     ///
     /// 为什么单独放这里：**整个 Core 只有这一处写具体场景名**。
-    /// `SceneManager` 只负责“播过场 + 加载你指定的场景”，不关心哪个场景叫什么、也不判断“下一步该去哪”——
+    /// `SceneFlowManager` 只负责“播过场 + 加载你指定的场景”，不关心哪个场景叫什么、也不判断“下一步该去哪”——
     /// 那是调用方（按钮 / 剧情）的事。以后场景改名、加新场景，只动这张表。
     ///
     /// 没登记的 = 那个场景还没建（或名字还没确认）→ 切过去时只会打一条警告。
-    /// TODO：MainMap → "SandboxMap"？（待地图同学确认）；Exploration / BattleTable / Settlement 还没建。
+    /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；Exploration / BattleTable / Settlement 还没建。
     /// </summary>
     public static class GameSceneCatalog
     {

@@ -1,5 +1,5 @@
 // =============================================================================
-//  SceneManager.cs —— 场景切换服务：淡出 → 切场景 → 淡入
+//  SceneFlowManager.cs —— 场景切换服务：淡出 → 切场景 → 淡入
 //  归属：Core（公共骨架）。
 //
 //  ★ 它**不判断"该去哪个场景"**：切到哪由调用方决定（按钮的 Inspector 字段、剧情、调试）。
@@ -9,19 +9,25 @@
 //  ★ 它是一个 **MonoBehaviour**：由 `GameManager` 在 Awake 里 `AddComponent` 挂到自己身上
 //    （那个物体是 DontDestroyOnLoad，所以它也跨场景），转场动画由**自己的 Update** 驱动。
 //    拿到它：**不要自己 new/找**，走 `Services.Director`（它是 ICameraDirector）。
-//      例：`Services.Director?.RequestSwitch(GameSceneId.IntroCabin);`
+//      例：`Services.Director?.RequestSwitch(GameSceneId.IntroCabin, Color.black);`
 //
 //  ★ 转场三步（RequestSwitch 内部就是调 PlayTransition 走完的）：
-//      ① 淡出    —— 黑幕 alpha 0 → 1（FadeOutSeconds）
+//      ① 淡出    —— 遮罩 alpha 0 → 1（颜色由调用方给，见 RequestSwitch 的 maskColor）
 //      ② 切场景  —— LoadSceneAsync(Single)，加载完调 GameManager.SetScene 记账
-//      ③ 淡入    —— 黑幕 alpha 1 → 0（FadeInSeconds）
-//    黑幕是**运行时创建 + DontDestroyOnLoad** 的：它得跨过"旧场景销毁、新场景加载"那一下，
+//      ③ 淡入    —— 遮罩 alpha 1 → 0（FadeInSeconds）
+//    遮罩是**运行时创建 + DontDestroyOnLoad** 的：它得跨过"旧场景销毁、新场景加载"那一下，
 //    所以第 ③ 步才能盖在新场景上做完。
 //
-//  ★ 名字注意：本类和 UnityEngine.SceneManagement.SceneManager **同名**。
-//     好处是访问入口写成 `Services.Director`，日常代码根本不出现这个类型名；
-//     万一某文件同时 using 了 `Snowrail.Core` 与 `UnityEngine.SceneManagement`，
-//     用引擎那个请写全限定：`UnityEngine.SceneManagement.SceneManager.xxx(...)`。
+//  ★ 名字：本类**曾经**和 UnityEngine.SceneManagement.SceneManager 同名，2026-10-12 改名成
+//    `SceneFlowManager` 就是为了消灭那个歧义 —— 同时 `using Snowrail.Core` 和
+//    `using UnityEngine.SceneManagement` 的文件里，光写 `SceneManager` 会报 CS0104。
+//    对外零影响：访问入口一直是 `Services.Director`（日常代码不出现这个类型名）。
+//
+//  ★ 画面接管：**"我现在在演过场，别来叠遮罩"** 这个事实由本类保管 ——
+//    演出方（例：`IntroOutroDirector` 的下车转场）在演出开始 / 结束时调
+//    `BeginTakeover()` / `EndTakeover()`；期间 `RequestSwitch` 会被驳回。
+//    不拦的话会：**两层遮罩叠一起 + 两个 LoadSceneAsync 打架 + 白屏没人收尾**。
+//    ⚠️ 交棒时**先 `EndTakeover()` 再 `RequestSwitch()`**，否则会被自己驳回。
 //
 //  ★ 单一写者：**切场景只有本文件做**（加载场景 + SetScene 记账 + 广播 SceneChanged）。
 //     别的地方不要自己 LoadScene，也不要自己改 State.CurrentScene。
@@ -36,7 +42,7 @@ using UnityEngine.UI;
 
 namespace Snowrail.Core
 {
-    public sealed class SceneManager : MonoBehaviour, ICameraDirector
+    public sealed class SceneFlowManager : MonoBehaviour, ICameraDirector
     {
         // ---------------------------------------------------------------------
         //  可调参数（在 Inspector 里改；GameManager 是运行时自动建的，所以默认值在代码里）
@@ -49,14 +55,11 @@ namespace Snowrail.Core
         [Tooltip("淡入时长。")]
         public float FadeInSeconds = 0.35f;
 
-        [Tooltip("遮罩颜色（默认纯黑；想要白闪就改白）。")]
-        public Color FadeColor = Color.black;
-
         // ---------------------------------------------------------------------
         //  IGameSystem
         // ---------------------------------------------------------------------
 
-        public string SystemName => "SceneManager";
+        public string SystemName => "SceneFlowManager";
 
         /// <summary>注册时把自己挂到 Services 上 —— 这样 `Services.Director` 才拿得到。</summary>
         public void OnRegister(GameManager manager) => Services.Register<ICameraDirector>(this);
@@ -84,35 +87,62 @@ namespace Snowrail.Core
         private enum Phase { Idle, FadeOut, Loading, FadeIn }
 
         private Phase _phase = Phase.Idle;
-        private float _fade;              // 0 = 全透明，1 = 全黑
+        private float _fade;              // 0 = 全透明，1 = 全遮罩
+        private Color _maskColor = Color.black;   // 本次转场盖什么颜色（由调用方传入）
         private Action _onFadeOutDone;    // 淡出结束时执行（= 开始加载场景）
 
-        private GameObject _overlay;      // 黑幕（运行时创建、跨场景）
+        private bool _takeover;           // 有别人正在接管画面（见 BeginTakeover / EndTakeover）
+
+        /// <summary>
+        /// ★ 画面正被占用：本类自己在转场 ∪ 别人在演过场。
+        /// **只给本类判断用**（`RequestSwitch` 拿它做驳回）⇒ private，没有外部读者。
+        /// </summary>
+        private bool IsBusy => _phase != Phase.Idle || _takeover;
+
+        private GameObject _overlay;      // 遮罩（运行时创建、跨场景）
         private Image _overlayImage;
+
+        // ---------------------------------------------------------------------
+        //  画面接管（给"自己演过场"的人用）
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// ★ 演出开始：告诉本类"画面现在归我管"。期间 `RequestSwitch` 会被驳回 ——
+        /// 防的是"两层遮罩叠一起 + 两个 LoadSceneAsync 打架 + 白屏没人收尾"。
+        /// 谁用：`IntroOutroDirector` 的下车转场（它自己盖白闪、自己演 Timeline）。
+        /// ⚠️ 交棒时**必须先 `EndTakeover()` 再 `RequestSwitch()`**，否则会被自己驳回。
+        /// </summary>
+        public void BeginTakeover() => _takeover = true;
+
+        /// <summary>★ 演出结束 / 交棒之前：把画面还给本类。和 <see cref="BeginTakeover"/> 成对使用。</summary>
+        public void EndTakeover() => _takeover = false;
 
         // ---------------------------------------------------------------------
         //  对外 API
         // ---------------------------------------------------------------------
 
-        /// <summary>★ 切到 target：淡出 → 加载 → 淡入。谁要切场景都调这一个。</summary>
-        public void RequestSwitch(GameSceneId target)
+        /// <summary>
+        /// ★ 切到 target：淡出 → 加载 → 淡入。谁要切场景都调这一个。
+        /// ★ `maskColor` = 这次盖什么颜色：常规切换传黑；intro 下车转场传白（它自己的白闪会接上）。
+        /// </summary>
+        public void RequestSwitch(GameSceneId target, Color maskColor)
         {
             var manager = GameManager.Instance;
             if (manager == null)
             {
-                Debug.LogWarning("[SceneManager] 没有 GameManager，切场景请求被忽略。");
+                Debug.LogWarning("[SceneFlowManager] 没有 GameManager，切场景请求被忽略。");
                 return;
             }
 
-            if (_phase != Phase.Idle)
+            if (IsBusy)
             {
-                Debug.LogWarning($"[SceneManager] 正在转场（{_phase}），忽略这次请求（{target}）。");
+                Debug.LogWarning($"[SceneFlowManager] 正在接管画面（转场中或有人在演过场），忽略这次请求（{target}）。");
                 return;
             }
 
             if (!GameSceneCatalog.TryGetSceneName(target, out string sceneName))
             {
-                Debug.LogWarning($"[SceneManager] {target} 还没在 GameSceneCatalog 里登记 Unity 场景名，切不过去。");
+                Debug.LogWarning($"[SceneFlowManager] {target} 还没在 GameSceneCatalog 里登记 Unity 场景名，切不过去。");
                 return;
             }
 
@@ -120,13 +150,13 @@ namespace Snowrail.Core
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == sceneName)
             {
                 if (manager.State.CurrentScene != target) manager.SetScene(target);
-                else Debug.Log($"[SceneManager] 已经在 {target} 了，不动。");
+                else Debug.Log($"[SceneFlowManager] 已经在 {target} 了，不动。");
                 return;
             }
 
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                Debug.LogError($"[SceneManager] Unity 场景「{sceneName}」不在 Build Settings 里，加载会失败。" +
+                Debug.LogError($"[SceneFlowManager] Unity 场景「{sceneName}」不在 Build Settings 里，加载会失败。" +
                                "请 File → Build Settings → 把该场景拖进 Scenes In Build（Build/Player 与 Play 模式都需要）。");
                 return;
             }
@@ -134,22 +164,24 @@ namespace Snowrail.Core
             IsTransitioning = true;
 
             // ★ 真正干活的是 PlayTransition：淡出走完才加载，加载完由 OnSceneChanged 接淡入
-            PlayTransition(manager.State.CurrentScene, target, () => BeginLoad(target, sceneName));
+            PlayTransition(manager.State.CurrentScene, target, maskColor, () => BeginLoad(target, sceneName));
         }
 
         /// <summary>
         /// 播一次过场：淡出 → 调 onDone（调用方在这里切场景）→ 等场景真的换完 → 淡入。
+        /// ★ `maskColor` = 这次盖什么颜色（常规传黑，intro 下车转场传白）。
         /// ⚠️ onDone 里**必须真的把场景换掉**（走 RequestSwitch 的加载路径或 GameManager.SetScene），
         ///    否则会一直黑着 —— 因为淡入是靠 `OnSceneChanged` 触发的。
         /// </summary>
-        public void PlayTransition(GameSceneId from, GameSceneId to, Action onDone)
+        public void PlayTransition(GameSceneId from, GameSceneId to, Color maskColor, Action onDone)
         {
             if (_phase != Phase.Idle)
             {
-                Debug.LogWarning($"[SceneManager] 已经有转场在进行中（{_phase}），忽略 PlayTransition({from} → {to})。");
+                Debug.LogWarning($"[SceneFlowManager] 已经有转场在进行中（{_phase}），忽略 PlayTransition({from} → {to})。");
                 return;
             }
 
+            _maskColor = maskColor;
             EnsureOverlay();
             _overlay.SetActive(true);
             _fade = 0f;
@@ -157,12 +189,12 @@ namespace Snowrail.Core
 
             _onFadeOutDone = onDone;
             _phase = Phase.FadeOut;
-            Debug.Log($"[SceneManager] 转场开始：{from} → {to}");
+            Debug.Log($"[SceneFlowManager] 转场开始：{from} → {to}");
         }
 
         /// <summary>开场运镜：现在由 `intro-cabin` 场景里的 Timeline 自己演，不属于"切场景"这一环。</summary>
         public void PlayIntro() =>
-            Debug.Log("[SceneManager] PlayIntro 还没实现（开场目前由 intro-cabin 场景内的 Timeline 演）。");
+            Debug.Log("[SceneFlowManager] PlayIntro 还没实现（开场目前由 intro-cabin 场景内的 Timeline 演）。");
 
         // ---------------------------------------------------------------------
         //  每帧驱动（自己的 Update）
@@ -208,7 +240,7 @@ namespace Snowrail.Core
             var op = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (op == null)
             {
-                Debug.LogError($"[SceneManager] 加载「{sceneName}」失败（返回 null）。");
+                Debug.LogError($"[SceneFlowManager] 加载「{sceneName}」失败（返回 null）。");
                 FinishTransition();     // 别把黑屏留着
                 return;
             }
@@ -222,7 +254,7 @@ namespace Snowrail.Core
                 //   SetScene 在 from == to 时会提前返回（逻辑场景恰好已经是 target 的情况），
                 //   那时如果不自己接一下，就会一直黑着。
                 _phase = Phase.FadeIn;
-                Debug.Log($"[SceneManager] 已切到 {target}（Unity 场景「{sceneName}」）。");
+                Debug.Log($"[SceneFlowManager] 已切到 {target}（Unity 场景「{sceneName}」）。");
             };
         }
 
@@ -239,7 +271,7 @@ namespace Snowrail.Core
         private void ApplyFade()
         {
             if (_overlayImage == null) return;
-            var c = FadeColor;
+            var c = _maskColor;
             c.a = Mathf.Clamp01(_fade);
             _overlayImage.color = c;
         }

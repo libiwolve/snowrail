@@ -1,6 +1,6 @@
 // =============================================================================
 //  UIManager.cs —— UI 服务：把 UI 预制体带进当前场景 / 转交切场景请求
-//  归属：Core（公共骨架）。**写法仿照 SceneManager**。
+//  归属：Core（公共骨架）。**写法仿照 SceneFlowManager**。
 //
 //  ★ 它是一个 **MonoBehaviour**：由 `GameManager` 在 Awake 里 `AddComponent` 挂到自己身上
 //    （那个物体是 DontDestroyOnLoad ⇒ 它也跨场景）。
@@ -24,7 +24,7 @@
 //
 //  ★ [UILayer] 画布**随场景走**（不 DontDestroyOnLoad）：UI 都是"这个场景的界面"，
 //    切场景时 Unity 连内容一起销毁 ⇒ 不用记账、不会留悬空引用、也不会串场景。
-//    转场那一下的遮罩由 SceneManager 的黑幕负责（它是跨场景的，sortingOrder 32767 盖在一切之上）。
+//    转场那一下的遮罩由 SceneFlowManager 的黑幕负责（它是跨场景的，sortingOrder 32767 盖在一切之上）。
 //
 //  ★ 本文件**依赖 UnityEngine**（要建 Canvas、要加载预制体），
 //    这是它和 Services / GameEvents "刻意不依赖引擎"的区别。
@@ -158,7 +158,7 @@ namespace Snowrail.Core
 
         /// <summary>
         /// 请求切换场景。
-        /// ★ 本类**不自己 LoadScene**：转场（淡出 → 切 → 淡入）只有 SceneManager 做，
+        /// ★ 本类**不自己 LoadScene**：转场（淡出 → 切 → 淡入）只有 SceneFlowManager 做，
         ///   这里原样转交 `Services.Director`，保证"切场景只有一个入口"。
         /// </summary>
         public void RequestSceneSwitch(GameSceneId target)
@@ -166,11 +166,12 @@ namespace Snowrail.Core
             var director = Services.Director;
             if (director == null)
             {
-                Debug.LogWarning("[UIManager] 没有 ICameraDirector（SceneManager 没起来？），切场景请求被忽略。");
+                Debug.LogWarning("[UIManager] 没有 ICameraDirector（SceneFlowManager 没起来？），切场景请求被忽略。");
                 return;
             }
 
-            director.RequestSwitch(target);
+            // ★ 常规切换 → 黑幕（白幕只有 intro 下车转场才用）
+            director.RequestSwitch(target, Color.black);
         }
 
         // ---------------------------------------------------------------------

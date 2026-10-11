@@ -196,7 +196,7 @@ IExplorationSystem.MoveToNode(nodeId)
 
 ```
 IUISystem.RequestSceneSwitch(target)
-  → ICameraDirector.PlayTransition(from, to, onDone)   ← 运镜系统
+  → ICameraDirector.PlayTransition(from, to, Color.black, onDone)   ← 运镜系统
   → GameManager.SetScene(target) + 发 OnSceneChanged
   → 各子系统按 OnSceneChanged 决定自己显示/隐藏、是否暂停更新
 ```
@@ -233,7 +233,7 @@ public interface IGameSystem {
 | `IExplorationSystem` | `bool EnterExpedition(HexCoord)` / `void MoveToNode(string)` / `void ExitExpedition()` / `bool IsExploring` |
 | `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / `event Action OnHandChanged` |
 | **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<string> playedCardIds)` / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
-| `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `void RequestSwitch(GameSceneId)` ★唯一的切场景入口 / `bool IsTransitioning` |
+| `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Color maskColor, Action onDone)` / `void RequestSwitch(GameSceneId, Color maskColor)` ★唯一的切场景入口 / `bool IsTransitioning` |
 | `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `void LoadUIPrefab(GameObject)` ★传预制体引用 / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
 
 ---

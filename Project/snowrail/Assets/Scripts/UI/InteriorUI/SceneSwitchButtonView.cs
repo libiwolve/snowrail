@@ -5,12 +5,16 @@
 //  ★ 这一层只管"点了以后干什么"。点击从哪里来？订阅同节点 HudInteractView 的 Clicked。
 //  和状态图标节点结构完全一样：Image + Button + HudInteractView + 本脚本。
 //
-// ★ 切场景走 `Services.Director`（就是 Core 的 `SceneManager`，由 GameManager 创建持有）：
-//      点击 → Services.Director.RequestSwitch(target)
+// ★ 切场景走 `Services.Director`（就是 Core 的 `SceneFlowManager`，由 GameManager 创建持有）：
+//      点击 → Services.Director.RequestSwitch(target, Color.black)
 //            → 加载 Unity 场景 → GameManager.SetScene + 广播 SceneChanged
-//  过场表现以后加在 SceneManager 的 `PlayTransition` 里，本脚本不用改。
+//  过场表现以后加在 SceneFlowManager 的 `PlayTransition` 里，本脚本不用改。
+//
+//  ★ 文案：同一份 prefab 被**两个场景**复用 ⇒ 按钮文字按“当前在哪个场景”**自动切**
+//    （`_labelWhenInA` / `_labelWhenInB`），悬停 hint 跟文字**同源**。不用每个场景各配一份文案。
 // =============================================================================
 using Snowrail.Core;
+using TMPro;
 using UnityEngine;
 
 namespace Snowrail.UI
@@ -32,11 +36,21 @@ namespace Snowrail.UI
         [Tooltip("是否只在列车停稳时才可点（策划书 11 的『停稳才能切剖面』可能用得上）。")]
         [SerializeField] private bool _requireTrainStopped = false;
 
+        [Header("文案（按当前所在场景自动切）")]
+        [Tooltip("按钮上的文字。留空 = 自动取自己下面的 TMP_Text（推荐留空）。")]
+        [SerializeField] private TMP_Text _label;
+        [Tooltip("当前在 A（`_sceneA`，剖面）时显示 —— 也就是“点一下会去 B”。")]
+        [SerializeField] private string _labelWhenInA = "To Cabin";
+        [Tooltip("当前在 B（`_sceneB`，开场/沙盘）时显示 —— 也就是“点一下会去 A”。")]
+        [SerializeField] private string _labelWhenInB = "To Cutaway";
+
         private void Awake()
         {
             if (_interact == null) _interact = GetComponent<HudInteractView>();
             if (_interact == null)
                 Debug.LogWarning($"[UI] {name} 上没有 HudInteractView，这个按钮点了不会有反应。");
+
+            if (_label == null) _label = GetComponentInChildren<TMP_Text>(true);
         }
 
         private void OnEnable()
@@ -61,15 +75,16 @@ namespace Snowrail.UI
                 return;
             }
 
-            // ★ 走 Services.Director（= Core 的 SceneManager）：加载场景 + 记账 + 广播都在它里面（唯一写者）
+            // ★ 走 Services.Director（= Core 的 SceneFlowManager）：加载场景 + 记账 + 广播都在它里面（唯一写者）
             var director = Services.Director;
             if (director == null)
             {
-                Debug.LogWarning($"[UI] {name}：Services.Director 是空的（SceneManager 没注册），切场景请求被丢弃。");
+                Debug.LogWarning($"[UI] {name}：Services.Director 是空的（SceneFlowManager 没注册），切场景请求被丢弃。");
                 return;
             }
 
-            director.RequestSwitch(ResolveTarget());
+            // ★ 按钮触发的都是常规切换 → 黑幕
+            director.RequestSwitch(ResolveTarget(), Color.black);
         }
 
         /// <summary>
@@ -116,8 +131,20 @@ namespace Snowrail.UI
             //   它会自动同步同节点 Button 的置灰。
             if (_interact != null) _interact.Interactable = CanSwitch();
 
-            // TODO（UI 同学）：想按场景决定按钮显隐/文案（比如"回沙盘" vs "进车厢"），
-            //                 订阅 GameEvents.SceneChanged 后在这里改显隐即可。
+            RefreshLabel();
+        }
+
+        /// <summary>
+        /// 按“当前在 A 还是 B”把按钮文字刷成对应那条，悬停 hint 跟文字**同源**。
+        /// ★ `OnEnable` 里也会跑一次 ⇒ 同一份 prefab 在哪个场景被启用，文案就自动是哪边该有的。
+        /// </summary>
+        private void RefreshLabel()
+        {
+            bool inA = CurrentSceneId() == _sceneA;
+            string text = inA ? _labelWhenInA : _labelWhenInB;
+
+            if (_label != null) _label.text = text;
+            if (_interact != null) _interact.Hint = text;   // 别在两处各写一遍文案
         }
     }
 }

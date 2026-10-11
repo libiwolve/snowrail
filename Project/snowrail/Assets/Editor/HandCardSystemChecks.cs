@@ -215,8 +215,16 @@ namespace Snowrail.Editor
             public void OnRegister(GameManager manager) { }
             public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
             public void PlayIntro() { }
-            public void PlayTransition(GameSceneId from, GameSceneId to, Action onDone) { }
-            public void RequestSwitch(GameSceneId target) => LastRequestedScene = target;
+            public void PlayTransition(GameSceneId from, GameSceneId to, UnityEngine.Color maskColor, Action onDone) { }
+
+            /// <summary>测试用：记下最近一次被请求切到哪、用什么颜色的遮罩（断言用）。</summary>
+            public UnityEngine.Color LastRequestedMask { get; private set; } = UnityEngine.Color.black;
+
+            public void RequestSwitch(GameSceneId target, UnityEngine.Color maskColor)
+            {
+                LastRequestedScene = target;
+                LastRequestedMask = maskColor;
+            }
         }
     }
 }

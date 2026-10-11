@@ -261,14 +261,19 @@ namespace Snowrail.Core
         /// <summary>开场运镜：列车长室 → 主场景沙盘。</summary>
         void PlayIntro();
 
-        /// <summary>播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。</summary>
-        void PlayTransition(GameSceneId from, GameSceneId to, Action onDone);
+        /// <summary>
+        /// 播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。
+        /// ★ `maskColor` = 这次盖什么颜色的遮罩（常规切换传 `Color.black`；intro 下车转场传 `Color.white`）。
+        ///   颜色**由调用方给**，接口不替调用方决定。
+        /// </summary>
+        void PlayTransition(GameSceneId from, GameSceneId to, Color maskColor, Action onDone);
 
         /// <summary>
         /// ★ 请求切到某个场景：内部负责加载 Unity 场景、播转场、调 GameManager.SetScene 记账。
         /// 外部（按钮 / 剧情 / 调试）要切场景**只调这个** —— 别自己 LoadScene，也别自己改 State.CurrentScene。
+        /// ★ `maskColor` = 盖什么颜色的遮罩（常规传 `Color.black`）。
         /// </summary>
-        void RequestSwitch(GameSceneId target);
+        void RequestSwitch(GameSceneId target, Color maskColor);
 
         /// <summary>转场是否正在播放（期间应屏蔽输入）。</summary>
         bool IsTransitioning { get; }
