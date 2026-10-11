@@ -49,6 +49,9 @@ namespace Snowrail.Core
         /// <summary>Core 自带的场景切换/转场系统；挂在同一个物体上（随之 DontDestroyOnLoad），外部走 `Services.Director`。</summary>
         private SceneManager _sceneManager;
 
+        /// <summary>Core 自带的 UI 系统（骨架）；挂在同一个物体上，外部走 `Services.UI`。</summary>
+        private UIManager _uiManager;
+
         // ---------------------------------------------------------------------
         //  生命周期
         // ---------------------------------------------------------------------
@@ -83,6 +86,11 @@ namespace Snowrail.Core
             // 外部通过 Services.Director 访问。
             _sceneManager = gameObject.AddComponent<SceneManager>();
             RegisterSystem(_sceneManager);
+
+            // Core 自带的 UI 系统（骨架）：同样挂在本物体上，外部通过 Services.UI 访问。
+            // ★ 目前只有 LoadUIPrefab / RequestSceneSwitch 是真能用的，其余等 UI 同学按 Figma 填。
+            _uiManager = gameObject.AddComponent<UIManager>();
+            RegisterSystem(_uiManager);
         }
 
         private void OnDestroy()

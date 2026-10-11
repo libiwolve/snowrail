@@ -55,10 +55,12 @@ Assets/
 | ④ | **外出探险** | `Exploration/` | `IExplorationSystem` | 杀戮尖塔式节点图；角色牌当棋子移动、**每次移动消耗相同时间**；走到节点后**调事件系统**（不自己处理事件） |
 | ⑤ | **手牌系统** | `Cards/` | `IHandCardSystem` | 手牌在**三个场景都能显示**；拖拽/使用/丢弃；被事件系统当"物品栏"调用；手感单独打磨 |
 | ⑦ | **事件系统** ★新 | `Events/` | `IEventSystem` | 事件牌池（按区域+地形）＋**事件链**推进＋玩家拖牌回应＋**奖励三选一**＋链尾结算 |
-| ⑥ | **UI / UX** | `UI/` | `IUISystem` | 按 Figma 出 UI；**UI 同学自己心里有数**，我们只保证接口对得上 |
+| ⑥ | **UI / UX** | `UI/` | `IUISystem` | 按 Figma 出 UI；**UI 同学自己心里有数**，我们只保证接口对得上（Core 里已有一份骨架 `UIManager`） |
 | ⭐ | **运镜/转场** | `Camera/` | `ICameraDirector` | 开场：列车长室 → 沙盘；下车：牌桌转身 → 车门 → 暴风雪糊脸 → 探险地图（**待分配**） |
 
 > **UI 那块的处理方式**：`IUISystem` 只声明"别人需要 UI 做什么"（显示事件弹窗、请求切场景、显示手牌…），**具体实现全空着**，UI 同学按 Figma 自己填。我们**不猜他的实现**。
+>
+> 2026-10-11 起 Core 里有一份**骨架** `Core/UIManager.cs`（`Services.UI`）：只有 `LoadUIPrefab` / `RequestSceneSwitch` 是真做事的，其余是带警告的占位 —— UI 同学可以往里填，也可以整个换掉。
 
 ---
 
@@ -231,8 +233,8 @@ public interface IGameSystem {
 | `IExplorationSystem` | `bool EnterExpedition(HexCoord)` / `void MoveToNode(string)` / `void ExitExpedition()` / `bool IsExploring` |
 | `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / `event Action OnHandChanged` |
 | **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<string> playedCardIds)` / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
-| `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `bool IsTransitioning` |
-| `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
+| `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `void RequestSwitch(GameSceneId)` ★唯一的切场景入口 / `bool IsTransitioning` |
+| `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `void LoadUIPrefab(GameObject)` ★传预制体引用 / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
 
 ---
 

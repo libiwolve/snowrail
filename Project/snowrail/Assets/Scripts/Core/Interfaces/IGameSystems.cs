@@ -3,10 +3,13 @@
 //  归属：Core（公共骨架）。★ 跨子系统只认这些接口，不认具体类。
 //  规则：要加/改方法 → 先在群里说，改完同步更新 Assets/Docs/Architecture.md 第 6 节。
 //  本轮：这些接口**只声明不实现**，谁领了子系统谁去写实现类。
-//  本文件刻意不依赖 UnityEngine。
+//  ⚠️ 2026-10-11：`IUISystem.LoadUIPrefab` 收的是预制体引用（`GameObject`）
+//     ⇒ 本文件从"不依赖 UnityEngine"变成 **只为一个方法依赖**（其余接口仍是纯 C#）。
+//     想彻底去掉这个依赖：让 UI 那边自己定加载方式，把该方法从这个接口里拿掉。
 // =============================================================================
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Snowrail.Core
 {
@@ -229,6 +232,14 @@ namespace Snowrail.Core
 
         /// <summary>显示结算画面。</summary>
         void ShowSettlement(string summaryId);
+
+        /// <summary>
+        /// 加载一个 UI 预制体到当前场景（HUD / 弹窗 / 结算画面…）。
+        /// ★ 直接传**预制体引用**（在 Inspector 里拖），不要传名字 ——
+        ///   名字字符串只有 Resources / Addressables 那套才认得，
+        ///   而"拖引用"写的是 GUID，**打包后也一定在**。
+        /// </summary>
+        void LoadUIPrefab(GameObject prefab);
 
         /// <summary>停车/出发按钮被点击（策划书 11）。</summary>
         event Action StopOrDepartClicked;
