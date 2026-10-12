@@ -22,7 +22,29 @@
 
 ## 表现与拖拽
 
-`HandCardHud` 自动创建一个持久 Canvas。当前场景若有 UI 生成器创建的 `HandPanel` 就复用，否则使用自己的面板。卡牌支持点击打出、悬停放大和拖拽到 `PLAY CARD`、`DISCARD`、`EQUIP` 三个区域。
+> ★ 2026-09-29 改造：`HandCardHud` 从「自动创建持久 Canvas + 按名字复用场景面板」改成**场景实例 + 显式引用**。
+
+`HandCardHud` 挂在**场景节点**上。面板、卡牌容器、投放区、拖拽层全部在 Editor 里摆好，由它用显式引用使用：
+`_panel`（面板 = 自身）/ `_cardRoot`（卡牌容器）/ `_dropZones`（3 个投放区）/ `_dragLayer`（拖拽层）；
+运行时它**只生成卡牌视图**（数量随数据变），不再 `CreateRect` / `CreateDropZone` 造 UI。
+
+```
+Canvas
+├─ HandCardHud      ← 本脚本；面板本体（自身不挂布局组）
+│  ├─ Cards         ← 卡牌视图的父节点，HorizontalLayoutGroup 挂它（_cardRoot）
+│  └─ DropZones     ← PLAY CARD / DISCARD / EQUIP（各自 HandCardDropZone，_dropZones）
+└─ DragLayer        ← 拖拽层：Canvas 下、铺满全屏、保持 Canvas 最后一个 sibling（_dragLayer）
+```
+
+- **哪个场景想要手牌 UI，就在那个场景的 Canvas 下放一份这个节点**（首期只有剖面 `Interior.unity`）；
+  不再全局自动创建，也不再有“按名字搜索 `HandPanel`”这种隐式约定 —— 名字改错会静默失效。
+- `HandCardHud` **不能 DontDestroyOnLoad**（它是表现层）；数据层 `HandCardSystem` 依旧持久，
+  所以切场景不丢牌，换场景只是换一个“画笔”。
+- 拖拽层必须在**面板之外**（全屏），否则拖动中的牌会被布局组拉回去。
+- 剖面场景里手牌面板由 `Btn_HandToggle` 推入/推出屏幕（`HandPanelToggleView`），**开局收起**；
+  投放区在面板矩形内，所以会跟着一起滑出屏幕。
+
+卡牌支持点击打出、悬停放大和拖拽到 `PLAY CARD`、`DISCARD`、`EQUIP` 三个区域。
 
 交互采用 Cards 模块内的实例级事件：`HandCardView` 发布悬停、点击和拖拽事件，`HandCardHud` 在创建视图后订阅并在销毁前退订；`HandCardDropZone` 同样发布投放事件。指针事件不进入 Core 全局事件总线，因此其它表现组件可以独立订阅，而卡牌视图不需要持有 HUD 引用。
 
@@ -34,6 +56,9 @@
 
 1. 在 Project 面板中用 `Create > Snowrail > 卡牌 图纸` 创建资源，保存到 `Assets/Data/Cards/`，填写唯一 `Id`、名称、类型和描述。
 2. 任意系统通过 `Services.Hand.Add(cardData)` 发牌；不需要在每个场景重复创建手牌系统。纯原型验证也可以把 `HandCardDemoSeeder` 挂到空物体，把示例图纸拖进 `Starting Cards`。
-3. 若装备牌需要显示标签，先在 `GameState.Characters` 建立角色并设置 `ControlledCharacterId`，再拖到 `EQUIP` 或调用 `MoveToBackpack`。
+3. 想让某个场景显示手牌：在那个场景的 Canvas 下放一份 `HandCardHud` 节点（结构见上），
+   面板里装 `Cards` + `DropZones`，`DragLayer` 放在 Canvas 下；四个引用拖好即可。
+   剖面场景那份可以直接跑 `Tools/Snowrail → 构建 / 补齐剖面 HUD（Interior）` 自动生成并连线。
+4. 若装备牌需要显示标签，先往 `GameState.Characters` 里加角色（`Characters.Add(...)`）并设置 `GameState.ControlledCharacterId`，再拖到 `EQUIP` 或调用 `MoveToBackpack`。
 
 本实现没有改动 `Assets/Scripts/Core/` 的全局变量、接口或事件定义。

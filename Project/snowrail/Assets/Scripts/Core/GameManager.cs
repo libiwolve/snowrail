@@ -46,6 +46,12 @@ namespace Snowrail.Core
         private readonly List<IGameSystem> _registered = new List<IGameSystem>();
         private float _minuteAccumulator;
 
+        /// <summary>Core 自带的场景切换/转场系统；挂在同一个物体上（随之 DontDestroyOnLoad），外部走 `Services.Director`。</summary>
+        private SceneFlowManager _sceneFlowManager;
+
+        /// <summary>Core 自带的 UI 系统（骨架）；挂在同一个物体上，外部走 `Services.UI`。</summary>
+        private UIManager _uiManager;
+
         // ---------------------------------------------------------------------
         //  生命周期
         // ---------------------------------------------------------------------
@@ -75,6 +81,16 @@ namespace Snowrail.Core
 
             State = new GameState();
             RegisterSystemsFromInspector();
+
+            // Core 自带的场景切换/转场：挂到本物体上（它是 MonoBehaviour，自己的 Update 驱动转场），
+            // 外部通过 Services.Director 访问。
+            _sceneFlowManager = gameObject.AddComponent<SceneFlowManager>();
+            RegisterSystem(_sceneFlowManager);
+
+            // Core 自带的 UI 系统（骨架）：同样挂在本物体上，外部通过 Services.UI 访问。
+            // ★ 目前只有 LoadUIPrefab / RequestSceneSwitch 是真能用的，其余等 UI 同学按 Figma 填。
+            _uiManager = gameObject.AddComponent<UIManager>();
+            RegisterSystem(_uiManager);
         }
 
         private void OnDestroy()
@@ -183,6 +199,26 @@ namespace Snowrail.Core
             }
 
             GameEvents.RaiseSceneChanged(from, target);
+        }
+
+        // ---------------------------------------------------------------------
+        //  天气
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// 把世界天气切到某一档，并广播 <see cref="GameEvents.RaiseWeatherChanged"/>。
+        /// ★ 天气的**唯一写者**就是这里 —— 表现层（窗外雪粒子 / 雪的颜色 / 天气球）只订阅事件，
+        ///   不自己去改 State，否则会出现「球上写着暴雪、温度计还按小雪算」这种各说各话。
+        /// ★ 同一档重复调用**不广播**（免得表现层被无意义地刷一遍）。
+        /// ▶ 调试用法：菜单 Snowrail / 开场 / 天气调试面板（Play 里切天气）→ 点那 8 个按钮。
+        ///   将来的天气系统（策划书 5.3「天气切换」）也应该走这个方法，而不是各自去写 State.World.Weather。
+        /// </summary>
+        public void SetWeather(WeatherType weather)
+        {
+            if (State.World.Weather == weather) return;
+
+            State.World.Weather = weather;
+            GameEvents.RaiseWeatherChanged(weather);
         }
 
         // ---------------------------------------------------------------------

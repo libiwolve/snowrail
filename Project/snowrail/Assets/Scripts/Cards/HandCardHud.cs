@@ -1,14 +1,23 @@
 // =============================================================================
-// HandCardHud.cs - 跨场景手牌表现
+// HandCardHud.cs - 手牌表现（挂在场景节点上，不再自己建 Canvas）
 //
-// 自动创建一个持久 Canvas。若当前场景已有 UI/Interior 的 HandPanel，则复用它；
-// 否则在自己的 Canvas 中创建面板。因此同一份 GameState.Cards.Hand 会在主场景、
-// 剖面和探险场景持续显示，场景切换不会复制或清空数据。
+// ★ 2026-09-29 改造（计划：Assets/Scripts/UI/Plan/2026-09-29-HandCardHud-Host.md）：
+//   - 不再全局 AutoBoot、不再 DontDestroyOnLoad：**场景里不放这个节点 = 该场景没有手牌 UI**；
+//   - 不再按名字搜索场景容器：面板/卡牌容器/投放区/拖拽层全部走 [SerializeField] 显式引用；
+//   - 运行时**只生成卡牌视图**，其余 UI（面板、投放区、拖拽层）都在 Editor 里摆好。
+//
+// 数据仍然只有一份（GameState.Cards.Hand，由持久的 HandCardSystem 维护），
+// 所以切场景不会复制或清空手牌；想在新场景显示手牌，在那个场景里再放一份本节点即可。
+//
+// 节点结构（在 Editor 里摆）：
+//   HandCardHud（本脚本；面板本体）
+//     ├─ Cards      ← 卡牌视图的父节点（_cardRoot），布局组挂它
+//     └─ DropZones  ← PLAY / DISCARD / EQUIP（各自 HandCardDropZone）
+//   DragLayer       ← 挂在 Canvas 下、铺满全屏、Canvas 的最后一个子节点（_dragLayer）
 // =============================================================================
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Snowrail.Core;
 
@@ -20,53 +29,57 @@ namespace Snowrail.Cards
     {
         public static HandCardHud Instance { get; private set; }
 
-        private Canvas _canvas;
-        private RectTransform _persistentPanel;
-        private RectTransform _activePanel;
-        private RectTransform _dragLayer;
-        private HandCardDropZone[] _dropZones;
+        [Header("场景里的引用（Inspector 拖）")]
+        [Tooltip("手牌面板 = 挂着本脚本的节点。留空 = 用自身。")]
+        [SerializeField] private RectTransform _panel;
+        [Tooltip("卡牌容器：卡牌视图的父节点（布局组挂它）。留空 = 用 _panel。")]
+        [SerializeField] private RectTransform _cardRoot;
+        [Tooltip("投放区（PLAY / DISCARD / EQUIP）。留空 = 拖拽时不会高亮，投放也不生效。")]
+        [SerializeField] private HandCardDropZone[] _dropZones;
+        [Tooltip("拖拽层：拖拽中的卡牌临时挂到这里。★ 必须是 Canvas 下铺满全屏的节点。")]
+        [SerializeField] private RectTransform _dragLayer;
+
         private readonly List<HandCardView> _views = new List<HandCardView>();
         private IHandCardSystem _hand;
         private bool _isBound;
         private HandCardView _dragging;
 
-        public RectTransform DragLayer => _dragLayer != null ? _dragLayer : _canvas.transform as RectTransform;
+        /// <summary>面板本体（_panel 没拖时 = 本节点）。</summary>
+        public RectTransform Panel => _panel != null ? _panel : (RectTransform)transform;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void AutoBoot()
-        {
-            if (Instance != null) return;
-            var go = new GameObject("[HandCardHud]");
-            go.AddComponent<HandCardHud>();
-        }
+        /// <summary>卡牌视图的父节点（_cardRoot 没拖时 = 面板自身）。</summary>
+        public RectTransform CardRoot => _cardRoot != null ? _cardRoot : Panel;
+
+        /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
+        public RectTransform DragLayer => _dragLayer != null ? _dragLayer : CardRoot;
 
         private void Awake()
         {
+            // 场景里只允许一份；第二份自己退场，避免两个 HUD 抢同一份手牌数据。
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                Debug.LogWarning($"[Cards] 场景里已有 HandCardHud（{Instance.name}），本份 {name} 会被忽略。");
+                Destroy(this);
                 return;
             }
 
             Instance = this;
-            DontDestroyOnLoad(gameObject);
-            BuildCanvas();
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            GameEvents.SceneChanged += OnGameSceneChanged;
+
+            if (_panel == null) _panel = (RectTransform)transform;
+            if (_cardRoot == null) _cardRoot = _panel;
+
+            ConfigureCardLayout(_cardRoot);   // 卡牌容器缺布局组就补一个；场景里配好的不动
+
+            if (_dragLayer == null)
+                Debug.LogWarning("[Cards] _dragLayer 没拖：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
+            if (_dropZones == null || _dropZones.Length == 0)
+                Debug.LogWarning("[Cards] _dropZones 没拖：拖拽时不会高亮，也不能投放（PLAY/DISCARD/EQUIP 失效）。");
         }
 
-        private void Start() => RebindAndRefresh();
+        private void Start() => Refresh();
 
         private void OnDestroy()
         {
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            GameEvents.SceneChanged -= OnGameSceneChanged;
-            if (_dropZones != null)
-            {
-                for (int i = 0; i < _dropZones.Length; i++)
-                    if (_dropZones[i] != null) _dropZones[i].DropRequested -= OnDropRequested;
-            }
-            UnbindHand();
             if (Instance == this) Instance = null;
         }
 
@@ -76,69 +89,33 @@ namespace Snowrail.Cards
             if (!_isBound) RebindHand();
         }
 
-        private void BuildCanvas()
-        {
-            _canvas = gameObject.AddComponent<Canvas>();
-            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = 500;
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-            gameObject.AddComponent<GraphicRaycaster>();
+        private void OnEnable() => SubscribeDropZones(true);
 
-            _dragLayer = CreateRect("DragLayer", (RectTransform)transform, Vector2.zero, Vector2.one,
-                                    Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-            _dragLayer.SetAsLastSibling();
-            _persistentPanel = CreatePanel("HandPanel_Runtime", (RectTransform)transform,
-                                           new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                                           new Vector2(0.5f, 0f), new Vector2(0f, 28f),
-                                           new Vector2(1420f, 250f), new Color(0.02f, 0.04f, 0.07f, 0.88f));
-            ConfigureCardLayout(_persistentPanel);
-            BuildDropZones();
-            _dragLayer.SetAsLastSibling();
+        private void OnDisable() => SubscribeDropZones(false);
+
+        /// <summary>投放区的 DropRequested 只在这里订阅/退订（场景里它们的引用是固定的）。</summary>
+        private void SubscribeDropZones(bool subscribe)
+        {
+            if (_dropZones == null) return;
+
+            for (int i = 0; i < _dropZones.Length; i++)
+            {
+                var zone = _dropZones[i];
+                if (zone == null) continue;
+
+                if (subscribe) zone.DropRequested += OnDropRequested;
+                else zone.DropRequested -= OnDropRequested;
+            }
         }
 
-        private void BuildDropZones()
+        /// <summary>手牌数据变了 / 场景就绪：重画手牌。外部也可以手动调。</summary>
+        public void Refresh()
         {
-            var root = CreateRect("HandDropZones", (RectTransform)transform,
-                                  new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                                  new Vector2(0.5f, 1f), new Vector2(0f, -36f),
-                                  new Vector2(720f, 74f), Vector2.zero);
-            var layout = root.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 16f;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
+            // 场景里多放的那份在 Awake 里已经决定退场（Destroy(this) 是帧末生效），
+            // 这一步防止它在本帧的 Start() 里再画一套牌出来。
+            if (Instance != this) return;
 
-            _dropZones = new HandCardDropZone[3];
-            CreateDropZone(root, 0, "PLAY CARD", HandCardDropAction.Play,
-                           new Color(0.12f, 0.34f, 0.55f, 0.95f), new Color(0.22f, 0.56f, 0.84f, 1f));
-            CreateDropZone(root, 1, "DISCARD", HandCardDropAction.Discard,
-                           new Color(0.38f, 0.18f, 0.2f, 0.95f), new Color(0.7f, 0.28f, 0.3f, 1f));
-            CreateDropZone(root, 2, "EQUIP", HandCardDropAction.Equip,
-                           new Color(0.28f, 0.3f, 0.16f, 0.95f), new Color(0.55f, 0.62f, 0.25f, 1f));
-        }
-
-        private void CreateDropZone(RectTransform parent, int index, string label,
-                                    HandCardDropAction action, Color normal, Color hover)
-        {
-            var rect = CreateRect(label, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                                   new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220f, 64f), Vector2.zero);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = normal;
-            image.raycastTarget = true;
-            var zone = rect.gameObject.AddComponent<HandCardDropZone>();
-            zone.Configure(action, normal, hover);
-            zone.DropRequested += OnDropRequested;
-            AddLabel(rect, label, 18, Color.white);
-            _dropZones[index] = zone;
-        }
-
-        private void RebindAndRefresh()
-        {
             RebindHand();
-            RebindPanel();
             RefreshCards();
         }
 
@@ -160,43 +137,16 @@ namespace Snowrail.Cards
             _isBound = false;
         }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => RebindAndRefresh();
-        private void OnGameSceneChanged(GameSceneId from, GameSceneId to) => RebindAndRefresh();
-
-        private void RebindPanel()
-        {
-            RectTransform scenePanel = FindSceneHandPanel();
-            var next = scenePanel != null ? scenePanel : _persistentPanel;
-            if (next == _activePanel) return;
-
-            ClearViews();
-            _activePanel = next;
-            if (_activePanel == null) return;
-            _activePanel.gameObject.SetActive(true);
-            ConfigureCardLayout(_activePanel);
-
-            var hint = _activePanel.Find("Hint");
-            if (hint != null) hint.gameObject.SetActive(false);
-            _persistentPanel.gameObject.SetActive(_activePanel == _persistentPanel);
-        }
-
-        private RectTransform FindSceneHandPanel()
-        {
-            var all = FindObjectsOfType<RectTransform>(true);
-            for (int i = 0; i < all.Length; i++)
-            {
-                var candidate = all[i];
-                if (candidate == null || candidate == _persistentPanel || candidate.name != "HandPanel") continue;
-                if (candidate.gameObject.scene.IsValid() && candidate.gameObject.scene != gameObject.scene)
-                    return candidate;
-            }
-            return null;
-        }
-
+        /// <summary>
+        /// 卡牌容器上得有布局组才能排牌。★ 场景里已经配好的布局组**一律不动它**（间距/内边距由美术定），
+        /// 只有代码新建时才写一套默认值。占位子节点 Hint 已废弃，不用再管。
+        /// </summary>
         private void ConfigureCardLayout(RectTransform panel)
         {
-            var layout = panel.GetComponent<HorizontalLayoutGroup>();
-            if (layout == null) layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
+            if (panel == null) return;
+            if (panel.GetComponent<HorizontalLayoutGroup>() != null) return;
+
+            var layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 18f;
             layout.padding = new RectOffset(24, 24, 18, 18);
             layout.childAlignment = TextAnchor.MiddleCenter;
@@ -208,8 +158,8 @@ namespace Snowrail.Cards
 
         private void RefreshCards()
         {
-            if (_activePanel == null) RebindPanel();
-            if (_activePanel == null || _hand == null) return;
+            var root = CardRoot;
+            if (root == null || _hand == null) return;
             ClearViews();
 
             var cards = _hand.Hand;
@@ -217,7 +167,7 @@ namespace Snowrail.Cards
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
-                var view = CreateCardView(card, _activePanel);
+                var view = CreateCardView(card, root);
                 _views.Add(view);
             }
         }
@@ -317,22 +267,31 @@ namespace Snowrail.Cards
 
         private void OnCardBeginDrag(HandCardView view, PointerEventData eventData)
         {
-            if (view == null || _dragLayer == null) return;
+            var layer = DragLayer;
+            if (view == null || layer == null) return;
+
             _dragging = view;
-            view.transform.SetParent(_dragLayer, true);
+            view.transform.SetParent(layer, true);
             view.transform.SetAsLastSibling();
             view.SetDraggingVisual();
-            _dragLayer.SetAsLastSibling();
-            for (int i = 0; i < _dropZones.Length; i++)
-                if (_dropZones[i] != null) _dropZones[i].SetHovered(false);
+            layer.SetAsLastSibling();
+
+            // ★ 必须判空：场景里可能忘了拖 _dropZones，没判会在拖第一张牌时 NRE
+            if (_dropZones != null)
+            {
+                for (int i = 0; i < _dropZones.Length; i++)
+                    if (_dropZones[i] != null) _dropZones[i].SetHovered(false);
+            }
+
             OnCardDragged(view, eventData);
         }
 
         private void OnCardDragged(HandCardView view, PointerEventData eventData)
         {
-            if (view == null || !view.IsDragging || eventData == null || _dragLayer == null) return;
+            var layer = DragLayer;
+            if (view == null || !view.IsDragging || eventData == null || layer == null) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _dragLayer, eventData.position, eventData.pressEventCamera, out var localPoint);
+                layer, eventData.position, eventData.pressEventCamera, out var localPoint);
             view.Rect.localPosition = localPoint;
         }
 
@@ -343,8 +302,9 @@ namespace Snowrail.Cards
             if (_dragging == view) _dragging = null;
 
             // DropZone 先处理投放，成功时 RefreshCards 会销毁旧视图；只有仍存在时才回原位。
-            if (view != null && view.gameObject != null && _dragLayer != null &&
-                view.transform.parent == _dragLayer)
+            var layer = DragLayer;
+            if (view != null && view.gameObject != null && layer != null &&
+                view.transform.parent == layer)
                 view.RestoreOriginalParent();
         }
 
@@ -405,17 +365,6 @@ namespace Snowrail.Cards
                 case CardKind.Effect: return new Color(0.25f, 0.18f, 0.4f, 0.98f);
                 default: return new Color(0.14f, 0.35f, 0.28f, 0.98f);
             }
-        }
-
-        private static RectTransform CreatePanel(string name, RectTransform parent, Vector2 anchorMin,
-                                                  Vector2 anchorMax, Vector2 pivot, Vector2 position,
-                                                  Vector2 size, Color color)
-        {
-            var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, position, size, Vector2.zero);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = true;
-            return rect;
         }
 
         private static RectTransform CreateRect(string name, RectTransform parent, Vector2 anchorMin,

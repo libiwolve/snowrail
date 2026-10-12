@@ -12,20 +12,36 @@ namespace Snowrail.Cards
         Equip
     }
 
-    /// <summary>手牌拖拽目标：只发布投放事件，不直接依赖 HUD。</summary>
+    /// <summary>
+    /// 手牌拖拽目标：只发布投放事件，不直接依赖 HUD。
+    /// ★ 2026-09-29：投放区改成**在场景里摆好**，所以颜色字段也序列化了 ——
+    ///   以前只在 Configure() 里赋值，现在没人调 Configure 的话，两个颜色是透明的，一 hover 就像“投放区消失了”。
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class HandCardDropZone : MonoBehaviour, IDropHandler,
         IPointerEnterHandler, IPointerExitHandler
     {
         public event Action<HandCardView, HandCardDropAction, PointerEventData> DropRequested;
 
+        [Tooltip("投放后做什么：Play = 打出 / Discard = 弃掉 / Equip = 装备进背包。")]
         [SerializeField] private HandCardDropAction _action;
+        [Tooltip("常态底色。")]
+        [SerializeField] private Color _normalColor = new Color(0.12f, 0.34f, 0.55f, 0.95f);
+        [Tooltip("拖拽悬停时的底色。")]
+        [SerializeField] private Color _hoverColor = new Color(0.22f, 0.56f, 0.84f, 1f);
+
         private Image _image;
-        private Color _normalColor;
-        private Color _hoverColor;
 
         public HandCardDropAction Action => _action;
 
+        private void Awake()
+        {
+            // 场景里摆好的投放区：开局就把 Inspector 配的颜色刷到 Image 上
+            EnsureImage();
+            _image.color = _normalColor;
+        }
+
+        /// <summary>代码里现场造投放区时用；场景里摆好的直接改 Inspector 即可。</summary>
         public void Configure(HandCardDropAction action, Color normalColor, Color hoverColor)
         {
             _action = action;
