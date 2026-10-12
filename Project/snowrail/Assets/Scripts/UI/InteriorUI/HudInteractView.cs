@@ -87,6 +87,17 @@ namespace Snowrail.UI
         /// <summary>悬停时的正文（已拼好的值/说明）。</summary>
         public string BodyText => ComposeBody();
 
+        /// <summary>
+        /// 悬停正文里那句“补充说明”（可写）。
+        /// 为什么给 setter：同一份预制体被多个场景复用、文案要按场景变时（例：切场景按钮），
+        /// 行为脚本可以直接改它，不用每个场景各配一份文案。
+        /// </summary>
+        public string Hint
+        {
+            get => _hint;
+            set => _hint = value;
+        }
+
         private Button _button;
         private StatIconView _stat;
 

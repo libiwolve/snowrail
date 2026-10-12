@@ -3,6 +3,8 @@
 //  归属：Core（公共骨架）。要加枚举值请在群里说一声，不要各自定义同义枚举。
 //  本文件刻意不依赖 UnityEngine，方便独立编译校验。
 // =============================================================================
+using System.Collections.Generic;
+
 namespace Snowrail.Core
 {
     /// <summary>职业。策划书 6.1：机械师 / 医护人员 / 探路者 / 护卫。</summary>
@@ -87,6 +89,47 @@ namespace Snowrail.Core
         Exploration = 4,    // 外出探险（杀戮尖塔式节点图）
         BattleTable = 5,    // 战斗牌桌
         Settlement = 6      // 结算画面
+    }
+
+    /// <summary>
+    /// ★ 场景名登记表：`GameSceneId` → Unity 场景文件名。
+    ///
+    /// 为什么单独放这里：**整个 Core 只有这一处写具体场景名**。
+    /// `SceneFlowManager` 只负责“播过场 + 加载你指定的场景”，不关心哪个场景叫什么、也不判断“下一步该去哪”——
+    /// 那是调用方（按钮 / 剧情）的事。以后场景改名、加新场景，只动这张表。
+    ///
+    /// 没登记的 = 那个场景还没建（或名字还没确认）→ 切过去时只会打一条警告。
+    /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；Exploration / BattleTable / Settlement 还没建。
+    /// </summary>
+    public static class GameSceneCatalog
+    {
+        private static readonly Dictionary<GameSceneId, string> SceneNames = new Dictionary<GameSceneId, string>
+        {
+            { GameSceneId.IntroCabin, "intro-cabin" },
+            { GameSceneId.InteriorCutaway, "Interior" }
+        };
+
+        /// <summary>取 Unity 场景文件名。返回 false = 还没登记。</summary>
+        public static bool TryGetSceneName(GameSceneId id, out string sceneName)
+            => SceneNames.TryGetValue(id, out sceneName);
+
+        /// <summary>
+        /// 反查：这个 Unity 场景对应哪个逻辑场景。认不出来返回 false。
+        /// 用途：直接开某个场景 Play 时，根据“引擎当前加载的是哪个场景”推出逻辑场景。
+        /// </summary>
+        public static bool TryGetSceneId(string sceneName, out GameSceneId id)
+        {
+            if (!string.IsNullOrEmpty(sceneName))
+            {
+                foreach (var pair in SceneNames)
+                {
+                    if (pair.Value == sceneName) { id = pair.Key; return true; }
+                }
+            }
+
+            id = GameSceneId.Boot;
+            return false;
+        }
     }
 
     /// <summary>卡牌所在分区。策划书 7.1。</summary>
