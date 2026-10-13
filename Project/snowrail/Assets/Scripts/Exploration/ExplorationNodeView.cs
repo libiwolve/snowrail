@@ -1,0 +1,71 @@
+using UnityEngine;
+using Snowrail.Core;
+
+namespace Snowrail.Exploration
+{
+    [DisallowMultipleComponent]
+    public sealed class ExplorationNodeView : MonoBehaviour
+    {
+        [SerializeField] private string _nodeId;
+        [SerializeField] private Renderer _renderer;
+        [SerializeField] private Color _normalColor = new Color(0.75f, 0.82f, 0.9f);
+        [SerializeField] private Color _startColor = new Color(0.35f, 0.85f, 0.55f);
+        [SerializeField] private Color _goalColor = new Color(1f, 0.7f, 0.2f);
+        [SerializeField] private Color _currentColor = new Color(0.2f, 0.65f, 1f);
+
+        private Color _baseColor;
+
+        public string NodeId => _nodeId;
+        public void Configure(string id, bool isStart, bool isGoal)
+        {
+            _nodeId = id;
+            if (_renderer == null) _renderer = GetComponent<Renderer>();
+            _baseColor = isStart ? _startColor : isGoal ? _goalColor : _normalColor;
+            SetColor(_baseColor);
+        }
+
+        private void Start()
+        {
+            if (_renderer == null) _renderer = GetComponent<Renderer>();
+            var system = Services.Exploration as ExplorationSystem;
+            if (system != null)
+            {
+                system.NodeMoved += OnNodeMoved;
+                if (_nodeId == system.CurrentNodeId)
+                    SetColor(_currentColor);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            var system = Services.Exploration as ExplorationSystem;
+            if (system != null) system.NodeMoved -= OnNodeMoved;
+        }
+
+        private void OnMouseDown()
+        {
+            if (Services.Exploration != null) Services.Exploration.MoveToNode(_nodeId);
+        }
+
+        private void OnNodeMoved(string from, string to)
+        {
+            if (_nodeId == to) SetColor(_currentColor);
+            else if (_nodeId == from) SetColor(_baseColor);
+        }
+
+        private void SetColor(Color color)
+        {
+            if (_renderer == null) return;
+            var mat = _renderer.material;
+            if (mat == null) return;
+            mat.color = color;
+            // Keep the emission in sync so state changes (start/goal/current)
+            // stay visible as a glow instead of only a flat tint.
+            if (mat.HasProperty("_EmissionColor"))
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", color * 0.35f);
+            }
+        }
+    }
+}

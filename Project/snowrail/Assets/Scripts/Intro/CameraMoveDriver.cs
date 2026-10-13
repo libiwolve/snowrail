@@ -117,6 +117,14 @@ namespace Snowrail.Intro
         /// <summary>「一进 Play 就自己飞」的当前值（`CameraMoveTrigger` 读它来决定要不要提醒你取消勾选）。</summary>
         public bool PlayOnStart => _playOnStart;
 
+        /// <summary>
+        /// ★ 2026-10-11 新增：**飞到终点**时抛一次（每次 `Play()` 最多一次）。
+        /// 为什么要有它：本组件只管"怎么飞"，不认识"飞完该干什么"（那是各个场景的事）。
+        /// 场景侧订阅它就够了 —— 例：`IntroCabinSceneView` 收到后去加载 HUD。
+        /// ★ 回调发生在 `ApplyAt(1)` **之后** ⇒ 订阅者读到的已经是终点姿态，不是"还差一帧"。
+        /// </summary>
+        public event System.Action Finished;
+
         /// <summary>一行摘要（面板/日志用）。</summary>
         public string OneLine()
         {
@@ -164,9 +172,16 @@ namespace Snowrail.Intro
 
             float dt = _durationSeconds <= 0.01f ? 1f : Time.deltaTime / _durationSeconds;
             _progress = Mathf.Clamp01(_progress + dt);
-            if (_progress >= 1f) _playing = false;
+
+            // ★ 2026-10-11：原来是 `if (_progress >= 1f) _playing = false;`，
+            //   现在多记一个"这一帧刚好走完"，好把事件抛在 ApplyAt 后面。
+            bool justFinished = false;
+            if (_progress >= 1f) { _playing = false; justFinished = true; }
 
             ApplyAt(_progress);
+
+            // ★ 先摆好终点姿态，再喊人（订阅者收到时画面已经是落定的样子）
+            if (justFinished) Finished?.Invoke();
         }
 
         // ---------------------------------------------------------------------

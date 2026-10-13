@@ -14,7 +14,7 @@
 //      ① 相机 / 帘子 / 门   → Timeline（DoorIntro.playable）上三条轨
 //      ② 门外的雪 + 雾      → **本组件运行时现造**（不用你在场景里手摆粒子，也不用建预制体）
 //      ③ 全屏白闪           → **本组件用 OnGUI 画**（不用建 Canvas；它同时是"切场景的遮罩"）
-//      ④ 切下一个场景       → SceneManager.LoadSceneAsync
+//      ④ 切下一个场景       → `Services.Director.RequestSwitch(_nextSceneId, Color.white)`（交棒给 SceneFlowManager）
 //
 //  ★★ 铁律一：同一个 transform 只能有一个写者
 //     Timeline 从第 0 帧起就在写相机的 local transform，所以 Play() 的第一件事就是把
@@ -24,19 +24,23 @@
 //     PlayableDirector 的 Wrap Mode = None ⇒ 播到片尾它一停，相机/门/帘子会当场跳回转场前的样子。
 //     这段时间唯一的遮罩就是白闪。这条由 OutroTransitionPlan.Validate() 守着（每次 Play 都会跑一遍）。
 //
-//  ★★ 铁律三：白闪结束的那一刻**不要**去"淡出"
-//     场景是 Single 模式加载的 ⇒ 本物体（连同这块白）会随着旧场景一起被销毁，白屏自动消失、
-//     新场景直接开幕。这是**故意的**：白 → 新场景的硬切最干净，也最不容易出错。
-//     （如果想让新场景从白淡入，在新场景里挂一个本组件、勾上 `_fadeFromWhiteOnStart` 即可。）
+//  ★★ 铁律三：白闪盖满之后**交棒**给 SceneFlowManager（2026-10-12 改）
+//     以前是"白屏硬切"（靠场景被销毁把白带走）；现在改成：白闪盖满 → `EndTakeover()` →
+//     `Services.Director.RequestSwitch(_nextSceneId, Color.white)` ——
+//     由 SceneFlowManager 加载 + 记账 + 广播，并在新场景上做"白 → 透明"的淡入。
+//     ★ 之所以看不到它自己的"淡出"：本组件的白闪是 `OnGUI` 画的，画在所有 Canvas 之上，
+//       Director 的白幕藏在它底下 ⇒ 白 → 白，天然衔接，不会闪出游戏画面。
+//     ⚠️ 顺序不能反：先 `EndTakeover()` 再 `RequestSwitch()`，否则会被当成"有人在接管画面"驳回。
+//     ⇒ `_fadeFromWhiteOnStart`（旧做法：在新场景里挂本组件勾白淡入）**已废弃**，会和它打架。
 //
 //  ★ 相机 FOV：转场期间本组件每帧在 LateUpdate 里**锁住** FOV。
 //    因为 Timeline 的 Animation Track 只写了 localPosition/localRotation，没写 FOV ——
 //    它接管 Animator 时可能把没写到的属性按场景里的默认值重置（场景里是 49.9，而运镜终点是 58，
 //    一重置就会"啪"地拉一下视角）。本组件在 LateUpdate 里最后写一次 ⇒ 谁也盖不过它。
 // =============================================================================
+using Snowrail.Core;    // Services（切场景走 SceneFlowManager）/ GameSceneId
 using UnityEngine;
 using UnityEngine.Playables;
-using UnityEngine.SceneManagement;
 
 namespace Snowrail.Intro
 {
@@ -86,11 +90,13 @@ namespace Snowrail.Intro
         //  下一个场景
         // ---------------------------------------------------------------------
         [Header("下一个场景")]
-        [Tooltip("要切到哪个场景（比如「下车探险」）。★ 留空 = 只停在白屏上，不切（调试试用）。\n" +
-                 "⚠️ 名字必须和 Build Settings 里 Scenes In Build 的那一项**一模一样**。")]
-        [SerializeField] private string _nextSceneName = "";
+        [Tooltip("要切到哪个场景（比如「下车探险」）。\n" +
+                 "★ 留 `Boot` = 只停在白屏上、不切场景（调试试用）—— Boot 是空壳枚举值，永远不会是有效目标。\n" +
+                 "★ 不用你填场景名：这里只选枚举，真正的 Unity 场景名统一在 `GameSceneCatalog` 登记。")]
+        [SerializeField] private GameSceneId _nextSceneId = GameSceneId.Boot;
 
-        [Tooltip("勾上 = 本组件所在场景一开局就从全白淡入（给**下一个场景**用的）。勾上后不做别的。")]
+        [Tooltip("★ 2026-10-12 起**已废弃**：新场景的“白 → 画面”淡入已改由 SceneFlowManager 的白幕负责，\n" +
+                 "本开关会和它打架。保留只为兼容旧数据，别勾。")]
         [SerializeField] private bool _fadeFromWhiteOnStart;
 
         [Tooltip("从白淡入用多久（秒）。")]
@@ -311,8 +317,6 @@ namespace Snowrail.Intro
         private ParticleSystem _flakes;
         private ParticleSystem _mists;
         private float _fadeT;
-        private AsyncOperation _loadOp;
-        private bool _surviveHandled;
 
         /// <summary>正在演 / 演完了。</summary>
         public bool IsPlaying { get { return _playing; } }
@@ -333,7 +337,6 @@ namespace Snowrail.Intro
                 _timeline.Stop();
                 _timeline.time = 0.0;
             }
-            if (_nextSceneName == null) _nextSceneName = "";
         }
 
         private void Start()
@@ -382,19 +385,11 @@ namespace Snowrail.Intro
             //   （用户：「把不要的字段去掉」）—— 要自测就点面板上那颗「▶ 现在演一遍」。
             if (!_playing) return;
 
-            // ★ 兜底：加载完了本物体**还活着** ⇒ 说明它没随旧场景被销毁
-            //   （比如 `[转场]` 的父物体上挂了 DontDestroyOnLoad 的东西）。那样这块白屏会永远盖在
-            //   新场景上 ⇒ 自己把它淡掉，别让玩家面对一面白墙。
-            //   （正常情况这里不会触发：Single 模式加载会把旧场景连同本物体一起销毁，白屏跟着消失。）
-            if (!_surviveHandled && _loadOp != null && _loadOp.isDone)
-            {
-                _surviveHandled = true;
-                if (_log) Debug.LogWarning("[转场] 加载完成后本物体还活着（父物体大概被 DontDestroyOnLoad 了）⇒ 自己把白屏淡掉，免得新场景一直白着。");
-                _phase = Phase.FadeIn;
-                _flashAlpha = 1f;
-                _fadeT = 0f;
-                return;
-            }
+            // ★ 这里原来有一段兜底：加载完了本物体还活着（父物体被 DontDestroyOnLoad 了）就自己把白屏淡掉。
+            //   2026-10-12 起删掉了 —— 加载已经交给 `SceneFlowManager`（`StartLoad` 调 `RequestSwitch`），
+            //   这边拿不到 AsyncOperation 了；而且"白 → 新场景"的淡入现在归它的白幕负责。
+            //   正常情况本来也不会触发：Single 模式加载会把旧场景连同本物体一起销毁。
+            //   （万一以后真遇到"新场景一直白着"，先查 `[转场]` 的父物体上是不是挂了 DontDestroyOnLoad。）
 
             _elapsed += Time.deltaTime;
             OutroTransitionPlan.Values v = CurrentValues();
@@ -695,6 +690,14 @@ namespace Snowrail.Intro
             }
             if (_phase == Phase.FadeIn) return;
 
+            // ★ 上台挂牌（2026-10-12）：告诉 SceneFlowManager"画面现在归我管"——
+            //   演出期间它会驳回别人的切场景请求（否则白闪上会再叠一层黑幕、两个 LoadSceneAsync 打架）。
+            //   ★ `BeginTakeover` 是 SceneFlowManager 类上的方法（没放进接口，因为没别人要读它）⇒ 这里要转型。
+            //   ⚠️ 反向不用担心：转场期间 SceneFlowManager 的遮罩会挡住所有 UI 点击，
+            //     所以"转场中事件牌触发本演出"这种情况点不出来。
+            if (Services.Director is SceneFlowManager flow) flow.BeginTakeover();
+            else if (_log) Debug.LogWarning("[转场] 没有 SceneFlowManager（Services.Director 是空的）⇒ 演出期间没人拦切场景请求。");
+
             if (_cameraMove == null) _cameraMove = FindObjectOfType<CameraMoveDriver>();
             if (_cabinShake == null) _cabinShake = FindObjectOfType<CabinShakeDriver>();
             if (_camera == null) _camera = Camera.main;
@@ -793,24 +796,33 @@ namespace Snowrail.Intro
         {
             _phase = Phase.Loading;
 
-            if (string.IsNullOrEmpty(_nextSceneName))
+            if (_nextSceneId == GameSceneId.Boot)
             {
                 _phase = Phase.White;
-                if (_log) Debug.Log("[转场] _nextSceneName 是空的 ⇒ 就停在白屏上（调试试用）。要在验完之后填上场景名。");
+                if (_log) Debug.Log("[转场] 「下一个场景」没填（还是 Boot）⇒ 就停在白屏上（调试试用）。验完请在 Inspector 里选一个场景。");
                 return;
             }
 
-            AsyncOperation op = SceneManager.LoadSceneAsync(_nextSceneName, LoadSceneMode.Single);
-            if (op == null)
+            // ★★ 2026-10-12 收敛：不再自己 LoadSceneAsync —— 交棒给 SceneFlowManager。
+            //   它负责：加载 Unity 场景 + `GameManager.SetScene` 记账 + 广播 `SceneChanged`。
+            //   ★ 白幕：本组件那层白闪已经盖满，Director 的"淡出"藏在它底下（看不见），
+            //     加载完在新场景上做"淡入"（白 → 透明）—— 正好接上"白光退去、新场景开幕"。
+            var director = Services.Director;
+            if (director == null)
             {
                 _phase = Phase.White;
-                Debug.LogError("[转场] 加载场景「" + _nextSceneName
-                               + "」没成功 —— 检查这个名字是不是和 Build Settings → Scenes In Build 里那一项一模一样。");
+                Debug.LogError("[转场] 没有 SceneFlowManager（Services.Director 是空的）⇒ 切不了场景，停在白屏上。");
                 return;
             }
-            op.allowSceneActivation = true;
-            _loadOp = op;
-            if (_log) Debug.Log("[转场] 开始加载「" + _nextSceneName + "」（白屏一直盖着，加载完直接开幕）");
+
+            //   ⚠️ 顺序不能反：先摘牌（把画面还给 SceneFlowManager）再交棒，
+            //     否则会被它当成"有人在接管画面"驳回 —— 它只看自己那个 `_takeover` 标记。
+            //     和 `Play()` 里一样：`EndTakeover` 是 SceneFlowManager **类上**的方法
+            //     （没放进 ICameraDirector，因为没有外部读者）⇒ 这里必须转型。
+            if (director is SceneFlowManager flow) flow.EndTakeover();
+
+            director.RequestSwitch(_nextSceneId, Color.white);
+            if (_log) Debug.Log($"[转场] 已把切场景交给 SceneFlowManager：{_nextSceneId}（白幕，加载完由它淡入）");
         }
 
         // =====================================================================
@@ -1223,7 +1235,7 @@ namespace Snowrail.Intro
         public string OneLine()
         {
             string tl = _timeline != null ? "Timeline 已接线" : "★Timeline 没接线";
-            string nxt = string.IsNullOrEmpty(_nextSceneName) ? "下一个场景：没填（会停在白屏）" : "下一个场景：" + _nextSceneName;
+            string nxt = _nextSceneId == GameSceneId.Boot ? "下一个场景：没填（会停在白屏）" : "下一个场景：" + _nextSceneId;
             string st = _playing ? ("演出中 " + _elapsed.ToString("0.00") + "s（白闪 " + _flashAlpha.ToString("0.00") + "）") : "待命";
             return "转场：" + tl + " ｜ " + nxt + " ｜ " + st;
         }
