@@ -23,8 +23,12 @@
 //  ★ 编辑器里可以直接拖：`进度 0→1` 那个滑块，**拖一遍就知道曲线好不好、会不会撞墙**。
 //    （运镜这种东西静态看 pose 是判断不了的。）
 //
-//  ★ 「游戏画面不晃」：运镜期间每帧把 `CabinShakeDriver.Weight` 设成 `1 − 进度`
-//    ⇒ 落定时正好静止（用户口径，见 CabinShakeDriver）。
+//  ★ 摇晃怎么收（2026-10-13 改口径）：运镜期间每帧把 `CabinShakeDriver.Weight` 从 1 压到
+//    `_shakeFloor`（默认 0.35）⇒ **落定后还留着一点轻微的晃**。
+//    旧口径是压到 0（"游戏画面不晃"）；但沙盘薄板现在只是**预览 / 入口**、不再是玩沙盘的地方，
+//    不需要一个稳如三脚架的俯视视角 ⇒ 悬停在沙盘上方时有点摇晃反而更对
+//    （用户 2026-10-13 原话：「我们的沙盘薄板已经不是我们的沙盒游玩位置了，所以就没必要禁止了」）。
+//    想要旧行为就把 `_shakeFloor` 填 0。
 // =============================================================================
 using UnityEngine;
 
@@ -82,8 +86,17 @@ namespace Snowrail.Intro
         [SerializeField] private bool _playOnStart = true;
         [Tooltip("连 FOV 一起插值（用户 2026-09-23 把终点 FOV 改成了 58，起点 49.9 ⇒ 视野会变宽）。")]
         [SerializeField] private bool _driveFov = true;
-        [Tooltip("运镜期间把「车厢摇晃」的强度按 `1 − 进度` 压到 0 ⇒ 进入游戏画面后镜头完全静止。")]
+        [Tooltip("运镜期间把「车厢摇晃」的强度从 1 压到下面那格 `_shakeFloor`。\n关掉 = 全程满幅晃（那就没有「落定」这个过程了）。")]
         [SerializeField] private bool _fadeOutShake = true;
+
+        [Tooltip("落定后**残留**的摇晃强度（0~1）：\n" +
+                 "  0    = 落到沙盘上方后完全静止（旧口径）\n" +
+                 "  0.35 = 还轻轻晃着（★ 默认，2026-10-13 定的新口径）\n" +
+                 "  1    = 跟运镜刚开始时一样晃\n" +
+                 "★ 第③段俯冲的摇晃曲线会**照这个值取起点**（见 MapIntroDiveBuilder 的第二个菜单），\n" +
+                 "  所以改完这格要重新点一次「生成进沙盘摇晃（强度曲线）」。")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _shakeFloor = 0.35f;
 
         // ---------------------------------------------------------------------
         //  进度（★ 编辑器里拖这个滑块看运镜）
@@ -133,7 +146,7 @@ namespace Snowrail.Intro
             return $"进度 {_progress:0.###} / 时长 {_durationSeconds:0.#}s / 手柄 {_handleScale:0.##} / " +
                    $"缓动 {_easePower:0.#} / 两端相距 {dist:0.##}m / " +
                    $"FOV {(_driveFov ? $"{_startFov:0.#}→{_endFov:0.#}" : "不动")} / " +
-                   $"摇晃 {(_fadeOutShake ? "随进度淡出" : "不动")}";
+                   $"摇晃 {(_fadeOutShake ? $"1→{_shakeFloor:0.##}" : "全程满幅")}";
         }
 
         // ---------------------------------------------------------------------
@@ -224,7 +237,7 @@ namespace Snowrail.Intro
                 _camera.fieldOfView = Mathf.Lerp(_startFov, _endFov, u);
 
             if (_fadeOutShake && _shake != null)
-                _shake.Weight = 1f - u;
+                _shake.Weight = Mathf.Lerp(1f, _shakeFloor, u);
         }
 
         // ---------------------------------------------------------------------
