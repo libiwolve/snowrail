@@ -393,12 +393,14 @@ namespace Snowrail.UI.EditorTools
             Bool(toggleSo, "_startExpanded", false);                                  // ★ 开局收起（收起位置由脚本按面板高度自己算）
             Apply(toggleSo);
 
-            var sceneSwitch = MakeButton(root, "Btn_SceneSwitch", "To Map",
+            var sceneSwitch = MakeButton(root, "Btn_SceneSwitch", "To Cabin",
                                          new Vector2(-320f, 0f), new Vector2(220f, 100f),
                                          typeof(SceneSwitchButtonView));
 
             var switchSo = new SerializedObject(sceneSwitch.GetComponent<SceneSwitchButtonView>());
             Ref(switchSo, "_interact", sceneSwitch.GetComponent<HudInteractView>());
+            EnumInt(switchSo, "_sceneA", (int)GameSceneId.InteriorCutaway);
+            EnumInt(switchSo, "_sceneB", (int)GameSceneId.IntroCabin);
             Apply(switchSo);
         }
 
@@ -442,7 +444,7 @@ namespace Snowrail.UI.EditorTools
         private static string DefaultHintFor(string nodeName)
         {
             if (nodeName == "Btn_HandToggle") return "Show / hide the hand area";
-            if (nodeName == "Btn_SceneSwitch") return "Back to the map (needs IUISystem)";
+            if (nodeName == "Btn_SceneSwitch") return "Go to the intro cabin";
             return "";
         }
 

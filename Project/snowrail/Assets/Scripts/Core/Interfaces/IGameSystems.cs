@@ -3,10 +3,13 @@
 //  归属：Core（公共骨架）。★ 跨子系统只认这些接口，不认具体类。
 //  规则：要加/改方法 → 先在群里说，改完同步更新 Assets/Docs/Architecture.md 第 6 节。
 //  本轮：这些接口**只声明不实现**，谁领了子系统谁去写实现类。
-//  本文件刻意不依赖 UnityEngine。
+//  ⚠️ 2026-10-11：`IUISystem.LoadUIPrefab` 收的是预制体引用（`GameObject`）
+//     ⇒ 本文件从"不依赖 UnityEngine"变成 **只为一个方法依赖**（其余接口仍是纯 C#）。
+//     想彻底去掉这个依赖：让 UI 那边自己定加载方式，把该方法从这个接口里拿掉。
 // =============================================================================
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Snowrail.Core
 {
@@ -230,6 +233,14 @@ namespace Snowrail.Core
         /// <summary>显示结算画面。</summary>
         void ShowSettlement(string summaryId);
 
+        /// <summary>
+        /// 加载一个 UI 预制体到当前场景（HUD / 弹窗 / 结算画面…）。
+        /// ★ 直接传**预制体引用**（在 Inspector 里拖），不要传名字 ——
+        ///   名字字符串只有 Resources / Addressables 那套才认得，
+        ///   而"拖引用"写的是 GUID，**打包后也一定在**。
+        /// </summary>
+        void LoadUIPrefab(GameObject prefab);
+
         /// <summary>停车/出发按钮被点击（策划书 11）。</summary>
         event Action StopOrDepartClicked;
 
@@ -250,8 +261,19 @@ namespace Snowrail.Core
         /// <summary>开场运镜：列车长室 → 主场景沙盘。</summary>
         void PlayIntro();
 
-        /// <summary>播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。</summary>
-        void PlayTransition(GameSceneId from, GameSceneId to, Action onDone);
+        /// <summary>
+        /// 播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。
+        /// ★ `maskColor` = 这次盖什么颜色的遮罩（常规切换传 `Color.black`；intro 下车转场传 `Color.white`）。
+        ///   颜色**由调用方给**，接口不替调用方决定。
+        /// </summary>
+        void PlayTransition(GameSceneId from, GameSceneId to, Color maskColor, Action onDone);
+
+        /// <summary>
+        /// ★ 请求切到某个场景：内部负责加载 Unity 场景、播转场、调 GameManager.SetScene 记账。
+        /// 外部（按钮 / 剧情 / 调试）要切场景**只调这个** —— 别自己 LoadScene，也别自己改 State.CurrentScene。
+        /// ★ `maskColor` = 盖什么颜色的遮罩（常规传 `Color.black`）。
+        /// </summary>
+        void RequestSwitch(GameSceneId target, Color maskColor);
 
         /// <summary>转场是否正在播放（期间应屏蔽输入）。</summary>
         bool IsTransitioning { get; }
