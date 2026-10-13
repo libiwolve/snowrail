@@ -9,7 +9,15 @@ namespace Snowrail.Cards
     {
         Play,
         Discard,
-        Equip
+        Equip,
+
+        /// <summary>
+        /// 交给订阅者自己处理，HUD 不认。
+        /// ★ 用途：事件链看板把「拖进看板 = 回应这条事件」这件事接在自己的投放区上。
+        ///   看板订阅 DropRequested 后按自己的逻辑办，<see cref="HandCardHud.HandleDrop"/>
+        ///   的 switch 里没有这个分支 —— 所以走这条路的投放区**不该**连到 HUD 的 _dropZones。
+        /// </summary>
+        Custom
     }
 
     /// <summary>
