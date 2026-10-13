@@ -106,7 +106,8 @@ namespace Snowrail.Core
         private static readonly Dictionary<GameSceneId, string> SceneNames = new Dictionary<GameSceneId, string>
         {
             { GameSceneId.IntroCabin, "intro-cabin" },
-            { GameSceneId.InteriorCutaway, "Interior" }
+            { GameSceneId.InteriorCutaway, "Interior" },
+            { GameSceneId.MainMap,"SandboxMap"}
         };
 
         /// <summary>取 Unity 场景文件名。返回 false = 还没登记。</summary>
