@@ -101,8 +101,18 @@ namespace Snowrail.Intro
         [SerializeField] private float _bellDelaySeconds = 0.15f;
 
         [Tooltip("谁来放这一声。**留空 = 自动找本物体上的 AudioSource**，都没有就打黄字跳过（不报错、不挡演出）。\n" +
-                 "★ 建议在本物体上加一个 AudioSource：Play On Awake 关掉、Spatial Blend 拉满 2D。")]
+                 "★ 建议拖一个**独立物体**上的 AudioSource（例：[钟声]，放场景根、Play On Awake 关掉、Spatial Blend 拉满 2D）\n" +
+                 "  —— 这样「钟跨过切场景响完」才生效；直接挂在本物体上时钟会被切场景掐断（会打黄字说明）。")]
         [SerializeField] private AudioSource _audio;
+
+        [Tooltip("勾上 = 这一声钟**跨过切场景**响完（余韵飘进沙盘，和到达侧的鼓叠在一起）。\n" +
+                 "取消勾选 = 退回旧行为：场景一换，钟声立刻被掐断。\n" +
+                 "生效前提 = `_audio` 指向的是**独立物体**（不是本物体）。")]
+        [SerializeField] private bool _keepBellAcrossScenes = true;
+
+        [Tooltip("钟放完后再留多久（秒）才清理承载它的物体 —— 给混响尾巴一点时间。")]
+        [Range(0f, 2f)]
+        [SerializeField] private float _bellTailSeconds = 0.4f;
 
         // ---------------------------------------------------------------------
         //  落点
@@ -256,6 +266,45 @@ namespace Snowrail.Intro
 
             source.PlayOneShot(_bellClip);
             Debug.Log("[进沙盘] 「起」—— 钟声「" + _bellClip.name + "」");
+
+            KeepBellAcrossScenes(source);
+        }
+
+        /// <summary>
+        /// 让这一声钟**跨过切场景**响完。
+        /// 切场景 = `LoadSceneAsync(Single)` ⇒ 旧场景里的 AudioSource 会随场景销毁，正在响的延音被硬切
+        /// （2026-10-14 实测：钟还在响第二下，场景就没了 ⇒ 用户听到的「戛然而止」）。做法 = 把**承载它的
+        /// 那个独立物体**挂到 `DontDestroyOnLoad`，它就能跟着进新场景把余韵响完；再用**引擎的定时销毁**
+        /// 把它清理掉（定时销毁本身就是安全上限，不需要额外的计时器 / 轮询）。
+        /// ★ 拒绝拿本物体当宿主：`[进沙盘演出]` 自己飘进沙盘会把整条 Timeline / 接线一起带过去。
+        /// </summary>
+        private void KeepBellAcrossScenes(AudioSource source)
+        {
+            if (!_keepBellAcrossScenes || source == null || _bellClip == null) return;
+
+            GameObject host = source.gameObject;
+
+            if (host == gameObject)
+            {
+                Debug.LogWarning("[进沙盘] 钟声这次**不会**跨场景（换场景那一刻会被掐断）：AudioSource 就挂在本物体上。" +
+                                 "建一个空的独立物体（例：[钟声]，放场景根 + Play On Awake 关掉 + 拖进 `_audio`）就能跨过去。", this);
+                return;
+            }
+
+            // DontDestroyOnLoad 只认**场景根物体**：被塞进分组物体里时先提出来，并说出来（不许静默失效）。
+            if (host.transform.parent != null)
+            {
+                Debug.LogWarning("[进沙盘] 「" + host.name + "」挂在「" + host.transform.parent.name +
+                                 "」下面 —— DontDestroyOnLoad 只对场景根物体生效，已把它提到根物体。", this);
+                host.transform.SetParent(null, true);
+            }
+
+            float life = _bellClip.length + _bellTailSeconds;
+            DontDestroyOnLoad(host);
+            Destroy(host, life);
+
+            Debug.Log("[进沙盘] 钟声会跨过切场景响完：「" + host.name + "」已挂到 DontDestroyOnLoad，" +
+                      life.ToString("0.#") + " 秒后自动清理。");
         }
 
         // ---------------------------------------------------------------------
