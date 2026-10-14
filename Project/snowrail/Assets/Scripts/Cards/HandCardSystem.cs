@@ -134,6 +134,11 @@ namespace Snowrail.Cards
             return instance;
         }
 
+        /// <summary>
+        /// 按**图纸 id** 打出第一张可用的牌（Hand 在前、Temporary 在后）。
+        /// ⚠️ 同一图纸有多张时打哪一张不由调用方决定 —— 想知道"玩家拖的是哪一张"请用
+        /// <see cref="TryPlayInstance(CardInstance)"/>。跨系统（事件回应、UI 拖拽）一律用实例重载。
+        /// </summary>
         public bool TryPlay(string cardId)
         {
             ClearFailure();
@@ -163,7 +168,11 @@ namespace Snowrail.Cards
                 : $"出牌失败：手牌中找不到 '{cardId}'。"));
         }
 
-        /// <summary>UI 拖拽时使用实例重载，重复图纸 id 不会拖错牌。</summary>
+        /// <summary>
+        /// 打出**指定的那一张**实物牌（跨系统入口，已进 <see cref="IHandCardSystem"/>）。
+        /// UI 拖拽和事件回应都走这里：重复图纸 id 不会打错牌。
+        /// 配套的 <see cref="TryPlay(string)"/> 是按图纸 id 找第一张可用的，跨系统新代码不要用。
+        /// </summary>
         public bool TryPlayInstance(CardInstance instance)
         {
             ClearFailure();
@@ -172,6 +181,17 @@ namespace Snowrail.Cards
             if (instance == null) return Fail("出牌失败：牌实例为空。");
             if (!IsHandLike(zones, instance)) return Fail("出牌失败：这张牌不在手牌或临时区。");
             return TryPlayAvailable(instance);
+        }
+
+        /// <summary>
+        /// 这张实物现在是否在手牌或临时行动区里。
+        /// 跨系统（事件回应、UI）在替玩家动牌前先问一句，避免拿已经打出去/收回去的牌做判断。
+        /// </summary>
+        public bool IsInHand(CardInstance instance)
+        {
+            if (instance == null) return false;
+            var zones = GetZones();
+            return IsHandLike(zones, instance);
         }
 
         public void Discard(string cardId)
@@ -393,6 +413,7 @@ namespace Snowrail.Cards
             return null;
         }
 
+        /// <summary>实例级判断：这张实物是不是待在"手牌或临时行动区"这两个地方。按引用比对，不看图纸 id。</summary>
         private static bool IsHandLike(CardZones zones, CardInstance instance)
         {
             return zones != null && instance != null &&
