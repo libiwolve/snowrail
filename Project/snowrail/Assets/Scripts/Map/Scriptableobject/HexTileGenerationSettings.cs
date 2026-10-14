@@ -39,6 +39,22 @@ public class HexTileGenerationSettings : ScriptableObject
     [Range(0f, 1f)]
     public float terrainGrassShare = 0.222f;
 
+    [Header("高度起伏（整格抬升；幅度填 0 = 完全退回原来的纯平）")]
+    [Tooltip("最高处比最低处高多少米。格心间距实测 1.732 米 ⇒ 0.87 ≈ 半格宽；0 = 一格都不抬。")]
+    [Range(0f, 2f)]
+    public float heightAmplitude = 0.6f;
+
+    [Tooltip("高度噪声密度（只在取消勾选 heightFollowsTerrain 时才用得上）。数越小，山坡越大块越缓；数越大，起伏越碎越像疙瘩。")]
+    [Range(0.005f, 0.30f)]
+    public float heightNoiseScale = 0.035f;
+
+    [Tooltip("高度平滑轮数。每轮让每格跟邻居取平均，把尖峰抹圆；轮数越多越平缓（也更平）。")]
+    [Range(0, 8)]
+    public int heightSmoothRounds = 3;
+
+    [Tooltip("勾上 = 高度与地形共用同一张噪声场（雪原落在低处、裸地与草地在高处，看着像有设计的地图）；取消 = 高度另用 heightNoiseScale 那一套噪声，与地形互不相干。")]
+    public bool heightFollowsTerrain = true;
+
     public GameObject GetTile(TileType tileType)
     {
         switch (tileType)

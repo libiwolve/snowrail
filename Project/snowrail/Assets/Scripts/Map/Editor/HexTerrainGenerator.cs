@@ -68,8 +68,49 @@ public static class HexTerrainGenerator
             changed++;
         }
 
+        float heightScale = settings.heightFollowsTerrain ? settings.terrainNoiseScale : settings.heightNoiseScale;
+        float[] heights = HexTerrainField.BuildHeights(xs, zs, heightScale, settings.terrainSeed,
+                                                       settings.terrainOctaves, settings.heightSmoothRounds, neighbours);
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            tiles[i].elevation = heights[i];
+        }
+
         EditorSceneManager.MarkSceneDirty(tiles[0].gameObject.scene);
-        Debug.Log(BuildReport(tiles.Length, settings, spacing, before, after, changed, neighbours));
+        Debug.Log(BuildReport(tiles.Length, settings, spacing, before, after, changed, neighbours)
+                  + BuildHeightReport(settings, spacing, heights, neighbours, heightScale));
+    }
+
+    /// <summary>
+    /// 高度那一段的报告（单独一支方法，免得 BuildReport 的参数越加越长）。
+    /// ★ 这里只写数据（每格的 elevation），**不碰 transform** —— 把值变成高度是 HexTile.ApplyElevation
+    ///   的活（唯一写者）。所以换高度参数不用重跑生成器，拖 Settings 里的幅度即可。
+    /// </summary>
+    private static string BuildHeightReport(HexTileGenerationSettings settings, float spacing,
+                                            float[] heights, int[][] neighbours, float heightScale)
+    {
+        float meanDelta;
+        float maxDelta;
+        HexTerrainField.MeasureHeights(heights, neighbours, out meanDelta, out maxDelta);
+        float amplitude = settings.heightAmplitude;
+
+        StringBuilder sb = new StringBuilder();
+        sb.Append("\n  高度：幅度 ").Append(amplitude.ToString("F2")).Append(" 米")
+          .Append("（格心间距 ").Append(spacing.ToString("F2")).Append(" 米 ⇒ 半格宽 = ")
+          .Append((spacing * 0.5f).ToString("F2")).Append(" 米）")
+          .Append("  噪声 scale ").Append(heightScale.ToString("F4"))
+          .Append(settings.heightFollowsTerrain ? "（跟地形走）" : "（独立一套）")
+          .Append("  平滑 ").Append(settings.heightSmoothRounds).Append(" 轮");
+        sb.Append("\n  相邻高差：平均 ").Append(meanDelta.ToString("F4")).Append(" / 最大 ").Append(maxDelta.ToString("F4"))
+          .Append("（场值）⇒ ").Append((meanDelta * amplitude).ToString("F3")).Append(" / ")
+          .Append((maxDelta * amplitude).ToString("F3")).Append(" 米");
+        sb.Append("\n  最高处抬 ").Append(amplitude.ToString("F2")).Append(" 米 = ")
+          .Append(spacing > 0f ? (amplitude / spacing).ToString("F2") : "n/a").Append(" 格宽");
+        if (amplitude <= 0f)
+        {
+            sb.Append("\n  ★ 幅度是 0：所有格子都会落回 y = 0，即改造前的纯平。");
+        }
+        return sb.ToString();
     }
 
     /// <summary>分档占比。顺序必须与 HexTerrainField.DefaultBandTerrain() 一致：雪 / 裸地 / 草。</summary>

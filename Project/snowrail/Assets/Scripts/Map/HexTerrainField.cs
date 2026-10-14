@@ -353,6 +353,137 @@ public static class HexTerrainField
     }
 
     // ------------------------------------------------------------------
+    //  高度场（第三刀·甲：整格抬升）
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// 高度场：与地形同一套值噪声（可以共用参数，也可以是另一套），再做 rounds 轮
+    /// 「自己 + 邻居取平均」，最后线性拉伸到 [0,1]。1 = 最高、0 = 最低；
+    /// 乘上幅度（米）就是这一格要抬多高。
+    ///
+    /// 为什么高度也必须连片：地形碎成彩色米只是难看，高度碎成疙瘩是**立体的**难看
+    /// —— 一格一个台阶，像撒了一地盒子。所以这里比地形多一条硬判据：相邻高差要小，
+    /// 由 MeasureHeights 量出来，断言在 工具\check-map.ps1 的 Stage M0。
+    /// </summary>
+    public static float[] BuildHeights(float[] xs, float[] zs, float scale, int seed, int octaves,
+                                       int smoothRounds, int[][] neighbours)
+    {
+        float[] heights = BuildField(xs, zs, scale, seed, octaves);
+        SmoothHeights(heights, neighbours, smoothRounds);
+        Normalize01(heights);
+        return heights;
+    }
+
+    /// <summary>
+    /// rounds 轮「自己 + 邻居」的算术平均。按图跑、不假设 6 个邻居（边界格邻居少也照算）。
+    /// 平均值永远落在参与平均的那些值的 [min,max] 之间 ⇒ 跑多少轮都不会跑飞，只会越来越平。
+    /// </summary>
+    public static void SmoothHeights(float[] heights, int[][] neighbours, int rounds)
+    {
+        if (rounds <= 0)
+        {
+            return;
+        }
+
+        int n = heights.Length;
+        float[] next = new float[n];
+        for (int r = 0; r < rounds; r++)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float sum = heights[i];
+                int count = 1;
+                int[] nb = neighbours[i];
+                for (int j = 0; j < nb.Length; j++)
+                {
+                    sum += heights[nb[j]];
+                    count++;
+                }
+                next[i] = sum / count;
+            }
+            Array.Copy(next, heights, n);
+        }
+    }
+
+    /// <summary>
+    /// 线性拉伸到 [0,1]（最低那格 = 0、最高那格 = 1），这样「幅度」旋钮才有一致含义：
+    /// 幅度 0.6 米 = 最高处比最低处高 0.6 米。
+    /// 原值全一样时全部归 0，不把浮点尾巴放大成假起伏。
+    /// </summary>
+    public static void Normalize01(float[] values)
+    {
+        int n = values.Length;
+        if (n == 0)
+        {
+            return;
+        }
+
+        float lo = values[0];
+        float hi = values[0];
+        for (int i = 1; i < n; i++)
+        {
+            if (values[i] < lo)
+            {
+                lo = values[i];
+            }
+            if (values[i] > hi)
+            {
+                hi = values[i];
+            }
+        }
+
+        float span = hi - lo;
+        if (span <= 1e-6f)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                values[i] = 0f;
+            }
+            return;
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            values[i] = (values[i] - lo) / span;
+        }
+    }
+
+    /// <summary>
+    /// 高度度量（单位 = 场值；乘上幅度就是米）：平均相邻高差 = 「坡有多缓」，
+    /// 最大相邻高差 = 「最陡的那一处台阶有多高」。每对只数一次。
+    /// </summary>
+    public static void MeasureHeights(float[] heights, int[][] neighbours, out float meanDelta, out float maxDelta)
+    {
+        double sum = 0.0;
+        int total = 0;
+        float worst = 0f;
+        for (int i = 0; i < heights.Length; i++)
+        {
+            int[] nb = neighbours[i];
+            for (int j = 0; j < nb.Length; j++)
+            {
+                if (nb[j] < i)
+                {
+                    continue;
+                }
+                float d = heights[i] - heights[nb[j]];
+                if (d < 0f)
+                {
+                    d = -d;
+                }
+                sum += d;
+                total++;
+                if (d > worst)
+                {
+                    worst = d;
+                }
+            }
+        }
+        meanDelta = total == 0 ? 0f : (float)(sum / total);
+        maxDelta = worst;
+    }
+
+    // ------------------------------------------------------------------
     //  一次跑完
     // ------------------------------------------------------------------
 
