@@ -223,7 +223,11 @@ namespace Snowrail.Cards
         public void PlayCard(CardInstance card)
         {
             var system = HandCardSystem.Instance;
-            bool ok = system != null ? system.TryPlayInstance(card) : (_hand != null && _hand.TryPlay(card != null ? card.Id : null));
+            // 两条路都走"实物重载"：TryPlay(string) 是按图纸 id 找第一张可用的，
+            // 同图纸有多张时会打错牌（玩家点的是右边那张、横置的却是左边那张）。
+            bool ok = system != null
+                ? system.TryPlayInstance(card)
+                : (_hand != null && _hand.TryPlayInstance(card));
             if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}（已横置，仍在手牌）");
         }
 

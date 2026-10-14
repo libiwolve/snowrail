@@ -50,6 +50,13 @@ Canvas
 
 当前 Core 接口用 `string cardId`，而 `CardInstance.Id` 直接映射图纸 Id，所以同一图纸的多张牌并没有独立实例 id。逻辑接口按普通手牌再临时牌的顺序寻找第一张可用实例；拖拽表现通过实例重载避免把正在拖动的重复牌操作错。
 
+> ★ 2026-10-11（T10）：实例重载已经**补进 Core 接口**，跨系统调用方不用再抓 `HandCardSystem` 具体类：
+> `IHandCardSystem` 新增 `bool TryPlayInstance(CardInstance)` / `bool DiscardInstance(CardInstance)` / `bool IsInHand(CardInstance)`
+> （前两条实现早就在 `HandCardSystem` 里，属纯暴露；`IsInHand` 是新写的一行）。
+> 同时 `IEventSystem.Respond` 的参数从 `IReadOnlyList<string>` 改成 `IReadOnlyList<CardInstance>` ——
+> 事件回应走的就是这条"拖哪张打哪张"的路。带 `string` 的旧重载原样保留，它们仍然是**按图纸 id** 找第一张可用的，
+> 跨系统新代码请一律用实例重载。接口表已同步到 `Assets/Docs/Architecture.md` 第 6 节。
+
 `ICardPlayResolver` 是 Cards 目录内的可替换模拟接口。原型阶段保持 `HandCardSystem.PlayResolver = null` 即可；以后事件、战斗或资源系统可实现它来校验消耗并应用牌效，返回失败时牌不会被横置。
 
 ## 接入步骤
