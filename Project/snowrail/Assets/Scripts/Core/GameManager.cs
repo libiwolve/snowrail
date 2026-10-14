@@ -46,6 +46,12 @@ namespace Snowrail.Core
         private readonly List<IGameSystem> _registered = new List<IGameSystem>();
         private float _minuteAccumulator;
 
+        // Core 自带的两个系统：由本类在 Awake 里 AddComponent 挂到 [GameManager] 物体上
+        // （它们是 MonoBehaviour，需要自己的 Update 驱动转场 / 建 UI 层）。
+        // ★ 少了它们 ⇒ Services.Director / Services.UI 全为空 ⇒ 换场景、转场、到达音按住白幕全线失效。
+        private SceneFlowManager _sceneFlowManager;
+        private UIManager _uiManager;
+
         // ── 全局启动 / 关闭回调 ───────────────────────────────────────────────
         //   ★ Core 对子系统**零类型依赖**：这里只认 System.Action，不知道是谁注册的。
         //   ★ PendingXxx 必须是 static：注册方（Events/EventSystemGameBoot）与
@@ -86,6 +92,16 @@ namespace Snowrail.Core
 
             State = new GameState();
             RegisterSystemsFromInspector();
+
+            // Core 自带的场景切换 / 转场：挂到本物体上（它是 MonoBehaviour，自己的 Update 驱动转场），
+            // 外部通过 Services.Director 访问。
+            _sceneFlowManager = gameObject.AddComponent<SceneFlowManager>();
+            RegisterSystem(_sceneFlowManager);
+
+            // Core 自带的 UI 系统（骨架）：同样挂在本物体上，外部通过 Services.UI 访问。
+            _uiManager = gameObject.AddComponent<UIManager>();
+            RegisterSystem(_uiManager);
+
             RunBootCallbacks();
         }
 
