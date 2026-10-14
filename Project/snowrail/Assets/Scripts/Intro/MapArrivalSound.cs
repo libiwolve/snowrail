@@ -13,6 +13,19 @@
 //      `_sounds` 放两格，第 1 条鼓 delay 0、第 2 条钟 delay 0.06。
 //
 //  ---------------------------------------------------------------------------
+//  ★ 2026-10-14 补的一条（用户原话，逐字保留）：
+//    「我还是感觉那个鼓的时间段不太好，就应该是在鼓响完之后白色才开始消退（云开始散），
+//      而不是云散完之后鼓才响」
+//    ⇒ 本组件现在会把转场白幕**按住**（`SceneFlowManager.HoldArrivalFade()`）：
+//      场景激活 → 白幕保持全遮罩 + 鼓开始响 → 鼓全部响完、再等 `_revealDelaySeconds` 秒
+//      → 放行（`ReleaseArrivalFade()`）→ 白幕才开始退 ⇒ 顺序变成「鼓 → 散云 → 看见沙盘」。
+//      ★ 时间不是手填的：按住多久 = `max(delaySeconds + clip.length)` **算出来的**
+//        ⇒ 以后换鼓（或换更长的鼓）时机自动跟着变，不需要改第二处数字。
+//    · **旧口径（已作废）**：白幕走 `SceneFlowManager.FadeInSeconds`（0.35s）自己的计时，
+//      鼓在后面自管自响 ⇒ 白幕先散完、鼓还在响。
+//    · **想退回旧行为**：把面板上的 `Hold Fade Until Sounds End` **取消勾选**。
+//
+//  ---------------------------------------------------------------------------
 //  ★ 为什么「合」这声鼓必须落在**到达侧**（而不是 intro 场景里的 MapIntroDirector）：
 //    SceneFlowManager 的转场三步（`SceneFlowManager.cs:14-18`）：
 //      ① 淡出 0.35s（FadeOutSeconds）→ ② `LoadSceneAsync(Single)` → ③ 淡入 0.35s（FadeInSeconds）
@@ -44,6 +57,7 @@
 
 using System;
 using UnityEngine;
+using Snowrail.Core;
 
 namespace Snowrail.Intro
 {
@@ -68,6 +82,18 @@ namespace Snowrail.Intro
                  "★ 钟声不在这儿 —— 它是「起」，在 intro 侧的 MapIntroDirector 上。留空的条目不响。")]
         [SerializeField] private Entry[] _sounds = new Entry[2];
 
+        [Header("白幕放行（鼓响完 → 白色才开始消退）")]
+        [Tooltip("勾上（默认）：本组件把转场白幕**按住**，等上面的音效全部响完再放行。\n" +
+                 "★ 按住多久是**自动算**的（delaySeconds + clip.length 的最大值），不用手填。\n" +
+                 "取消勾选 = 退回旧行为（白幕一进场景就开始退，鼓在后面还在响）。")]
+        [SerializeField] private bool _holdFadeUntilSoundsEnd = true;
+
+        [Tooltip("鼓响完之后再等几秒才开始退白。\n" +
+                 "0 = 鼓一停就开始退；\n" +
+                 "负值 = 提前退（例：-1.5 ⇒ 鼓还剩 1.5 秒时白幕就开始散，鼓尾压着画面一起亮起来）。\n" +
+                 "★ 只有勾了上面那一格才起作用。")]
+        [Range(-3f, 3f)] [SerializeField] private float _revealDelaySeconds = 0.2f;
+
         [Header("调试")]
         [Tooltip("响的时候在 Console 打一行 —— 用来确认「加载完毕」这个时刻对不对。")]
         [SerializeField] private bool _logOnFire = true;
@@ -80,8 +106,18 @@ namespace Snowrail.Intro
         private bool[] _fired;
         private bool _done;
 
+        private float _lastSoundEnd;      // 最后一条音效响完的时刻（秒，相对场景激活）
+        private float _revealAt;          // 放行白幕的时刻（unscaledTime）
+        private bool _holdRegistered;     // 已经跟 SceneFlowManager 说过"我按住白幕"
+        private bool _released;           // 已经放行（只放一次）
+
         private void Awake()
         {
+            // ★ 先把「白幕要到什么时候才放行」算出来（跟有没有 AudioSource 无关）：
+            //   最后一条音效响完 + 面板上那个微调 ⇒ 时间是从 clip 长度算的，不是手填的。
+            _lastSoundEnd = LastSoundEndSeconds();
+            _revealAt = Time.unscaledTime + _lastSoundEnd + _revealDelaySeconds;
+
             _source = GetComponent<AudioSource>();
 
             if (_source == null)
@@ -103,6 +139,9 @@ namespace Snowrail.Intro
 
         private void Update()
         {
+            // ★ 放行白幕要单独先跑：音效全部响完之后（_done = true）这一条还得继续盯着。
+            TickReveal();
+
             if (_done || _sounds == null) return;
 
             // 面板上加了/删了条目也跟得上（编辑时改、进 Play 生效）。
@@ -138,6 +177,61 @@ namespace Snowrail.Intro
             }
 
             if (allDone) _done = true;
+        }
+
+        // ---------------------------------------------------------------------
+        //  白幕放行（★ 「鼓响完 → 白色才开始消退」）
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// ★ 把转场白幕按住到"鼓响完"，到点再放行。就算音效已经全部响完也继续盯着这个时刻，
+        /// 所以它必须写在 Update 的 `_done` 早退**之前**。
+        /// 按不住 / 不该按（没勾、没有 clip、拿不到转场服务）时就什么都不做 —— 白幕照旧自己退。
+        /// </summary>
+        private void TickReveal()
+        {
+            if (_released) return;
+
+            // ① 按住：只有一个持有者，只按一次（重复按会刷新保险时限，没必要）。
+            //    没有 AudioSource（= 根本不会响）时不按 —— 免得白屏干等 5 秒。
+            if (_holdFadeUntilSoundsEnd && !_holdRegistered && _source != null && _lastSoundEnd > 0f &&
+                Services.Director is SceneFlowManager flow)
+            {
+                flow.HoldArrivalFade();
+                _holdRegistered = true;
+            }
+
+            // ② 还没到放行时刻：白幕继续被按着。
+            if (Time.unscaledTime < _revealAt) return;
+
+            // ③ 放行：白幕从这一刻起才开始退（= 云开始散）。
+            _released = true;
+            if (_holdRegistered && Services.Director is SceneFlowManager director)
+            {
+                director.ReleaseArrivalFade();
+            }
+
+            if (_logOnFire && _holdRegistered)
+            {
+                Debug.Log("[到达音] 音效已响完（" + _lastSoundEnd.ToString("0.##") +
+                          "s）⇒ 放行白幕，现在开始退白。");
+            }
+        }
+
+        /// <summary>最后一条音效响完的时刻（秒，相对场景激活）；没有 clips 时返回 0。</summary>
+        private float LastSoundEndSeconds()
+        {
+            float end = 0f;
+            if (_sounds == null) return end;
+
+            for (int i = 0; i < _sounds.Length; i++)
+            {
+                var entry = _sounds[i];
+                if (entry.clip == null) continue;
+
+                end = Mathf.Max(end, entry.delaySeconds + entry.clip.length);
+            }
+            return end;
         }
     }
 }
