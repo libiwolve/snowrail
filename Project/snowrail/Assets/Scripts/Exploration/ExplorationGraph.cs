@@ -61,5 +61,16 @@ namespace Snowrail.Exploration
                 if (from.Neighbours[i] == toId) return true;
             return false;
         }
+
+        /// <summary>
+        /// Lets scene installers adopt real landmark transforms as node positions,
+        /// so the art model stays the single source of truth for layout.
+        /// </summary>
+        public bool TrySetNodePosition(string id, Vector3 position)
+        {
+            if (!TryGetNode(id, out var node) || node == null) return false;
+            node.Position = position;
+            return true;
+        }
     }
 }

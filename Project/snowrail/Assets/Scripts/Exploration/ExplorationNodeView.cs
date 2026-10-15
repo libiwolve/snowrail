@@ -12,16 +12,21 @@ namespace Snowrail.Exploration
         [SerializeField] private Color _startColor = new Color(0.35f, 0.85f, 0.55f);
         [SerializeField] private Color _goalColor = new Color(1f, 0.7f, 0.2f);
         [SerializeField] private Color _currentColor = new Color(0.2f, 0.65f, 1f);
+        // Art scenes disable tinting so landmark materials keep their authored look.
+        [SerializeField] private bool _useTint = true;
 
         private Color _baseColor;
 
         public string NodeId => _nodeId;
+
+        public void SetTintEnabled(bool value) => _useTint = value;
+
         public void Configure(string id, bool isStart, bool isGoal)
         {
             _nodeId = id;
             if (_renderer == null) _renderer = GetComponent<Renderer>();
             _baseColor = isStart ? _startColor : isGoal ? _goalColor : _normalColor;
-            SetColor(_baseColor);
+            if (_useTint) SetColor(_baseColor);
         }
 
         private void Start()
@@ -31,7 +36,7 @@ namespace Snowrail.Exploration
             if (system != null)
             {
                 system.NodeMoved += OnNodeMoved;
-                if (_nodeId == system.CurrentNodeId)
+                if (_useTint && _nodeId == system.CurrentNodeId)
                     SetColor(_currentColor);
             }
         }
@@ -49,6 +54,7 @@ namespace Snowrail.Exploration
 
         private void OnNodeMoved(string from, string to)
         {
+            if (!_useTint) return;
             if (_nodeId == to) SetColor(_currentColor);
             else if (_nodeId == from) SetColor(_baseColor);
         }
