@@ -18,6 +18,7 @@ namespace Snowrail.Exploration.MapArt
         private const string MaterialFolder = "Assets/Materials/ExpeditionMap";
         private const string ScenePath = "Assets/Scenes/ExpeditionMap3D.unity";
         private const string ModelPath = "Assets/Models/ExpeditionMap/ExpeditionMap.fbx";
+        private const string CardModelPath = "Assets/Models/ExplorerCard/ExplorerCard.fbx";
 
         // Same layout as ExplorationGraph.BuildDefaultGraph (x, z): vertical
         // scroll, start at the bottom (z = -7) up to the outpost (z = 3.8).
@@ -69,9 +70,10 @@ namespace Snowrail.Exploration.MapArt
                 CreateMaterials();
                 RemapBlenderMaterials(instance);
                 SetupLightingAndCamera();
+                AddPlayableComponents();
                 EditorSceneManager.SaveScene(scene, ScenePath);
                 AssetDatabase.SaveAssets();
-                Debug.Log($"[ExpeditionMapBuilder] Scene saved to {ScenePath} (Blender model)");
+                Debug.Log($"[ExpeditionMapBuilder] Scene saved to {ScenePath} (Blender model, playable)");
                 return;
             }
 
@@ -106,6 +108,37 @@ namespace Snowrail.Exploration.MapArt
                 else if (n.Contains("fire_flame") || n.Contains("fire_Flame")) r.sharedMaterial = Mats["FireGlow"];
                 else if (n.Contains("crack")) r.sharedMaterial = Mats["CrackWhite"];
             }
+        }
+
+        /// <summary>
+        /// Makes the art scene playable: exploration services on the root, and the
+        /// 3D explorer card placed at the start node when the model asset exists.
+        /// At runtime the installer binds node positions to the landmark anchors.
+        /// </summary>
+        private static void AddPlayableComponents()
+        {
+            if (_root.GetComponent<ExplorationGraph>() == null)
+                _root.gameObject.AddComponent<ExplorationGraph>();
+            if (_root.GetComponent<ExplorationSystem>() == null)
+                _root.gameObject.AddComponent<ExplorationSystem>();
+            if (_root.GetComponent<ExpeditionMapPlayableInstaller>() == null)
+                _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
+
+            var cardAsset = AssetDatabase.LoadAssetAtPath<GameObject>(CardModelPath);
+            if (cardAsset == null)
+            {
+                Debug.LogWarning("[ExpeditionMapBuilder] Explorer card model not found at " + CardModelPath +
+                                 "; the installer will use a primitive fallback pawn.");
+                return;
+            }
+            if (_root.Find("ExplorerCard_Pawn") != null) return;
+            var pawn = (GameObject)PrefabUtility.InstantiatePrefab(cardAsset);
+            pawn.name = "ExplorerCard_Pawn";
+            pawn.transform.SetParent(_root, false);
+            // Start node (-0.3, -7.0) + installer ground offset (0, 0.28, -1.0).
+            pawn.transform.localPosition = new Vector3(-0.3f, 0.28f, -8.0f);
+            if (pawn.GetComponent<ExplorationPawnView>() == null)
+                pawn.AddComponent<ExplorationPawnView>();
         }
 
         // ---------- materials ----------
@@ -402,6 +435,8 @@ namespace Snowrail.Exploration.MapArt
             cam.orthographicSize = 7.4f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.12f, 0.1f, 0.09f);
+            // OnMouse* click events are only raised for the MainCamera-tagged camera.
+            cam.gameObject.tag = "MainCamera";
         }
 
         // ---------- helpers ----------

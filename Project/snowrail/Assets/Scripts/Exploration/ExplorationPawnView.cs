@@ -7,8 +7,18 @@ namespace Snowrail.Exploration
     public sealed class ExplorationPawnView : MonoBehaviour
     {
         [SerializeField] private float _moveDuration = 0.35f;
+        // Where the pawn stands relative to the node position. The default keeps
+        // P0 behaviour (hovering above the disc centre); art scenes offset the
+        // pawn to the front rim so it stays clear of landmark geometry.
+        [SerializeField] private Vector3 _groundOffset = new Vector3(0f, 0.65f, 0f);
         private ExplorationSystem _system;
         private Coroutine _moveRoutine;
+
+        public Vector3 GroundOffset
+        {
+            get => _groundOffset;
+            set => _groundOffset = value;
+        }
 
         private void Start()
         {
@@ -29,7 +39,7 @@ namespace Snowrail.Exploration
         private void SnapToNode(string nodeId)
         {
             if (_system != null && _system.TryGetNodePosition(nodeId, out var position))
-                transform.position = position + Vector3.up * 0.65f;
+                transform.position = position + _groundOffset;
         }
 
         private void MoveToNode(string from, string to)
@@ -41,7 +51,7 @@ namespace Snowrail.Exploration
         private IEnumerator SmoothMove(string nodeId)
         {
             if (_system == null || !_system.TryGetNodePosition(nodeId, out var target)) yield break;
-            target += Vector3.up * 0.65f;
+            target += _groundOffset;
             Vector3 start = transform.position;
             float elapsed = 0f;
             while (elapsed < _moveDuration)
