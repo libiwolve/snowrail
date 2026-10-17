@@ -109,6 +109,7 @@ namespace Snowrail.Core
         {
             { GameSceneId.IntroCabin, "intro-cabin" },
             { GameSceneId.InteriorCutaway, "Interior" },
+            { GameSceneId.MainMap, "SandboxMap" },
             { GameSceneId.Exploration, "ExpeditionMap3D" }
         };
 

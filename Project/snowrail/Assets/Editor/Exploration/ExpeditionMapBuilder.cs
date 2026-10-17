@@ -10,7 +10,7 @@ namespace Snowrail.Exploration.MapArt
     /// Builds the "frozen expedition diorama on parchment" 3D map scene.
     /// Landmarks sit at the same coordinates as the P0 exploration graph, so
     /// this map stays structurally consistent with the playable board.
-    /// Run from the menu (Snowrail/Build Expedition Map 3D) or headless via
+    /// Run from the menu (Tools ▸ Snowrail ▸ 探险 ▸ Build Expedition Map 3D) or headless via
     /// -executeMethod Snowrail.Exploration.MapArt.ExpeditionMapBuilder.BuildScene
     /// </summary>
     public static class ExpeditionMapBuilder
@@ -46,7 +46,7 @@ namespace Snowrail.Exploration.MapArt
         private static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
         private static Transform _root;
 
-        [MenuItem("Snowrail/Build Expedition Map 3D")]
+        [MenuItem("Tools/Snowrail/探险/Build Expedition Map 3D")]
         public static void BuildFromMenu() => BuildScene();
 
         public static void BuildScene()

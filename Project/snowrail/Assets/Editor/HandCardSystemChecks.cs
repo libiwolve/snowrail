@@ -24,7 +24,7 @@ namespace Snowrail.Editor
         private static int _passed;
         private static int _failed;
 
-        [MenuItem("Snowrail/Run Hand Card System Checks")]
+        [MenuItem("Tools/Snowrail/卡牌/Run Hand Card System Checks")]
         public static void Run()
         {
             _passed = 0;
