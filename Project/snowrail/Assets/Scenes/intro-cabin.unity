@@ -23585,7 +23585,7 @@ MonoBehaviour:
   _flashStart: 11
   _flashSeconds: 5
   _holdWhiteSeconds: 0.3
-  _nextSceneId: 0
+  _nextSceneId: 4
   _fadeFromWhiteOnStart: 0
   _fadeInSeconds: 0.8
   _buildBlizzard: 1
@@ -44159,6 +44159,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1684245694}
   - component: {fileID: 1684245695}
+  - component: {fileID: 1684245696}
   m_Layer: 0
   m_Name: '[intro]'
   m_TagString: Untagged
@@ -44209,6 +44210,27 @@ MonoBehaviour:
   _arrival: 0
   _hudPrefab: {fileID: 7134522572326074833, guid: 3062e2e048af60a479dd91baa3d1e38b,
     type: 3}
+  _log: 1
+--- !u!114 &1684245696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1684245693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cadcd66f5d66b4b73a60b4a75147a3a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _director: {fileID: 1013203015}
+  _move: {fileID: 2120916466}
+  _label: Stop
+  _size: {x: 300, y: 92}
+  _margin: {x: 56, y: 56}
+  _background: {r: 0.86, g: 0.88, b: 0.93, a: 0.96}
+  _textColor: {r: 0.12, g: 0.11, b: 0.1, a: 1}
+  _showWithoutMove: 0
   _log: 1
 --- !u!1 &1686952218
 GameObject:

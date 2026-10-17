@@ -89,13 +89,22 @@ namespace Snowrail.Exploration
         public void MoveToNode(string nodeId)
         {
             if (!_isExploring) { Debug.Log("[Exploration] Move ignored: not exploring.", this); return; }
-            if (string.IsNullOrEmpty(nodeId) || _graph == null || !_graph.TryGetNode(nodeId, out _)) return;
+            // ★ 原来这两处是静默 return（不打任何日志），"点了没反应"时无法判断卡在哪一环。改成会说话。
+            if (string.IsNullOrEmpty(nodeId) || _graph == null || !_graph.TryGetNode(nodeId, out _))
+            {
+                Debug.LogWarning($"[Exploration] Move ignored: 节点 id '{nodeId}' 为空或不在图里（_graph 是否为空：{_graph == null}）。", this);
+                return;
+            }
             if (Services.Events != null && Services.Events.InChain)
             {
                 Debug.Log("[Exploration] Move ignored while an event chain is active.", this);
                 return;
             }
-            if (nodeId == _currentNodeId) return;
+            if (nodeId == _currentNodeId)
+            {
+                Debug.Log($"[Exploration] Move ignored: 已经站在 '{nodeId}' 上，点的就是当前节点。", this);
+                return;
+            }
             if (!_graph.IsAdjacent(_currentNodeId, nodeId))
             {
                 Debug.Log($"[Exploration] Move rejected: {nodeId} is not adjacent to {_currentNodeId}.", this);

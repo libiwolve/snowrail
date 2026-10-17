@@ -99,7 +99,9 @@ namespace Snowrail.Core
     /// 那是调用方（按钮 / 剧情）的事。以后场景改名、加新场景，只动这张表。
     ///
     /// 没登记的 = 那个场景还没建（或名字还没确认）→ 切过去时只会打一条警告。
-    /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；Exploration / BattleTable / Settlement 还没建。
+    /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
+    /// ★ 2026-10-15：Exploration 已登记 → `ExpeditionMap3D`（P1 起「可直接游玩的美术场景」是正式探险场景；
+    ///   `ExplorationP0` 保留为无美术的 Primitive 原型，直接开场景 Play 仍可用，但不作为切场景目标）。
     /// </summary>
     public static class GameSceneCatalog
     {
@@ -107,7 +109,8 @@ namespace Snowrail.Core
         {
             { GameSceneId.IntroCabin, "intro-cabin" },
             { GameSceneId.InteriorCutaway, "Interior" },
-            { GameSceneId.MainMap,"SandboxMap"}
+            { GameSceneId.MainMap, "SandboxMap" },
+            { GameSceneId.Exploration, "ExpeditionMap3D" }
         };
 
         /// <summary>取 Unity 场景文件名。返回 false = 还没登记。</summary>
