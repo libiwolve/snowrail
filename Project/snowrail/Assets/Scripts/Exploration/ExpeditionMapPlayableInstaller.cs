@@ -63,8 +63,18 @@ namespace Snowrail.Exploration
                 if (anchor.GetComponent<Collider>() == null)
                 {
                     var sphere = anchor.gameObject.AddComponent<SphereCollider>();
-                    sphere.radius = _clickRadius;
+                    // ★★ 关键坑（2026-10-16 定位）：SphereCollider.radius 是**局部**单位，会被
+                    //    transform 的缩放再乘一遍。这个 FBX 的地标锚点 lossyScale = 100
+                    //    （Blender → FBX 的单位换算），直接写 _clickRadius(1.3) 造出来的是
+                    //    **世界半径 130** 的巨球 —— 大到把相机整个吞进去；而 PhysX 的射线
+                    //    **从碰撞体内部出发时不报告命中**，于是 7 个节点的点击会全部静默失效
+                    //    （没有报错、没有警告、没有日志，点上去毫无反应）。
+                    //    所以这里把"想要的世界半径"换算回局部单位再写进去。
+                    float scale = MaxAbsComponent(anchor.lossyScale);
+                    sphere.radius = _clickRadius / Mathf.Max(scale, 0.0001f);
                     sphere.center = Vector3.zero;
+                    Debug.Log($"[ExpeditionMap] 节点 '{node.Id}'：锚点 '{anchor.name}' 缩放 {scale:F2} → " +
+                              $"点击球局部半径 {sphere.radius:F5}（世界半径 {sphere.radius * scale:F2}）。", this);
                 }
                 var view = anchor.GetComponent<ExplorationNodeView>();
                 if (view == null) view = anchor.gameObject.AddComponent<ExplorationNodeView>();
@@ -72,6 +82,10 @@ namespace Snowrail.Exploration
                 view.Configure(node.Id, node.IsStart, node.IsGoal);
             }
         }
+
+        /// <summary>取三分量的最大绝对值 —— 用来把"世界半径"折算成局部半径。</summary>
+        private static float MaxAbsComponent(Vector3 v)
+            => Mathf.Max(Mathf.Abs(v.x), Mathf.Max(Mathf.Abs(v.y), Mathf.Abs(v.z)));
 
         /// <summary>Landmark anchors are exported from Blender as BP_N_&lt;id&gt;_Top.</summary>
         private Transform FindAnchor(string nodeId)

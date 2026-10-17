@@ -49,7 +49,17 @@ namespace Snowrail.Exploration
 
         private void OnMouseDown()
         {
-            if (Services.Exploration != null) Services.Exploration.MoveToNode(_nodeId);
+            // ★ 原来这里是一句静默的 if：Services.Exploration 为空时什么都不做、什么都不打，
+            //   表现就是"点节点毫无反应、Console 干干净净"，极难排查。改成会说话。
+            var system = Services.Exploration;
+            if (system == null)
+            {
+                Debug.LogWarning($"[Exploration] 点击打到了节点 '{_nodeId}'，但 Services.Exploration 为空（探险系统没注册），移动不会执行。", this);
+                return;
+            }
+
+            Debug.Log($"[Exploration] 点击命中节点 '{_nodeId}'，请求移动。", this);
+            system.MoveToNode(_nodeId);
         }
 
         private void OnNodeMoved(string from, string to)
