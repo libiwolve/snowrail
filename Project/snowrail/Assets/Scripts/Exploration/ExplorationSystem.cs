@@ -135,6 +135,8 @@ namespace Snowrail.Exploration
             _isExploring = false;
             ExpeditionExited?.Invoke();
             Debug.Log("[Exploration] Expedition exited.", this);
+            // Interface contract: "end the expedition and return to the train".
+            Services.Director?.RequestSwitch(GameSceneId.MainMap, Color.black);
         }
 
         public bool TryGetNodePosition(string nodeId, out Vector3 position)

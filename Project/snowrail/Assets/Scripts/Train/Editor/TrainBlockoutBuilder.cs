@@ -41,7 +41,7 @@ namespace Snowrail.TrainVisuals.EditorTools
     {
         private const string ScenePath = "Assets/Scenes/TrainBlockout.unity";
         private const string PrefabDir = "Assets/Prefabs/Train";
-        private const string MaterialDir = "Assets/Prefabs/Train/Materials";
+        internal const string MaterialDir = "Assets/Prefabs/Train/Materials";
         private const string OutsideTexturePath = "Assets/Prefabs/Train/OutsideView.renderTexture";
         private const string OutsideWorldName = "OutsideWorld3D";
         private const string OutsideImageName = "OutsideView3D";
@@ -489,12 +489,14 @@ namespace Snowrail.TrainVisuals.EditorTools
             return SavePrefab(go, name);
         }
 
-        private static GameObject Part(string name, Transform parent, Vector3 pos, Vector3 scale, string mat,
-            PrimitiveType type = PrimitiveType.Cube, Vector3 euler = default)
+        // Shared with Interior3DBuilder. Train parts drop their colliders (only whole cars are clickable);
+        // interior walls and furniture keep theirs so the player can't walk through them.
+        internal static GameObject Part(string name, Transform parent, Vector3 pos, Vector3 scale, string mat,
+            PrimitiveType type = PrimitiveType.Cube, Vector3 euler = default, bool keepCollider = false)
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>()); // only whole cars are clickable
+            if (!keepCollider) Object.DestroyImmediate(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localEulerAngles = euler;
@@ -503,7 +505,7 @@ namespace Snowrail.TrainVisuals.EditorTools
             return go;
         }
 
-        private static Material GetMaterial(string name)
+        internal static Material GetMaterial(string name)
         {
             if (Mats.TryGetValue(name, out var cached)) return cached;
 
@@ -531,14 +533,19 @@ namespace Snowrail.TrainVisuals.EditorTools
                 "Ground" => new Color(0.66f, 0.7f, 0.78f),
                 "Pine" => new Color(0.2f, 0.27f, 0.28f),
                 "Rock" => new Color(0.42f, 0.45f, 0.52f),
+                "Player" => new Color(0.85f, 0.55f, 0.2f),
+                "Npc" => new Color(0.45f, 0.55f, 0.65f),
+                "Fire" => new Color(1f, 0.4f, 0.1f),
                 _ => Color.magenta,
             };
             mat.SetColor("_BaseColor", c);
             mat.SetFloat("_Smoothness", 0f);
-            if (name == "Lamp")
+            if (name == "Lamp" || name == "Fire")
             {
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", c * 2f);
+                // Without this the flag stays EmissiveIsBlack and URP strips _EMISSION when it re-validates the material.
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             EditorUtility.SetDirty(mat);
 
@@ -546,7 +553,7 @@ namespace Snowrail.TrainVisuals.EditorTools
             return mat;
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             int slash = path.LastIndexOf('/');
