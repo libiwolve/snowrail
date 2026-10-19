@@ -1,4 +1,4 @@
-// =============================================================================
+﻿// =============================================================================
 //  HexTreeScatterTool.cs —— 装饰层的编辑器入口
 //
 //  菜单 Tools ▸ Snowrail ▸ 装饰层 ▸ 生成装饰树
@@ -17,48 +17,8 @@ using UnityEngine;
 
 public static class HexTreeScatterTool
 {
-    private const string TexDir = "Assets/Art/Decor/Trees";
     private const string MatDir = "Assets/Materials/Decor";
     private const string HolderName = "Decor_Trees";
-
-    [MenuItem("Tools/Snowrail/装饰层/生成装饰树")]
-    public static void Build()
-    {
-        HexGrid grid = Object.FindObjectOfType<HexGrid>();
-        if (grid == null)
-        {
-            Debug.LogError("[装饰树] 当前场景里没有 HexGrid，先打开 SandboxMap。");
-            return;
-        }
-
-        Material[] mats = EnsureMaterials(3);
-        if (mats == null) return;
-
-        Transform holder = grid.transform.Find(HolderName);
-        GameObject go;
-        if (holder == null)
-        {
-            go = new GameObject(HolderName);
-            go.transform.SetParent(grid.transform, false);
-            Undo.RegisterCreatedObjectUndo(go, "生成装饰树");
-        }
-        else
-        {
-            go = holder.gameObject;
-        }
-
-        HexTreeScatter scatter = go.GetComponent<HexTreeScatter>();
-        if (scatter == null)
-        {
-            scatter = Undo.AddComponent<HexTreeScatter>(go);
-        }
-        scatter.variants = mats;
-        scatter.Rebuild();
-
-        EditorUtility.SetDirty(go);
-        Selection.activeGameObject = go;
-        Debug.Log("[装饰树] 完成。想重撒换 HexTreeScatter 上的 seed；想调密度改 snowCount / grassCount。", go);
-    }
 
     /// <summary>把已经挂在场景里的 HexTreeScatter 参数刷成当前推荐值并重撒。
     /// 为什么要这个菜单：字段值一旦序列化进场景，改代码里的默认值对已有组件不生效，
@@ -88,26 +48,21 @@ public static class HexTreeScatterTool
         }
 
         Undo.RecordObject(s, "重置装饰树参数");
-        s.widthMin = 0.46f;
-        s.widthMax = 0.72f;
-        s.heightRatio = 1.45f;
-        s.minDistance = 0.34f;
+        s.minDistance = 0.55f;
         s.cloudRadius = 1.05f;
-        s.snowCount = 8;
-        s.grassCount = 5;
-        s.standardCount = 2;
         s.sink = 0.02f;
-        s.sunDirection = new Vector3(0.35f, 0.80f, 0.45f);
-        s.backShade = 0.72f;
-        s.verticalShade = 0.22f;
+        s.treeHeight = 1.2f;
+        s.mergeBlockCells = 4;
         s.forestCoverage = 0.22f;
         s.forestPatchCells = 11f;
         s.forestEdge = 0.15f;
-        s.forestCoreCount = 16;
-        s.forestEdgeCount = 5;
+        s.forestPerCellMin = 5;
+        s.forestPerCellMax = 6;
         s.wildCount = 1;
-        s.forestGroundRadius = 0.95f;
-        s.treeFootRadius = 0.62f;
+        s.wildChance = 0.35f;
+        s.treeFootHexScale = 0.98f;
+        s.enableForestGround = true;
+        s.forestGroundRadius = 0.96f;
         EditorUtility.SetDirty(s);
 
         s.Rebuild();
@@ -165,36 +120,25 @@ public static class HexTreeScatterTool
         s.treeMesh = mesh;
         s.treeMaterial = mat;
         s.treeHeight = 1.2f;
-        s.densityScale3D = 0.8f;
-        s.splitByChunk = true;
         s.mergeBlockCells = 4;
 
-        // 森林分布 + LOD 的推荐起点：看起来三成地块是林地，林地核心每格 16 棵，拉远到一格不足 30 像素换林冠色块
+        // 森林分布：看起来两三成地块是林地，林地核心每格 16 棵，荒野 35% 的格子才抽一棵
         s.forestCoverage = 0.22f;
         s.forestPatchCells = 11f;
         s.forestSeed = 7788;
         s.forestEdge = 0.15f;
-        s.forestCoreCount = 16;
-        s.forestEdgeCount = 5;
+        s.forestPerCellMin = 5;
+        s.forestPerCellMax = 6;
         s.wildCount = 1;
-        s.enableLod = false;          // 先不做 LOD：编辑时 Scene 相机离得远会把树整片关掉，看着像「树没了」
-        s.lodHideCellPixels = 30f;
-        s.lodHysteresis = 6f;
+        s.wildChance = 0.35f;
         s.enableForestGround = true;
-        s.forestGroundRadius = 0.95f;
+        s.forestGroundRadius = 0.96f;
 
         Material canopy = EnsureCanopyMaterial();
-        if (canopy != null)
-        {
-            s.canopyMaterial = canopy;
-            s.forestGroundMaterial = canopy;   // 地面绿跟着林子走，和林冠同一色
-        }
+        if (canopy != null) s.forestGroundMaterial = canopy;   // 地面绿跟着林子走
 
         Material[] variantMats = Ensure3DVariantMaterials(mat);
         if (variantMats != null && variantMats.Length > 0) s.treeVariantMaterials = variantMats;
-
-        Material foot = EnsureFlatMaterial("Tree3DFoot.mat", new Color(0.090f, 0.130f, 0.115f, 1f), "树脚接触片");
-        if (foot != null) s.treeFootMaterial = foot;
 
         // 树脚六边形片：三档深浅，按「这一格实际种了几棵树 / 这格的目标树数」自动选档，
         // 于是「林子越密、地面越暗」是画出来的，而不是靠圆片重叠叠出来的。
@@ -211,7 +155,7 @@ public static class HexTreeScatterTool
         EditorUtility.SetDirty(go);
         Selection.activeGameObject = go;
         Debug.Log("[装饰树·3D] 已切到 3D 松树：一棵 " + (mesh.triangles.Length / 3)
-                  + " 三角面，按 Chunk 合成一份 mesh。", go);
+                  + " 三角面，按林地块合成 mesh。", go);
     }
 
     /// <summary>找到场景里的装饰树组件（挂在 HexGrid 下名为 Decor_Trees 的物体上）。</summary>
@@ -381,7 +325,7 @@ public static class HexTreeScatterTool
         {
             new Color(1.00f, 1.00f, 1.00f, 1f),   // A 原色
             new Color(0.78f, 0.90f, 0.96f, 1f),   // B 更冷、压暗（阴影里的树）
-            new Color(1.26f, 1.18f, 1.02f, 1f),   // C 更亮、微暖（向阳的树）
+            new Color(0.86f, 0.94f, 0.90f, 1f),   // C 略亮但要冷：偏青灰，绝不能偏黄
         };
 
         Material[] result = new Material[tints.Length];
@@ -413,9 +357,12 @@ public static class HexTreeScatterTool
     {
         Color[] tiers =
         {
-            new Color(0.430f, 0.490f, 0.450f, 1f),   // 浅：荒野零星几棵，只求把枝缝的白点压掉一点
-            new Color(0.265f, 0.350f, 0.300f, 1f),   // 中：林子边缘
-            new Color(0.135f, 0.210f, 0.175f, 1f),   // 深：林地核心，密不透风
+            new Color(0.880f, 0.905f, 0.895f, 1f),   // 1 棵：几乎和雪地一色，只把枝缝里的白点压住
+            new Color(0.700f, 0.760f, 0.720f, 1f),   // 2 棵起：淡灰绿
+            new Color(0.520f, 0.630f, 0.545f, 1f),   // 4 棵起：林缘外围
+            new Color(0.340f, 0.470f, 0.385f, 1f),   // 6 棵起：林缘
+            new Color(0.205f, 0.335f, 0.265f, 1f),   // 9 棵起：林地核心外围
+            new Color(0.115f, 0.225f, 0.175f, 1f),   // 12 棵以上：核心，密不透风
         };
 
         Material[] result = new Material[tiers.Length];
@@ -426,50 +373,4 @@ public static class HexTreeScatterTool
         return result;
     }
 
-    private static readonly string[] Textures = { "tree_a.png", "tree_b.png", "tree_c.png" };
-
-    private static Material[] EnsureMaterials(int count)
-    {
-        Directory.CreateDirectory(Path.Combine(Application.dataPath, "Materials/Decor"));
-
-        Shader shader = Shader.Find("Snowrail/TreeBillboard");
-        if (shader == null)
-        {
-            Debug.LogError("[装饰树] 找不到 Shader Snowrail/TreeBillboard，确认 Assets/Shaders/HexTreeBillboard.shader 已导入。");
-            return null;
-        }
-
-        Material[] result = new Material[count];
-        for (int i = 0; i < count; i++)
-        {
-            string letter = ((char)('A' + i)).ToString();
-            string matPath = MatDir + "/TreeDecor_" + letter + ".mat";
-            string texPath = TexDir + "/" + Textures[i % Textures.Length];
-
-            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-            if (tex == null)
-            {
-                Debug.LogError("[装饰树] 找不到贴图 " + texPath);
-                return null;
-            }
-
-            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-            if (mat == null)
-            {
-                mat = new Material(shader);
-                mat.SetTexture("_MainTex", tex);
-                AssetDatabase.CreateAsset(mat, matPath);
-            }
-            else if (mat.shader != shader)
-            {
-                mat.shader = shader;
-                mat.SetTexture("_MainTex", tex);
-                EditorUtility.SetDirty(mat);
-            }
-            result[i] = mat;
-        }
-
-        AssetDatabase.SaveAssets();
-        return result;
-    }
 }

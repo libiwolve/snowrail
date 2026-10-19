@@ -24,64 +24,43 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class HexTreeScatter : MonoBehaviour
 {
-    [Header("材质（按变体顺序，一般 A/B/C 三个）")]
-    public Material[] variants = new Material[0];
-
     [Header("撒点")]
     [Tooltip("随机种子。同一个种子 = 逐棵一模一样的结果；换个数字就换一片林子。")]
     public int seed = 20261017;
 
     [Tooltip("同一格内两棵树的最小间距（米）。格心间距是 1.732，0.34 左右比较自然。")]
-    public float minDistance = 0.34f;
+    public float minDistance = 0.55f;
 
     [Tooltip("撒点圆半径（米）。必须大于内切圆 0.866，才会越界连片、不出蜂窝网。")]
     public float cloudRadius = 1.05f;
-
-    [Header("密度：每格最多几棵")]
-    public int snowCount = 8;        // 雪原：成林
-    public int grassCount = 5;       // 草地：疏林
-    public int standardCount = 2;    // 裸地/石地：零星
-
-    [Header("尺寸（米）")]
-    [Tooltip("树宽下限/上限。一格宽 1.732，0.46~0.72 就是格宽的 27%~42%（试片里 0.63 那一版最像）。")]
-    public float widthMin = 0.46f;
-    public float widthMax = 0.72f;
-
-    [Tooltip("高 / 宽。树贴图本身是 3:5 的竖长条，1.45 左右看着舒服。")]
-    public float heightRatio = 1.45f;
-
-    [Header("体积感（面片是平的，全靠这两条假明暗撑起来）")]
-    [Tooltip("假想的太阳方向（世界空间）。十字面片两块朝向不同，按这个方向算出不同亮度 ⇒ 一眼就有立体感。")]
-    public Vector3 sunDirection = new Vector3(0.35f, 0.80f, 0.45f);
-
-    [Tooltip("背光面保留多少亮度。0.72 = 背光的树只有迎光面的 72%，太大就没对比、太小发黑。")]
-    [Range(0.4f, 1f)]
-    public float backShade = 0.72f;
-
-    [Tooltip("树顶比树底亮多少。饥荒那种手绘感靠这个「上亮下暗」撑体积。")]
-    [Range(0f, 0.5f)]
-    public float verticalShade = 0.22f;
 
     [Header("落位")]
     [Tooltip("往地里压多少，防止悬空。")]
     public float sink = 0.02f;
 
-    [Header("3D 模式（留空 = 走面片模式）")]
-    [Tooltip("3D 树的网格。填 Assets/Models/Props/pine_snow.glb 展开后的网格（620 面，pivot 在底面中心）。")]
+    [Header("铁轨避让")]
+    [Tooltip("铁轨节点来源：把场景里挂 PathPointManager 的物体拖进来。留空会在重建时自动找。")]
+    public MonoBehaviour railPath;
+
+    [Tooltip("离铁轨中心线小于这个距离的树一律不种（世界单位，一格宽约 1.73）。")]
+    [Range(0f, 1.5f)] public float railClear = 0.55f;
+
+    [Tooltip("railClear 到这个距离之间是「稀疏带」：只保留一部分树，出了这个距离恢复正常密度。")]
+    [Range(0.2f, 2.5f)] public float railFade = 1.15f;
+
+    [Tooltip("稀疏带里保留多少比例的树。0 = 全清成一条宽走廊，1 = 等于不避让。")]
+    [Range(0f, 1f)] public float railFadeKeep = 0.35f;
+
+
+    [Header("3D 树（留空 = 什么都不生成）")]
+    [Tooltip("树的网格。菜单「用 3D 松树」会自动填 Assets/Models/Props/pine_snow.fbx。")]
     public Mesh treeMesh;
 
-    [Tooltip("3D 树的材质。用 glb 自带的那个材质即可。")]
+    [Tooltip("树的材质。菜单会自动填。")]
     public Material treeMaterial;
 
-    [Tooltip("3D 树的目标高度（米）。一格宽 1.732，0.80~0.90 大约到格宽的 46%~52%。")]
+    [Tooltip("树的目标高度（米）。一格宽 1.732，0.80~0.90 大约到格宽的 46%~52%。")]
     public float treeHeight = 0.85f;
-
-    [Tooltip("3D 模式的密度倍率：3D 树有体积，同样棵数会比面片显得挤，0.4~0.5 比较自然。")]
-    [Range(0.05f, 1.5f)]
-    public float densityScale3D = 0.45f;
-
-    [Tooltip("按 Chunk（每个格子的父物体）分别合并 mesh，配合视锥剔除。关掉就整张图合并成一份。")]
-    public bool splitByChunk = true;
 
     [Tooltip("合并块的大小（格）：4 = 每 4×4 格合成一份 mesh。块越小剔除越精细，draw call 越多。")]
     [Range(1, 24)] public int mergeBlockCells = 4;
@@ -105,58 +84,39 @@ public class HexTreeScatter : MonoBehaviour
     [Range(0.02f, 0.6f)]
     public float forestEdge = 0.15f;
 
-    [Header("每格树数（林地核心 / 林缘 / 荒野）")]
-    [Tooltip("林地核心：密到看不见地面，这才是「航拍大树林」的观感。")]
-    public int forestCoreCount = 16;
-    [Tooltip("林缘：往里能看到地面，往外是零星的几棵。")]
-    public int forestEdgeCount = 5;
+    [Header("每格树数（林地随机区间 / 荒野）")]
+    [Tooltip("林地格最少长几棵。一格随机落 5~6 棵、格子连成片之后就是密林。")]
+    public int forestPerCellMin = 5;
+    [Tooltip("林地格最多长几棵。想更密就把上下限一起抬。")]
+    public int forestPerCellMax = 6;
     [Tooltip("荒野：只有孤零零几棵。")]
     public int wildCount = 1;
 
     [Tooltip("荒野格长树的概率：荒野不是「一格一棵」满地图撒豆子，而是三三两两成小丛。")]
     [Range(0f, 1f)] public float wildChance = 0.35f;
 
-    [Header("LOD（按屏幕像素切，不按绝对距离 —— 缩放视角时观感才一致）")]
-    [Tooltip("开关 LOD。默认关：编辑时在 Scene 视图里相机离得远，会把树整片关掉、只剩地面片（看着像「树没了」）。等地图定稿再开。")]
-    public bool enableLod = false;
+    /// <summary>树脚分档的棵数门槛：第 i 档从第 FootTierFrom[i] 棵开始，
+    /// 颜色从白（一棵，几乎看不出来）到林地绿（十几棵，密不透风）的离散阶梯。
+    /// 档数由 treeFootMaterials 的长度决定（现在 6 档），改颜色只需改材质。</summary>
+    private static readonly int[] FootTierFrom = { 1, 2, 4, 6, 9, 12 };
 
-    [Tooltip("一格在屏幕上小于这个像素宽 ⇒ 整块的树关掉，只留贴地林冠色块（远看仍是一片深绿）。")]
-    public float lodHideCellPixels = 30f;
-
-    [Tooltip("滞回带，防止镜头在阈值附近抖时来回闪。")]
-    public float lodHysteresis = 6f;
-
-    [Tooltip("远处代替树的林冠材质（深绿、无光、双面）。留空则由菜单自动建 TreeCanopy.mat。")]
-    public Material canopyMaterial;
-
-    [Header("3D 树的层次（治「一地同色小黑点」）")]
+    [Header("树的层次（治「一地同色小黑点」）")]
     [Tooltip("三档树材质：同一张贴图、不同 _BaseColor 色调。按树序轮换，远看不会是一地同色。留空 = 全用 treeMaterial。")]
     public Material[] treeVariantMaterials;
 
-    [Tooltip("树脚下的深色接触片材质（旧：每棵树一个圆片）。现在改用「按格子铺六边形片」，见下面 treeFootMaterials。留空 = 不生成。")]
-    public Material treeFootMaterial;
-
-    [Tooltip("树脚六边形片的三档材质（浅 / 中 / 深），按「这一格实际种了几棵树 / 这格的目标树数」分档。留空 = 不生成树脚。")]
+    [Tooltip("树脚六边形片的三档材质（浅 / 中 / 深），按「这一格实际种了几棵树」的绝对数分档。留空 = 不生成树脚。")]
     public Material[] treeFootMaterials;
 
     [Tooltip("树脚六边形片的半径系数（× 格宽）。1.0 = 正好铺满整格；略小于 1 会露出格缝。")]
     [Range(0.6f, 1.05f)]
     public float treeFootHexScale = 0.98f;
 
-    [Tooltip("这一格种到几棵开始用「中」档颜色（绝对棵数，不是比例）。")]
-    public int footMidFrom = 4;
 
-    [Tooltip("这一格种到几棵开始用「深」档颜色（绝对棵数）。")]
-    public int footDeepFrom = 9;
-
-    [Tooltip("接触片半径系数（× 树自身宽度）。0.6 左右刚好压在枝影范围内，太大就成黑饼了。")]
-    [Range(0.3f, 1.2f)]
-    public float treeFootRadius = 0.62f;
-
+    [Header("林地地面片")]
     [Tooltip("林地地面片总开关。只铺林地核心（不给林缘铺），否则整张图会被一片深绿吃掉。")]
     public bool enableForestGround = true;
 
-    [Tooltip("林地地面片的材质。让「绿」跟着林子走，而不是跟着 Grass 地块类型走。留空则退回 canopyMaterial。")]
+    [Tooltip("林地地面片的材质。让「绿」跟着林子走，而不是跟着 Grass 地块类型走。留空 = 不铺。")]
     public Material forestGroundMaterial;
 
     [Tooltip("林地预览用的亮色材质（菜单「预览林地格子」会用到）。")]
@@ -166,12 +126,6 @@ public class HexTreeScatter : MonoBehaviour
     [Range(0.5f, 1.1f)]
     public float forestGroundRadius = 0.96f;
 
-    // LOD 运行时缓存（Rebuild 时填，按 Chunk 一块一条）
-    [SerializeField] private MeshRenderer[] lodTrees;
-    [SerializeField] private MeshRenderer[] lodCanopy;
-    [SerializeField] private Vector3[] lodCenters;
-    [SerializeField] private bool[] lodFar;
-
     private const float CellWidth = 1.732f;   // 六边形格心间距（世界单位）
 
     private const string ChildPrefix = "Trees_";
@@ -180,122 +134,12 @@ public class HexTreeScatter : MonoBehaviour
     [ContextMenu("重新生成装饰树")]
     public void Rebuild()
     {
-        if (treeMesh != null && treeMaterial != null)
+        if (treeMesh == null || treeMaterial == null)
         {
-            Rebuild3D();
+            Debug.LogWarning("[装饰树] 没填 treeMesh / treeMaterial。跑一遍菜单 Tools ▸ Snowrail ▸ 装饰层 ▸ 用 3D 松树。", this);
             return;
         }
-
-        if (variants == null || variants.Length == 0)
-        {
-            Debug.LogWarning("[装饰树] 没有材质，先跑一遍菜单 Tools ▸ Snowrail ▸ 装饰层 ▸ 生成装饰树。", this);
-            return;
-        }
-
-        HexTile[] tiles = Object.FindObjectsOfType<HexTile>();
-        if (tiles == null || tiles.Length == 0)
-        {
-            Debug.LogWarning("[装饰树] 场景里找不到 HexTile，啥也没做。", this);
-            return;
-        }
-
-        ClearChildren();
-
-        int n = variants.Length;
-        var verts = new List<Vector3>[n];
-        var uvs = new List<Vector2>[n];
-        var cols = new List<Color>[n];
-        var tris = new List<int>[n];
-        for (int i = 0; i < n; i++)
-        {
-            verts[i] = new List<Vector3>();
-            uvs[i] = new List<Vector2>();
-            cols[i] = new List<Color>();
-            tris[i] = new List<int>();
-        }
-
-        int total = 0;
-        Vector3[] accepted = new Vector3[64];
-
-        // ★ 关键：格子坐标是「世界坐标」，但顶点是写进 mesh 的「本地坐标」。
-        //   Decor_Trees 挂在 HexGrid（某个 Chunk）下面，而 Chunk 又在 MapManager / Manager 下面，
-        //   这一串父级的位移加起来有几十米 —— 直接拿世界坐标当本地坐标用，树会被整个家族再平移一次，
-        //   于是"树飘到别的地方去了"。所以这里先取一个世界→本地的矩阵，逐顶点换算。
-        Matrix4x4 toLocal = transform.worldToLocalMatrix;
-
-        foreach (HexTile tile in tiles)
-        {
-            if (tile == null) continue;
-
-            int want = CountFor(tile.tileType);
-            if (want <= 0) continue;
-
-            // 每格一个独立随机流：由种子 + 格坐标派生 ⇒ 地图重生成后树不会乱跳
-            System.Random rnd = new System.Random(
-                seed ^ (tile.offsetCoordinate.x * 73856093) ^ (tile.offsetCoordinate.y * 19349663));
-
-            Vector3 center = tile.transform.position;
-            center.y -= sink;
-
-            int placed = 0;
-            int attempts = want * 16;
-            for (int a = 0; a < attempts && placed < want; a++)
-            {
-                // 撒点：半径上做 sqrt 变换，让点在圆内均匀分布（否则全挤在中心）
-                double ang = rnd.NextDouble() * Mathf.PI * 2.0;
-                double rad = Mathf.Sqrt((float)rnd.NextDouble()) * cloudRadius;
-                Vector3 p = new Vector3(
-                    center.x + (float)(System.Math.Cos(ang) * rad),
-                    center.y,
-                    center.z + (float)(System.Math.Sin(ang) * rad));
-
-                // 最小间距（泊松式拒绝）：防止两棵树叠成一张黑团
-                bool tooClose = false;
-                for (int k = 0; k < placed; k++)
-                {
-                    if ((accepted[k] - p).sqrMagnitude < minDistance * minDistance) { tooClose = true; break; }
-                }
-                if (tooClose) continue;
-
-                if (placed < accepted.Length) accepted[placed] = p;
-                placed++;
-
-                float w = Mathf.Lerp(widthMin, widthMax, (float)rnd.NextDouble());
-                float h = w * heightRatio * Mathf.Lerp(0.9f, 1.15f, (float)rnd.NextDouble());
-                float yaw = (float)(rnd.NextDouble() * 360.0);
-                float shade = Mathf.Lerp(0.86f, 1.10f, (float)rnd.NextDouble());
-
-                int v = rnd.Next(n);
-                AddCross(verts[v], uvs[v], cols[v], tris[v], p, w, h, yaw, shade, toLocal,
-                         sunDirection, backShade, verticalShade);
-                total++;
-            }
-        }
-
-        for (int i = 0; i < n; i++)
-        {
-            if (verts[i].Count == 0) continue;
-            Mesh m = new Mesh();
-            m.name = ChildPrefix + i;
-            m.SetVertices(verts[i]);
-            m.SetUVs(0, uvs[i]);
-            m.SetColors(cols[i]);
-            m.SetTriangles(tris[i], 0);
-            m.RecalculateBounds();
-
-            GameObject go = new GameObject(ChildPrefix + i);
-            go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = m;
-            MeshRenderer mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = variants[i];
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-#if UNITY_EDITOR
-            if (!Application.isPlaying) UnityEditor.Undo.RegisterCreatedObjectUndo(go, "生成装饰树");
-#endif
-        }
-
-        Debug.Log(string.Format("[装饰树] {0} 格 → {1} 棵，合并成 {2} 个 mesh。", tiles.Length, total, n), this);
+        Rebuild3D();
     }
 
     // ── 林地预览：把「哪些格被判定成林地」直接画出来 ────────────────────────────
@@ -330,21 +174,9 @@ public class HexTreeScatter : MonoBehaviour
         List<Vector3> vs = pv["preview"];
         List<int> ts = pt["preview"];
         if (vs.Count == 0) { Debug.Log("[林地预览] 没有林地格。", this); return; }
+        if (forestPreviewMaterial == null) { Debug.LogWarning("[林地预览] 没填 forestPreviewMaterial。", this); return; }
 
-        Mesh m = new Mesh();
-        m.name = PreviewName;
-        m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-        m.SetVertices(vs);
-        m.SetTriangles(ts, 0);
-        m.RecalculateBounds();
-
-        GameObject go = new GameObject(PreviewName);
-        go.transform.SetParent(transform, false);
-        go.AddComponent<MeshFilter>().sharedMesh = m;
-        MeshRenderer mr = go.AddComponent<MeshRenderer>();
-        mr.sharedMaterial = forestPreviewMaterial;
-        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        mr.receiveShadows = false;
+        EmitMesh(PreviewName, vs, ts, forestPreviewMaterial, "林地预览");
 
         Debug.Log(string.Format(
             "[林地预览] 共 {0} 格（核心 {1} / 林缘 {2}，占全图 {3:P0}）。调 forestCoverage / forestPatchCells 看这块亮绿怎么变。",
@@ -451,20 +283,23 @@ public class HexTreeScatter : MonoBehaviour
         // 圆片还会互相重叠成一坨、密度越高越黑，读不出「这片林子密」这个信息。
         var keyOf = new Dictionary<HexTile, string>();
         var placedOf = new Dictionary<HexTile, int>();
-        var wantOf = new Dictionary<HexTile, int>();
         int total = 0;
+        int railSkipped = 0;
         Vector3[] accepted = new Vector3[64];
 
         // 先算「哪片林子是哪片」：同一片林地连成一个块，mesh 的包围盒天然只盖住林子本身。
         // 光按 Chunk 切的话，一块 mesh 会把整块 Chunk（49 格）都圈进去，看着就"一个 mesh 顶半张地图"。
         int[] patchOf = BuildForestPatches(tiles, field);
 
+        // 铁轨中心线：火车沿着 waypoints 的格心走，所以"避让"就是离这条折线太近的树不种。
+        List<Vector3> rail = CollectRailPoints();
+
         for (int ti = 0; ti < tiles.Length; ti++)
         {
             HexTile tile = tiles[ti];
             if (tile == null) continue;
 
-            int want = WantFor(tile, field, true);
+            int want = WantFor(tile, field);
             if (want <= 0) continue;
 
             // 分组：林地片 id + 块坐标。片保证「只覆盖林子」，块保证「一片林子也别太大」。
@@ -507,6 +342,11 @@ public class HexTreeScatter : MonoBehaviour
                     center.y,
                     center.z + (float)(System.Math.Sin(ang) * rad));
 
+                // 铁轨避让：路基上不种，靠近铁轨的一段只留一部分
+                float dRail = RailDistance(p, rail);
+                if (dRail < railClear) { railSkipped++; continue; }
+                if (dRail < railFade && (float)rnd.NextDouble() > railFadeKeep) { railSkipped++; continue; }
+
                 bool tooClose = false;
                 for (int k = 0; k < placed && k < accepted.Length; k++)
                 {
@@ -516,17 +356,26 @@ public class HexTreeScatter : MonoBehaviour
                 if (placed < accepted.Length) accepted[placed] = p;
                 placed++;
 
-                // 大小拉开到 0.78~1.26：全一样大的树，再密也像复制粘贴
-                float s = scale * Mathf.Lerp(0.78f, 1.26f, (float)rnd.NextDouble());
+                // 大小拉开到 0.80~1.45：全一样大的树，再密也像复制粘贴
+                float s = scale * Mathf.Lerp(0.80f, 1.45f, (float)rnd.NextDouble());
+                // 再叠一层独立的「身高压扁/拔高」（±12%）—— 只动竖直轴，粗细则由 s 管。
+                // 目的：让每棵树的白尖大小、高度都不一样，密集的小白点才不会被眼睛读成一片。
+                float hj = Mathf.Lerp(0.88f, 1.12f, (float)rnd.NextDouble());
                 float yaw = (float)(rnd.NextDouble() * 360.0);
                 int vi = rnd.Next(variantCount);
 
                 CombineInstance ci = new CombineInstance();
                 ci.mesh = treeMesh;
                 ci.subMeshIndex = 0;
+                // 缩放是「先缩放、再旋转、后平移」，所以 scale 挂在模型本地轴上 ——
+                // 竖直抖动必须乘在**本地竖轴**（upAxis）那个分量上，乘错了方向会把树横向压扁。
+                Vector3 sc = Vector3.one * s;
+                if (upAxis == 1) sc.y *= hj;
+                else if (upAxis == 2) sc.z *= hj;
+                else sc.x *= hj;
                 // 先立正（stand），再绕世界竖直轴随机转向（yaw）—— 顺序反了就会放倒
                 Quaternion rot = Quaternion.Euler(0f, yaw, 0f) * stand;
-                ci.transform = toLocal * Matrix4x4.TRS(p, rot, Vector3.one * s);
+                ci.transform = toLocal * Matrix4x4.TRS(p, rot, sc);
                 slots[vi].Add(ci);
 
                 total++;
@@ -534,13 +383,12 @@ public class HexTreeScatter : MonoBehaviour
 
             keyOf[tile] = key;
             placedOf[tile] = placed;
-            wantOf[tile] = want;
         }
 
         // 林地地面片：让「绿」跟着林子走，而不是跟着 Grass 地块类型走。
         // 这两件事不解耦，草地边界和林子边界就永远对不上 —— 玩家会读成「地面是画上去的、树是贴上去的」。
         // 用圆片而不是六边形：相邻圆片天然重叠，不会像六边形那样在格缝里漏出地面。
-        Material groundMat = forestGroundMaterial != null ? forestGroundMaterial : canopyMaterial;
+        Material groundMat = forestGroundMaterial;
         int canopyTiles = 0;
         if (groundMat != null && enableForestGround)
         {
@@ -563,25 +411,7 @@ public class HexTreeScatter : MonoBehaviour
 
             List<Vector3> gvv = gv["ground"];
             if (gvv.Count > 0)
-            {
-                Mesh gm = new Mesh();
-                gm.name = ChildPrefix + "ForestGround";
-                gm.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-                gm.SetVertices(gvv);
-                gm.SetTriangles(gt["ground"], 0);
-                gm.RecalculateBounds();
-
-                GameObject ggo = new GameObject(gm.name);
-                ggo.transform.SetParent(transform, false);
-                ggo.AddComponent<MeshFilter>().sharedMesh = gm;
-                MeshRenderer gmr = ggo.AddComponent<MeshRenderer>();
-                gmr.sharedMaterial = groundMat;
-                gmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                gmr.receiveShadows = false;
-#if UNITY_EDITOR
-                if (!Application.isPlaying) UnityEditor.Undo.RegisterCreatedObjectUndo(ggo, "生成装饰树");
-#endif
-            }
+                EmitMesh(ChildPrefix + "ForestGround", gvv, gt["ground"], groundMat, "生成装饰树");
         }
 
         int meshes = 0;
@@ -603,8 +433,12 @@ public class HexTreeScatter : MonoBehaviour
 
                 // ★ 分档必须按「这格实际种了几棵树」的**绝对数**，不能按 placed/want 的比例：
                 //   荒野格 want=1，种 1 棵就是 100%「满」，会跟林地核心 16 棵一个色 —— 密度信息直接废掉。
-                int tier = placed >= footDeepFrom ? 2 : (placed >= footMidFrom ? 1 : 0);
-                if (tier > treeFootMaterials.Length - 1) tier = treeFootMaterials.Length - 1;
+                int tier = 0;
+                int steps = Mathf.Min(FootTierFrom.Length, treeFootMaterials.Length);
+                for (int t = 0; t < steps; t++)
+                {
+                    if (placed >= FootTierFrom[t]) tier = t;
+                }
                 if (treeFootMaterials[tier] == null) tier = 0;
 
                 string fk = k + "|T" + tier;
@@ -624,23 +458,8 @@ public class HexTreeScatter : MonoBehaviour
             List<Vector3> fvv = footHexV[fk];
             if (fvv.Count == 0) continue;
 
-            Mesh fm = new Mesh();
-            fm.name = ChildPrefix + "Foot_" + fk.Replace("|", "_");
-            fm.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            fm.SetVertices(fvv);
-            fm.SetTriangles(footHexT[fk], 0);
-            fm.RecalculateBounds();
-
-            GameObject fgo = new GameObject(fm.name);
-            fgo.transform.SetParent(transform, false);
-            fgo.AddComponent<MeshFilter>().sharedMesh = fm;
-            MeshRenderer fmr = fgo.AddComponent<MeshRenderer>();
-            fmr.sharedMaterial = treeFootMaterials[footTier[fk]];
-            fmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            fmr.receiveShadows = false;
-#if UNITY_EDITOR
-            if (!Application.isPlaying) UnityEditor.Undo.RegisterCreatedObjectUndo(fgo, "生成装饰树");
-#endif
+            EmitMesh(ChildPrefix + "Foot_" + fk.Replace("|", "_"), fvv, footHexT[fk],
+                     treeFootMaterials[footTier[fk]], "生成装饰树");
             meshes++;
         }
 
@@ -651,8 +470,6 @@ public class HexTreeScatter : MonoBehaviour
         }
         keys.Sort(System.String.CompareOrdinal);
 
-        var treeRenderers = new List<MeshRenderer>();
-        var treeCenters = new List<Vector3>();
         for (int ki = 0; ki < keys.Count; ki++)
         {
             string key = keys[ki];
@@ -679,16 +496,9 @@ public class HexTreeScatter : MonoBehaviour
 #if UNITY_EDITOR
                 if (!Application.isPlaying) UnityEditor.Undo.RegisterCreatedObjectUndo(go, "生成装饰树");
 #endif
-                treeRenderers.Add(mr);
-                treeCenters.Add(transform.TransformPoint(m.bounds.center));
                 meshes++;
             }
         }
-
-        lodTrees = treeRenderers.ToArray();
-        lodCenters = treeCenters.ToArray();
-        lodCanopy = null;
-        lodFar = new bool[lodTrees.Length];
 
         int forestTiles = 0;
         foreach (KeyValuePair<HexTile, float> kv in field) if (kv.Value >= 0.35f) forestTiles++;
@@ -703,6 +513,12 @@ public class HexTreeScatter : MonoBehaviour
             forestTiles,
             tiles.Length > 0 ? (float)forestTiles / tiles.Length : 0f,
             canopyTiles), this);
+
+        if (rail != null && rail.Count >= 2)
+            Debug.Log(string.Format("[装饰树] 铁轨避让已生效：{0} 个路径节点，路基 {1:F2} 内全清、{2:F2} 内只留 {3:P0}；本轮清掉 {4} 棵。",
+                rail.Count, railClear, railFade, railFadeKeep, railSkipped), this);
+        else if (railClear > 0f)
+            Debug.Log("[装饰树] 没找到铁轨（PathPointManager.waypoints 为空），本轮没做避让。", this);
     }
 
     // ── 森林分布场 ────────────────────────────────────────────────────────────
@@ -804,176 +620,111 @@ public class HexTreeScatter : MonoBehaviour
         return mf.sharedMesh.bounds.max.y * Mathf.Abs(mf.transform.lossyScale.y);
     }
 
-    private int WantFor(HexTile tile, Dictionary<HexTile, float> field, bool threeD)
+    private int WantFor(HexTile tile, Dictionary<HexTile, float> field)
     {
         float d;
         if (!field.TryGetValue(tile, out d)) d = 0f;
 
         int baseCount;
-        if (d >= 0.72f) baseCount = forestCoreCount;
-        else if (d >= 0.35f) baseCount = forestEdgeCount;
-        else
+        if (d >= 0.35f)
         {
-            // 荒野：按格子哈希抽签。每格都长一棵的结果就是「雪原上满地小白点」
-            if (Hash01(tile) > wildChance) return 0;
-            baseCount = wildCount;
+            // 林地：一格随机落 [min, max] 棵（文明6 那种「每格几棵树、连成片」的做法）
+            int lo = Mathf.Max(1, forestPerCellMin);
+            int hi = Mathf.Max(lo, forestPerCellMax);
+            baseCount = lo + Mathf.FloorToInt(Hash01(tile) * (hi - lo + 1));
+            return Mathf.Min(baseCount, hi);
         }
 
-        // 地表类型只做轻微偏好：草地上更容易长树，裸石地零星
-        float typeBias = 1f;
-        if (tile.tileType == HexTileGenerationSettings.TileType.Grass) typeBias = 1.15f;
-        else if (tile.tileType != HexTileGenerationSettings.TileType.Snow) typeBias = 0.55f;
-
-        float scaled = baseCount * typeBias * (threeD ? densityScale3D : 1f);
-        return Mathf.RoundToInt(scaled);
+        // 荒野：按格子哈希抽签。每格都长一棵的结果就是「雪原上满地小白点」
+        if (Hash01(tile) > wildChance) return 0;
+        return wildCount;
     }
 
-    /// <summary>格子哈希 → [0,1)。用来做「这一格要不要长东西」的稳定抽签。</summary>
-    private static float Hash01(HexTile tile)
+    /// <summary>
+    /// 取铁轨中心线的世界坐标序列。
+    /// 直接反射读 PathPointManager.waypoints，避免 Map 线去依赖 Train 线的类型（门禁只编 Map 文件）。
+    /// </summary>
+    private List<Vector3> CollectRailPoints()
     {
+        List<Vector3> pts = new List<Vector3>();
+        MonoBehaviour src = railPath;
+        if (src == null)
+        {
+            // Unity 2022 的泛型版 FindObjectsOfType 没有 includeInactive 重载，只能用无参版
+            MonoBehaviour[] all = FindObjectsOfType<MonoBehaviour>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] != null && all[i].GetType().Name == "PathPointManager") { src = all[i]; break; }
+            }
+        }
+        if (src == null) return pts;
+
+        var field = src.GetType().GetField("waypoints");
+        if (field == null) return pts;
+        var list = field.GetValue(src) as System.Collections.IList;
+        if (list == null) return pts;
+        for (int i = 0; i < list.Count; i++)
+        {
+            HexTile tile = list[i] as HexTile;
+            if (tile != null) pts.Add(tile.transform.position);
+        }
+        return pts;
+    }
+
+    /// <summary>点到铁轨折线的最短水平距离；没有铁轨时返回无穷大（等于不避让）。</summary>
+    private static float RailDistance(Vector3 p, List<Vector3> rail)
+    {
+        if (rail == null || rail.Count == 0) return float.PositiveInfinity;
+        if (rail.Count == 1) return XZ(p - rail[0]);
+
+        float best = float.PositiveInfinity;
+        for (int i = 0; i < rail.Count - 1; i++)
+        {
+            Vector3 a = rail[i];
+            Vector3 b = rail[i + 1];
+            Vector3 ab = b - a;
+            ab.y = 0f;
+            Vector3 ap = p - a;
+            ap.y = 0f;
+            float len2 = ab.sqrMagnitude;
+            float t = len2 <= 1e-6f ? 0f : Mathf.Clamp01(Vector3.Dot(ap, ab) / len2);
+            float d = XZ(p - (a + ab * t));
+            if (d < best) best = d;
+        }
+        return best;
+    }
+
+    private static float XZ(Vector3 v) { return Mathf.Sqrt(v.x * v.x + v.z * v.z); }
+
+    /// <summary>格子哈希 → [0,1)。用来做「这一格要不要长东西」的稳定抽签。</summary>
+    private static float Hash01(HexTile tile)    {
         int h = (tile.offsetCoordinate.x * 73856093) ^ (tile.offsetCoordinate.y * 19349663);
         h = (h ^ (h >> 13)) * 1274126177;
         return ((h & 0x7fffffff) % 10000) / 10000f;
     }
 
-    /// <summary>往某一块的林冠里加一个 8 边形圆片（世界坐标 → 本地坐标）。</summary>
-    private static void AppendDisc(Dictionary<string, List<Vector3>> verts,
-                                   Dictionary<string, List<int>> tris,
-                                   string key, Vector3 centerWorld, float radius, Matrix4x4 toLocal)
+    /// <summary>把顶点/三角形挂成一个子物体。
+    /// 地面片、树脚片、林地预览三处原来各写了一遍同样的 14 行，现在只有这一份。</summary>
+    private GameObject EmitMesh(string name, List<Vector3> verts, List<int> tris, Material mat, string undoLabel)
     {
-        List<Vector3> v;
-        if (!verts.TryGetValue(key, out v))
-        {
-            v = new List<Vector3>();
-            verts.Add(key, v);
-            tris.Add(key, new List<int>());
-        }
-        List<int> t = tris[key];
+        Mesh m = new Mesh();
+        m.name = name;
+        m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateBounds();
 
-        const int seg = 8;
-        int i0 = v.Count;
-        v.Add(toLocal.MultiplyPoint3x4(centerWorld));
-        for (int k = 0; k < seg; k++)
-        {
-            float a = (k / (float)seg) * Mathf.PI * 2f;
-            v.Add(toLocal.MultiplyPoint3x4(
-                centerWorld + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius)));
-        }
-        for (int k = 0; k < seg; k++)
-        {
-            int a = i0 + 1 + k;
-            int b = i0 + 1 + ((k + 1) % seg);
-            t.Add(i0); t.Add(b); t.Add(a);
-        }
-    }
-
-    // ── LOD：一格在屏幕上占多少像素决定画什么 ─────────────────────────────────
-    private static Camera ActiveCamera()
-    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.AddComponent<MeshFilter>().sharedMesh = m;
+        MeshRenderer mr = go.AddComponent<MeshRenderer>();
+        mr.sharedMaterial = mat;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
 #if UNITY_EDITOR
-        if (!Application.isPlaying)
-        {
-            UnityEditor.SceneView sv = UnityEditor.SceneView.lastActiveSceneView;
-            if (sv != null && sv.camera != null) return sv.camera;
-        }
+        if (!Application.isPlaying) UnityEditor.Undo.RegisterCreatedObjectUndo(go, undoLabel);
 #endif
-        return Camera.main;
-    }
-
-    private void Update()
-    {
-        if (!enableLod) return;
-        if (lodTrees == null || lodTrees.Length == 0) return;
-
-        Camera cam = ActiveCamera();
-        if (cam == null) return;
-
-        int screenH = Screen.height;
-#if UNITY_EDITOR
-        if (!Application.isPlaying)
-        {
-            UnityEditor.SceneView sv = UnityEditor.SceneView.lastActiveSceneView;
-            if (sv != null) screenH = Mathf.Max(1, Mathf.RoundToInt((float)sv.position.height));
-        }
-#endif
-        if (screenH <= 0) return;
-
-        // 距离 d 处，屏幕竖直方向覆盖 2*d*tan(fov/2) 个世界单位 ⇒ 一格占多少像素就有了
-        float th = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-        Vector3 camPos = cam.transform.position;
-
-        for (int i = 0; i < lodTrees.Length; i++)
-        {
-            MeshRenderer trees = lodTrees[i];
-            if (trees == null) continue;
-
-            float dist = Mathf.Max(0.05f, Vector3.Distance(camPos, lodCenters[i]));
-            float cellPx = CellWidth / (th * dist) * screenH;
-
-            bool far = lodFar[i]
-                ? cellPx < lodHideCellPixels + lodHysteresis
-                : cellPx < lodHideCellPixels - lodHysteresis;
-            lodFar[i] = far;
-
-            trees.enabled = !far;
-            MeshRenderer canopy = (lodCanopy != null && i < lodCanopy.Length) ? lodCanopy[i] : null;
-            if (canopy != null) canopy.enabled = far;
-        }
-    }
-
-    private int CountFor(HexTileGenerationSettings.TileType type)
-    {
-        switch (type)
-        {
-            case HexTileGenerationSettings.TileType.Snow: return snowCount;
-            case HexTileGenerationSettings.TileType.Grass: return grassCount;
-            default: return standardCount;
-        }
-    }
-
-    /// <summary>加一棵十字面片树：两块竖直四边形，绕 Y 轴相差 90°。
-    /// basePos 是**世界坐标**，四角在世界空间算好后统一用 toLocal 换成本地坐标。
-    /// 面片是平的、材质又不吃光，所以体积感全靠顶点色里这两条假明暗：
-    /// ①两块面片朝向不同 ⇒ 按 sunDirection 算不同亮度（背光面压到 backShade）；
-    /// ②同一块面片上「树顶亮、树底暗」（verticalShade），吃出上亮下暗的手绘感。</summary>
-    private static void AddCross(List<Vector3> v, List<Vector2> uv, List<Color> col,
-                                 List<int> tri, Vector3 basePos, float w, float h, float yawDeg, float shade,
-                                 Matrix4x4 toLocal, Vector3 sunDir, float backShade, float verticalShade)
-    {
-        Vector3 sun = sunDir.sqrMagnitude > 1e-6f ? sunDir.normalized : Vector3.up;
-        Vector3 up = Vector3.up * h;
-        for (int q = 0; q < 2; q++)
-        {
-            float yaw = (yawDeg + q * 90f) * Mathf.Deg2Rad;
-            Vector3 right = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw)) * (w * 0.5f);
-
-            // 这块面片的法线（水平方向）。双面渲染，所以取 |dot|，正反两面一起亮。
-            Vector3 nrm = new Vector3(-Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
-            float facing = Mathf.Abs(Vector3.Dot(nrm, sun));
-            float faceShade = Mathf.Lerp(backShade, 1f, facing) * shade;
-
-            float bBot = Mathf.Clamp(faceShade * (1f - verticalShade), 0f, 2f);
-            float bTop = Mathf.Clamp(faceShade * (1f + verticalShade * 0.35f), 0f, 2f);
-            Color cBot = new Color(bBot, bBot, bBot, 1f);
-            Color cTop = new Color(bTop, bTop, bTop, 1f);
-
-            int i0 = v.Count;
-
-            v.Add(toLocal.MultiplyPoint3x4(basePos - right));                  // 左下
-            v.Add(toLocal.MultiplyPoint3x4(basePos + right));                  // 右下
-            v.Add(toLocal.MultiplyPoint3x4(basePos + right + up));             // 右上
-            v.Add(toLocal.MultiplyPoint3x4(basePos - right + up));             // 左上
-
-            uv.Add(new Vector2(0f, 0f));
-            uv.Add(new Vector2(1f, 0f));
-            uv.Add(new Vector2(1f, 1f));
-            uv.Add(new Vector2(0f, 1f));
-
-            col.Add(cBot); col.Add(cBot); col.Add(cTop); col.Add(cTop);
-
-            tri.Add(i0 + 0); tri.Add(i0 + 2); tri.Add(i0 + 1);
-            tri.Add(i0 + 0); tri.Add(i0 + 3); tri.Add(i0 + 2);
-        }
+        return go;
     }
 
     private void ClearChildren()
