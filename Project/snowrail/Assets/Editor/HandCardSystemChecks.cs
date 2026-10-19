@@ -24,7 +24,7 @@ namespace Snowrail.Editor
         private static int _passed;
         private static int _failed;
 
-        [MenuItem("Snowrail/Run Hand Card System Checks")]
+        [MenuItem("Tools/Snowrail/卡牌/Run Hand Card System Checks")]
         public static void Run()
         {
             _passed = 0;
@@ -208,10 +208,23 @@ namespace Snowrail.Editor
         {
             public bool IsTransitioning { get; set; }
             public string SystemName => "MockDirector";
+
+            /// <summary>测试用：记下最近一次被请求切到哪（断言用）。</summary>
+            public GameSceneId LastRequestedScene { get; private set; } = GameSceneId.Boot;
+
             public void OnRegister(GameManager manager) { }
             public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
             public void PlayIntro() { }
-            public void PlayTransition(GameSceneId from, GameSceneId to, Action onDone) { }
+            public void PlayTransition(GameSceneId from, GameSceneId to, UnityEngine.Color maskColor, Action onDone) { }
+
+            /// <summary>测试用：记下最近一次被请求切到哪、用什么颜色的遮罩（断言用）。</summary>
+            public UnityEngine.Color LastRequestedMask { get; private set; } = UnityEngine.Color.black;
+
+            public void RequestSwitch(GameSceneId target, UnityEngine.Color maskColor)
+            {
+                LastRequestedScene = target;
+                LastRequestedMask = maskColor;
+            }
         }
     }
 }

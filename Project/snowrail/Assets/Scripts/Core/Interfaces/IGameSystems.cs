@@ -3,10 +3,13 @@
 //  归属：Core（公共骨架）。★ 跨子系统只认这些接口，不认具体类。
 //  规则：要加/改方法 → 先在群里说，改完同步更新 Assets/Docs/Architecture.md 第 6 节。
 //  本轮：这些接口**只声明不实现**，谁领了子系统谁去写实现类。
-//  本文件刻意不依赖 UnityEngine。
+//  ⚠️ 2026-10-11：`IUISystem.LoadUIPrefab` 收的是预制体引用（`GameObject`）
+//     ⇒ 本文件从"不依赖 UnityEngine"变成 **只为一个方法依赖**（其余接口仍是纯 C#）。
+//     想彻底去掉这个依赖：让 UI 那边自己定加载方式，把该方法从这个接口里拿掉。
 // =============================================================================
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Snowrail.Core
 {
@@ -129,9 +132,25 @@ namespace Snowrail.Core
         CardInstance Add(CardData data, CardZone zone = CardZone.Hand, string ownerId = null);
 
         /// <summary>尝试打出/使用一张手牌。返回 false 表示当前不能打（例如未满足条件）。</summary>
+        /// <remarks>
+        /// ⚠️ 这是**按图纸 id** 找牌：同一张图纸有多张实物时，打的是第一张"可用"的。
+        /// 要精确到玩家手上的**某一张实物**（拖拽、事件回应），用 <see cref="TryPlayInstance"/>。
+        /// </remarks>
         bool TryPlay(string cardId);
 
+        /// <summary>★ 按**实物**打出/使用一张手牌（UI 拖拽、事件回应走这条）。重复图纸 id 不会打错牌。</summary>
+        bool TryPlayInstance(CardInstance instance);
+
         void Discard(string cardId);
+
+        /// <summary>★ 按**实物**丢弃一张牌（与 <see cref="Discard"/> 同理，重复图纸 id 不会丢错牌）。</summary>
+        bool DiscardInstance(CardInstance instance);
+
+        /// <summary>
+        /// ★ 这张**实物**现在是否在手牌或临时行动区里（跨系统校验用）。
+        /// 事件系统在替玩家出牌前用它挡住"牌已经不在手上"的调用，避免悄悄打错或悄悄吞掉。
+        /// </summary>
+        bool IsInHand(CardInstance instance);
 
         /// <summary>装备：从手牌移入背包，并在角色卡上加"标签条"。</summary>
         bool MoveToBackpack(string cardId, string characterId);
@@ -157,7 +176,7 @@ namespace Snowrail.Core
     //  为什么独立：策划定「事件是我们比较独立的一环」——事件牌**不算手牌**（策划书 7.1），
     //              放在 Cards 里会把手牌语义搞混，所以单拎一个子系统。
     //  负责人职责：事件牌池、事件链推进、玩家拖牌回应、奖励三选一、链尾结算。
-    //  谁来调它：① 列车停车 → RequestStopEvents（吊牌垂下）
+    //  谁来调它：① 列车停车 → RequestStopActions（吊牌垂下）
     //            ② 外出探险走到节点 → StartChain
     //  它来调谁：用 Services.Hand 插入/回收临时行动牌；用 Services.UI 出弹窗与结算画面。
     // =========================================================================
@@ -173,17 +192,21 @@ namespace Snowrail.Core
         IReadOnlyList<CardData> RequestStopActions(HexCoord hex);
 
         /// <summary>
-        /// ⚠️【甲·行驶途中的突发事件】—— **触发机制待定**（2026-09-17 群内待讨论）。
+        /// ⚠️【甲·行驶途中的突发事件】—— **触发时机待定**（2026-09-17 群内待讨论）。
         ///
         /// 已定的部分：列车在开的时候会随机冒出一张事件牌（弹窗悬挂），玩家按事件属性选择处理，
         ///             处理完回到车厢（策划书 2.1）。
-        /// 待定的部分：**怎么触发**。
+        /// 待定的部分：**怎么触发**（第 1 层）与**牌池怎么随列车 / 人物状态变化**（第 2 层）。
         ///   候选方案（主美/主设计师想法）：按【列车参数 + 人物参数】调整可用事件牌库，再从牌库里随机 roll。
         ///   例：某人上车前一次冒险受了伤 → 牌库加入「伤口恶化」→ 随机到就弹。
         ///
-        /// ★ 群内讨论定了再补全实现。在那之前**保持空实现 + TODO，不要自己发明触发规则**。
+        /// ★ 已实现的是第 3 层「roll 到之后怎么处理」：抽一张 Kind = Event 的牌交给展示通道
+        ///   EventSystem.TravelEventPresenter（UI 在自己的 OnEnable 里登记，见
+        ///   Assets/Scripts/UI/EventCard/EventCardSlideInView.cs）；没人登记就只 roll 不弹，并打一条日志。
+        /// ★ 第 1 层「什么时候 roll」与第 2 层「牌池怎么随状态变化」群内讨论定了再补 ——
+        ///   在那之前**谁调用本方法不要自己发明触发规则**。
         /// </summary>
-        CardData RollTravelEvent();   // 待定：触发机制未定
+        CardData RollTravelEvent();   // 已实现：抽牌 → TravelEventPresenter；触发时机待定
 
         /// <summary>★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。</summary>
         string StartChain(string nodeId, CardData trigger = null);
@@ -195,10 +218,15 @@ namespace Snowrail.Core
         IReadOnlyList<CardData> OfferedRewards { get; }
 
         /// <summary>
-        /// 玩家拖牌回应：playedCardIds 是放到"箭头上方槽位"的牌（策划书 11）。
+        /// 玩家拖牌回应：playedCards 是放到"箭头上方槽位"的牌**实物**（策划书 11）。
         /// 内部负责向手牌插入所需的临时行动牌、回应后收回多余的。
         /// </summary>
-        void Respond(IReadOnlyList<string> playedCardIds);
+        /// <remarks>
+        /// ⚠️ 这里传 **CardInstance 实物**而不是图纸 id：<c>CardInstance</c> 没有自己的 id
+        /// （<c>GameState.cs</c> 里 <c>CardInstance.Id</c> 返回的就是 <c>Data.Id</c>），
+        /// 一旦退化成字符串，同图纸的多张牌就再也分不出玩家放的是哪一张了。
+        /// </remarks>
+        void Respond(IReadOnlyList<CardInstance> playedCards);
 
         /// <summary>领取奖励（三选一之后）。toCharacterId 为空 = 进公共手牌。</summary>
         void ClaimReward(string cardDataId, string toCharacterId = null);
@@ -230,6 +258,14 @@ namespace Snowrail.Core
         /// <summary>显示结算画面。</summary>
         void ShowSettlement(string summaryId);
 
+        /// <summary>
+        /// 加载一个 UI 预制体到当前场景（HUD / 弹窗 / 结算画面…）。
+        /// ★ 直接传**预制体引用**（在 Inspector 里拖），不要传名字 ——
+        ///   名字字符串只有 Resources / Addressables 那套才认得，
+        ///   而"拖引用"写的是 GUID，**打包后也一定在**。
+        /// </summary>
+        void LoadUIPrefab(GameObject prefab);
+
         /// <summary>停车/出发按钮被点击（策划书 11）。</summary>
         event Action StopOrDepartClicked;
 
@@ -250,8 +286,19 @@ namespace Snowrail.Core
         /// <summary>开场运镜：列车长室 → 主场景沙盘。</summary>
         void PlayIntro();
 
-        /// <summary>播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。</summary>
-        void PlayTransition(GameSceneId from, GameSceneId to, Action onDone);
+        /// <summary>
+        /// 播放一次转场，结束时回调 onDone（由调用方决定何时切场景）。
+        /// ★ `maskColor` = 这次盖什么颜色的遮罩（常规切换传 `Color.black`；intro 下车转场传 `Color.white`）。
+        ///   颜色**由调用方给**，接口不替调用方决定。
+        /// </summary>
+        void PlayTransition(GameSceneId from, GameSceneId to, Color maskColor, Action onDone);
+
+        /// <summary>
+        /// ★ 请求切到某个场景：内部负责加载 Unity 场景、播转场、调 GameManager.SetScene 记账。
+        /// 外部（按钮 / 剧情 / 调试）要切场景**只调这个** —— 别自己 LoadScene，也别自己改 State.CurrentScene。
+        /// ★ `maskColor` = 盖什么颜色的遮罩（常规传 `Color.black`）。
+        /// </summary>
+        void RequestSwitch(GameSceneId target, Color maskColor);
 
         /// <summary>转场是否正在播放（期间应屏蔽输入）。</summary>
         bool IsTransitioning { get; }

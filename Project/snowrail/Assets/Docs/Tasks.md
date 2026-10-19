@@ -104,6 +104,9 @@
 - [ ] 停稳后 Console 打出 `TrainStopped` 和当前 `HexCoord`
 - [ ] 手动调 `Services.Map.GetTerrain(hex)` 能拿到地形（T1 做完后）
 - [ ] 停车后能看到事件牌从上方垂下来
+  - [x] 表现层：事件牌滑落弹窗已实现（`Assets/Scripts/UI/EventCard/EventCardSlideInView.cs`）——
+        手动触发：快捷键 **F9** / 屏幕左上角 **`TEST: Roll Event`** 按钮 / 代码 `EventSystem.RollTravelEvent()`
+  - [ ] 触发接线：**停车 → 自动 roll**（"什么时候 roll"属待定项，群内定了再接）
 
 **依赖**：T1（要问它地形）。
 
@@ -199,6 +202,7 @@
 - `ShowSettlement(id)` —— 结算画面
 - `StopOrDepartClicked` 事件 —— 停车/出发按钮
 - `RefreshWorldHud()` —— 刷新 **UI 层上的时间 / 天气 / 温度**（策划书 11 明确说这三个是 UI 标）
+- `LoadUIPrefab(prefab)` —— 把一个 UI 预制体加载到当前场景（**直接传预制体引用**，在 Inspector 里拖进来；不按名字找）
 
 **你可以自己决定的**：背包界面、装备区、手牌区、暂停菜单的**具体做法**——**不用问我们**。
 **需要对外暴露新方法时**：在群里说一句，我们往 `IUISystem` 里加（别自己另起一套接口）。
@@ -263,7 +267,7 @@
 - 实现 `IEventSystem`
 - **丙·事件牌池**：`GetEventPool(region, terrain)` —— 按"区域 + 地形"筛（策划书 4.1 / 图2）
 - **乙·停车动作牌**：`RequestStopActions(hex)` —— 返回「下车 / 休息」（**注意是动作牌，不是事件牌**）
-- **甲·行驶突发事件**：`RollTravelEvent()` —— ⚠️ **本轮不实现**。接口名先占住，方法体留 `TODO` + 抛 `NotImplementedException`。
+- **甲·行驶突发事件**：`RollTravelEvent()` —— 已实现从当前事件池抽取 `Kind = Event` 的牌并交给 `EventSystem.TravelEventPresenter` 展示；仍待确定触发时机，以及牌池如何随列车/人物状态变化。触发规则确定前，不要自行增加调用方或动态筛选规则。
   **触发机制 2026-09-17 群内讨论后再定**，候选方案：按【列车参数 + 人物参数】调整可用事件牌库 → 再随机 roll（例：某人上次冒险受伤 → 牌库加入「伤口恶化」→ 随机到就弹）。
   **在群里定下来之前，别自己发明触发规则。**
 - **事件链**：`StartChain(nodeId)` 开链 → 一张事件牌 → 玩家回应 → 下一张 → …… → 结算
@@ -275,7 +279,7 @@
 
 **验收标准**：
 - [ ] 造 3 张事件牌资产（不同区域/地形），`GetEventPool` 能正确筛出
-- [ ] `RequestStopEvents` 能拿到「下车 / 休息」这类牌
+- [ ] `RequestStopActions` 能拿到「下车 / 休息」这类牌
 - [ ] `StartChain` 能开链并显示第一张事件牌
 - [ ] 能显示"事件牌 → 箭头 → 下一张事件牌"的链式结构
 - [ ] 箭头上方能拖入一张牌回应；回应后多出来的临时行动牌被收回（手牌数量对得上）

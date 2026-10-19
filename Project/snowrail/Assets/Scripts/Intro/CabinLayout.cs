@@ -22,6 +22,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
+using Snowrail.Utils;
+
 namespace Snowrail.Intro
 {
     // -------------------------------------------------------------------------
@@ -622,20 +624,6 @@ namespace Snowrail.Intro
         //  自检
         // ---------------------------------------------------------------------
 
-        /// <summary>一条自检问题。Severity: "ERROR" 必须修，"WARN" 看着办。</summary>
-        public struct LayoutIssue
-        {
-            public string Severity;
-            public string Message;
-
-            public LayoutIssue(string severity, string message)
-            {
-                Severity = severity;
-                Message = message;
-            }
-
-            public override string ToString() => $"[{Severity}] {Message}";
-        }
 
         /// <summary>
         /// ★ 布局自检（无需 Unity，可直接被工具脚本调用 + 断言）。
@@ -646,10 +634,11 @@ namespace Snowrail.Intro
         ///   ④ ★ 两个不相关的盒子不共用同一个面（共面 = 渲染时 z-fighting 闪烁）
         ///   ⑤ 沙盘地图锚点确实在桌面的"左上角"象限，且主光源在它的外侧（"光从左上来"是几何事实）
         /// </summary>
-        public static List<LayoutIssue> Validate(List<CabinItem> items = null)
+#if UNITY_EDITOR
+        public static List<Issue> Validate(List<CabinItem> items = null)
         {
             var list = items ?? BuildItems();
-            var issues = new List<LayoutIssue>();
+            var issues = new List<Issue>();
             var cavity = Interior;
 
             // ---- ① 装得下 ----
@@ -660,7 +649,7 @@ namespace Snowrail.Intro
 
                 if (!cavity.Contains(it.Box))
                 {
-                    issues.Add(new LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"「{it.DisplayName}」超出车厢内腔：{it.Box}（内腔 {cavity}）"));
                 }
             }
@@ -677,7 +666,7 @@ namespace Snowrail.Intro
                 var parent = Find(list, it.ParentId);
                 if (parent == null)
                 {
-                    issues.Add(new LayoutIssue("ERROR", $"「{it.DisplayName}」的父表面 '{it.ParentId}' 不存在"));
+                    issues.Add(new Issue("ERROR", $"「{it.DisplayName}」的父表面 '{it.ParentId}' 不存在"));
                     continue;
                 }
 
@@ -687,7 +676,7 @@ namespace Snowrail.Intro
 
                 if (!embedded && !seated)
                 {
-                    issues.Add(new LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"「{it.DisplayName}」既没有嵌在「{parent.DisplayName}」里，也没有坐在它的顶面上" +
                         $"（东西会悬空或穿出台面）：{it.Box} vs {parent.Box}"));
                 }
@@ -718,7 +707,7 @@ namespace Snowrail.Intro
                     const float biteLimit = 0.01f;   // 10 升
                     if (vol > biteLimit)
                     {
-                        issues.Add(new LayoutIssue("ERROR",
+                        issues.Add(new Issue("ERROR",
                             $"「{a.DisplayName}」与「{b.DisplayName}」穿模，重叠体积 {vol:0.####} m³"));
                     }
                 }
@@ -752,7 +741,7 @@ namespace Snowrail.Intro
                     if (TryFindCoplanarFace(a.Box, b.Box, faceTol, minFaceArea,
                                             out string axis, out float area))
                     {
-                        issues.Add(new LayoutIssue("ERROR",
+                        issues.Add(new Issue("ERROR",
                             $"「{a.DisplayName}」与「{b.DisplayName}」在 {axis} 轴上共面" +
                             $"（贴合面积 {area:0.####} m²）—— 会 z-fighting 闪烁，请错开一点点或改薄其中一个"));
                     }
@@ -764,11 +753,11 @@ namespace Snowrail.Intro
             var anchor = MapAnchor(list);
             if (lamp == null)
             {
-                issues.Add(new LayoutIssue("ERROR", "没有标记主光源（IsPrimaryLight）—— 时间驱动的方向无从推导"));
+                issues.Add(new Issue("ERROR", "没有标记主光源（IsPrimaryLight）—— 时间驱动的方向无从推导"));
             }
             if (anchor == null)
             {
-                issues.Add(new LayoutIssue("ERROR", "没有标记沙盘地图锚点（IsMapAnchor）"));
+                issues.Add(new Issue("ERROR", "没有标记沙盘地图锚点（IsMapAnchor）"));
             }
 
             if (lamp != null && anchor != null)
@@ -779,26 +768,26 @@ namespace Snowrail.Intro
                 // 锚点必须在桌面中心的上（-Z）与左（-X）象限
                 if (!(ax < 0f && az < 0f))
                 {
-                    issues.Add(new LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"沙盘地图锚点不在桌面「左上角」象限：锚点=({ax:0.##},{az:0.##})，应同时为负（x<0 且 z<0）"));
                 }
 
                 // 灯必须在锚点的"更靠左上"一侧 —— 即 x 更小、z 更大（灯在锚点身后更靠车尾）
                 if (!(lx <= ax + 1e-4f))
                 {
-                    issues.Add(new LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"煤油灯不在沙盘地图的左侧：灯 x={lx:0.##}，锚点 x={ax:0.##}（灯应 ≤ 锚点）"));
                 }
                 if (!(lz >= az - 1e-4f))
                 {
-                    issues.Add(new LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"煤油灯不在沙盘地图的后侧：灯 z={lz:0.##}，锚点 z={az:0.##}（灯应 ≥ 锚点）"));
                 }
 
                 // 灯要在台面上（不能悬空）—— 已在 ② 覆盖，这里补一条"灯底 = 台面"
                 if (Math.Abs(lamp.Box.Y - TableTopY) > 1e-4f)
                 {
-                    issues.Add(new LayoutIssue("ERROR",
+                    issues.Add(new Issue("ERROR",
                         $"煤油灯底面不在台面上：灯底 y={lamp.Box.Y:0.###}，台面 y={TableTopY:0.###}"));
                 }
             }
@@ -880,6 +869,7 @@ namespace Snowrail.Intro
             return hi > lo ? hi - lo : 0f;
         }
 
+#endif
         /// <summary>把布局打成人能读的一张表（日志/文档用）。</summary>
         public static string Describe(List<CabinItem> items = null)
         {

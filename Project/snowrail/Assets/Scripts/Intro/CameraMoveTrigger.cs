@@ -145,6 +145,20 @@ namespace Snowrail.Intro
             if (_log) Debug.Log($"[点击开始] 触发运镜（{_move.OneLine()}）");
         }
 
+        /// <summary>
+        /// ★ 2026-10-11 新增：**跳过这次"点击开始"**（不再等玩家点）。
+        /// 给场景侧用：从别的场景切回开场场景时，相机直接摆到终点 ⇒ 这里标记成"已经触发过"
+        /// 并随手藏掉提示物，免得玩家看见"点击任意处开始"、点了却没反应。
+        /// ★ 不动运镜本身：正在飞的照飞。要停请调 `CameraMoveDriver.Stop()`。
+        /// </summary>
+        public void Skip()
+        {
+            bool already = HasFired;
+            HasFired = true;
+            if (_hintToHide != null && _hintToHide.activeSelf) _hintToHide.SetActive(false);
+            if (_log) Debug.Log($"[点击开始] 已跳过（运镜不再由点击触发）{(already ? "（之前已经触发/跳过过）" : "")}");
+        }
+
         /// <summary>重新武装 —— 又能再点一次（调参时有用）。</summary>
         public void Rearm()
         {
@@ -192,7 +206,9 @@ namespace Snowrail.Intro
             Debug.Log($"[点击开始] 已重新武装：{OneLine()}");
         }
 
+#if UNITY_EDITOR
         [ContextMenu("打印当前状态")]
         private void PrintNow() => Debug.Log($"[点击开始] {OneLine()}");
+#endif
     }
 }

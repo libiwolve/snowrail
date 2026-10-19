@@ -46,6 +46,23 @@ namespace Snowrail.Core
         private readonly List<IGameSystem> _registered = new List<IGameSystem>();
         private float _minuteAccumulator;
 
+        // Core 自带的两个系统：由本类在 Awake 里 AddComponent 挂到 [GameManager] 物体上
+        // （它们是 MonoBehaviour，需要自己的 Update 驱动转场 / 建 UI 层）。
+        // ★ 少了它们 ⇒ Services.Director / Services.UI 全为空 ⇒ 换场景、转场、到达音按住白幕全线失效。
+        private SceneFlowManager _sceneFlowManager;
+        private UIManager _uiManager;
+
+        // ── 全局启动 / 关闭回调 ───────────────────────────────────────────────
+        //   ★ Core 对子系统**零类型依赖**：这里只认 System.Action，不知道是谁注册的。
+        //   ★ PendingXxx 必须是 static：注册方（Events/EventSystemGameBoot）与
+        //     AutoBoot 都在 RuntimeInitializeLoadType.BeforeSceneLoad 执行，
+        //     Unity **不保证**两者的先后顺序；Instance 还没建时先排队。
+        private static readonly List<System.Action> PendingBoot = new List<System.Action>();
+        private static readonly List<System.Action> PendingShutdown = new List<System.Action>();
+        private readonly List<System.Action> _onBoot = new List<System.Action>();
+        private readonly List<System.Action> _onShutdown = new List<System.Action>();
+        private bool _booted;
+
         // ---------------------------------------------------------------------
         //  生命周期
         // ---------------------------------------------------------------------
@@ -75,14 +92,85 @@ namespace Snowrail.Core
 
             State = new GameState();
             RegisterSystemsFromInspector();
+
+            // Core 自带的场景切换 / 转场：挂到本物体上（它是 MonoBehaviour，自己的 Update 驱动转场），
+            // 外部通过 Services.Director 访问。
+            _sceneFlowManager = gameObject.AddComponent<SceneFlowManager>();
+            RegisterSystem(_sceneFlowManager);
+
+            // Core 自带的 UI 系统（骨架）：同样挂在本物体上，外部通过 Services.UI 访问。
+            _uiManager = gameObject.AddComponent<UIManager>();
+            RegisterSystem(_uiManager);
+
+            RunBootCallbacks();
         }
 
         private void OnDestroy()
         {
             if (Instance != this) return;
+
+            RunShutdownCallbacks();
+
             Services.Clear();
             GameEvents.ClearAll();
             Instance = null;
+        }
+
+        // ---------------------------------------------------------------------
+        //  全局启动 / 关闭回调（子系统初始化挂到这里，见 Events/EventSystemGameBoot.cs）
+        //  ★ 做成 static 是**必须的**：本类在 BeforeSceneLoad 由 AutoBoot 创建，
+        //    而注册方也在同一时机执行，先后顺序未定义 —— 静态方法让"Instance 还没建"
+        //    也能把回调排进队列，两种顺序都正确（见 Docs/EventSystemGlobalBoot.md §6）。
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// 在 GameManager 完成 Awake 初始化之后执行。若已经 boot 过，则**立即执行**
+        /// （免疫注册先后顺序）。单个回调抛异常只记日志，不打断其余回调。
+        /// </summary>
+        public static void AddBootCallback(System.Action callback)
+        {
+            if (callback == null) return;
+
+            var manager = Instance;
+            if (manager == null) { PendingBoot.Add(callback); return; }   // AutoBoot 还没跑：先排队
+            if (manager._booted) { SafeInvoke(callback, "boot"); return; }
+            manager._onBoot.Add(callback);
+        }
+
+        /// <summary>
+        /// 在 GameManager 销毁前执行（OnDestroy 开头，<see cref="Services.Clear"/> 之前）。
+        /// 用来把全局静态状态（如事件系统单例）在退出 Play 时清干净。
+        /// </summary>
+        public static void AddShutdownCallback(System.Action callback)
+        {
+            if (callback == null) return;
+
+            var manager = Instance;
+            if (manager == null) { PendingShutdown.Add(callback); return; }
+            manager._onShutdown.Add(callback);
+        }
+
+        private void RunBootCallbacks()
+        {
+            _booted = true;
+
+            // 消费 AutoBoot 之前排队的注册（顺带清掉关闭域重载时可能残留的静态队列）
+            if (PendingBoot.Count > 0) { _onBoot.AddRange(PendingBoot); PendingBoot.Clear(); }
+            if (PendingShutdown.Count > 0) { _onShutdown.AddRange(PendingShutdown); PendingShutdown.Clear(); }
+
+            for (int i = 0; i < _onBoot.Count; i++) SafeInvoke(_onBoot[i], "boot");
+        }
+
+        private void RunShutdownCallbacks()
+        {
+            for (int i = 0; i < _onShutdown.Count; i++) SafeInvoke(_onShutdown[i], "shutdown");
+        }
+
+        private static void SafeInvoke(System.Action callback, string phase)
+        {
+            if (callback == null) return;
+            try { callback(); }
+            catch (System.Exception e) { Debug.LogError($"[GameManager] {phase} 回调执行失败：{e}"); }
         }
 
         // ---------------------------------------------------------------------
@@ -183,6 +271,26 @@ namespace Snowrail.Core
             }
 
             GameEvents.RaiseSceneChanged(from, target);
+        }
+
+        // ---------------------------------------------------------------------
+        //  天气
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// 把世界天气切到某一档，并广播 <see cref="GameEvents.RaiseWeatherChanged"/>。
+        /// ★ 天气的**唯一写者**就是这里 —— 表现层（窗外雪粒子 / 雪的颜色 / 天气球）只订阅事件，
+        ///   不自己去改 State，否则会出现「球上写着暴雪、温度计还按小雪算」这种各说各话。
+        /// ★ 同一档重复调用**不广播**（免得表现层被无意义地刷一遍）。
+        /// ▶ 调试用法：菜单 Snowrail / 开场 / 天气调试面板（Play 里切天气）→ 点那 8 个按钮。
+        ///   将来的天气系统（策划书 5.3「天气切换」）也应该走这个方法，而不是各自去写 State.World.Weather。
+        /// </summary>
+        public void SetWeather(WeatherType weather)
+        {
+            if (State.World.Weather == weather) return;
+
+            State.World.Weather = weather;
+            GameEvents.RaiseWeatherChanged(weather);
         }
 
         // ---------------------------------------------------------------------

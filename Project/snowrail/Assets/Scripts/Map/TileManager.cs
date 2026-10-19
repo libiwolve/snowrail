@@ -1,12 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class TileManager : MonoBehaviour
 {
     public static TileManager instance;
-    private Dictionary<Vector3Int, HexTile> tiles;
     public HexTile[] hexTiles;
 
     public GameObject hightlight;
@@ -34,21 +32,15 @@ public class TileManager : MonoBehaviour
             return;   
         }
         instance = this;
-        tiles = new Dictionary<Vector3Int, HexTile>();
 
         hexTiles = gameObject.GetComponentsInChildren<HexTile>();
 
         foreach (HexTile tile2 in hexTiles)
         {
-            RegisterTile(tile2);
             AddFogOfWarTile(tile2);
         }
 
-        foreach (HexTile tile1 in hexTiles)
-        {
-            List<HexTile> neighbours = GetNeighbors(tile1);
-            tile1.neighbours = neighbours;
-        }
+        RebuildNeighbours();
 
         //Put the player on a random tile
         HexTile tile = hexTiles[UnityEngine.Random.Range(0, hexTiles.Length)];
@@ -62,6 +54,58 @@ public class TileManager : MonoBehaviour
         player.currentTile = tile;
 
         RevealTile(tile);
+    }
+
+    /// <summary>
+    /// 邻居表：按**格心距离**几何推导，不再拿 cube 坐标去查字典。
+    /// 为什么换：cube 坐标与真实摆出来的棋盘不是同一套格（十六个 chunk 各自 LayoutGrid、
+    /// 半格偏移被加了两次），实测 2241 对几何相邻里有 324 对 cube 距离 = 2 —— 旧表会让
+    /// 迷雾在 chunk 缝上出现缺口、小火车可能绕路。见 工具\_baseline\sandbox-ledger.json。
+    ///
+    /// 六边形的 6 个邻居**距离完全相同、区别只在方向** ⇒ 距离用来判「是不是邻居」，
+    /// 方位角用来给邻居编号：排完序后 neighbours[0..5] 就是绕一圈的 6 个方向，
+    /// 从 +X 轴起按角度递增（与格型、行列、奇偶都无关）。
+    /// 边界格的邻居天生少于 6 个，所以下游不能假设每格 6 个。
+    ///
+    /// 外部若重建了格子（换形状 / 换半径 / 动态生成），调一次这里就能刷新。
+    /// </summary>
+    public void RebuildNeighbours()
+    {
+        float[] xs = new float[hexTiles.Length];
+        float[] zs = new float[hexTiles.Length];
+        for (int i = 0; i < hexTiles.Length; i++)
+        {
+            Vector3 position = hexTiles[i].transform.position;
+            xs[i] = position.x;
+            zs[i] = position.z;
+        }
+
+        int[][] table = HexTerrainField.BuildNeighboursAuto(xs, zs, out float spacing);
+
+        int pairs = 0;
+        for (int i = 0; i < hexTiles.Length; i++)
+        {
+            hexTiles[i].neighbours = SortByAngle(hexTiles, xs, zs, i, table[i]);
+            pairs += table[i].Length;
+        }
+
+        Debug.Log("邻居表：格子 " + hexTiles.Length + "，格心间距 " + spacing.ToString("F4")
+            + "，相邻对 " + (pairs / 2) + "（按格心距离推导）");
+    }
+
+    private static List<HexTile> SortByAngle(HexTile[] all, float[] xs, float[] zs, int center, int[] neighbours)
+    {
+        float[] angles = new float[neighbours.Length];
+        HexTile[] ordered = new HexTile[neighbours.Length];
+        for (int i = 0; i < neighbours.Length; i++)
+        {
+            ordered[i] = all[neighbours[i]];
+            // 用 System.Math.Atan2 而不是 Mathf：邻居数学与 HexTerrainField 同源（那支只用 float[] + System.Math）。
+            angles[i] = (float)Math.Atan2(zs[neighbours[i]] - zs[center], xs[neighbours[i]] - xs[center]);
+        }
+
+        Array.Sort(angles, ordered);
+        return new List<HexTile>(ordered);
     }
 
     // Reveals every tile within revealRadius steps of the given tile (the tile itself is step 0).
@@ -116,35 +160,6 @@ public class TileManager : MonoBehaviour
         tile.gameObject.layer= LayerMask.NameToLayer("Hidden");
     }
 
-    private List<HexTile> GetNeighbors(HexTile tile)
-    {
-        List<HexTile> neighbors = new List<HexTile>();
-
-        Vector3Int[] neighborOffsets = new Vector3Int[]
-        {
-            new Vector3Int(1, -1, 0), // East
-            new Vector3Int(1, 0, -1), // Northeast
-            new Vector3Int(0, 1, -1), // Northwest
-            new Vector3Int(-1, 1, 0), // West
-            new Vector3Int(-1, 0, 1), // Southwest
-            new Vector3Int(0, -1, 1)  // Southeast
-        };
-
-        foreach (Vector3Int offset in neighborOffsets)
-        {
-            Vector3Int tileCoord = tile.cubeCoordinate;
-            if (tiles.TryGetValue(tileCoord + offset, out HexTile neighborTile))
-            {
-                neighbors.Add(neighborTile);
-            }
-        }
-        return neighbors;
-    }
-
-    private void RegisterTile(HexTile tile)
-    {
-        tiles.Add(tile.cubeCoordinate, tile);
-    }
     public void OnHighlightTile(HexTile tile)
     {
         hightlight.transform.position = tile.transform.position;
