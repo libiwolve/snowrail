@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -271,6 +271,7 @@ public class PathPointManager : MonoBehaviour
             train = FindObjectOfType<Train>();
         }
     }
+
 
     private void OnDrawGizmos()
     {
