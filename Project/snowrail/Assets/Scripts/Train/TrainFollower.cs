@@ -21,6 +21,10 @@ namespace Snowrail.Train
             public Transform transform;
             [Tooltip("Car length in metres, coupler to coupler.")]
             public float length;
+            [Tooltip("Interior carriage opened when this car is clicked (IInteriorSystem ID). Empty = not clickable.")]
+            public string carriageId;
+            [Tooltip("Faces backwards, e.g. the rear locomotive.")]
+            public bool reversed;
         }
 
         [SerializeField] private SplineContainer _track;
@@ -44,9 +48,33 @@ namespace Snowrail.Train
                 Vector3 front = Evaluate(d, trackLength);
                 Vector3 back = Evaluate(d - car.length, trackLength);
                 car.transform.SetPositionAndRotation((front + back) * 0.5f,
-                    Quaternion.LookRotation(front - back, Vector3.up));
+                    Quaternion.LookRotation(car.reversed ? back - front : front - back, Vector3.up));
                 d -= car.length + _gap;
             }
+        }
+
+        /// <summary>Midpoint between the first and last car, for cameras that follow the train.</summary>
+        public Vector3 Center
+        {
+            get
+            {
+                if (_cars.Length == 0 || _cars[0].transform == null || _cars[^1].transform == null)
+                    return transform.position;
+                return (_cars[0].transform.position + _cars[^1].transform.position) * 0.5f;
+            }
+        }
+
+        /// <summary>Carriage ID of the car that owns <paramref name="part"/> (the car or any child of it).</summary>
+        public bool TryGetCarriageId(Transform part, out string carriageId)
+        {
+            foreach (var car in _cars)
+                if (car.transform != null && part.IsChildOf(car.transform) && !string.IsNullOrEmpty(car.carriageId))
+                {
+                    carriageId = car.carriageId;
+                    return true;
+                }
+            carriageId = null;
+            return false;
         }
 
         private Vector3 Evaluate(float distance, float trackLength) =>

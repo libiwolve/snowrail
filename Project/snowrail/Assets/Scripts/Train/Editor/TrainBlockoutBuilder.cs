@@ -1,23 +1,29 @@
 // =============================================================================
-//  TrainBlockoutBuilder.cs — Generate the grey-box train test scene (Editor-only tool)
+//  TrainBlockoutBuilder.cs — Generate the grey-box train, its test scene and the 3D outside view (Editor-only tool)
 //  Owner: Train/Editor.
 //
-//  Usage: Tools/Snowrail → Build Train Blockout.
+//  Usage:
+//    Tools/Snowrail → Build Train Blockout
+//        Rebuilds Assets/Scenes/TrainBlockout.unity: the train on a looping track, overview camera.
+//    Tools/Snowrail → Add 3D Outside View To Open Interior Scene
+//        With Interior_Codex.unity open: replaces the 2D train strip with a live render of
+//        the 3D train. Clicking a car calls Services.Interior.EnterCarriage(its ID).
+//    Tools/Snowrail → Rebake Train Track
+//        Refreshes sleepers/rails after you edit the track spline.
 //
-//  ★ Destructive: rebuilds Assets/Scenes/TrainBlockout.unity and the prefabs in
-//    Assets/Prefabs/Train from scratch every run. Prefab GUIDs are kept, so
-//    references to them survive. Do final art in new prefabs, not these.
+//  ★ Destructive: both build commands regenerate the prefabs in Assets/Prefabs/Train
+//    (GUIDs are kept, so references survive). Do final art in new prefabs, not these.
 //
 //  ★ Prefab layout:
-//      Train_Chassis     shared frame, bogies, couplers and buffers (6 m)
-//      Train_Locomotive  ┐
-//      Train_Tender      ├ variants of Train_Chassis with a "Body" child on top
-//      Train_SupplyWagon ┘ (the variant re-lengthens the chassis)
+//      Train_Chassis      shared frame, bogies, couplers and buffers (6 m)
+//      Train_Locomotive   ┐
+//      Train_Tender       │
+//      Train_PassengerCar ├ variants of Train_Chassis with a "Body" child on top,
+//      Train_BunkCar      │ a BoxCollider for clicks, and a re-lengthened chassis
+//      Train_SupplyWagon  ┘ (supply wagon has no interior yet, so it is not on the train)
 //
 //  ★ Scale: 1 unit = 1 m, cars face +Z, pivot at the car centre on the rail top.
 //  ★ Camera: perspective, 55° down, per the art bible's main-scene camera.
-//  ★ Track sleepers/rails are baked; after editing the spline, run
-//    Tools/Snowrail → Rebake Train Track to refresh them.
 // =============================================================================
 using System.Collections.Generic;
 using Unity.Mathematics;
@@ -27,6 +33,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
+using UnityEngine.UI;
 
 namespace Snowrail.Train.EditorTools
 {
@@ -35,12 +42,29 @@ namespace Snowrail.Train.EditorTools
         private const string ScenePath = "Assets/Scenes/TrainBlockout.unity";
         private const string PrefabDir = "Assets/Prefabs/Train";
         private const string MaterialDir = "Assets/Prefabs/Train/Materials";
+        private const string OutsideTexturePath = "Assets/Prefabs/Train/OutsideView.renderTexture";
+        private const string OutsideWorldName = "OutsideWorld3D";
+        private const string OutsideImageName = "OutsideView3D";
 
         private const float ChassisLength = 6f;
+        private const float CoachLength = 7f;
         private const float Gauge = 1.435f;
         private const float SleeperStep = 0.9f;
 
+        // Far from the interior scene's orthographic UI camera at the origin, so it never sees the 3D world.
+        private static readonly Vector3 OutsideWorldOrigin = new Vector3(1000, 0, 0);
+
         private static readonly Dictionary<string, Material> Mats = new();
+
+        private struct CarSpec
+        {
+            public GameObject Prefab;
+            public float Length;
+            public string CarriageId; // matches InteriorCarriageBuilder's IDs
+            public bool Reversed;
+        }
+
+        // ------------------------------------------------------------------ menus
 
         [MenuItem("Tools/Snowrail/Build Train Blockout")]
         public static void Build()
@@ -51,23 +75,87 @@ namespace Snowrail.Train.EditorTools
                 return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
-            EnsureFolder(PrefabDir);
-            EnsureFolder(MaterialDir);
-            Mats.Clear();
-
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var cars = BuildPrefabs();
 
-            var chassis = SavePrefab(BuildChassis(), "Train_Chassis");
-            var loco = SaveVariant(chassis, "Train_Locomotive", 8f, BuildLocomotiveBody);
-            var tender = SaveVariant(chassis, "Train_Tender", 5f, BuildTenderBody);
-            var supply = SaveVariant(chassis, "Train_SupplyWagon", ChassisLength, BuildSupplyBody);
+            var root = new GameObject("World").transform;
+            BuildWorld(root, cars);
 
-            BuildEnvironment();
-            var track = BuildTrack();
-            BuildTrain(track, (loco, 8f), (tender, 5f), (supply, ChassisLength), (supply, ChassisLength));
+            var cam = new GameObject("Main Camera").AddComponent<Camera>();
+            cam.tag = "MainCamera";
+            cam.fieldOfView = 30f;
+            cam.farClipPlane = 300f;
+            cam.transform.eulerAngles = new Vector3(55, 0, 0);
+            cam.transform.position = -cam.transform.forward * 75f;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Train] Blockout built: {ScenePath}. Press Play to run the train.");
+        }
+
+        [MenuItem("Tools/Snowrail/Add 3D Outside View To Open Interior Scene")]
+        public static void AddOutsideView()
+        {
+            // Found by name so this tool doesn't depend on the Interior scripts.
+            var mapSky = GameObject.Find("MapSky")?.GetComponent<Image>();
+            if (mapSky == null)
+            {
+                EditorUtility.DisplayDialog("Interior Scene Not Open",
+                    "Open Assets/Scripts/Interior/Interior_Codex.unity first.", "OK");
+                return;
+            }
+
+            var cars = BuildPrefabs();
+
+            var oldWorld = GameObject.Find(OutsideWorldName);
+            if (oldWorld != null) Object.DestroyImmediate(oldWorld);
+            var oldImage = mapSky.transform.Find(OutsideImageName);
+            if (oldImage != null) Object.DestroyImmediate(oldImage.gameObject);
+
+            var root = new GameObject(OutsideWorldName).transform;
+            root.position = OutsideWorldOrigin;
+            var train = BuildWorld(root, cars);
+
+            var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(OutsideTexturePath);
+            if (texture == null)
+            {
+                // Same aspect as the 1504×380 strip, at 1.5× for crisp edges.
+                texture = new RenderTexture(2256, 570, 24) { antiAliasing = 4, name = "OutsideView" };
+                AssetDatabase.CreateAsset(texture, OutsideTexturePath);
+            }
+
+            var cam = new GameObject("OutsideCamera").AddComponent<Camera>();
+            cam.transform.SetParent(root, false);
+            cam.transform.eulerAngles = new Vector3(55, 0, 0);
+            cam.fieldOfView = 25f;
+            cam.farClipPlane = 300f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.55f, 0.6f, 0.68f);
+            cam.targetTexture = texture;
+
+            // Sits above the 2D terrain panoramas but under the night shade, so night still tints it.
+            var image = new GameObject(OutsideImageName, typeof(RectTransform)).AddComponent<RawImage>();
+            var rect = image.rectTransform;
+            rect.SetParent(mapSky.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var shade = mapSky.transform.Find("MapNightShade");
+            if (shade != null) rect.SetSiblingIndex(shade.GetSiblingIndex());
+            image.texture = texture;
+
+            var view = image.gameObject.AddComponent<TrainOutsideView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_camera").objectReferenceValue = cam;
+            so.FindProperty("_train").objectReferenceValue = train;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // The flat 2D train drawing is replaced by the 3D one.
+            var flatTrain = mapSky.transform.parent.Find("Train");
+            if (flatTrain != null) flatTrain.gameObject.SetActive(false);
+
+            EditorSceneManager.MarkSceneDirty(mapSky.gameObject.scene);
+            EditorSceneManager.SaveScene(mapSky.gameObject.scene);
+            Debug.Log("[Train] 3D outside view added. Press Play and click a car to enter it.");
         }
 
         [MenuItem("Tools/Snowrail/Rebake Train Track")]
@@ -83,7 +171,31 @@ namespace Snowrail.Train.EditorTools
             EditorSceneManager.MarkSceneDirty(track.gameObject.scene);
         }
 
-        // ---------------------------------------------------------------- chassis
+        // ---------------------------------------------------------------- prefabs
+
+        private static CarSpec[] BuildPrefabs()
+        {
+            EnsureFolder(PrefabDir);
+            EnsureFolder(MaterialDir);
+            Mats.Clear();
+
+            var chassis = SavePrefab(BuildChassis(), "Train_Chassis");
+            var loco = SaveVariant(chassis, "Train_Locomotive", 8f, BuildLocomotiveBody);
+            var tender = SaveVariant(chassis, "Train_Tender", 5f, BuildTenderBody);
+            var passenger = SaveVariant(chassis, "Train_PassengerCar", CoachLength, BuildPassengerBody);
+            var bunks = SaveVariant(chassis, "Train_BunkCar", CoachLength, BuildBunkBody);
+            SaveVariant(chassis, "Train_SupplyWagon", ChassisLength, BuildSupplyBody);
+
+            // Front to back, matching the interior's carriage order. The tender opens the locomotive (its coal hotspot lives there).
+            return new[]
+            {
+                new CarSpec { Prefab = loco, Length = 8f, CarriageId = "locomotive" },
+                new CarSpec { Prefab = tender, Length = 5f, CarriageId = "locomotive" },
+                new CarSpec { Prefab = passenger, Length = CoachLength, CarriageId = "passenger-01" },
+                new CarSpec { Prefab = bunks, Length = CoachLength, CarriageId = "bunks" },
+                new CarSpec { Prefab = loco, Length = 8f, CarriageId = "reverse-locomotive", Reversed = true },
+            };
+        }
 
         private static GameObject BuildChassis()
         {
@@ -158,6 +270,31 @@ namespace Snowrail.Train.EditorTools
             Part("Snow", body, new Vector3(0, 2.88f, -1.7f), new Vector3(2.4f, 0.08f, 0.9f), "Snow");
         }
 
+        private static void BuildPassengerBody(Transform body) =>
+            BuildCoachBody(body, "Wood", new[] { -2.4f, -0.8f, 0.8f, 2.4f });
+
+        private static void BuildBunkBody(Transform body)
+        {
+            BuildCoachBody(body, "Rust", new[] { -1.8f, 1.8f });
+            // The stovepipe marks the car with the stove from the roof-down view.
+            Part("Stovepipe", body, new Vector3(0.7f, 4.05f, 1.2f), new Vector3(0.35f, 0.45f, 0.35f), "Dark",
+                PrimitiveType.Cylinder);
+            Part("Stovepipe_Cap", body, new Vector3(0.7f, 4.52f, 1.2f), new Vector3(0.55f, 0.06f, 0.55f), "Snow",
+                PrimitiveType.Cylinder);
+        }
+
+        // A closed coach: box body, lit windows down both sides, rounded snowy roof.
+        private static void BuildCoachBody(Transform body, string bodyMat, float[] windowZ)
+        {
+            Part("Walls", body, new Vector3(0, 2.35f, 0), new Vector3(2.7f, 2.2f, CoachLength - 0.4f), bodyMat);
+            foreach (var x in new[] { -1.37f, 1.37f })
+            foreach (var z in windowZ)
+                Part("Window", body, new Vector3(x, 2.6f, z), new Vector3(0.05f, 0.7f, 0.9f), "Lamp");
+            Part("Roof", body, new Vector3(0, 3.45f, 0), new Vector3(2.9f, (CoachLength - 0.2f) * 0.5f, 0.8f), "Dark",
+                PrimitiveType.Cylinder, new Vector3(90, 0, 0));
+            Part("Roof_Snow", body, new Vector3(0, 3.83f, 0), new Vector3(1.8f, 0.08f, CoachLength - 0.8f), "Snow");
+        }
+
         private static void BuildSupplyBody(Transform body)
         {
             foreach (var x in new[] { -1.22f, 1.22f })
@@ -177,34 +314,33 @@ namespace Snowrail.Train.EditorTools
             Part("Lantern", body, new Vector3(-1.2f, 2.9f, 3.0f), new Vector3(0.25f, 0.3f, 0.25f), "Lamp");
         }
 
-        // ------------------------------------------------------------------ scene
+        // ------------------------------------------------------------------ world
 
-        private static void BuildEnvironment()
+        // Everything is built under root, so the same world can sit at the origin or off to the side of another scene.
+        private static TrainFollower BuildWorld(Transform root, CarSpec[] cars)
         {
             var light = new GameObject("Directional Light").AddComponent<Light>();
+            light.transform.SetParent(root, false);
             light.type = LightType.Directional;
             light.intensity = 1.1f;
             light.shadows = LightShadows.Soft;
             light.transform.eulerAngles = new Vector3(50, -30, 0);
 
-            var cam = new GameObject("Main Camera").AddComponent<Camera>();
-            cam.tag = "MainCamera";
-            cam.fieldOfView = 30f;
-            cam.farClipPlane = 300f;
-            cam.transform.eulerAngles = new Vector3(55, 0, 0);
-            cam.transform.position = -cam.transform.forward * 75f;
-
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.45f, 0.5f, 0.6f);
 
-            var ground = Part("Ground", null, new Vector3(0, -0.25f, 0), new Vector3(15, 1, 15), "Ground",
-                PrimitiveType.Plane);
-            ground.isStatic = true;
+            Part("Ground", root, new Vector3(0, -0.25f, 0), new Vector3(20, 1, 20), "Ground", PrimitiveType.Plane)
+                .isStatic = true;
+
+            var track = BuildTrack(root);
+            BuildScenery(root, track);
+            return BuildTrain(root, track, cars);
         }
 
-        private static SplineContainer BuildTrack()
+        private static SplineContainer BuildTrack(Transform root)
         {
             var track = new GameObject("Track").AddComponent<SplineContainer>();
+            track.transform.SetParent(root, false);
             var spline = track.Spline;
             const int knots = 10;
             for (int i = 0; i < knots; i++)
@@ -220,6 +356,7 @@ namespace Snowrail.Train.EditorTools
             return track;
         }
 
+        // Works in the track's local space, so it is correct wherever the track object sits.
         private static void BakeSleepersAndRails(SplineContainer track)
         {
             var old = track.transform.Find("Baked");
@@ -227,20 +364,20 @@ namespace Snowrail.Train.EditorTools
             var baked = new GameObject("Baked").transform;
             baked.SetParent(track.transform, false);
 
-            float length = track.CalculateLength();
-            int steps = Mathf.Max(3, Mathf.RoundToInt(length / SleeperStep));
+            var spline = track.Spline;
+            int steps = Mathf.Max(3, Mathf.RoundToInt(spline.GetLength() / SleeperStep));
             var left = new Vector3[steps];
             var right = new Vector3[steps];
             for (int i = 0; i < steps; i++)
             {
                 float t = (float)i / steps;
-                Vector3 pos = track.EvaluatePosition(t);
-                Vector3 fwd = ((Vector3)track.EvaluateTangent(t)).normalized;
+                Vector3 pos = spline.EvaluatePosition(t);
+                Vector3 fwd = ((Vector3)spline.EvaluateTangent(t)).normalized;
                 Vector3 side = Vector3.Cross(Vector3.up, fwd) * (Gauge * 0.5f);
                 left[i] = pos - side;
                 right[i] = pos + side;
                 var sleeper = Part("Sleeper", baked, pos + Vector3.down * 0.16f, new Vector3(2.6f, 0.12f, 0.25f), "Wood");
-                sleeper.transform.rotation = Quaternion.LookRotation(fwd);
+                sleeper.transform.localRotation = Quaternion.LookRotation(fwd);
             }
 
             // Rails are short straight segments between sample points.
@@ -250,29 +387,76 @@ namespace Snowrail.Train.EditorTools
                 Vector3 a = rail[i], b = rail[(i + 1) % steps];
                 var seg = Part("Rail", baked, (a + b) * 0.5f + Vector3.down * 0.05f,
                     new Vector3(0.1f, 0.1f, Vector3.Distance(a, b) + 0.02f), "Metal");
-                seg.transform.rotation = Quaternion.LookRotation(b - a);
+                seg.transform.localRotation = Quaternion.LookRotation(b - a);
             }
 
             foreach (Transform child in baked) child.gameObject.isStatic = true;
         }
 
-        private static void BuildTrain(SplineContainer track, params (GameObject prefab, float length)[] cars)
+        // Stacked-box pines and a row of mountains; seeded so rebuilds look the same.
+        private static void BuildScenery(Transform root, SplineContainer track)
+        {
+            var scenery = new GameObject("Scenery").transform;
+            scenery.SetParent(root, false);
+
+            var trackPoints = new List<Vector3>();
+            for (int i = 0; i < 120; i++) trackPoints.Add(track.Spline.EvaluatePosition(i / 120f));
+
+            var rng = new System.Random(7);
+            float Range(float min, float max) => min + (float)rng.NextDouble() * (max - min);
+
+            for (int placed = 0, tries = 0; placed < 160 && tries < 2000; tries++)
+            {
+                var pos = new Vector3(Range(-80, 80), 0, Range(-50, 55));
+                bool nearTrack = false;
+                foreach (var p in trackPoints)
+                    if ((p - pos).sqrMagnitude < 5f * 5f) { nearTrack = true; break; }
+                if (nearTrack) continue;
+
+                var tree = new GameObject("Pine").transform;
+                tree.SetParent(scenery, false);
+                tree.localPosition = pos;
+                tree.localEulerAngles = new Vector3(0, Range(0, 90), 0);
+                tree.localScale = Vector3.one * Range(0.8f, 1.6f);
+                Part("Tier", tree, new Vector3(0, 0.8f, 0), new Vector3(2.2f, 1.3f, 2.2f), "Pine", PrimitiveType.Cube, new Vector3(0, 45, 0));
+                Part("Tier", tree, new Vector3(0, 1.9f, 0), new Vector3(1.6f, 1.2f, 1.6f), "Pine", PrimitiveType.Cube, new Vector3(0, 45, 0));
+                Part("Tier", tree, new Vector3(0, 2.9f, 0), new Vector3(0.9f, 1.1f, 0.9f), "Pine", PrimitiveType.Cube, new Vector3(0, 45, 0));
+                Part("Snow", tree, new Vector3(0, 3.48f, 0), new Vector3(0.6f, 0.12f, 0.6f), "Snow", PrimitiveType.Cube, new Vector3(0, 45, 0));
+                placed++;
+            }
+
+            for (int i = 0; i < 9; i++)
+            {
+                float size = Range(22, 36);
+                var peak = Part("Mountain", scenery, new Vector3(-90 + i * 22 + Range(-6, 6), -size * 0.25f, Range(62, 75)),
+                    Vector3.one * size, "Rock", PrimitiveType.Cube, new Vector3(45, Range(30, 60), 45));
+                peak.isStatic = true;
+            }
+
+            foreach (Transform child in scenery) child.gameObject.isStatic = true;
+        }
+
+        private static TrainFollower BuildTrain(Transform root, SplineContainer track, CarSpec[] cars)
         {
             var train = new GameObject("Train").AddComponent<TrainFollower>();
+            train.transform.SetParent(root, false);
             var so = new SerializedObject(train);
             so.FindProperty("_track").objectReferenceValue = track;
             var list = so.FindProperty("_cars");
             list.arraySize = cars.Length;
             for (int i = 0; i < cars.Length; i++)
             {
-                var car = (GameObject)PrefabUtility.InstantiatePrefab(cars[i].prefab);
+                var car = (GameObject)PrefabUtility.InstantiatePrefab(cars[i].Prefab);
                 car.transform.SetParent(train.transform, false);
                 var element = list.GetArrayElementAtIndex(i);
                 element.FindPropertyRelative("transform").objectReferenceValue = car.transform;
-                element.FindPropertyRelative("length").floatValue = cars[i].length;
+                element.FindPropertyRelative("length").floatValue = cars[i].Length;
+                element.FindPropertyRelative("carriageId").stringValue = cars[i].CarriageId;
+                element.FindPropertyRelative("reversed").boolValue = cars[i].Reversed;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             Selection.activeGameObject = train.gameObject;
+            return train;
         }
 
         // ---------------------------------------------------------------- helpers
@@ -293,6 +477,15 @@ namespace Snowrail.Train.EditorTools
             var body = new GameObject("Body").transform;
             body.SetParent(go.transform, false);
             buildBody(body);
+
+            // One box around the whole car, so clicks anywhere on it register.
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            var box = go.AddComponent<BoxCollider>();
+            box.center = bounds.center;
+            box.size = bounds.size;
+
             return SavePrefab(go, name);
         }
 
@@ -301,7 +494,7 @@ namespace Snowrail.Train.EditorTools
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>()); // blockout is visual only
+            Object.DestroyImmediate(go.GetComponent<Collider>()); // only whole cars are clickable
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localEulerAngles = euler;
@@ -336,6 +529,8 @@ namespace Snowrail.Train.EditorTools
                 "Snow" => new Color(0.93f, 0.95f, 0.98f),
                 "Lamp" => new Color(1f, 0.75f, 0.3f),
                 "Ground" => new Color(0.66f, 0.7f, 0.78f),
+                "Pine" => new Color(0.2f, 0.27f, 0.28f),
+                "Rock" => new Color(0.42f, 0.45f, 0.52f),
                 _ => Color.magenta,
             };
             mat.SetColor("_BaseColor", c);
