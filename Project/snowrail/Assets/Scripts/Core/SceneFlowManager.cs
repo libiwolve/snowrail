@@ -29,6 +29,15 @@
 //    不拦的话会：**两层遮罩叠一起 + 两个 LoadSceneAsync 打架 + 白屏没人收尾**。
 //    ⚠️ 交棒时**先 `EndTakeover()` 再 `RequestSwitch()`**，否则会被自己驳回。
 //
+//  ★ 到达侧可以把白幕「按住」：`HoldArrivalFade()` / `ReleaseArrivalFade()`（2026-10-14 新增）。
+//    为什么需要：淡入走的是本文件自己的 FadeInSeconds 计时，跟"到达侧那一声鼓有多长"毫无约定
+//    ⇒ 白幕 0.35 秒就散完了，鼓还在后面响（用户 2026-10-14 原话：「应该是在鼓响完之后白色才开始
+//    消退（云开始散），而不是云散完之后鼓才响」）。
+//    怎么用：到达侧那个对象（`MapArrivalSound`）在场景激活那一帧 `HoldArrivalFade()`，
+//    等鼓真的响完再 `ReleaseArrivalFade()` ⇒ 白幕一直保持全遮罩，放行之后才开始退。
+//    ⚠️ 有保险：按住超过 `MaxArrivalHoldSeconds` 还没人放行就自动放行 —— 绝不留下永久白屏。
+//    想退回旧行为（白幕一进场景就开始退）：把 `MaxArrivalHoldSeconds` 填 0。
+//
 //  ★ 单一写者：**切场景只有本文件做**（加载场景 + SetScene 记账 + 广播 SceneChanged）。
 //     别的地方不要自己 LoadScene，也不要自己改 State.CurrentScene。
 //
@@ -54,6 +63,12 @@ namespace Snowrail.Core
 
         [Tooltip("淡入时长。")]
         public float FadeInSeconds = 0.35f;
+
+        [Header("到达侧按住白幕（等音效响完再散）")]
+        [Tooltip("到达侧最多能把白幕按住多少秒 —— 防止「该放行的人没放行」时白屏永远不散。\n" +
+                 "按住的人（MapArrivalSound）会在鼓响完后自己放行，这一格只是保险。\n" +
+                 "填 0 = 不允许按住（退回旧行为：白幕一进场景就开始退）。")]
+        public float MaxArrivalHoldSeconds = 10f;
 
         // ---------------------------------------------------------------------
         //  IGameSystem
@@ -93,6 +108,9 @@ namespace Snowrail.Core
 
         private bool _takeover;           // 有别人正在接管画面（见 BeginTakeover / EndTakeover）
 
+        private bool _arrivalHold;        // 到达侧把白幕按住（见 HoldArrivalFade）
+        private float _holdDeadline;      // 按住的安全上限（unscaledTime）
+
         /// <summary>
         /// ★ 画面正被占用：本类自己在转场 ∪ 别人在演过场。
         /// **只给本类判断用**（`RequestSwitch` 拿它做驳回）⇒ private，没有外部读者。
@@ -116,6 +134,32 @@ namespace Snowrail.Core
 
         /// <summary>★ 演出结束 / 交棒之前：把画面还给本类。和 <see cref="BeginTakeover"/> 成对使用。</summary>
         public void EndTakeover() => _takeover = false;
+
+        // ---------------------------------------------------------------------
+        //  到达侧按住白幕（给"到达音"用）
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// ★ 到达侧按住白幕：**淡入先别开始**，等那一声鼓响完再 `ReleaseArrivalFade()`。
+        /// 用的人：`MapArrivalSound`（在目标场景激活那一帧调）。
+        /// ⚠️ 和 `BeginTakeover` 一样**刻意没放进接口**：没有别的读者，调用方用 `is SceneFlowManager` 转型。
+        /// 保险：按住超过 `MaxArrivalHoldSeconds` 自动放行 —— 不会留下永久白屏。
+        /// </summary>
+        public void HoldArrivalFade()
+        {
+            if (MaxArrivalHoldSeconds <= 0f) return;   // 0 = 不允许按住
+
+            _arrivalHold = true;
+            _holdDeadline = Time.unscaledTime + MaxArrivalHoldSeconds;
+            Debug.Log($"[SceneFlowManager] 到达侧按住白幕：最多按 {MaxArrivalHoldSeconds:0.#} 秒，" +
+                      "等它放行后再开始退白。");
+        }
+
+        /// <summary>★ 放行：白幕从这一刻起才开始退。和 <see cref="HoldArrivalFade"/> 成对使用。</summary>
+        public void ReleaseArrivalFade() => _arrivalHold = false;
+
+        /// <summary>白幕现在是不是被到达侧按住了（只读，给调试用）。</summary>
+        public bool IsArrivalFadeHeld => _arrivalHold;
 
         // ---------------------------------------------------------------------
         //  对外 API
@@ -182,6 +226,7 @@ namespace Snowrail.Core
             }
 
             _maskColor = maskColor;
+            _arrivalHold = false;      // 新一次转场：上一次的"按住"作废（到达侧会自己重新按住）
             EnsureOverlay();
             _overlay.SetActive(true);
             _fade = 0f;
@@ -224,6 +269,20 @@ namespace Snowrail.Core
 
             if (_phase == Phase.FadeIn)
             {
+                // ★ 到达侧按住白幕中：**这一帧一步都不退**，白幕保持全遮罩（鼓响完会来放行）。
+                if (_arrivalHold)
+                {
+                    if (Time.unscaledTime < _holdDeadline)
+                    {
+                        if (_fade < 1f) { _fade = 1f; ApplyFade(); }
+                        return;
+                    }
+
+                    Debug.LogWarning($"[SceneFlowManager] 到达侧按住白幕超过 {MaxArrivalHoldSeconds:0.#} 秒" +
+                                     "还没放行，自动放行（免得白屏永远不散）。");
+                    _arrivalHold = false;
+                }
+
                 _fade = Mathf.MoveTowards(_fade, 0f, deltaTime / Mathf.Max(0.01f, FadeInSeconds));
                 ApplyFade();
 

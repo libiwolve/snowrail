@@ -56,6 +56,16 @@ public static class MapUtils
         return new Vector3Int(q, r, -q - r);
     }
 
+    /// <summary>
+    /// 立方坐标下的六边形距离 = 三轴差的最大值（也等于 (|dq|+|dr|+|ds|)/2）。
+    /// 别用欧氏距离：立方坐标是 q+r+s=0 的斜坐标，欧氏距离会把斜向的格算得更远
+    /// （dq=5,dr=-2,ds=-3 时欧氏 6.16、真实 5），A* 的代价项因此失真。
+    /// </summary>
+    public static int HexDistance(Vector3Int a, Vector3Int b)
+    {
+        return Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Max(Mathf.Abs(a.y - b.y), Mathf.Abs(a.z - b.z)));
+    }
+
     public static List<HexTile> FindPath(HexTile origin, HexTile destination)
     {
         Dictionary<HexTile, Node> nodesNotEvaluated = new Dictionary<HexTile, Node>();

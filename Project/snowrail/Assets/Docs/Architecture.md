@@ -170,7 +170,8 @@ Assets/
 
 ```
 列车正常行驶中
-  → 触发：⚠️ 【待定】2026-09-17 群内讨论后再定，本轮先不实现
+  → 触发：⚠️ 【待定】2026-09-17 群内讨论后再定（已实现第 3 层：抽牌 + 展示通道 `TravelEventPresenter`；
+       第 1 层触发时机与第 2 层动态牌池仍未接，见 `Docs/EventSystem.md`）
        候选方案（主美/主设计师想法）：
          按【列车参数 + 人物参数】调整可用事件牌库 → 再从牌库里随机 roll
          例：某人上车前一次冒险受了伤 → 牌库加入「伤口恶化」→ 随机到就弹
@@ -225,16 +226,16 @@ public interface IGameSystem {
 }
 ```
 
-| 接口 | 关键方法（本轮**只声明不实现**） |
+| 接口 | 关键方法（★ = 新增；实现状态**以代码为准**：`IHandCardSystem` / `IEventSystem` 已落地，其余待认领） |
 |---|---|
 | `IMapSystem` | `TerrainType GetTerrain(HexCoord)` / `RegionType GetRegion(HexCoord)` / `bool IsExplored(HexCoord)` / `void RevealAround(HexCoord, int radius)` / `bool TryGetWorldPosition(...)` |
 | `ITrainSystem` | `void Stop()` / `void MoveForward()` / `void MoveBackward()` / `bool TrySetDirection(...)` / `bool IsStopped` |
 | `IInteriorSystem` | `void EnterCarriage(string)` / `void LeaveCarriage()` / `event Action<string> HotspotClicked` |
 | `IExplorationSystem` | `bool EnterExpedition(HexCoord)` / `void MoveToNode(string)` / `void ExitExpedition()` / `bool IsExploring` |
-| `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / `event Action OnHandChanged` |
-| **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<string> playedCardIds)` / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
-| `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Color maskColor, Action onDone)` / `void RequestSwitch(GameSceneId, Color maskColor)` ★唯一的切场景入口 / `bool IsTransitioning` |
-| `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `void LoadUIPrefab(GameObject)` ★传预制体引用 / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
+| `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / **`bool TryPlayInstance(CardInstance)` / `bool DiscardInstance(CardInstance)` / `bool IsInHand(CardInstance)`** ★新 / `event Action OnHandChanged`。⚠️ 带 `string` 的重载按**图纸 id** 找牌（同图纸多张时命运不定），UI 拖拽与事件回应一律走 `CardInstance` 重载 |
+| **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<CardInstance> playedCards)` ★改（原来传的是 `IReadOnlyList<string>`，`CardInstance` 没有自己的 id，退化成图纸 id 会分不出是哪一张） / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
+| `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `bool IsTransitioning` |
+| `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
 
 ---
 

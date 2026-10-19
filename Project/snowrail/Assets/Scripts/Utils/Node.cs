@@ -23,8 +23,9 @@ public class Node
         this.destination = destination;
 
         baseCost = 1;
-        costFronOrigin = (int)Vector3Int.Distance(current.cubeCoordinate, origin.cubeCoordinate);
-        costToDestination = (int)Vector3Int.Distance(current.cubeCoordinate, destination.cubeCoordinate);
+        // 六边形距离（三轴差的最大值），不是欧氏距离 —— 立方坐标是斜坐标，欧氏会把斜向算远。
+        costFronOrigin = MapUtils.HexDistance(current.cubeCoordinate, origin.cubeCoordinate);
+        costToDestination = MapUtils.HexDistance(current.cubeCoordinate, destination.cubeCoordinate);
         this.pathCost = pathCost;
     }
     public int GetCost()
