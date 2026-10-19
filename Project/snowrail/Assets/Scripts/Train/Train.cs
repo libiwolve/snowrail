@@ -19,6 +19,11 @@ public class Train : MonoBehaviour
 
     // True from the moment FollowPath is called until the last tile is reached. Drivers
     // (PathPointManager) poll this to know when the current segment is done.
+    // 曲线平滑：1 = 纯样条，0 = 纯折线。0.8 时列车贴站点走得顺，又不会切太远。
+    private const float SmoothBlend = 0.80f;
+    // 样条重采样步长（世界单位）。0.25 对一条 1.73 宽的格子够密了。
+    private const float PathSampleStep = 0.25f;
+
     public bool IsMoving { get; private set; }
 
     private Coroutine moveRoutine;
@@ -107,13 +112,10 @@ public class Train : MonoBehaviour
         {
             // Snapshot the tiles, then walk the whole path in one continuous pass.
             List<HexTile> tiles = new List<HexTile>(currentPath);
-            Vector3[] points = new Vector3[tiles.Count];
-            for (int i = 0; i < tiles.Count; i++)
-            {
-                points[i] = GetTileWorldPos(tiles[i]);
-            }
-
-            yield return MoveAlongPath(tiles, points);
+            // 沿样条重采样：直接在格心之间做直线插值，六边形格心会走出锯齿。
+            Vector3[] points = RailPath.SmoothWorld(tiles, PathSampleStep, SmoothBlend, 1f);
+            int[] arrive = RailPath.ArrivalIndices(tiles, points);
+            yield return MoveAlongPath(tiles, points, arrive);
         }
 
         // Snap onto the destination tile.
@@ -142,15 +144,22 @@ public class Train : MonoBehaviour
 
     // Constant world-space speed along the whole polyline: the distance counter is never reset per
     // tile, so leftover time carries into the next segment instead of being rounded away.
-    private IEnumerator MoveAlongPath(List<HexTile> tiles, Vector3[] points)
+    private IEnumerator MoveAlongPath(List<HexTile> tiles, Vector3[] points, int[] arrive)
     {
-        float[] travelledTo = new float[tiles.Count];
-        for (int i = 1; i < tiles.Count; i++)
+        int count = points.Length;
+        if (count < 2)
+        {
+            yield break;
+        }
+
+        // 弧长表按采样点记，不按格子：一条曲线几十个点，只有几个是格子中心。
+        float[] travelledTo = new float[count];
+        for (int i = 1; i < count; i++)
         {
             travelledTo[i] = travelledTo[i - 1] + Vector3.Distance(points[i - 1], points[i]);
         }
 
-        float total = travelledTo[tiles.Count - 1];
+        float total = travelledTo[count - 1];
         if (total <= 0f)
         {
             yield break;
@@ -159,6 +168,7 @@ public class Train : MonoBehaviour
         float speed = total / ((tiles.Count - 1) * moveDuration);
 
         int reached = 0;
+        int cursor = 0;
         float travelled = 0f;
 
         // While stopped nothing moves, not even the initial snap.
@@ -175,26 +185,35 @@ public class Train : MonoBehaviour
                 continue;
             }
 
-            while (reached < tiles.Count - 1 && travelled >= travelledTo[reached + 1])
+            // 到站判定按格子：arrive[i] 是"第 i 格对应哪个采样点"
+            while (reached < tiles.Count - 1 && travelled >= travelledTo[arrive[reached + 1]])
             {
                 reached++;
                 MarkReached(tiles[reached]);
             }
 
+            // 位置按采样点走：这样列车才会沿着曲线而不是格心折线
+            while (cursor < count - 2 && travelled >= travelledTo[cursor + 1])
+            {
+                cursor++;
+            }
+
+            {
+                float segmentStart = travelledTo[cursor];
+                float segmentLength = travelledTo[cursor + 1] - segmentStart;
+                float t = segmentLength > 0f ? (travelled - segmentStart) / segmentLength : 0f;
+                transform.position = Vector3.Lerp(points[cursor], points[cursor + 1], t);
+            }
+
             if (reached < tiles.Count - 1)
             {
                 nextTile = tiles[reached + 1];
-
-                float segmentStart = travelledTo[reached];
-                float segmentLength = travelledTo[reached + 1] - segmentStart;
-                float t = segmentLength > 0f ? (travelled - segmentStart) / segmentLength : 0f;
-                transform.position = Vector3.Lerp(points[reached], points[reached + 1], t);
             }
 
             travelled += speed * Time.deltaTime;
             yield return null;
         }
-        transform.position = points[points.Length - 1];
+        transform.position = points[count - 1];
 
         // The loop above exits the moment the distance is covered, so the last tile (or several,
         // after a long frame) still needs its arrival bookkeeping.

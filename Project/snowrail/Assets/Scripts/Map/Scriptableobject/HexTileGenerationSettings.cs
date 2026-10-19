@@ -42,7 +42,7 @@ public class HexTileGenerationSettings : ScriptableObject
     [Header("高度起伏（整格抬升；幅度填 0 = 完全退回原来的纯平）")]
     [Tooltip("最高处比最低处高多少米。格心间距实测 1.732 米 ⇒ 0.87 ≈ 半格宽；0 = 一格都不抬。")]
     [Range(0f, 2f)]
-    public float heightAmplitude = 0.6f;
+    public float heightAmplitude = 1.2f;
 
     [Tooltip("高度噪声密度（只在取消勾选 heightFollowsTerrain 时才用得上）。数越小，山坡越大块越缓；数越大，起伏越碎越像疙瘩。")]
     [Range(0.005f, 0.30f)]
