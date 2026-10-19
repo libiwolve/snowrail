@@ -35,7 +35,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
 using UnityEngine.UI;
 
-namespace Snowrail.Train.EditorTools
+namespace Snowrail.TrainVisuals.EditorTools
 {
     public static class TrainBlockoutBuilder
     {

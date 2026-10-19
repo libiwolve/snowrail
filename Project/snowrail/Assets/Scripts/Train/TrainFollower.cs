@@ -10,7 +10,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Splines;
 
-namespace Snowrail.Train
+namespace Snowrail.TrainVisuals
 {
     [ExecuteAlways]
     public class TrainFollower : MonoBehaviour

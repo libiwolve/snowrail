@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Snowrail.Train
+namespace Snowrail.TrainVisuals
 {
     [ExecuteAlways]
     [RequireComponent(typeof(RawImage))]
