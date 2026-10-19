@@ -1,7 +1,7 @@
 # Snowrail · 项目架构与分工（开工版 v1）
 
 > 2026-09-16　适用：Unity **2022.3.62f3c1** + **URP 14.0.12**
-> 工程位置：`E:\Desktop\my-project\snowrail\项目\snowrail`
+> 工程位置：`E:\Desktop\my-project\snowrail\Project\snowrail`
 > **本文档的定位**：把「谁负责哪块、彼此怎么说话、全局变量叫什么」先钉死。
 > **本轮不做的事：不写任何玩法方程。** 所有功能都留成接口 + TODO，谁领了谁往里填。
 
@@ -55,10 +55,12 @@ Assets/
 | ④ | **外出探险** | `Exploration/` | `IExplorationSystem` | 杀戮尖塔式节点图；角色牌当棋子移动、**每次移动消耗相同时间**；走到节点后**调事件系统**（不自己处理事件） |
 | ⑤ | **手牌系统** | `Cards/` | `IHandCardSystem` | 手牌在**三个场景都能显示**；拖拽/使用/丢弃；被事件系统当"物品栏"调用；手感单独打磨 |
 | ⑦ | **事件系统** ★新 | `Events/` | `IEventSystem` | 事件牌池（按区域+地形）＋**事件链**推进＋玩家拖牌回应＋**奖励三选一**＋链尾结算 |
-| ⑥ | **UI / UX** | `UI/` | `IUISystem` | 按 Figma 出 UI；**UI 同学自己心里有数**，我们只保证接口对得上 |
+| ⑥ | **UI / UX** | `UI/` | `IUISystem` | 按 Figma 出 UI；**UI 同学自己心里有数**，我们只保证接口对得上（Core 里已有一份骨架 `UIManager`） |
 | ⭐ | **运镜/转场** | `Camera/` | `ICameraDirector` | 开场：列车长室 → 沙盘；下车：牌桌转身 → 车门 → 暴风雪糊脸 → 探险地图（**待分配**） |
 
 > **UI 那块的处理方式**：`IUISystem` 只声明"别人需要 UI 做什么"（显示事件弹窗、请求切场景、显示手牌…），**具体实现全空着**，UI 同学按 Figma 自己填。我们**不猜他的实现**。
+>
+> 2026-10-11 起 Core 里有一份**骨架** `Core/UIManager.cs`（`Services.UI`）：只有 `LoadUIPrefab` / `RequestSceneSwitch` 是真做事的，其余是带警告的占位 —— UI 同学可以往里填，也可以整个换掉。
 
 ---
 
@@ -168,7 +170,8 @@ Assets/
 
 ```
 列车正常行驶中
-  → 触发：⚠️ 【待定】2026-09-17 群内讨论后再定，本轮先不实现
+  → 触发：⚠️ 【待定】2026-09-17 群内讨论后再定（已实现第 3 层：抽牌 + 展示通道 `TravelEventPresenter`；
+       第 1 层触发时机与第 2 层动态牌池仍未接，见 `Docs/EventSystem.md`）
        候选方案（主美/主设计师想法）：
          按【列车参数 + 人物参数】调整可用事件牌库 → 再从牌库里随机 roll
          例：某人上车前一次冒险受了伤 → 牌库加入「伤口恶化」→ 随机到就弹
@@ -194,7 +197,7 @@ IExplorationSystem.MoveToNode(nodeId)
 
 ```
 IUISystem.RequestSceneSwitch(target)
-  → ICameraDirector.PlayTransition(from, to, onDone)   ← 运镜系统
+  → ICameraDirector.PlayTransition(from, to, Color.black, onDone)   ← 运镜系统
   → GameManager.SetScene(target) + 发 OnSceneChanged
   → 各子系统按 OnSceneChanged 决定自己显示/隐藏、是否暂停更新
 ```
@@ -223,14 +226,14 @@ public interface IGameSystem {
 }
 ```
 
-| 接口 | 关键方法（本轮**只声明不实现**） |
+| 接口 | 关键方法（★ = 新增；实现状态**以代码为准**：`IHandCardSystem` / `IEventSystem` 已落地，其余待认领） |
 |---|---|
 | `IMapSystem` | `TerrainType GetTerrain(HexCoord)` / `RegionType GetRegion(HexCoord)` / `bool IsExplored(HexCoord)` / `void RevealAround(HexCoord, int radius)` / `bool TryGetWorldPosition(...)` |
 | `ITrainSystem` | `void Stop()` / `void MoveForward()` / `void MoveBackward()` / `bool TrySetDirection(...)` / `bool IsStopped` |
 | `IInteriorSystem` | `void EnterCarriage(string)` / `void LeaveCarriage()` / `event Action<string> HotspotClicked` |
 | `IExplorationSystem` | `bool EnterExpedition(HexCoord)` / `void MoveToNode(string)` / `void ExitExpedition()` / `bool IsExploring` |
-| `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / `event Action OnHandChanged` |
-| **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<string> playedCardIds)` / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
+| `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / **`bool TryPlayInstance(CardInstance)` / `bool DiscardInstance(CardInstance)` / `bool IsInHand(CardInstance)`** ★新 / `event Action OnHandChanged`。⚠️ 带 `string` 的重载按**图纸 id** 找牌（同图纸多张时命运不定），UI 拖拽与事件回应一律走 `CardInstance` 重载 |
+| **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<CardInstance> playedCards)` ★改（原来传的是 `IReadOnlyList<string>`，`CardInstance` 没有自己的 id，退化成图纸 id 会分不出是哪一张） / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
 | `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `bool IsTransitioning` |
 | `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
 
@@ -301,7 +304,7 @@ JsonUtility.FromJsonOverwrite(File.ReadAllText(path), GameManager.Instance.State
 ## 9 ⚠️ Unity 工程与 git
 
 - `Library/` 现在 **1865 MB**（自动生成物，**绝不能提交**）。
-- 本地闸门 `.git/info/exclude` 已把 `项目/` 整个挡住 → `git add -A` 不会误传。
+- 本地闸门 `.git/info/exclude` 已把 `工具/`（本机自检脚本）挡住 → `git add -A` 不会误传。
 - **将来要把工程发上 GitHub 时**：必须配标准 Unity `.gitignore`（排除 `Library/ Temp/ Obj/ Logs/ UserSettings/ Build/`），并注意 **`.meta` 文件必须一起提交**。需要我弄的时候说一声。
 
 ---

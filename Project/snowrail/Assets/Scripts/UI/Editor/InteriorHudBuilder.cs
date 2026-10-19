@@ -10,6 +10,11 @@
 //        每次都重新连一遍 —— 所以字段改名后重跑一次就能修好断掉的引用；
 //      - 枚举 / 上限 / 文案 / 位置这些"数值"只在**新建节点**时写默认值，已有节点一律不动。
 //    想彻底重来：先 Tools/Snowrail → 清除剖面 HUD，再点构建。
+//    ★ 两个**刻意例外**（都不是"手调值"，而是结构/派生值）：
+//      ① 删掉废弃的占位子节点 `Hint`；
+//      ② 手牌面板高度不足 380 时抬到 380（装不下投放区条 + 卡牌）；
+//         同时 `_startExpanded` 置 false（策划定：开局收起，点按钮才展开）——
+//         收起位置不写死：`HandPanelToggleView` 会按面板实际高度自己算，保证整块移出屏幕下方。
 //
 //  ★ 布局默认**不用 LayoutGroup**（按钮/图标都是显式 anchor + anchoredPosition），
 //    要改成别的排布方式，直接在 Editor 里拖 —— 重跑本工具不会覆盖。
@@ -21,6 +26,7 @@
 //  ★ 生成的只是**框架与占位**（白块、假文字）。美术/尺寸最终由 UI 同学在 Editor 里调，
 //    调完记得把整块存成 Prefab。生成器保留的意义：场景冲突/写坏时可以"删了重建"。
 // =============================================================================
+using Snowrail.Cards;
 using Snowrail.Core;
 using TMPro;
 using UnityEditor;
@@ -37,12 +43,16 @@ namespace Snowrail.UI.EditorTools
 
         private static readonly string[] GeneratedRootNames =
         {
-            "StatusPanel", "HandPanel", "HUD_Buttons"
+            "StatusPanel", "HandCardHud", "HUD_Buttons", "DragLayer"
         };
 
         // 图标默认排布（新建时用；已有节点不动）
         private const float IconSize = 140f;
         private const float IconStepX = 160f;
+
+        // 手牌面板：投放区条 74 + 间隙 12 + 卡牌 214 + 上下 padding 36 ≈ 336 → 给 380 留余量
+        private const float MinHandPanelHeight = 380f;
+        private const float DropZoneStripHeight = 74f;
 
         [MenuItem("Tools/Snowrail/构建 / 补齐剖面 HUD（Interior）")]
         public static void Build()
@@ -66,8 +76,12 @@ namespace Snowrail.UI.EditorTools
             ConfigureCanvasScaler(canvas);
 
             var statusPanel = BuildStatusPanel(canvas.transform);
-            var handPanel = BuildHandPanel(canvas.transform);
-            BuildButtons(canvas.transform, handPanel);
+            var handCardHud = BuildHandCardHud(canvas.transform);
+            BuildButtons(canvas.transform, handCardHud);
+
+            // 拖拽层最后建：它必须是 Canvas 的最后一个 sibling（同 Canvas 内靠后者画在上面）
+            var dragLayer = EnsureDragLayer(canvas.transform);
+            WireHandCardHud(handCardHud, dragLayer);
 
             if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
                 Debug.LogWarning("[UI] 场景里没有 EventSystem，按钮点不动。加一个：Hierarchy 右键 → UI → Event System。");
@@ -76,7 +90,8 @@ namespace Snowrail.UI.EditorTools
             Selection.activeGameObject = statusPanel.gameObject;
             SceneView.RepaintAll();
 
-            Debug.Log("[UI] 剖面 HUD 已补齐/连线（可 Ctrl+Z 撤销）。已有节点的位置尺寸没有被改动。");
+            Debug.Log("[UI] 剖面 HUD 已补齐/连线（可 Ctrl+Z 撤销）。已有节点的位置尺寸没有被改动。" +
+                      "手牌：HandCardHud / Cards / DropZones / DragLayer 已建好并连线。");
         }
 
         [MenuItem("Tools/Snowrail/清除剖面 HUD（Interior）")]
@@ -213,55 +228,179 @@ namespace Snowrail.UI.EditorTools
             Apply(statSo);
         }
 
-        /// <summary>底部中间：手牌区（内容归 Cards 子系统，UI 只负责推它）。</summary>
-        private static RectTransform BuildHandPanel(Transform canvas)
+        /// <summary>
+        /// 底部中间：手牌区。★ 2026-09-29 起，这个节点同时是 `HandCardHud` 的宿主：
+        /// 面板里装 `Cards`（卡牌容器，布局组挂它）+ `DropZones`（投放区条），拖拽层挂在 Canvas 下。
+        /// </summary>
+        private static RectTransform BuildHandCardHud(Transform canvas)
         {
-            var panel = Ensure(canvas, "HandPanel", BottomCenter, BottomCenter, new Vector2(0.5f, 0f),
-                               Vector2.zero, new Vector2(1400f, 320f), out bool created, typeof(Image));
+            // 旧名 HandPanel → 新名 HandCardHud（复用现有节点，保留你调好的位置）
+            var panel = EnsureChild(canvas, "HandCardHud", "HandPanel",
+                                    BottomCenter, BottomCenter, new Vector2(0.5f, 0f),
+                                    Vector2.zero, new Vector2(1400f, MinHandPanelHeight),
+                                    out bool created, typeof(Image), typeof(HandCardHud));
+
+            // ★ 面板矮了就把高度抬到 MinHandPanelHeight（只抬不降，不动你加得更高的值）
+            if (panel.sizeDelta.y < MinHandPanelHeight)
+            {
+                var size = panel.sizeDelta;
+                panel.sizeDelta = new Vector2(size.x, MinHandPanelHeight);
+                Debug.Log($"[UI] 手牌面板高度从 {size.y} 抬到 {MinHandPanelHeight}（装不下投放区条 + 卡牌）。");
+            }
 
             if (created)
                 ConfigureImage(panel.GetComponent<Image>(), new Color(0f, 0f, 0f, 0.5f), raycast: true, sliced: true);
 
-            var hintRt = EnsureChild(panel, "Hint", null, CenterMid, CenterMid, CenterMid,
-                                     Vector2.zero, new Vector2(900f, 60f), out bool hintCreated,
-                                     typeof(TextMeshProUGUI));
-            if (hintCreated)
-            {
-                var hint = hintRt.GetComponent<TextMeshProUGUI>();
-                ConfigureLabel(hint, "Hand area (placeholder - owned by the Cards system)", 28f,
-                               TextAlignmentOptions.Center);
-                hint.color = new Color(1f, 1f, 1f, 0.55f);
-            }
+            // 废弃的占位提示：允许删（非破坏式生成器的例外之一）
+            DeleteChild(panel, "Hint");
+
+            // 卡牌容器：铺满面板下半部（上面给投放区条留 74+12），布局组挂它
+            var cards = EnsureChild(panel, "Cards", null, Vector2.zero, Vector2.one, CenterMid,
+                                    new Vector2(0f, -(DropZoneStripHeight + 12f) * 0.5f),
+                                    new Vector2(0f, -(DropZoneStripHeight + 12f)), out _);
+            EnsureHorizontalLayout(cards.gameObject, spacing: 18f, padding: new RectOffset(24, 24, 18, 18));
+
+            // 投放区条：面板顶部一条（★ 必须在面板矩形内，否则收起时滑不干净）
+            var zones = EnsureChild(panel, "DropZones", null, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                                    new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, DropZoneStripHeight), out _);
+
+            MakeDropZone(zones, "PLAY CARD", HandCardDropAction.Play, -236f,
+                         new Color(0.12f, 0.34f, 0.55f, 0.95f), new Color(0.22f, 0.56f, 0.84f, 1f));
+            MakeDropZone(zones, "DISCARD", HandCardDropAction.Discard, 0f,
+                         new Color(0.38f, 0.18f, 0.2f, 0.95f), new Color(0.7f, 0.28f, 0.3f, 1f));
+            MakeDropZone(zones, "EQUIP", HandCardDropAction.Equip, 236f,
+                         new Color(0.28f, 0.3f, 0.16f, 0.95f), new Color(0.55f, 0.62f, 0.25f, 1f));
 
             return panel;
+        }
+
+        /// <summary>拖拽层：Canvas 下、铺满全屏、保持在最后（拖拽中的卡牌会临时挂进来）。</summary>
+        private static RectTransform EnsureDragLayer(Transform canvas)
+        {
+            var dragLayer = EnsureChild(canvas, "DragLayer", null, Vector2.zero, Vector2.one, CenterMid,
+                                        Vector2.zero, Vector2.zero, out _);
+            dragLayer.SetAsLastSibling();
+            return dragLayer;
+        }
+
+        /// <summary>把一个投放区建好（Image + HandCardDropZone + TMP 文案）。</summary>
+        private static void MakeDropZone(Transform parent, string name, HandCardDropAction action, float offsetX,
+                                         Color normal, Color hover)
+        {
+            var zone = EnsureChild(parent, name, null, CenterMid, CenterMid, CenterMid,
+                                   new Vector2(offsetX, 0f), new Vector2(220f, 64f), out bool created,
+                                   typeof(Image), typeof(HandCardDropZone));
+
+            if (created)
+            {
+                ConfigureImage(zone.GetComponent<Image>(), normal, raycast: true, sliced: true);
+
+                var labelRt = EnsureChild(zone, "Label", null, Vector2.zero, Vector2.one, CenterMid,
+                                          Vector2.zero, new Vector2(-16f, -12f), out bool labelCreated,
+                                          typeof(TextMeshProUGUI));
+                if (labelCreated)
+                {
+                    var tmp = labelRt.GetComponent<TextMeshProUGUI>();
+                    ConfigureLabel(tmp, name, 22f, TextAlignmentOptions.Center);
+                    tmp.color = new Color(1f, 1f, 1f, 0.92f);
+                }
+
+                var so = new SerializedObject(zone.GetComponent<HandCardDropZone>());
+                EnumInt(so, "_action", (int)action);
+                Col(so, "_normalColor", normal);
+                Col(so, "_hoverColor", hover);
+                Apply(so);
+            }
+        }
+
+        /// <summary>手牌 HUD 的引用全部显式连好（字段改名后重跑一次就能修）。</summary>
+        private static void WireHandCardHud(RectTransform panel, RectTransform dragLayer)
+        {
+            var so = new SerializedObject(panel.GetComponent<HandCardHud>());
+            Ref(so, "_panel", panel);
+            Ref(so, "_cardRoot", panel.Find("Cards") as RectTransform);
+            Ref(so, "_dragLayer", dragLayer);
+
+            var zonesProp = so.FindProperty("_dropZones");
+            if (zonesProp != null)
+            {
+                var zones = panel.Find("DropZones");
+                zonesProp.arraySize = 3;
+                WireZone(zonesProp, 0, zones, "PLAY CARD");
+                WireZone(zonesProp, 1, zones, "DISCARD");
+                WireZone(zonesProp, 2, zones, "EQUIP");
+            }
+            else Warn(so, "_dropZones");
+
+            Apply(so);
+        }
+
+        private static void WireZone(SerializedProperty arrayProp, int index, Transform zones, string zoneName)
+        {
+            var element = arrayProp.GetArrayElementAtIndex(index);
+            var child = zones != null ? zones.Find(zoneName) : null;
+            if (child == null)
+            {
+                Debug.LogWarning($"[UI] 找不到投放区 {zoneName}，_dropZones[{index}] 留空。");
+                return;
+            }
+            element.objectReferenceValue = child.GetComponent<HandCardDropZone>();
+        }
+
+        /// <summary>删掉一个（废弃的）子节点 —— 非破坏式生成器的**唯一例外**，就为 Hint 一个占位块。</summary>
+        private static void DeleteChild(Transform parent, string name)
+        {
+            var child = parent.Find(name);
+            if (child == null) return;
+            Undo.DestroyObjectImmediate(child.gameObject);
+            Debug.Log($"[UI] 已删除废弃的占位子节点 {parent.name}/{name}。");
+        }
+
+        /// <summary>没有布局组就补一个；★ 场景里已经配好的不动（间距由美术定）。</summary>
+        private static void EnsureHorizontalLayout(GameObject go, float spacing, RectOffset padding)
+        {
+            if (go.GetComponent<HorizontalLayoutGroup>() != null) return;
+
+            var layout = go.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.padding = padding;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
         }
 
         /// <summary>
         /// 右下角：两个按钮，和状态图标是同一种节点结构。
         /// ★ 不用 LayoutGroup —— 位置写在这两个按钮各自的 anchoredPosition 上，方便手动摆。
         /// </summary>
-        private static void BuildButtons(Transform canvas, RectTransform handPanel)
+        private static void BuildButtons(Transform canvas, RectTransform handCardHud)
         {
             var root = Ensure(canvas, "HUD_Buttons", BottomRight, BottomRight, BottomRight,
                               new Vector2(-40f, 40f), new Vector2(560f, 110f), out _);
 
             // 第一个（贴右边），第二个在它左边 320px（= 300 + 20 间距）
-            var toggle = MakeButton(root, "Btn_HandToggle", "Hide Hand",
+            // ★ 文案用 "Show Hand"：开局是收起的（见下面的 _startExpanded）
+            var toggle = MakeButton(root, "Btn_HandToggle", "Show Hand",
                                     new Vector2(0f, 0f), new Vector2(300f, 100f),
                                     typeof(HandPanelToggleView));
 
             var toggleSo = new SerializedObject(toggle.GetComponent<HandPanelToggleView>());
             Ref(toggleSo, "_interact", toggle.GetComponent<HudInteractView>());
-            Ref(toggleSo, "_panel", handPanel);
+            Ref(toggleSo, "_panel", handCardHud);
             Ref(toggleSo, "_label", FindLabel(toggle));
+            Bool(toggleSo, "_startExpanded", false);                                  // ★ 开局收起（收起位置由脚本按面板高度自己算）
             Apply(toggleSo);
 
-            var sceneSwitch = MakeButton(root, "Btn_SceneSwitch", "To Map",
+            var sceneSwitch = MakeButton(root, "Btn_SceneSwitch", "To Cabin",
                                          new Vector2(-320f, 0f), new Vector2(220f, 100f),
                                          typeof(SceneSwitchButtonView));
 
             var switchSo = new SerializedObject(sceneSwitch.GetComponent<SceneSwitchButtonView>());
             Ref(switchSo, "_interact", sceneSwitch.GetComponent<HudInteractView>());
+            EnumInt(switchSo, "_sceneA", (int)GameSceneId.InteriorCutaway);
+            EnumInt(switchSo, "_sceneB", (int)GameSceneId.IntroCabin);
             Apply(switchSo);
         }
 
@@ -305,7 +444,7 @@ namespace Snowrail.UI.EditorTools
         private static string DefaultHintFor(string nodeName)
         {
             if (nodeName == "Btn_HandToggle") return "Show / hide the hand area";
-            if (nodeName == "Btn_SceneSwitch") return "Back to the map (needs IUISystem)";
+            if (nodeName == "Btn_SceneSwitch") return "Go to the intro cabin";
             return "";
         }
 
@@ -497,11 +636,11 @@ namespace Snowrail.UI.EditorTools
             p.boolValue = value;
         }
 
-        private static void Vec2(SerializedObject so, string field, Vector2 value)
+        private static void Col(SerializedObject so, string field, Color value)
         {
             var p = so.FindProperty(field);
             if (p == null) { Warn(so, field); return; }
-            p.vector2Value = value;
+            p.colorValue = value;
         }
 
         private static void Apply(SerializedObject so) => so.ApplyModifiedProperties();

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdaac3526909adf4a941deb54191b68d, type: 3}
+  m_Name: EventCatalog
+  m_EditorClassIdentifier: 
+  _nodes:
+  - Id: node_test_start
+    Label: "\u6D4B\u8BD5\u94FE\u8D77\u70B9"
+    Card: {fileID: 11400000, guid: e0e0e0e0e0e0e0e0e0e0e0e0e0e00001, type: 2}
+    IsEntry: 1
+    Edges:
+    - ToNodeId: node_test_end
+      RequiredSlotIndex: 0
+      RequiredCardId: 
+      Conditions: []
+      Weight: 1
+      Label: "\u7528 action1 \u63A8\u8FDB"
+      IsFallback: 0
+    - ToNodeId: node_test_end
+      RequiredSlotIndex: -1
+      RequiredCardId: 
+      Conditions: []
+      Weight: 1
+      Label: "\u7A7A\u56DE\u5E94\u5F80\u4E0B\u8D70"
+      IsFallback: 1
+    Slots:
+    - Index: 0
+      Label: "\u628A action1 \u62D6\u8FDB\u6765"
+      Optional: 1
+      AcceptsCardIds:
+      - action1
+      AcceptsKinds: []
+      ConsumeCard: 0
+    Rewards: []
+    WaitForPlayer: 1
+  - Id: node_test_end
+    Label: "\u6D4B\u8BD5\u94FE\u7EC8\u70B9"
+    Card: {fileID: 11400000, guid: e0e0e0e0e0e0e0e0e0e0e0e0e0e00001, type: 2}
+    IsEntry: 0
+    Edges: []
+    Slots: []
+    Rewards:
+    - {fileID: 11400000, guid: b0b0b0b0b0b0b0b0b0b0b0b0b0b00001, type: 2}
+    - {fileID: 11400000, guid: b0b0b0b0b0b0b0b0b0b0b0b0b0b00002, type: 2}
+    - {fileID: 11400000, guid: b0b0b0b0b0b0b0b0b0b0b0b0b0b00003, type: 2}
+    WaitForPlayer: 1
