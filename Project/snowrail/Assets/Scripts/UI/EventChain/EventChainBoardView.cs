@@ -130,6 +130,28 @@ namespace Snowrail.UI
         public int SpawnedCount => _spawned.Count;
 
         // ─────────────────────────────────────────────────────────────────────
+        //  运行时绑定（2026-10-20 新增，给 EventPileView 的牌桌窗口用）
+        // ─────────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// ★ 把三个引用塞进来，然后立刻画一次。
+        /// 为什么需要：本类的引用（`_board` / `_title` / `_cardSprite` / `_dropZone`）全是
+        /// <c>[SerializeField] private</c>，由 <c>EventChainBoardBuilder</c> 在编辑器里连好；
+        /// **运行时 new 出来的实例四个全是 null**，而 <see cref="Refresh"/> 第一行就是
+        /// `if (_board == null) return;` ⇒ 不 Bind 就是"什么都没画"。
+        /// ★ 只做绑定 + 画一次：取数（`PickSnapshot`）和绘制逻辑一行都不改。
+        /// </summary>
+        public void Bind(RectTransform board, Text title, HandCardDropZone dropZone)
+        {
+            _board = board;
+            _title = title;
+            _dropZone = dropZone;
+
+            SubscribeDropZone();
+            Refresh();
+        }
+
+        // ─────────────────────────────────────────────────────────────────────
         //  生命周期
         // ─────────────────────────────────────────────────────────────────────
 

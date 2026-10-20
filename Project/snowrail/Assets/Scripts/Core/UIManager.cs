@@ -178,9 +178,14 @@ namespace Snowrail.Core
         //  IUISystem —— 本轮只是占位（等 UI 同学按 Figma 填）
         // ---------------------------------------------------------------------
 
-        /// <summary>TODO（UI 同学）：事件牌弹窗提醒（策划书 11）。</summary>
-        public void ShowEventCard(CardData card) =>
-            Debug.LogWarning("[UIManager] ShowEventCard 还没实现 —— 事件牌弹不出来。等 UI 同学按 Figma 填。");
+        /// <summary>
+        /// 事件牌提醒（策划书 11）。
+        /// ★ 2026-10-20：**不再弹窗**，故意空实现 ——
+        ///   事件牌的展示已经归 `UI/EventPile` 的 <c>EventPileView</c>（右上角牌堆，自己订阅
+        ///   `IEventRegistry.Changed` 重画）。这里保留方法只是为了不改 `IEventSystem` 的调用点，
+        ///   所以**不要再往这里加日志** —— 每次焦点变化都会走到这儿，会刷屏。
+        /// </summary>
+        public void ShowEventCard(CardData card) { }
 
         /// <summary>TODO（UI 同学）：结算画面。</summary>
         public void ShowSettlement(string summaryId) =>

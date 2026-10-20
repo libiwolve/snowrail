@@ -12,7 +12,7 @@
 //   ★ 本接口**不含任何 UI**：怎么画、画成什么样，是 T6 的事。
 //
 // 【怎么拿到】
-//   EventSystem.Initialize() 时会同时注册两个槽位：
+//   EventSystem.Configure() 时会同时注册两个槽位：
 //     Services.Get<IEventSystem>()      ← Core 的旧接口（停车 / 探险开链用）
 //     Services.Get<IEventRegistry>()    ← 本接口（UI 用）
 //   也可以直接 EventSystem.Instance（静态单例）。

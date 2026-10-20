@@ -4,8 +4,8 @@
 // 【为什么在这里】事件系统本身**没有任何 UI**。这些操作原先挂在场景里的
 //   EventSystemBootstrap 组件上（Play 模式点组件右上角 ⋮ → Debug/…），
 //   而那个组件在"全局化"之后已经删除——初始化的唯一来源是 Resources 里的
-//   Assets/Resources/EventData/EventDeck.asset（由 EventSystemGameBoot 挂到
-//   GameManager 的生命周期上，见该文件）。
+//   Assets/Resources/EventData/EventDeck.asset（2026-10-20 起由 GameManager 在 Awake 里
+//   AddComponent<EventSystem> 并读它，见 Core/GameManager.cs）。
 //   搬到菜单栏之后：
 //     · 不用往任何场景里放东西，任何场景进 Play 都能用；
 //     · Editor 脚本不进运行时构建包；

@@ -57,8 +57,13 @@ namespace Snowrail.Events
 {
     /// <summary>
     /// 事件系统：多事件列表 + 事件图推进（同时实现 Core 的 <see cref="IEventSystem"/> 与事件列表接口 <see cref="IEventRegistry"/>）。
+    /// ★ 2026-10-20：从纯 C# 类改成 <see cref="MonoBehaviour"/>，由 <see cref="GameManager"/> 在 Awake 里
+    ///   <c>AddComponent</c> + <c>RegisterSystem</c>（和 SceneFlowManager / UIManager 同一套）；
+    ///   原来的 <c>Events/EventSystemGameBoot.cs</c>（boot / shutdown 静态回调）已删除。
+    /// ★ 生命周期：<see cref="Awake"/> 读 Resources 里的全局默认牌库；<see cref="OnDestroy"/> 收尾。
+    ///   测试想换一份小牌库，直接调 <see cref="Configure"/>，不用碰 Resources。
     /// </summary>
-    public sealed class EventSystem : IEventSystem, IEventRegistry
+    public sealed class EventSystem : MonoBehaviour, IEventSystem, IEventRegistry
     {
         // ─────────────────────────────────────────────────────────────────────
         //  ★ 可调数值
@@ -100,9 +105,40 @@ namespace Snowrail.Events
         /// <summary>当前使用的事件目录（没配时为 null；此时系统跑的是自动合成的单牌图）。</summary>
         public static EventCatalog Catalog => Instance != null ? Instance._catalog : null;
 
+        // ─────────────────────────────────────────────────────────────────────
+        //  生命周期（2026-10-20：由 GameManager 在 Awake 里 AddComponent 挂到 [GameManager] 上）
+        // ─────────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// ★ Unity 在 <c>AddComponent</c> 时会**同步**调这个 —— 所以 <c>Services.Get&lt;IEventRegistry&gt;()</c>
+        ///   在 <c>GameManager.Awake</c> 返回时就已经可用，早于任何场景的 <c>Start()</c>。
+        /// ★ 牌库读不到只打警告，不崩（各方法会打警告返回空，界面上什么都不发生）。
+        /// </summary>
+        private void Awake()
+        {
+            Instance = this;
+            Configure(Resources.Load<EventDeckConfig>(DefaultDeckResourcePath),
+                      Resources.Load<EventCatalog>(DefaultCatalogResourcePath));
+        }
+
+        /// <summary>
+        /// 退出 Play / <c>[GameManager]</c> 被销毁时清干净：摘单例、收回临时行动牌、摘 Services 注册。
+        /// （原来是 static <c>Reset()</c>，由 GameManager 的 shutdown 回调调；现在随组件销毁自动执行。）
+        /// </summary>
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+
+            Instance = null;                  // 先摘单例，避免清理过程中有人拿到半死的实例
+            AbandonAll("OnDestroy");
+            Services.Unregister<IEventSystem>();
+            Services.Unregister<IEventRegistry>();
+        }
+
         /// <summary>
         /// 绑定牌库 + 事件目录并注册到 Services。**幂等**（同一组引用重复调用不重建）。
-        /// deck 为空会打警告并保持原状。★ 唯一的调用者是 <see cref="InitializeFromResources"/>。
+        /// deck 为空会打警告并保持原状。
+        /// ★ 保持 public：测试可以拿一份只含 2 张牌的假牌库把它换掉，不用碰 Resources。
         /// </summary>
         /// <param name="deck">牌库（必须）。</param>
         /// <param name="catalog">
@@ -110,35 +146,28 @@ namespace Snowrail.Events
         /// 后面没有箭头"的兜底图 —— 也就是**一张牌一个事件**的老行为，保证没配图的工程也能跑。
         /// 一旦拖入真的 EventCatalog，分支就会按图走。
         /// </param>
-        public static void Initialize(EventDeckConfig deck, EventCatalog catalog = null)
+        public void Configure(EventDeckConfig deck, EventCatalog catalog = null)
         {
             if (deck == null)
             {
-                Debug.LogWarning("[Events] Initialize 失败：EventDeckConfig 为空。");
+                Debug.LogWarning($"[Events] 未找到全局默认牌库（Assets/Resources/{DefaultDeckResourcePath}.asset），事件系统未初始化。");
                 return;
             }
 
-            if (Instance != null && Instance._deck == deck && Instance._catalog == catalog) return;   // 幂等
+            if (_deck == deck && _catalog == catalog) return;   // 幂等
 
-            if (Instance != null) Reset();
-
-            var instance = new EventSystem
-            {
-                _deck = deck,
-                _catalog = catalog,
-                _clock = Time.realtimeSinceStartup,
-            };
+            _deck = deck;
+            _catalog = catalog;
+            _clock = Time.realtimeSinceStartup;
 
             // 没配目录 → 临时造一份兜底图，好让"引擎只有一条代码路径"这件事成立
             // （而不是在 EventSystem 里再留一套 if-else 的老逻辑）。
             EventCatalog graph = catalog != null ? catalog : BuildAutoCatalog(deck);
-            instance._engine = new EventEngine(graph);
-            instance.BuildCardIndex();
+            _engine = new EventEngine(graph);
+            BuildCardIndex();
 
-            Instance = instance;
-
-            Services.Register<IEventSystem>(instance);      // Core 的旧接口：停车请求 / 探险开链
-            Services.Register<IEventRegistry>(instance);    // Events 自己的接口：UI 用
+            Services.Register<IEventSystem>(this);      // Core 的旧接口：停车请求 / 探险开链
+            Services.Register<IEventRegistry>(this);    // Events 自己的接口：UI 用
 
             Debug.Log($"[Events] 事件系统已初始化：事件牌 {deck.EventCards.Count}、停车动作牌 {deck.StopActionCards.Count}、" +
                       $"回应牌 {deck.ResponseActionCards.Count}、奖励牌 {deck.RewardCards.Count}；" +
@@ -157,39 +186,6 @@ namespace Snowrail.Events
         /// <summary>全局默认事件图在 Resources 里的路径（不带扩展名）。资产位置：Assets/Resources/EventData/EventCatalog.asset</summary>
         public const string DefaultCatalogResourcePath = "EventData/EventCatalog";
 
-        /// <summary>
-        /// 全局引导：从 Resources 加载默认牌库（可选事件图）并初始化。这是**唯一**的初始化入口。
-        /// ★ 由 <see cref="EventSystemGameBoot"/> 挂到 GameManager 的 boot 回调上，
-        ///   所以任意场景点 Play 都有 <c>Services.Events</c>，**不需要任何场景挂载**。
-        /// ★ 内部直接复用 <see cref="Initialize"/>（幂等/替换逻辑只有那一份，不在这里重写）。
-        /// 找不到牌库时只打警告并保持未初始化（各方法打警告返回空，不崩）。
-        /// </summary>
-        public static void InitializeFromResources()
-        {
-            var deck = Resources.Load<EventDeckConfig>(DefaultDeckResourcePath);
-            if (deck == null)
-            {
-                Debug.LogWarning($"[Events] 警告：未找到全局默认牌库（Assets/Resources/{DefaultDeckResourcePath}.asset），事件系统未初始化。");
-                return;
-            }
-
-            // 可空：加载不到就当"没配事件图"，Initialize 会自己合成兜底图（一张牌一个事件）。
-            var catalog = Resources.Load<EventCatalog>(DefaultCatalogResourcePath);
-            Initialize(deck, catalog);
-        }
-
-        /// <summary>清掉单例与 Services 注册（正在挂着的事件一并丢弃，会收回临时行动牌）。</summary>
-        public static void Reset()
-        {
-            if (Instance == null) return;
-
-            var instance = Instance;
-            Instance = null;                  // 先摘单例，避免清理过程中有人拿到半死的实例
-            instance.AbandonAll("Reset");
-            Services.Unregister<IEventSystem>();
-            Services.Unregister<IEventRegistry>();
-        }
-
         // ─────────────────────────────────────────────────────────────────────
         //  内部状态
         // ─────────────────────────────────────────────────────────────────────
@@ -207,8 +203,6 @@ namespace Snowrail.Events
         private int _maxConcurrentEvents = DefaultMaxConcurrentEvents;
         private float _clock;      // 上次同步时间用的 Time.realtimeSinceStartup
         private bool _syncing;     // 防止 SyncClock 重入
-
-        private EventSystem() { }
 
         // ─────────────────────────────────────────────────────────────────────
         //  IEventRegistry：读
