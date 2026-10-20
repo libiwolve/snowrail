@@ -20,7 +20,6 @@
 // =============================================================================
 using System;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Snowrail.UI
@@ -65,7 +64,7 @@ namespace Snowrail.UI
         /// <summary>按钮被点（EventTableView 订阅它去做 Respond）。</summary>
         public event Action Confirmed;
 
-        private void Awake() => Build();
+        private void Awake() => EnsureBuilt();
 
         public void Open()
         {
@@ -97,8 +96,75 @@ namespace Snowrail.UI
         }
 
         // ---------------------------------------------------------------------
-        //  建 UI（一次，之后只开合）
+        //  建 UI（**幂等**：预制体里已经摆好的就直接认领，没有才建）
         // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// 确保窗口结构存在。★ 两份来源：预制体里手摆的（优先） / 代码新建的（兜底）。
+        /// 两边的名字必须一致（Panel / TitleBar / Viewport / Table / Footer / Btn_Confirm …）。
+        /// </summary>
+        public void EnsureBuilt()
+        {
+            if (transform.childCount > 0 && TryBindExisting()) return;
+            Build();
+        }
+
+        /// <summary>认领预制体里已经摆好的子节点。拿不全就返回 false（⇒ 交给 <see cref="Build"/>）。</summary>
+        private bool TryBindExisting()
+        {
+            Transform table = transform.Find("Panel/Viewport/Table");
+            Transform status = transform.Find("Panel/Footer/Status");
+            Transform confirm = transform.Find("Panel/Footer/Btn_Confirm");
+            if (table == null || status == null || confirm == null) return false;
+
+            _table = table as RectTransform;
+            _status = status.GetComponent<Text>();
+            _confirm = confirm.GetComponent<Button>();
+            _confirmLabel = confirm.Find("Label") != null ? confirm.Find("Label").GetComponent<Text>() : null;
+
+            if (_confirm != null)
+            {
+                _confirm.onClick.RemoveAllListeners();      // 幂等：不叠回调
+                _confirm.onClick.AddListener(() => Confirmed?.Invoke());
+            }
+
+            Transform close = transform.Find("Panel/TitleBar/Btn_Close");
+            var closeBtn = close != null ? close.GetComponent<Button>() : null;
+            if (closeBtn != null)
+            {
+                closeBtn.onClick.RemoveAllListeners();
+                closeBtn.onClick.AddListener(Close);
+            }
+
+            EnsureTitleBarDrag();
+
+            return _table != null && _status != null && _confirm != null;
+        }
+
+        /// <summary>
+        /// 保证标题栏能拖动窗口。
+        /// ★ 2026-10-21：窗口结构现在会进预制体，运行时走的是“认领”而不是 <see cref="Build"/>，
+        ///   而 <c>WindowDragHandle._target</c> 是非序列化字段 —— 预制体存不下来。
+        ///   不在这里补一手，从预制体来的窗口就“拖不动”（只有代码新建的才能拖）。
+        /// </summary>
+        private void EnsureTitleBarDrag()
+        {
+            Transform titleBar = transform.Find("Panel/TitleBar");
+            if (titleBar == null) return;
+
+            // 拖动必须由“被按住的物体”接管 ⇒ 那一层得有 Graphic 当射线目标
+            if (titleBar.GetComponent<Graphic>() == null)
+            {
+                var hit = titleBar.gameObject.AddComponent<Image>();
+                hit.color = new Color(1f, 1f, 1f, 0.001f);
+                hit.raycastTarget = true;
+            }
+
+            var drag = titleBar.GetComponent<WindowDragHandle>();
+            if (drag == null) drag = titleBar.gameObject.AddComponent<WindowDragHandle>();
+            drag.Configure((RectTransform)transform);
+        }
+
         private void Build()
         {
             var self = (RectTransform)transform;
@@ -247,27 +313,6 @@ namespace Snowrail.UI
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
-        }
-    }
-
-    /// <summary>
-    /// 只让标题栏能拖动窗口（挂在 [TitleBar] 上，**不是**挂在窗口根上）。
-    /// 为什么要单独一个组件：拖拽必须由"被按住的那个物体"上的 handler 接管，
-    /// 挂在窗口根上就变成"整个面板都能拖"，牌桌上的卡牌/槽位就没法点了。
-    /// </summary>
-    [DisallowMultipleComponent]
-    internal sealed class WindowDragHandle : MonoBehaviour, IDragHandler
-    {
-        private RectTransform _target;
-
-        public void Configure(RectTransform target) => _target = target;
-
-        public void OnDrag(PointerEventData eventData)
-        {
-            if (_target == null) return;
-            // ★ EventUI 的 Canvas 是 Constant Pixel Size（scaleFactor = 1）
-            //   ⇒ 屏幕像素 == 本地单位，可以直接加 delta。
-            _target.anchoredPosition += eventData.delta;
         }
     }
 }

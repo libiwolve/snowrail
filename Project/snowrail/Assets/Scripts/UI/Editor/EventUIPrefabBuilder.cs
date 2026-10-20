@@ -6,13 +6,18 @@
 //      根节点「EventUI」= Canvas(ScreenSpaceOverlay, sortingOrder 110)
 //			     + GraphicRaycaster + CanvasScaler(Constant Pixel Size)
 //			     + EventPileView
-//    牌堆容器 [Pile] 和牌桌窗口 [EventTableWindow] 由 EventPileView 在**运行时**自己建，
-//    所以预制体里只有一层 —— 和 InteriorUI 那种"手摆进去"不同，但用法完全一样：
-//    场景里的 EventUIHost 拖这个预制体 → `Services.UI.LoadUIPrefab(prefab)`。
+//			     ├─ [Pile]             ← 右上角事件牌堆（卡片运行时生成）
+//			     └─ [EventTableWindow] ← 牌桌窗口（Panel / TitleBar / Viewport / Table / Footer）
+//
+//  ★ 2026-10-21：结构从“纯运行时 new”改成**一起进预制体**——
+//    这样编辑模式在 Hierarchy 里看得见、能在 Inspector 里摆（当初的诉求）。
+//    EventPileView / EventTableWindowView 两端都是幂等的（有就用、没有才建），
+//    所以旧预制体（只有一层）照样能跑，不会重复生成。
 //
 //  ★ Canvas 用 Constant Pixel Size（和 InteriorUI 一致）：
 //    这样字号就是真实像素，不会因为 Game 视图分辨率小而整体缩小（"字太小看不清"的元凶）。
 // =============================================================================
+using Snowrail.Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -44,7 +49,7 @@ namespace Snowrail.UI.EditorTools
 
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 110;              // 高于 [UILayer](100)、低于转场黑幕(32767)
+            canvas.sortingOrder = UISortingOrder.EventUI;   // 高于 [UILayer]、低于转场黑幕
 
             go.AddComponent<GraphicRaycaster>();    // 有它才收得到点击
 
@@ -52,7 +57,11 @@ namespace Snowrail.UI.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;   // ★ 和 InteriorUI 一致
             scaler.scaleFactor = 1f;
 
-            go.AddComponent<EventPileView>();       // 牌堆 / 牌桌窗口都由它在运行时建
+            var pile = go.AddComponent<EventPileView>();
+
+            // ★ 把 [Pile] / [EventTableWindow] 及其子结构**真的建进预制体**。
+            //   编辑模式下 AddComponent 不会跑 Awake，所以这里显式调一次（两端都是幂等的）。
+            pile.EnsureStructure();
 
             if (!AssetDatabase.IsValidFolder(Folder))
             {
@@ -71,7 +80,7 @@ namespace Snowrail.UI.EditorTools
             }
 
             Debug.Log($"[UI] 已生成事件 UI 预制体：{PrefabPath}" +
-                      "（Canvas 110 / Constant Pixel Size / EventPileView）。" +
+                      "（Canvas 110 / Constant Pixel Size / EventPileView + [Pile] + [EventTableWindow]）。" +
                       "用菜单 Tools/Snowrail/给当前场景加「事件 UI」把它挂进场景。");
             return prefab;
         }

@@ -108,6 +108,13 @@ namespace Snowrail.Events
         /// </summary>
         EventGraphView GetView(string instanceId);
 
+        /// <summary>
+        /// 图纸 id → 图纸（牌库里的权威副本）。
+        /// ★ 给表现层用：<see cref="EventStep.Placements"/> 只存 id，UI 要画出“玩家出了哪张牌”就得靠它。
+        /// 找不到返回 null。
+        /// </summary>
+        CardData LookupCard(string cardDataId);
+
         /// <summary>同时存在的事件上限（不含已结算的；0 = 不限）。</summary>
         int MaxConcurrentEvents { get; set; }
 

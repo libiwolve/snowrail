@@ -92,6 +92,15 @@ namespace Snowrail.Events
         /// <summary>玩家的回应是不是已经被锁定（每个节点只能回应一次）。</summary>
         public bool ResponseLocked;
 
+        /// <summary>
+        /// 当前节点是不是**链尾**（再往下就没了，该收尾发奖励）。
+        /// ★ UI 不要再自己拿 <c>Edges.Count == 0</c> 判 —— 那个不考虑条件，
+        ///   而引擎真正判链尾用的是 <see cref="EventEngine.IsAtChainEnd"/>（会考虑条件）。
+        /// 规则：没有出边 ⇒ 一定是链尾；回应已锁定 ⇒ 用条件判（与引擎一致）。
+        /// 未回应时不能按条件判（槽位还没填，什么箭头都不亮），所以只看有没有出边。
+        /// </summary>
+        public bool IsChainEnd;
+
         /// <summary>要走过的那根箭头由哪个槽位解锁；-1 = 不需要槽位。供 UI 画"从槽位到箭头的连线"。</summary>
         public int PendingEdgeSlotIndex = -1;
 

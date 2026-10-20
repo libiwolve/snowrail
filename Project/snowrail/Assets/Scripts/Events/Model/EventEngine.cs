@@ -279,6 +279,9 @@ namespace Snowrail.Events
                 Card = node != null ? node.Card : (runtime.Path.Current != null ? runtime.Path.Current.Card : null),
                 NodeLabel = node != null ? node.DisplayName : null,
                 ResponseLocked = runtime.ResponseLocked,
+                // ★ 默认按"链尾"处理：节点查找失败（图被改坏）时 UI 该显示收尾，而不是一片空白。
+                //   正常节点在下面 if (node != null) 里会被重新算一遍。
+                IsChainEnd = true,
             };
 
             var slotViews = new List<EventSlotView>();
@@ -349,6 +352,11 @@ namespace Snowrail.Events
                 }
 
                 view.SlotsSatisfied = AllRequiredSlotsFilled(node, runtime);
+
+                // 链尾判定：没有出边 ⇒ 一定是链尾；回应已锁定 ⇒ 用条件判（和发奖励的判据一致）。
+                // ★ 未回应时不按条件判：槽位还没填，什么箭头都不亮，按条件判会把"有路"误判成"链尾"。
+                view.IsChainEnd = node.Edges == null || node.Edges.Count == 0
+                                  || (runtime.ResponseLocked && IsAtChainEnd(runtime, ctx, resolved));
             }
 
             view.Slots = slotViews;

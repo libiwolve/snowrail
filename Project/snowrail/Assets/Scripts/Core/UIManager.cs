@@ -43,8 +43,8 @@ namespace Snowrail.Core
         // ---------------------------------------------------------------------
 
         [Header("UI 层（[UILayer] 画布）")]
-        [Tooltip("画布排序值。要低于转场黑幕（黑幕是 32767），否则黑幕盖不住 UI。")]
-        public int LayerSortingOrder = 100;
+        [Tooltip("画布排序值。要低于转场黑幕，否则黑幕盖不住 UI。默认 UISortingOrder.UILayer。")]
+        public int LayerSortingOrder = UISortingOrder.UILayer;
 
         [Tooltip("参考分辨率：CanvasScaler 按它等比缩放所有 UI。")]
         public Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
@@ -179,13 +179,10 @@ namespace Snowrail.Core
         // ---------------------------------------------------------------------
 
         /// <summary>
-        /// 事件牌提醒（策划书 11）。
-        /// ★ 2026-10-20：**不再弹窗**，故意空实现 ——
-        ///   事件牌的展示已经归 `UI/EventPile` 的 <c>EventPileView</c>（右上角牌堆，自己订阅
-        ///   `IEventRegistry.Changed` 重画）。这里保留方法只是为了不改 `IEventSystem` 的调用点，
-        ///   所以**不要再往这里加日志** —— 每次焦点变化都会走到这儿，会刷屏。
+        /// 事件牌的提醒已经归 `UI/EventPile` 的 <c>EventPileView</c>（右上角牌堆，
+        /// 自己订阅 <c>IEventRegistry.Changed</c> 重画）——**这里不再有任何入口**，
+        /// 2026-10-21 把原来的空方法尸体删了（它会让人以为这条路径还在工作）。
         /// </summary>
-        public void ShowEventCard(CardData card) { }
 
         /// <summary>TODO（UI 同学）：结算画面。</summary>
         public void ShowSettlement(string summaryId) =>

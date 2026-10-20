@@ -25,7 +25,7 @@
 //
 // ── 我调谁 ───────────────────────────────────────────────────────────────
 //   Services.Hand：AddTemporary / RecycleTemporary / IsInHand / TryPlayInstance / Add
-//   Services.UI  ：ShowEventCard / ShowSettlement（T6 实现；为空时静默跳过）
+//   Services.UI  ：ShowSettlement（T6 实现；为空时静默跳过）
 //   GameManager.Instance.State.World + Services.Map：只读，用来打包事件条件要的上下文
 //
 // ── 状态机（每条事件各自一份）────────────────────────────────────────────
@@ -379,7 +379,6 @@ namespace Snowrail.Events
             {
                 case AdvanceOutcome.Moved:
                     PrepareResponseActions(runtime);
-                    ShowEventCard(runtime);
                     Debug.Log($"[Events] 事件 {instanceId} 回应后走到下一张" +
                               $"（{(string.IsNullOrEmpty(edge.Label) ? "无条件" : $"「{edge.Label}」")}）" +
                               $"：『{Name(runtime.Path.Current.Card)}』。");
@@ -608,8 +607,7 @@ namespace Snowrail.Events
         /// Snowrail.UI.EventCardSlideInView）就在自己的 OnEnable 里登记进来。
         ///
         /// ★ 这里刻意只留一个挂钩，而不是让事件系统自己去 new 一个 UI：
-        ///   事件系统不认识任何 UI —— IUISystem 至今没有实现类（见 Docs/Architecture.md），
-        ///   所以链上 ShowEventCard 走的那条 Services.UI? 一直是空转。
+        ///   事件系统不认识任何 UI —— IUISystem 至今没有实现类（见 Docs/Architecture.md）。
         /// ★ 没人登记时 RollTravelEvent 只 roll 不弹，并打一条日志说明。
         /// </summary>
         public static System.Action<CardData> TravelEventPresenter;
@@ -772,7 +770,6 @@ namespace Snowrail.Events
             if (target.Status == EventStatus.Published && target.BeginResponding())
             {
                 PrepareResponseActions(target);
-                ShowEventCard(target);
                 EventStep step = target.Path.Current;
                 Debug.Log($"[Events] 事件 {target.InstanceId} 进入回应：『{Name(step != null ? step.Card : null)}』" +
                           $"（{DescribeNode(_engine.Catalog.Find(target.CurrentNodeId))}）。");
@@ -926,13 +923,6 @@ namespace Snowrail.Events
             if (node == null || node.Slots == null || node.Slots.Count == 0) return;
 
             hand.AddTemporary(_deck.ResponseActionCards);
-        }
-
-        private static void ShowEventCard(EventRuntime runtime)
-        {
-            EventStep step = runtime != null ? runtime.Path.Current : null;
-            if (step == null || step.Card == null) return;
-            Services.UI?.ShowEventCard(step.Card);
         }
 
         // ─────────────────────────────────────────────────────────────────────
@@ -1395,9 +1385,10 @@ namespace Snowrail.Events
         }
 
         /// <summary>图纸 id → 图纸。找不到返回 null（配置/调用脏了，引擎会按"条件不成立"处理）。</summary>
-        private CardData LookupCard(string cardDataId)
+        public CardData LookupCard(string cardDataId)
         {
             if (string.IsNullOrEmpty(cardDataId)) return null;
+            if (_cardIndex == null) return null;
             return _cardIndex.TryGetValue(cardDataId, out var card) ? card : null;
         }
 

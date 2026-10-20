@@ -58,8 +58,8 @@ namespace Snowrail.UI
         public int MaxCards = 5;
 
         [Header("Canvas")]
-        [Tooltip("要低于转场黑幕（32767），高于 UIManager 的 [UILayer]（100）。")]
-        public int SortingOrder = 110;
+        [Tooltip("要低于转场黑幕，高于 UIManager 的 [UILayer]。默认取 UISortingOrder.EventUI(110)。")]
+        public int SortingOrder = UISortingOrder.EventUI;
 
         [Header("配色")]
         public Color CardColorPublished = new Color(0.93f, 0.90f, 0.82f, 0.97f);
@@ -103,8 +103,7 @@ namespace Snowrail.UI
         private void Awake()
         {
             EnsureCanvas();
-            BuildPileRoot();
-            BuildWindow();
+            EnsureStructure();
         }
 
         private void OnEnable() => TryBind();
@@ -360,39 +359,66 @@ namespace Snowrail.UI
         }
 
         // ---------------------------------------------------------------------
-        //  建骨架
+        //  建骨架（**幂等**：预制体里已经摆好的就直接认领）
         // ---------------------------------------------------------------------
-        private void EnsureCanvas()
+
+        /// <summary>牌堆容器 / 牌桌窗口节点名。预制体与代码两边必须一致。</summary>
+        internal const string PileNodeName = "[Pile]";
+        internal const string WindowNodeName = "[EventTableWindow]";
+
+        /// <summary>
+        /// 确保 [Pile] / [EventTableWindow] 存在。**编辑器生成预制体时也会调它** ——
+        /// 这样这两个节点（以及窗口内部的 Panel/Viewport/Table…）真的会进预制体，
+        /// 编辑模式在 Hierarchy 里看得见、能在 Inspector 里摆。
+        /// </summary>
+        public void EnsureStructure()
         {
-            var self = (RectTransform)transform;
-            self.anchorMin = Vector2.zero;
-            self.anchorMax = Vector2.one;
-            self.offsetMin = Vector2.zero;
-            self.offsetMax = Vector2.zero;
-            self.localScale = Vector3.one;
-
-            var canvas = GetComponent<Canvas>();
-            if (canvas == null) canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            // ★ sortingOrder 必须由脚本设：UIManager.LoadUIPrefab 会在 Instantiate 之后
-            //   把它改成 LayerSortingOrder(100)，所以 Start 里还会再补一次。
-            canvas.sortingOrder = SortingOrder;          // 盖在 [UILayer](100) 上，低于转场黑幕(32767)
-
-            if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
-
-            // ★ CanvasScaler 的**模式交给预制体**（EventUI.prefab 用 Constant Pixel Size，和 InteriorUI 一致）。
-            //   这里只保证组件存在，**不覆盖**它的设置 —— 脚本每次 Awake 去改会和预制体打架。
-            if (GetComponent<CanvasScaler>() == null) gameObject.AddComponent<CanvasScaler>();
+            EnsurePileRoot();
+            EnsureWindow();
         }
 
-        private void BuildPileRoot()
+        /// <summary>
+        /// 只做"预制体给不了"的那部分：SetActive 之后的 sortingOrder 修正。
+        /// ★ 2026-10-21 架构复盘：原来这里还在补 Canvas / GraphicRaycaster / CanvasScaler、
+        ///   还把整个 RectTransform 拉成全屏 —— 而这些东西预制体里全都配好了，
+        ///   等于同一份结构有两个来源。现在结构以**预制体为准**，这里只：
+        ///     · 修正 sortingOrder（<c>UIManager.LoadUIPrefab</c> 会在 Instantiate 之后覆盖它）
+        ///     · 缺组件时告警（不悄悄补 —— 悄悄补会掩盖预制体配错）
+        /// </summary>
+        private void EnsureCanvas()
         {
-            var go = new GameObject("[Pile]", typeof(RectTransform));
-            _pileRoot = (RectTransform)go.transform;
-            _pileRoot.SetParent(transform, false);
-            _pileRoot.anchorMin = _pileRoot.anchorMax = new Vector2(1f, 1f);
+            var canvas = GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogWarning($"[Events][UI] {name} 上没有 Canvas —— EventUI 预制体配错了。", this);
+            }
+            else
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = SortingOrder;
+            }
+
+            if (GetComponent<GraphicRaycaster>() == null)
+                Debug.LogWarning($"[Events][UI] {name} 上没有 GraphicRaycaster —— 牌堆和窗口会点不动。", this);
+
+            if (GetComponent<CanvasScaler>() == null)
+                Debug.LogWarning($"[Events][UI] {name} 上没有 CanvasScaler —— 字号会跟分辨率漂。", this);
+        }
+
+        private void EnsurePileRoot()
+        {
+            Transform found = transform.Find(PileNodeName);
+            if (found is RectTransform existing) _pileRoot = existing;
+            else
+            {
+                var go = new GameObject(PileNodeName, typeof(RectTransform));
+                _pileRoot = (RectTransform)go.transform;
+                _pileRoot.SetParent(transform, false);
+            }
+
             // ★ pivot = (0,1)：容器的**左边缘**固定在“离右边距 MaxPileWidth”处。
             //   宽度又是按 MaxCards 算死的 ⇒ 新出的事件牌只往右长，**旧的不会被往左挤**。
+            _pileRoot.anchorMin = _pileRoot.anchorMax = new Vector2(1f, 1f);
             _pileRoot.pivot = new Vector2(0f, 1f);
             _pileRoot.anchoredPosition = new Vector2(-(Margin.x + MaxPileWidth), -Margin.y);
             _pileRoot.sizeDelta = new Vector2(MaxPileWidth, CardSize.y);
@@ -402,16 +428,26 @@ namespace Snowrail.UI
         /// <summary>容器宽度：按上限张数算 ⇒ 张数变化时左边缘不动。</summary>
         private float MaxPileWidth => Mathf.Max(1, MaxCards - 1) * StepX + CardSize.x;
 
-        private void BuildWindow()
+        private void EnsureWindow()
         {
             // ★ 窗口必须是 Canvas 的**独立子节点**，不能挂在 Canvas 根（[EventUILayer]）上，
             //   否则 SetAsLastSibling 作用到 Canvas 根本身，排序就没意义了。
-            var go = new GameObject("[EventTableWindow]", typeof(RectTransform));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(transform, false);
-            rt.localScale = Vector3.one;
+            Transform found = transform.Find(WindowNodeName);
+            RectTransform rt;
+            if (found is RectTransform existing) rt = existing;
+            else
+            {
+                var go = new GameObject(WindowNodeName, typeof(RectTransform));
+                rt = (RectTransform)go.transform;
+                rt.SetParent(transform, false);
+                rt.localScale = Vector3.one;
+            }
 
-            _window = go.AddComponent<EventTableWindowView>();   // 它自己的 Awake 建内容并默认收起
+            _window = rt.GetComponent<EventTableWindowView>();
+            if (_window == null) _window = rt.gameObject.AddComponent<EventTableWindowView>();
+
+            // ★ 不依赖 Awake：预制体里的窗口节点可能是 inactive 的，那种情况 Awake 不会跑
+            _window.EnsureBuilt();
         }
 
         // ---------------------------------------------------------------------

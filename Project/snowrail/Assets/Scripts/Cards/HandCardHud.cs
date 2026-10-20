@@ -15,6 +15,7 @@
 //     └─ DropZones  ← PLAY / DISCARD / EQUIP（各自 HandCardDropZone）
 //   DragLayer       ← 挂在 Canvas 下、铺满全屏、Canvas 的最后一个子节点（_dragLayer）
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -39,17 +40,22 @@ namespace Snowrail.Cards
         [Tooltip("拖拽层：拖拽中的卡牌临时挂到这里。★ 必须是 Canvas 下铺满全屏的节点。")]
         [SerializeField] private RectTransform _dragLayer;
 
-        [Tooltip("拖拽层的嵌套 Canvas 排序值。★ 要比牌桌窗口（EventPile 的 110）高，" +
-                 "否则拖着牌经过牌桌时卡片会被面板盖住看不见。留 130。")]
-        [SerializeField] private int _dragLayerSortingOrder = 130;
+        [Tooltip("拖拽层的嵌套 Canvas 排序值。★ 要比牌桌窗口（UISortingOrder.EventUI）高，" +
+                 "否则拖着牌经过牌桌时卡片会被面板盖住看不见。默认 UISortingOrder.DragLayer(130)。")]
+        [SerializeField] private int _dragLayerSortingOrder = UISortingOrder.DragLayer;
 
         private readonly List<HandCardView> _views = new List<HandCardView>();
 
         /// <summary>
-        /// 临时不画的手牌（如已经摆到事件牌桌上）。
-        /// ★ 只影响**画**，不动手牌数据 —— 手牌数量、横置、弃牌都跟这个无关。
+        /// 「这张牌现在不该画」的过滤器。外部（如事件牌桌）登记一个，手牌就跳过这些牌。
+        ///
+        /// ★ 2026-10-21 架构复盘：原来是个 <c>HashSet&lt;CardInstance&gt; _hiddenCards</c>，
+        ///   由推方（EventTableView）自己负责恢复 —— 无主状态 + 靠调用方纪律配对，
+        ///   漏一条路径就永久丢牌。现在**反转依赖**：手牌去**问**外面，
+        ///   登记方消失（OnDisable / 对象被销毁）就自动失效，不需要任何配对。
+        /// ★ 只影响**画**，不动手牌数据（数量 / 横置 / 弃牌都跟这个无关）。
         /// </summary>
-        private readonly HashSet<CardInstance> _hiddenCards = new HashSet<CardInstance>();
+        public Func<CardInstance, bool> CardFilter;
 
         private IHandCardSystem _hand;
         private bool _isBound;
@@ -190,44 +196,15 @@ namespace Snowrail.Cards
             ClearViews();
 
             var cards = _hand.Hand;
-            PruneHidden(cards);
+            var filter = CardFilter;
             for (int i = 0; i < cards.Count; i++)
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
-                if (_hiddenCards.Contains(card)) continue;   // 已摆到牌桌上 ⇒ 不画
+                if (filter != null && filter(card)) continue;   // 已摆到牌桌上 ⇒ 不画
                 var view = CreateCardView(card, root);
                 _views.Add(view);
             }
-        }
-
-        /// <summary>
-        /// 临时把某张牌从手牌区拿掉 / 放回去（例如摆到事件牌桌上）。
-        /// ★ 不动手牌数据；牌被真消耗掉后这层隐藏会自动失效（<see cref="PruneHidden"/>）。
-        /// </summary>
-        public void SetCardHidden(CardInstance card, bool hidden)
-        {
-            if (card == null) return;
-
-            bool changed = hidden ? _hiddenCards.Add(card) : _hiddenCards.Remove(card);
-            if (changed) RefreshCards();
-        }
-
-        /// <summary>手牌里已经没有的隐藏项要扔掉，否则牌被消耗后“隐藏”会一直挂着。</summary>
-        private void PruneHidden(IReadOnlyList<CardInstance> cards)
-        {
-            if (_hiddenCards.Count == 0) return;
-
-            _hiddenCards.RemoveWhere(card => card == null || cards == null || !ContainsReference(cards, card));
-        }
-
-        private static bool ContainsReference(IReadOnlyList<CardInstance> cards, CardInstance target)
-        {
-            for (int i = 0; i < cards.Count; i++)
-            {
-                if (ReferenceEquals(cards[i], target)) return true;
-            }
-            return false;
         }
 
         private HandCardView CreateCardView(CardInstance card, Transform parent)
