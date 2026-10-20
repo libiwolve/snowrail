@@ -39,7 +39,18 @@ namespace Snowrail.Cards
         [Tooltip("拖拽层：拖拽中的卡牌临时挂到这里。★ 必须是 Canvas 下铺满全屏的节点。")]
         [SerializeField] private RectTransform _dragLayer;
 
+        [Tooltip("拖拽层的嵌套 Canvas 排序值。★ 要比牌桌窗口（EventPile 的 110）高，" +
+                 "否则拖着牌经过牌桌时卡片会被面板盖住看不见。留 130。")]
+        [SerializeField] private int _dragLayerSortingOrder = 130;
+
         private readonly List<HandCardView> _views = new List<HandCardView>();
+
+        /// <summary>
+        /// 临时不画的手牌（如已经摆到事件牌桌上）。
+        /// ★ 只影响**画**，不动手牌数据 —— 手牌数量、横置、弃牌都跟这个无关。
+        /// </summary>
+        private readonly HashSet<CardInstance> _hiddenCards = new HashSet<CardInstance>();
+
         private IHandCardSystem _hand;
         private bool _isBound;
         private HandCardView _dragging;
@@ -72,8 +83,24 @@ namespace Snowrail.Cards
 
             if (_dragLayer == null)
                 Debug.LogWarning("[Cards] _dragLayer 没拖：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
+            else
+                EnsureDragLayerOnTop();
             if (_dropZones == null || _dropZones.Length == 0)
                 Debug.LogWarning("[Cards] _dropZones 没拖：拖拽时不会高亮，也不能投放（PLAY/DISCARD/EQUIP 失效）。");
+        }
+
+        /// <summary>
+        /// ★ 2026-10-21：把拖拽层抬到所有 UI 之上（嵌套 Canvas + overrideSorting）。
+        /// 为什么：牌桌窗口的 Canvas 是 110，手牌 HUD 在 InteriorUI 的 100 —— 不抬的话，
+        /// 拖着牌经过牌桌区域时卡片会被面板盖住，玩家看不见自己手里那张。
+        /// 只影响 DragLayer 里的东西（= 正在拖的那张卡），不动其他 UI。
+        /// </summary>
+        private void EnsureDragLayerOnTop()
+        {
+            var canvas = _dragLayer.GetComponent<Canvas>();
+            if (canvas == null) canvas = _dragLayer.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;          // 脱离父 Canvas 的排序，用自己的 sortingOrder
+            canvas.sortingOrder = _dragLayerSortingOrder;
         }
 
         private void Start() => Refresh();
@@ -163,13 +190,44 @@ namespace Snowrail.Cards
             ClearViews();
 
             var cards = _hand.Hand;
+            PruneHidden(cards);
             for (int i = 0; i < cards.Count; i++)
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
+                if (_hiddenCards.Contains(card)) continue;   // 已摆到牌桌上 ⇒ 不画
                 var view = CreateCardView(card, root);
                 _views.Add(view);
             }
+        }
+
+        /// <summary>
+        /// 临时把某张牌从手牌区拿掉 / 放回去（例如摆到事件牌桌上）。
+        /// ★ 不动手牌数据；牌被真消耗掉后这层隐藏会自动失效（<see cref="PruneHidden"/>）。
+        /// </summary>
+        public void SetCardHidden(CardInstance card, bool hidden)
+        {
+            if (card == null) return;
+
+            bool changed = hidden ? _hiddenCards.Add(card) : _hiddenCards.Remove(card);
+            if (changed) RefreshCards();
+        }
+
+        /// <summary>手牌里已经没有的隐藏项要扔掉，否则牌被消耗后“隐藏”会一直挂着。</summary>
+        private void PruneHidden(IReadOnlyList<CardInstance> cards)
+        {
+            if (_hiddenCards.Count == 0) return;
+
+            _hiddenCards.RemoveWhere(card => card == null || cards == null || !ContainsReference(cards, card));
+        }
+
+        private static bool ContainsReference(IReadOnlyList<CardInstance> cards, CardInstance target)
+        {
+            for (int i = 0; i < cards.Count; i++)
+            {
+                if (ReferenceEquals(cards[i], target)) return true;
+            }
+            return false;
         }
 
         private HandCardView CreateCardView(CardInstance card, Transform parent)

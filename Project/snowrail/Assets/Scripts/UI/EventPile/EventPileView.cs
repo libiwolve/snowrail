@@ -57,11 +57,6 @@ namespace Snowrail.UI
                  "这样新卡只往右长、旧卡不会被往左挤。超过的会排到屏幕右边之外。")]
         public int MaxCards = 5;
 
-        [Header("牌桌（窗口内容）")]
-        [Tooltip("EventChainBoardView 的卡片容器缩放。窗口竖直方向铺满“手牌区以上”，可用高度约 430~620，" +
-                 "它的卡片按 Constant Pixel Size 调的，拿不准就进 Play 眼调。")]
-        [Range(0.3f, 1f)] public float BoardScale = 0.85f;
-
         [Header("Canvas")]
         [Tooltip("要低于转场黑幕（32767），高于 UIManager 的 [UILayer]（100）。")]
         public int SortingOrder = 110;
@@ -81,7 +76,7 @@ namespace Snowrail.UI
         private IEventRegistry _registry;
         private RectTransform _pileRoot;
         private EventTableWindowView _window;
-        private EventChainBoardView _board;      // 窗口内容区里那个看板（首次开窗时现建）
+        private EventTableView _table;           // 窗口里的小牌桌（首次开窗时现建）
 
         /// <summary>卡片节点（按 InstanceId 复用，不整批销毁重建）。</summary>
         private readonly Dictionary<string, CardRefs> _cards = new Dictionary<string, CardRefs>();
@@ -324,63 +319,31 @@ namespace Snowrail.UI
                 return;
             }
 
-            _window.Open();     // 先开（激活层级），再建看板 —— 看板的 OnEnable/布局都要在激活态下跑
-            EnsureBoard();
+            _window.Open();                       // 先开（激活层级），再建/绑定小牌桌
+            EnsureTable(instanceId);
         }
 
         // ---------------------------------------------------------------------
-        //  牌桌内容：首次开窗时现建 EventChainBoardView
+        //  牌桌内容：首次开窗时现建 EventTableView，之后只换事件
         // ---------------------------------------------------------------------
-        private void EnsureBoard()
+        private void EnsureTable(string instanceId)
         {
-            if (_board != null || _window == null) return;
+            if (_window == null) return;
 
-            var content = _window.Content;
-            if (content == null)
+            if (_table == null)
             {
-                Debug.LogWarning("[Events][UI] 牌桌窗口没有内容区 [Content]，看板建不出来。");
-                return;
+                if (_window.Table == null)
+                {
+                    Debug.LogWarning("[Events][UI] 牌桌窗口没有 [Table] 节点，小牌桌建不出来。");
+                    return;
+                }
+
+                _table = _window.Table.gameObject.AddComponent<EventTableView>();
+                _table.Configure(_window);
+                if (Log) Debug.Log("[Events][UI] 小牌桌已建好（EventTableView）。");
             }
 
-            // ① 卡片父节点（看板把它当“画板”，卡片都往它里画）
-            var cards = NewRect("Cards", content);
-            cards.anchorMin = Vector2.zero;
-            cards.anchorMax = Vector2.one;
-            cards.offsetMin = Vector2.zero;
-            cards.offsetMax = Vector2.zero;
-            // ★ 看板的尺寸是按 Constant Pixel Size 调的，这里整体缩一下（见 BoardScale 的注释）
-            cards.localScale = new Vector3(BoardScale, BoardScale, 1f);
-
-            // ② 顶部状态文字
-            var titleRt = NewRect("BoardTitle", content);
-            titleRt.anchorMin = new Vector2(0f, 1f);
-            titleRt.anchorMax = new Vector2(1f, 1f);
-            titleRt.pivot = new Vector2(0f, 1f);
-            titleRt.anchoredPosition = Vector2.zero;
-            titleRt.sizeDelta = new Vector2(0f, 28f);
-            var title = NewText(titleRt, 16, TextAnchor.MiddleLeft, 0f);
-            title.color = new Color(0.84f, 0.86f, 0.90f, 1f);
-
-            // ③ 底部投放区：拖手牌进来 = 回应这条事件
-            var dropRt = NewRect("DropZone", content);
-            dropRt.anchorMin = new Vector2(0f, 0f);
-            dropRt.anchorMax = new Vector2(1f, 0f);
-            dropRt.pivot = new Vector2(0.5f, 0f);
-            dropRt.anchoredPosition = Vector2.zero;
-            dropRt.sizeDelta = new Vector2(0f, 72f);
-
-            var dropImg = dropRt.gameObject.AddComponent<Image>();
-            dropImg.color = new Color(0.15f, 0.18f, 0.24f, 0.92f);
-
-            var dropZone = dropRt.gameObject.AddComponent<HandCardDropZone>();
-            // ★ Custom：走 DropRequested 自己处理，不连 HandCardHud 的 _dropZones
-            dropZone.Configure(HandCardDropAction.Custom, dropImg.color, new Color(0.22f, 0.30f, 0.42f, 1f));
-
-            // ④ 看板自己：挂在内容区上，然后把三个引用塞进去
-            _board = content.gameObject.AddComponent<EventChainBoardView>();
-            _board.Bind(cards, title, dropZone);
-
-            if (Log) Debug.Log("[Events][UI] 牌桌看板已建好（EventChainBoardView.Bind）。");
+            _table.Bind(Services.Get<IEventRegistry>(), instanceId);
         }
 
         // ---------------------------------------------------------------------

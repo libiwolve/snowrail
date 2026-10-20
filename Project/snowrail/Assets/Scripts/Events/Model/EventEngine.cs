@@ -207,10 +207,31 @@ namespace Snowrail.Events
             // 把走的这根箭头记在**起点那一步**上（Describe() 就是这么读的）
             runtime.Path.Current.TakenEdgeLabel = edge.Label;
 
+            // ★ 把这次回应也抄进"起点那一步"：History 是给 UI / 复盘看的只读快照，
+            //   而 UnlockResponseForNewNode() 会清掉 runtime.Placements ——
+            //   不抄的话过了这一步就再也读不到"玩家出了哪张牌"了。
+            SnapshotPlacements(runtime);
+
             runtime.Path.Push(next.Id, next.Card, hourOfDay);
             runtime.UnlockResponseForNewNode();
             chosenEdge = edge;
             return AdvanceOutcome.Moved;
+        }
+
+        /// <summary>
+        /// 把当前节点的回应抄进 <see cref="EventPath.Current"/>（那一步的 <see cref="EventStep.Placements"/>）。
+        /// ★ 只在往前走出新节点之前调：走出去了 <c>runtime.Placements</c> 就被清空了。
+        /// </summary>
+        private static void SnapshotPlacements(EventRuntime runtime)
+        {
+            EventStep step = runtime.Path.Current;
+            if (step == null) return;
+            if (step.Placements == null) step.Placements = new List<EventSlotPlacement>();
+
+            step.Placements.Clear();
+            for (int i = 0; i < runtime.Placements.Count; i++) step.Placements.Add(runtime.Placements[i]);
+
+            step.WasSkipped = step.Placements.Count == 0;
         }
 
         // ------------------------------------------------------------------
