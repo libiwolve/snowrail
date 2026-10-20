@@ -1,21 +1,12 @@
 // =============================================================================
 //  EventTableRenderer.cs —— 把小牌桌的坐标画成 GameObject
-//  归属：UI（表现层）。由 EventTableView 持有（**不是 MonoBehaviour**，
-//  这样它不需要自己的节点，也不会被 AddComponent 之类的运行时魔法影响）。
+//  归属：UI（表现层）。由 EventTableView 持有（不是 MonoBehaviour）。
 //
-//  ★ 2026-10-21 架构复盘：原来"画东西"和"算坐标 / 收投放 / 提交回应"混在 947 行的
-//    EventTableView 里。现在职责切开：
-//      EventTableLayout   —— 只算坐标（纯 C#）
-//      EventTableRenderer —— 只画（本类）
-//      EventTableView     —— 只做编排与交互
+//  ★ 每次 Render 清空重画。为什么够用：
+//    坐标已经是"只增不改"的（EventTableLayout），所以重建出来的东西位置完全一样，
+//    视觉上不会跳；节点最多十几个，重建比维护一套复用表便宜得多。
 //
-//  ★ 复用策略（两种，各取所需）：
-//    · **卡牌 / 箭头**：内容一旦生成就不再变 ⇒ 走 keyed pool，同 key 只更新属性，
-//      坐标没变时连属性都不写。这是绝大多数对象。
-//    · **槽位 / 奖励牌 / 结束按钮**：带交互状态（按钮、投放区、呼吸闪烁）⇒ 每趟重建。
-//      它们最多两三个，重建成本可以忽略，但省掉一套"状态型元素怎么增量更新"的复杂度。
-//
-//  ★ 它不碰 IEventRegistry：需要什么数据都从 IEventTableHost 问。
+//  ★ 它不碰 IEventRegistry：卡牌图纸、暂存状态、是否已结束，全部从 EventTableView 读。
 // =============================================================================
 using System.Collections.Generic;
 using Snowrail.Cards;      // HandCardDropZone / HandCardDropAction / HandCardView
@@ -26,104 +17,38 @@ using UnityEngine.UI;
 
 namespace Snowrail.UI
 {
-    /// <summary>牌桌配色（从 EventTableView 的 Inspector 字段抄过来）。</summary>
-    public struct EventTableStyle
-    {
-        public Color CardColor;
-        public Color CardColorPast;
-        public Color PlayedColor;
-        public Color SlotColor;
-        public Color SlotHoverColor;
-        public Color EdgeLit;
-        public Color EdgeDim;
-        public Color GhostColor;
-        public Color InkColor;
-        public Color LabelColor;
-        public Color RewardColor;
-        public Color EndColor;
-    }
-
-    /// <summary>渲染层要问宿主的东西（数据 + 回调）。</summary>
-    internal interface IEventTableHost
-    {
-        EventTableMetrics Metrics { get; }
-        EventTableStyle Style { get; }
-
-        /// <summary>事件是否已结束（结束了就不给槽位投放、不让点奖励/结束）。</summary>
-        bool IsFinished { get; }
-
-        /// <summary>图纸 id → 图纸（走 IEventRegistry.LookupCard）。</summary>
-        CardData ResolveCard(string cardDataId);
-
-        /// <summary>这个槽位上玩家暂存了哪张牌（UI 侧，提交前引擎不知道）。</summary>
-        bool TryGetStaged(int slotIndex, out CardInstance card);
-
-        /// <summary>点了槽位里暂存的牌 ⇒ 取回。</summary>
-        void OnSlotClicked(int slotIndex);
-
-        /// <summary>手牌被拖进槽位。</summary>
-        void OnSlotDrop(int slotIndex, HandCardView view);
-
-        /// <summary>点了某张奖励牌。</summary>
-        void OnClaimReward(string cardDataId);
-
-        /// <summary>点了链尾的「结束」。</summary>
-        void OnEndClicked();
-    }
-
     internal sealed class EventTableRenderer
     {
-        private readonly Transform _root;
-        private readonly IEventTableHost _host;
+        private readonly EventTableView _view;
+        private readonly List<GameObject> _spawned = new List<GameObject>();
 
-        private readonly Dictionary<string, RectTransform> _cards = new Dictionary<string, RectTransform>();
-        private readonly Dictionary<string, RectTransform> _arrows = new Dictionary<string, RectTransform>();
-        private readonly HashSet<string> _usedCards = new HashSet<string>();
-        private readonly HashSet<string> _usedArrows = new HashSet<string>();
-        private readonly List<GameObject> _transient = new List<GameObject>();
+        public EventTableRenderer(EventTableView view) => _view = view;
 
-        public EventTableRenderer(Transform root, IEventTableHost host)
+        public int SpawnedCount => _spawned.Count;
+
+        public void Clear()
         {
-            _root = root;
-            _host = host;
-        }
-
-        /// <summary>现在画着多少个节点（验收时看它 &gt; 0）。</summary>
-        public int SpawnedCount => _cards.Count + _arrows.Count + _transient.Count;
-
-        /// <summary>全部推倒重来（换事件时用）。</summary>
-        public void ClearAll()
-        {
-            foreach (var pair in _cards) DestroyObj(pair.Value);
-            foreach (var pair in _arrows) DestroyObj(pair.Value);
-            _cards.Clear();
-            _arrows.Clear();
-            ClearTransient();
+            for (int i = 0; i < _spawned.Count; i++)
+            {
+                GameObject go = _spawned[i];
+                if (go == null) continue;
+                if (Application.isPlaying) Object.Destroy(go);
+                else Object.DestroyImmediate(go);
+            }
+            _spawned.Clear();
         }
 
         // ---------------------------------------------------------------------
         //  主入口
         // ---------------------------------------------------------------------
 
-        /// <param name="history">走过的步。</param>
-        /// <param name="slots">当前节点的槽位。</param>
-        /// <param name="edges">当前节点的出边。</param>
-        /// <param name="status">事件状态。</param>
         /// <param name="showNext">是否允许"剧透"下一跳（= 回应已锁定）。</param>
         /// <param name="isChainEnd">是不是链尾（由引擎算，别自己拿 edges.Count 判）。</param>
-        /// <param name="snap">快照（拿 OfferedRewards）。</param>
-        /// <param name="layout">已经 Ensure 好的坐标。</param>
         public void Render(IReadOnlyList<EventStep> history, IReadOnlyList<EventSlotView> slots,
                            IReadOnlyList<EventEdgeView> edges, EventStatus status,
-                           bool showNext, bool isChainEnd,
-                           IEventSnapshot snap, EventTableLayout layout)
+                           bool showNext, bool isChainEnd, IEventSnapshot snap, EventTableLayout layout)
         {
-            EventTableMetrics m = _host.Metrics;
-            EventTableStyle s = _host.Style;
-
-            _usedCards.Clear();
-            _usedArrows.Clear();
-            ClearTransient();
+            Clear();
 
             int last = history != null ? history.Count - 1 : -1;
 
@@ -134,182 +59,160 @@ namespace Snowrail.UI
                 EventTableStepLayout l = layout.Steps[i];
                 bool isCurrent = i == last;
 
-                DrawCard($"step:{i}", step.Card, step.NodeId, l.CardX, 0f, m.CardSize,
-                         isCurrent ? s.CardColor : s.CardColorPast);
+                Card(step.Card, step.NodeId, l.CardX, 0f, _view.CardSize,
+                     isCurrent ? _view.CardColor : _view.CardColorPast);
 
                 if (isCurrent)
                 {
-                    if (l.HasSlots) DrawCurrentSlots(i, slots, l, m, s);
+                    if (l.HasSlots) DrawCurrentSlots(slots, l);
                 }
                 else
                 {
                     // 走过的步：玩家当时出的牌画在**槽位原来的位置**（东西不许挪）
-                    DrawPlayedCards(i, step, l, m, s);
+                    DrawPlayedCards(step, l);
 
                     if (layout.Steps.TryGetValue(i + 1, out EventTableStepLayout next))
-                        DrawArrow($"arrow:{i}", l.ContentRight, next.CardX, 0f, step.TakenEdgeLabel, s.EdgeLit);
+                        Arrow(l.ContentRight, next.CardX, 0f, step.TakenEdgeLabel, _view.EdgeLit);
                 }
             }
 
             // ② 右侧那块：结束标记 / 奖励 / 下一跳
             //   ★ 系统发事件、还在等回应时**不剧透后续路径**（引擎语义：ResponseLocked 之后箭头才亮）
             float rightX = layout.CursorX;
-            EventTableStepLayout cur = last >= 0 && layout.Steps.TryGetValue(last, out EventTableStepLayout c) ? c : null;
-
+            EventTableStepLayout cur = last >= 0 ? layout.Steps[last] : null;
             bool hasEdges = edges != null && edges.Count > 0;
 
             if (status == EventStatus.RewardsOffered)
             {
-                DrawTrunk(cur, rightX, s);
-                // 奖励区（箭头之上，不占 y = 0 那条线）
-                DrawRewards(snap, rightX, 26f + m.CardSize.y * 0.5f, m, s);
+                Trunk(cur, rightX);
+                DrawRewards(snap, rightX, 26f + _view.CardSize.y * 0.5f);   // 奖励在箭头之上
             }
             else if (isChainEnd)
             {
-                DrawTrunk(cur, rightX, s);
-                DrawEndMark(rightX, s);
+                Trunk(cur, rightX);
+                DrawEndMark(rightX);
             }
             else if (showNext && hasEdges)
             {
-                DrawTrunk(cur, rightX, s);
+                Trunk(cur, rightX);
                 for (int i = 0; i < edges.Count; i++)
                 {
-                    float y = EventTableLayout.StackY(i, edges.Count, m.SlotSize.y + m.RowGap);
                     EventEdgeView edge = edges[i];
-                    DrawArrow($"edge:{i}", rightX, rightX + m.Gap, y, edge.Label,
-                              edge.Available ? s.EdgeLit : s.EdgeDim);
-                    DrawCard($"edgecard:{i}", edge.ToCard, edge.ToNodeId, rightX + m.Gap, y, m.CardSize,
-                             edge.Available ? s.CardColorPast : s.GhostColor);
+                    float y = EventTableLayout.StackY(i, edges.Count, _view.SlotSize.y + _view.RowGap);
+
+                    Arrow(rightX, rightX + _view.Gap, y, edge.Label,
+                          edge.Available ? _view.EdgeLit : _view.EdgeDim);
+                    Card(edge.ToCard, edge.ToNodeId, rightX + _view.Gap, y, _view.CardSize,
+                         edge.Available ? _view.CardColorPast : _view.GhostColor);
                 }
             }
             // else：等待回应 + 有出边 ⇒ 什么都不画（不剧透）
-
-            // ③ 清掉这趟没用到的可复用元素
-            SweepPool(_cards, _usedCards);
-            SweepPool(_arrows, _usedArrows);
         }
 
         // ---------------------------------------------------------------------
         //  走过的步
         // ---------------------------------------------------------------------
 
-        private void DrawCurrentSlots(int index, IReadOnlyList<EventSlotView> slots,
-                                      EventTableStepLayout l, in EventTableMetrics m, in EventTableStyle s)
+        private void DrawCurrentSlots(IReadOnlyList<EventSlotView> slots, EventTableStepLayout l)
         {
             for (int k = 0; k < slots.Count; k++)
             {
                 EventSlotView slot = slots[k];
                 float y = l.SlotY.TryGetValue(slot.Index, out float sy) ? sy : 0f;
 
-                DrawArrow($"slotarrow:{index}:{slot.Index}", l.CardX + m.CardSize.x, l.SlotsX, y, null, s.EdgeDim);
-                DrawSlot(slot, l.SlotsX, y, m, s);
+                Arrow(l.CardX + _view.CardSize.x, l.SlotsX, y, null, _view.EdgeDim);
+                Slot(slot, l.SlotsX, y);
             }
         }
 
-        /// <summary>把某一步玩家出过的牌画出来；连着「事件牌 → 这张牌」的箭头一起补上。</summary>
-        private void DrawPlayedCards(int index, EventStep step, EventTableStepLayout l,
-                                     in EventTableMetrics m, in EventTableStyle s)
+        /// <summary>把某一步玩家出过的牌画出来，连「事件牌 → 这张牌」的箭头一起补上。</summary>
+        private void DrawPlayedCards(EventStep step, EventTableStepLayout l)
         {
             if (step.Placements == null || step.Placements.Count == 0) return;
 
-            // ★ 待回应时是「牌 → 虚线槽位」，出牌后槽位变成牌 —— 箭头不能因此消失
-            float fromX = l.CardX + m.CardSize.x;
+            float fromX = l.CardX + _view.CardSize.x;
 
             for (int p = 0; p < step.Placements.Count; p++)
             {
                 EventSlotPlacement placement = step.Placements[p];
-                CardData played = _host.ResolveCard(placement.CardDataId);
+                CardData played = _view.ResolveCard(placement.CardDataId);
 
                 if (l.HasSlots && l.SlotY.TryGetValue(placement.SlotIndex, out float y))
                 {
-                    DrawArrow($"playarrow:{index}:{placement.SlotIndex}", fromX, l.SlotsX, y, null, s.EdgeDim);
-                    DrawCard($"play:{index}:{placement.SlotIndex}", played, placement.CardDataId,
-                             l.SlotsX, y, m.SlotSize, s.PlayedColor);
+                    Arrow(fromX, l.SlotsX, y, null, _view.EdgeDim);
+                    Card(played, placement.CardDataId, l.SlotsX, y, _view.SlotSize, _view.PlayedColor);
                 }
                 else if (p < l.FallbackX.Count)
                 {
-                    DrawArrow($"playarrow:{index}:{p}", fromX, l.FallbackX[p], 0f, null, s.EdgeDim);
-                    DrawCard($"play:{index}:{p}", played, placement.CardDataId,
-                             l.FallbackX[p], 0f, m.SmallSize, s.PlayedColor);
-                    fromX = l.FallbackX[p] + m.SmallSize.x;
+                    Arrow(fromX, l.FallbackX[p], 0f, null, _view.EdgeDim);
+                    Card(played, placement.CardDataId, l.FallbackX[p], 0f, _view.SmallSize, _view.PlayedColor);
+                    fromX = l.FallbackX[p] + _view.SmallSize.x;
                 }
             }
         }
 
         // ---------------------------------------------------------------------
-        //  槽位（每趟重建：带投放区 + 呼吸闪烁 + 可点取回）
+        //  槽位
         // ---------------------------------------------------------------------
 
-        private void DrawSlot(EventSlotView slot, float x, float y, in EventTableMetrics m, in EventTableStyle s)
+        private void Slot(EventSlotView slot, float x, float y)
         {
             int slotIndex = slot.Index;
+            CardInstance staged = _view.StagedOf(slotIndex);
+            CardData engineFilled = staged == null ? _view.ResolveCard(slot.FilledCardDataId) : null;
+            bool filled = staged != null || !string.IsNullOrEmpty(slot.FilledCardDataId);
 
-            bool hasStaged = _host.TryGetStaged(slotIndex, out CardInstance stagedCard) && stagedCard != null;
-            bool engineFilled = !hasStaged && !string.IsNullOrEmpty(slot.FilledCardDataId);
-            bool filled = hasStaged || engineFilled;
-
-            var rt = NewTransient("Slot", m.SlotSize, x, y);
+            Color baseColor = filled ? _view.PlayedColor : _view.SlotColor;
+            var rt = NewRect("Slot", _view.SlotSize, x, y);
             var bg = rt.gameObject.AddComponent<Image>();
-            // ★ 先把底色存成局部变量：HandCardDropZone.Awake 会把 Image 刷成它自己的
-            //   序列化默认色（蓝色），之后再用 bg.color 取就是蓝的了。
-            Color baseColor = filled ? s.PlayedColor : s.SlotColor;
             bg.color = baseColor;
             bg.raycastTarget = true;                       // 要吃投放 / 点击
 
+            string text, hint;
             if (filled)
             {
-                string name = hasStaged
-                    ? (stagedCard.Data != null && !string.IsNullOrEmpty(stagedCard.Data.DisplayName)
-                        ? stagedCard.Data.DisplayName
-                        : stagedCard.Data != null ? stagedCard.Data.Id : "已放牌")
-                    : CardTitle(_host.ResolveCard(slot.FilledCardDataId), slot.FilledCardDataId);
-
-                EventCardVisual.EnsureOverlayText(rt, "Label", name, 18, s.InkColor, TextAnchor.UpperLeft,
-                                                  new Vector2(8f, 0f), new Vector2(-8f, -8f));
-
-                if (hasStaged && !_host.IsFinished)
-                {
-                    EventCardVisual.EnsureOverlayText(rt, "Hint", "点一下取回", 14, EventCardVisual.WithAlpha(s.InkColor, 0.7f),
-                                                      TextAnchor.LowerLeft, new Vector2(8f, 8f), new Vector2(-8f, -44f));
-
-                    var btn = rt.gameObject.AddComponent<Button>();
-                    btn.targetGraphic = bg;
-                    int captured = slotIndex;
-                    btn.onClick.AddListener(() => _host.OnSlotClicked(captured));
-                }
-                else
-                {
-                    // 已经交给引擎了 ⇒ 不能再取回
-                    EventCardVisual.EnsureOverlayText(rt, "Hint", "已出牌", 14, EventCardVisual.WithAlpha(s.InkColor, 0.7f),
-                                                      TextAnchor.LowerLeft, new Vector2(8f, 8f), new Vector2(-8f, -44f));
-                }
+                text = staged != null ? CardTitle(staged) : CardTitle(engineFilled, slot.FilledCardDataId);
+                hint = staged != null && !_view.IsFinished ? "点一下取回" : "已出牌";
             }
             else
             {
-                EventCardVisual.EnsureOverlayText(rt, "Label", string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label,
-                                                  18, s.LabelColor, TextAnchor.UpperLeft,
-                                                  new Vector2(8f, 0f), new Vector2(-8f, -8f));
-                EventCardVisual.EnsureOverlayText(rt, "Hint",
-                                                  slot.Optional ? "（可选）拖一张牌进来" : "（必需）拖一张牌进来",
-                                                  14, EventCardVisual.WithAlpha(s.LabelColor, 0.75f),
-                                                  TextAnchor.LowerLeft, new Vector2(8f, 8f), new Vector2(-8f, -44f));
+                text = string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label;
+                hint = slot.Optional ? "（可选）拖一张牌进来" : "（必需）拖一张牌进来";
             }
 
-            // ---- 投放：★ 复用现成的 HandCardDropZone（Custom），不再自己写一套 IDropHandler ----
-            if (!_host.IsFinished && !engineFilled)
+            Color ink = filled ? _view.InkColor : _view.LabelColor;
+            EventCardVisual.Label(
+                EventCardVisual.Child(rt, "Label", new Vector2(8f, 0f), new Vector2(-8f, -8f)),
+                text, 18, ink, TextAnchor.UpperLeft);
+            EventCardVisual.Label(
+                EventCardVisual.Child(rt, "Hint", new Vector2(8f, 8f), new Vector2(-8f, -44f)),
+                hint, 14, EventCardVisual.WithAlpha(ink, 0.72f), TextAnchor.LowerLeft);
+
+            // 点一下取回
+            if (staged != null && !_view.IsFinished)
+            {
+                var btn = rt.gameObject.AddComponent<Button>();
+                btn.targetGraphic = bg;
+                int captured = slotIndex;
+                btn.onClick.AddListener(() => _view.ClearStaged(captured));
+            }
+
+            // 投放：★ 复用现成的 HandCardDropZone（Custom），不再自己写一套 IDropHandler
+            //   ★ baseColor 要先存下来：HandCardDropZone.Awake 会把 Image 刷成它自己的默认色
+            if (!_view.IsFinished && !filled)
             {
                 var zone = rt.gameObject.AddComponent<HandCardDropZone>();
-                zone.Configure(HandCardDropAction.Custom, baseColor, s.SlotHoverColor);
+                zone.Configure(HandCardDropAction.Custom, baseColor, _view.SlotHoverColor);
 
                 int captured = slotIndex;
                 zone.DropRequested += (view, action, _) =>
                 {
                     if (action != HandCardDropAction.Custom || view == null) return;
-                    _host.OnSlotDrop(captured, view);
+                    _view.StageCard(captured, view.Card);
                 };
             }
 
-            // 未填时呼吸闪烁；填了就停（放在最后，Capture 到的是最终底色）
+            // 未填时呼吸闪烁（放最后：Capture 到的是最终底色）
             rt.gameObject.AddComponent<EventTableSlotPulse>().Configure(bg, filled);
         }
 
@@ -317,167 +220,108 @@ namespace Snowrail.UI
         //  奖励 / 结束
         // ---------------------------------------------------------------------
 
-        private void DrawRewards(IEventSnapshot snap, float x, float y, in EventTableMetrics m, in EventTableStyle s)
+        private void DrawRewards(IEventSnapshot snap, float x, float y)
         {
             IReadOnlyList<CardData> rewards = snap != null ? snap.OfferedRewards : null;
             if (rewards == null || rewards.Count == 0)
             {
-                DrawLabel("奖励阶段，但 OfferedRewards 是空的", x, y);
+                Label("奖励阶段，但 OfferedRewards 是空的", x, y);
                 return;
             }
 
-            // ★ 奖励在**主干箭头之上**（设计 2.2 的 reward 区），不占 y = 0 那条线
-            DrawLabel("三选一：点一张领取", x, y + m.CardSize.y * 0.5f + 14f);
+            Label("三选一：点一张领取", x, y + _view.CardSize.y * 0.5f + 14f);
 
             for (int i = 0; i < rewards.Count; i++)
             {
                 CardData reward = rewards[i];
-                var rt = NewTransient("Reward", m.CardSize, x + i * (m.CardSize.x + 24f), y);
-                Image bg = EventCardVisual.DrawCard(rt, CardTitle(reward),
-                                                    reward != null ? reward.Description : null,
-                                                    s.RewardColor, s.InkColor, true);
+                var rt = NewRect("Reward", _view.CardSize, x + i * (_view.CardSize.x + 24f), y);
+                Image bg = EventCardVisual.Card(rt, CardTitle(reward, null),
+                                                reward != null ? reward.Description : null,
+                                                _view.RewardColor, _view.InkColor, true);
 
-                if (_host.IsFinished) continue;
+                if (_view.IsFinished) continue;
 
                 string id = reward != null ? reward.Id : null;
                 var btn = rt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = bg;
-                btn.onClick.AddListener(() => _host.OnClaimReward(id));
+                btn.onClick.AddListener(() => _view.ClaimReward(id));
             }
         }
 
-        private void DrawEndMark(float x, in EventTableStyle s)
+        private void DrawEndMark(float x)
         {
-            var rt = NewTransient("EndMark", new Vector2(160f, 56f), x, 0f);
+            var rt = NewRect("EndMark", new Vector2(160f, 56f), x, 0f);
             var bg = rt.gameObject.AddComponent<Image>();
-            bg.color = _host.IsFinished ? EventCardVisual.WithAlpha(s.EndColor, 0.45f) : s.EndColor;
+            bg.color = _view.IsFinished ? EventCardVisual.WithAlpha(_view.EndColor, 0.45f) : _view.EndColor;
             bg.raycastTarget = true;
 
             var labelRt = EventCardVisual.Child(rt, "Label", Vector2.zero, Vector2.zero);
-            EventCardVisual.FullStretch(labelRt);
-            EventCardVisual.AttachText(labelRt, "结束", 22, Color.white, TextAnchor.MiddleCenter);
+            EventCardVisual.Label(labelRt, "结束", 22, Color.white, TextAnchor.MiddleCenter);
 
-            if (_host.IsFinished) return;
+            if (_view.IsFinished) return;
 
             var btn = rt.gameObject.AddComponent<Button>();
             btn.targetGraphic = bg;
-            btn.onClick.AddListener(() => _host.OnEndClicked());
+            btn.onClick.AddListener(_view.FinishEvent);
         }
 
-        private void DrawTrunk(EventTableStepLayout cur, float rightX, in EventTableStyle s)
+        private void Trunk(EventTableStepLayout cur, float rightX)
         {
-            if (cur == null) return;
-            if (rightX <= cur.ContentRight + 8f) return;
-            DrawArrow("trunk", cur.ContentRight, rightX, 0f, null, s.EdgeDim);
-        }
-
-        private void DrawLabel(string text, float x, float y)
-        {
-            var rt = NewTransient("Label", new Vector2(Mathf.Max(220f, text.Length * 18f), 28f), x, y);
-            EventCardVisual.AttachText(rt, text, 16, _host.Style.LabelColor, TextAnchor.MiddleLeft);
+            if (cur == null || rightX <= cur.ContentRight + 8f) return;
+            Arrow(cur.ContentRight, rightX, 0f, null, _view.EdgeDim);
         }
 
         // ---------------------------------------------------------------------
-        //  可复用元素：卡牌 / 箭头
+        //  零件
         // ---------------------------------------------------------------------
 
-        private void DrawCard(string key, CardData data, string fallbackId, float x, float y, Vector2 size, Color color)
+        private void Card(CardData data, string fallbackId, float x, float y, Vector2 size, Color color)
         {
-            _usedCards.Add(key);
-
-            if (!_cards.TryGetValue(key, out RectTransform rt) || rt == null)
-            {
-                rt = EventCardVisual.NewRect(_root, "Card", size, x, y);
-                _cards[key] = rt;
-            }
-
-            rt.anchoredPosition = new Vector2(x, y);
-            rt.sizeDelta = size;
-
-            EventTableStyle s = _host.Style;
-            EventCardVisual.DrawCard(rt, CardTitle(data, fallbackId),
-                                     data != null ? data.Description : null,
-                                     color, s.InkColor, false);
+            var rt = NewRect("Card", size, x, y);
+            EventCardVisual.Card(rt, CardTitle(data, fallbackId), data != null ? data.Description : null,
+                                 color, _view.InkColor, false);
         }
 
-        private void DrawArrow(string key, float x0, float x1, float y, string label, Color color)
+        private void Arrow(float x0, float x1, float y, string label, Color color)
         {
-            _usedArrows.Add(key);
+            var rt = NewRect("Arrow", new Vector2(Mathf.Max(8f, x1 - x0), 3f), x0, y);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
 
-            if (!_arrows.TryGetValue(key, out RectTransform rt) || rt == null)
-            {
-                rt = EventCardVisual.NewRect(_root, "Arrow", new Vector2(3f, 3f), x0, y);
-                _arrows[key] = rt;
+            if (string.IsNullOrEmpty(label)) return;
 
-                var imgNew = rt.gameObject.AddComponent<Image>();
-                imgNew.raycastTarget = false;
-            }
-
-            rt.anchoredPosition = new Vector2(x0, y);
-            rt.sizeDelta = new Vector2(Mathf.Max(8f, x1 - x0), 3f);
-
-            var img = rt.GetComponent<Image>();
-            if (img != null) img.color = color;
-
-            if (!string.IsNullOrEmpty(label))
-            {
-                EventCardVisual.EnsureText(rt, "Label", label, 14, _host.Style.LabelColor, TextAnchor.LowerCenter,
-                                           new Vector2(0f, 0.5f), new Vector2(1f, 0.5f),
-                                           new Vector2(0f, 4f), new Vector2(0f, 34f));
-            }
-            else
-            {
-                EventCardVisual.HideChild(rt, "Label");
-            }
+            var labelRt = EventCardVisual.Child(rt, "Label", Vector2.zero, Vector2.zero);
+            labelRt.anchorMin = new Vector2(0f, 0.5f);
+            labelRt.anchorMax = new Vector2(1f, 0.5f);
+            labelRt.offsetMin = new Vector2(0f, 4f);
+            labelRt.offsetMax = new Vector2(0f, 34f);
+            EventCardVisual.Label(labelRt, label, 14, _view.LabelColor, TextAnchor.LowerCenter);
         }
 
-        // ---------------------------------------------------------------------
-        //  池维护
-        // ---------------------------------------------------------------------
-
-        private RectTransform NewTransient(string name, Vector2 size, float x, float y)
+        private void Label(string text, float x, float y)
         {
-            var rt = EventCardVisual.NewRect(_root, name, size, x, y);
-            _transient.Add(rt.gameObject);
+            var rt = NewRect("Label", new Vector2(Mathf.Max(220f, text.Length * 18f), 28f), x, y);
+            EventCardVisual.Label(rt, text, 16, _view.LabelColor, TextAnchor.MiddleLeft);
+        }
+
+        private RectTransform NewRect(string name, Vector2 size, float x, float y)
+        {
+            var rt = EventCardVisual.NewRect(_view.transform, name, size, x, y);
+            _spawned.Add(rt.gameObject);
             return rt;
         }
 
-        private void ClearTransient()
+        private static string CardTitle(CardInstance card)
         {
-            for (int i = 0; i < _transient.Count; i++) DestroyObj(_transient[i]);
-            _transient.Clear();
+            if (card.Data == null) return "已放牌";
+            return string.IsNullOrEmpty(card.Data.DisplayName) ? card.Data.Id : card.Data.DisplayName;
         }
 
-        private static void SweepPool(Dictionary<string, RectTransform> pool, HashSet<string> used)
-        {
-            if (pool.Count == used.Count) return;    // 快路径：没有多余的
-
-            var dead = new List<string>();
-            foreach (var pair in pool)
-            {
-                if (!used.Contains(pair.Key)) dead.Add(pair.Key);
-            }
-
-            for (int i = 0; i < dead.Count; i++)
-            {
-                if (pool.TryGetValue(dead[i], out RectTransform rt)) DestroyObj(rt);
-                pool.Remove(dead[i]);
-            }
-        }
-
-        private static void DestroyObj(Object obj)
-        {
-            if (obj == null) return;
-
-            if (Application.isPlaying) Object.Destroy(obj);
-            else Object.DestroyImmediate(obj);
-        }
-
-        private static string CardTitle(CardData card, string fallbackId = null)
+        private static string CardTitle(CardData card, string fallbackId)
         {
             if (card != null && !string.IsNullOrEmpty(card.DisplayName)) return card.DisplayName;
-            if (!string.IsNullOrEmpty(fallbackId)) return fallbackId;
-            return "（空节点）";
+            return string.IsNullOrEmpty(fallbackId) ? "（空节点）" : fallbackId;
         }
     }
 }

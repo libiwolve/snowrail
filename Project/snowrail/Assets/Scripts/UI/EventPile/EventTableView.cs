@@ -1,22 +1,18 @@
 // =============================================================================
-//  EventTableView.cs —— 小牌桌（**只做编排与交互**）
+//  EventTableView.cs —— 小牌桌（只做编排与交互）
 //  归属：UI（表现层）。挂在窗口的 [Table] 上（窗口的 [Viewport] 负责裁剪）。
 //
-//  ★ 2026-10-21 架构复盘后的职责切分（原来是一个 947 行的上帝类）：
-//      EventTableLayout    只算坐标（纯 C#，可单测）
-//      EventTableRenderer  只把坐标画成 GameObject
-//      EventCardVisual     卡面绘制工厂（唯一一套）
-//      本类                订阅 Changed、拿快照、暂存手牌、提交回应、领奖、结束
+//  职责分工：
+//    · EventTableLayout    算坐标（只增不改）
+//    · EventTableRenderer  把坐标画成 GameObject
+//    · EventCardVisual     卡面绘制工厂
+//    · 本类                订阅 Changed、暂存手牌、提交回应、领奖、结束
 //
-//  ★ 它**只读**事件状态：从 IEventRegistry.GetView 拿快照，不改规则；
-//    唯一的写操作是 Respond / ClaimReward / Finish —— 也就是玩家的三个动作。
-//
-//  ★ 和手牌的关系（2026-10-21 起）：**不再 push 状态**，而是往
-//    HandCardHud.CardFilter 登记一个过滤器，手牌自己去问"这张该不该画"。
-//    本组件失活 / 被销毁就自动失效，不需要任何配对清理。
+//  ★ 和手牌的关系：不 push 状态，而是往 HandCardHud.CardFilter 登记一个过滤器，
+//    手牌自己去问"这张该不该画"。本组件失活就自动失效，不需要配对清理。
 // =============================================================================
 using System.Collections.Generic;
-using Snowrail.Cards;      // HandCardHud / HandCardView（投放过来的那张手牌）
+using Snowrail.Cards;      // HandCardHud（手牌过滤）
 using Snowrail.Core;       // CardData / CardInstance
 using Snowrail.Events;     // IEventRegistry / EventGraphView / EventStatus
 using UnityEngine;
@@ -24,29 +20,19 @@ using UnityEngine;
 namespace Snowrail.UI
 {
     [DisallowMultipleComponent]
-    public sealed class EventTableView : MonoBehaviour, IEventTableHost
+    public sealed class EventTableView : MonoBehaviour
     {
-        // ---------------------------------------------------------------------
-        //  布局
-        // ---------------------------------------------------------------------
         [Header("布局（像素）")]
         public float LeftMargin = 40f;
         public Vector2 CardSize = new Vector2(210f, 123f);
         public Vector2 SmallSize = new Vector2(150f, 88f);
         public Vector2 SlotSize = new Vector2(196f, 112f);
-
-        [Tooltip("卡牌之间的横向间距。")]
         public float Gap = 56f;
-
-        [Tooltip("多槽位 / 多出边纵向并排时的行距。")]
         public float RowGap = 18f;
 
         [Tooltip("玩家出的牌与事件牌之间的贴边间距（只在“中途打开窗口”的老步骤兜底里用）。")]
         public float LaneGap = 10f;
 
-        // ---------------------------------------------------------------------
-        //  配色
-        // ---------------------------------------------------------------------
         [Header("配色")]
         public Color CardColor = new Color(1f, 1f, 1f, 0.97f);
         public Color CardColorPast = new Color(1f, 1f, 1f, 0.78f);
@@ -79,29 +65,30 @@ namespace Snowrail.UI
         private IEventSnapshot _lastSnap;
         private EventStatus _lastStatus = EventStatus.Published;
 
-        /// <summary>
-        /// 槽位下标 → 玩家拖进来暂存的牌（**只在 UI 这边**，没提交前引擎不知道）。
-        /// ★ 引擎最终按 TryAssignSlots 自己分配槽位，这里只是"视觉暂存位"。
-        /// </summary>
+        /// <summary>槽位下标 → 玩家拖进来暂存的牌（只在 UI 这边，没提交前引擎不知道）。</summary>
         private readonly Dictionary<int, CardInstance> _staged = new Dictionary<int, CardInstance>();
 
-        /// <summary>
-        /// 这条事件已经结束了（拿不到快照）。★ 结束后**不清空牌桌**，但所有操作都要失效。
-        /// </summary>
+        /// <summary>这条事件已经结束了（拿不到快照）。★ 结束后**不清空牌桌**，但所有操作失效。</summary>
         private bool _finished;
 
-        /// <summary>当前画的是哪条事件。</summary>
         public string ShownInstanceId => _instanceId;
-
-        /// <summary>当前绑定的事件系统。</summary>
         public IEventRegistry Registry => _registry;
-
-        /// <summary>当前画出来的节点数（验收时看它 &gt; 0）。</summary>
         public int SpawnedCount => _renderer != null ? _renderer.SpawnedCount : 0;
 
         /// <summary>能不能对这条事件做操作（一个入口，别在 5 个 handler 里各写一遍）。</summary>
-        private bool CanOperate =>
-            !_finished && _registry != null && !string.IsNullOrEmpty(_instanceId);
+        private bool CanOperate => !_finished && _registry != null && !string.IsNullOrEmpty(_instanceId);
+
+        // ---------------------------------------------------------------------
+        //  渲染层要读的
+        // ---------------------------------------------------------------------
+        internal bool IsFinished => _finished;
+
+        /// <summary>图纸 id → 图纸。★ 走 IEventRegistry 的契约，不摸 EventSystem.Deck 静态全局。</summary>
+        internal CardData ResolveCard(string cardDataId) =>
+            _registry != null ? _registry.LookupCard(cardDataId) : null;
+
+        internal CardInstance StagedOf(int slotIndex) =>
+            _staged.TryGetValue(slotIndex, out CardInstance card) ? card : null;
 
         // ---------------------------------------------------------------------
         //  生命周期 / 绑定
@@ -111,17 +98,12 @@ namespace Snowrail.UI
             _window = window != null ? window : GetComponentInParent<EventTableWindowView>();
             if (_window != null)
             {
-                _window.Confirmed -= OnConfirm;     // 幂等：重复 Configure 不会重复订阅
+                _window.Confirmed -= OnConfirm;     // 幂等
                 _window.Confirmed += OnConfirm;
             }
 
-            EnsureRenderer();
+            if (_renderer == null) _renderer = new EventTableRenderer(this);
             EnsurePanZoom();
-        }
-
-        private void EnsureRenderer()
-        {
-            if (_renderer == null) _renderer = new EventTableRenderer(transform, this);
         }
 
         /// <summary>把平移/缩放组件挂到 [Viewport]（父节点）上，自己（[Table]）是被变换的那个。</summary>
@@ -147,7 +129,7 @@ namespace Snowrail.UI
                 _lastView = null;
                 _lastSnap = null;
                 _finished = false;
-                if (_renderer != null) _renderer.ClearAll();
+                if (_renderer != null) _renderer.Clear();
             }
 
             _registry = registry;
@@ -175,14 +157,12 @@ namespace Snowrail.UI
             if (_window != null) _window.Confirmed -= OnConfirm;
 
             SyncHandFilter(false);
-            if (_renderer != null) _renderer.ClearAll();
+            if (_renderer != null) _renderer.Clear();
         }
 
         // ---------------------------------------------------------------------
         //  手牌过滤（反转依赖：手牌问我们，而不是我们改手牌）
         // ---------------------------------------------------------------------
-
-        /// <summary>登记 / 注销"哪些牌现在摆在牌桌上"。</summary>
         private void SyncHandFilter(bool register)
         {
             HandCardHud hud = HandCardHud.Instance;
@@ -232,7 +212,7 @@ namespace Snowrail.UI
                 _finished = false;
                 _lastView = null;
                 _lastSnap = null;
-                if (_renderer != null) _renderer.ClearAll();
+                if (_renderer != null) _renderer.Clear();
                 SetStatus(_registry == null ? "事件系统未初始化。" : "没有选中事件。");
                 return;
             }
@@ -241,10 +221,10 @@ namespace Snowrail.UI
             if (view == null)
             {
                 // ★ 事件结束了**不清空牌桌**：玩家可能还想接着读这条链。
-                //   用最后一次的快照重刷一遍（坐标缓存不动 ⇒ 内容原地保留），
+                //   用最后一次的快照重画一遍（坐标缓存不动 ⇒ 内容原地保留），
                 //   但 IsFinished 变了 ⇒ 奖励牌 / 结束按钮 / 槽位投放全部失效。
                 _finished = true;
-                if (_lastView != null) Render(_lastView, _lastSnap, _lastStatus);
+                if (_lastView != null) Draw(_lastView, _lastSnap, _lastStatus);
                 SetStatus("事件已结束 · 可以继续翻看这条链");
                 SetConfirm("已结束", false);
                 return;
@@ -259,26 +239,23 @@ namespace Snowrail.UI
             _lastSnap = snap;
             _lastStatus = status;
 
-            Render(view, snap, status);
+            Draw(view, snap, status);
 
             SetStatus(BuildStatus(view, status));
             UpdateConfirm(view, status);
         }
 
-        /// <summary>取快照 → 铺坐标 → 交给渲染层。坐标是"只增不改"的，所以重复调用不会挪东西。</summary>
-        private void Render(EventGraphView view, IEventSnapshot snap, EventStatus status)
+        /// <summary>铺坐标 → 交给渲染层。坐标"只增不改"，所以重复调用不会挪东西。</summary>
+        private void Draw(EventGraphView view, IEventSnapshot snap, EventStatus status)
         {
-            EnsureRenderer();
+            IReadOnlyList<EventStep> history = view.History ?? System.Array.Empty<EventStep>();
+            IReadOnlyList<EventSlotView> slots = view.Slots ?? System.Array.Empty<EventSlotView>();
+            IReadOnlyList<EventEdgeView> edges = view.Edges ?? System.Array.Empty<EventEdgeView>();
 
-            IReadOnlyList<EventStep> history = view.History != null ? view.History : System.Array.Empty<EventStep>();
-            IReadOnlyList<EventSlotView> slots = view.Slots != null ? view.Slots : System.Array.Empty<EventSlotView>();
-            IReadOnlyList<EventEdgeView> edges = view.Edges != null ? view.Edges : System.Array.Empty<EventEdgeView>();
+            _layout.Ensure(history, slots, this);
 
-            _layout.Ensure(history, slots, BuildMetrics());
-
-            // ★ 系统发事件、还在等回应时**不剧透后续路径**：引擎语义上 ResponseLocked 之后箭头才亮
-            _renderer.Render(history, slots, edges, status,
-                             view.ResponseLocked, view.IsChainEnd, snap, _layout);
+            // ★ 等待回应时不剧透后续路径：引擎语义上 ResponseLocked 之后箭头才亮
+            _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsChainEnd, snap, _layout);
         }
 
         // ---------------------------------------------------------------------
@@ -332,7 +309,7 @@ namespace Snowrail.UI
         }
 
         /// <summary>领取奖励。ClaimReward 成功后自己会 Resolve，**不用再调 Finish**。</summary>
-        private void OnClaimReward(string cardDataId)
+        internal void ClaimReward(string cardDataId)
         {
             if (!CanOperate || string.IsNullOrEmpty(cardDataId)) return;
 
@@ -351,7 +328,7 @@ namespace Snowrail.UI
         }
 
         /// <summary>「结束」按钮：结算这条事件，然后关掉小牌桌窗口。</summary>
-        private void OnEndClicked()
+        internal void FinishEvent()
         {
             if (!CanOperate) return;
 
@@ -369,68 +346,6 @@ namespace Snowrail.UI
             if (_window != null) _window.Close();
             Refresh();
         }
-
-        // ---------------------------------------------------------------------
-        //  IEventTableHost（渲染层问我们要的东西）
-        // ---------------------------------------------------------------------
-        EventTableMetrics IEventTableHost.Metrics => BuildMetrics();
-
-        EventTableStyle IEventTableHost.Style => BuildStyle();
-
-        private EventTableMetrics BuildMetrics() => new EventTableMetrics
-        {
-            LeftMargin = LeftMargin,
-            CardSize = CardSize,
-            SmallSize = SmallSize,
-            SlotSize = SlotSize,
-            Gap = Gap,
-            RowGap = RowGap,
-            LaneGap = LaneGap
-        };
-
-        private EventTableStyle BuildStyle() => new EventTableStyle
-        {
-            CardColor = CardColor,
-            CardColorPast = CardColorPast,
-            PlayedColor = PlayedColor,
-            SlotColor = SlotColor,
-            SlotHoverColor = SlotHoverColor,
-            EdgeLit = EdgeLit,
-            EdgeDim = EdgeDim,
-            GhostColor = GhostColor,
-            InkColor = InkColor,
-            LabelColor = LabelColor,
-            RewardColor = RewardColor,
-            EndColor = EndColor
-        };
-
-        bool IEventTableHost.IsFinished => _finished;
-
-        /// <summary>图纸 id → 图纸。★ 走 IEventRegistry 的契约，不再摸 EventSystem.Deck 静态全局。</summary>
-        CardData IEventTableHost.ResolveCard(string cardDataId)
-        {
-            if (_registry == null) return null;
-            return _registry.LookupCard(cardDataId);
-        }
-
-        bool IEventTableHost.TryGetStaged(int slotIndex, out CardInstance card)
-        {
-            if (_staged.TryGetValue(slotIndex, out card) && card != null) return true;
-            card = null;
-            return false;
-        }
-
-        void IEventTableHost.OnSlotClicked(int slotIndex) => ClearStaged(slotIndex);
-
-        void IEventTableHost.OnSlotDrop(int slotIndex, HandCardView view)
-        {
-            if (view == null) return;
-            StageCard(slotIndex, view.Card);
-        }
-
-        void IEventTableHost.OnClaimReward(string cardDataId) => OnClaimReward(cardDataId);
-
-        void IEventTableHost.OnEndClicked() => OnEndClicked();
 
         // ---------------------------------------------------------------------
         //  状态文案 / 按钮

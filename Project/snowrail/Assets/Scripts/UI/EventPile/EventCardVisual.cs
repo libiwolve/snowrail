@@ -1,13 +1,6 @@
 // =============================================================================
-//  EventCardVisual.cs —— 卡面绘制工厂（唯一一套）
-//  归属：UI（表现层基础件）。
-//
-//  ★ 2026-10-21 架构复盘：卡面（底图 + 标题 + 描述）原来在 4 个地方各写了一遍
-//    （EventTableView.MakeCard / MakeSlot / MakeRewardCard + EventChainBoardView）。
-//    改一次字号要改四处，而且已经踩过（16/20 → 22/30）。
-//
-//  ★ 所有方法都是**幂等**的：子节点按名字找，找到就更新、找不到才建。
-//    这样渲染层可以放心地复用 GameObject，不用先销毁再重建。
+//  EventCardVisual.cs —— 卡面绘制工厂（卡牌 / 槽位 / 奖励牌共用一套）
+//  归属：UI（表现层）。原来卡面在 4 个地方各写一遍，改一次字号要改四处。
 // =============================================================================
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,118 +46,40 @@ namespace Snowrail.UI
             return rt;
         }
 
-        public static void FullStretch(RectTransform rt)
+        /// <summary>给这个矩形本身挂一个 Text。</summary>
+        public static Text Label(RectTransform rt, string content, int size, Color color, TextAnchor anchor)
         {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
+            var t = rt.gameObject.AddComponent<Text>();
+            t.font = UiFont;
+            t.text = content ?? string.Empty;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = anchor;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.raycastTarget = false;
+            return t;
         }
 
-        /// <summary>
-        /// 在 <paramref name="parent"/> 下按名字找/建一个 Text 节点并更新它。
-        /// ★ 幂等：同一个父节点重复调用不会叠加出两个 Label。
-        /// </summary>
-        public static Text EnsureText(RectTransform parent, string name, string content, int size, Color color,
-                                      TextAnchor alignment,
-                                      Vector2 anchorMin, Vector2 anchorMax,
-                                      Vector2 offsetMin, Vector2 offsetMax)
+        /// <summary>画一张卡面：底图 + 标题 +（可选）描述。返回底图 Image（要 Button 的拿它当 targetGraphic）。</summary>
+        public static Image Card(RectTransform rt, string title, string description,
+                                 Color background, Color ink, bool raycastTarget,
+                                 int titleSize = 20, int descSize = 14)
         {
-            Transform found = parent.Find(name);
-            RectTransform rt;
-            if (found is RectTransform existing) rt = existing;
-            else
-            {
-                var go = new GameObject(name, typeof(RectTransform));
-                rt = (RectTransform)go.transform;
-                rt.SetParent(parent, false);
-                rt.localScale = Vector3.one;
-            }
-
-            rt.anchorMin = anchorMin;
-            rt.anchorMax = anchorMax;
-            rt.offsetMin = offsetMin;
-            rt.offsetMax = offsetMax;
-
-            var text = rt.GetComponent<Text>();
-            if (text == null) text = rt.gameObject.AddComponent<Text>();
-
-            text.font = UiFont;
-            text.text = content ?? string.Empty;
-            text.fontSize = size;
-            text.color = color;
-            text.alignment = alignment;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.raycastTarget = false;
-
-            if (!rt.gameObject.activeSelf) rt.gameObject.SetActive(true);
-            return text;
-        }
-
-        /// <summary>铺满父节点的普通文字（标签 / 提示）。</summary>
-        public static Text EnsureOverlayText(RectTransform parent, string name, string content, int size,
-                                            Color color, TextAnchor alignment,
-                                            Vector2 offsetMin, Vector2 offsetMax)
-        {
-            return EnsureText(parent, name, content, size, color, alignment,
-                              Vector2.zero, Vector2.one, offsetMin, offsetMax);
-        }
-
-        /// <summary>直接给这个矩形本身挂（或更新）一个 Text，不建子节点。</summary>
-        public static Text AttachText(RectTransform rt, string content, int size, Color color, TextAnchor alignment)
-        {
-            var text = rt.GetComponent<Text>();
-            if (text == null) text = rt.gameObject.AddComponent<Text>();
-
-            text.font = UiFont;
-            text.text = content ?? string.Empty;
-            text.fontSize = size;
-            text.color = color;
-            text.alignment = alignment;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.raycastTarget = false;
-            return text;
-        }
-
-        /// <summary>
-        /// 画一张卡面：底图 + 标题 +（可选）描述。
-        /// 尺寸由调用方通过 <paramref name="rt"/> 决定；这里只管里面长什么样。
-        /// </summary>
-        /// <returns>底图 Image（需要 Button 的调用方拿它当 targetGraphic）。</returns>
-        public static Image DrawCard(RectTransform rt, string title, string description,
-                                     Color background, Color ink, bool raycastTarget,
-                                     int titleSize = 20, int descSize = 14)
-        {
-            var bg = rt.GetComponent<Image>();
-            if (bg == null) bg = rt.gameObject.AddComponent<Image>();
+            var bg = rt.gameObject.AddComponent<Image>();
             bg.color = background;
             bg.raycastTarget = raycastTarget;
 
-            // 标题：铺满卡面，左上对齐 —— 和改造前完全一致，避免视觉回归
-            EnsureOverlayText(rt, "Title", title, titleSize, ink, TextAnchor.UpperLeft,
-                              new Vector2(8f, 0f), new Vector2(-8f, -8f));
+            Label(Child(rt, "Title", new Vector2(8f, 0f), new Vector2(-8f, -8f)),
+                  title, titleSize, ink, TextAnchor.UpperLeft);
 
-            // 描述：有才画
             if (!string.IsNullOrEmpty(description))
             {
-                EnsureOverlayText(rt, "Desc", description, descSize, WithAlpha(ink, 0.75f), TextAnchor.UpperLeft,
-                                  new Vector2(8f, 8f), new Vector2(-8f, -40f));
-            }
-            else
-            {
-                HideChild(rt, "Desc");
+                Label(Child(rt, "Desc", new Vector2(8f, 8f), new Vector2(-8f, -40f)),
+                      description, descSize, WithAlpha(ink, 0.75f), TextAnchor.UpperLeft);
             }
 
             return bg;
-        }
-
-        /// <summary>按名字把一个子节点藏起来（细节：**不销毁**，下次还能复用）。</summary>
-        public static void HideChild(RectTransform parent, string name)
-        {
-            Transform found = parent.Find(name);
-            if (found != null && found.gameObject.activeSelf) found.gameObject.SetActive(false);
         }
 
         public static Color WithAlpha(Color c, float alpha)
