@@ -16,6 +16,11 @@
 //
 //  ★ Canvas 用 Constant Pixel Size（和 InteriorUI 一致）：
 //    这样字号就是真实像素，不会因为 Game 视图分辨率小而整体缩小（"字太小看不清"的元凶）。
+//
+//  ★ 怎么用：生成后**直接把 EventUI.prefab 拖进需要的场景**（场景里只多一个 PrefabInstance，
+//    是引用不是复制，预制体改了会自动跟）。
+//    —— 2026-10-22 删掉了原来的 `EventUIHost` + “给当前场景加事件 UI”菜单：
+//    那条路要求场景里放个空节点运行时光加载，反而让编辑模式**看不见**内容。
 // =============================================================================
 using Snowrail.Core;
 using UnityEditor;
@@ -81,7 +86,7 @@ namespace Snowrail.UI.EditorTools
 
             Debug.Log($"[UI] 已生成事件 UI 预制体：{PrefabPath}" +
                       "（Canvas 110 / Constant Pixel Size / EventPileView + [Pile] + [EventTableWindow]）。" +
-                      "用菜单 Tools/Snowrail/给当前场景加「事件 UI」把它挂进场景。");
+                      "需要事件 UI 的场景，把这个预制体直接拖进去就行。");
             return prefab;
         }
     }

@@ -10,15 +10,17 @@
 //  ★ 它和事件系统（Snowrail.Events.EventSystem）是分离的：
 //    事件系统完全不知道有这层 UI；本类也不碰任何内部状态，只走接口。
 //
-//  ★ 生存在哪（2026-10-20 定）：**它就是 EventUI 预制体上的那个组件** ——
+//  ★ 生存在哪（2026-10-22 定：**直接把预制体拖进场景**）：
 //      · 预制体：Assets/Prefabs/UI/EventUI.prefab（菜单 Tools/Snowrail/生成 EventUI 预制体）
-//      · 场景里放一个 `EventUIHost`（拖这个预制体引用）⇒ 运行时 `Services.UI.LoadUIPrefab(prefab)`
-//        和 InteriorUI 的加载方式一模一样；没放 host 的场景就没有事件 UI。
-//      · 编辑模式在 Hierarchy 里看得见 `[EventUI]`、Inspector 里能直接调参
+//      · 哪个场景需要事件 UI，就把这个预制体拖进那个场景的 Canvas 层（= 一个 PrefabInstance，引用而非复制）
+//      · 编辑模式在 Hierarchy 里看得见、能直接摆位置、Inspector 里能调参
 //      · 预制体里的 Canvas 用 **Constant Pixel Size**（和 InteriorUI 一致）⇒ 字号 = 真实像素，
 //        不会因为 Game 视图分辨率小而整体缩小
 //    逻辑那层（Snowrail.Events.EventSystem）**仍是全局常驻** —— 事件列表要跨场景存活。
-//    逻辑那层（Snowrail.Events.EventSystem）**仍是全局常驻** —— 事件列表要跨场景存活。
+//
+//  ★ 2026-10-22 删掉了 `EventUIHost`（场景里挂个空节点 + 拖预制体引用，运行时 LoadUIPrefab）。
+//    原因：两条并存的路里实际走的是“直接拖”，而 Host 那条还会让**编辑模式看不见内容**
+//    （只剩个空节点）—— 正好抵消了“做成预制体就是为了可见可摆”的初衷。
 //
 //  ★ 布局（用户 2026-10-20 明确）：
 //    卡片**同一 y 高度、纯横向重叠**，靠 z（sibling 渲染顺序）压叠 —— 像摊开的一手扑克牌，

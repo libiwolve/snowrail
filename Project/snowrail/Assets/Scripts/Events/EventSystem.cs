@@ -113,9 +113,24 @@ namespace Snowrail.Events
         /// ★ Unity 在 <c>AddComponent</c> 时会**同步**调这个 —— 所以 <c>Services.Get&lt;IEventRegistry&gt;()</c>
         ///   在 <c>GameManager.Awake</c> 返回时就已经可用，早于任何场景的 <c>Start()</c>。
         /// ★ 牌库读不到只打警告，不崩（各方法会打警告返回空，界面上什么都不发生）。
+        ///
+        /// ★★ 单例只应该有一份，**这件事由 Unity 场景纪律保证**：
+        ///    不要在场景里手挂 <c>EventSystem</c> 组件 —— 它只由 <c>GameManager</c>（组合根）创建。
+        ///    下面的守卫只是最后一道网，不是允许重复的理由：
+        ///    真出现第二份时它不会报错，而是**静默接管** Services 注册
+        ///    （<c>Services.Register</c> 就是 <c>Dictionary</c> 覆盖），
+        ///    症状会变成“事件牌堆突然空了”，极难查。
         /// </summary>
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogWarning("[Events] 已存在 EventSystem 实例，本份移除。" +
+                                 "它只由 GameManager 组合根创建 —— 在场景里手挂组件是违反场景纪律的。", this);
+                Destroy(this);
+                return;
+            }
+
             Instance = this;
             Configure(Resources.Load<EventDeckConfig>(DefaultDeckResourcePath),
                       Resources.Load<EventCatalog>(DefaultCatalogResourcePath));
