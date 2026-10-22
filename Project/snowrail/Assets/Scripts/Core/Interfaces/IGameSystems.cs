@@ -249,9 +249,6 @@ namespace Snowrail.Core
     // =========================================================================
     public interface IUISystem : IGameSystem
     {
-        /// <summary>弹出事件牌提醒（策划书 11：事件有事件牌弹窗提醒玩家）。</summary>
-        void ShowEventCard(CardData card);
-
         /// <summary>请求切换场景（内部应转交 Services.Director 播转场）。</summary>
         void RequestSceneSwitch(GameSceneId target);
 

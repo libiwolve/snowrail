@@ -207,10 +207,31 @@ namespace Snowrail.Events
             // 把走的这根箭头记在**起点那一步**上（Describe() 就是这么读的）
             runtime.Path.Current.TakenEdgeLabel = edge.Label;
 
+            // ★ 把这次回应也抄进"起点那一步"：History 是给 UI / 复盘看的只读快照，
+            //   而 UnlockResponseForNewNode() 会清掉 runtime.Placements ——
+            //   不抄的话过了这一步就再也读不到"玩家出了哪张牌"了。
+            SnapshotPlacements(runtime);
+
             runtime.Path.Push(next.Id, next.Card, hourOfDay);
             runtime.UnlockResponseForNewNode();
             chosenEdge = edge;
             return AdvanceOutcome.Moved;
+        }
+
+        /// <summary>
+        /// 把当前节点的回应抄进 <see cref="EventPath.Current"/>（那一步的 <see cref="EventStep.Placements"/>）。
+        /// ★ 只在往前走出新节点之前调：走出去了 <c>runtime.Placements</c> 就被清空了。
+        /// </summary>
+        private static void SnapshotPlacements(EventRuntime runtime)
+        {
+            EventStep step = runtime.Path.Current;
+            if (step == null) return;
+            if (step.Placements == null) step.Placements = new List<EventSlotPlacement>();
+
+            step.Placements.Clear();
+            for (int i = 0; i < runtime.Placements.Count; i++) step.Placements.Add(runtime.Placements[i]);
+
+            step.WasSkipped = step.Placements.Count == 0;
         }
 
         // ------------------------------------------------------------------
@@ -258,6 +279,9 @@ namespace Snowrail.Events
                 Card = node != null ? node.Card : (runtime.Path.Current != null ? runtime.Path.Current.Card : null),
                 NodeLabel = node != null ? node.DisplayName : null,
                 ResponseLocked = runtime.ResponseLocked,
+                // ★ 默认按"链尾"处理：节点查找失败（图被改坏）时 UI 该显示收尾，而不是一片空白。
+                //   正常节点在下面 if (node != null) 里会被重新算一遍。
+                IsChainEnd = true,
             };
 
             var slotViews = new List<EventSlotView>();
@@ -328,6 +352,11 @@ namespace Snowrail.Events
                 }
 
                 view.SlotsSatisfied = AllRequiredSlotsFilled(node, runtime);
+
+                // 链尾判定：没有出边 ⇒ 一定是链尾；回应已锁定 ⇒ 用条件判（和发奖励的判据一致）。
+                // ★ 未回应时不按条件判：槽位还没填，什么箭头都不亮，按条件判会把"有路"误判成"链尾"。
+                view.IsChainEnd = node.Edges == null || node.Edges.Count == 0
+                                  || (runtime.ResponseLocked && IsAtChainEnd(runtime, ctx, resolved));
             }
 
             view.Slots = slotViews;

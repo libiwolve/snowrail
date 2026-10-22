@@ -7,7 +7,7 @@
 //
 // 用法：Project 面板右键 → Create → Snowrail/Event Deck，
 //       生成的 .asset 放到 Assets/Resources/EventData/EventDeck.asset —— 那是全局默认牌库的位置，
-//       进 Play 时由 EventSystemGameBoot 自动加载，不需要往任何场景里挂东西。
+//       进 Play 时由 GameManager 挂上的 EventSystem 自动加载，不需要往任何场景里挂东西。
 // =============================================================================
 using System.Collections.Generic;
 using UnityEngine;

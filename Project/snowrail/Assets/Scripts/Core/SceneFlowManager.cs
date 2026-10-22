@@ -345,7 +345,7 @@ namespace Snowrail.Core
 
             var canvas = _overlay.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 32767;                        // 盖住所有其它 Canvas
+            canvas.sortingOrder = UISortingOrder.FadeOverlay;    // 盖住所有其它 Canvas
             _overlay.AddComponent<GraphicRaycaster>();          // 有它才能挡住点击
 
             var imageGo = new GameObject("Fade", typeof(RectTransform), typeof(Image));

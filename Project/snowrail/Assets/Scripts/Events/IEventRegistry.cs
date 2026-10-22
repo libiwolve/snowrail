@@ -12,7 +12,7 @@
 //   ★ 本接口**不含任何 UI**：怎么画、画成什么样，是 T6 的事。
 //
 // 【怎么拿到】
-//   EventSystem.Initialize() 时会同时注册两个槽位：
+//   EventSystem.Configure() 时会同时注册两个槽位：
 //     Services.Get<IEventSystem>()      ← Core 的旧接口（停车 / 探险开链用）
 //     Services.Get<IEventRegistry>()    ← 本接口（UI 用）
 //   也可以直接 EventSystem.Instance（静态单例）。
@@ -107,6 +107,13 @@ namespace Snowrail.Events
         /// 找不到该事件时返回 null。
         /// </summary>
         EventGraphView GetView(string instanceId);
+
+        /// <summary>
+        /// 图纸 id → 图纸（牌库里的权威副本）。
+        /// ★ 给表现层用：<see cref="EventStep.Placements"/> 只存 id，UI 要画出“玩家出了哪张牌”就得靠它。
+        /// 找不到返回 null。
+        /// </summary>
+        CardData LookupCard(string cardDataId);
 
         /// <summary>同时存在的事件上限（不含已结算的；0 = 不限）。</summary>
         int MaxConcurrentEvents { get; set; }
