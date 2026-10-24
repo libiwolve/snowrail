@@ -417,7 +417,7 @@ namespace Snowrail.Events
         /// 对**指定的**那条事件提交回应：playedCards 是玩家放进槽位的手牌实物。
         /// · 事件节点：必须空放（= 点继续）
         /// · 回应需求：按槽位白名单分配
-        /// · 结算节点：P0 只接受空放（真选择排在 P2）
+        /// · 结算节点：这里只接受空放（= 不要，继续）；真要选牌走 <see cref="Settle"/>
         /// </summary>
         public bool Respond(string instanceId, IReadOnlyList<CardInstance> playedCards)
         {
