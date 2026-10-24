@@ -170,7 +170,7 @@ namespace Snowrail.Events
 
             Debug.Log($"[Events] 已初始化：剧情 {_library.Count} 份、卡牌索引 {(_cards != null ? _cards.Count : 0)} 张；" +
                       $"牌库 事件 {deck.EventCards.Count} / 停车 {deck.StopActionCards.Count} / " +
-                      $"回应 {deck.ResponseActionCards.Count} / 奖励 {deck.RewardCards.Count}。" +
+                      $"奖励 {deck.RewardCards.Count}。" +
                       (_library.Errors.Count > 0 ? $"★ 有 {_library.Errors.Count} 条剧情错误（见上面的 LogError）。" : ""));
         }
 
@@ -1057,12 +1057,13 @@ namespace Snowrail.Events
             }
         }
 
-        /// <summary>临时行动牌是否已被我们插进手牌（避免重复插 / 重复收）。</summary>
-        private bool _temporaryInserted;
+        /// <summary>当前已插进手牌的那一批临时牌（拼接后的 id 串；空串 = 没插）。</summary>
+        private string _temporarySetKey = string.Empty;
 
         /// <summary>
-        /// 临时行动牌只该在「焦点事件处于 ResponseDemand 且未结算」期间存在。
-        /// 所有会改变状态的地方都调它一次（幂等）：需要就插，不需要就收。
+        /// 临时行动牌只该在「焦点事件处于 ResponseDemand 且未结算」期间存在，
+        /// 且**只认模块自己写的 `tempCards`**（不写就是没有，没有全局池兜底）。
+        /// 所有会改变状态的地方都调它一次（幂等）：期望集合变了就先收再插。
         /// </summary>
         private void SyncTemporaryActions()
         {
@@ -1070,24 +1071,34 @@ namespace Snowrail.Events
             if (hand == null) return;
 
             StoryRuntime runtime = Get(_focusedId);
-            bool need = runtime != null
-                        && runtime.Status == EventStatus.Responding
-                        && runtime.CurrentModule is ResponseDemand;
+            var demand = runtime != null && runtime.Status == EventStatus.Responding
+                ? runtime.CurrentModule as ResponseDemand
+                : null;
 
-            if (need == _temporaryInserted) return;
+            List<string> ids = demand != null ? demand.TempCards : null;
+            string key = ids != null && ids.Count > 0 ? string.Join(",", ids) : string.Empty;
 
-            if (need)
+            if (string.Equals(key, _temporarySetKey, System.StringComparison.Ordinal)) return;
+
+            // 先把上一批收回（换了模块 / 结束 / 让出焦点都走这条）
+            hand.RecycleTemporary();
+            _temporarySetKey = key;
+
+            if (key.Length == 0) return;
+
+            var cards = new List<CardData>(ids.Count);
+            for (int i = 0; i < ids.Count; i++)
             {
-                IReadOnlyList<CardData> actions = _deck != null ? _deck.ResponseActionCards : null;
-                if (actions == null || actions.Count == 0) return;
-                hand.AddTemporary(actions);
-            }
-            else
-            {
-                hand.RecycleTemporary();
+                CardData card = LookupCard(ids[i]);
+                if (card == null)
+                {
+                    Debug.LogError($"[Events] 临时牌 {ids[i]} 在 CardCatalog 里找不到（检查卡牌索引）。");
+                    continue;
+                }
+                cards.Add(card);
             }
 
-            _temporaryInserted = need;
+            if (cards.Count > 0) hand.AddTemporary(cards);
         }
 
         // =====================================================================

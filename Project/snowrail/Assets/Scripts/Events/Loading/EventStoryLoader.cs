@@ -128,7 +128,11 @@ namespace Snowrail.Events
                     break;
 
                 case "demand":
-                    module = new ResponseDemand { Slots = ParseSlots(m, where, errors) };
+                    module = new ResponseDemand
+                    {
+                        Slots = ParseSlots(m, where, errors),
+                        TempCards = new List<string>(ParseStringArray(m, "tempCards", where, errors)),
+                    };
                     break;
 
                 case "settlement":
@@ -147,6 +151,10 @@ namespace Snowrail.Events
             module.OnEnter = ParseEffects(m["onEnter"] as JArray, where + ".onEnter", errors);
             module.OnResolve = ParseEffects(m["onResolve"] as JArray, where + ".onResolve", errors);
             module.Exits = ParseExits(m, where, errors);
+
+            if (kind != "demand" && m["tempCards"] != null)
+                errors.Add($"{where}：tempCards 只能写在 demand 模块上。");
+
             return module;
         }
 

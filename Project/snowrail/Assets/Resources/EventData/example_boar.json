@@ -14,6 +14,7 @@
       "kind": "demand",
       "label": "野猪",
       "varsInt": { "sawBoar": false },
+      "tempCards": ["action_rest", "action_snow_shovel"],
       "onEnter": [
         { "set": "module.sawBoar", "value": true }
       ],

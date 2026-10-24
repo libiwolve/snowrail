@@ -179,8 +179,41 @@ namespace Snowrail.Events
                 report.Warning($"{where}.card：「{node.Card}」的 Kind 是 {card.Kind}，不是 Event。");
         }
 
+        /// <summary>
+        /// 临时行动牌：只认模块自己写的 `tempCards`（没有全局池）。
+        /// · 每个 id 必须在 CardCatalog
+        /// · 不写只给 Warning（这个模块不会插临时牌，玩家只能用自己手牌）
+        /// </summary>
+        private static void ValidateTempCards(ResponseDemand demand, string where, CardCatalog cards, ValidationReport report)
+        {
+            if (demand.TempCards == null || demand.TempCards.Count == 0)
+            {
+                report.Warning($"{where}：没写 tempCards —— 进这个模块不会插任何临时行动牌（不再有全局池兜底）。");
+                return;
+            }
+
+            if (cards == null) return;
+
+            var seen = new HashSet<string>();
+            for (int i = 0; i < demand.TempCards.Count; i++)
+            {
+                string cardId = demand.TempCards[i];
+                if (string.IsNullOrEmpty(cardId))
+                {
+                    report.Error($"{where}.tempCards[{i}]：空字符串。");
+                    continue;
+                }
+                if (!seen.Add(cardId))
+                    report.Warning($"{where}.tempCards[{i}]：卡牌「{cardId}」写了兩遍。");
+                if (cards.Find(cardId) == null)
+                    report.Error($"{where}.tempCards[{i}]：卡牌 id「{cardId}」不在 CardCatalog 里（改完牌记得重建 索引）。");
+            }
+        }
+
         private static void ValidateSlots(ResponseDemand demand, string where, CardCatalog cards, ValidationReport report)
         {
+            ValidateTempCards(demand, where, cards, report);
+
             if (!demand.HasSlots)
             {
                 report.Warning($"{where}：回应需求模块一个槽位都没有 —— 玩家只能空放，这个模块可以直接改成事件节点。");
@@ -222,8 +255,7 @@ namespace Snowrail.Events
         {
             if (!settlement.HasOffers)
             {
-                report.Error($"{where}：结算节点一栏都没有，走进去什么也不会发生。");
-                return;
+                report.Error($"{where}：结算节点一栏都没有，走进去什么也不会发生。");                return;
             }
 
             for (int i = 0; i < settlement.Offers.Count; i++)

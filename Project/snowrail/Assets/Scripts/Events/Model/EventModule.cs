@@ -101,6 +101,12 @@ namespace Snowrail.Events
         /// </summary>
         public List<Snowrail.Events.EventSlot> Slots = new List<Snowrail.Events.EventSlot>();
 
+        /// <summary>
+        /// 进本模块时插给玩家的**临时行动牌**（卡牌 id）。
+        /// ★ 唯一来源：不写就是没有（不再有全局池兜底）；离开模块自动收回。
+        /// </summary>
+        public List<string> TempCards = new List<string>();
+
         public override ModuleKind Kind => ModuleKind.Demand;
 
         public bool HasSlots => Slots != null && Slots.Count > 0;

@@ -29,9 +29,6 @@ namespace Snowrail.Events
         [Tooltip("停车后提供给玩家的动作牌，只接受 Kind = Action。")]
         [SerializeField] private List<CardData> _stopActionCards = new List<CardData>();
 
-        [Tooltip("事件链回应时插入临时手牌的 Action 牌；每次回应后回收，再为下一张事件重新插入。")]
-        [SerializeField] private List<CardData> _responseActionCards = new List<CardData>();
-
         [Tooltip("事件回应完成后提供的奖励牌，最多展示前三张有效且不重复的牌。")]
         [SerializeField] private List<CardData> _rewardCards = new List<CardData>();
 
@@ -43,9 +40,6 @@ namespace Snowrail.Events
 
         /// <summary>停车动作牌池（Kind = Action）。</summary>
         public IReadOnlyList<CardData> StopActionCards => _stopActionCards ?? Empty;
-
-        /// <summary>事件链回应用的临时动作牌池。</summary>
-        public IReadOnlyList<CardData> ResponseActionCards => _responseActionCards ?? Empty;
 
         /// <summary>事件链奖励牌池。</summary>
         public IReadOnlyList<CardData> RewardCards => _rewardCards ?? Empty;
