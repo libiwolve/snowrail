@@ -1,0 +1,73 @@
+{
+  "storyId": "example_boar",
+  "displayName": "示例：雪地里的野猪",
+  "entryModuleId": 1,
+  "allowedRegions": [],
+  "allowedTerrains": [],
+
+  "varsInt": { "hunted": false, "maxSteps": 20 },
+  "varsStr": { "note": "示例剧情，用来跑通 JSON 管线" },
+
+  "modules": [
+    {
+      "id": 1,
+      "kind": "demand",
+      "label": "野猪",
+      "varsInt": { "sawBoar": false },
+      "onEnter": [
+        { "set": "module.sawBoar", "value": true }
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "回应它",
+          "optional": true,
+          "acceptsKinds": ["Action", "Item"]
+        }
+      ],
+      "exits": [
+        {
+          "to": 2,
+          "label": "正面应对",
+          "weight": 2,
+          "when": "slot0 == \"action_rest\"",
+          "onTake": [
+            { "set": "story.hunted", "value": true }
+          ]
+        },
+        {
+          "to": 3,
+          "label": "退开",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "node",
+      "label": "击退野猪",
+      "card": "event_wilderness_mountain",
+      "next": 4
+    },
+    {
+      "id": 3,
+      "kind": "node",
+      "label": "绕路",
+      "card": "event_old_industrial_ruins",
+      "next": 4
+    },
+    {
+      "id": 4,
+      "kind": "settlement",
+      "label": "结算",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": ["reward_medical_kit", "reward_survival_rations"],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ]
+    }
+  ]
+}

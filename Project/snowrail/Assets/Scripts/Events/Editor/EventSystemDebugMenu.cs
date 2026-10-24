@@ -36,12 +36,9 @@ namespace Snowrail.Events.EditorTools
         [MenuItem(Root + "发布 1 条随机事件（开链并聚焦）", false, 10)]
         private static void PublishOne()
         {
-            var card = RandomDeckEventCard();
-            if (card == null) return;
-
-            var id = EventSystem.Instance?.StartChain($"debug_{Random.Range(1000, 9999)}", card);
+            var id = EventSystem.Instance?.StartChain($"debug_{Random.Range(1000, 9999)}");
             Debug.Log(id == null
-                ? "[Events][Debug] 发布失败（看上面的警告）。"
+                ? "[Events][Debug] 发布失败（看上面的警告：多半是没有可用的剧情）。"
                 : $"[Events][Debug] 已发布并聚焦：{id}。用「打印事件列表状态」看列表，或「回应当前事件」推进。");
         }
 
@@ -52,11 +49,7 @@ namespace Snowrail.Events.EditorTools
             if (registry == null) return;
 
             for (int i = 0; i < 3; i++)
-            {
-                var card = RandomDeckEventCard();
-                if (card == null) return;
-                registry.Publish(card, $"debug_queue_{i + 1}");
-            }
+                registry.Publish(null, $"debug_queue_{i + 1}");
 
             Debug.Log("[Events][Debug] 已排队 3 条事件（都不抢焦点）。用「焦点切到下一条」依次处理。");
         }
@@ -168,10 +161,9 @@ namespace Snowrail.Events.EditorTools
             }
 
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"[Events][Debug] {focused.InstanceId} 当前节点 «{view.NodeLabel}»({view.NodeId})，" +
+            sb.AppendLine($"[Events][Debug] {focused.InstanceId} 当前模块 «{view.ModuleLabel}»({view.ModuleId}/{view.Kind})，" +
                           $"牌『{CardName(view.Card)}』");
-            sb.AppendLine($"  回应锁定：{(view.ResponseLocked ? "是" : "否")}｜必填槽位满足：{(view.SlotsSatisfied ? "是" : "否")}｜" +
-                          $"走过的历史 {view.History.Count} 步");
+            sb.AppendLine($"  回应锁定：{(view.ResponseLocked ? "是" : "否")}｜走过的历史 {view.History.Count} 步");
 
             if (view.Slots.Count == 0)
             {
@@ -188,17 +180,17 @@ namespace Snowrail.Events.EditorTools
                 }
             }
 
-            if (view.Edges.Count == 0)
+            if (view.Exits.Count == 0)
             {
-                sb.AppendLine("  箭头：无（走到这里就是链尾，回应完发奖励）");
+                sb.AppendLine("  出口：无（走到这里就是剧情末端）");
             }
             else
             {
-                for (int i = 0; i < view.Edges.Count; i++)
+                for (int i = 0; i < view.Exits.Count; i++)
                 {
-                    var edge = view.Edges[i];
-                    sb.AppendLine($"  箭头[{edge.Index}]{(edge.IsFallback ? "[兜底]" : string.Empty)}「{edge.Label}」" +
-                                  $"→ {edge.ToNodeId}｜{(edge.Available ? "亮" : $"不亮：{edge.BlockedReason}")}");
+                    var exit = view.Exits[i];
+                    sb.AppendLine($"  出口[{i}]{(exit.IsFallback ? "[兜底]" : string.Empty)}「{exit.Label}」" +
+                                  $"→ {exit.ToModuleId}（权重 {exit.Weight}）｜{(exit.Available ? "亮" : $"不亮：{exit.BlockedReason}")}");
                 }
             }
 

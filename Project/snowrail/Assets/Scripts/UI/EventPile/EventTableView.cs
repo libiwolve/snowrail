@@ -14,7 +14,8 @@
 using System.Collections.Generic;
 using Snowrail.Cards;      // HandCardHud（手牌过滤）
 using Snowrail.Core;       // CardData / CardInstance
-using Snowrail.Events;     // IEventRegistry / EventGraphView / EventStatus
+using Snowrail.Events;     // IEventRegistry / EventStatus
+using Snowrail.Events.Model;   // StoryGraphView / StoryStep / StorySlotView / StoryExitView
 using UnityEngine;
 
 namespace Snowrail.UI
@@ -61,7 +62,7 @@ namespace Snowrail.UI
         private EventTableRenderer _renderer;
 
         /// <summary>最后一次成功取到的快照（事件结束后要靠它把内容重刷一遍"不可点"）。</summary>
-        private EventGraphView _lastView;
+        private StoryGraphView _lastView;
         private IEventSnapshot _lastSnap;
         private EventStatus _lastStatus = EventStatus.Published;
 
@@ -192,7 +193,7 @@ namespace Snowrail.UI
         private void OnRegistryChanged()
         {
             // 引擎已经把这一步锁了 ⇒ 暂存作废（否则会拿旧牌去提下一步）
-            EventGraphView view = _registry != null && !string.IsNullOrEmpty(_instanceId)
+            StoryGraphView view = _registry != null && !string.IsNullOrEmpty(_instanceId)
                 ? _registry.GetView(_instanceId) : null;
             if (view == null || view.ResponseLocked)
             {
@@ -217,7 +218,7 @@ namespace Snowrail.UI
                 return;
             }
 
-            EventGraphView view = _registry.GetView(_instanceId);
+            StoryGraphView view = _registry.GetView(_instanceId);
             if (view == null)
             {
                 // ★ 事件结束了**不清空牌桌**：玩家可能还想接着读这条链。
@@ -246,16 +247,16 @@ namespace Snowrail.UI
         }
 
         /// <summary>铺坐标 → 交给渲染层。坐标"只增不改"，所以重复调用不会挪东西。</summary>
-        private void Draw(EventGraphView view, IEventSnapshot snap, EventStatus status)
+        private void Draw(StoryGraphView view, IEventSnapshot snap, EventStatus status)
         {
-            IReadOnlyList<EventStep> history = view.History ?? System.Array.Empty<EventStep>();
-            IReadOnlyList<EventSlotView> slots = view.Slots ?? System.Array.Empty<EventSlotView>();
-            IReadOnlyList<EventEdgeView> edges = view.Edges ?? System.Array.Empty<EventEdgeView>();
+            IReadOnlyList<StoryStep> history = view.History ?? System.Array.Empty<StoryStep>();
+            IReadOnlyList<StorySlotView> slots = view.Slots ?? System.Array.Empty<StorySlotView>();
+            IReadOnlyList<StoryExitView> edges = view.Exits ?? System.Array.Empty<StoryExitView>();
 
             _layout.Ensure(history, slots, this);
 
-            // ★ 等待回应时不剧透后续路径：引擎语义上 ResponseLocked 之后箭头才亮
-            _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsChainEnd, snap, _layout);
+            // ★ 等回应时不剧透后续路径：引擎语义上 ResponseLocked 之后出口才亮
+            _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsTerminal, snap, _layout);
         }
 
         // ---------------------------------------------------------------------
@@ -363,7 +364,7 @@ namespace Snowrail.UI
         }
 
         /// <summary>按钮可用性 / 文案：必要时（0 个必需槽位）显示「继续」。</summary>
-        private void UpdateConfirm(EventGraphView view, EventStatus status)
+        private void UpdateConfirm(StoryGraphView view, EventStatus status)
         {
             if (_window == null) return;
 
@@ -379,7 +380,7 @@ namespace Snowrail.UI
             {
                 for (int i = 0; i < view.Slots.Count; i++)
                 {
-                    EventSlotView slot = view.Slots[i];
+                    StorySlotView slot = view.Slots[i];
                     if (slot.Optional) continue;
                     need++;
                     if (_staged.ContainsKey(slot.Index)) have++;
@@ -390,18 +391,18 @@ namespace Snowrail.UI
             else SetConfirm("确认出牌", have >= need && !view.ResponseLocked);
         }
 
-        private string BuildStatus(EventGraphView view, EventStatus status)
+        private string BuildStatus(StoryGraphView view, EventStatus status)
         {
-            if (status == EventStatus.RewardsOffered) return $"{view.NodeLabel} · 点一张奖励领取";
-            if (status == EventStatus.Resolved) return $"{view.NodeLabel} · 已结算";
-            if (view.ResponseLocked) return $"{view.NodeLabel} · 回应已锁定";
+            if (status == EventStatus.RewardsOffered) return $"{view.ModuleLabel} · 点一张奖励领取";
+            if (status == EventStatus.Resolved) return $"{view.ModuleLabel} · 已结算";
+            if (view.ResponseLocked) return $"{view.ModuleLabel} · 回应已锁定";
 
             int need = 0;
             if (view.Slots != null)
             {
                 for (int i = 0; i < view.Slots.Count; i++) if (!view.Slots[i].Optional) need++;
             }
-            return need == 0 ? $"{view.NodeLabel} · 点「继续」往下走" : $"{view.NodeLabel} · 还需要放 {need} 张牌";
+            return need == 0 ? $"{view.ModuleLabel} · 点「继续」往下走" : $"{view.ModuleLabel} · 还需要放 {need} 张牌";
         }
 
         /// <summary>按 InstanceId 找回当前事件的快照（ActiveEvents 每次访问都重建，当场用完）。</summary>

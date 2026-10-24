@@ -22,6 +22,7 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
+using Snowrail.Events.Model;
 
 namespace Snowrail.Events
 {
@@ -106,11 +107,11 @@ namespace Snowrail.Events
         ///   · 玩家操作之后（Respond）本快照就作废了，请重新取一份。
         /// 找不到该事件时返回 null。
         /// </summary>
-        EventGraphView GetView(string instanceId);
+        StoryGraphView GetView(string instanceId);
 
         /// <summary>
         /// 图纸 id → 图纸（牌库里的权威副本）。
-        /// ★ 给表现层用：<see cref="EventStep.Placements"/> 只存 id，UI 要画出“玩家出了哪张牌”就得靠它。
+        /// ★ 给表现层用：<see cref="StoryStep.Placements"/> 只存 id，UI 要画出“玩家出了哪张牌”就得靠它。
         /// 找不到返回 null。
         /// </summary>
         CardData LookupCard(string cardDataId);
@@ -123,11 +124,11 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 发布一条事件（**不抢焦点**，排队等玩家处理）。
-        /// blueprint 传 Kind = Event 的牌就以它为链首；否则从当前"区域 + 地形"牌池里抽一张。
+        /// storyId 指定要跑哪份剧情；为空时按当前"区域 + 地形"自动挑一份。
         /// timeToLive &lt;= 0 表示不过期；默认用 <see cref="EventSystem.DefaultTimeToLiveSeconds"/>（30 秒无操作即清理）。
-        /// 返回实例 id；失败（未初始化 / 超上限 / 牌库没有事件牌）返回 null。
+        /// 返回实例 id；失败（未初始化 / 超上限 / 找不到剧情）返回 null。
         /// </summary>
-        string Publish(CardData blueprint, string sourceNodeId = null, float timeToLive = EventSystem.DefaultTimeToLiveSeconds);
+        string Publish(string storyId, string sourceNodeId = null, float timeToLive = EventSystem.DefaultTimeToLiveSeconds);
 
         /// <summary>
         /// 把焦点切到某条事件（玩家点了界面上的某一条）。

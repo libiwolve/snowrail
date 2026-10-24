@@ -11,7 +11,8 @@
 using System.Collections.Generic;
 using Snowrail.Cards;      // HandCardDropZone / HandCardDropAction / HandCardView
 using Snowrail.Core;       // CardData
-using Snowrail.Events;     // EventStep / EventSlotView / EventEdgeView / EventStatus
+using Snowrail.Events;     // EventSlotPlacement / EventStatus
+using Snowrail.Events.Model;   // StoryStep / StorySlotView / StoryExitView
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,8 +45,8 @@ namespace Snowrail.UI
 
         /// <param name="showNext">是否允许"剧透"下一跳（= 回应已锁定）。</param>
         /// <param name="isChainEnd">是不是链尾（由引擎算，别自己拿 edges.Count 判）。</param>
-        public void Render(IReadOnlyList<EventStep> history, IReadOnlyList<EventSlotView> slots,
-                           IReadOnlyList<EventEdgeView> edges, EventStatus status,
+        public void Render(IReadOnlyList<StoryStep> history, IReadOnlyList<StorySlotView> slots,
+                           IReadOnlyList<StoryExitView> edges, EventStatus status,
                            bool showNext, bool isChainEnd, IEventSnapshot snap, EventTableLayout layout)
         {
             Clear();
@@ -55,11 +56,11 @@ namespace Snowrail.UI
             // ① 走过的路（含当前节点）
             for (int i = 0; i <= last; i++)
             {
-                EventStep step = history[i];
+                StoryStep step = history[i];
                 EventTableStepLayout l = layout.Steps[i];
                 bool isCurrent = i == last;
 
-                Card(step.Card, step.NodeId, l.CardX, 0f, _view.CardSize,
+                Card(_view.ResolveCard(step.CardId), step.CardId, l.CardX, 0f, _view.CardSize,
                      isCurrent ? _view.CardColor : _view.CardColorPast);
 
                 if (isCurrent)
@@ -72,7 +73,7 @@ namespace Snowrail.UI
                     DrawPlayedCards(step, l);
 
                     if (layout.Steps.TryGetValue(i + 1, out EventTableStepLayout next))
-                        Arrow(l.ContentRight, next.CardX, 0f, step.TakenEdgeLabel, _view.EdgeLit);
+                        Arrow(l.ContentRight, next.CardX, 0f, step.TakenExitLabel, _view.EdgeLit);
                 }
             }
 
@@ -97,12 +98,13 @@ namespace Snowrail.UI
                 Trunk(cur, rightX);
                 for (int i = 0; i < edges.Count; i++)
                 {
-                    EventEdgeView edge = edges[i];
+                    StoryExitView edge = edges[i];
                     float y = EventTableLayout.StackY(i, edges.Count, _view.SlotSize.y + _view.RowGap);
 
                     Arrow(rightX, rightX + _view.Gap, y, edge.Label,
                           edge.Available ? _view.EdgeLit : _view.EdgeDim);
-                    Card(edge.ToCard, edge.ToNodeId, rightX + _view.Gap, y, _view.CardSize,
+                    Card(edge.ToCard, edge.ToCardId ?? edge.ToModuleId.ToString(),
+                         rightX + _view.Gap, y, _view.CardSize,
                          edge.Available ? _view.CardColorPast : _view.GhostColor);
                 }
             }
@@ -113,11 +115,11 @@ namespace Snowrail.UI
         //  走过的步
         // ---------------------------------------------------------------------
 
-        private void DrawCurrentSlots(IReadOnlyList<EventSlotView> slots, EventTableStepLayout l)
+        private void DrawCurrentSlots(IReadOnlyList<StorySlotView> slots, EventTableStepLayout l)
         {
             for (int k = 0; k < slots.Count; k++)
             {
-                EventSlotView slot = slots[k];
+                StorySlotView slot = slots[k];
                 float y = l.SlotY.TryGetValue(slot.Index, out float sy) ? sy : 0f;
 
                 Arrow(l.CardX + _view.CardSize.x, l.SlotsX, y, null, _view.EdgeDim);
@@ -126,7 +128,7 @@ namespace Snowrail.UI
         }
 
         /// <summary>把某一步玩家出过的牌画出来，连「事件牌 → 这张牌」的箭头一起补上。</summary>
-        private void DrawPlayedCards(EventStep step, EventTableStepLayout l)
+        private void DrawPlayedCards(StoryStep step, EventTableStepLayout l)
         {
             if (step.Placements == null || step.Placements.Count == 0) return;
 
@@ -155,7 +157,7 @@ namespace Snowrail.UI
         //  槽位
         // ---------------------------------------------------------------------
 
-        private void Slot(EventSlotView slot, float x, float y)
+        private void Slot(StorySlotView slot, float x, float y)
         {
             int slotIndex = slot.Index;
             CardInstance staged = _view.StagedOf(slotIndex);

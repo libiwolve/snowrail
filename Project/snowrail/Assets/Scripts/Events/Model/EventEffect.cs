@@ -1,0 +1,37 @@
+// =============================================================================
+// EventEffect.cs - 一条"效果"：唯一允许写状态的地方（纯数据）
+//
+// 【为什么必须单独存在】条件（Condition）是**只读**的，一旦允许条件赋值，
+//   "求值几次 / 谁先谁后 / 回退回到哪"就全都要回答，回退与存档的确定性立刻失效。
+//   所以"如果 X 则 Vars[k]=v"一律写成 effect（设计文档 §3.4）。
+//
+// 【执行规则】
+//   · 数组按顺序执行、后者覆盖前者 —— 这是唯一允许的"顺序"，而且写在数组里看得见
+//   · 每条自己带一个可选的 Condition，不成立就跳过
+//   · 三个执行点：OnEnter / OnResolve / OnTake
+//
+// 【Key 的前缀决定写哪张表】
+//   story.xxx  → 剧情级（跨模块，活全程）
+//   module.xxx → 模块级（当前模块的寄存器）
+// =============================================================================
+namespace Snowrail.Events.Model
+{
+    /// <summary>一条赋值效果：「可选的 when 条件」+「set 目标」+「value」。</summary>
+    public sealed class EventEffect
+    {
+        /// <summary>写哪个变量。形如 <c>story.hpHigh</c> / <c>module.fled</c>。</summary>
+        public string Key;
+
+        /// <summary>
+        /// 值（字面量，JSON 里写 <c>true</c> / <c>12</c> / <c>"card_x"</c>）。
+        /// ★ 能解析成数字或 bool ⇒ 写 int 表；否则写 string 表。
+        /// </summary>
+        public string Value;
+
+        /// <summary>这条效果什么时候执行。空 = 必执行。</summary>
+        public string Condition;
+
+        public bool HasCondition => !string.IsNullOrEmpty(Condition);
+        public bool HasKey => !string.IsNullOrEmpty(Key);
+    }
+}

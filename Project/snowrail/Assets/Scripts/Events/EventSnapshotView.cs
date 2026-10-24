@@ -1,90 +1,61 @@
 // =============================================================================
-// EventSnapshotView.cs - 一条事件的「只读快照」（给人看的那一面）
+// EventSnapshotView.cs - IEventSnapshot 的实现（包一条 StoryRuntime）
 //
-// 【它是什么】把内部的 EventRuntime（可变状态）翻成 UI 要读的那几个字段。
-//   EventRuntime 才是唯一的状态持有者；本类**不持有任何自己的状态**，
-//   每次 ActiveEvents / Focused / 读的时候现建一个，用完就扔。
-//   IEventSnapshot 的文档也是这么要求的（"不要跨帧缓存，状态由系统持有"）。
+// 【为什么不直接暴露 StoryRuntime】IEventSnapshot 是给 UI 的**只读**契约：
+//   UI 不该拿到 Placements / VarSet / Story 这些能改的东西。
+//   这一层只把"界面要画的那几个值"摊出来。
 //
-// 【为什么要有这一层，而不是让 EventRuntime 直接实现 IEventSnapshot】
-//   EventRuntime 住在 Model/ 里，那一层的规矩是"零 Unity 依赖、能在 dotnet 里
-//   被断言"（工具/T10/EventGraphSelfTest）。IEventSnapshot 用的是旧的
-//   EventInstance 口径（下面 StepIndex/StepCount 那两条），属于"对外展示"，
-//   不该反向污染模型层。多一个 60 行的翻译类，换模型层保持干净，划算。
-//
-// 【为什么这个文件以前叫 EventInstance.cs】老版本这里是一个 111 行的
-//   internal sealed class EventInstance，既当状态又当快照。现在状态搬去了
-//   EventRuntime，这一份只剩下"翻译"，类名跟着改成了 EventSnapshotView。
-//
-// ★ StepIndex / StepCount 的口径变了（重要）：
-//   老版本在发布瞬间就把整条链拼死成一个 List<CardData>，所以 StepCount 是
-//   "这条链一共几张"。节点图里**根本不存在**这个总数——走哪根箭头由回应结果
-//   决定——所以这里改成：StepIndex = 当前走到第几步（从 0 起），
-//   StepCount = 目前为止已经走过几步（= StepIndex + 1）。
-//   想画"后面还有几条路"请读 EventGraphView（槽位 + 箭头），不要读这两个数。
+// 【Blueprint / CurrentCard 的语义变了】
+//   旧模型：Blueprint = 发布时那张事件牌，CurrentCard = 当前节点那张牌。
+//   新模型：**牌不再是事件身份**，所以
+//     Blueprint  = 入口模块出示的牌（给事件列表画缩略图）
+//     CurrentCard = 当前模块出示的牌（非事件节点时为 null）
+//   两个都由 EventSystem 传进来（它才有 CardCatalog）。
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using Snowrail.Core;
+using Snowrail.Events.Model;
 
 namespace Snowrail.Events
 {
-    /// <summary>把 <see cref="EventRuntime"/> 翻成 UI 只读字段的翻译层。无状态、可随时重建。</summary>
-    internal sealed class EventSnapshotView : IEventSnapshot
+    /// <summary>一条事件的只读快照。★ 不要跨帧缓存（每次访问 ActiveEvents 都会重建）。</summary>
+    public sealed class EventSnapshotView : IEventSnapshot
     {
-        private readonly EventRuntime _runtime;
+        private readonly StoryRuntime _runtime;
+        private readonly CardData _blueprint;
+        private readonly CardData _currentCard;
 
-        internal EventSnapshotView(EventRuntime runtime)
+        public EventSnapshotView(StoryRuntime runtime, CardData blueprint, CardData currentCard)
         {
             _runtime = runtime;
+            _blueprint = blueprint;
+            _currentCard = currentCard;
         }
 
-        /// <summary>被翻译的那条事件（EventSystem 内部自己用，不暴露给 UI）。</summary>
-        internal EventRuntime Runtime => _runtime;
+        public string InstanceId => _runtime != null ? _runtime.InstanceId : null;
 
-        /// <inheritdoc />
-        public string InstanceId => _runtime.InstanceId;
+        public CardData Blueprint => _blueprint;
 
-        /// <inheritdoc />
-        public CardData Blueprint => _runtime.BlueprintCard;
+        public EventStatus Status => _runtime != null ? _runtime.Status : EventStatus.Resolved;
 
-        /// <inheritdoc />
-        public EventStatus Status => _runtime.Status;
+        public CardData CurrentCard => _currentCard;
 
-        /// <inheritdoc />
-        public CardData CurrentCard
-        {
-            get
-            {
-                // 进了奖励阶段 / 已结算就没有"当前事件牌"了（老 EventInstance 也是这个口径）。
-                if (_runtime.Status == EventStatus.RewardsOffered || _runtime.Status == EventStatus.Resolved)
-                    return null;
+        /// <summary>当前走到第几步（从 0 起）。一步没走时为 -1。</summary>
+        public int StepIndex => _runtime != null ? _runtime.StepCount - 1 : -1;
 
-                EventStep current = _runtime.Path.Current;
-                return current != null ? current.Card : _runtime.BlueprintCard;
-            }
-        }
+        public int StepCount => _runtime != null ? _runtime.StepCount : 0;
 
-        /// <inheritdoc />
-        /// <remarks>★ 口径见文件头：这是"走到第几步"，不是"第几张 / 一共几张"。</remarks>
-        public int StepIndex => _runtime.Path.Count > 0 ? _runtime.Path.Count - 1 : 0;
+        /// <summary>来源节点 id（探险节点 / 停车点等，可为空）。★ 只记录，不参与逻辑。</summary>
+        public string SourceNodeId => _runtime != null ? _runtime.SourceNodeId : null;
 
-        /// <inheritdoc />
-        /// <remarks>★ 口径见文件头：节点图没有"一共几张"，这里给的是已经走过的步数。</remarks>
-        public int StepCount => _runtime.Path.Count;
+        /// <summary>★ P0 未接：奖励就地结算排在 P2，这里恒为空表。</summary>
+        public IReadOnlyList<CardData> OfferedRewards => Array.Empty<CardData>();
 
-        /// <inheritdoc />
-        public string SourceNodeId => _runtime.SourceNodeId;
+        public float AgeSeconds => _runtime != null ? _runtime.AgeSeconds : 0f;
 
-        /// <inheritdoc />
-        public IReadOnlyList<CardData> OfferedRewards => _runtime.PendingRewards;
+        public float TimeToLive => _runtime != null ? _runtime.TimeToLive : 0f;
 
-        /// <inheritdoc />
-        public float AgeSeconds => _runtime.AgeSeconds;
-
-        /// <inheritdoc />
-        public float TimeToLive => _runtime.TimeToLive;
-
-        /// <inheritdoc />
-        public float RemainingSeconds => _runtime.RemainingSeconds;
+        public float RemainingSeconds => _runtime != null ? _runtime.RemainingSeconds : -1f;
     }
 }
