@@ -28,12 +28,11 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
-using Snowrail.Events.Model;
 using UnityEngine;
 
 // ★ 过渡期别名：Snowrail.Events 里还有一个旧的 EventNode（.asset 时代），
 //   直接用 EventNode 会解析到旧的。接线完成后旧文件删除，这个别名也一并删掉。
-using StoryNode = Snowrail.Events.Model.EventNode;
+
 
 namespace Snowrail.Events
 {
@@ -478,7 +477,7 @@ namespace Snowrail.Events
             switch (advance)
             {
                 case StoryAdvanceResult.Moved:
-                    PrepareResponseActions(runtime);
+                    SyncTemporaryActions();
                     Debug.Log($"[Events] 事件 {instanceId} 走到模块 {runtime.CurrentModuleId}" +
                               $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）" +
                               $"：{runtime.Describe()}");
@@ -502,11 +501,99 @@ namespace Snowrail.Events
             return true;
         }
 
-        /// <summary>★ P0 未接：结算节点的选择排在 P2。</summary>
+        /// <summary>
+        /// 结算模块选牌（A2 / A3）：校验 → 记 Picks → **真的发牌进手牌** → 继续走该模块的出口。
+        /// ★ 发牌是奖励和惩罚共用的唯一入口（惩罚 = 给坏牌，占手牌位）。
+        /// </summary>
+        public bool Settle(string instanceId, IReadOnlyList<string> cardIds, out string reason)
+        {
+            reason = null;
+            SyncClock();
+
+            StoryRuntime runtime = Get(instanceId);
+            if (runtime == null) { reason = $"找不到事件 {instanceId}。"; return false; }
+
+            if (runtime.Status != EventStatus.Responding)
+            {
+                reason = $"事件 {instanceId} 当前是 {runtime.Status}，不在结算阶段。";
+                return false;
+            }
+
+            runtime.Touch();
+
+            StoryRespondResult outcome = _engine.Settle(runtime, cardIds, out reason);
+            if (outcome != StoryRespondResult.Accepted)
+            {
+                Debug.LogWarning($"[Events] 结算被拒绝（{instanceId}）：{reason}（{outcome}）　—— 状态没变，可以重选。");
+                return false;
+            }
+
+            GrantCards(cardIds);
+
+            // A3：结算完继续走出口；只有没有出口才收尾
+            StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
+                                                         out ModuleExit taken, out string info);
+            switch (advance)
+            {
+                case StoryAdvanceResult.Moved:
+                    SyncTemporaryActions();
+                    Debug.Log($"[Events] 结算完成（{instanceId}），走到模块 {runtime.CurrentModuleId}" +
+                              $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）：{runtime.Describe()}");
+                    break;
+
+                case StoryAdvanceResult.Finished:
+                    Resolve(runtime, info ?? "剧情结束");
+                    break;
+
+                case StoryAdvanceResult.TooDeep:
+                    Debug.LogWarning($"[Events] 事件 {instanceId} 步数超限，强制收尾：{info}");
+                    Resolve(runtime, "步数超限");
+                    break;
+
+                default:
+                    Debug.LogWarning($"[Events] 结算后没能往前走（{advance}）：{info}");
+                    break;
+            }
+
+            MarkChanged();
+            return true;
+        }
+
+        /// <summary>把选中的牌造成实物塞进手牌（找不到图纸 ⇒ 报错跳过，绝不静默）。</summary>
+        private void GrantCards(IReadOnlyList<string> cardIds)
+        {
+            if (cardIds == null || cardIds.Count == 0) return;
+
+            var hand = Services.Hand;
+            if (hand == null)
+            {
+                Debug.LogError("[Events] 结算要发牌，但手牌系统没注册 —— 这些牌丢了。");
+                return;
+            }
+
+            for (int i = 0; i < cardIds.Count; i++)
+            {
+                string id = cardIds[i];
+                CardData data = LookupCard(id);
+                if (data == null)
+                {
+                    Debug.LogError($"[Events] 结算要发的卡 {id} 在 CardCatalog 里找不到（检查卡牌索引）。");
+                    continue;
+                }
+                hand.Add(data);
+            }
+        }
+
+        /// <summary>兼容旧入口：领单栏的一张（= <see cref="Settle"/> 的单张转发）。</summary>
         public bool ClaimReward(string instanceId, string cardDataId, string toCharacterId = null)
         {
-            Debug.LogWarning("[Events] ClaimReward 暂未接入新模型（结算选择排在 P2）。");
-            return false;
+            if (string.IsNullOrEmpty(cardDataId))
+            {
+                Debug.LogWarning("[Events] ClaimReward 被忽略：没给卡牌 id。");
+                return false;
+            }
+
+            return Settle(instanceId, new[] { cardDataId }, out string reason);
         }
 
         /// <summary>结算某条事件（收尾）。</summary>
@@ -540,10 +627,10 @@ namespace Snowrail.Events
                 return false;
             }
 
-            if (runtime.Status == EventStatus.Responding) Services.Hand?.RecycleTemporary();
             if (_focusedId == runtime.InstanceId) _focusedId = null;
 
             Remove(runtime);
+            SyncTemporaryActions();
             Debug.LogWarning($"[Events] 事件 {instanceId} 已丢弃（未结算）。");
             MarkChanged();
             return true;
@@ -610,9 +697,6 @@ namespace Snowrail.Events
             }
         }
 
-        /// <summary>★ P0 未接：奖励就地结算排在 P2。</summary>
-        public IReadOnlyList<CardData> OfferedRewards => Array.Empty<CardData>();
-
         /// <summary>按钮式回应：对当前焦点事件提交。</summary>
         public void Respond(IReadOnlyList<CardInstance> playedCards)
         {
@@ -628,10 +712,19 @@ namespace Snowrail.Events
             Respond(runtime.InstanceId, playedCards);
         }
 
-        /// <summary>★ P0 未接。</summary>
+        /// <summary>兼容旧入口：领焦点事件结算栏里的某一张（作用于**当前焦点实例**）。</summary>
         public void ClaimReward(string cardDataId, string toCharacterId = null)
         {
-            Debug.LogWarning("[Events] ClaimReward 暂未接入新模型（结算选择排在 P2）。");
+            SyncClock();
+
+            StoryRuntime runtime = Get(_focusedId);
+            if (runtime == null)
+            {
+                Debug.LogWarning("[Events] ClaimReward 被忽略：当前没有焦点事件。");
+                return;
+            }
+
+            ClaimReward(runtime.InstanceId, cardDataId, toCharacterId);
         }
 
         /// <summary>结束当前事件链。</summary>
@@ -775,7 +868,7 @@ namespace Snowrail.Events
             runtime.Status = EventStatus.Responding;
             runtime.Touch();
 
-            PrepareResponseActions(runtime);
+            SyncTemporaryActions();
             MarkChanged();
         }
 
@@ -787,7 +880,7 @@ namespace Snowrail.Events
             runtime.Status = EventStatus.Published;
             runtime.Touch();   // 回到 Published，无操作计时从头算（不然一停下就被清理）
 
-            Services.Hand?.RecycleTemporary();
+            SyncTemporaryActions();
             Debug.Log($"[Events] 事件 {runtime.InstanceId} 停靠回待处理（焦点让给别人，临时行动牌已收回）。");
         }
 
@@ -799,7 +892,7 @@ namespace Snowrail.Events
             runtime.ResolvedSeconds = 0f;
             if (_focusedId == runtime.InstanceId) _focusedId = null;
 
-            Services.Hand?.RecycleTemporary();
+            SyncTemporaryActions();
             Services.UI?.ShowSettlement(runtime.InstanceId);
 
             Debug.Log($"[Events] 事件 {runtime.InstanceId} 已结束（{reason}）。路径：{runtime.Describe()}");
@@ -873,14 +966,14 @@ namespace Snowrail.Events
         {
             if (runtime == null) return null;
             EventModule entry = runtime.Story.Entry;
-            return entry is StoryNode node ? LookupCard(node.Card) : null;
+            return entry is EventNode node ? LookupCard(node.Card) : null;
         }
 
         /// <summary>当前模块出示的牌（非事件节点为 null）。</summary>
         private CardData CurrentCardOf(StoryRuntime runtime)
         {
             if (runtime == null) return null;
-            return runtime.CurrentModule is StoryNode node ? LookupCard(node.Card) : null;
+            return runtime.CurrentModule is EventNode node ? LookupCard(node.Card) : null;
         }
 
         private static bool Allows<T>(IList<T> allowed, T value) where T : struct
@@ -964,20 +1057,37 @@ namespace Snowrail.Events
             }
         }
 
-        /// <summary>回应需求模块：把临时行动牌插进手牌（其它模块先收回）。</summary>
-        private void PrepareResponseActions(StoryRuntime runtime)
+        /// <summary>临时行动牌是否已被我们插进手牌（避免重复插 / 重复收）。</summary>
+        private bool _temporaryInserted;
+
+        /// <summary>
+        /// 临时行动牌只该在「焦点事件处于 ResponseDemand 且未结算」期间存在。
+        /// 所有会改变状态的地方都调它一次（幂等）：需要就插，不需要就收。
+        /// </summary>
+        private void SyncTemporaryActions()
         {
             var hand = Services.Hand;
             if (hand == null) return;
 
-            hand.RecycleTemporary();
+            StoryRuntime runtime = Get(_focusedId);
+            bool need = runtime != null
+                        && runtime.Status == EventStatus.Responding
+                        && runtime.CurrentModule is ResponseDemand;
 
-            if (runtime == null || !(runtime.CurrentModule is ResponseDemand)) return;
+            if (need == _temporaryInserted) return;
 
-            IReadOnlyList<CardData> actions = _deck != null ? _deck.ResponseActionCards : null;
-            if (actions == null || actions.Count == 0) return;
+            if (need)
+            {
+                IReadOnlyList<CardData> actions = _deck != null ? _deck.ResponseActionCards : null;
+                if (actions == null || actions.Count == 0) return;
+                hand.AddTemporary(actions);
+            }
+            else
+            {
+                hand.RecycleTemporary();
+            }
 
-            hand.AddTemporary(actions);
+            _temporaryInserted = need;
         }
 
         // =====================================================================

@@ -15,7 +15,6 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
-using Snowrail.Events.Model;
 
 namespace Snowrail.Events
 {
@@ -48,9 +47,6 @@ namespace Snowrail.Events
 
         /// <summary>来源节点 id（探险节点 / 停车点等，可为空）。★ 只记录，不参与逻辑。</summary>
         public string SourceNodeId => _runtime != null ? _runtime.SourceNodeId : null;
-
-        /// <summary>★ P0 未接：奖励就地结算排在 P2，这里恒为空表。</summary>
-        public IReadOnlyList<CardData> OfferedRewards => Array.Empty<CardData>();
 
         public float AgeSeconds => _runtime != null ? _runtime.AgeSeconds : 0f;
 

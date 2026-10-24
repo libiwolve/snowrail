@@ -7,7 +7,7 @@
 //    CursorX 单调递增，新内容只往右接。玩家不会看到"左边的图突然挪位"。
 // =============================================================================
 using System.Collections.Generic;
-using Snowrail.Events.Model;
+using Snowrail.Events;      // StoryStep / StorySlotView（命名空间已并回）
 using UnityEngine;
 
 namespace Snowrail.UI

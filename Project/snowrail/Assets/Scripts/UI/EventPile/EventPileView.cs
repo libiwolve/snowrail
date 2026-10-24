@@ -291,7 +291,7 @@ namespace Snowrail.UI
             switch (status)
             {
                 case EventStatus.Responding: return CardColorResponding;    // 焦点高亮
-                case EventStatus.RewardsOffered: return CardColorRewards;
+
                 default: return CardColorPublished;
             }
         }

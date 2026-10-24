@@ -20,7 +20,7 @@
 // =============================================================================
 using System.Collections.Generic;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>模块类型。JSON 里的 <c>"kind"</c> 就映射到它。</summary>
     public enum ModuleKind

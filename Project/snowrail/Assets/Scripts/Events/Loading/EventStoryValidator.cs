@@ -22,7 +22,7 @@ using System;
 using System.Collections.Generic;
 using Snowrail.Core;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>校验结果：致命错误 + 提醒。</summary>
     public sealed class ValidationReport
@@ -318,8 +318,23 @@ namespace Snowrail.Events.Model
         {
             if (string.IsNullOrWhiteSpace(condition)) return;
 
-            if (!EventExpressionCache.Validate(condition, out string error))
+            EventExpression expression = EventExpressionCache.Get(condition, out string error);
+            if (expression == null)
+            {
                 report.Error($"{where}：条件“{condition}”语法错 —— {error}");
+                return;
+            }
+
+            // C2：引用了还没接入的 g.xxx ⇒ 恒不成立。不阻断载入（允许先写内容后接系统），但绝不静默。
+            for (int i = 0; i < expression.Paths.Count; i++)
+            {
+                string path = expression.Paths[i];
+                if (path == null || !path.StartsWith("g.", StringComparison.Ordinal)) continue;
+
+                string key = path.Substring(2);
+                if (!EventExpression.IsKnownGlobalKey(key))
+                    report.Warning($"{where}：条件里的 {path} 还没接入 —— 这条条件现在恒不成立。");
+            }
         }
 
         // =====================================================================

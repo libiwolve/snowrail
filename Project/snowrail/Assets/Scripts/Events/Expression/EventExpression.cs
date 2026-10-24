@@ -26,7 +26,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>表达式里能出现的值。</summary>
     public enum ExprKind
@@ -124,10 +124,37 @@ namespace Snowrail.Events.Model
 
         private readonly List<Token> _tokens;
 
+        /// <summary>
+        /// 表达式里出现过的所有路径（<c>story.x</c> / <c>module.x</c> / <c>slot0</c> / <c>g.hand</c>…）。
+        /// Validator 用它查“引用了未接入的 g.xxx”（C2）。
+        /// </summary>
+        public IReadOnlyList<string> Paths { get; }
+
+        /// <summary>已接入的 <c>g.xxx</c> key。不在表里的 ⇒ 条件恒不成立，载入时给 Warning。</summary>
+        public static readonly string[] KnownGlobalKeys = { "region", "terrain", "hour", "hand" };
+
+        /// <summary>这个 <c>g.</c> 之后的 key 接过吗。</summary>
+        public static bool IsKnownGlobalKey(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return false;
+            for (int i = 0; i < KnownGlobalKeys.Length; i++)
+            {
+                if (string.Equals(KnownGlobalKeys[i], key, StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
         private EventExpression(string source, List<Token> tokens)
         {
             Source = source;
             _tokens = tokens;
+
+            var paths = new List<string>();
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i].Type == TokenType.Path) paths.Add(tokens[i].Text);
+            }
+            Paths = paths;
         }
 
         /// <summary>解析一段条件文本。语法错时 <paramref name="error"/> 带位置信息。</summary>

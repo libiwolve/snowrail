@@ -221,9 +221,6 @@ namespace Snowrail.Core
         /// <summary>当前链正在结算的事件牌（给 UI / 探险读）。</summary>
         CardData CurrentEvent { get; }
 
-        /// <summary>当前待选的奖励牌（三选一）。空 = 还没到选奖励的时候。</summary>
-        IReadOnlyList<CardData> OfferedRewards { get; }
-
         /// <summary>
         /// 玩家拖牌回应：playedCards 是放到"箭头上方槽位"的牌**实物**（策划书 11）。
         /// 内部负责向手牌插入所需的临时行动牌、回应后收回多余的。

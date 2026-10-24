@@ -23,7 +23,7 @@ using System;
 using System.Collections.Generic;
 using Snowrail.Core;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>收下玩家动作的结果。</summary>
     public enum StoryRespondResult
@@ -148,31 +148,115 @@ namespace Snowrail.Events.Model
                         return StoryRespondResult.Rejected;
                     }
                     runtime.LockResponse(null);
+                    ApplyEffects(module.OnResolve, runtime);     // 设计 §3.4：玩家动作完成
                     return StoryRespondResult.Accepted;
 
                 case ModuleKind.Demand:
                     var demand = (ResponseDemand)module;
-                    string bad = EventEvaluator.ValidatePlacements(demand.Slots, placements, lookupCard);
+                    string bad = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
                     if (bad != null) { reason = bad; return StoryRespondResult.Rejected; }
 
                     runtime.LockResponse(placements);
+                    ApplyEffects(module.OnResolve, runtime);     // 设计 §3.4：玩家动作完成
                     return StoryRespondResult.Accepted;
 
                 case ModuleKind.Settlement:
-                    // P0：真正的"选牌"排在 P2。这里只接受"空放 = 先跳过结算"，
-                    // 保证一条剧情能从头跑到尾；P2 接上 Settle 后这段会被替掉。
+                    // 结算的“选牌”走 Settle；这里只处理“空放 = 不要，继续”
                     if (placements != null && placements.Count > 0)
                     {
-                        reason = "结算模块现在还不能放牌（选择功能排在 P2）。";
+                        reason = "结算模块的选牌请走 Settle（不是回应槽位）。";
                         return StoryRespondResult.Rejected;
                     }
-                    runtime.LockResponse(null);
-                    return StoryRespondResult.Accepted;
+                    return Settle(runtime, System.Array.Empty<string>(), out reason);
 
                 default:
                     reason = "未知模块类型。";
                     return StoryRespondResult.WrongModule;
             }
+        }
+
+        // =====================================================================
+        //  结算选牌（Settlement）
+        // =====================================================================
+
+        /// <summary>
+        /// 收下结算模块的选牌。
+        /// · 卡牌 id **全局唯一**（CardCatalog 保证）⇒ 按 id 就能反查到它属于哪一栏，不需要栏号
+        /// · 逐栏校验「选中数 ∈ [MinPick, MaxPick]」；有一张不在任何栏的 `Cards[]` 里就整单拒绝
+        /// · 通过后写进 <see cref="StoryRuntime.Picks"/> 并锁定本模块（= 完成一次玩家动作）
+        /// · **发牌不在这里做**（引擎不认识手牌），由 EventSystem 按 Picks 造牌
+        /// </summary>
+        public StoryRespondResult Settle(StoryRuntime runtime, IReadOnlyList<string> cardIds, out string reason)
+        {
+            reason = null;
+            if (runtime == null) { reason = "事件不存在。"; return StoryRespondResult.ModuleMissing; }
+
+            var settlement = runtime.CurrentModule as Settlement;
+            if (settlement == null) { reason = "当前模块不是结算模块。"; return StoryRespondResult.WrongModule; }
+
+            if (runtime.ResponseLocked)
+            {
+                reason = "本模块已经完成过了。";
+                return StoryRespondResult.AlreadyResponded;
+            }
+
+            int count = cardIds != null ? cardIds.Count : 0;
+            var perOffer = new int[settlement.Offers != null ? settlement.Offers.Count : 0];
+
+            for (int i = 0; i < count; i++)
+            {
+                string id = cardIds[i];
+                if (string.IsNullOrEmpty(id)) { reason = "选中的牌里有一个空的 id。"; return StoryRespondResult.Rejected; }
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (string.Equals(cardIds[j], id, StringComparison.Ordinal))
+                    {
+                        reason = $"同一张牌选了两次：{id}。";
+                        return StoryRespondResult.Rejected;
+                    }
+                }
+
+                if (!TryFindOffer(settlement, id, out int offerIndex))
+                {
+                    reason = $"{id} 不在本结算的任何一栏候选里。";
+                    return StoryRespondResult.Rejected;
+                }
+
+                perOffer[offerIndex]++;
+            }
+
+            for (int o = 0; o < perOffer.Length; o++)
+            {
+                SettlementOffer offer = settlement.Offers[o];
+                if (offer == null) continue;
+                if (!offer.AcceptsPickCount(perOffer[o]))
+                {
+                    reason = $"第 {o} 栏要求 {offer.MinPick}~{offer.MaxPick} 张，实际选了 {perOffer[o]} 张。";
+                    return StoryRespondResult.Rejected;
+                }
+            }
+
+            runtime.Picks.Clear();
+            for (int i = 0; i < count; i++) runtime.Picks.Add(cardIds[i]);
+
+            runtime.LockResponse(null);   // 结算没有槽位，placements 恒空
+            ApplyEffects(settlement.OnResolve, runtime);   // 设计 §3.4：玩家动作完成
+            return StoryRespondResult.Accepted;
+        }
+
+        /// <summary>这张牌属于第几栏（不在任何一栏返回 false）。</summary>
+        private static bool TryFindOffer(Settlement settlement, string cardId, out int offerIndex)
+        {
+            offerIndex = -1;
+            if (settlement.Offers == null) return false;
+
+            for (int i = 0; i < settlement.Offers.Count; i++)
+            {
+                SettlementOffer offer = settlement.Offers[i];
+                if (offer != null && offer.Contains(cardId)) { offerIndex = i; return true; }
+            }
+            return false;
         }
 
         // =====================================================================
@@ -387,23 +471,21 @@ namespace Snowrail.Events.Model
             if (module is EventNode node)
             {
                 view.CardId = node.Card;
-                view.Card = lookupCard != null ? lookupCard(node.Card) : null;
             }
             else if (module is ResponseDemand demand)
             {
-                view.Slots = BuildSlots(demand, runtime, lookupCard);
+                view.Slots = BuildSlots(demand, runtime);
             }
             else if (module is Settlement settlement)
             {
                 view.Offers = BuildOffers(settlement);
             }
 
-            view.Exits = BuildExits(module, runtime, lookupCard);
+            view.Exits = BuildExits(module, runtime);
             return view;
         }
 
-        private IReadOnlyList<StorySlotView> BuildSlots(ResponseDemand demand, StoryRuntime runtime,
-                                                        Func<string, CardData> lookupCard)
+        private IReadOnlyList<StorySlotView> BuildSlots(ResponseDemand demand, StoryRuntime runtime)
         {
             var list = new List<StorySlotView>(demand.Slots.Count);
             for (int i = 0; i < demand.Slots.Count; i++)
@@ -416,14 +498,13 @@ namespace Snowrail.Events.Model
                     Index = slot.Index,
                     Label = slot.Label,
                     Optional = slot.Optional,
-                    Requirement = EventEvaluator.DescribeSlot(slot),
+                    Requirement = EventSlots.DescribeSlot(slot),
                 };
 
                 for (int k = 0; k < runtime.Placements.Count; k++)
                 {
                     if (runtime.Placements[k].SlotIndex != slot.Index) continue;
                     sv.FilledCardDataId = runtime.Placements[k].CardDataId;
-                    sv.FilledCard = lookupCard != null ? lookupCard(sv.FilledCardDataId) : null;
                     break;
                 }
 
@@ -451,8 +532,7 @@ namespace Snowrail.Events.Model
             return list;
         }
 
-        private IReadOnlyList<StoryExitView> BuildExits(EventModule module, StoryRuntime runtime,
-                                                       Func<string, CardData> lookupCard)
+        private IReadOnlyList<StoryExitView> BuildExits(EventModule module, StoryRuntime runtime)
         {
             var list = new List<StoryExitView>(module.Exits != null ? module.Exits.Count : 0);
             if (module.Exits == null) return list;
@@ -476,7 +556,6 @@ namespace Snowrail.Events.Model
                 if (targetNode != null && !string.IsNullOrEmpty(targetNode.Card))
                 {
                     ev.ToCardId = targetNode.Card;
-                    if (lookupCard != null) ev.ToCard = lookupCard(targetNode.Card);
                 }
 
                 if (!runtime.ResponseLocked)

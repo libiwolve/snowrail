@@ -22,7 +22,6 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
-using Snowrail.Events.Model;
 
 namespace Snowrail.Events
 {
@@ -35,8 +34,8 @@ namespace Snowrail.Events
         /// <summary>正在回应中（占用全局唯一的临时行动区）。**同一时刻最多一条**。</summary>
         Responding = 1,
 
-        /// <summary>回应完毕，等玩家三选一领奖。同一时刻可以有多条。</summary>
-        RewardsOffered = 2,
+        // 编号 2 曾是 RewardsOffered（回应完等三选一）。
+        // 2026-10-25 起奖励就地结算（只来自 Settlement），这个态不再使用，编号留空不复用。
 
         /// <summary>已结算；会在 <see cref="EventSystem.ResolvedLingerSeconds"/> 秒后自动移出列表。</summary>
         Resolved = 3,
@@ -71,9 +70,6 @@ namespace Snowrail.Events
 
         /// <summary>来源节点 id（探险节点 / 停车点等，可为空）。</summary>
         string SourceNodeId { get; }
-
-        /// <summary>当前可选的奖励牌（三选一；未到奖励阶段时空列表，不会为 null）。</summary>
-        IReadOnlyList<CardData> OfferedRewards { get; }
 
         /// <summary>从发布到现在经过的真实秒数。</summary>
         float AgeSeconds { get; }
@@ -142,7 +138,20 @@ namespace Snowrail.Events
         /// </summary>
         bool Respond(string instanceId, IReadOnlyList<CardInstance> playedCards);
 
-        /// <summary>领取某条事件的三选一奖励（cardDataId 必须是该事件 OfferedRewards 里的牌）。</summary>
+        /// <summary>
+        /// 结算选牌（结算模块唯一的提交入口）。
+        /// · <paramref name="cardIds"/> 是选中的卡牌 id；卡牌 id 全局唯一，不记栅号
+        /// · 逐栅校验「选中数 ∈ [MinPick, MaxPick]」；有一张不在任何栅的 `Cards[]` 里就整单拒绝
+        /// · `MinPick = 0` 的栅允许一张不选（= 放弃该栅）
+        /// · 通过后：发牌进手牌 → 继续走该模块的出口（没出口才结算完）
+        /// · 失败不改任何状态，玩家可以重选
+        /// </summary>
+        bool Settle(string instanceId, IReadOnlyList<string> cardIds, out string reason);
+
+        /// <summary>
+        /// 兼容旧入口：领单栅的一张（= <see cref="Settle"/> 的单张转发）。
+        /// ⚠️ 不再三选一，也不再读 `OfferedRewards`（2026-10-25 起奖励只来自 `Settlement`）。
+        /// </summary>
         bool ClaimReward(string instanceId, string cardDataId, string toCharacterId = null);
 
         /// <summary>结算某条事件（回应完 / 领完奖之后收尾）。</summary>

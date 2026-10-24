@@ -16,7 +16,7 @@
 // =============================================================================
 using System;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>这一栏给的是好处还是坏处。</summary>
     public enum SettlementKind
@@ -43,6 +43,17 @@ namespace Snowrail.Events.Model
         public int MaxPick;
 
         public int CardCount => Cards != null ? Cards.Length : 0;
+
+        /// <summary>这张牌是本栅的候选吗。</summary>
+        public bool Contains(string cardId)
+        {
+            if (string.IsNullOrEmpty(cardId) || Cards == null) return false;
+            for (int i = 0; i < Cards.Length; i++)
+            {
+                if (string.Equals(Cards[i], cardId, StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
 
         /// <summary>选 <paramref name="pickCount"/> 张合不合法。纯函数，UI 和引擎共用。</summary>
         public bool AcceptsPickCount(int pickCount)

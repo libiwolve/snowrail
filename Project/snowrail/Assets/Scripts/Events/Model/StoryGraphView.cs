@@ -11,7 +11,7 @@ using System;
 using System.Collections.Generic;
 using Snowrail.Core;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>一条出口在 UI 上的样子。</summary>
     public struct StoryExitView
@@ -19,10 +19,7 @@ namespace Snowrail.Events.Model
         public int ToModuleId;
         public string Label;
 
-        /// <summary>指向模块出示的牌（事件节点才有；UI 画"下一张牌"预览用）。</summary>
-        public CardData ToCard;
-
-        /// <summary>指向模块出示的牌 id（没有牌时为 null，UI 当兜底标题画）。</summary>
+        /// <summary>指向模块出示的牌 id（只有事件节点才有；UI 自己 LookupCard 找资源）。</summary>
         public string ToCardId;
 
         /// <summary>相对权重（不是百分比）。</summary>
@@ -49,9 +46,6 @@ namespace Snowrail.Events.Model
 
         /// <summary>已经放进来的牌（图纸 id）；没放为 null。</summary>
         public string FilledCardDataId;
-
-        /// <summary>已经放进来的牌（图纸本体，画缩略图用）。</summary>
-        public CardData FilledCard;
     }
 
     /// <summary>结算节点里的一栏。</summary>
@@ -72,11 +66,8 @@ namespace Snowrail.Events.Model
         /// <summary>模块标题（策划写的 Label，可能为空）。</summary>
         public string ModuleLabel;
 
-        /// <summary>事件节点出示的卡牌 id（其它模块为 null）。</summary>
+        /// <summary>事件节点出示的卡牌 id（其它模块为 null）。UI 自己 LookupCard 找贴图/模型。</summary>
         public string CardId;
-
-        /// <summary>事件节点出示的卡牌本体（UI 画缩略图用）；其它模块为 null。</summary>
-        public CardData Card;
 
         public IReadOnlyList<StorySlotView> Slots = Array.Empty<StorySlotView>();
         public IReadOnlyList<StoryExitView> Exits = Array.Empty<StoryExitView>();

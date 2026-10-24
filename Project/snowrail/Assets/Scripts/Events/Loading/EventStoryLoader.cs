@@ -27,7 +27,7 @@ using System.Globalization;
 using Newtonsoft.Json.Linq;
 using Snowrail.Core;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>把一份剧情 JSON 解析成 <see cref="EventStory"/>。</summary>
     public static class EventStoryLoader

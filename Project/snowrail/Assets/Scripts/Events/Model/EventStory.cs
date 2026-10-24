@@ -18,7 +18,7 @@
 using System.Collections.Generic;
 using Snowrail.Core;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>一份剧本：模块平铺表 + 入口 + 剧情级状态 + 上场筛选。</summary>
     public sealed class EventStory

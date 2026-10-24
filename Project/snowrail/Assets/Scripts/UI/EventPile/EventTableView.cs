@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using Snowrail.Cards;      // HandCardHud（手牌过滤）
 using Snowrail.Core;       // CardData / CardInstance
 using Snowrail.Events;     // IEventRegistry / EventStatus
-using Snowrail.Events.Model;   // StoryGraphView / StoryStep / StorySlotView / StoryExitView
 using UnityEngine;
 
 namespace Snowrail.UI
@@ -68,6 +67,12 @@ namespace Snowrail.UI
 
         /// <summary>槽位下标 → 玩家拖进来暂存的牌（只在 UI 这边，没提交前引擎不知道）。</summary>
         private readonly Dictionary<int, CardInstance> _staged = new Dictionary<int, CardInstance>();
+
+        /// <summary>
+        /// 结算模块已点选（但还没提交）的卡牌 id。
+        /// ★ 仅是 UI 的临时高亮，引擎只在「确认」时收到最终列表（设计 §4.4.1）。
+        /// </summary>
+        private readonly List<string> _picked = new List<string>();
 
         /// <summary>这条事件已经结束了（拿不到快照）。★ 结束后**不清空牌桌**，但所有操作失效。</summary>
         private bool _finished;
@@ -127,6 +132,7 @@ namespace Snowrail.UI
             {
                 _layout.Reset(LeftMargin);
                 _staged.Clear();
+                _picked.Clear();
                 _lastView = null;
                 _lastSnap = null;
                 _finished = false;
@@ -199,6 +205,7 @@ namespace Snowrail.UI
             {
                 bool dropped = _staged.Count > 0;
                 _staged.Clear();
+                _picked.Clear();
                 if (dropped) HandCardHud.Instance?.Refresh();
             }
 
@@ -252,11 +259,13 @@ namespace Snowrail.UI
             IReadOnlyList<StoryStep> history = view.History ?? System.Array.Empty<StoryStep>();
             IReadOnlyList<StorySlotView> slots = view.Slots ?? System.Array.Empty<StorySlotView>();
             IReadOnlyList<StoryExitView> edges = view.Exits ?? System.Array.Empty<StoryExitView>();
+            IReadOnlyList<StoryOfferView> offers = view.Offers ?? System.Array.Empty<StoryOfferView>();
 
             _layout.Ensure(history, slots, this);
 
             // ★ 等回应时不剧透后续路径：引擎语义上 ResponseLocked 之后出口才亮
-            _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsTerminal, snap, _layout);
+            _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsTerminal,
+                             snap, offers, _picked, _layout);
         }
 
         // ---------------------------------------------------------------------
@@ -283,10 +292,69 @@ namespace Snowrail.UI
             Refresh();
         }
 
-        /// <summary>底部按钮：把暂存的牌一次性交给引擎。空列表 = 「继续」（空回应前进）。</summary>
+        /// <summary>结算栅：点牌 = 选中，再点 = 取消（设计 §4.4.1，选完还要点底部「确认」）。</summary>
+        public void TogglePick(string cardId)
+        {
+            if (!CanOperate || string.IsNullOrEmpty(cardId)) return;
+
+            StoryGraphView view = _registry != null ? _registry.GetView(_instanceId) : null;
+            if (view == null || view.Kind != ModuleKind.Settlement || view.ResponseLocked) return;
+
+            if (_picked.Remove(cardId)) { Refresh(); return; }
+
+            if (!CanPickMore(view, cardId))
+            {
+                SetStatus("这一栏已经选满了，先取消一张再选。");
+                return;
+            }
+
+            _picked.Add(cardId);
+            Refresh();
+        }
+
+        /// <summary>这张牌所在的栅还没选满吗（超过 MaxPick 就不让再选，不自动替换）。</summary>
+        private bool CanPickMore(StoryGraphView view, string cardId)
+        {
+            IReadOnlyList<StoryOfferView> offers = view != null ? view.Offers : null;
+            if (offers == null) return false;
+
+            for (int o = 0; o < offers.Count; o++)
+            {
+                StoryOfferView offer = offers[o];
+                string[] ids = offer.CardIds;
+                if (ids == null) continue;
+
+                bool inThisOffer = false;
+                for (int c = 0; c < ids.Length; c++)
+                {
+                    if (ids[c] == cardId) { inThisOffer = true; break; }
+                }
+                if (!inThisOffer) continue;
+
+                int pickedHere = 0;
+                for (int p = 0; p < _picked.Count; p++)
+                {
+                    for (int c = 0; c < ids.Length; c++)
+                    {
+                        if (ids[c] == _picked[p]) { pickedHere++; break; }
+                    }
+                }
+                return pickedHere < offer.MaxPick;
+            }
+            return false;
+        }
+
+        /// <summary>底部按钮：结算模块走 <see cref="ConfirmSettle"/>，其它模块把暂存的牌交给引擎。</summary>
         private void OnConfirm()
         {
             if (!CanOperate) return;
+
+            StoryGraphView view = _registry != null ? _registry.GetView(_instanceId) : null;
+            if (view != null && view.Kind == ModuleKind.Settlement && !view.ResponseLocked)
+            {
+                ConfirmSettle();
+                return;
+            }
 
             var cards = new List<CardInstance>(_staged.Count);
             foreach (var pair in _staged)
@@ -309,7 +377,22 @@ namespace Snowrail.UI
             Refresh();
         }
 
-        /// <summary>领取奖励。ClaimReward 成功后自己会 Resolve，**不用再调 Finish**。</summary>
+        /// <summary>底部「确认」在结算模块里的提交：把已选的 id 列表交给引擎。</summary>
+        private void ConfirmSettle()
+        {
+            if (!_registry.Settle(_instanceId, _picked, out string reason))
+            {
+                SetStatus("结算被拒绡：" + reason + "　—— 状态没变，可以重选。");
+                return;
+            }
+
+            if (Log) Debug.Log($"[Events][UI] 结算提交（{_picked.Count} 张）。");
+            _picked.Clear();
+            HandCardHud.Instance?.Refresh();
+            Refresh();
+        }
+
+        /// <summary>兼容旧入口：领单栏的一张（= Settle 的单张转发）。</summary>
         internal void ClaimReward(string cardDataId)
         {
             if (!CanOperate || string.IsNullOrEmpty(cardDataId)) return;
@@ -368,10 +451,29 @@ namespace Snowrail.UI
         {
             if (_window == null) return;
 
-            // 奖励阶段：底部按钮不参与（去点牌）
-            if (status == EventStatus.RewardsOffered)
+            // 结算模块：文案按设计 §4.4.1 的表来
+            if (view.Kind == ModuleKind.Settlement)
             {
-                SetConfirm("领取奖励", false);
+                if (view.ResponseLocked)
+                {
+                    SetConfirm("继续", true);
+                    return;
+                }
+
+                int needPick = 0, maxPick = 0;
+                if (view.Offers != null)
+                {
+                    for (int i = 0; i < view.Offers.Count; i++)
+                    {
+                        needPick += view.Offers[i].MinPick;
+                        maxPick += view.Offers[i].MaxPick;
+                    }
+                }
+
+                int havePick = _picked.Count;
+                if (needPick == 0 && havePick == 0) SetConfirm("不要，继续", true);
+                else if (havePick < needPick) SetConfirm($"确认（{havePick}/{needPick}）", false);
+                else SetConfirm($"确认（{havePick}/{Mathf.Max(needPick, havePick)}）", havePick <= maxPick);
                 return;
             }
 
@@ -393,9 +495,26 @@ namespace Snowrail.UI
 
         private string BuildStatus(StoryGraphView view, EventStatus status)
         {
-            if (status == EventStatus.RewardsOffered) return $"{view.ModuleLabel} · 点一张奖励领取";
             if (status == EventStatus.Resolved) return $"{view.ModuleLabel} · 已结算";
             if (view.ResponseLocked) return $"{view.ModuleLabel} · 回应已锁定";
+
+            // 结算模块：说清“还差几张”或“可以不要”
+            if (view.Kind == ModuleKind.Settlement)
+            {
+                int needPick = 0, capPick = 0;
+                if (view.Offers != null)
+                {
+                    for (int i = 0; i < view.Offers.Count; i++)
+                    {
+                        needPick += view.Offers[i].MinPick;
+                        capPick += view.Offers[i].MaxPick;
+                    }
+                }
+
+                if (needPick == 0 && capPick == 0) return $"{view.ModuleLabel} · 这一栏没有可选的牌";
+                if (_picked.Count >= needPick) return $"{view.ModuleLabel} · 已选 {_picked.Count} 张，点「确认」继续";
+                return $"{view.ModuleLabel} · 还需要选 {needPick - _picked.Count} 张";
+            }
 
             int need = 0;
             if (view.Slots != null)

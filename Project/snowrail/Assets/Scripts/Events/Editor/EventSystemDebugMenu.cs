@@ -162,7 +162,7 @@ namespace Snowrail.Events.EditorTools
 
             var sb = new System.Text.StringBuilder();
             sb.AppendLine($"[Events][Debug] {focused.InstanceId} 当前模块 «{view.ModuleLabel}»({view.ModuleId}/{view.Kind})，" +
-                          $"牌『{CardName(view.Card)}』");
+                          $"牌『{view.CardId ?? "(无)"}』");
             sb.AppendLine($"  回应锁定：{(view.ResponseLocked ? "是" : "否")}｜走过的历史 {view.History.Count} 步");
 
             if (view.Slots.Count == 0)
@@ -216,7 +216,7 @@ namespace Snowrail.Events.EditorTools
             var registry = Registry();
             if (registry == null) return;
 
-            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.RewardsOffered) ?? FirstSnapshotIn(registry, EventStatus.Published);
+            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Responding) ?? FirstSnapshotIn(registry, EventStatus.Published);
             if (target == null)
             {
                 Debug.LogWarning("[Events][Debug] 事件列表里没有可结算的事件。");
@@ -235,7 +235,7 @@ namespace Snowrail.Events.EditorTools
             var registry = Registry();
             if (registry == null) return;
 
-            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Published) ?? FirstSnapshotIn(registry, EventStatus.RewardsOffered);
+            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Published);
             if (target == null)
             {
                 Debug.LogWarning("[Events][Debug] 事件列表里没有可丢弃的事件。");
@@ -311,33 +311,51 @@ namespace Snowrail.Events.EditorTools
             return candidates[Random.Range(0, candidates.Count)];
         }
 
+        /// <summary>调试：结算模块里领第 index 张（把所有栅的候选摊平后的顺序）。</summary>
         private static void ClaimReward(int index)
         {
             var registry = Registry();
             if (registry == null) return;
 
-            var target = FirstSnapshotIn(registry, EventStatus.RewardsOffered);
+            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Responding);
             if (target == null)
             {
-                Debug.LogWarning("[Events][Debug] 没有处于“等领奖”的事件（先把一条事件回应完）。");
+                Debug.LogWarning("[Events][Debug] 没有正在处理的事件（先开一条并推到结算模块）。");
                 return;
             }
 
-            var rewards = target.OfferedRewards;
-            if (index >= rewards.Count)
+            var view = registry.GetView(target.InstanceId);
+            if (view == null || view.Kind != Snowrail.Events.ModuleKind.Settlement)
             {
-                Debug.LogWarning($"[Events][Debug] {target.InstanceId} 只有 {rewards.Count} 张奖励，取不到第 {index + 1} 张。");
+                Debug.LogWarning($"[Events][Debug] {target.InstanceId} 当前不是结算模块（{view?.Kind}）。");
                 return;
             }
 
-            var reward = rewards[index];
-            if (!registry.ClaimReward(target.InstanceId, reward.Id))
+            var ids = new List<string>();
+            if (view.Offers != null)
             {
-                Debug.LogWarning($"[Events][Debug] 领奖失败：{reward.Id}（手牌系统不可用时会被暂缓，见上面的警告）。");
+                for (int o = 0; o < view.Offers.Count; o++)
+                {
+                    var offer = view.Offers[o];
+                    if (offer.CardIds == null) continue;
+                    for (int c = 0; c < offer.CardIds.Length; c++) ids.Add(offer.CardIds[c]);
+                }
+            }
+
+            if (index >= ids.Count)
+            {
+                Debug.LogWarning($"[Events][Debug] {target.InstanceId} 的结算只有 {ids.Count} 张候选，取不到第 {index + 1} 张。");
                 return;
             }
 
-            Debug.Log($"[Events][Debug] 已领取『{(string.IsNullOrEmpty(reward.DisplayName) ? reward.Id : reward.DisplayName)}』。");
+            string id = ids[index];
+            if (!registry.Settle(target.InstanceId, new[] { id }, out string reason))
+            {
+                Debug.LogWarning($"[Events][Debug] 结算失败：{id}（{reason}）。");
+                return;
+            }
+
+            Debug.Log($"[Events][Debug] 已结算领取 {id}（若该栅 MinPick > 1，整单会被拒，看上面的警告）。");
         }
 
         private static string CardName(CardData card)

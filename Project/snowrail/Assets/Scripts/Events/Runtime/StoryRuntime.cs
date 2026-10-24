@@ -15,7 +15,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>走过的一步：停在哪个模块、放了什么、走的是哪条出口。</summary>
     public sealed class StoryStep
@@ -126,6 +126,12 @@ namespace Snowrail.Events.Model
         public readonly List<Snowrail.Events.EventSlotPlacement> Placements =
             new List<Snowrail.Events.EventSlotPlacement>();
 
+        /// <summary>
+        /// 结算模块选中的卡牌 id（卡牌 id 全局唯一，所以不记栅号）。
+        /// ★ 与 <see cref="Placements"/> 并列：一个装“放进槽位的牌”，一个装“结算选中的牌”。
+        /// </summary>
+        public readonly List<string> Picks = new List<string>();
+
         /// <summary>已经走过的模块数（含当前）。</summary>
         public int VisitedCount => _steps.Count;
 
@@ -153,6 +159,7 @@ namespace Snowrail.Events.Model
             ModuleVars.LoadFrom(module.Vars);          // 寄存器按声明初值重建
             ResponseLocked = false;
             Placements.Clear();
+            Picks.Clear();
 
             var node = module as EventNode;
             _steps.Add(new StoryStep
@@ -199,6 +206,7 @@ namespace Snowrail.Events.Model
             _steps.Clear();
             ResponseLocked = false;
             Placements.Clear();
+            Picks.Clear();
             ModuleVars.Clear();
         }
 

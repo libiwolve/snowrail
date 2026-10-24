@@ -14,7 +14,7 @@
 //   story.xxx  → 剧情级（跨模块，活全程）
 //   module.xxx → 模块级（当前模块的寄存器）
 // =============================================================================
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>一条赋值效果：「可选的 when 条件」+「set 目标」+「value」。</summary>
     public sealed class EventEffect

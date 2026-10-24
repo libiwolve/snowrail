@@ -19,7 +19,7 @@ using System.Collections.Generic;
 using Snowrail.Core;
 using UnityEngine;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>全部剧情的集合。★ 只读：载入完成后不要再往里加。</summary>
     public sealed class StoryLibrary

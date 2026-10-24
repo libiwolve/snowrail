@@ -12,7 +12,6 @@
 //   硬着头皮跑只会给出"看起来通过"的假结果。
 // =============================================================================
 using System.Collections.Generic;
-using Snowrail.Events.Model;
 using UnityEditor;
 using UnityEngine;
 
@@ -64,7 +63,7 @@ namespace Snowrail.Events.EditorTools
 
                     string extra = module.Kind switch
                     {
-                        ModuleKind.Node => $"card={(module as Snowrail.Events.Model.EventNode)?.Card ?? "-"}",
+                        ModuleKind.Node => $"card={(module as Snowrail.Events.EventNode)?.Card ?? "-"}",
                         ModuleKind.Demand => $"slots={(module as ResponseDemand)?.Slots.Count ?? 0}",
                         ModuleKind.Settlement => $"offers={(module as Settlement)?.Offers.Count ?? 0}",
                         _ => string.Empty,

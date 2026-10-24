@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using Snowrail.Cards;      // HandCardDropZone / HandCardDropAction / HandCardView
 using Snowrail.Core;       // CardData
 using Snowrail.Events;     // EventSlotPlacement / EventStatus
-using Snowrail.Events.Model;   // StoryStep / StorySlotView / StoryExitView
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -47,7 +46,9 @@ namespace Snowrail.UI
         /// <param name="isChainEnd">是不是链尾（由引擎算，别自己拿 edges.Count 判）。</param>
         public void Render(IReadOnlyList<StoryStep> history, IReadOnlyList<StorySlotView> slots,
                            IReadOnlyList<StoryExitView> edges, EventStatus status,
-                           bool showNext, bool isChainEnd, IEventSnapshot snap, EventTableLayout layout)
+                           bool showNext, bool isChainEnd, IEventSnapshot snap,
+                           IReadOnlyList<StoryOfferView> offers, IReadOnlyList<string> picked,
+                           EventTableLayout layout)
         {
             Clear();
 
@@ -83,10 +84,11 @@ namespace Snowrail.UI
             EventTableStepLayout cur = last >= 0 ? layout.Steps[last] : null;
             bool hasEdges = edges != null && edges.Count > 0;
 
-            if (status == EventStatus.RewardsOffered)
+            if (offers != null && offers.Count > 0 && !showNext)
             {
+                // 结算模块：还没提交 ⇒ 画栅（提交后 showNext 为真，走下面的出口/结束分支）
                 Trunk(cur, rightX);
-                DrawRewards(snap, rightX, 26f + _view.CardSize.y * 0.5f);   // 奖励在箭头之上
+                DrawSettlement(offers, picked, rightX);
             }
             else if (isChainEnd)
             {
@@ -103,7 +105,7 @@ namespace Snowrail.UI
 
                     Arrow(rightX, rightX + _view.Gap, y, edge.Label,
                           edge.Available ? _view.EdgeLit : _view.EdgeDim);
-                    Card(edge.ToCard, edge.ToCardId ?? edge.ToModuleId.ToString(),
+                    Card(_view.ResolveCard(edge.ToCardId), edge.ToCardId ?? edge.ToModuleId.ToString(),
                          rightX + _view.Gap, y, _view.CardSize,
                          edge.Available ? _view.CardColorPast : _view.GhostColor);
                 }
@@ -222,32 +224,69 @@ namespace Snowrail.UI
         //  奖励 / 结束
         // ---------------------------------------------------------------------
 
-        private void DrawRewards(IEventSnapshot snap, float x, float y)
+        /// <summary>
+        /// 画结算栅：一栅一行（标题 + 候选牌横排），点牌 = 选中/取消。
+        /// ★ 只拿卡牌 id，贴图/模型由 UI 自己 <c>ResolveCard(id)</c> 找（设计 §4.6）。
+        /// </summary>
+        private void DrawSettlement(IReadOnlyList<StoryOfferView> offers, IReadOnlyList<string> picked, float x)
         {
-            IReadOnlyList<CardData> rewards = snap != null ? snap.OfferedRewards : null;
-            if (rewards == null || rewards.Count == 0)
+            const float BlockGap = 72f;
+            float blockTop = 26f + _view.CardSize.y * 0.5f;
+
+            for (int o = 0; o < offers.Count; o++)
             {
-                Label("奖励阶段，但 OfferedRewards 是空的", x, y);
-                return;
+                StoryOfferView offer = offers[o];
+                string[] ids = offer.CardIds != null ? offer.CardIds : System.Array.Empty<string>();
+                if (ids.Length == 0) continue;
+
+                bool penalty = offer.Kind == SettlementKind.Penalty;
+                string range = offer.MinPick == offer.MaxPick
+                    ? $"选 {offer.MinPick} 张"
+                    : $"选 {offer.MinPick}~{offer.MaxPick} 张";
+                string header = (penalty ? "惩罚" : "奖励") + " · " + range +
+                                (offer.MinPick == 0 ? "（可以不选）" : string.Empty);
+                Label(header, x, blockTop);
+
+                float cardY = blockTop - 44f - _view.CardSize.y * 0.5f;
+
+                for (int c = 0; c < ids.Length; c++)
+                {
+                    string id = ids[c];
+                    bool isPicked = ContainsId(picked, id);
+                    float cardX = x + c * (_view.CardSize.x + 16f);
+
+                    // ★ 只传 id：图纸自己去索引里拿（找不到就画 id 当标题）
+                    CardData data = _view.ResolveCard(id);
+
+                    var rt = NewRect("OfferCard", _view.CardSize, cardX, cardY);
+                    Color baseColor = isPicked ? _view.SlotHoverColor
+                                              : penalty ? _view.GhostColor : _view.CardColorPast;
+                    Image bg = EventCardVisual.Card(rt, CardTitle(data, id),
+                                                    data != null ? data.Description : null,
+                                                    baseColor, _view.InkColor, true);
+
+                    if (isPicked) Label("已选", cardX, cardY + _view.CardSize.y * 0.5f + 12f);
+
+                    if (_view.IsFinished) continue;
+
+                    var btn = rt.gameObject.AddComponent<Button>();
+                    btn.targetGraphic = bg;
+                    string captured = id;
+                    btn.onClick.AddListener(() => _view.TogglePick(captured));
+                }
+
+                blockTop -= _view.CardSize.y + BlockGap;
             }
+        }
 
-            Label("三选一：点一张领取", x, y + _view.CardSize.y * 0.5f + 14f);
-
-            for (int i = 0; i < rewards.Count; i++)
+        private static bool ContainsId(IReadOnlyList<string> list, string id)
+        {
+            if (list == null || string.IsNullOrEmpty(id)) return false;
+            for (int i = 0; i < list.Count; i++)
             {
-                CardData reward = rewards[i];
-                var rt = NewRect("Reward", _view.CardSize, x + i * (_view.CardSize.x + 24f), y);
-                Image bg = EventCardVisual.Card(rt, CardTitle(reward, null),
-                                                reward != null ? reward.Description : null,
-                                                _view.RewardColor, _view.InkColor, true);
-
-                if (_view.IsFinished) continue;
-
-                string id = reward != null ? reward.Id : null;
-                var btn = rt.gameObject.AddComponent<Button>();
-                btn.targetGraphic = bg;
-                btn.onClick.AddListener(() => _view.ClaimReward(id));
+                if (string.Equals(list[i], id, System.StringComparison.Ordinal)) return true;
             }
+            return false;
         }
 
         private void DrawEndMark(float x)

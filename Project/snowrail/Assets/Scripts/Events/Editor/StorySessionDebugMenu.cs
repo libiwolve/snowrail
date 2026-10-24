@@ -18,7 +18,6 @@
 // =============================================================================
 using System.Collections.Generic;
 using Snowrail.Core;
-using Snowrail.Events.Model;
 using UnityEditor;
 using UnityEngine;
 
@@ -118,6 +117,39 @@ namespace Snowrail.Events.EditorTools
             }
         }
 
+        [MenuItem(Root + "结算：每栏各领第一张", false, 14)]
+        private static void SettleFirstOfEachOffer()
+        {
+            if (!RequireRuntime()) return;
+
+            var settlement = _runtime.CurrentModule as Settlement;
+            if (settlement == null)
+            {
+                Debug.LogWarning($"[StorySelfTest] 当前模块 {_runtime.CurrentModuleId} 不是结算模块（{_runtime.CurrentModule?.Kind}）。");
+                return;
+            }
+
+            var picks = new List<string>();
+            for (int i = 0; i < settlement.Offers.Count; i++)
+            {
+                SettlementOffer offer = settlement.Offers[i];
+                if (offer == null || offer.CardCount == 0) continue;
+
+                int need = Mathf.Max(offer.MinPick, 1);          // 至少要 1 张才好验发牌
+                for (int k = 0; k < need && k < offer.CardCount; k++) picks.Add(offer.Cards[k]);
+            }
+
+            StoryRespondResult result = _engine.Settle(_runtime, picks, out string reason);
+            if (result != StoryRespondResult.Accepted)
+            {
+                Debug.LogWarning($"[StorySelfTest] 结算被拒绝（{result}）：{reason}");
+                return;
+            }
+
+            Debug.Log($"[StorySelfTest] 结算已受理：选了 {picks.Count} 张（{string.Join(",", picks)}），" +
+                      $"Picks 现在 = {_runtime.Picks.Count}。接下来请点「推进到下一模块」。");
+        }
+
         [MenuItem(Root + "打印当前模块", false, 13)]
         private static void Print()
         {
@@ -163,7 +195,10 @@ namespace Snowrail.Events.EditorTools
             };
 
             if (!string.IsNullOrEmpty(view.CardId))
-                lines.Add($"    card = {view.CardId}（{(view.Card != null ? view.Card.DisplayName : "找不到卡牌")}）");
+            {
+                CardData card = LookupCard(view.CardId);
+                lines.Add($"    card = {view.CardId}（{(card != null ? card.DisplayName : "找不到卡牌")}）");
+            }
 
             if (view.Slots != null && view.Slots.Count > 0)
             {

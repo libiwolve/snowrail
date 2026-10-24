@@ -18,7 +18,7 @@
 // =============================================================================
 using System.Collections.Generic;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>一条出口：目标模块 + 能不能走 + 走了谁 + 走了之后写什么。</summary>
     public sealed class ModuleExit

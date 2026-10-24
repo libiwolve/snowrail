@@ -18,7 +18,7 @@
 // =============================================================================
 using System.Collections.Generic;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>
     /// 一张 key/value 表：<c>int</c> 表 + <c>string</c> 表。

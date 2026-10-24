@@ -15,7 +15,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Snowrail.Events.Model
+namespace Snowrail.Events
 {
     /// <summary>把一条 <see cref="StoryRuntime"/> 翻译成表达式路径。</summary>
     public sealed class StoryExpressionContext : IExpressionContext
@@ -84,7 +84,12 @@ namespace Snowrail.Events.Model
 
             if (path == "pickedCount")
             {
-                value = ExprValue.FromInt(_runtime.Placements != null ? _runtime.Placements.Count : 0);
+                // 设计 §5.3：本模块玩家选择数 —— Demand 数放进去的牌，Settlement 数选中的牌
+                bool isSettlement = _runtime.CurrentModule is Settlement;
+                int count = isSettlement
+                    ? (_runtime.Picks != null ? _runtime.Picks.Count : 0)
+                    : (_runtime.Placements != null ? _runtime.Placements.Count : 0);
+                value = ExprValue.FromInt(count);
                 return true;
             }
 
