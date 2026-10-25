@@ -7,7 +7,7 @@
 //    CursorX 单调递增，新内容只往右接。玩家不会看到"左边的图突然挪位"。
 // =============================================================================
 using System.Collections.Generic;
-using Snowrail.Events;
+using Snowrail.Events;      // StoryStep / StorySlotView（命名空间已并回）
 using UnityEngine;
 
 namespace Snowrail.UI
@@ -15,8 +15,8 @@ namespace Snowrail.UI
     /// <summary>一步在牌桌上占的位置。**分配一次，之后永不改变。**</summary>
     public sealed class EventTableStepLayout
     {
-        /// <summary>这一步停的节点 id。用来发现 history 被清空/回溯（见 <see cref="EventTableLayout.IsConsistentWith"/>）。</summary>
-        public string NodeId;
+        /// <summary>这一步停的模块 id。用来发现 history 被清空/回溯（见 <see cref="EventTableLayout.IsConsistentWith"/>）。</summary>
+        public int ModuleId;
 
         /// <summary>事件牌左边缘。</summary>
         public float CardX;
@@ -36,7 +36,7 @@ namespace Snowrail.UI
         public readonly List<float> FallbackX = new List<float>();
     }
 
-    /// <summary>把 <c>EventGraphView.History</c> 铺成坐标。尺寸直接读 <see cref="EventTableView"/> 的 Inspector 字段。</summary>
+    /// <summary>把 <c>StoryGraphView.History</c> 铺成坐标。尺寸直接读 <see cref="EventTableView"/> 的 Inspector 字段。</summary>
     public sealed class EventTableLayout
     {
         /// <summary>history 下标 → 那一步的布局。</summary>
@@ -52,7 +52,7 @@ namespace Snowrail.UI
         }
 
         /// <summary>补齐 history 里每一步的坐标。**已有的键直接跳过。**</summary>
-        public void Ensure(IReadOnlyList<EventStep> history, IReadOnlyList<EventSlotView> slots, EventTableView owner)
+        public void Ensure(IReadOnlyList<StoryStep> history, IReadOnlyList<StorySlotView> slots, EventTableView owner)
         {
             if (history == null || history.Count == 0) return;
 
@@ -66,7 +66,7 @@ namespace Snowrail.UI
 
                 var layout = new EventTableStepLayout
                 {
-                    NodeId = history[i] != null ? history[i].NodeId : null,
+                    ModuleId = history[i] != null ? history[i].ModuleId : 0,
                     CardX = CursorX
                 };
 
@@ -98,8 +98,8 @@ namespace Snowrail.UI
             }
         }
 
-        /// <summary>缓存里已有的步和当前 history 对得上吗（步数不能变少，末步必须同一个节点）。</summary>
-        private bool IsConsistentWith(IReadOnlyList<EventStep> history)
+        /// <summary>缓存里已有的步和当前 history 对得上吗（步数不能变少，末步必须同一个模块）。</summary>
+        private bool IsConsistentWith(IReadOnlyList<StoryStep> history)
         {
             if (Steps.Count > history.Count) return false;
 
@@ -107,8 +107,8 @@ namespace Snowrail.UI
             if (tail < 0) return true;
 
             EventTableStepLayout cached = Steps[tail];
-            EventStep step = history[tail];
-            return cached != null && step != null && cached.NodeId == step.NodeId;
+            StoryStep step = history[tail];
+            return cached != null && step != null && cached.ModuleId == step.ModuleId;
         }
 
         /// <summary>多张卡纵向并排时的 y：第 0 张在最上面，以中轴为中心展开。</summary>

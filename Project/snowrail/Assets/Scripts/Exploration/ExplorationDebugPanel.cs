@@ -198,18 +198,21 @@ namespace Snowrail.Exploration
             GUILayout.Label("── 事件链进行中（移动已被屏蔽）──", _titleStyle);
 
             var current = events.CurrentEvent;
-            GUILayout.Label($"当前事件牌：{(current != null ? current.Id : "（无，已进入奖励阶段）")}", _labelStyle);
+            GUILayout.Label($"当前事件牌：{(current != null ? current.Id : "（无）")}", _labelStyle);
 
-            var rewards = events.OfferedRewards;
-            int rewardCount = rewards != null ? rewards.Count : 0;
-            GUILayout.Label($"待选奖励：{rewardCount} 张", _labelStyle);
+            // 结算栅现在只能从 GetView 读（奖励只来自 Settlement，不再有三选一 Ofference）
+            var registry = Services.Get<Snowrail.Events.IEventRegistry>();
+            var focused = registry != null ? registry.Focused : null;
+            var view = focused != null ? registry.GetView(focused.InstanceId) : null;
+            int offerCount = view != null && view.Offers != null ? view.Offers.Count : 0;
+            GUILayout.Label($"结算栅：{offerCount} 栏", _labelStyle);
 
-            // 没有 UI 就点不到 Respond / ClaimReward，这里补两个"测试推进"的手动入口，
-            // 好让整条链（事件 → 回应 → 奖励 → 结算）在 UI 落地前也能走完。
+            // 没有 UI 就点不到 Respond / Settle，这里补两个“测试推进”的手动入口，
+            // 好让整条链（事件 → 回应 → 结算）在 UI 落地前也能走完。
             if (GUILayout.Button("回应并推进（用空牌组）", _buttonStyle)) RespondAndAdvance();
 
-            GUI.enabled = rewardCount > 0;
-            if (GUILayout.Button("领取第一张奖励", _buttonStyle)) ClaimFirstReward();
+            GUI.enabled = offerCount > 0;
+            if (GUILayout.Button("领结算栏第一张", _buttonStyle)) ClaimFirstReward();
             GUI.enabled = true;
 
             GUILayout.Space(4f);
@@ -265,19 +268,35 @@ namespace Snowrail.Exploration
             var events = Services.Events;
             if (events == null || !events.InChain) return;
 
-            var rewards = events.OfferedRewards;
-            if (rewards == null || rewards.Count == 0) return;
+            var registry = Services.Get<Snowrail.Events.IEventRegistry>();
+            var focused = registry != null ? registry.Focused : null;
+            if (focused == null) return;
 
-            string rewardId = rewards[0].Id;
-            events.ClaimReward(rewardId);
-            Debug.Log($"[探险调试] 已领取奖励「{rewardId}」。");
+            var view = registry.GetView(focused.InstanceId);
+            if (view == null || view.Offers == null || view.Offers.Count == 0) return;
+
+            string rewardId = null;
+            for (int o = 0; o < view.Offers.Count && rewardId == null; o++)
+            {
+                var ids = view.Offers[o].CardIds;
+                if (ids != null && ids.Length > 0) rewardId = ids[0];
+            }
+            if (string.IsNullOrEmpty(rewardId)) return;
+
+            if (!registry.Settle(focused.InstanceId, new[] { rewardId }, out string reason))
+            {
+                Debug.LogWarning($"[探险调试] 结算被拒绝：{reason}");
+                return;
+            }
+
+            Debug.Log($"[探险调试] 已结算并领取「{rewardId}」。");
         }
 
         /// <summary>★ 事件链出口：无条件结束当前链，把移动解锁回来。</summary>
         private static void ForceFinishChain()
         {
             var events = Services.Events;
-            if (events == null || !events.InChain) return;
+            if (events == null) return;
 
             events.FinishChain();
             Debug.Log("[探险调试] 已强制结束事件链（出口），节点移动应已恢复。");
