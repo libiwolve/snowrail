@@ -1,0 +1,107 @@
+// =============================================================================
+//  ExpeditionPoiField.cs —— 节点地标的语义分配（纯算法）
+//  归属：Scripts/Exploration/
+//
+//  为什么单独一层：
+//    POI 插图（营地/木塔/废墟/教堂/补给站/灯塔）不只是装饰，它决定这个节点「像什么」。
+//    2026-10-26 之前是按序号轮换，结果出现「两座教堂挨着」「营地长在密林里」。
+//    现在改成**地形决定语义**：雪原节点给营地/补给站，林地节点给教堂/废墟，
+//    木塔两边都可能出现（高处的瞭望塔），起点固定营地、终点固定灯塔。
+//
+//  ★ 输出是 byte[]（下标对应 _poiSprites / _poiLabels），写进 ExpeditionMapPlan.NodePoi，
+//    表现层和禁放区（ExpeditionLandmarks）都读同一份，避免两边各挑各的。
+// =============================================================================
+using System;
+using System.Collections.Generic;
+
+namespace Snowrail.Exploration
+{
+    /// <summary>POI 种类（顺序必须和 ExpeditionPCGGenerator 的 _poiSprites / _poiLabels 一致）。</summary>
+    public static class ExpeditionPoiKinds
+    {
+        public const int Camp = 0;     // 帐篷 + 篝火：开阔雪原的落脚点
+        public const int Tower = 1;    // 木塔：任何地形的制高/瞭望
+        public const int Ruins = 2;    // 石拱废墟：林地里的旧建筑
+        public const int Chapel = 3;   // 雪顶教堂：林地
+        public const int Depot = 4;    // 油罐补给站：雪原上的补给点
+        public const int Beacon = 5;   // 灯塔：终点
+
+        public static string NameOf(int kind)
+        {
+            switch (kind)
+            {
+                case Camp: return "Camp";
+                case Tower: return "Tower";
+                case Ruins: return "Ruins";
+                case Chapel: return "Chapel";
+                case Depot: return "Depot";
+                default: return "Beacon";
+            }
+        }
+    }
+
+    public static class ExpeditionPoiField
+    {
+        // 语义池：第一项是该地形最「像」的，后面是同地形可以接受的备选。
+        private static readonly int[] ForestPool = { ExpeditionPoiKinds.Chapel, ExpeditionPoiKinds.Ruins, ExpeditionPoiKinds.Tower };
+        private static readonly int[] SnowPool = { ExpeditionPoiKinds.Depot, ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Tower };
+
+        /// <summary>同一片区域里尽量不重复同款（相邻两个节点都是塔/教堂会很怪）。</summary>
+        private const float RepeatRadius = 3.2f;
+
+        public static byte[] Assign(IList<ExpeditionNodeSpec> nodes, ExpeditionBiome[] biomes, int seed)
+        {
+            int count = nodes != null ? nodes.Count : 0;
+            var result = new byte[Math.Max(0, count)];
+            if (count == 0) return result;
+
+            var usage = new int[ExpeditionArtMetrics.PoiCount];
+
+            for (int i = 0; i < count; i++)
+            {
+                if (nodes[i].IsStart) { result[i] = ExpeditionPoiKinds.Camp; usage[ExpeditionPoiKinds.Camp]++; continue; }
+                if (nodes[i].IsGoal) { result[i] = ExpeditionPoiKinds.Beacon; usage[ExpeditionPoiKinds.Beacon]++; continue; }
+
+                bool forest = biomes != null && i < biomes.Length && biomes[i] == ExpeditionBiome.Forest;
+                int[] pool = forest ? ForestPool : SnowPool;
+
+                // 打分：全局用得少的优先；附近 3.2 内用过的重罚；再加一点确定性抖动
+                int chosen = pool[0];
+                float bestScore = float.MaxValue;
+                for (int k = 0; k < pool.Length; k++)
+                {
+                    int cand = pool[k];
+                    float score = usage[cand] * 2.5f;
+                    if (UsedNear(result, nodes, i, cand)) score += 6f;
+                    score += (Hash(seed, i * 7 + cand) & 0xFFFF) / 65535f;
+                    if (score < bestScore) { bestScore = score; chosen = cand; }
+                }
+                result[i] = (byte)chosen;
+                usage[chosen]++;
+            }
+            return result;
+        }
+
+        private static bool UsedNear(byte[] assigned, IList<ExpeditionNodeSpec> nodes, int index, int kind)
+        {
+            for (int j = 0; j < index; j++)
+            {
+                if (assigned[j] != kind) continue;
+                float dx = nodes[j].X - nodes[index].X;
+                float dz = nodes[j].Z - nodes[index].Z;
+                if (dx * dx + dz * dz < RepeatRadius * RepeatRadius) return true;
+            }
+            return false;
+        }
+
+        private static uint Hash(int seed, int index)
+        {
+            unchecked
+            {
+                uint h = (uint)(seed * 2654435761u) ^ (uint)((index + 7) * 0x9E3779B9u);
+                h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
+                return h;
+            }
+        }
+    }
+}
