@@ -162,4 +162,19 @@ public static class MapUtils
 
         return selectedNode;
     }
+
+    /// <summary>
+    /// 低频地面噪声（0~1，相邻格连成片）。地面色差和雪的分布都靠它 —— 一处改，两处一致。
+    /// 四个不同方向、不成整数比的正弦叠加。
+    /// ★ 不能写成 sin(x)*sin(y) —— 那是可分离的，波峰必然落在规则网格上，画出来是一排排圆点（踩过）。
+    /// 方向各不相同、频率互不成整数比，波峰才会歪着走、互相打断，像自然的起伏。
+    /// </summary>
+    public static float GroundNoise(float x, float z)
+    {
+        float a = Mathf.Sin(x * 0.052f + z * 0.017f + 0.30f);
+        float b = Mathf.Sin(-x * 0.021f + z * 0.069f + 1.90f);
+        float c = Mathf.Sin(x * 0.040f - z * 0.043f + 2.90f);
+        float d = Mathf.Sin(x * 0.0095f + z * 0.058f + 4.20f);
+        return 0.5f + 0.125f * (a + b + c + d);
+    }
 }
