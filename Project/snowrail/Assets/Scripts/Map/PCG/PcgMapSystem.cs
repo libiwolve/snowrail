@@ -21,9 +21,10 @@ namespace Snowrail.Map.PCG
 {
     /// <summary>把 MapData 包成 IMapSystem：地形 / 区域 / 迷雾 / 世界坐标。</summary>
     /// <remarks>
-    /// 地形与区域**不写死在这里**，走 IMapExtension 扩展链（见 IMapExtension.cs）：
-    /// 加人工矿洞 / 遗迹 / 温室时，自己写一个 IMapExtension 注册进来就行，
+    /// 地形与区域**不写死在这里**，走 IMapExtension 认领表（见 IMapExtension.cs）：
+    /// 加人工矿洞 / 遗迹 / 温室时，自己写一个 IMapExtension 认领对应枚举值再注册进来，
     /// 不用改这个文件。内置的四条（水面/基础地形/聚落/温泉）也是按同一套注册的。
+    /// 「谁盖住谁」只由下面 TerrainOrder / RegionOrder 两张表决定，扩展自己不带优先级数字。
     /// </remarks>
     public sealed class PcgMapSystem : MonoBehaviour, IMapSystem, IMapExtensionHost
     {
@@ -42,6 +43,25 @@ namespace Snowrail.Map.PCG
         private bool _registered;
         private readonly System.Collections.Generic.List<IMapExtension> _extensions =
             new System.Collections.Generic.List<IMapExtension>();
+        private readonly System.Collections.Generic.Dictionary<TerrainType, IMapExtension> _terrainByKind =
+            new System.Collections.Generic.Dictionary<TerrainType, IMapExtension>();
+        private readonly System.Collections.Generic.Dictionary<RegionType, IMapExtension> _regionByKind =
+            new System.Collections.Generic.Dictionary<RegionType, IMapExtension>();
+
+        // ★ 全项目唯一的判定顺序表（改这里一次，所有扩展都跟着变）。
+        //   规则：人工压过自然（铁轨/车站/工业/遗迹在最前）→ 水面 → 山 → 林 → 雪原兜底。
+        private static readonly TerrainType[] TerrainOrder =
+        {
+            TerrainType.Rail, TerrainType.Station, TerrainType.IndustrialSite, TerrainType.Ruins,
+            TerrainType.Water, TerrainType.Ice, TerrainType.Mountain, TerrainType.Forest, TerrainType.Snowfield
+        };
+
+        // ★ 区域同理：具体地标 → 半人工（聚落/温泉）→ Wilderness 兜底。
+        private static readonly RegionType[] RegionOrder =
+        {
+            RegionType.ArkApproach, RegionType.Ruins, RegionType.Mine, RegionType.OldIndustrial,
+            RegionType.Greenhouse, RegionType.Settlement, RegionType.Geothermal, RegionType.Wilderness
+        };
 
         public string SystemName { get { return "Map"; } }
         public bool IsReady { get { return _data != null; } }
@@ -80,13 +100,51 @@ namespace Snowrail.Map.PCG
             if (ext == null) return;
             if (_extensions.Contains(ext)) return;
             _extensions.Add(ext);
-            // 按优先级降序：大的先被问到；同优先级保持注册先后（稳定排序靠插入位置）。
-            _extensions.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+
+            TerrainType[] tClaims = ext.TerrainClaims;
+            if (tClaims != null)
+            {
+                for (int i = 0; i < tClaims.Length; i++)
+                {
+                    IMapExtension owner;
+                    if (_terrainByKind.TryGetValue(tClaims[i], out owner) && owner != ext)
+                        UnityEngine.Debug.LogWarning("[PCG] 地形 " + tClaims[i] + " 原本由 " + owner.ExtensionName +
+                                                     " 认领，现在被 " + ext.ExtensionName + " 覆盖");
+                    _terrainByKind[tClaims[i]] = ext;
+                }
+            }
+
+            RegionType[] rClaims = ext.RegionClaims;
+            if (rClaims != null)
+            {
+                for (int i = 0; i < rClaims.Length; i++)
+                {
+                    IMapExtension owner;
+                    if (_regionByKind.TryGetValue(rClaims[i], out owner) && owner != ext)
+                        UnityEngine.Debug.LogWarning("[PCG] 区域 " + rClaims[i] + " 原本由 " + owner.ExtensionName +
+                                                     " 认领，现在被 " + ext.ExtensionName + " 覆盖");
+                    _regionByKind[rClaims[i]] = ext;
+                }
+            }
         }
 
         public bool UnregisterExtension(IMapExtension ext)
         {
-            return ext != null && _extensions.Remove(ext);
+            if (ext == null || !_extensions.Remove(ext)) return false;
+            DropClaims(_terrainByKind, ext.TerrainClaims, ext);
+            DropClaims(_regionByKind, ext.RegionClaims, ext);
+            return true;
+        }
+
+        private static void DropClaims<TKey>(System.Collections.Generic.Dictionary<TKey, IMapExtension> map,
+                                             TKey[] claims, IMapExtension ext)
+        {
+            if (claims == null) return;
+            for (int i = 0; i < claims.Length; i++)
+            {
+                IMapExtension owner;
+                if (map.TryGetValue(claims[i], out owner) && owner == ext) map.Remove(claims[i]);
+            }
         }
 
         /// <summary>给外部用的便捷入口：从 Services.Map 拿宿主并注册。拿不到返回 false。</summary>
@@ -98,17 +156,26 @@ namespace Snowrail.Map.PCG
             return true;
         }
 
-        /// <summary>扩展链的当前顺序（诊断用）。</summary>
+        /// <summary>当前认领表（诊断用）：按判定顺序列出「枚举值:谁认领」。</summary>
         public string ExtensionSummary()
         {
             if (_extensions.Count == 0) return "（空）";
             var sb = new System.Text.StringBuilder();
-            for (int i = 0; i < _extensions.Count; i++)
+            for (int i = 0; i < TerrainOrder.Length; i++)
             {
-                if (i > 0) sb.Append(" → ");
-                sb.Append(_extensions[i].ExtensionName).Append('(').Append(_extensions[i].Priority).Append(')');
+                IMapExtension ext;
+                if (!_terrainByKind.TryGetValue(TerrainOrder[i], out ext)) continue;
+                if (sb.Length > 0) sb.Append(" → ");
+                sb.Append(TerrainOrder[i]).Append(':').Append(ext.ExtensionName);
             }
-            return sb.ToString();
+            for (int i = 0; i < RegionOrder.Length; i++)
+            {
+                IMapExtension ext;
+                if (!_regionByKind.TryGetValue(RegionOrder[i], out ext)) continue;
+                sb.Append(sb.Length > 0 ? " · " : string.Empty);
+                sb.Append(RegionOrder[i]).Append(':').Append(ext.ExtensionName);
+            }
+            return sb.Length > 0 ? sb.ToString() : "（空）";
         }
 
         // ===================== 加载 =====================
@@ -170,19 +237,21 @@ namespace Snowrail.Map.PCG
             if (i < 0) return TerrainType.Snowfield;
             MapCell c = _data.Cells[i];
 
-            // 按优先级问一圈扩展，第一个认领的生效；没人认领就是雪原。
-            for (int k = 0; k < _extensions.Count; k++)
+            // 按 TerrainOrder 的顺序，只问"认领了这个值"的扩展；谁认领先问谁。
+            for (int k = 0; k < TerrainOrder.Length; k++)
             {
+                IMapExtension ext;
+                if (!_terrainByKind.TryGetValue(TerrainOrder[k], out ext)) continue;
                 TerrainType t;
-                if (_extensions[k].TryGetTerrain(hex, c, out t)) return t;
+                if (ext.TryGetTerrain(hex, c, out t)) return t;
             }
             return TerrainType.Snowfield;
         }
 
         /// <summary>
-        /// 区域。走同一条扩展链 —— 现在内置的只有聚落(100)和温泉(80)，
+        /// 区域。走同一张认领表 —— 现在内置的只有聚落和温泉，
         /// 剩下 5 种（Mine / OldIndustrial / Greenhouse / Ruins / ArkApproach）
-        /// 由人文景观层各自写一个 IMapExtension 注册进来，本文件不用再改。
+        /// 由人文景观层各自写一个 IMapExtension 认领自己的枚举值，本文件不用再改。
         /// </summary>
         public RegionType GetRegion(HexCoord hex)
         {
@@ -190,10 +259,12 @@ namespace Snowrail.Map.PCG
             if (i < 0) return RegionType.Unassigned;
             MapCell c = _data.Cells[i];
 
-            for (int k = 0; k < _extensions.Count; k++)
+            for (int k = 0; k < RegionOrder.Length; k++)
             {
+                IMapExtension ext;
+                if (!_regionByKind.TryGetValue(RegionOrder[k], out ext)) continue;
                 RegionType r;
-                if (_extensions[k].TryGetRegion(hex, c, out r)) return r;
+                if (ext.TryGetRegion(hex, c, out r)) return r;
             }
             return RegionType.Wilderness;
         }
