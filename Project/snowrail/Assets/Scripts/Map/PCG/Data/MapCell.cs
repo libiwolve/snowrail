@@ -73,6 +73,10 @@ namespace Snowrail.Map.PCG
         /// 由 `PcgSettlement` 算完写回；`SettlementLayer` 按它砍树、铺地面。</summary>
         public int Settlement { get; set; }
 
+        /// <summary>湖面高程（米）：由 `PcgLakeBasin` 按**这个湖自己最低的岸**算好写回，非湖格保持 0。
+        /// TerrainLayer 画湖底、LakeLayer 画水面，两边都读它 —— 不再用全局 lakeSink。</summary>
+        public float LakeSurface { get; set; }
+
         public bool IsLake { get { return Level == MapData.LakeLevel; } }
 
         public bool IsRiver { get { return Level > 0; } }

@@ -58,8 +58,8 @@ namespace Snowrail.Map.PCG
         ///   perCellObjects 默认关掉之后必须独立出来，否则"关物体合并"会顺手把绿片打开 —— 画面就不是他看的那个了。
         ///   默认 false = 不铺，与 2026-10-25 以来他一直在看的画面一致。想试绿片（林子更浓）再勾。
         /// </summary>
-        [Tooltip("林地额外铺一层林下绿片（按树的多少给深浅）。默认关：关着时画面与 10-25 以来一致")]
-        public bool treeFootDisc = false;
+        [Tooltip("林地额外铺一层林下绿片（按树的多少给深浅）。★ 2026-11-03 起默认打开：树缩到 0.52 米后，靠散点读不出「林子」，要靠这一层把整格铺满")]
+        public bool treeFootDisc = true;
 
         // ---------- 积雪层 ----------
         // ★ 2026-10-30 用户「大部分地方都被积雪盖住了」：雪层原来把「坡度 ≥ 1.0 就不挂雪」写死在代码里，
@@ -147,8 +147,11 @@ namespace Snowrail.Map.PCG
         public float flatIceLift = 0.04f;
 
         [Header("湖")]
-        [Tooltip("湖面 = 盆底 + 这个高度。数据侧已把每个湖的盆底压平（BASIN_DEPTH = 0.45）⇒ 同一片湖的水面绝对水平")]
-        public float lakeLift = 0.45f;
+        [Tooltip("★ 湖格整体**下沉**多少米（只影响渲染，不改数据）。数据侧湖格高度是「水面基准」、比盆外的岸还高 0.3~0.9 米，直接画就是地上悬河。★ 0.5 = 岸壁露 0.24 米，像缓坡；1.0 会让岸壁露 0.74 米，看着像「岸边悬空」")]
+        public float lakeShoreMargin = 0.15f;
+
+        [Tooltip("湖面 = PcgLakeBasin 算出的 LakeSurface + 这个值。★ 2026-11-03 从 0.45 降到 0.02：原来 0.45 是当「水深」用的，但数据侧湖格高度本来就是水面基准、不是盆底 ⇒ 抬 0.45 米画出来是「地上悬河」")]
+        public float lakeLift = 0.02f;
 
         [Tooltip("湖面六边形的半径。1 格的内切圆半径是 0.866，取 0.98 能盖满格面又不越界")]
         public float lakeRadius = 0.98f;
@@ -160,7 +163,7 @@ namespace Snowrail.Map.PCG
         [Tooltip("frst = 1 的格子上最多几棵（按 t² 衰减：林缘只有一两棵、林心才这个数）")]
         public int treeMaxPerCell = 9;
 
-        [Tooltip("树高（米）。格高 2.0，树约 1.1 ⇒ 树梢还不到一格高，俯视也不挡路")]
+        [Tooltip("树高（米）。★ 这是沙盘，不做比例写实 —— 树的大小只服务俯视可读性，不参与「一格 800 米」的换算（2026-11-03 试过缩到 0.52，俯视直接看不见了，已改回）")]
         public float treeHeight = 1.55f;     // 树加大一档，密林才有高度感
 
         [Tooltip("每棵树的高度随机幅度（0.30 ⇒ 0.8~1.4 倍）")]
