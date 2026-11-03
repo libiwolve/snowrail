@@ -31,6 +31,19 @@ namespace Snowrail.Exploration
             RebuildLookup();
         }
 
+        /// <summary>
+        /// 让 PCG 生成器把算好的节点注入进来（替换掉手写的 BuildDefaultGraph 布局）。
+        /// 只换数据、不动查找表，调用后内部会自动 RebuildLookup。
+        /// </summary>
+        public void SetNodes(List<ExplorationNodeDefinition> nodes)
+        {
+            _nodes.Clear();
+            if (nodes != null)
+                foreach (var n in nodes)
+                    if (n != null) _nodes.Add(n);
+            RebuildLookup();
+        }
+
         public void RebuildLookup()
         {
             _lookup.Clear();

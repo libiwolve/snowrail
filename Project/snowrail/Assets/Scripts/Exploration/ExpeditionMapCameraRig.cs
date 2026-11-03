@@ -29,10 +29,10 @@ namespace Snowrail.Exploration
         [SerializeField] private Vector2 _mapCenter = new Vector2(0f, -1.6f);
 
         [Tooltip("地图尺寸（宽、长）。")]
-        [SerializeField] private Vector2 _mapSize = new Vector2(11.5f, 18f);
+        [SerializeField] private Vector2 _mapSize = new Vector2(18f, 11.5f);
 
-        [Tooltip("允许注视点越过纸边的余量（世界单位）。0 = 严格贴边。")]
-        [SerializeField] private float _edgeMargin = 1.5f;
+        [Tooltip("允许注视点越过纸边的余量（世界单位）。0 = 严格贴边；4 左右可以自由平移看边缘。")]
+        [SerializeField] private float _edgeMargin = 4f;
 
         [Header("相机姿态")]
         [Tooltip("俯角（度）。文明 VI 式 45°。")]
@@ -40,6 +40,14 @@ namespace Snowrail.Exploration
 
         [Tooltip("相机沿视线后退的距离（正交下只影响裁剪与遮挡排序，不影响缩放）。")]
         [SerializeField] private float _distance = 22f;
+
+        [Header("缩放（滚轮）")]
+        [Tooltip("最小正交尺寸（越小越近）。")]
+        [SerializeField] private float _minZoom = 3.2f;   // 再近地形烘焙就跟不上了
+        [Tooltip("最大正交尺寸（默认 5.3 = 一屏看全）。")]
+        [SerializeField] private float _maxZoom = 5.6f;
+        [Tooltip("一格滚轮的缩放比例。")]
+        [SerializeField] private float _zoomStep = 0.12f;
 
         [Header("操作")]
         [Tooltip("键盘平移的目标速度（世界单位/秒）。注意这是**上限**，实际速度由下面的加速度决定。")]
@@ -136,6 +144,20 @@ namespace Snowrail.Exploration
         private void HandleInput()
         {
             float dt = Mathf.Max(0.0001f, Time.unscaledDeltaTime);
+
+            // ---------- ⓪ 滚轮缩放：默认 5.3 一屏看全，滚近看细节，滚远回到全景 ----------
+            float scroll = Input.mouseScrollDelta.y;
+            if (_cam != null && Mathf.Abs(scroll) > 0.01f)
+            {
+                float size = _cam.orthographicSize;
+                float next = Mathf.Clamp(size * (1f - scroll * _zoomStep), _minZoom, _maxZoom);
+                if (!Mathf.Approximately(next, size))
+                {
+                    _cam.orthographicSize = next;
+                    ClampTarget();
+                    ApplyPosition();
+                }
+            }
 
             // ---------- ① 键盘：屏幕上的"上" = 世界 +Z（相机朝 +Z 俯视） ----------
             float h = 0f, v = 0f;
@@ -272,6 +294,20 @@ namespace Snowrail.Exploration
         }
 
         // ---------------------------------------------------------------------
+        /// <summary>
+        /// 运行时把镜头对准地图上的某个点（生成器进场时对准起点）。
+        /// 和 Configure 的区别：只改注视点，不动地图范围。
+        /// </summary>
+        public void FocusOn(Vector2 worldXZ)
+        {
+            if (_cam == null) _cam = GetComponent<Camera>();
+            _target = new Vector3(worldXZ.x, 0f, worldXZ.y);
+            _velocity = Vector3.zero;
+            if (_cam == null) return;
+            ClampTarget();
+            ApplyPosition();
+        }
+
         /// <summary>
         /// 给 Builder 用：一次性配好地图范围与初始注视点。
         /// ★ 编辑器里（非 Play）Awake 不会跑，`_cam` 可能是空的 —— 这里要自己兜住，
