@@ -52,6 +52,13 @@ namespace Snowrail.Map.PCG
             // 这层只算数据（写 cell.Settlement），不建任何物体；砍树铺地是 SettlementLayer 的事。
             PcgSettlement.Apply(data, settings.settlement);
 
+            // 资源：按地形 + 群落 + 成簇噪声撒「这一格有什么」。要在 biome 之后 —— 规则按群落名筛选。
+            // 同样只算数据（写 cell.Resources / cell.ResourceAmount），出模型是 ResourceLayer 的事。
+            if (settings.resource != null && settings.resource.applyOnLoad)
+            {
+                PcgResource.Apply(data, settings.resource, settings.biome);
+            }
+
             var root = new GameObject(RootName);
             var ctx = new PcgContext(data, settings, root.transform, terrainMats, waterKinds);
 

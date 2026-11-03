@@ -23,6 +23,11 @@ namespace Snowrail.Map.PCG
                  "留空 = 不算聚落。点菜单 Tools/Snowrail/地图 PCG/聚落：新建或定位 PcgSettlement.asset")]
         public PcgSettlementSettings settlement;
 
+        [Header("资源")]
+        [Tooltip("哪一格有什么（PcgResource.asset）：按地形 + 群落 + 成簇噪声撒。" +
+                 "留空 = 不算资源。点菜单 Tools/Snowrail/地图 PCG/资源：新建或定位 PcgResource.asset")]
+        public PcgResourceSettings resource;
+
         [Header("地形")]
         [Tooltip("裙边下探到最低格再往下多少（让沙盘有厚度）")]
         public float skirtDepth = 2.2f;

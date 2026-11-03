@@ -77,6 +77,14 @@ namespace Snowrail.Map.PCG
         /// TerrainLayer 画湖底、LakeLayer 画水面，两边都读它 —— 不再用全局 lakeSink。</summary>
         public float LakeSurface { get; set; }
 
+        /// <summary>资源位掩码（`1 &lt;&lt; (int)ResourceKind`，一格可以同时有好几种）。
+        /// 由 `PcgResource` 算完写回；后面 `ResourceLayer` 出模型、事件系统查"这里能捡到什么"都读它。</summary>
+        public int Resources { get; set; }
+
+        /// <summary>这一格的资源总量 1~5（0 = 没有）。丰度越高捡得越多，
+        /// 也让"这格荒不荒"能区分开 —— 同样有枯木，3 个和 1 个感觉不一样。</summary>
+        public int ResourceAmount { get; set; }
+
         public bool IsLake { get { return Level == MapData.LakeLevel; } }
 
         public bool IsRiver { get { return Level > 0; } }

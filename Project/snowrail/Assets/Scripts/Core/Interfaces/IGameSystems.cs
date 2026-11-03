@@ -51,6 +51,19 @@ namespace Snowrail.Core
 
         /// <summary>把逻辑格坐标转成世界坐标（表现层用；给列车/摄像机定位）。</summary>
         bool TryGetWorldPosition(HexCoord hex, out float x, out float y, out float z);
+
+        // —— 资源（2026-11-04 补）——
+        // 事件系统挑牌时要问「这格能捡到什么」，比如"温泉旁边有枯木"才能生火。
+        // 这几格的数据由 Map/PCG 的资源层写进 MapCell，地图只负责如实回答。
+
+        /// <summary>查询某格的资源位掩码（<see cref="ResourceKind"/> 按位或在一起，0 = 没有）。</summary>
+        ResourceKind GetResources(HexCoord hex);
+
+        /// <summary>该格有没有某种资源。</summary>
+        bool HasResource(HexCoord hex, ResourceKind kind);
+
+        /// <summary>该格某种资源的丰度 1~5；没有这种资源返回 0。</summary>
+        int GetResourceAmount(HexCoord hex, ResourceKind kind);
     }
 
     // =========================================================================
