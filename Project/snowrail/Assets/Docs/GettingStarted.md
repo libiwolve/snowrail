@@ -3,6 +3,13 @@
 > 给不熟 Unity 的组员。**10 分钟读完**，你就能把自己的子系统接上系统。
 > 配套：`Architecture.md`（谁负责什么）、`Tasks.md`（你该做什么）
 
+> 📌 **2026-11-02 现状提醒**：这份写于骨架期（2026-09-16），**骨架部分仍然有效**，但有三处已经不一样了：
+> ① **T1 地图已完成**（`Assets/Scripts/Map/PCG/PcgMapSystem.cs`），`Services.Map` 现在**有值**，
+> 下面 §5 的 Q1「`Services.Map` 是 null 因为 T1 没做完」已经过时；
+> ② **`Assets/Scenes/SandboxMap.unity` 不在仓库里**（685 MB 超 GitHub 限制），要按 `README.md` §0 三步重建；
+> ③ 沙盘现在是什么样，看 `交接-地图地形-2026-10-31.md`。
+> **文档总入口在 `README.md`。**
+
 ---
 
 ## 1 一句话理解这套骨架
