@@ -100,8 +100,9 @@ namespace Snowrail.Core
     ///
     /// 没登记的 = 那个场景还没建（或名字还没确认）→ 切过去时只会打一条警告。
     /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
-    /// ★ 2026-10-15：Exploration 已登记 → `ExpeditionMap3D`（P1 起「可直接游玩的美术场景」是正式探险场景；
-    ///   `ExplorationP0` 保留为无美术的 Primitive 原型，直接开场景 Play 仍可用，但不作为切场景目标）。
+    /// ★ 2026-10-24：Exploration → `ExpeditionDiorama`（运行时 PCG：节点 + 地形 + 道具，
+    ///   见 Scripts/Exploration/ExpeditionPCGGenerator.cs 与 Docs/探险地形生成规则.md）。
+    ///   `ExpeditionMap3D` 是旧版整图 FBX，`ExplorationP0` 是无美术原型，都可直接开场景调，但不再作为切场景目标。
     /// </summary>
     public static class GameSceneCatalog
     {
@@ -110,7 +111,7 @@ namespace Snowrail.Core
             { GameSceneId.IntroCabin, "intro-cabin" },
             { GameSceneId.InteriorCutaway, "Interior" },
             { GameSceneId.MainMap, "SandboxMap" },
-            { GameSceneId.Exploration, "ExpeditionMap3D" }
+            { GameSceneId.Exploration, "ExpeditionDiorama" }
         };
 
         /// <summary>取 Unity 场景文件名。返回 false = 还没登记。</summary>

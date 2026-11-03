@@ -85,7 +85,7 @@ namespace Snowrail.EditorTools
             EditorSceneManager.SaveScene(scene);
 
             Debug.Log($"[下车按钮] 完成：director={director.name}，cameraMove={(move != null ? move.name : "无")}，" +
-                      $"目标场景={GameSceneId.Exploration}（GameSceneCatalog → ExpeditionMap3D）。场景已保存。");
+                      $"目标场景={GameSceneId.Exploration}（GameSceneCatalog → ExpeditionDiorama）。场景已保存。");
         }
     }
 }

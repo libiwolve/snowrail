@@ -152,7 +152,7 @@ namespace Snowrail.Exploration
 
             string sceneName = SceneManager.GetActiveScene().name;
             var exploration = Services.Exploration as ExplorationSystem;
-            // 两个探险场景（ExpeditionMap3D 正式版 / ExplorationP0 原型）都算"已经在探险地图"，
+            // 探险场景（当前 ExpeditionDiorama，旧版 ExpeditionMap3D / ExplorationP0 也认）都算"已经在探险地图"，
             // 免得在 P0 场景里还劝你"进入外出探险"。
             bool alreadyInExpedition = Services.Exploration != null && Services.Exploration.IsExploring;
             alreadyInExpedition |= GameSceneCatalog.TryGetSceneName(GameSceneId.Exploration, out var expeditionScene)

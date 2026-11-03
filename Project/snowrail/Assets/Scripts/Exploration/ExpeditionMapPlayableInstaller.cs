@@ -70,8 +70,22 @@ namespace Snowrail.Exploration
                     //    **从碰撞体内部出发时不报告命中**，于是 7 个节点的点击会全部静默失效
                     //    （没有报错、没有警告、没有日志，点上去毫无反应）。
                     //    所以这里把"想要的世界半径"换算回局部单位再写进去。
+                    //
+                    // ★ 2026-10-24（PCG）：节点是程序化生成的，最近的两颗可能只有 1.8；
+                    //    点击球如果还是 1.3 就会大幅重叠，点在两颗之间时可能选中"更靠镜头"的那颗。
+                    //    所以把半径再夹到「最近邻距离的 45%」，保证球不互相盖住。
+                    float clickRadius = _clickRadius;
+                    for (int i = 0; i < _graph.Nodes.Count; i++)
+                    {
+                        var other = _graph.Nodes[i];
+                        if (other == null || other.Id == node.Id) continue;
+                        float d = Vector3.Distance(node.Position, other.Position);
+                        if (d > 0.01f) clickRadius = Mathf.Min(clickRadius, d * 0.45f);
+                    }
+                    clickRadius = Mathf.Max(0.35f, clickRadius);
+
                     float scale = MaxAbsComponent(anchor.lossyScale);
-                    sphere.radius = _clickRadius / Mathf.Max(scale, 0.0001f);
+                    sphere.radius = clickRadius / Mathf.Max(scale, 0.0001f);
                     sphere.center = Vector3.zero;
                     Debug.Log($"[ExpeditionMap] 节点 '{node.Id}'：锚点 '{anchor.name}' 缩放 {scale:F2} → " +
                               $"点击球局部半径 {sphere.radius:F5}（世界半径 {sphere.radius * scale:F2}）。", this);
