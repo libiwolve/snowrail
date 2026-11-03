@@ -138,8 +138,8 @@ namespace Snowrail.Intro
 
             var canvas = _root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            // 低于转场黑幕（SceneFlowManager 是 32767），高于普通 HUD。
-            canvas.sortingOrder = 200;
+            // 低于转场黑幕（UISortingOrder.FadeOverlay），高于普通 HUD。
+            canvas.sortingOrder = UISortingOrder.IntroOverlay;
 
             var scaler = _root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

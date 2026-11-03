@@ -6,8 +6,11 @@
 //    - 不碰表现层（不控制 UI、不移动物体）
 //    - 只做四件事：持有 GameState、推进时钟、登记子系统、广播场景切换
 //  这是唯一允许依赖 UnityEngine 的 Core 文件（因为它是 MonoBehaviour）。
+//  ★ 2026-10-20：本类现在直接 AddComponent 三块 Core 自带系统（SceneFlowManager / UIManager / EventSystem），
+//    因此 Core 额外依赖了 Snowrail.Events —— 这是**主动的选择**（T10 当初的「Core 对子系统零类型依赖」已放弃）。
 // =============================================================================
 using System.Collections.Generic;
+using Snowrail.Events;      // 事件系统（2026-10-20 起由本类直接挂上）
 using UnityEngine;
 
 namespace Snowrail.Core
@@ -52,11 +55,16 @@ namespace Snowrail.Core
         private SceneFlowManager _sceneFlowManager;
         private UIManager _uiManager;
 
-        // ── 全局启动 / 关闭回调 ───────────────────────────────────────────────
-        //   ★ Core 对子系统**零类型依赖**：这里只认 System.Action，不知道是谁注册的。
-        //   ★ PendingXxx 必须是 static：注册方（Events/EventSystemGameBoot）与
-        //     AutoBoot 都在 RuntimeInitializeLoadType.BeforeSceneLoad 执行，
-        //     Unity **不保证**两者的先后顺序；Instance 还没建时先排队。
+        // 事件系统（Events/）：同样由本类 AddComponent 挂上，和上面两个同一套。
+        // ★ 它的 Awake 会同步执行 ⇒ Services.Get<IEventRegistry>() 在 Awake 返回前就绪。
+        private EventSystem _eventSystem;
+
+        // ── 全局启动 / 关闭回调（通用能力，目前无调用者，见 D5） ─────────────────
+        //   ★ 机制本身对子系统零类型依赖：这里只认 System.Action，不知道是谁注册的。
+        //   ★ PendingXxx 必须是 static：注册方与 AutoBoot 都在
+        //     RuntimeInitializeLoadType.BeforeSceneLoad 执行，Unity **不保证**两者的先后顺序；
+        //     Instance 还没建时先排队。
+        //   ★ 2026-10-20：事件系统改成本类直接 AddComponent 之后，这两组回调暂时没人用了。
         private static readonly List<System.Action> PendingBoot = new List<System.Action>();
         private static readonly List<System.Action> PendingShutdown = new List<System.Action>();
         private readonly List<System.Action> _onBoot = new List<System.Action>();
@@ -102,6 +110,11 @@ namespace Snowrail.Core
             _uiManager = gameObject.AddComponent<UIManager>();
             RegisterSystem(_uiManager);
 
+            // 事件系统：同样挂在本物体上（它的 Awake 里读 Resources 里的全局默认牌库）。
+            // ★ 不删 Events/EventSystemGameBoot.cs 的话，会和这里各初始化一次 ⇒ 日志出现两遍。
+            _eventSystem = gameObject.AddComponent<EventSystem>();
+            RegisterSystem(_eventSystem);
+
             RunBootCallbacks();
         }
 
@@ -117,7 +130,7 @@ namespace Snowrail.Core
         }
 
         // ---------------------------------------------------------------------
-        //  全局启动 / 关闭回调（子系统初始化挂到这里，见 Events/EventSystemGameBoot.cs）
+        //  全局启动 / 关闭回调（通用能力，目前无调用者，见 D5）
         //  ★ 做成 static 是**必须的**：本类在 BeforeSceneLoad 由 AutoBoot 创建，
         //    而注册方也在同一时机执行，先后顺序未定义 —— 静态方法让"Instance 还没建"
         //    也能把回调排进队列，两种顺序都正确（见 Docs/EventSystemGlobalBoot.md §6）。
@@ -126,6 +139,8 @@ namespace Snowrail.Core
         /// <summary>
         /// 在 GameManager 完成 Awake 初始化之后执行。若已经 boot 过，则**立即执行**
         /// （免疫注册先后顺序）。单个回调抛异常只记日志，不打断其余回调。
+        /// ★ D5（2026-10-20）：目前**无调用者** —— 事件系统已改成由本类直接 AddComponent，
+        ///   原来唯一的使用方 Events/EventSystemGameBoot.cs 已删除。保留作为通用能力。
         /// </summary>
         public static void AddBootCallback(System.Action callback)
         {
@@ -140,6 +155,7 @@ namespace Snowrail.Core
         /// <summary>
         /// 在 GameManager 销毁前执行（OnDestroy 开头，<see cref="Services.Clear"/> 之前）。
         /// 用来把全局静态状态（如事件系统单例）在退出 Play 时清干净。
+        /// ★ D5（2026-10-20）：目前**无调用者** —— 事件系统已改成 MonoBehaviour，靠自己的 OnDestroy 收尾。
         /// </summary>
         public static void AddShutdownCallback(System.Action callback)
         {

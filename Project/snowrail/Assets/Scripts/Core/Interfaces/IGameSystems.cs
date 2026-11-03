@@ -208,14 +208,18 @@ namespace Snowrail.Core
         /// </summary>
         CardData RollTravelEvent();   // 已实现：抽牌 → TravelEventPresenter；触发时机待定
 
-        /// <summary>★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。</summary>
-        string StartChain(string nodeId, CardData trigger = null);
+        /// <summary>
+        /// ★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。
+        /// </summary>
+        /// <param name="sourceNodeId">
+        /// **来源标记**（探险节点 id）—— 只记录，不参与任何逻辑。名字容易误解：
+        /// 它不是"从事件图的哪个节点开始"，开哪条剧情由 <paramref name="storyId"/> 决定。
+        /// </param>
+        /// <param name="storyId">要跑的剧情 id；为空则按当前区域/地形自动挑一份。</param>
+        string StartChain(string sourceNodeId, string storyId = null);
 
         /// <summary>当前链正在结算的事件牌（给 UI / 探险读）。</summary>
         CardData CurrentEvent { get; }
-
-        /// <summary>当前待选的奖励牌（三选一）。空 = 还没到选奖励的时候。</summary>
-        IReadOnlyList<CardData> OfferedRewards { get; }
 
         /// <summary>
         /// 玩家拖牌回应：playedCards 是放到"箭头上方槽位"的牌**实物**（策划书 11）。
@@ -249,9 +253,6 @@ namespace Snowrail.Core
     // =========================================================================
     public interface IUISystem : IGameSystem
     {
-        /// <summary>弹出事件牌提醒（策划书 11：事件有事件牌弹窗提醒玩家）。</summary>
-        void ShowEventCard(CardData card);
-
         /// <summary>请求切换场景（内部应转交 Services.Director 播转场）。</summary>
         void RequestSceneSwitch(GameSceneId target);
 

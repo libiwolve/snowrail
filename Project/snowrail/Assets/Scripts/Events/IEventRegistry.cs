@@ -12,7 +12,7 @@
 //   ★ 本接口**不含任何 UI**：怎么画、画成什么样，是 T6 的事。
 //
 // 【怎么拿到】
-//   EventSystem.Initialize() 时会同时注册两个槽位：
+//   EventSystem.Configure() 时会同时注册两个槽位：
 //     Services.Get<IEventSystem>()      ← Core 的旧接口（停车 / 探险开链用）
 //     Services.Get<IEventRegistry>()    ← 本接口（UI 用）
 //   也可以直接 EventSystem.Instance（静态单例）。
@@ -34,8 +34,8 @@ namespace Snowrail.Events
         /// <summary>正在回应中（占用全局唯一的临时行动区）。**同一时刻最多一条**。</summary>
         Responding = 1,
 
-        /// <summary>回应完毕，等玩家三选一领奖。同一时刻可以有多条。</summary>
-        RewardsOffered = 2,
+        // 编号 2 曾是 RewardsOffered（回应完等三选一）。
+        // 2026-10-25 起奖励就地结算（只来自 Settlement），这个态不再使用，编号留空不复用。
 
         /// <summary>已结算；会在 <see cref="EventSystem.ResolvedLingerSeconds"/> 秒后自动移出列表。</summary>
         Resolved = 3,
@@ -71,9 +71,6 @@ namespace Snowrail.Events
         /// <summary>来源节点 id（探险节点 / 停车点等，可为空）。</summary>
         string SourceNodeId { get; }
 
-        /// <summary>当前可选的奖励牌（三选一；未到奖励阶段时空列表，不会为 null）。</summary>
-        IReadOnlyList<CardData> OfferedRewards { get; }
-
         /// <summary>从发布到现在经过的真实秒数。</summary>
         float AgeSeconds { get; }
 
@@ -106,7 +103,14 @@ namespace Snowrail.Events
         ///   · 玩家操作之后（Respond）本快照就作废了，请重新取一份。
         /// 找不到该事件时返回 null。
         /// </summary>
-        EventGraphView GetView(string instanceId);
+        StoryGraphView GetView(string instanceId);
+
+        /// <summary>
+        /// 图纸 id → 图纸（牌库里的权威副本）。
+        /// ★ 给表现层用：<see cref="StoryStep.Placements"/> 只存 id，UI 要画出“玩家出了哪张牌”就得靠它。
+        /// 找不到返回 null。
+        /// </summary>
+        CardData LookupCard(string cardDataId);
 
         /// <summary>同时存在的事件上限（不含已结算的；0 = 不限）。</summary>
         int MaxConcurrentEvents { get; set; }
@@ -116,11 +120,11 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 发布一条事件（**不抢焦点**，排队等玩家处理）。
-        /// blueprint 传 Kind = Event 的牌就以它为链首；否则从当前"区域 + 地形"牌池里抽一张。
+        /// storyId 指定要跑哪份剧情；为空时按当前"区域 + 地形"自动挑一份。
         /// timeToLive &lt;= 0 表示不过期；默认用 <see cref="EventSystem.DefaultTimeToLiveSeconds"/>（30 秒无操作即清理）。
-        /// 返回实例 id；失败（未初始化 / 超上限 / 牌库没有事件牌）返回 null。
+        /// 返回实例 id；失败（未初始化 / 超上限 / 找不到剧情）返回 null。
         /// </summary>
-        string Publish(CardData blueprint, string sourceNodeId = null, float timeToLive = EventSystem.DefaultTimeToLiveSeconds);
+        string Publish(string storyId, string sourceNodeId = null, float timeToLive = EventSystem.DefaultTimeToLiveSeconds);
 
         /// <summary>
         /// 把焦点切到某条事件（玩家点了界面上的某一条）。
@@ -134,7 +138,20 @@ namespace Snowrail.Events
         /// </summary>
         bool Respond(string instanceId, IReadOnlyList<CardInstance> playedCards);
 
-        /// <summary>领取某条事件的三选一奖励（cardDataId 必须是该事件 OfferedRewards 里的牌）。</summary>
+        /// <summary>
+        /// 结算选牌（结算模块唯一的提交入口）。
+        /// · <paramref name="cardIds"/> 是选中的卡牌 id；卡牌 id 全局唯一，不记栅号
+        /// · 逐栅校验「选中数 ∈ [MinPick, MaxPick]」；有一张不在任何栅的 `Cards[]` 里就整单拒绝
+        /// · `MinPick = 0` 的栅允许一张不选（= 放弃该栅）
+        /// · 通过后：发牌进手牌 → 继续走该模块的出口（没出口才结算完）
+        /// · 失败不改任何状态，玩家可以重选
+        /// </summary>
+        bool Settle(string instanceId, IReadOnlyList<string> cardIds, out string reason);
+
+        /// <summary>
+        /// 兼容旧入口：领单栅的一张（= <see cref="Settle"/> 的单张转发）。
+        /// ⚠️ 不再三选一，也不再读 `OfferedRewards`（2026-10-25 起奖励只来自 `Settlement`）。
+        /// </summary>
         bool ClaimReward(string instanceId, string cardDataId, string toCharacterId = null);
 
         /// <summary>结算某条事件（回应完 / 领完奖之后收尾）。</summary>
