@@ -21,7 +21,7 @@ MonoBehaviour:
   cellRadius: 0.985
   groutDepth: 0.06
   perCellObjects: 0
-  treeFootDisc: 0
+  treeFootDisc: 1
   snowMaxSlope: 0.6
   snowMaxSlopeMountain: 0.45
   snowRadiusScale: 0.82
@@ -44,7 +44,8 @@ MonoBehaviour:
   iceCapLift: 0.03
   flatIceRadius: 0.96
   flatIceLift: 0.04
-  lakeLift: 0.45
+  lakeShoreMargin: 0.15
+  lakeLift: 0.02
   lakeRadius: 0.98
   treeMinForest: 0.42
   treeMaxPerCell: 18

@@ -155,7 +155,12 @@ namespace Snowrail.Map.PCG
 
                 MeshBuilder bucket = builders[cell.Terrain];
                 bucket.Tint(TintOf(cell, data, slope[i], set.treeMinForest, set.biome));
-                bucket.AddHexPrism(cell.X, cell.Z, cell.Height, bottomY, set.cellRadius, edgeFloor);
+                // ★ 2026-11-03：湖底高度读 PcgLakeBasin 预先算好的 LakeSurface。
+                //   数据侧湖格高度是「水面基准」、比盆外的岸还高 0.3~0.9 米（生成时按盆内最高-0.05 填平），
+                //   直接画出来就是「地上悬河」。压一个全局固定值是偷懒：压少了还悬河、压多了岸壁成悬崖。
+                //   正解 = 每个湖按它自己最低的岸算水面，湖底再低 BottomDrop，岸壁永远只露 margin + BottomDrop。
+                float cellH = cell.IsLake ? cell.LakeSurface - PcgLakeBasin.BottomDrop : cell.Height;
+                bucket.AddHexPrism(cell.X, cell.Z, cellH, bottomY, set.cellRadius, edgeFloor);
             }
 
             var root = ctx.CreateChild("[PCG地形]");

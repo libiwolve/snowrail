@@ -167,6 +167,10 @@ namespace Snowrail.Map.PCG
                 float jitter = set.lakeTempJitter * (Hash01(comp[0].Index, 0x5EED) * 2f - 1f);
                 float cold = set.ColdOf(tAvg + jitter);
                 int freezeRings = Mathf.RoundToInt(cold * (maxRing + Mathf.Max(0f, set.lakeRingExtra)));
+                // ★ 2026-11-03：只有【大湖】保底留水洞 —— 面积 ≥ lakeOpenArea 才把冻圈压到最里面几圈之外。
+                //   小湖该冻就冻实（小水洼就是一坨冰）；中湖走原来的公式，冻多深算多深。
+                int openRings = comp.Count >= set.lakeOpenArea ? Mathf.Max(0, set.lakeOpenRings) : 0;
+                if (openRings > 0) freezeRings = Mathf.Min(freezeRings, Mathf.Max(0, maxRing - openRings));
 
                 for (int c = 0; c < comp.Count; c++)
                 {
