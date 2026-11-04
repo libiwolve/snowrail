@@ -41,6 +41,9 @@ namespace Snowrail.Map.PCG
             // 温度场重算冰：参数在 PcgClimate.asset 里；climate 留空或 applyOnLoad 关掉就跳过。
             PcgClimate.Apply(data, settings.climate);
 
+            // 湖面高程：必须在 TerrainLayer 之前算好 —— 地形层要拿它当湖底，湖泊层要拿它当水面。
+            PcgLakeBasin.Apply(data, settings);
+
             // 群落：读上面算好的温度 + 数据里的湿度/森林，给每格定一种自然景。
             // 地面色（TerrainLayer）和树（TreeLayer）都按它取规则；biome 留空就整段跳过。
             PcgBiome.Apply(data, settings.biome);
@@ -48,6 +51,20 @@ namespace Snowrail.Map.PCG
             // 聚落：宜居分 × 人气噪声 → 分位阈值 → 连通域 → 村/镇/城。
             // 这层只算数据（写 cell.Settlement），不建任何物体；砍树铺地是 SettlementLayer 的事。
             PcgSettlement.Apply(data, settings.settlement);
+
+            // 资源：按地形 + 群落 + 成簇噪声撒「这一格有什么」。要在 biome 之后 —— 规则按群落名筛选。
+            // 同样只算数据（写 cell.Resources / cell.ResourceAmount），出模型是 ResourceLayer 的事。
+            PcgResourceSettings resSet = settings.resource;
+            if (resSet == null)
+            {
+                // 干净环境（刚 clone、asset 丢了）不该静默跳过 —— 用代码默认规则跑一次。
+                Debug.LogWarning("[PCG] PcgSettings.resource 没挂，改用 PcgResourceSettings.CreateDefault() 兜底。");
+                resSet = PcgResourceSettings.CreateDefault();
+            }
+            if (resSet != null && resSet.applyOnLoad)
+            {
+                PcgResource.Apply(data, resSet, settings.biome);
+            }
 
             var root = new GameObject(RootName);
             var ctx = new PcgContext(data, settings, root.transform, terrainMats, waterKinds);

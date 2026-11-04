@@ -159,4 +159,28 @@ namespace Snowrail.Core
         Location = 6,   // 地点牌（翻开表示"这是什么地方"）
         Effect = 7      // 效果牌（buff/debuff）
     }
+
+    /// <summary>
+    /// 资源种类（位掩码位序，一格可以同时有几种）。
+    /// 加新资源就往末尾追加，别插在中间 —— 存档/预览脚本按位序对齐。
+    /// ★ 放在 Core 而不是 Map/PCG：事件系统要按「这格有什么资源」挑牌，
+    ///   那是跨系统契约，不能依赖 PCG 的实现细节。
+    /// </summary>
+    public enum ResourceKind
+    {
+        /// <summary>枯木 —— 徒手能捡，开局的第一把火</summary>
+        Wood = 0,
+        /// <summary>地衣苔藓 —— 苔原上的食物，驯鹿也吃它</summary>
+        Lichen = 1,
+        /// <summary>石头 —— 唯一稳定的石料，全图不到 2%</summary>
+        Stone = 2,
+        /// <summary>泥炭 —— 冻沼里挖出来的燃料，比枯木耐烧</summary>
+        Peat = 3,
+        /// <summary>鱼 —— 只有靠水的格子有</summary>
+        Fish = 4,
+        /// <summary>猎物 —— 森林深处的动物，给肉和皮毛</summary>
+        Game = 5,
+        /// <summary>种类数（不是资源，别当位掩码用）</summary>
+        Count = 6,
+    }
 }

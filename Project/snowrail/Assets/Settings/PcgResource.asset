@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1072d341f4acb964fb60086a97648a5f, type: 3}
+  m_Name: PcgResource
+  m_EditorClassIdentifier: 
+  applyOnLoad: 1
+  clumpScale: 2.5
+  clump: 0.9
+  rules:
+  - name: "\u67AF\u6728"
+    kind: 0
+    terrainAllow: 000000010000
+    biomeAllow: 
+    requireForestCore: 0
+    requireBank: 0
+    biomeNames:
+    - "\u96EA\u677E\u6797"
+    - "\u843D\u53F6\u677E\u6797"
+    - "\u767D\u6866\u6797"
+    - "\u9614\u53F6\u67AB\u6797"
+    - "\u51BB\u6CBC\u6CE5\u70AD"
+    chance: 0.15
+    maxAmount: 3
+  - name: "\u5730\u8863\u82D4\u85D3"
+    kind: 1
+    terrainAllow: 000101000000
+    biomeAllow: 
+    requireForestCore: 0
+    requireBank: 0
+    biomeNames:
+    - "\u51BB\u571F\u82D4\u539F"
+    chance: 0.13
+    maxAmount: 3
+  - name: "\u77F3\u5934"
+    kind: 2
+    terrainAllow: 010000000000
+    biomeAllow: 
+    requireForestCore: 0
+    requireBank: 0
+    biomeNames:
+    - "\u788E\u77F3\u5761"
+    - "\u98CE\u5439\u96EA\u810A"
+    chance: 0.4
+    maxAmount: 3
+  - name: "\u6CE5\u70AD"
+    kind: 3
+    terrainAllow: 000001010000
+    biomeAllow: 
+    requireForestCore: 0
+    requireBank: 0
+    biomeNames:
+    - "\u51BB\u6CBC\u6CE5\u70AD"
+    chance: 0.18
+    maxAmount: 3
+  - name: "\u9C7C"
+    kind: 4
+    terrainAllow: 000000000000
+    biomeAllow: 
+    requireForestCore: 0
+    requireBank: 1
+    biomeNames: []
+    chance: 0.16
+    maxAmount: 3
+  - name: "\u730E\u7269"
+    kind: 5
+    terrainAllow: 000000010000
+    biomeAllow: 
+    requireForestCore: 1
+    requireBank: 0
+    biomeNames:
+    - "\u96EA\u677E\u6797"
+    - "\u843D\u53F6\u677E\u6797"
+    - "\u9614\u53F6\u67AB\u6797"
+    chance: 0.08
+    maxAmount: 3

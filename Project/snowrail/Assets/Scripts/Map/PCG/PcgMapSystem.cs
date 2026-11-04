@@ -328,6 +328,27 @@ namespace Snowrail.Map.PCG
             return i < 0 ? 0 : _data.Cells[i].Settlement;
         }
 
+        // ---- 资源查询（2026-11-04 补；数据由 PcgResource 在生成时写进 MapCell）----
+
+        public int GetResources(HexCoord hex)
+        {
+            int i = IndexOf(hex);
+            return i < 0 ? 0 : _data.Cells[i].Resources;
+        }
+
+        public bool HasResource(HexCoord hex, ResourceKind kind)
+        {
+            int i = IndexOf(hex);
+            return i >= 0 && PcgResource.Has(_data.Cells[i], kind);
+        }
+
+        public int GetResourceAmount(HexCoord hex, ResourceKind kind)
+        {
+            int i = IndexOf(hex);
+            if (i < 0) return 0;
+            return PcgResource.AmountOf(_data.Cells[i], kind);
+        }
+
         /// <summary>从世界坐标反查最近的一格（停车判定用）。</summary>
         public bool TryWorldToHex(float wx, float wy, float wz, out HexCoord hex)
         {

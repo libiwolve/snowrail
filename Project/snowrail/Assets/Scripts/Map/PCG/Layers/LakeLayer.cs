@@ -28,7 +28,9 @@ namespace Snowrail.Map.PCG
                 if (!c.IsLake) continue;
 
                 int kind = Mathf.Clamp(c.Ice, 0, MapData.IceKindCount - 1);
-                builders[kind].AddHexDisc(c.X, c.Height + set.lakeLift, c.Z, set.lakeRadius);
+                // ★ 2026-11-03：水面高度读 PcgLakeBasin 按这个湖最低的岸算好的 LakeSurface；
+                //   lakeLift 只剩 0.02 防 z-fighting（原来是 0.45，当成"水深"用，叠上没下沉的湖格就成了悬河）。
+                builders[kind].AddHexDisc(c.X, c.LakeSurface + set.lakeLift, c.Z, set.lakeRadius);
                 lakes++;
                 if (kind == 0) open++;
             }
