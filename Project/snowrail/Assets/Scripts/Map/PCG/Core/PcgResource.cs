@@ -18,6 +18,35 @@ namespace Snowrail.Map.PCG
     /// </summary>
     public static class PcgResource
     {
+        // ---- 丰度的位打包 ----
+        // 一格可能同时有几种资源，每种各有自己的量（枯木 2 + 泥炭 3 是两件事）。
+        // 所以 ResourceAmount 不是"总量"，而是每 4 bit 存一种的打包值（0~15，够 1~5 用）。
+        // 6 种资源 × 4 bit = 24 bit，塞得进一个 int。
+        public const int AmountBits = 4;
+        public const int AmountMask = (1 << AmountBits) - 1;
+
+        /// <summary>某种资源在位掩码里的那一位。</summary>
+        public static int MaskOf(ResourceKind kind) => 1 << (int)kind;
+
+        /// <summary>取某格某种资源的丰度（0 = 没有）。</summary>
+        public static int AmountOf(MapCell cell, ResourceKind kind)
+        {
+            if (cell == null) return 0;
+            int shift = (int)kind * AmountBits;
+            if (shift < 0 || shift >= 32) return 0;
+            return (cell.ResourceAmount >> shift) & AmountMask;
+        }
+
+        /// <summary>写某格某种资源的丰度（内部用；外部读就行）。</summary>
+        public static void SetAmount(MapCell cell, ResourceKind kind, int amount)
+        {
+            if (cell == null) return;
+            int shift = (int)kind * AmountBits;
+            if (shift < 0 || shift >= 32) return;
+            int v = Mathf.Clamp(amount, 0, AmountMask);
+            cell.ResourceAmount = (cell.ResourceAmount & ~(AmountMask << shift)) | (v << shift);
+        }
+
         public static void Apply(MapData data, PcgResourceSettings set, PcgBiomeSettings biome)
         {
             if (data == null || data.Cells == null) return;
@@ -37,8 +66,8 @@ namespace Snowrail.Map.PCG
             for (int i = 0; i < cells.Length; i++)
             {
                 MapCell c = cells[i];
-                int bits = 0;
-                int amt = 0;
+                c.Resources = 0;
+                c.ResourceAmount = 0;
 
                 for (int r = 0; r < set.rules.Length; r++)
                 {
@@ -52,17 +81,20 @@ namespace Snowrail.Map.PCG
                     int kind = (int)rule.kind;
                     if (kind < 0 || kind >= (int)ResourceKind.Count) continue;
 
-                    bits |= 1 << kind;
+                    c.Resources |= 1 << kind;
                     int extra = 1 + (int)(Hash01(c.Index, r * 131 + 977) * rule.maxAmount);
-                    amt += Mathf.Clamp(extra, 1, rule.maxAmount);
+                    // ★ 每种资源各存各的量，不能累加成一个总数（不然查枯木会查到泥炭的数）
+                    SetAmount(c, rule.kind, Mathf.Clamp(extra, 1, rule.maxAmount));
                 }
 
-                c.Resources = bits;
-                c.ResourceAmount = amt > 0 ? amt : 0;
+                int bits = c.Resources;
                 if (bits != 0)
                 {
                     cellsWithAny++;
-                    totalAmount += amt;
+                    for (int k = 0; k < (int)ResourceKind.Count; k++)
+                    {
+                        if ((bits & (1 << k)) != 0) totalAmount += AmountOf(c, (ResourceKind)k);
+                    }
                     for (int k = 0; k < (int)ResourceKind.Count; k++)
                     {
                         if ((bits & (1 << k)) != 0) perKind[k]++;
@@ -166,7 +198,7 @@ namespace Snowrail.Map.PCG
             return (c.Resources & (1 << (int)kind)) != 0;
         }
 
-        /// <summary>这一格所有资源名（调试用）。</summary>
+        /// <summary>这一格所有资源名与各自丰度（调试用）。</summary>
         public static string Describe(MapCell c)
         {
             if (c.Resources == 0) return "无";
@@ -174,10 +206,10 @@ namespace Snowrail.Map.PCG
             for (int k = 0; k < (int)ResourceKind.Count; k++)
             {
                 if ((c.Resources & (1 << k)) == 0) continue;
-                if (sb.Length > 0) sb.Append(' ');
-                sb.Append(((ResourceKind)k).ToString());
+                if (sb.Length > 0) sb.Append("、");
+                ResourceKind kind = (ResourceKind)k;
+                sb.Append(kind.ToString()).Append('×').Append(AmountOf(c, kind));
             }
-            sb.Append(" ×").Append(c.ResourceAmount);
             return sb.ToString();
         }
     }

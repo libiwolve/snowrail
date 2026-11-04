@@ -54,9 +54,16 @@ namespace Snowrail.Map.PCG
 
             // 资源：按地形 + 群落 + 成簇噪声撒「这一格有什么」。要在 biome 之后 —— 规则按群落名筛选。
             // 同样只算数据（写 cell.Resources / cell.ResourceAmount），出模型是 ResourceLayer 的事。
-            if (settings.resource != null && settings.resource.applyOnLoad)
+            PcgResourceSettings resSet = settings.resource;
+            if (resSet == null)
             {
-                PcgResource.Apply(data, settings.resource, settings.biome);
+                // 干净环境（刚 clone、asset 丢了）不该静默跳过 —— 用代码默认规则跑一次。
+                Debug.LogWarning("[PCG] PcgSettings.resource 没挂，改用 PcgResourceSettings.CreateDefault() 兜底。");
+                resSet = PcgResourceSettings.CreateDefault();
+            }
+            if (resSet != null && resSet.applyOnLoad)
+            {
+                PcgResource.Apply(data, resSet, settings.biome);
             }
 
             var root = new GameObject(RootName);
