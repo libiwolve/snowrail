@@ -42,16 +42,39 @@ namespace Snowrail.Events.EditorTools
                 : $"[Events][Debug] 已发布并聚焦：{id}。用「打印事件列表状态」看列表，或「回应当前事件」推进。");
         }
 
-        [MenuItem(Root + "排队发布 3 条（测试多条事件并存）", false, 11)]
+        [MenuItem(Root + "排队摇 3 条（测试多条事件并存）", false, 11)]
         private static void PublishThree()
+        {
+            var events = EventSystem.Instance;
+            if (events == null) { Debug.LogWarning("[Events][Debug] 事件系统未初始化。"); return; }
+
+            for (int i = 0; i < 3; i++)
+                events.RollEvent($"debug_queue_{i + 1}");
+
+            Debug.Log("[Events][Debug] 已摇并排队 3 条事件（都不抢焦点）。用「焦点切到下一条」依次处理。");
+        }
+
+        [MenuItem(Root + "打印摇取候选表（当前世界状态）", false, 12)]
+        private static void PrintRollCandidates()
         {
             var registry = Registry();
             if (registry == null) return;
 
-            for (int i = 0; i < 3; i++)
-                registry.Publish(null, $"debug_queue_{i + 1}");
+            EventRollResult roll = registry.PreviewRoll();
+            if (roll == null)
+            {
+                Debug.LogWarning("[Events][Debug] PreviewRoll 返回 null。");
+                return;
+            }
 
-            Debug.Log("[Events][Debug] 已排队 3 条事件（都不抢焦点）。用「焦点切到下一条」依次处理。");
+            if (!roll.HasHit)
+            {
+                Debug.LogWarning($"[Events][Debug] 摇不到：{roll.Reason}（排除：{roll.DescribeExcluded()}）\n{roll.DescribeCandidates()}");
+                return;
+            }
+
+            Debug.Log($"[Events][Debug] 候选 {roll.IncludedCount}/{roll.Candidates.Count}，总权重 {roll.TotalWeight:0.###}，" +
+                      $"本次会选中「{roll.Story.DisplayNameOrId}」\n{roll.DescribeCandidates()}");
         }
 
         [MenuItem(Root + "焦点切到下一条", false, 20)]

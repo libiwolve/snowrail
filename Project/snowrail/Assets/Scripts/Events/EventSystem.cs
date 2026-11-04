@@ -363,12 +363,16 @@ namespace Snowrail.Events
                 return null;
             }
 
-            EventStory story = string.IsNullOrEmpty(storyId) ? PickStory() : _library.FindStory(storyId);
+            if (string.IsNullOrEmpty(storyId))
+            {
+                Debug.LogWarning("[Events] 发布被拒绝：storyId 为空。要随机摇一条请调 RollEvent()。");
+                return null;
+            }
+
+            EventStory story = _library.FindStory(storyId);
             if (story == null)
             {
-                Debug.LogWarning(string.IsNullOrEmpty(storyId)
-                    ? "[Events] 发布被拒绝：当前区域/地形没有可用的剧情。"
-                    : $"[Events] 发布被拒绝：找不到剧情「{storyId}」。已有：{DescribeStoryIds()}");
+                Debug.LogWarning($"[Events] 发布被拒绝：找不到剧情「{storyId}」。已有：{DescribeStoryIds()}");
                 return null;
             }
 
@@ -389,6 +393,83 @@ namespace Snowrail.Events
             ChainStarted?.Invoke(runtime.InstanceId);
             MarkChanged();
             return runtime.InstanceId;
+        }
+
+        /// <summary>
+        /// ★ 摇事件：遍历全部剧情，按 权重 = d × 区域 × 时段 × 天气 抽一份并发布（**不抢焦点**）。
+        /// 这是唯一公开的"摇"入口：其他系统要随机事件都调它。
+        /// 摇不到（库空 / 全 0 权重 / 并发满 / 取不到世界状态）返回 null，原因进日志。
+        /// </summary>
+        public string RollEvent(string sourceNodeId = null)
+        {
+            SyncClock();
+            if (!EnsureReady()) return null;
+
+            int pending = CountPending();
+            if (_maxConcurrentEvents > 0 && pending >= _maxConcurrentEvents)
+            {
+                Debug.LogWarning($"[Events] 摇取被拒绝：同时存在的事件已达上限 {_maxConcurrentEvents} 条（当前 {pending} 条）。");
+                return null;
+            }
+
+            EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
+            if (!stateReady) return null;
+
+            EventRollResult roll = EventRoller.Roll(_library.Stories, snapshot, () => UnityEngine.Random.value);
+
+            if (!roll.HasHit)
+            {
+                Debug.LogWarning($"[Events] 摇取失败：{snapshot} → {roll.Reason}（排除：{roll.DescribeExcluded()}）");
+                return null;
+            }
+
+            Debug.Log($"[Events] 摇取：{snapshot} → 候选 {roll.IncludedCount}/{roll.Candidates.Count}，" +
+                      $"总权重 {roll.TotalWeight:0.##}，选中「{roll.Story.DisplayNameOrId}」" +
+                      $"（w={HitWeight(roll):0.##} = {EventWeightCalculator.Describe(roll.Story.RollingWeight, snapshot)}）");
+
+            return Publish(roll.Story.StoryId, sourceNodeId);
+        }
+
+        /// <summary>只算不发：给调试菜单 / 事件预览用。</summary>
+        public EventRollResult PreviewRoll()
+        {
+            SyncClock();
+
+            var failed = new EventRollResult();
+            if (!EnsureReady()) { failed.Reason = "事件系统还没准备好。"; return failed; }
+
+            EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
+            if (!stateReady) { failed.Reason = "取不到世界状态（GameState 缺失）。"; return failed; }
+
+            return EventRoller.Roll(_library.Stories, snapshot, () => UnityEngine.Random.value);
+        }
+
+        private static float HitWeight(EventRollResult roll)
+        {
+            for (int i = 0; i < roll.Candidates.Count; i++)
+            {
+                if (ReferenceEquals(roll.Candidates[i].Story, roll.Story)) return roll.Candidates[i].Weight;
+            }
+            return 0f;
+        }
+
+        /// <summary>
+        /// 取一次世界快照。★ 取不到就不摇（不兜底成"默认区域 / 12 点"）：
+        /// 那样日志里的"为什么抽到这个"就没法解释了。
+        /// </summary>
+        private EventWorldSnapshot CaptureSnapshot(out bool ready)
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null || manager.State.World == null)
+            {
+                Debug.LogWarning("[Events] 摇取被拒绝：取不到 GameState（还在启动阶段？）。");
+                ready = false;
+                return default;
+            }
+
+            WorldState world = manager.State.World;
+            ready = true;
+            return new EventWorldSnapshot(world.CurrentRegion, world.HourOfDay, world.Weather);
         }
 
         /// <summary>把焦点切到某条事件。原来正在回应的那条会"停靠"回 Published 并收回临时牌。</summary>
@@ -669,15 +750,19 @@ namespace Snowrail.Events
         public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
 
         /// <summary>
-        /// ★ 开链：来源节点 id + 指定剧情（为空则按区域/地形自动挑）。
+        /// ★ 开链：来源节点 id + 指定剧情。
+        /// storyId 为空 → 走 RollEvent（按权重摇一份）；非空 → 直接发指定剧情。
         /// 探路调用只传一个参数，行为不变。
         /// </summary>
         public string StartChain(string sourceNodeId, string storyId = null)
         {
             SyncClock();
+            if (!EnsureReady()) return null;
 
-            string id = Publish(storyId, sourceNodeId);
-            if (id == null) return null;
+            string id = string.IsNullOrEmpty(storyId)
+                ? RollEvent(sourceNodeId)
+                : Publish(storyId, sourceNodeId);
+            if (string.IsNullOrEmpty(id)) return null;
 
             StoryRuntime active = ActiveInstance;
             if (active == null) Activate(Get(id));
@@ -752,26 +837,6 @@ namespace Snowrail.Events
             }
         }
 
-        /// <summary>按"区域 + 地形"取事件牌池（保留旧语义：用于行驶突发事件 roll 牌）。</summary>
-        public IReadOnlyList<CardData> GetEventPool(RegionType region, TerrainType terrain)
-        {
-            SyncClock();
-            if (!EnsureReady()) return Array.Empty<CardData>();
-
-            var result = new List<CardData>();
-            IReadOnlyList<CardData> cards = _deck.EventCards;
-            for (int i = 0; i < cards.Count; i++)
-            {
-                CardData card = cards[i];
-                if (card == null || !card.IsValid || card.Kind != CardKind.Event) continue;
-                if (!Allows(card.AllowedRegions, region)) continue;
-                if (!Allows(card.AllowedTerrains, terrain)) continue;
-                result.Add(card);
-            }
-
-            return result;
-        }
-
         /// <summary>乙·停车动作牌（不是事件牌）。</summary>
         public IReadOnlyList<CardData> RequestStopActions(HexCoord hex)
         {
@@ -792,34 +857,31 @@ namespace Snowrail.Events
         }
 
         /// <summary>
-        /// 甲·行驶突发事件：抽一张事件牌交给展示通道。
-        /// ★ 第 1 层"什么时候 roll"与第 2 层"池子怎么随状态变化"仍待定，这里不发明触发规则。
+        /// 甲·行驶突发事件：**薄封装**。
+        /// 摇取已统一到 <see cref="RollEvent"/>；这里保留只为兼容 EventCardSlideInView
+        /// （别人写的 F9 演示件，本次不改它）。
+        /// ★ 触发时机仍未定 —— 目前只有调试/沙盒会调。
         /// </summary>
         public CardData RollTravelEvent()
         {
-            SyncClock();
-            if (!EnsureReady()) return null;
+            string id = RollEvent();
+            if (string.IsNullOrEmpty(id)) return null;
 
-            RegionType region = CurrentRegion();
-            TerrainType terrain = CurrentTerrain();
-
-            IReadOnlyList<CardData> pool = GetEventPool(region, terrain);
-            if (pool.Count == 0)
+            CardData card = EntryCardOf(Get(id));
+            if (card == null)
             {
-                Debug.LogWarning($"[Events] 行驶事件 roll 失败：区域 {region} + 地形 {terrain} 的牌池是空的。");
+                Debug.LogWarning($"[Events] 行驶事件摇到了 {id}，但入口模块没有出示卡牌，不弹窗。");
                 return null;
             }
-
-            CardData card = pool[UnityEngine.Random.Range(0, pool.Count)];
 
             if (TravelEventPresenter != null)
             {
                 TravelEventPresenter(card);
-                Debug.Log($"[Events] 行驶事件 roll 到「{Name(card)}」，已交给展示通道。");
+                Debug.Log($"[Events] 行驶事件摇到「{Name(card)}」，已交给展示通道。");
             }
             else
             {
-                Debug.Log($"[Events] 行驶事件 roll 到「{Name(card)}」，" +
+                Debug.Log($"[Events] 行驶事件摇到「{Name(card)}」，" +
                           "但没有任何展示通道登记（EventSystem.TravelEventPresenter 为空），只 roll 不弹。");
             }
 
@@ -941,17 +1003,6 @@ namespace Snowrail.Events
             return TerrainType.Snowfield;
         }
 
-        /// <summary>按区域/地形挑一份剧情（都不限的排前面）。</summary>
-        private EventStory PickStory()
-        {
-            if (_library == null || _library.Count == 0) return null;
-
-            List<EventStory> pool = _library.StoriesFor(CurrentRegion(), CurrentTerrain());
-            if (pool.Count == 0) return null;
-
-            return pool[UnityEngine.Random.Range(0, pool.Count)];
-        }
-
         private string DescribeStoryIds()
         {
             if (_library == null || _library.Count == 0) return "(没有任何剧情)";
@@ -974,16 +1025,6 @@ namespace Snowrail.Events
         {
             if (runtime == null) return null;
             return runtime.CurrentModule is EventNode node ? LookupCard(node.Card) : null;
-        }
-
-        private static bool Allows<T>(IList<T> allowed, T value) where T : struct
-        {
-            if (allowed == null || allowed.Count == 0) return true;
-            for (int i = 0; i < allowed.Count; i++)
-            {
-                if (allowed[i].Equals(value)) return true;
-            }
-            return false;
         }
 
         private static string Name(CardData card)

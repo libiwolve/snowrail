@@ -51,20 +51,6 @@ namespace Snowrail.Events
         }
 
         /// <summary>
-        /// 这个区域 + 地形能抽到哪些剧情（按 <see cref="EventStory.Allows"/> 过滤）。
-        /// 剧情没写 allowedRegions / allowedTerrains 就当"哪里都能出"。
-        /// </summary>
-        public List<EventStory> StoriesFor(RegionType region, TerrainType terrain)
-        {
-            var result = new List<EventStory>(_stories.Count);
-            for (int i = 0; i < _stories.Count; i++)
-            {
-                if (_stories[i].Allows(region, terrain)) result.Add(_stories[i]);
-            }
-            return result;
-        }
-
-        /// <summary>
         /// 加一份剧情。StoryId 为空或重复时拒绝并返回 false（错误记进 <see cref="Errors"/>）。
         /// </summary>
         public bool Add(EventStory story)
