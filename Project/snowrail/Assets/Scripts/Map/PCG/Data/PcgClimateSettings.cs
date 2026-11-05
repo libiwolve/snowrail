@@ -81,8 +81,14 @@ namespace Snowrail.Map.PCG
         [Tooltip("面积小于这个格数的湖当成水洼：不管圈数，直接冻实")]
         public int smallLakeArea = 12;
 
-        [Tooltip("湖「冻到第几圈」的公式：round(冷度 × (最大圈数 + 这个值))。调大 ⇒ 冻得更深")]
-        public float lakeRingExtra = 1.35f;
+        [Tooltip("湖「冻到第几圈」的公式：round(冷度 × (最大圈数 + 这个值))。调大 ⇒ 冻得更深。★ 2026-11-03 从 1.35 降到 0.15：原来 1.35 会把冻圈推到最大圈数之外，整片湖冻实、一棵水洞都没有")]
+        public float lakeRingExtra = 0.15f;
+
+        [Tooltip("★ 面积 ≥ 这个格数的湖，湖心才留水洞；比它小的湖不保底、该冻就冻实（小水洼本来就是一坨冰）。和 smallLakeArea 一起构成三档：< smallLakeArea 水洼冻实 / 中间档按冻圈公式算 / ≥ 这个值 湖心留 lakeOpenRings 圈敞水")]
+        public int lakeOpenArea = 60;
+
+        [Tooltip("★ 大湖（面积 ≥ lakeOpenArea）的湖心至少留几圈敞水（0 = 不保底，可能整湖冻实）。现实里大湖岸边先冻、湖心最后冻")]
+        public int lakeOpenRings = 2;
 
         [Tooltip("每个湖额外的温度抖动（±℃，同温的两个湖也会冻得不一样）")]
         public float lakeTempJitter = 1.5f;

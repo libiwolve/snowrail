@@ -1,14 +1,26 @@
 {
   "storyId": "example_boar",
   "displayName": "示例：雪地里的野猪",
-  "entryModuleId": 1,
-  "allowedRegions": [],
-  "allowedTerrains": [],
+  "entryModuleId": 10,
+
+  "rollingWeight": {
+    "base": 1,
+    "regions": { "Wilderness": 1.5, "Settlement": 0 },
+    "times": { "Night": 2 },
+    "weathers": { "Snowstorm": 2 }
+  },
 
   "varsInt": { "hunted": false, "maxSteps": 20 },
   "varsStr": { "note": "示例剧情，用来跑通 JSON 管线" },
 
   "modules": [
+    {
+      "id": 10,
+      "kind": "node",
+      "label": "撞见野猪",
+      "card": "event_wilderness_mountain",
+      "next": 1
+    },
     {
       "id": 1,
       "kind": "demand",

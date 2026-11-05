@@ -69,6 +69,19 @@ namespace Snowrail.UI
         public Color CardColorRewards = new Color(1.00f, 0.95f, 0.78f, 0.97f);
         public Color InkColor = new Color(0.10f, 0.11f, 0.14f, 1f);
 
+        [Header("入场动画（参数与 EventCardSlideInView 对齐，保证手感只有一处来源）")]
+        [Tooltip("新卡从上方滑到位的时长（秒）。")]
+        public float EntranceDuration = 0.45f;
+
+        [Tooltip("起步位置比最终位置高多少像素。")]
+        public float EntranceRise = 420f;
+
+        [Tooltip("淡入时长（秒）。0 = 不淡入。")]
+        public float EntranceFadeDuration = 0.18f;
+
+        [Tooltip("滑入缓动：x = 归一化时间，y = 归一化位移。")]
+        public AnimationCurve EntranceEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
         [Header("调试")]
         public bool Log = true;
 
@@ -85,6 +98,9 @@ namespace Snowrail.UI
         private readonly List<string> _scratchIds = new List<string>();       // 复用的小缓冲，避免每次分配
         private readonly List<IEventSnapshot> _visible = new List<IEventSnapshot>();
 
+        /// <summary>正在播入场动画的卡（★ 用 Update 推进，不用协程：协程会在组件禁用/未激活时静默不跑）。</summary>
+        private readonly List<CardRefs> _entering = new List<CardRefs>();
+
         private static Font _uiFont;
 
         /// <summary>一张卡的几个引用（避免每次 GetComponentInChildren）。</summary>
@@ -96,6 +112,21 @@ namespace Snowrail.UI
             public Image Icon;
             public Text Title;
             public Text Description;
+
+            /// <summary>淡入用；入场动画期间由协程写 alpha。</summary>
+            public CanvasGroup Group;
+
+            /// <summary>正在播入场动画（此时 ApplyCard 不要改 anchoredPosition，否则会打断它）。</summary>
+            public bool Entering;
+
+            /// <summary>入场动画的起点（终点 - 上方偏移）。</summary>
+            public Vector2 EnterStart;
+
+            /// <summary>入场动画已经跑了多少秒。</summary>
+            public float EnterElapsed;
+
+            /// <summary>入场动画的终点（= index * StepX）。index 变化时跟着走。</summary>
+            public Vector2 TargetPosition;
         }
 
         // ---------------------------------------------------------------------
@@ -194,13 +225,18 @@ namespace Snowrail.UI
             for (int i = 0; i < _visible.Count; i++)
             {
                 var snap = _visible[i];
-                if (!_cards.TryGetValue(snap.InstanceId, out var card) || card.Root == null)
+                bool isNew = !_cards.TryGetValue(snap.InstanceId, out var card) || card.Root == null;
+                if (isNew)
                 {
                     card = BuildCard(snap.InstanceId);
                     _cards[snap.InstanceId] = card;
                 }
 
                 ApplyCard(card, snap, i);
+
+                // ★ 只有新建的卡播入场动画。已有卡不重播；"前面有卡被移除导致 index 前移"也不播，
+                //   否则列表一变就集体滑动，像在发牌。
+                if (isNew) BeginEntrance(card);
             }
 
             // ④ 容器宽度**固定**（按 MaxCards 算），张数变化时不动 ⇒ 新卡往右长、旧卡不左移。
@@ -218,6 +254,7 @@ namespace Snowrail.UI
 
             refs.Root = new GameObject("Card_" + instanceId, typeof(RectTransform));
             refs.Rt = (RectTransform)refs.Root.transform;
+            refs.Group = refs.Root.AddComponent<CanvasGroup>();
             refs.Rt.SetParent(_pileRoot, false);
             refs.Rt.anchorMin = refs.Rt.anchorMax = new Vector2(0f, 1f);   // 容器左上角起排
             refs.Rt.pivot = new Vector2(0f, 1f);
@@ -264,7 +301,11 @@ namespace Snowrail.UI
         private void ApplyCard(CardRefs card, IEventSnapshot snap, int index)
         {
             // 排列：同一高度，纯横向 + sibling 递增（z 轴压叠）
-            card.Rt.anchoredPosition = new Vector2(index * StepX, 0f);
+            card.TargetPosition = new Vector2(index * StepX, 0f);
+
+            // ★ 入场动画期间位置由协程接管，这里不能写，否则第一帧就被拽到终点。
+            if (!card.Entering) card.Rt.anchoredPosition = card.TargetPosition;
+
             card.Rt.SetSiblingIndex(index);
 
             CardData data = snap.Blueprint != null ? snap.Blueprint : snap.CurrentCard;
@@ -284,6 +325,64 @@ namespace Snowrail.UI
             }
 
             card.Bg.color = StatusColor(snap.Status);
+        }
+
+        /// <summary>
+        /// 开始入场动画：从上方 <see cref="EntranceRise"/> 处滑到自己的槽位，同时淡入。
+        /// ★ 参数与 <c>EventCardSlideInView</c> 对齐（0.45s / 420px / 0.18s），手感只有一处来源。
+        /// ★ 落地后**常驻**：不淡出、不消失、不需要玩家点击 —— 这是牌堆的卡，不是弹窗。
+        /// ★ 推进在 <see cref="Update"/> 里做，不用协程。
+        /// </summary>
+        private void BeginEntrance(CardRefs card)
+        {
+            if (card == null || card.Rt == null) return;
+
+            card.Entering = true;
+            card.EnterElapsed = 0f;
+            card.EnterStart = card.TargetPosition + new Vector2(0f, Mathf.Max(0f, EntranceRise));
+
+            card.Rt.anchoredPosition = card.EnterStart;
+            if (card.Group != null) card.Group.alpha = EntranceFadeDuration > 0f ? 0f : 1f;
+
+            if (!_entering.Contains(card)) _entering.Add(card);
+
+            if (Log) Debug.Log($"[Events][UI] 卡片入场：{card.Root.name}（{EntranceDuration:0.##}s）");
+        }
+
+        private void Update()
+        {
+            if (_entering.Count == 0) return;
+
+            float dt = Time.unscaledDeltaTime;   // 弹窗/暂停期间 timeScale 可能是 0
+            float duration = Mathf.Max(0.0001f, EntranceDuration);
+
+            for (int i = _entering.Count - 1; i >= 0; i--)
+            {
+                CardRefs card = _entering[i];
+                if (card == null || card.Rt == null)
+                {
+                    _entering.RemoveAt(i);
+                    continue;
+                }
+
+                card.EnterElapsed += dt;
+                float t = Mathf.Clamp01(card.EnterElapsed / duration);
+
+                // 终点每帧重读：期间可能有别的卡消失导致 index 前移
+                float eased = EntranceEase != null ? EntranceEase.Evaluate(t) : t;
+                card.Rt.anchoredPosition = Vector2.LerpUnclamped(card.EnterStart, card.TargetPosition, eased);
+
+                if (card.Group != null && EntranceFadeDuration > 0f)
+                    card.Group.alpha = Mathf.Clamp01(card.EnterElapsed / EntranceFadeDuration);
+
+                if (t >= 1f)
+                {
+                    card.Rt.anchoredPosition = card.TargetPosition;
+                    if (card.Group != null) card.Group.alpha = 1f;
+                    card.Entering = false;
+                    _entering.RemoveAt(i);
+                }
+            }
         }
 
         private Color StatusColor(EventStatus status)

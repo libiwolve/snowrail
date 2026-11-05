@@ -76,6 +76,7 @@ namespace Snowrail.Events
 
             ValidateModuleIds(story, at, report);
             ValidateEntry(story, at, report);
+            ValidateRollingWeight(story, at, report);
 
             for (int i = 0; i < story.Modules.Count; i++)
             {
@@ -128,7 +129,80 @@ namespace Snowrail.Events
             }
 
             if (story.FindModule(story.EntryModuleId) == null)
+            {
                 report.Error($"{at}：entryModuleId = {story.EntryModuleId}，但没有任何模块用这个 id。");
+                return;
+            }
+
+            // ★ 入口必须是 node：事件列表拿"入口模块出示的牌"当封面（EventSystem.EntryCardOf），
+            //   入口是 demand / settlement 时封面为空，牌堆上就是一张白牌。
+            if (!(story.Entry is EventNode))
+                report.Error($"{at}：入口模块 #{story.EntryModuleId} 不是 node 模块。" +
+                             "（事件列表用入口出示的牌做封面，入口必须是事件节点）");
+        }
+
+        // =====================================================================
+        //  出现权重
+        // =====================================================================
+
+        /// <summary>系数超过这个值只提醒，不阻断（作者可能真想要夸张的偏向）。</summary>
+        private const float AdvisedMaxFactor = 10f;
+
+        private static void ValidateRollingWeight(EventStory story, string at, ValidationReport report)
+        {
+            EventRollingWeight weight = story.RollingWeight;
+            if (weight == null)
+            {
+                report.Error($"{at}：rollingWeight 为空。");
+                return;
+            }
+
+            if (!weight.Present) return;   // 没写 = 全 1，合法
+
+            WarnIfTooLarge(weight.Base, $"{at} → rollingWeight.base", report);
+
+            foreach (KeyValuePair<RegionType, float> pair in weight.Regions)
+                WarnIfTooLarge(pair.Value, $"{at} → rollingWeight.regions[{pair.Key}]", report);
+            foreach (KeyValuePair<EventTimeOfDay, float> pair in weight.Times)
+                WarnIfTooLarge(pair.Value, $"{at} → rollingWeight.times[{pair.Key}]", report);
+            foreach (KeyValuePair<WeatherType, float> pair in weight.Weathers)
+                WarnIfTooLarge(pair.Value, $"{at} → rollingWeight.weathers[{pair.Key}]", report);
+
+            if (weight.IsAllDefault)
+                report.Warning($"{at}：rollingWeight 段写了但全是默认值（等于没配）。");
+
+            if (!HasAnyPositiveCombination(weight))
+                report.Warning($"{at}：四维乘积恒为 0 → 永远摇不到" +
+                               "（若 base = 0 是有意的“只靠指定发布”，可忽略）。");
+        }
+
+        private static void WarnIfTooLarge(float value, string where, ValidationReport report)
+        {
+            if (value > AdvisedMaxFactor)
+                report.Warning($"{where}：系数 {value} 偏大（建议 0.1~5），相乘后容易失控。");
+        }
+
+        /// <summary>遍历 区域 × 时段 × 天气（9×2×8 = 144），看是否存在权重 &gt; 0 的组合。</summary>
+        private static bool HasAnyPositiveCombination(EventRollingWeight weight)
+        {
+            if (!(weight.Base > 0f)) return false;
+
+            foreach (RegionType region in Enum.GetValues(typeof(RegionType)))
+            {
+                if (!(weight.RegionFactor(region) > 0f)) continue;
+
+                foreach (EventTimeOfDay time in Enum.GetValues(typeof(EventTimeOfDay)))
+                {
+                    if (!(weight.TimeFactor(time) > 0f)) continue;
+
+                    foreach (WeatherType weather in Enum.GetValues(typeof(WeatherType)))
+                    {
+                        if (weight.WeatherFactor(weather) > 0f) return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         // =====================================================================
