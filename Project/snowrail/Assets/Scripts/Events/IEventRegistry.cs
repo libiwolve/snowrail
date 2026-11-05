@@ -127,6 +127,12 @@ namespace Snowrail.Events
         string Publish(string storyId, string sourceNodeId = null, float timeToLive = EventSystem.DefaultTimeToLiveSeconds);
 
         /// <summary>
+        /// 只算不发：按当前世界状态算一遍权重，返回候选表（含被排除的与总权重）。
+        /// 给调试菜单 / 事件预览用；不改变任何状态。
+        /// </summary>
+        EventRollResult PreviewRoll();
+
+        /// <summary>
         /// 把焦点切到某条事件（玩家点了界面上的某一条）。
         /// 原本正在回应中的那条会"停靠"回 Published，并收回它的临时行动牌。
         /// </summary>

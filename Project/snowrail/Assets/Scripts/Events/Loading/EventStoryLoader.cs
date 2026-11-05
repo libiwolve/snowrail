@@ -69,9 +69,9 @@ namespace Snowrail.Events
                 StoryId = Str(root, "storyId", where, errors),
                 DisplayName = Str(root, "displayName", where, errors),
                 EntryModuleId = IntOpt(root, "entryModuleId", where, errors) ?? 0,
-                AllowedRegions = ParseEnums<RegionType>(root, "allowedRegions", where, errors),
-                AllowedTerrains = ParseEnums<TerrainType>(root, "allowedTerrains", where, errors),
+                RollingWeight = ParseRollingWeight(root, where, errors),
             };
+            RejectLegacyFilterFields(root, where, errors);
             result.Vars = ParseVarSet(root, where, errors);
 
             JArray modules = root["modules"] as JArray;
@@ -314,6 +314,93 @@ namespace Snowrail.Events
         // =====================================================================
         //  状态表
         // =====================================================================
+
+        // =====================================================================
+        //  出现权重（rollingWeight）
+        // =====================================================================
+
+        /// <summary>旧字段已删除：写了就报错（不静默忽略，否则作者会以为它还生效）。</summary>
+        private static void RejectLegacyFilterFields(JObject root, string where, List<string> errors)
+        {
+            if (root["allowedRegions"] != null)
+                errors.Add($"{where}：allowedRegions 已删除，改用 rollingWeight.regions（写 0 = 不出现）。");
+
+            if (root["allowedTerrains"] != null)
+                errors.Add($"{where}：allowedTerrains 已删除（地形不参与摇取），条件请写进 rollingWeight。");
+        }
+
+        /// <summary>解析剧情顶层的 <c>rollingWeight</c> 段。整段缺失 = 全 1（所有剧情等概率）。</summary>
+        private static EventRollingWeight ParseRollingWeight(JObject root, string where, List<string> errors)
+        {
+            var weight = new EventRollingWeight();
+            if (!(root["rollingWeight"] is JObject o)) return weight;
+
+            weight.Present = true;
+            string w = $"{where}.rollingWeight";
+
+            weight.Base = FloatOpt(o, "base", w, errors) ?? 1f;
+            if (weight.Base < 0f)
+                errors.Add($"{w}.base：基础概率不能为负（{weight.Base}）。");
+
+            int explicitKeys = 0;
+            weight.DefaultRegion = ParseFactorTable(o, "regions", w, weight.Regions, ref explicitKeys, errors);
+            weight.DefaultTime = ParseFactorTable(o, "times", w, weight.Times, ref explicitKeys, errors);
+            weight.DefaultWeather = ParseFactorTable(o, "weathers", w, weight.Weathers, ref explicitKeys, errors);
+            weight.ExplicitKeyCount = explicitKeys;
+
+            return weight;
+        }
+
+        /// <summary>
+        /// 解析一张系数表：<c>{ "*": 0, "Mine": 1.5 }</c>。
+        /// 返回该维默认值（"*"），并把键写进 <paramref name="table"/>。
+        /// ★ 枚举名解析**忽略大小写**，与 <see cref="ParseEnums{TEnum}"/> 保持一致。
+        /// </summary>
+        private static float ParseFactorTable<TEnum>(JObject owner, string name, string where,
+                                                     Dictionary<TEnum, float> table, ref int explicitKeys,
+                                                     List<string> errors)
+            where TEnum : struct, Enum
+        {
+            if (!(owner[name] is JObject o)) return 1f;
+
+            float defaultValue = 1f;
+            foreach (KeyValuePair<string, JToken> pair in o)
+            {
+                string at = $"{where}.{name}[\"{pair.Key}\"]";
+
+                if (!(pair.Value.Type == JTokenType.Float || pair.Value.Type == JTokenType.Integer))
+                {
+                    errors.Add($"{at}：应该是数字（实际 {pair.Value.Type}）。");
+                    continue;
+                }
+
+                float value = pair.Value.Value<float>();
+
+                if (pair.Key == "*")
+                {
+                    defaultValue = value;
+                    explicitKeys++;
+                    continue;
+                }
+
+                if (!Enum.TryParse(pair.Key, true, out TEnum key) || !Enum.IsDefined(typeof(TEnum), key))
+                {
+                    errors.Add($"{at}：不是合法的 {typeof(TEnum).Name}。");
+                    continue;
+                }
+
+                if (value < 0f)
+                {
+                    errors.Add($"{at}：系数不能为负（{value}）。");
+                    continue;
+                }
+
+                table[key] = value;
+                explicitKeys++;
+            }
+
+            return defaultValue;
+        }
 
         private static VarSet ParseVarSet(JObject owner, string where, List<string> errors)
         {

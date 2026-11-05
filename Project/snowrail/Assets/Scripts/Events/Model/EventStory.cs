@@ -1,7 +1,7 @@
 // =============================================================================
 // EventStory.cs - 一份剧本（纯 POCO，从外部 JSON 载入）
 //
-// 【是什么】模块表 + 入口 + 剧情级状态表 + 上场筛选条件。
+// 【是什么】模块表 + 入口 + 剧情级状态表 + 出现权重。
 //   一个 JSON 文件 = 一份剧本 = 一个 EventStory 实例。
 //
 // 【为什么不是 ScriptableObject】
@@ -33,13 +33,10 @@ namespace Snowrail.Events
         public int EntryModuleId;
 
         /// <summary>
-        /// 上场筛选：只在这些区域出现。空列表 = 不限。
-        /// 对应旧模型卡牌上的 <c>CardData.AllowedRegions</c>。
+        /// 出现倾向：权重 = Base × 区域 × 时段 × 天气。
+        /// ★ 这是**唯一**的筛选/权重配置；旧的 allowedRegions / allowedTerrains 已删除。
         /// </summary>
-        public List<RegionType> AllowedRegions = new List<RegionType>();
-
-        /// <summary>上场筛选：只在这些地形出现。空列表 = 不限。</summary>
-        public List<TerrainType> AllowedTerrains = new List<TerrainType>();
+        public EventRollingWeight RollingWeight = new EventRollingWeight();
 
         /// <summary>
         /// 剧情级状态**初值**。运行期会复制一份到 EventRuntime.StoryVars，
@@ -83,22 +80,6 @@ namespace Snowrail.Events
 
         /// <summary>入口模块。找不到返回 null（配错，载入校验会报）。</summary>
         public EventModule Entry => FindModule(EntryModuleId);
-
-        /// <summary>这个区域 + 地形能不能抽到本剧情。空列表 = 不限。</summary>
-        public bool Allows(RegionType region, TerrainType terrain)
-        {
-            return AllowsValue(AllowedRegions, region) && AllowsValue(AllowedTerrains, terrain);
-        }
-
-        private static bool AllowsValue<T>(List<T> allowed, T value) where T : struct
-        {
-            if (allowed == null || allowed.Count == 0) return true;
-            for (int i = 0; i < allowed.Count; i++)
-            {
-                if (allowed[i].Equals(value)) return true;
-            }
-            return false;
-        }
 
         public string DisplayNameOrId =>
             !string.IsNullOrEmpty(DisplayName) ? DisplayName :
