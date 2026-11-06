@@ -43,8 +43,8 @@ namespace Snowrail.Core
         // ---------------------------------------------------------------------
 
         [Header("UI 层（[UILayer] 画布）")]
-        [Tooltip("画布排序值。要低于转场黑幕（黑幕是 32767），否则黑幕盖不住 UI。")]
-        public int LayerSortingOrder = 100;
+        [Tooltip("画布排序值。要低于转场黑幕，否则黑幕盖不住 UI。默认 UISortingOrder.UILayer。")]
+        public int LayerSortingOrder = UISortingOrder.UILayer;
 
         [Tooltip("参考分辨率：CanvasScaler 按它等比缩放所有 UI。")]
         public Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
@@ -178,9 +178,11 @@ namespace Snowrail.Core
         //  IUISystem —— 本轮只是占位（等 UI 同学按 Figma 填）
         // ---------------------------------------------------------------------
 
-        /// <summary>TODO（UI 同学）：事件牌弹窗提醒（策划书 11）。</summary>
-        public void ShowEventCard(CardData card) =>
-            Debug.LogWarning("[UIManager] ShowEventCard 还没实现 —— 事件牌弹不出来。等 UI 同学按 Figma 填。");
+        /// <summary>
+        /// 事件牌的提醒已经归 `UI/EventPile` 的 <c>EventPileView</c>（右上角牌堆，
+        /// 自己订阅 <c>IEventRegistry.Changed</c> 重画）——**这里不再有任何入口**，
+        /// 2026-10-21 把原来的空方法尸体删了（它会让人以为这条路径还在工作）。
+        /// </summary>
 
         /// <summary>TODO（UI 同学）：结算画面。</summary>
         public void ShowSettlement(string summaryId) =>

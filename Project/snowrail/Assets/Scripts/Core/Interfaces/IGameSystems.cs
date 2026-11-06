@@ -51,6 +51,23 @@ namespace Snowrail.Core
 
         /// <summary>把逻辑格坐标转成世界坐标（表现层用；给列车/摄像机定位）。</summary>
         bool TryGetWorldPosition(HexCoord hex, out float x, out float y, out float z);
+
+        // —— 资源（2026-11-04 补）——
+        // 事件系统挑牌时要问「这格能捡到什么」，比如"温泉旁边有枯木"才能生火。
+        // 这几格的数据由 Map/PCG 的资源层写进 MapCell，地图只负责如实回答。
+
+        /// <summary>
+        /// 查询某格的资源位掩码：第 n 位（<c>1 &lt;&lt; n</c>）= 第 n 种资源存在，0 = 什么都没有。
+        /// ★ 故意返回 int 而不是 <see cref="ResourceKind"/> —— ResourceKind 是种类下标（0,1,2…），
+        ///   不是 [Flags] 枚举，直接透传会让人以为能按枚举名比较。要判断某一种请用 HasResource。
+        /// </summary>
+        int GetResources(HexCoord hex);
+
+        /// <summary>该格有没有某种资源。</summary>
+        bool HasResource(HexCoord hex, ResourceKind kind);
+
+        /// <summary>该格某种资源的丰度 1~5；没有这种资源返回 0。</summary>
+        int GetResourceAmount(HexCoord hex, ResourceKind kind);
     }
 
     // =========================================================================
@@ -182,40 +199,38 @@ namespace Snowrail.Core
     // =========================================================================
     public interface IEventSystem : IGameSystem
     {
-        /// <summary>按"区域 + 地形"取出可用的事件牌池（策划书 4.1 / 图2）。</summary>
-        IReadOnlyList<CardData> GetEventPool(RegionType region, TerrainType terrain);
-
-        /// <summary>
-        /// ★【乙·停车动作牌】列车停稳后调用：返回「下车 / 休息」这类**动作牌**（图2）。
-        /// ⚠️ 这是给玩家选的"接下来干什么"，**不是事件牌**——别和下面的突发事件混了。
-        /// </summary>
+        /// <summary>乙·停车动作牌（不是事件牌）。</summary>
         IReadOnlyList<CardData> RequestStopActions(HexCoord hex);
 
         /// <summary>
-        /// ⚠️【甲·行驶途中的突发事件】—— **触发时机待定**（2026-09-17 群内待讨论）。
-        ///
-        /// 已定的部分：列车在开的时候会随机冒出一张事件牌（弹窗悬挂），玩家按事件属性选择处理，
-        ///             处理完回到车厢（策划书 2.1）。
-        /// 待定的部分：**怎么触发**（第 1 层）与**牌池怎么随列车 / 人物状态变化**（第 2 层）。
-        ///   候选方案（主美/主设计师想法）：按【列车参数 + 人物参数】调整可用事件牌库，再从牌库里随机 roll。
-        ///   例：某人上车前一次冒险受了伤 → 牌库加入「伤口恶化」→ 随机到就弹。
-        ///
-        /// ★ 已实现的是第 3 层「roll 到之后怎么处理」：抽一张 Kind = Event 的牌交给展示通道
-        ///   EventSystem.TravelEventPresenter（UI 在自己的 OnEnable 里登记，见
-        ///   Assets/Scripts/UI/EventCard/EventCardSlideInView.cs）；没人登记就只 roll 不弹，并打一条日志。
-        /// ★ 第 1 层「什么时候 roll」与第 2 层「牌池怎么随状态变化」群内讨论定了再补 ——
-        ///   在那之前**谁调用本方法不要自己发明触发规则**。
+        /// ★【摇事件】**唯一公开的摇取入口**：遍历全部剧情，按
+        /// 权重 = 基础 × 区域 × 时段 × 天气 抽一份并发布。
+        /// <para>不抢焦点（要触发就让玩家马上处理，进 <see cref="StartChain"/>）；</para>
+        /// <para>摇不到（库空 / 全 0 权重 / 并发已满 / 取不到世界状态）返回 null，原因进日志。</para>
         /// </summary>
-        CardData RollTravelEvent();   // 已实现：抽牌 → TravelEventPresenter；触发时机待定
+        /// <param name="sourceNodeId">来源标记（探险节点 / 停车点等），只记录不参与逻辑。</param>
+        string RollEvent(string sourceNodeId = null);
 
-        /// <summary>★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。</summary>
-        string StartChain(string nodeId, CardData trigger = null);
+        /// <summary>
+        /// ⚠️【甲·行驶途中的突发事件】—— **薄封装**，只为兼容 <c>EventCardSlideInView</c> 的演示/测试。
+        /// 真正的摇取已统一到 <see cref="RollEvent"/>；本方法 = 摇一份剧情 + 把入口卡交给
+        /// <c>EventSystem.TravelEventPresenter</c>；没人登记就只摇不弹，并打一条日志。
+        /// ★ 触发时机仍未定：调它之前先想清楚"什么时候该在路上摇事件"。
+        /// </summary>
+        CardData RollTravelEvent();
+
+        /// <summary>
+        /// ★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。
+        /// </summary>
+        /// <param name="sourceNodeId">
+        /// **来源标记**（探险节点 id）—— 只记录，不参与任何逻辑。名字容易误解：
+        /// 它不是"从事件图的哪个节点开始"，开哪条剧情由 <paramref name="storyId"/> 决定。
+        /// </param>
+        /// <param name="storyId">要跑的剧情 id；为空则按当前区域/地形自动挑一份。</param>
+        string StartChain(string sourceNodeId, string storyId = null);
 
         /// <summary>当前链正在结算的事件牌（给 UI / 探险读）。</summary>
         CardData CurrentEvent { get; }
-
-        /// <summary>当前待选的奖励牌（三选一）。空 = 还没到选奖励的时候。</summary>
-        IReadOnlyList<CardData> OfferedRewards { get; }
 
         /// <summary>
         /// 玩家拖牌回应：playedCards 是放到"箭头上方槽位"的牌**实物**（策划书 11）。
@@ -249,9 +264,6 @@ namespace Snowrail.Core
     // =========================================================================
     public interface IUISystem : IGameSystem
     {
-        /// <summary>弹出事件牌提醒（策划书 11：事件有事件牌弹窗提醒玩家）。</summary>
-        void ShowEventCard(CardData card);
-
         /// <summary>请求切换场景（内部应转交 Services.Director 播转场）。</summary>
         void RequestSceneSwitch(GameSceneId target);
 

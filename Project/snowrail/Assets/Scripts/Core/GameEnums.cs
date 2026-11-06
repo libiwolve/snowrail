@@ -100,8 +100,9 @@ namespace Snowrail.Core
     ///
     /// 没登记的 = 那个场景还没建（或名字还没确认）→ 切过去时只会打一条警告。
     /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
-    /// ★ 2026-10-15：Exploration 已登记 → `ExpeditionMap3D`（P1 起「可直接游玩的美术场景」是正式探险场景；
-    ///   `ExplorationP0` 保留为无美术的 Primitive 原型，直接开场景 Play 仍可用，但不作为切场景目标）。
+    /// ★ 2026-10-24：Exploration → `ExpeditionDiorama`（运行时 PCG：节点 + 地形 + 道具，
+    ///   见 Scripts/Exploration/ExpeditionPCGGenerator.cs 与 Docs/探险地形生成规则.md）。
+    ///   `ExpeditionMap3D` 是旧版整图 FBX，`ExplorationP0` 是无美术原型，都可直接开场景调，但不再作为切场景目标。
     /// </summary>
     public static class GameSceneCatalog
     {
@@ -110,7 +111,7 @@ namespace Snowrail.Core
             { GameSceneId.IntroCabin, "intro-cabin" },
             { GameSceneId.InteriorCutaway, "Interior3D" },
             { GameSceneId.MainMap, "SandboxMap" },
-            { GameSceneId.Exploration, "ExpeditionMap3D" }
+            { GameSceneId.Exploration, "ExpeditionDiorama" }
         };
 
         /// <summary>取 Unity 场景文件名。返回 false = 还没登记。</summary>
@@ -157,5 +158,29 @@ namespace Snowrail.Core
         Character = 5,  // 人物牌（角色/NPC，外出时作为"棋子"）
         Location = 6,   // 地点牌（翻开表示"这是什么地方"）
         Effect = 7      // 效果牌（buff/debuff）
+    }
+
+    /// <summary>
+    /// 资源种类（位掩码位序，一格可以同时有几种）。
+    /// 加新资源就往末尾追加，别插在中间 —— 存档/预览脚本按位序对齐。
+    /// ★ 放在 Core 而不是 Map/PCG：事件系统要按「这格有什么资源」挑牌，
+    ///   那是跨系统契约，不能依赖 PCG 的实现细节。
+    /// </summary>
+    public enum ResourceKind
+    {
+        /// <summary>枯木 —— 徒手能捡，开局的第一把火</summary>
+        Wood = 0,
+        /// <summary>地衣苔藓 —— 苔原上的食物，驯鹿也吃它</summary>
+        Lichen = 1,
+        /// <summary>石头 —— 唯一稳定的石料，全图不到 2%</summary>
+        Stone = 2,
+        /// <summary>泥炭 —— 冻沼里挖出来的燃料，比枯木耐烧</summary>
+        Peat = 3,
+        /// <summary>鱼 —— 只有靠水的格子有</summary>
+        Fish = 4,
+        /// <summary>猎物 —— 森林深处的动物，给肉和皮毛</summary>
+        Game = 5,
+        /// <summary>种类数（不是资源，别当位掩码用）</summary>
+        Count = 6,
     }
 }

@@ -17,7 +17,7 @@
 //      的同样思路，运行时建一个最小的 Canvas + Button，用完即弃。
 //
 //  ★ 切到哪个场景不在这里配：那是 `IntroOutroDirector` 的 `_nextSceneId`
-//     （编辑器菜单会把它设成 `GameSceneId.Exploration`，对应 GameSceneCatalog → ExpeditionMap3D）。
+//     （编辑器菜单会把它设成 `GameSceneId.Exploration`，对应 GameSceneCatalog → ExpeditionDiorama）。
 // =============================================================================
 using Snowrail.Core;
 using TMPro;
@@ -151,8 +151,8 @@ namespace Snowrail.Intro
 
             var canvas = _root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            // 低于转场黑幕（SceneFlowManager 是 32767），高于普通 HUD。
-            canvas.sortingOrder = 200;
+            // 低于转场黑幕（UISortingOrder.FadeOverlay），高于普通 HUD。
+            canvas.sortingOrder = UISortingOrder.IntroOverlay;
 
             var scaler = _root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

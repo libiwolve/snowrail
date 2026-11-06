@@ -1,0 +1,258 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42bc334c2d7e2d64caab7d6166022449, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  applyOnLoad: 1
+  smoothPasses: 2
+  smoothVote: 0.6
+  rules:
+  - name: "\u5730\u70ED\u6E29\u6CC9"
+    enabled: 1
+    priority: 100
+    terrainMask: 00000000010000000200000003000000
+    temperature: {x: 4, y: 60}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 1.2
+    minSlope: 0
+    groundColor: {r: 0.36, g: 0.5, b: 0.45, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 0.6
+    treeHeight: 0.9
+    treeCrown: 1.05
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0
+    snowFull: 0
+    steamPerCell: 1
+  - name: "\u51B0\u5DDD\u51B0\u539F"
+    enabled: 1
+    priority: 90
+    terrainMask: 0000000001000000
+    temperature: {x: -60, y: -20}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0.55, y: 1}
+    maxSlope: 0
+    minSlope: 0
+    groundColor: {r: 0.851, g: 0.906, b: 0.933, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 0.02
+    treeHeight: 1
+    treeCrown: 1
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0.85
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u788E\u77F3\u5761"
+    enabled: 1
+    priority: 85
+    terrainMask: 000000000100000002000000
+    temperature: {x: -60, y: -4}
+    moisture: {x: 0, y: 0.55}
+    altitude: {x: 0.25, y: 1}
+    maxSlope: 0
+    minSlope: 1
+    groundColor: {r: 0.659, g: 0.682, b: 0.698, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 0.2
+    treeHeight: 0.85
+    treeCrown: 1
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0.45
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u98CE\u5439\u96EA\u810A"
+    enabled: 1
+    priority: 80
+    terrainMask: 0000000001000000
+    temperature: {x: -60, y: -14}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0.55, y: 1}
+    maxSlope: 2
+    minSlope: 0
+    groundColor: {r: 0.929, g: 0.953, b: 0.965, a: 1}
+    groundMix: 0.8
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 0.1
+    treeHeight: 0.95
+    treeCrown: 1
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0.7
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u96EA\u677E\u6797"
+    enabled: 1
+    priority: 60
+    terrainMask: 03000000
+    temperature: {x: -60, y: -9.9}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 0
+    minSlope: 0
+    groundColor: {r: 0.118, g: 0.227, b: 0.196, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 1.25
+    treeHeight: 1.12
+    treeCrown: 0.72
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 8
+    snowCover: 0
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u843D\u53F6\u677E\u6797"
+    enabled: 1
+    priority: 55
+    terrainMask: 03000000
+    temperature: {x: -9.9, y: -6.6}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 0
+    minSlope: 0
+    groundColor: {r: 0.245, g: 0.268, b: 0.18, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 1.05
+    treeHeight: 1.1
+    treeCrown: 1
+    treeShape: 1
+    useTreeColor: 1
+    treeColorMix: 0.75
+    treeColor: {r: 0.93, g: 0.7, b: 0.2, a: 1}
+    minBlobCells: 12
+    snowCover: 0
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u767D\u6866\u6797"
+    enabled: 1
+    priority: 50
+    terrainMask: 03000000
+    temperature: {x: -6.6, y: -5.3}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 0
+    minSlope: 0
+    groundColor: {r: 0.298, g: 0.42, b: 0.345, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 0.85
+    treeHeight: 1
+    treeCrown: 0.45
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u9614\u53F6\u67AB\u6797"
+    enabled: 1
+    priority: 45
+    terrainMask: 03000000
+    temperature: {x: -5.3, y: 60}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 0
+    minSlope: 0
+    groundColor: {r: 0.231, g: 0.361, b: 0.243, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 1
+    treeHeight: 0.95
+    treeCrown: 1
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 10
+    snowCover: 0
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u51BB\u6CBC\u6CE5\u70AD"
+    enabled: 1
+    priority: 70
+    terrainMask: 0200000003000000
+    temperature: {x: -60, y: -4}
+    moisture: {x: 0.44, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 1
+    minSlope: 0
+    groundColor: {r: 0.435, g: 0.4, b: 0.349, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.62, g: 0.65, b: 0.33, a: 1}
+    groundNoise: 0
+    treeDensity: 0.45
+    treeHeight: 0.85
+    treeCrown: 0.8
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0.4
+    snowFull: 0
+    steamPerCell: 0
+  - name: "\u51BB\u571F\u82D4\u539F"
+    enabled: 1
+    priority: 0
+    terrainMask: 
+    temperature: {x: -60, y: 60}
+    moisture: {x: 0, y: 1}
+    altitude: {x: 0, y: 1}
+    maxSlope: 0
+    minSlope: 0
+    groundColor: {r: 0.592, g: 0.659, b: 0.549, a: 1}
+    groundMix: 1
+    groundWarm: {r: 0.706, g: 0.631, b: 0.329, a: 1}
+    groundNoise: 1
+    treeDensity: 0.7
+    treeHeight: 1
+    treeCrown: 1
+    treeShape: 0
+    useTreeColor: 0
+    treeColorMix: 0.6
+    treeColor: {r: 0.86, g: 0.66, b: 0.2, a: 1}
+    minBlobCells: 0
+    snowCover: 0.55
+    snowFull: 1
+    steamPerCell: 0

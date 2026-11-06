@@ -31,9 +31,9 @@ Assets/
 │  ├─ Map/                 ← 子系统① 主场景：六边形地图 + 视差 + 地形判定
 │  ├─ Train/               ← 子系统② 列车：破雾 / 行进 / 停靠 / 事件牌悬挂
 │  ├─ Interior/            ← 子系统③ 横版剖面：状态一致性 + 车内点击交互
-│  ├─ Exploration/         ← 子系统④ 外出探险：走格 + 事件链 + 奖励 3 选 1
+│  ├─ Exploration/         ← 子系统④ 外出探险：走格 + 调事件链（奖励由剧情里的 settlement 给）
 │  ├─ Cards/               ← 子系统⑤ 手牌：物品栏 + 手感（三场景共用）
-│  ├─ Events/              ← 子系统⑦ 事件：事件牌池 + 事件链 + 奖励三选一 ★ 2026-09-17 独立出来
+│  ├─ Events/              ← 子系统⑦ 事件：剧情 JSON（三类模块）+ 事件链实例 ★ 2026-09-17 独立；2026-10-25 改模块化
 │  ├─ UI/                  ← 子系统⑥ UI/UX（**留空给 UI 同学**）
 │  └─ Camera/              ← 运镜 / 转场（开场、下车、转场）
 ├─ Data/                   ← ScriptableObject 配置（地形表/天气表/区域表/事件表/卡表）
@@ -54,7 +54,7 @@ Assets/
 | ③ | **横版剖面** | `Interior/` | `IInteriorSystem` | 2D 剖面场景能进出；**与主场景状态一致**（主场景黑夜→车内也黑夜；路过地形→窗外换景色）；点击窗帘/床铺/仓库有反应 |
 | ④ | **外出探险** | `Exploration/` | `IExplorationSystem` | 杀戮尖塔式节点图；角色牌当棋子移动、**每次移动消耗相同时间**；走到节点后**调事件系统**（不自己处理事件） |
 | ⑤ | **手牌系统** | `Cards/` | `IHandCardSystem` | 手牌在**三个场景都能显示**；拖拽/使用/丢弃；被事件系统当"物品栏"调用；手感单独打磨 |
-| ⑦ | **事件系统** ★新 | `Events/` | `IEventSystem` | 事件牌池（按区域+地形）＋**事件链**推进＋玩家拖牌回应＋**奖励三选一**＋链尾结算 |
+| ⑦ | **事件系统** ★新 | `Events/` | `IEventSystem` | 剧情库（按区域/地形挑）+ **模块推进** + 拖牌回应 + **就地结算**（奖励只来自 `settlement`，不再三选一） |
 | ⑥ | **UI / UX** | `UI/` | `IUISystem` | 按 Figma 出 UI；**UI 同学自己心里有数**，我们只保证接口对得上（Core 里已有一份骨架 `UIManager`） |
 | ⭐ | **运镜/转场** | `Camera/` | `ICameraDirector` | 开场：列车长室 → 沙盘；下车：牌桌转身 → 车门 → 暴风雪糊脸 → 探险地图（**待分配**） |
 
@@ -188,7 +188,7 @@ Assets/
 IExplorationSystem.MoveToNode(nodeId)
   → 扣时间 / 资源（每次行动消耗相同时间）
   → IEventSystem.StartChain(nodeId)
-  → 事件系统按【该节点所在区域 + 地形】取事件牌池 → 开链
+  → 事件系统按【该节点所在区域 + 地形】从剧情库里挑一份剧情（`StoryLibrary.StoriesFor`）→ 开链
 ```
 > 出处：图2「当玩家停车的时候会检测它现在停的节点在什么区域内，这样**在选择探险的时候**出现的事件类型就会和这个地区强相关」。
 > **注意**：区域强相关讲的是**探险节点事件**（丙），不是停车动作牌（乙），也不是行驶突发事件（甲）。
@@ -233,7 +233,7 @@ public interface IGameSystem {
 | `IInteriorSystem` | `void EnterCarriage(string)` / `void LeaveCarriage()` / `event Action<string> HotspotClicked` |
 | `IExplorationSystem` | `bool EnterExpedition(HexCoord)` / `void MoveToNode(string)` / `void ExitExpedition()` / `bool IsExploring` |
 | `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / **`bool TryPlayInstance(CardInstance)` / `bool DiscardInstance(CardInstance)` / `bool IsInHand(CardInstance)`** ★新 / `event Action OnHandChanged`。⚠️ 带 `string` 的重载按**图纸 id** 找牌（同图纸多张时命运不定），UI 拖拽与事件回应一律走 `CardInstance` 重载 |
-| **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string nodeId, CardData trigger)` / `CardData CurrentEvent` / `IReadOnlyList<CardData> OfferedRewards` / `void Respond(IReadOnlyList<CardInstance> playedCards)` ★改（原来传的是 `IReadOnlyList<string>`，`CardInstance` 没有自己的 id，退化成图纸 id 会分不出是哪一张） / `void ClaimReward(string, string toCharacterId)` / `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished` |
+| **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string sourceNodeId, string storyId = null)` ★2026-10-25 改（原来传 CardData 当事件）/ `CardData CurrentEvent` / `void Respond(IReadOnlyList<CardInstance> playedCards)` / `void ClaimReward(string, string toCharacterId)`（= Settle 的单张转发）/ `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished`。★ 巨变：**已删 `OfferedRewards`**（奖励只来自剧情里的 `settlement`），详细见 `Docs/变更说明-2026-10-25-事件模块化.md` |
 | `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `bool IsTransitioning` |
 | `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
 

@@ -4,8 +4,8 @@
 // 【为什么在这里】事件系统本身**没有任何 UI**。这些操作原先挂在场景里的
 //   EventSystemBootstrap 组件上（Play 模式点组件右上角 ⋮ → Debug/…），
 //   而那个组件在"全局化"之后已经删除——初始化的唯一来源是 Resources 里的
-//   Assets/Resources/EventData/EventDeck.asset（由 EventSystemGameBoot 挂到
-//   GameManager 的生命周期上，见该文件）。
+//   Assets/Resources/EventData/EventDeck.asset（2026-10-20 起由 GameManager 在 Awake 里
+//   AddComponent<EventSystem> 并读它，见 Core/GameManager.cs）。
 //   搬到菜单栏之后：
 //     · 不用往任何场景里放东西，任何场景进 Play 都能用；
 //     · Editor 脚本不进运行时构建包；
@@ -36,29 +36,45 @@ namespace Snowrail.Events.EditorTools
         [MenuItem(Root + "发布 1 条随机事件（开链并聚焦）", false, 10)]
         private static void PublishOne()
         {
-            var card = RandomDeckEventCard();
-            if (card == null) return;
-
-            var id = EventSystem.Instance?.StartChain($"debug_{Random.Range(1000, 9999)}", card);
+            var id = EventSystem.Instance?.StartChain($"debug_{Random.Range(1000, 9999)}");
             Debug.Log(id == null
-                ? "[Events][Debug] 发布失败（看上面的警告）。"
+                ? "[Events][Debug] 发布失败（看上面的警告：多半是没有可用的剧情）。"
                 : $"[Events][Debug] 已发布并聚焦：{id}。用「打印事件列表状态」看列表，或「回应当前事件」推进。");
         }
 
-        [MenuItem(Root + "排队发布 3 条（测试多条事件并存）", false, 11)]
+        [MenuItem(Root + "排队摇 3 条（测试多条事件并存）", false, 11)]
         private static void PublishThree()
+        {
+            var events = EventSystem.Instance;
+            if (events == null) { Debug.LogWarning("[Events][Debug] 事件系统未初始化。"); return; }
+
+            for (int i = 0; i < 3; i++)
+                events.RollEvent($"debug_queue_{i + 1}");
+
+            Debug.Log("[Events][Debug] 已摇并排队 3 条事件（都不抢焦点）。用「焦点切到下一条」依次处理。");
+        }
+
+        [MenuItem(Root + "打印摇取候选表（当前世界状态）", false, 12)]
+        private static void PrintRollCandidates()
         {
             var registry = Registry();
             if (registry == null) return;
 
-            for (int i = 0; i < 3; i++)
+            EventRollResult roll = registry.PreviewRoll();
+            if (roll == null)
             {
-                var card = RandomDeckEventCard();
-                if (card == null) return;
-                registry.Publish(card, $"debug_queue_{i + 1}");
+                Debug.LogWarning("[Events][Debug] PreviewRoll 返回 null。");
+                return;
             }
 
-            Debug.Log("[Events][Debug] 已排队 3 条事件（都不抢焦点）。用「焦点切到下一条」依次处理。");
+            if (!roll.HasHit)
+            {
+                Debug.LogWarning($"[Events][Debug] 摇不到：{roll.Reason}（排除：{roll.DescribeExcluded()}）\n{roll.DescribeCandidates()}");
+                return;
+            }
+
+            Debug.Log($"[Events][Debug] 候选 {roll.IncludedCount}/{roll.Candidates.Count}，总权重 {roll.TotalWeight:0.###}，" +
+                      $"本次会选中「{roll.Story.DisplayNameOrId}」\n{roll.DescribeCandidates()}");
         }
 
         [MenuItem(Root + "焦点切到下一条", false, 20)]
@@ -168,10 +184,9 @@ namespace Snowrail.Events.EditorTools
             }
 
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"[Events][Debug] {focused.InstanceId} 当前节点 «{view.NodeLabel}»({view.NodeId})，" +
-                          $"牌『{CardName(view.Card)}』");
-            sb.AppendLine($"  回应锁定：{(view.ResponseLocked ? "是" : "否")}｜必填槽位满足：{(view.SlotsSatisfied ? "是" : "否")}｜" +
-                          $"走过的历史 {view.History.Count} 步");
+            sb.AppendLine($"[Events][Debug] {focused.InstanceId} 当前模块 «{view.ModuleLabel}»({view.ModuleId}/{view.Kind})，" +
+                          $"牌『{view.CardId ?? "(无)"}』");
+            sb.AppendLine($"  回应锁定：{(view.ResponseLocked ? "是" : "否")}｜走过的历史 {view.History.Count} 步");
 
             if (view.Slots.Count == 0)
             {
@@ -188,17 +203,17 @@ namespace Snowrail.Events.EditorTools
                 }
             }
 
-            if (view.Edges.Count == 0)
+            if (view.Exits.Count == 0)
             {
-                sb.AppendLine("  箭头：无（走到这里就是链尾，回应完发奖励）");
+                sb.AppendLine("  出口：无（走到这里就是剧情末端）");
             }
             else
             {
-                for (int i = 0; i < view.Edges.Count; i++)
+                for (int i = 0; i < view.Exits.Count; i++)
                 {
-                    var edge = view.Edges[i];
-                    sb.AppendLine($"  箭头[{edge.Index}]{(edge.IsFallback ? "[兜底]" : string.Empty)}「{edge.Label}」" +
-                                  $"→ {edge.ToNodeId}｜{(edge.Available ? "亮" : $"不亮：{edge.BlockedReason}")}");
+                    var exit = view.Exits[i];
+                    sb.AppendLine($"  出口[{i}]{(exit.IsFallback ? "[兜底]" : string.Empty)}「{exit.Label}」" +
+                                  $"→ {exit.ToModuleId}（权重 {exit.Weight}）｜{(exit.Available ? "亮" : $"不亮：{exit.BlockedReason}")}");
                 }
             }
 
@@ -224,7 +239,7 @@ namespace Snowrail.Events.EditorTools
             var registry = Registry();
             if (registry == null) return;
 
-            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.RewardsOffered) ?? FirstSnapshotIn(registry, EventStatus.Published);
+            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Responding) ?? FirstSnapshotIn(registry, EventStatus.Published);
             if (target == null)
             {
                 Debug.LogWarning("[Events][Debug] 事件列表里没有可结算的事件。");
@@ -243,7 +258,7 @@ namespace Snowrail.Events.EditorTools
             var registry = Registry();
             if (registry == null) return;
 
-            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Published) ?? FirstSnapshotIn(registry, EventStatus.RewardsOffered);
+            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Published);
             if (target == null)
             {
                 Debug.LogWarning("[Events][Debug] 事件列表里没有可丢弃的事件。");
@@ -319,33 +334,51 @@ namespace Snowrail.Events.EditorTools
             return candidates[Random.Range(0, candidates.Count)];
         }
 
+        /// <summary>调试：结算模块里领第 index 张（把所有栅的候选摊平后的顺序）。</summary>
         private static void ClaimReward(int index)
         {
             var registry = Registry();
             if (registry == null) return;
 
-            var target = FirstSnapshotIn(registry, EventStatus.RewardsOffered);
+            var target = registry.Focused ?? FirstSnapshotIn(registry, EventStatus.Responding);
             if (target == null)
             {
-                Debug.LogWarning("[Events][Debug] 没有处于“等领奖”的事件（先把一条事件回应完）。");
+                Debug.LogWarning("[Events][Debug] 没有正在处理的事件（先开一条并推到结算模块）。");
                 return;
             }
 
-            var rewards = target.OfferedRewards;
-            if (index >= rewards.Count)
+            var view = registry.GetView(target.InstanceId);
+            if (view == null || view.Kind != Snowrail.Events.ModuleKind.Settlement)
             {
-                Debug.LogWarning($"[Events][Debug] {target.InstanceId} 只有 {rewards.Count} 张奖励，取不到第 {index + 1} 张。");
+                Debug.LogWarning($"[Events][Debug] {target.InstanceId} 当前不是结算模块（{view?.Kind}）。");
                 return;
             }
 
-            var reward = rewards[index];
-            if (!registry.ClaimReward(target.InstanceId, reward.Id))
+            var ids = new List<string>();
+            if (view.Offers != null)
             {
-                Debug.LogWarning($"[Events][Debug] 领奖失败：{reward.Id}（手牌系统不可用时会被暂缓，见上面的警告）。");
+                for (int o = 0; o < view.Offers.Count; o++)
+                {
+                    var offer = view.Offers[o];
+                    if (offer.CardIds == null) continue;
+                    for (int c = 0; c < offer.CardIds.Length; c++) ids.Add(offer.CardIds[c]);
+                }
+            }
+
+            if (index >= ids.Count)
+            {
+                Debug.LogWarning($"[Events][Debug] {target.InstanceId} 的结算只有 {ids.Count} 张候选，取不到第 {index + 1} 张。");
                 return;
             }
 
-            Debug.Log($"[Events][Debug] 已领取『{(string.IsNullOrEmpty(reward.DisplayName) ? reward.Id : reward.DisplayName)}』。");
+            string id = ids[index];
+            if (!registry.Settle(target.InstanceId, new[] { id }, out string reason))
+            {
+                Debug.LogWarning($"[Events][Debug] 结算失败：{id}（{reason}）。");
+                return;
+            }
+
+            Debug.Log($"[Events][Debug] 已结算领取 {id}（若该栅 MinPick > 1，整单会被拒，看上面的警告）。");
         }
 
         private static string CardName(CardData card)
