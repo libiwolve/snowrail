@@ -148,16 +148,23 @@ namespace Snowrail.Core
     }
 
     /// <summary>卡牌大类。策划书 7.1 的六类 + 战斗牌。</summary>
+    /// <summary>
+    /// 卡牌大类。
+    /// ★ id 命名约定（CardData.Id 一律带前缀，一眼就能看出牌是什么类型）：
+    ///     <c>EVT-xxx</c> 事件牌　　<c>ITM-xxx</c> 物品牌　　<c>ACT-xxx</c> 行动牌
+    ///     <c>CMB-xxx</c> 战斗牌　　<c>EQP-xxx</c> 装备牌　　<c>CHR-xxx</c> 人物牌
+    ///     <c>LOC-xxx</c> 地点牌　　<c>EFX-xxx</c> 效果牌
+    /// </summary>
     public enum CardKind
     {
-        Event = 0,      // 事件牌（★ 不算手牌，用于弹窗与下车判定）
-        Item = 1,       // 物品牌（外出行动时作为手牌）
-        Action = 2,     // 行动牌（遇事件时系统插入手牌，事件结束丢弃）
-        Combat = 3,     // 战斗牌（进战斗牌桌时按装备发入）
-        Equipment = 4,  // 装备牌（装备时移入背包，角色卡上加标签条）
-        Character = 5,  // 人物牌（角色/NPC，外出时作为"棋子"）
-        Location = 6,   // 地点牌（翻开表示"这是什么地方"）
-        Effect = 7      // 效果牌（buff/debuff）
+        Event = 0,      // 事件牌 —— id 前缀 EVT-（★ 不算手牌，用于弹窗与下车判定）
+        Item = 1,       // 物品牌 —— id 前缀 ITM-（外出行动时作为手牌）
+        Action = 2,     // 行动牌 —— id 前缀 ACT-（遇事件时系统插入手牌，事件结束丢弃）
+        Combat = 3,     // 战斗牌 —— id 前缀 CMB-（进战斗牌桌时按装备发入）
+        Equipment = 4,  // 装备牌 —— id 前缀 EQP-（装备时移入背包，角色卡上加标签条）
+        Character = 5,  // 人物牌 —— id 前缀 CHR-（角色/NPC，外出时作为"棋子"）
+        Location = 6,   // 地点牌 —— id 前缀 LOC-（翻开表示"这是什么地方"）
+        Effect = 7      // 效果牌 —— id 前缀 EFX-（buff/debuff）
     }
 
     /// <summary>
