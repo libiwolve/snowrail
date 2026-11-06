@@ -47,15 +47,11 @@ namespace Snowrail.Cards
         private readonly List<HandCardView> _views = new List<HandCardView>();
 
         /// <summary>
-        /// 「这张牌现在不该画」的过滤器。外部（如事件牌桌）登记一个，手牌就跳过这些牌。
-        ///
-        /// ★ 2026-10-21 架构复盘：原来是个 <c>HashSet&lt;CardInstance&gt; _hiddenCards</c>，
-        ///   由推方（EventTableView）自己负责恢复 —— 无主状态 + 靠调用方纪律配对，
-        ///   漏一条路径就永久丢牌。现在**反转依赖**：手牌去**问**外面，
-        ///   登记方消失（OnDisable / 对象被销毁）就自动失效，不需要任何配对。
-        /// ★ 只影响**画**，不动手牌数据（数量 / 横置 / 弃牌都跟这个无关）。
+        /// <summary>—— 已移除 ——
+        /// 曾经有个 <c>CardFilter</c> 钩子给事件牌桌"隐藏已摆上桌的牌"。
+        /// 现在牌拖上桌时**真的**从手牌分区挪到 <c>CardZone.Pickable</c>，
+        /// 手牌本来就看不见它，不再需要过滤器。
         /// </summary>
-        public Func<CardInstance, bool> CardFilter;
 
         private IHandCardSystem _hand;
         private bool _isBound;
@@ -230,12 +226,10 @@ namespace Snowrail.Cards
             ClearViews();
 
             var cards = _hand.Hand;
-            var filter = CardFilter;
             for (int i = 0; i < cards.Count; i++)
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
-                if (filter != null && filter(card)) continue;   // 已摆到牌桌上 ⇒ 不画
                 var view = CreateCardView(card, root);
                 _views.Add(view);
             }
@@ -302,11 +296,11 @@ namespace Snowrail.Cards
         {
             var system = HandCardSystem.Instance;
             // 两条路都走"实物重载"：TryPlay(string) 是按图纸 id 找第一张可用的，
-            // 同图纸有多张时会打错牌（玩家点的是右边那张、横置的却是左边那张）。
+            // 同图纸有多张时会打错牌（玩家点的是右边那张、打出的却是左边那张）。
             bool ok = system != null
                 ? system.TryPlayInstance(card)
                 : (_hand != null && _hand.TryPlayInstance(card));
-            if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}（已横置，仍在手牌）");
+            if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}");
         }
 
         private void SubscribeToView(HandCardView view)

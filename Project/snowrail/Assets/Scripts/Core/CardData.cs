@@ -7,7 +7,7 @@
 //                                           策划在 Project 里配好，运行时**绝对不要改它**！
 //                                           你一改，场上所有同款牌全跟着变（因为共用一张图纸）。
 //     CardInstance（见 GameState.cs）      = 实物：一张具体的牌。
-//                                           谁持有、在哪、是否横置、是否被污染，都存在实物上。
+//                                           谁持有、在哪、什么状态，都存在实物上。
 //
 //  用法：在 Project 面板右键 → Create → Snowrail → 卡牌 图纸，
 //        把生成的 .asset 放进 Assets/Data/Cards/。

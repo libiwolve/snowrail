@@ -16,10 +16,16 @@ namespace Snowrail.UI
     public sealed class EventTableStepLayout
     {
         /// <summary>这一步停的模块 id。用来发现 history 被清空/回溯（见 <see cref="EventTableLayout.IsConsistentWith"/>）。</summary>
-        public int ModuleId;
+        public string ModuleId;
 
         /// <summary>事件牌左边缘。</summary>
         public float CardX;
+
+        /// <summary>这一步有没有事件牌（demand / settlement 模块没有）。</summary>
+        public bool HasCard;
+
+        /// <summary>事件牌右边缘；没牌就等于 <see cref="CardX"/>。</summary>
+        public float CardRight;
 
         /// <summary>槽位 / 出牌区左边缘（<see cref="HasSlots"/> 为假时无意义）。</summary>
         public float SlotsX;
@@ -66,23 +72,27 @@ namespace Snowrail.UI
 
                 var layout = new EventTableStepLayout
                 {
-                    ModuleId = history[i] != null ? history[i].ModuleId : 0,
+                    ModuleId = history[i] != null ? history[i].ModuleId : null,
                     CardX = CursorX
                 };
+
+                // ★ 没卡牌的模块（demand / settlement）不占卡位：槽位直接顶到卡位上
+                layout.HasCard = history[i] != null && !string.IsNullOrEmpty(history[i].CardId);
+                layout.CardRight = layout.HasCard ? layout.CardX + owner.CardSize.x : layout.CardX;
 
                 // 只有"当前步"（最后一个）拿得到槽位快照 ⇒ 槽位区在这一刻一次性预留
                 bool isCurrent = i == history.Count - 1;
                 if (isCurrent && slots != null && slots.Count > 0)
                 {
                     layout.HasSlots = true;
-                    layout.SlotsX = layout.CardX + owner.CardSize.x + owner.Gap * 0.5f;
+                    layout.SlotsX = layout.HasCard ? layout.CardRight + owner.Gap * 0.5f : layout.CardX;
                     for (int s = 0; s < slots.Count; s++)
                         layout.SlotY[slots[s].Index] = StackY(s, slots.Count, owner.SlotSize.y + owner.RowGap);
                     layout.ContentRight = layout.SlotsX + owner.SlotSize.x;
                 }
                 else
                 {
-                    layout.ContentRight = layout.CardX + owner.CardSize.x;
+                    layout.ContentRight = layout.CardRight;
 
                     // 没赶上"当前步"的老步骤（中途打开窗口）：出过的牌只能按横向小牌排
                     int count = history[i] != null && history[i].Placements != null ? history[i].Placements.Count : 0;

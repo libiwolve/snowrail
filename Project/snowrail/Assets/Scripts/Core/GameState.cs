@@ -68,9 +68,6 @@ namespace Snowrail.Core
         /// <summary>谁持有。空 = 公共/列车公用。</summary>
         public string OwnerCharacterId;
 
-        /// <summary>是否横置（已用）。策划书 7.1：横过来 = 已用。</summary>
-        public bool IsTapped;
-
         /// <summary>是否反扣（信息隐藏）。</summary>
         public bool IsFaceDown;
 
@@ -90,22 +87,21 @@ namespace Snowrail.Core
 
         /// <summary>★ 造一张牌必须把每项都传全（没有默认值）。</summary>
         public CardInstance(CardData data, CardZone zone, string ownerCharacterId,
-                            bool isTapped, bool isFaceDown, int runtimeValue, int stackCount)
+                            bool isFaceDown, int runtimeValue, int stackCount)
         {
             Data = data;
             Zone = zone;
             OwnerCharacterId = ownerCharacterId;
-            IsTapped = isTapped;
             IsFaceDown = isFaceDown;
             RuntimeValue = runtimeValue;
             StackCount = stackCount;
         }
 
-        /// <summary>手牌系统的常用造法：未横置、未反扣、无临时改值、数量 1。</summary>
+        /// <summary>手牌系统的常用造法：未反扣、无临时改值、数量 1。</summary>
         public static CardInstance From(CardData data, CardZone zone, string ownerId)
         {
             return new CardInstance(data, zone, ownerId,
-                                    isTapped: false, isFaceDown: false, runtimeValue: 0, stackCount: 1);
+                                    isFaceDown: false, runtimeValue: 0, stackCount: 1);
         }
 
         public override string ToString() => $"{DisplayName}({Id})[{Zone}]";

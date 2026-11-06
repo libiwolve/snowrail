@@ -144,7 +144,19 @@ namespace Snowrail.Core
         DrawPile = 1,    // 抽牌堆
         DiscardPile = 2, // 弃牌堆
         Backpack = 3,    // 背包（装备后从手牌移入）
-        Temporary = 4    // 临时区（事件插入的行动牌，事件结束由系统收回）
+        Temporary = 4,   // 临时区（事件插入的行动牌，事件结束由系统收回）
+
+        /// <summary>
+        /// 摆在牌桌上、**还能被拿走 / 取回**的牌（结算候选、刚拖进槽位还没确认的回应牌）。
+        /// ★ 不在 GameState 的分区里：由事件系统的牌桌桶持有（见 EventSystem.TableCards）。
+        /// </summary>
+        Pickable = 5,
+
+        /// <summary>
+        /// 摆在牌桌上、**已经定死、只作记录**的牌（节点牌、确认出牌之后的回应牌）。
+        /// ★ 同样不在 GameState 的分区里。
+        /// </summary>
+        Table = 6
     }
 
     /// <summary>卡牌大类。策划书 7.1 的六类 + 战斗牌。</summary>

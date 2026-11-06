@@ -59,6 +59,15 @@ namespace Snowrail.Cards
         /// <summary>CardLayer 的位掩码（要能从别的相机里剔掉）。</summary>
         private int _cardMask;
 
+        /// <summary>本 Stage 占用的世界坐标槽位（-1 = 未占用）。★ 必页：Stage 之间必须错开。</summary>
+        private int _slot = -1;
+
+        /// <summary>已被占用的槽位（牌桌窗反复消建也能回收，不会让坐标越飘越大）。</summary>
+        private static readonly HashSet<int> _usedSlots = new HashSet<int>();
+
+        /// <summary>相邻两个 Stage 的世界间距（正交视野只有 ±0.25，20 足够）。</summary>
+        private const float StageSpacing = 20f;
+
         /// <summary>RawImage 自己的 Canvas（默让父 Canvas 排；拖拽时改成 overrideSorting 抬到最上）。</summary>
         private Canvas _surfaceCanvas;
 
@@ -106,9 +115,12 @@ namespace Snowrail.Cards
             _cardMask = LayerMaskFor(CardLayerName);
             Cam.cullingMask = _cardMask;
 
-            // ★ 双保险一：把整个 Stage 挪到离场景很远的地方（主相机一般看不到）。
+            // ★ 双保险一：把整个 Stage 挪到离场景很远的地方（主相机看不到），
+            //   而且**每个 Stage 错开一个 X**：三套 Stage 如果都在 (0,-5000,0) 重叠，
+            //   各自的相机就会把别人的卡也照进自己的 RT（牌桌上凭空多出一大一小两张卡）。
+            //   正交相机的视野只有 ±0.25 单位，隔 20 单位就彻底互不可见。
             //   相机是子节点，跟着走，正交大小不受影响。
-            transform.position = new Vector3(0f, -5000f, 0f);
+            transform.position = new Vector3(ClaimSlot() * StageSpacing, -5000f, 0f);
 
             // ★ 双保险二：每次其它相机渲染前，把 CardLayer 从它的 cullingMask 里剔掉。
             //   只在创建时改一次不够 —— 切场景后主相机会换人。
@@ -147,6 +159,12 @@ namespace Snowrail.Cards
         {
             Camera.onPreCull -= CullFromOtherCameras;
 
+            if (_slot >= 0)
+            {
+                _usedSlots.Remove(_slot);
+                _slot = -1;
+            }
+
             if (Target != null)
             {
                 Target.Release();
@@ -155,10 +173,29 @@ namespace Snowrail.Cards
             }
         }
 
+        /// <summary>拿一个最小的空闲槽位（牌桌窗会反复建/拆）。</summary>
+        private int ClaimSlot()
+        {
+            int slot = 0;
+            while (_usedSlots.Contains(slot)) slot++;
+            _usedSlots.Add(slot);
+            _slot = slot;
+            return slot;
+        }
+
         /// <summary>把 CardLayer 从其它相机（主相机 / UI 相机 / 反射探头）里全部剔掉。</summary>
+        /// <remarks>
+        /// ★ 别的 Stage 相机<b>不能剔</b>：它们照的也是 CardLayer。
+        ///   早期只有手牌+牌堆两个 Stage 时，谁被剔谁就永远渲不出卡（cullingMask 是永久改的），
+        ///   多一个牌桌 Stage 之后冲突概率大增 ⇒ 必须显式跳过。
+        /// </remarks>
         private void CullFromOtherCameras(Camera other)
         {
             if (other == null || other == Cam || _cardMask == 0) return;
+
+            // 同行（另一个 Stage 的相机）不算“其它相机”
+            if (other.GetComponentInParent<CardStageRenderer>() != null) return;
+
             other.cullingMask &= ~_cardMask;
         }
 
@@ -173,6 +210,58 @@ namespace Snowrail.Cards
 
         /// <summary>内容变了（新建/销毁卡、拖拽、悬停、入场动画中）调一次。</summary>
         public void SetDirty() => _dirty = true;
+
+        /// <summary>
+        /// 排障用：Play 时选中 [CardStage-*] 节点 → 组件右上角 ⋮ → 「诊断：打印本渲染层」。
+        /// 不走全局菜单（占了菜单就一堆东西找不到）。
+        /// </summary>
+        [ContextMenu("诊断：打印本渲染层")]
+        private void LogDiagnostics()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"[CardStage] {name}  屏幕 {Screen.width}×{Screen.height}");
+
+            if (Cam != null)
+                sb.AppendLine($"  相机 enabled={Cam.enabled} ortho={Cam.orthographic} " +
+                              $"size={Cam.orthographicSize:0.####} mask={Cam.cullingMask}");
+
+            sb.AppendLine($"  RT={(Target != null ? $"{Target.width}×{Target.height}" : "空")} dirty={_dirty} " +
+                          $"已登记 {_baseHeights.Count} 张卡");
+
+            if (Surface != null)
+            {
+                var corners = new Vector3[4];
+                Surface.rectTransform.GetWorldCorners(corners);
+                sb.AppendLine($"  Surface {corners[0]:0} → {corners[2]:0} raycast={Surface.raycastTarget}");
+            }
+
+            if (StageRoot != null)
+            {
+                sb.AppendLine($"  StageRoot 下 {StageRoot.childCount} 个卡：");
+                for (int i = 0; i < StageRoot.childCount; i++)
+                {
+                    var child = StageRoot.GetChild(i);
+                    var renderers = child.GetComponentsInChildren<Renderer>(true);
+                    if (renderers.Length == 0)
+                    {
+                        sb.AppendLine($"    [{i}] {child.name} ★没有 Renderer");
+                        continue;
+                    }
+
+                    var bounds = renderers[0].bounds;
+                    for (int r = 1; r < renderers.Length; r++) bounds.Encapsulate(renderers[r].bounds);
+
+                    var mat = renderers[0].sharedMaterial;
+                    sb.AppendLine($"    [{i}] {child.name} layer={child.gameObject.layer} " +
+                                  $"pos={child.localPosition:0.####} scale={child.localScale.x:0.##} " +
+                                  $"bounds={bounds.size:0.####}");
+                    sb.AppendLine($"         材质={(mat != null ? mat.name : "空")} " +
+                                  $"shader={(mat != null && mat.shader != null ? mat.shader.name : "空")}");
+                }
+            }
+
+            Debug.Log(sb.ToString());
+        }
 
         /// <summary>诊断用：已经登记过基准尺寸的卡数量。</summary>
         public int TrackedCount => _baseHeights.Count;
