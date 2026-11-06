@@ -33,8 +33,13 @@ namespace Snowrail.Core
         [Tooltip("卡牌大类（策划书 7.1）")]
         public CardKind Kind = CardKind.Item;
 
-        [Tooltip("卡面图标（美术资源，本轮可空着）")]
-        public Sprite Icon;
+        // ★ Icon（Sprite）已随 3D 化删除（2026-11-06）：字和图都烤在 face 贴图里，
+        //   2D 版手牌/弹窗不再存在。详见 UI/Plan/2026-11-06-手牌3D化设计.md。
+
+        [Header("3D 外观")]
+        [Tooltip("这张卡的 3D 预制体（一卡一 Prefab，见 UI/Plan/2026-11-06-手牌3D化设计.md）。" +
+                 "空着 = 用占位卡 Card_Placeholder，不会变成隐形牌。")]
+        public GameObject ModelPrefab;
 
         [Header("事件牌专用（Kind = Event 时才有意义）")]
         [Tooltip("允许出现的区域。留空 = 不限区域")]

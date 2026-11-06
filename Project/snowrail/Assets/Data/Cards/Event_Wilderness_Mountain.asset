@@ -6,6 +6,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
@@ -16,10 +17,9 @@ MonoBehaviour:
   Description: A sudden whiteout cuts off the safest route through the mountains.
   Kind: 0
   Icon: {fileID: 0}
-  AllowedRegions:
-  - 7
-  AllowedTerrains:
-  - 3
+  ModelPrefab: {fileID: 0}
+  AllowedRegions: 07000000
+  AllowedTerrains: 03000000
   AllowDisembark: 1
   Cost: 0
   Value: 0
