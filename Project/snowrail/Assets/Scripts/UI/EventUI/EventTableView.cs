@@ -67,6 +67,11 @@ namespace Snowrail.UI
         /// <summary>最后一次成功取到的快照（事件结束后要靠它把内容重刷一遍"不可点"）。</summary>
         private StoryGraphView _lastView;
         private IEventSnapshot _lastSnap;
+
+        /// <summary>最后一份牌桌数据。★ 事件 Resolved 后 1 秒 runtime 就被移出注册表，
+        /// 但窗口还开着 —— 得接着用这一份画，否则结算留在桌上的牌会凭空消失
+        /// （节点牌看不出问题，是因为它能靠 `step.CardId` 退回图纸）。</summary>
+        private EventSystem.TableCards _lastTable;
         private EventStatus _lastStatus = EventStatus.Published;
 
         /// <summary>
@@ -151,6 +156,7 @@ namespace Snowrail.UI
                 _picked.Clear();
                 _lastView = null;
                 _lastSnap = null;
+                _lastTable = null;
                 _finished = false;
                 if (_renderer != null) _renderer.Clear();
             }
@@ -260,11 +266,18 @@ namespace Snowrail.UI
             IReadOnlyList<StoryExitView> edges = view.Exits ?? System.Array.Empty<StoryExitView>();
             IReadOnlyList<StoryOfferView> offers = view.Offers ?? System.Array.Empty<StoryOfferView>();
 
-            _layout.Ensure(history, slots, this);
+            EventSystem.TableCards table = _registry.GetTableCards(_instanceId);
+
+            // ★ 事件结束后 runtime 会被移出注册表（`ResolvedLingerSeconds = 1f`），但窗口还开着。
+            //   这时继续用最后那一份牌桌，否则结算留在桌上的牌会凭空消失。
+            if (table != null) _lastTable = table;
+            else table = _lastTable;
+
+            _layout.Ensure(history, slots, offers, table, this);
 
             // ★ 等回应时不剧透后续路径：引擎语义上 ResponseLocked 之后出口才亮
             _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsTerminal,
-                             snap, offers, _picked, _registry.GetTableCards(_instanceId), _layout);
+                             snap, offers, _picked, table, _layout);
         }
 
         // ---------------------------------------------------------------------
@@ -571,12 +584,22 @@ namespace Snowrail.UI
                 return $"{view.ModuleLabel} · 还需要选 {needPick - _picked.Count} 张";
             }
 
-            int need = 0;
+            int need = 0, have = 0;
             if (view.Slots != null)
             {
-                for (int i = 0; i < view.Slots.Count; i++) if (!view.Slots[i].Optional) need++;
+                for (int i = 0; i < view.Slots.Count; i++)
+                {
+                    StorySlotView slot = view.Slots[i];
+                    if (slot.Optional) continue;
+                    need++;
+                    if (Table != null && Table.Slots.ContainsKey(slot.Index)) have++;
+                }
             }
-            return need == 0 ? $"{view.ModuleLabel} · 点「继续」往下走" : $"{view.ModuleLabel} · 还需要放 {need} 张牌";
+
+            if (need == 0) return $"{view.ModuleLabel} · 点「继续」往下走";
+            return have >= need
+                ? $"{view.ModuleLabel} · 必填槽位已放满，点「确认出牌」"
+                : $"{view.ModuleLabel} · 必填槽位还差 {need - have} 张";
         }
 
         /// <summary>按 InstanceId 找回当前事件的快照（ActiveEvents 每次访问都重建，当场用完）。</summary>

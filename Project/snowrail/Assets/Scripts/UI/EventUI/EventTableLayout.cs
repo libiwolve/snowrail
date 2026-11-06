@@ -38,8 +38,14 @@ namespace Snowrail.UI
         /// <summary>槽位号 → y（开槽一次就定死）。</summary>
         public readonly Dictionary<int, float> SlotY = new Dictionary<int, float>();
 
-        /// <summary>没赶上"当前步"的老步骤：出过的牌只能按横向小牌排的位置。</summary>
+        /// <summary>没有赶上"当前步"的老步骤：出过的牌只能按横向小牌排的位置。</summary>
         public readonly List<float> FallbackX = new List<float>();
+
+        /// <summary>这一步是"纯箭头"（结算步）：内容就是一根箭头，没有实体方框。</summary>
+        public bool ArrowOnly;
+
+        /// <summary>箭头长度（结算步专用，由 <see cref="EventTableLayout.Ensure"/> 一次算定）。</summary>
+        public float ArrowLength;
     }
 
     /// <summary>把 <c>StoryGraphView.History</c> 铺成坐标。尺寸直接读 <see cref="EventTableView"/> 的 Inspector 字段。</summary>
@@ -57,8 +63,104 @@ namespace Snowrail.UI
             CursorX = leftMargin;
         }
 
+        // ---------------------------------------------------------------------
+        //  结算候选的几何（★ 布局和渲染共用这一份，别各写一套）
+        // ---------------------------------------------------------------------
+
+        /// <summary>相邻候选的重叠比例（步进 = 卡宽 × (1-这个值)）。</summary>
+        public const float CardOverlap = 0.55f;
+
+        /// <summary>栏与栏之间的额外间隔。</summary>
+        public const float GroupGap = 16f;
+
+        /// <summary>卡片内边缘到箭头线的空隙。</summary>
+        public const float ArrowGap = 10f;
+
+        /// <summary>选中时向外侧（远离箭头）滑出的距离。</summary>
+        public const float SlideOut = 24f;
+
+        /// <summary>栏标题中心到卡片外边缘。</summary>
+        public const float HeaderGap = 26f;
+
+        /// <summary>相邻候选的横向步进。★ 正好也是命中条的宽度（见渲染层）。</summary>
+        public static float StepX(float cardWidth) => Mathf.Max(1f, cardWidth * (1f - CardOverlap));
+
+        /// <summary>一行候选占的宽度（count 张、分成 groups 栏）。</summary>
+        public static float RowWidth(int count, int groups, float cardWidth)
+        {
+            if (count <= 0) return 0f;
+
+            int g = Mathf.Max(1, groups);
+            return cardWidth + (count - 1) * StepX(cardWidth) + (g - 1) * GroupGap;
+        }
+
+        /// <summary>结算箭头该多长：上下两排取宽者，至少留一个 Gap。</summary>
+        public static float ArrowLength(int up, int upGroups, int down, int downGroups,
+                                        float cardWidth, float minGap)
+        {
+            return Mathf.Max(minGap, Mathf.Max(RowWidth(up, upGroups, cardWidth),
+                                              RowWidth(down, downGroups, cardWidth)));
+        }
+
+        /// <summary>一行的统计：多少张 + 分成多少栏。</summary>
+        public struct RowCount
+        {
+            public int Count;
+            public int Groups;
+        }
+
+        /// <summary>把 offers 按"奖励在上 / 惩罚在下"数成两行。</summary>
+        public static void CountOfferRows(IReadOnlyList<StoryOfferView> offers,
+                                          out RowCount up, out RowCount down)
+        {
+            up = default;
+            down = default;
+            if (offers == null) return;
+
+            for (int o = 0; o < offers.Count; o++)
+            {
+                StoryOfferView offer = offers[o];
+                int n = offer.CardIds != null ? offer.CardIds.Length : 0;
+                if (n == 0) continue;
+
+                if (offer.Kind == SettlementKind.Penalty) { down.Count += n; down.Groups++; }
+                else { up.Count += n; up.Groups++; }
+            }
+        }
+
+        /// <summary>把某一步“留在桌上的候选”按上下两排数出来（已翻篇的结算步用）。</summary>
+        public static void CountSettledRows(EventSystem.TableCards table, int stepIndex,
+                                           out RowCount up, out RowCount down)
+        {
+            up = default;
+            down = default;
+
+            if (table == null) return;
+            if (!table.Settled.TryGetValue(stepIndex, out List<EventSystem.TableCards.OfferRecord> list) ||
+                list == null || list.Count == 0) return;
+
+            // 记录是按栏顺序追加的 ⇒ "栏号变了就是新的一栏"
+            int upLast = int.MinValue, downLast = int.MinValue;
+            for (int i = 0; i < list.Count; i++)
+            {
+                EventSystem.TableCards.OfferRecord rec = list[i];
+                if (rec.Kind == SettlementKind.Penalty)
+                {
+                    down.Count++;
+                    if (rec.OfferIndex != downLast) { down.Groups++; downLast = rec.OfferIndex; }
+                }
+                else
+                {
+                    up.Count++;
+                    if (rec.OfferIndex != upLast) { up.Groups++; upLast = rec.OfferIndex; }
+                }
+            }
+        }
+
         /// <summary>补齐 history 里每一步的坐标。**已有的键直接跳过。**</summary>
-        public void Ensure(IReadOnlyList<StoryStep> history, IReadOnlyList<StorySlotView> slots, EventTableView owner)
+        public void Ensure(IReadOnlyList<StoryStep> history, IReadOnlyList<StorySlotView> slots,
+                           IReadOnlyList<StoryOfferView> offers, EventSystem.TableCards table,
+                           EventTableView owner)
         {
             if (history == null || history.Count == 0) return;
 
@@ -82,7 +184,21 @@ namespace Snowrail.UI
 
                 // 只有"当前步"（最后一个）拿得到槽位快照 ⇒ 槽位区在这一刻一次性预留
                 bool isCurrent = i == history.Count - 1;
-                if (isCurrent && slots != null && slots.Count > 0)
+
+                // ★ 结算步：没有实体方框，内容就是那根箭头 ⇒ 宽度在这里一次性预留。
+                //   用 StoryStep.Kind 判，当前步和已翻篇的步都认得。
+                if (history[i] != null && history[i].Kind == ModuleKind.Settlement)
+                {
+                    RowCount up = default, down = default;
+                    if (isCurrent) CountOfferRows(offers, out up, out down);
+                    else CountSettledRows(table, i, out up, out down);
+
+                    layout.ArrowOnly = true;
+                    layout.ArrowLength = ArrowLength(up.Count, up.Groups, down.Count, down.Groups,
+                                                     owner.SmallSize.x, owner.Gap);
+                    layout.ContentRight = layout.CardX + layout.ArrowLength;
+                }
+                else if (isCurrent && slots != null && slots.Count > 0)
                 {
                     layout.HasSlots = true;
                     layout.SlotsX = layout.HasCard ? layout.CardRight + owner.Gap * 0.5f : layout.CardX;

@@ -618,6 +618,10 @@ namespace Snowrail.Events
 
             GrantCards(runtime, cardIds);
 
+            // ★ 没被选走的候选留在桌上。必须在 Advance 之前：一推进 CurrentModule 就换人，
+            //   读不到 Settlement.Offers；而 EnsureTable 紧接着会用 Offers.Clear()。
+            KeepLeftovers(runtime);
+
             // A3：结算完继续走出口；只有没有出口才收尾
             StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
                                                          out ModuleExit taken, out string info);
@@ -648,6 +652,52 @@ namespace Snowrail.Events
             EnsureTable(runtime);
             MarkChanged();
             return true;
+        }
+
+        /// <summary>
+        /// 结算完：**没被选走的候选留在桌上**（`Zone → Table`），按步存进 <see cref="TableCards.Settled"/>。
+        /// ★ 靠“Zone 还是不是 Pickable”分出没选的 —— <see cref="GrantCards"/> 已经把选中的挪成 `Hand` 了。
+        /// </summary>
+        private void KeepLeftovers(StoryRuntime runtime)
+        {
+            if (runtime == null) return;
+
+            TableCards table = GetTableCards(runtime.InstanceId);
+            if (table == null || table.Offers.Count == 0) return;
+
+            int stepIndex = runtime.Steps != null ? runtime.Steps.Count - 1 : -1;
+            if (stepIndex < 0) return;
+
+            var settlement = runtime.CurrentModule as Settlement;
+            var hand = Services.Hand;
+            List<TableCards.OfferRecord> kept = null;
+
+            for (int i = 0; i < table.Offers.Count; i++)
+            {
+                CardInstance card = table.Offers[i];
+                if (card == null || card.Zone != CardZone.Pickable) continue;
+
+                int source = i < table.OfferSources.Count ? table.OfferSources[i] : 0;
+                SettlementKind kind = SettlementKind.Reward;
+                if (settlement != null && settlement.Offers != null &&
+                    source >= 0 && source < settlement.Offers.Count && settlement.Offers[source] != null)
+                {
+                    kind = settlement.Offers[source].Kind;
+                }
+
+                if (hand != null) hand.MoveToZone(card, CardZone.Table);
+                else card.Zone = CardZone.Table;
+
+                if (kept == null) kept = new List<TableCards.OfferRecord>();
+                kept.Add(new TableCards.OfferRecord { Kind = kind, OfferIndex = source, Card = card });
+
+                // ★ 顺手从候选里摘掉（null 占位，保住下标对齐）。
+                //   万一 Advance 没走成、模块没换，EnsureTable 会提前 return **不清** Offers，
+                //   不摘的话这几张会又被当候选画一遍。
+                table.Offers[i] = null;
+            }
+
+            if (kept != null) table.Settled[stepIndex] = kept;
         }
 
         /// <summary>
@@ -1116,6 +1166,27 @@ namespace Snowrail.Events
             /// ★ 找不到图纸的候选也要占一个 null 位，否则下标错位。</summary>
             public readonly List<CardInstance> Offers = new List<CardInstance>();
 
+            /// <summary>与 <see cref="Offers"/> 下标对齐：那张候选来自第几栏（= Settlement.Offers 的下标）。</summary>
+            public readonly List<int> OfferSources = new List<int>();
+
+            /// <summary>结算后留在桌上的一张候选（没被玩家选走的）。</summary>
+            public struct OfferRecord
+            {
+                /// <summary>来自奖励栏还是惩罚栏 —— 决定画在箭头上方还是下方。</summary>
+                public SettlementKind Kind;
+
+                /// <summary>来自第几栏（同栏的两张之间不画栏间隔）。</summary>
+                public int OfferIndex;
+
+                /// <summary>那张牌的实物（`Zone` 已经是 `Table`）。</summary>
+                public CardInstance Card;
+            }
+
+            /// <summary>history 下标 → 这一步结算完留在桌上的候选。
+            /// ★ 和 <see cref="Nodes"/> 一个道理：按步存，不给 List 下标。</summary>
+            public readonly Dictionary<int, List<OfferRecord>> Settled =
+                new Dictionary<int, List<OfferRecord>>();
+
             /// <summary>上次建桶时的模块 id。变了才重造 Slots / Offers。</summary>
             public string ModuleId;
         }
@@ -1176,6 +1247,7 @@ namespace Snowrail.Events
 
             ReturnSlots(table);
             table.Offers.Clear();
+            table.OfferSources.Clear();
             table.ModuleId = moduleId;
 
             if (runtime.CurrentModule is Settlement settlement) BuildOffers(table, settlement);
@@ -1193,6 +1265,7 @@ namespace Snowrail.Events
 
                 for (int c = 0; c < offer.Cards.Length; c++)
                 {
+                    table.OfferSources.Add(o);        // ★ 与 Offers 下标对齐：这张来自第几栏
                     CardData data = LookupCard(offer.Cards[c]);
                     if (data == null)
                     {
@@ -1231,7 +1304,12 @@ namespace Snowrail.Events
             ReturnSlots(GetTableCards(instanceId));
         }
 
-        /// <summary>整桌销毁：槽位回原分区，三类牌全部丢弃。</summary>
+        /// <summary>
+        /// 整桌摘出注册表：槽位里的牌回原分区。
+        /// ★ **不清 `Nodes` / `Settled`** —— 事件结束后窗口还开着，玩家还要接着读这条链；
+        ///   UI 手里那份引用要能继续画出节点牌和结算留下的牌。
+        ///   这里只把注册表里的条目摘掉，没人再引用它时自然被 GC。
+        /// </summary>
         private void ReleaseTable(StoryRuntime runtime)
         {
             if (runtime == null) return;
@@ -1240,9 +1318,6 @@ namespace Snowrail.Events
             if (table == null) return;
 
             ReturnSlots(table);
-            table.Nodes.Clear();
-            table.Offers.Clear();
-            table.ModuleId = null;
             _tableCards.Remove(runtime.InstanceId);
         }
 
@@ -1303,6 +1378,20 @@ namespace Snowrail.Events
         {
             error = null;
             placements.Clear();
+
+            // ★ 必填槽位（Optional = false）没填满就不许往下走 —— 空回应也不算合法。
+            //   UI 那边按钮也是灰的，但规则得在引擎里成立（否则调试入口 / 旧存档能绕过）。
+            if (demand != null && demand.Slots != null)
+            {
+                for (int s = 0; s < demand.Slots.Count; s++)
+                {
+                    EventSlot slot = demand.Slots[s];
+                    if (slot == null || slot.Optional) continue;
+
+                    error = $"必填槽位「{(string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label)}」还没放牌。";
+                    return false;
+                }
+            }
 
             if (playedCards == null || playedCards.Count == 0) return true;   // 空回应合法
 

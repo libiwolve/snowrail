@@ -210,6 +210,15 @@ namespace Snowrail.UI
                     if (layout.Steps.TryGetValue(i + 1, out EventTableStepLayout next))
                         Arrow(l.ContentRight, next.CardX, 0f, step.TakenExitLabel, _view.EdgeLit);
                 }
+
+                // ★ 以下两条都**不能**挂在 else 里：结算正好是链尾/结算后没推进时，
+                //   这一步永远是"当前步"，挂在 else 里就永远画不到。
+                //   没确认时 Settled 还空着，多调一次是无害的空转。
+                if (l.ArrowOnly) DrawRetained(table, i, l);
+
+                // 结算步没有实体方框，内容就是那根箭头 ⇒ **无条件**画，
+                // 否则确认之后那段预留宽度会变成一片空白。
+                if (l.ArrowOnly) Arrow(l.CardX, l.ContentRight, 0f, null, _view.EdgeDim);
             }
 
             // ② 右侧那块：结束标记 / 奖励 / 下一跳
@@ -220,9 +229,9 @@ namespace Snowrail.UI
 
             if (offers != null && offers.Count > 0 && !showNext)
             {
-                // 结算模块：还没提交 ⇒ 画栅（提交后 showNext 为真，走下面的出口/结束分支）
+                // 结算模块：还没提交 ⇒ 候选挂在箭头两侧（提交后 showNext 为真，走下面的出口/结束分支）
                 Trunk(cur, rightX);
-                DrawSettlement(offers, picked, table, rightX);
+                DrawSettlement(offers, picked, table, cur != null ? cur.CardX : rightX);
             }
             else if (isChainEnd)
             {
@@ -378,17 +387,26 @@ namespace Snowrail.UI
         //  奖励 / 结束
         // ---------------------------------------------------------------------
 
+        /// <summary>一张结算候选：来自第几栏 + 图纸 id + 桌面上的实物。</summary>
+        private struct OfferItem
+        {
+            public int Source;          // 第几栏（同栏的两张之间不画栏间隔）
+            public string DataId;       // 图纸 id（实物缺失时退回）
+            public CardInstance Card;   // 桌面上的实物（同图纸两张靠引用区分）
+            public string Header;       // 只有每栏第一张带标题
+        }
+
         /// <summary>
-        /// 画结算栅：一栅一行（标题 + 候选牌横排），点牌 = 选中/取消。
-        /// ★ 候选牌的**实物**来自桌面（<c>table.Offers</c>，先栏后张），同一图纸的两张靠引用区分。
+        /// 画结算候选：**挂在箭头两侧** —— 奖励在上、惩罚在下，候选相互重叠，点一条 = 选中/取消。
+        /// ★ 候选的实物来自桌面（<c>table.Offers</c>，先栏后张），同图纸两张靠引用区分。
         /// </summary>
         private void DrawSettlement(IReadOnlyList<StoryOfferView> offers, IReadOnlyList<CardInstance> picked,
                                     EventSystem.TableCards table, float x)
         {
-            const float BlockGap = 72f;
-            float blockTop = 26f + _view.CardSize.y * 0.5f;
+            var up = new List<OfferItem>();
+            var down = new List<OfferItem>();
 
-            // ★ 扁平下标：先栏后张，必须与 EventSystem.BuildOffers 的造牌顺序一致
+            // ★ 扁平下标先栏后张，必须与 EventSystem.BuildOffers 的造牌顺序一致
             int flat = 0;
 
             for (int o = 0; o < offers.Count; o++)
@@ -397,44 +415,135 @@ namespace Snowrail.UI
                 string[] ids = offer.CardIds != null ? offer.CardIds : System.Array.Empty<string>();
                 if (ids.Length == 0) continue;
 
-                bool penalty = offer.Kind == SettlementKind.Penalty;
-                string range = offer.MinPick == offer.MaxPick
-                    ? $"选 {offer.MinPick} 张"
-                    : $"选 {offer.MinPick}~{offer.MaxPick} 张";
-                string header = (penalty ? "惩罚" : "奖励") + " · " + range +
-                                (offer.MinPick == 0 ? "（可以不选）" : string.Empty);
-                Label(header, x, blockTop);
-
-                float cardY = blockTop - 44f - _view.CardSize.y * 0.5f;
+                List<OfferItem> row = offer.Kind == SettlementKind.Penalty ? down : up;
+                string header = HeaderOf(offer);
 
                 for (int c = 0; c < ids.Length; c++, flat++)
                 {
-                    string id = ids[c];
-                    CardInstance card = table != null && flat < table.Offers.Count ? table.Offers[flat] : null;
-                    CardData data = card != null ? card.Data : _view.ResolveCard(id);
-
-                    bool isPicked = ContainsInstance(picked, card);
-                    float cardX = x + c * (_view.CardSize.x + 16f);
-
-                    // 代理 + 3D 卡；「已选」的仍靠旁边的 Label 表示（3D 卡没有底色可染）
-                    RectTransform rt = CardProxy(data, cardX, cardY, _view.CardSize);
-
-                    if (isPicked) Label("已选", cardX, cardY + _view.CardSize.y * 0.5f + 12f);
-
-                    // 没有实物（图纸缺失 / 已结束）就不给点
-                    if (_view.IsFinished || card == null) continue;
-
-                    var img = rt.GetComponent<Image>();
-                    img.raycastTarget = true;
-
-                    var btn = rt.gameObject.AddComponent<Button>();
-                    btn.targetGraphic = img;
-                    CardInstance captured = card;        // ★ 按实物，不按下标也不按 id
-                    btn.onClick.AddListener(() => _view.TogglePick(captured));
+                    row.Add(new OfferItem
+                    {
+                        Source = o,
+                        DataId = ids[c],
+                        Card = table != null && flat < table.Offers.Count ? table.Offers[flat] : null,
+                        Header = c == 0 ? header : null,
+                    });
                 }
-
-                blockTop -= _view.CardSize.y + BlockGap;
             }
+
+            DrawOfferRow(up, +1f, picked, x, interactive: true);
+            DrawOfferRow(down, -1f, picked, x, interactive: true);
+        }
+
+        /// <summary>已翻篇的结算步：没被选走的候选**留在原地**（只读，不可点、不滑出、无虚线框）。</summary>
+        private void DrawRetained(EventSystem.TableCards table, int stepIndex, EventTableStepLayout l)
+        {
+            if (table == null || !table.Settled.TryGetValue(stepIndex, out List<EventSystem.TableCards.OfferRecord> records))
+                return;
+            if (records == null || records.Count == 0) return;
+
+            var up = new List<OfferItem>();
+            var down = new List<OfferItem>();
+            for (int i = 0; i < records.Count; i++)
+            {
+                EventSystem.TableCards.OfferRecord rec = records[i];
+                if (rec.Card == null) continue;
+
+                var item = new OfferItem { Source = rec.OfferIndex, Card = rec.Card };
+                if (rec.Kind == SettlementKind.Penalty) down.Add(item);
+                else up.Add(item);
+            }
+
+            DrawOfferRow(up, +1f, null, l.CardX, interactive: false);
+            DrawOfferRow(down, -1f, null, l.CardX, interactive: false);
+        }
+
+        /// <summary>
+        /// 画一排候选。`side = +1` 在上（奖励）/ `-1` 在下（惩罚）。
+        /// ★ 命中条宽 = `StepX`：相邻两张只差一个步进 ⇒ 命中条**首尾相接、互不重叠**，
+        ///   正好对上"每张牌露出来的那一条"。命中条固定画在**滑出前**的行上，滑出去也点得回来。
+        /// </summary>
+        private void DrawOfferRow(List<OfferItem> items, float side, IReadOnlyList<CardInstance> picked,
+                                  float x, bool interactive)
+        {
+            if (items == null || items.Count == 0) return;
+
+            Vector2 size = _view.SmallSize;
+            float stepX = EventTableLayout.StepX(size.x);
+            float rowY = side * (EventTableLayout.ArrowGap + size.y * 0.5f);
+            float headerY = side * (EventTableLayout.ArrowGap + size.y + EventTableLayout.HeaderGap);
+
+            // ---- ① 标题 + 命中条（与"画哪张"无关，先摆好）----
+            int slot = 0, groups = 0, lastSource = int.MinValue;
+
+            for (int k = 0; k < items.Count; k++)
+            {
+                OfferItem it = items[k];
+                if (it.Source != lastSource) { lastSource = it.Source; groups++; }
+
+                float cardX = x + slot * stepX + (groups - 1) * EventTableLayout.GroupGap;
+                slot++;
+
+                if (!string.IsNullOrEmpty(it.Header)) Label(it.Header, cardX, headerY);
+
+                // 没有实物（图纸缺失 / 已结束）就不给点
+                if (!interactive || _view.IsFinished || it.Card == null) continue;
+
+                var hit = NewRect("Hit", new Vector2(stepX, size.y), cardX, rowY);
+                var img = hit.gameObject.AddComponent<Image>();
+                img.color = new Color(0f, 0f, 0f, 0.001f);   // 几乎全透明；★ uGUI 射线不看 alpha
+                img.raycastTarget = true;
+
+                var btn = hit.gameObject.AddComponent<Button>();
+                btn.targetGraphic = img;
+                CardInstance captured = it.Card;             // ★ 按实物，不按下标也不按 id
+                btn.onClick.AddListener(() => _view.TogglePick(captured));
+            }
+
+            // ---- ② 卡片：没选的先画、选中的后画（代理 sibling 越靠后 ⇒ 3D z 越前）----
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool wantPicked = pass == 1;
+
+                slot = 0;
+                groups = 0;
+                lastSource = int.MinValue;
+
+                for (int k = 0; k < items.Count; k++)
+                {
+                    OfferItem it = items[k];
+                    if (it.Source != lastSource) { lastSource = it.Source; groups++; }
+
+                    float cardX = x + slot * stepX + (groups - 1) * EventTableLayout.GroupGap;
+                    slot++;
+
+                    bool isPicked = interactive && ContainsInstance(picked, it.Card);
+                    if (isPicked != wantPicked) continue;
+
+                    float y = rowY + (isPicked ? side * EventTableLayout.SlideOut : 0f);
+                    Card(it.Card, it.DataId, cardX, y, size, _view.CardColor);
+
+                    if (!isPicked) continue;
+
+                    // 选中标记：比卡大一圈的虚线框。
+                    // ★ 必须比卡大 —— 3D 卡是 RawImage 画的，盖在 [Table] 的 UI 之上，
+                    //   正好同尺寸的框会被卡整个遮住；大一圈才能露出边框。
+                    // ★ 也不能和代理塞同一个 GameObject：两个 Graphic 抢一个 CanvasRenderer，后画的会赢。
+                    var frame = NewRect("PickFrame", size + new Vector2(12f, 12f), cardX, y);
+                    DashedRectGraphic.Attach(frame, _view.SlotHoverColor);
+                }
+            }
+        }
+
+        /// <summary>「奖励 · 选 0~2 张（可以不选）」这类栏标题。</summary>
+        private static string HeaderOf(StoryOfferView offer)
+        {
+            bool penalty = offer.Kind == SettlementKind.Penalty;
+            string range = offer.MinPick == offer.MaxPick
+                ? $"选 {offer.MinPick} 张"
+                : $"选 {offer.MinPick}~{offer.MaxPick} 张";
+
+            return (penalty ? "惩罚" : "奖励") + " · " + range +
+                   (offer.MinPick == 0 ? "（可以不选）" : string.Empty);
         }
 
         private static bool ContainsInstance(IReadOnlyList<CardInstance> list, CardInstance card)
