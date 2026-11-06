@@ -21,7 +21,7 @@ namespace Snowrail.Events
     public sealed class StoryStep
     {
         /// <summary>停在哪个模块（<see cref="EventModule.Id"/>）。</summary>
-        public int ModuleId;
+public string ModuleId;
 
         /// <summary>模块类型（回退/重绘时不用再查剧情）。</summary>
         public ModuleKind Kind;
@@ -113,8 +113,8 @@ namespace Snowrail.Events
         /// <summary>当前位置（没开始为 null）。</summary>
         public StoryStep Current => _steps.Count > 0 ? _steps[_steps.Count - 1] : null;
 
-        /// <summary>当前模块 id；没开始返回 0。</summary>
-        public int CurrentModuleId => Current != null ? Current.ModuleId : 0;
+        /// <summary>当前模块 id；没开始返回 null。</summary>
+        public string CurrentModuleId => Current != null ? Current.ModuleId : null;
 
         /// <summary>当前模块；找不到返回 null。</summary>
         public EventModule CurrentModule => Current != null ? Story.FindModule(CurrentModuleId) : null;
@@ -151,7 +151,7 @@ namespace Snowrail.Events
         // ── 移动位置（只给 StoryEngine 调）──────────────────────────────
 
         /// <summary>进入一个模块：重建寄存器、清回应锁、推进一步。返回 false = 模块不存在。</summary>
-        public bool EnterModule(int moduleId, float hourOfDay)
+        public bool EnterModule(string moduleId, float hourOfDay)
         {
             EventModule module = Story.FindModule(moduleId);
             if (module == null) return false;

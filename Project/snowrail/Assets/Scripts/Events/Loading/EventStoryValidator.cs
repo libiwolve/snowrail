@@ -83,7 +83,7 @@ namespace Snowrail.Events
                 EventModule module = story.Modules[i];
                 if (module == null) continue;
 
-                string mw = $"{at} → 模块 #{module.Id}「{module.DisplayName}」";
+                string mw = $"{at} → 模块 {module.Id}「{module.DisplayName}」";
                 ValidateModule(story, module, mw, cards, report);
             }
 
@@ -99,7 +99,7 @@ namespace Snowrail.Events
 
         private static void ValidateModuleIds(EventStory story, string at, ValidationReport report)
         {
-            var seen = new HashSet<int>();
+            var seen = new HashSet<string>();
             for (int i = 0; i < story.Modules.Count; i++)
             {
                 EventModule module = story.Modules[i];
@@ -109,9 +109,9 @@ namespace Snowrail.Events
                     continue;
                 }
 
-                if (module.Id <= 0)
+                if (string.IsNullOrEmpty(module.Id))
                 {
-                    report.Error($"{at} → modules[{i}]：id 必须是正整数（当前 {module.Id}）。");
+                    report.Error($"{at} → modules[{i}]：缺少 id（如 NOD-bush-find）。");
                 }
                 else if (!seen.Add(module.Id))
                 {
@@ -122,7 +122,7 @@ namespace Snowrail.Events
 
         private static void ValidateEntry(EventStory story, string at, ValidationReport report)
         {
-            if (story.EntryModuleId <= 0)
+            if (string.IsNullOrEmpty(story.EntryModuleId))
             {
                 report.Error($"{at}：没有配置 entryModuleId。");
                 return;
@@ -137,7 +137,7 @@ namespace Snowrail.Events
             // ★ 入口必须是 node：事件列表拿"入口模块出示的牌"当封面（EventSystem.EntryCardOf），
             //   入口是 demand / settlement 时封面为空，牌堆上就是一张白牌。
             if (!(story.Entry is EventNode))
-                report.Error($"{at}：入口模块 #{story.EntryModuleId} 不是 node 模块。" +
+                report.Error($"{at}：入口模块 {story.EntryModuleId} 不是 node 模块。" +
                              "（事件列表用入口出示的牌做封面，入口必须是事件节点）");
         }
 
@@ -389,7 +389,8 @@ namespace Snowrail.Events
 
                 string ew = $"{where}.exits[{i}]";
 
-                if (story.FindModule(exit.ToModuleId) == null)
+                // ★ to 为空 = 该出口直接结束事件，属于合法写法
+                if (!string.IsNullOrEmpty(exit.ToModuleId) && story.FindModule(exit.ToModuleId) == null)
                     report.Error($"{ew}.to：目标模块 {exit.ToModuleId} 不存在。");
 
                 if (exit.IsFallback)
@@ -532,8 +533,8 @@ namespace Snowrail.Events
             EventModule entry = story.Entry;
             if (entry == null) return;   // 入口错已经在 ValidateEntry 报过
 
-            var reached = new HashSet<int>();
-            var queue = new Queue<int>();
+            var reached = new HashSet<string>();
+            var queue = new Queue<string>();
             queue.Enqueue(entry.Id);
             reached.Add(entry.Id);
 
@@ -545,7 +546,7 @@ namespace Snowrail.Events
                 for (int i = 0; i < module.Exits.Count; i++)
                 {
                     ModuleExit exit = module.Exits[i];
-                    if (exit == null) continue;
+                    if (exit == null || string.IsNullOrEmpty(exit.ToModuleId)) continue;
                     if (!reached.Add(exit.ToModuleId)) continue;
 
                     if (story.FindModule(exit.ToModuleId) != null) queue.Enqueue(exit.ToModuleId);
@@ -555,24 +556,24 @@ namespace Snowrail.Events
             for (int i = 0; i < story.Modules.Count; i++)
             {
                 EventModule module = story.Modules[i];
-                if (module == null || module.Id <= 0) continue;
+                if (module == null || string.IsNullOrEmpty(module.Id)) continue;
                 if (reached.Contains(module.Id)) continue;
 
-                report.Warning($"{at}：模块 #{module.Id}「{module.DisplayName}」从入口走不到（是不是删了连线没删模块？）。");
+                report.Warning($"{at}：模块 {module.Id}「{module.DisplayName}」从入口走不到（是不是删了连线没删模块？）。");
             }
         }
 
         /// <summary>图里有环时提醒 maxSteps（回退 / 循环剧情都靠它兜住）。</summary>
         private static void ValidateCycles(EventStory story, string at, ValidationReport report)
         {
-            var state = new Dictionary<int, int>();   // 0 未访问 / 1 栈中 / 2 完成
-            var path = new List<int>();
-            var cycleNodes = new SortedSet<int>();
+            var state = new Dictionary<string, int>();   // 0 未访问 / 1 栈中 / 2 完成
+            var path = new List<string>();
+            var cycleNodes = new SortedSet<string>();
 
             for (int i = 0; i < story.Modules.Count; i++)
             {
                 EventModule module = story.Modules[i];
-                if (module == null || module.Id <= 0) continue;
+                if (module == null || string.IsNullOrEmpty(module.Id)) continue;
                 Walk(story, module.Id, state, path, cycleNodes);
             }
 
@@ -588,8 +589,8 @@ namespace Snowrail.Events
                 report.Warning($"{at}：剧情里有环（涉及模块 {ids}），但没设 story.varsInt.maxSteps —— 会退回引擎默认值。建议显式写一个。");
         }
 
-        private static void Walk(EventStory story, int id, Dictionary<int, int> state,
-                                 List<int> path, SortedSet<int> cycleNodes)
+        private static void Walk(EventStory story, string id, Dictionary<string, int> state,
+                                 List<string> path, SortedSet<string> cycleNodes)
         {
             state.TryGetValue(id, out int st);
             if (st == 2) return;
@@ -614,7 +615,7 @@ namespace Snowrail.Events
                 for (int i = 0; i < module.Exits.Count; i++)
                 {
                     ModuleExit exit = module.Exits[i];
-                    if (exit == null || exit.ToModuleId <= 0) continue;
+                    if (exit == null || string.IsNullOrEmpty(exit.ToModuleId)) continue;
                     if (story.FindModule(exit.ToModuleId) == null) continue;
                     Walk(story, exit.ToModuleId, state, path, cycleNodes);
                 }

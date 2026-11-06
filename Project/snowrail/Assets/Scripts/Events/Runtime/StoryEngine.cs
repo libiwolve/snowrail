@@ -303,12 +303,18 @@ namespace Snowrail.Events
             //   story.* 跨模块常驻；module.* 写的是**刚离开的那个模块**的寄存器。
             ApplyEffects(exit.OnTake, runtime);
 
+            // ★ to 为空 = 这条出口直接结束事件（例如「离开」，不必再建一个结束节点）。
+            if (string.IsNullOrEmpty(exit.ToModuleId))
+            {
+                info = string.IsNullOrEmpty(exit.Label) ? "出口直接结束事件。" : $"「{exit.Label}」直接结束事件。";
+                return StoryAdvanceResult.Finished;
+            }
+
             if (!runtime.EnterModule(exit.ToModuleId, hourOfDay))
             {
                 info = $"出口指向的模块 {exit.ToModuleId} 不存在，剧情在此结束。";
                 return StoryAdvanceResult.Finished;
             }
-
             ApplyEffects(runtime.CurrentModule.OnEnter, runtime);
 
             taken = exit;

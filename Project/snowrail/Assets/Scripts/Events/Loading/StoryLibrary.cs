@@ -12,7 +12,7 @@
 //   这里改成：载入不到就 ReportError，由调用方决定要不要报警/中断。
 //
 // 【数据位置】Assets/Resources/EventData/*.json
-//   注意同目录下还有 EventDeck.asset / EventCatalog.asset ——
+//   注意同目录下还有 EventDeck.asset（牌池配置，新模型下三个池子已清空）——
 //   Resources.LoadAll<TextAsset> 只返回文本资产（.json 默认导入成 TextAsset），不会把它们带出来。
 // =============================================================================
 using System.Collections.Generic;
