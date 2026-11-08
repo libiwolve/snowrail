@@ -23,6 +23,10 @@ namespace Snowrail.Map.PCG
             _layers.Add(new SoilLayer());    // 土斑在雪之后、灌木之前
             _layers.Add(new BushLayer());    // 灌木在树之前：先铺地被，树再立上去
             _layers.Add(new TreeLayer());
+            _layers.Add(new StoneLayer());   // 石头是实体，压在树之后、蒸汽之前
+            _layers.Add(new SettlementLayer()); // 聚落是地面上的建筑，压在石头之后
+            _layers.Add(new RailLayer());       // 铁轨压在聚落之后（桥/隧道要盖在建筑上）
+            _layers.Add(new RuinLayer());       // 废墟在铁轨之后：它要读铁轨格判断"沿铁路的人迹"
             _layers.Add(new SteamLayer());   // 地热蒸汽放最上面：半透明，不挡任何东西
         }
 
@@ -38,6 +42,26 @@ namespace Snowrail.Map.PCG
             }
             if (settings == null) settings = PcgSettings.CreateDefault();
 
+            // ★ 2026-11-05：气候 / 群落 / 聚落 这三项原来直接往下传，而它们的 Apply
+            // 第一行都是「set == null 直接 return」。PcgSettings.asset 里这三格是空的
+            // （fileID: 0）⇒ 温度场、群落、聚落整段不执行、一条日志都不打 ——
+            // 表现就是「地图出来了，但通篇一个色、也没有聚落」。这里照 resource 的做法兜底。
+            if (settings.climate == null)
+            {
+                Debug.LogWarning("[PCG] PcgSettings.climate 没挂，改用 CreateDefault() 兜底（温度场）。");
+                settings.climate = PcgClimateSettings.CreateDefault();
+            }
+            if (settings.biome == null)
+            {
+                Debug.LogWarning("[PCG] PcgSettings.biome 没挂，改用 CreateDefault() 兜底（群落）。");
+                settings.biome = PcgBiomeSettings.CreateDefault();
+            }
+            if (settings.settlement == null)
+            {
+                Debug.LogWarning("[PCG] PcgSettings.settlement 没挂，改用 CreateDefault() 兜底（聚落）。");
+                settings.settlement = PcgSettlementSettings.CreateDefault();
+            }
+
             // 温度场重算冰：参数在 PcgClimate.asset 里；climate 留空或 applyOnLoad 关掉就跳过。
             PcgClimate.Apply(data, settings.climate);
 
@@ -48,9 +72,8 @@ namespace Snowrail.Map.PCG
             // 地面色（TerrainLayer）和树（TreeLayer）都按它取规则；biome 留空就整段跳过。
             PcgBiome.Apply(data, settings.biome);
 
-            // 聚落：宜居分 × 人气噪声 → 分位阈值 → 连通域 → 村/镇/城。
-            // 这层只算数据（写 cell.Settlement），不建任何物体；砍树铺地是 SettlementLayer 的事。
-            PcgSettlement.Apply(data, settings.settlement);
+            // All visual layers consume this validated layout; no second settlement calculation.
+            PcgLayoutPreparation.Apply(data, settings);
 
             // 资源：按地形 + 群落 + 成簇噪声撒「这一格有什么」。要在 biome 之后 —— 规则按群落名筛选。
             // 同样只算数据（写 cell.Resources / cell.ResourceAmount），出模型是 ResourceLayer 的事。
@@ -70,12 +93,28 @@ namespace Snowrail.Map.PCG
             var ctx = new PcgContext(data, settings, root.transform, terrainMats, waterKinds);
 
             int built = 0;
-            for (int i = 0; i < _layers.Count; i++)
+            try
             {
-                IPcgLayer layer = _layers[i];
-                if (layer == null || !layer.Enabled) continue;
-                layer.Build(ctx);
-                built++;
+                for (int i = 0; i < _layers.Count; i++)
+                {
+                    IPcgLayer layer = _layers[i];
+                    if (layer == null || !layer.Enabled) continue;
+                    layer.Build(ctx);
+                    built++;
+                }
+            }
+            catch
+            {
+                foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
+                {
+                    // Failed generation may have transient meshes; never delete asset-backed meshes.
+#if UNITY_EDITOR
+                    if (filter.sharedMesh && !UnityEditor.AssetDatabase.Contains(filter.sharedMesh))
+                        Object.DestroyImmediate(filter.sharedMesh);
+#endif
+                }
+                if (Application.isPlaying) Object.Destroy(root); else Object.DestroyImmediate(root);
+                throw;
             }
 
             Debug.Log(string.Format("[PCG] 总装完成：{0} 格 / {1} 层（{2}）",

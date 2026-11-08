@@ -151,6 +151,12 @@ namespace Snowrail.Map.PCG
             if (alt01 < r.altitude.x || alt01 > r.altitude.y) return false;
             if (r.maxSlope > 0.0001f && slope > r.maxSlope) return false;
             if (r.minSlope > 0.0001f && slope < r.minSlope) return false;
+
+            // 地热：温泉的成因是「有热 + 刚好有水」，不是温度积出来的
+            //（2026-11-06 用户：「温泉的条件应该是根据地热决定的……因为我们有温泉所以那里温度才高」）
+            if (r.minGeo > 0.0001f && c.Geo < r.minGeo) return false;
+            if (r.maxWaterDist < 99 && c.WaterDist > r.maxWaterDist) return false;
+
             return true;
         }
 

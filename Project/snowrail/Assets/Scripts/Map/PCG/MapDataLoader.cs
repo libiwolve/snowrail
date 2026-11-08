@@ -10,10 +10,14 @@ namespace Snowrail.Map.PCG
     /// </summary>
     public static class MapDataLoader
     {
-        // 128×128 大图（16384 格，2026-10-30 换）：为了能放下 10 个村落。
-        // 想回 64×64 就把这里填回 "map_winter16.json" —— ★同时要把 PcgBiome.asset 的两条阈值改回去
-        // （碎石坡 minSlope 1.00 → 2.00、地热温泉温度下界 4 → 1），坡度与温度的量级是配地图尺寸的。
-        public const string DefaultFileName = "map_winter128.json";
+        // 2026-11-05 换成 256×64 的【横条】图（16384 格，一格 1.73 米 ⇒ 约 443×166 米）：
+        // 列车要跑得远，方形图放不下像样的铁路。
+        // 想回 128×128 方形图：把 _baseline\before-64x256-1105\map_winter128.json 拷回 StreamingAssets，
+        // 现役是 304×216 格（世界 526.5 × 324 米 = 黄金分割比 1.625 : 1，RELIEF 66）。
+        // ★ 换地图尺寸必须同时重算所有绝对阈值：PcgBiome.asset 的碎石坡 minSlope、
+        //   温泉温度下界、聚落的 capitalCells/townCells —— 它们都是按某一张图的量级定的。
+        //   想回旧图就把 _baseline 里对应的那份拷回来并改这一行。
+        public const string DefaultFileName = "map_winter304x216.json";
 
         /// <summary>StreamingAssets 下的默认路径（编辑器与打包后都成立）。</summary>
         public static string DefaultPath
@@ -45,7 +49,7 @@ namespace Snowrail.Map.PCG
             var data = new MapData(dto);
             Debug.Log(string.Format(
                 "[PCG] 读到地图：{0}×{1} 格（{2} 个 cell），格宽 {3:F4}，高差 {4:F2}~{5:F2}",
-                data.Grid, data.Grid, data.Cells.Length, data.CellW, data.MinHeight, data.MaxHeight));
+                data.Cols, data.Rows, data.Cells.Length, data.CellW, data.MinHeight, data.MaxHeight));
             return data;
         }
     }

@@ -15,6 +15,13 @@ public class Train : MonoBehaviour
     [Tooltip("Stopped: holds position and keeps the remaining path until StartTrain is called.")]
     public bool isStop = false;
 
+    [Header("Facing（车头对齐轨道）")]
+    [Tooltip("模型自身正前方与 +Z 的夹角（度）。当前车模长轴是 X（scale.x=2）⇒ 默认 -90；" +
+             "如果车头反了改成 90；若换成车头朝 +Z 的模型就填 0。")]
+    public float facingYawOffset = -90f;
+    [Tooltip("true = 车身永远水平，只做水平转向；false = 连坡度一起对齐（上坡抬头、下坡低头）。")]
+    public bool flattenPitch = false;
+
     public LineRenderer _renderer;
 
     // True from the moment FollowPath is called until the last tile is reached. Drivers
@@ -176,6 +183,7 @@ public class Train : MonoBehaviour
         {
             transform.position = points[0];
         }
+        ApplyFacing(points, 0);   // 停着的时候也要车头对齐轨道
 
         while (travelled < total)
         {
@@ -203,6 +211,7 @@ public class Train : MonoBehaviour
                 float segmentLength = travelledTo[cursor + 1] - segmentStart;
                 float t = segmentLength > 0f ? (travelled - segmentStart) / segmentLength : 0f;
                 transform.position = Vector3.Lerp(points[cursor], points[cursor + 1], t);
+                ApplyFacing(points, cursor);
             }
 
             if (reached < tiles.Count - 1)
@@ -214,6 +223,7 @@ public class Train : MonoBehaviour
             yield return null;
         }
         transform.position = points[count - 1];
+        ApplyFacing(points, count - 2);
 
         // The loop above exits the moment the distance is covered, so the last tile (or several,
         // after a long frame) still needs its arrival bookkeeping.
@@ -222,6 +232,22 @@ public class Train : MonoBehaviour
             reached++;
             MarkReached(tiles[reached]);
         }
+    }
+
+    /// <summary>
+    /// 让车头对齐轨道：位置由上面的 Lerp 决定，朝向由切线决定。
+    /// ★ 抽成方法是因为「停在轨道上」和「正在跑」都要对齐 —— 只写在移动循环里的话，
+    ///   刚进场景还停着的列车就会保持场景里手摆的那个朝向。
+    /// </summary>
+    private void ApplyFacing(Vector3[] points, int cursor)
+    {
+        if (points == null || points.Length < 2)
+        {
+            return;
+        }
+
+        Vector3 tangent = RailPath.Tangent(points, cursor);
+        transform.rotation = RailPath.Facing(tangent, facingYawOffset, flattenPitch);
     }
 
     // Everything that must happen exactly once, on the frame the train steps onto a tile.

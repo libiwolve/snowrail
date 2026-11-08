@@ -31,6 +31,9 @@ namespace Snowrail.Map.PCG
         [Tooltip("PCG 地图根物体（世界坐标 = 它的 TransformPoint(格局部坐标)）。留空 = 用本物体。")]
         [SerializeField] private Transform mapRoot;
 
+        [Tooltip("与地图生成器共享的配置；据点与铁路从同一个布局源读取。")]
+        public PcgSettings generationSettings;
+
         [Tooltip("RevealAround 的默认半径（0 = 只揭本格）")]
         [SerializeField] private int revealRadius = 1;
 
@@ -66,7 +69,11 @@ namespace Snowrail.Map.PCG
         public string SystemName { get { return "Map"; } }
         public bool IsReady { get { return _data != null; } }
         public MapData Data { get { return _data; } }
-        public int Grid { get { return _data != null ? _data.Grid : 0; } }
+        public int Grid { get { return _data != null ? _data.Cols : 0; } }
+        /// <summary>列数（x 方向格数）。长条图 64×256 时 = 64</summary>
+        public int Cols { get { return _data != null ? _data.Cols : 0; } }
+        /// <summary>行数（z 方向格数）。长条图 64×256 时 = 256</summary>
+        public int Rows { get { return _data != null ? _data.Rows : 0; } }
 
         // ===================== IGameSystem =====================
         public void OnRegister(GameManager manager) { Services.Register<IMapSystem>(this); }
@@ -189,7 +196,17 @@ namespace Snowrail.Map.PCG
             if (_data == null || _data.Cells == null || _data.Cells.Length == 0)
             {
                 _data = null;
-                Debug.LogError("[PcgMapSystem] 地图数据没读到。检查 Assets/StreamingAssets/map_winter128.json 是否存在。");
+                Debug.LogError("[PcgMapSystem] 地图数据没读到。检查 Assets/StreamingAssets/map_winter304x216.json 是否存在。");
+                return false;
+            }
+            try
+            {
+                PcgLayoutPreparation.Apply(_data, generationSettings);
+            }
+            catch (System.Exception error)
+            {
+                _data = null;
+                Debug.LogError("[PcgMapSystem] 统一布局加载失败：" + error.Message);
                 return false;
             }
             _explored = new bool[_data.Cells.Length];
@@ -204,18 +221,17 @@ namespace Snowrail.Map.PCG
             if (_data == null) return -1;
             int row = hex.R;
             int col = hex.Q + ((row - (row & 1)) >> 1);
-            int g = _data.Grid;
-            if (col < 0 || col >= g || row < 0 || row >= g) return -1;
-            return row * g + col;
+            if (col < 0 || col >= _data.Cols || row < 0 || row >= _data.Rows) return -1;
+            return row * _data.Cols + col;
         }
 
         /// <summary>格子下标 → 轴向坐标。</summary>
         public HexCoord HexOf(int index)
         {
             if (_data == null || index < 0) return HexCoord.None;
-            int g = _data.Grid;
-            int row = index / g;
-            int col = index % g;
+            int cols = _data.Cols;
+            int row = index / cols;
+            int col = index % cols;
             return new HexCoord(col - ((row - (row & 1)) >> 1), row);
         }
 
@@ -278,9 +294,8 @@ namespace Snowrail.Map.PCG
 
         public void RevealAround(HexCoord center, int radius)
         {
-            if (_explored == null) return;
+            if (_explored == null || _data == null) return;
             int r = radius > 0 ? radius : revealRadius;
-            int g = _data.Grid;
             for (int dq = -r; dq <= r; dq++)
             {
                 int lo = dq - r < 0 ? 0 : dq - r;      // max(dq-r, -r)
@@ -290,7 +305,6 @@ namespace Snowrail.Map.PCG
                     int i = IndexOf(new HexCoord(center.Q + dq, center.R + dr));
                     if (i >= 0 && i < _explored.Length) _explored[i] = true;
                 }
-                if (g <= 0) break;
             }
         }
 
@@ -336,17 +350,27 @@ namespace Snowrail.Map.PCG
             return i < 0 ? 0 : _data.Cells[i].Resources;
         }
 
-        public bool HasResource(HexCoord hex, ResourceKind kind)
+        public string[] ResourceIds => _data != null ? _data.ResourceIds : new string[0];
+
+        public int ResourceIndexOf(string resourceId)
         {
-            int i = IndexOf(hex);
-            return i >= 0 && PcgResource.Has(_data.Cells[i], kind);
+            return _data != null ? _data.ResourceIndexOf(resourceId) : -1;
         }
 
-        public int GetResourceAmount(HexCoord hex, ResourceKind kind)
+        public bool HasResource(HexCoord hex, string resourceId)
+        {
+            int i = IndexOf(hex);
+            if (i < 0) return false;
+            int k = ResourceIndexOf(resourceId);
+            return k >= 0 && PcgResource.Has(_data.Cells[i], k);
+        }
+
+        public int GetResourceAmount(HexCoord hex, string resourceId)
         {
             int i = IndexOf(hex);
             if (i < 0) return 0;
-            return PcgResource.AmountOf(_data.Cells[i], kind);
+            int k = ResourceIndexOf(resourceId);
+            return k < 0 ? 0 : PcgResource.AmountOf(_data.Cells[i], k);
         }
 
         /// <summary>从世界坐标反查最近的一格（停车判定用）。</summary>
@@ -360,13 +384,12 @@ namespace Snowrail.Map.PCG
             // odd-r offset 反算：row 由 z 定，col 再由 x 减去该行的半格偏移。
             float rowF = local.z / 1.5f;
             int row = Mathf.RoundToInt(rowF);
-            int g = _data.Grid;
-            if (row < 0 || row >= g) return false;
+            if (row < 0 || row >= _data.Rows) return false;
 
             float offset = (row & 1) == 1 ? _data.CellW * 0.5f : 0f;
             float colF = (local.x - offset) / _data.CellW;
             int col = Mathf.RoundToInt(colF);
-            if (col < 0 || col >= g) return false;
+            if (col < 0 || col >= _data.Cols) return false;
 
             hex = new HexCoord(col - ((row - (row & 1)) >> 1), row);
             return true;
@@ -381,7 +404,6 @@ namespace Snowrail.Map.PCG
         {
             if (_data == null) return "[PcgMapSystem] 无数据，无法自检。";
 
-            int grid = _data.Grid;
             int cells = _data.Cells.Length;
             int probed = 0, hit = 0, miss = 0;
             int[] terrCount = new int[MapData.TerrainCount];
@@ -405,8 +427,8 @@ namespace Snowrail.Map.PCG
 
             float rate = probed > 0 ? (float)hit / probed : 0f;
             string head = string.Format(
-                "[PcgMapSystem] 就绪：{0}×{0} / {1} 格；邻居方向自检 {2}/{3}（{4:P1}）",
-                grid, cells, hit, probed, rate);
+                "[PcgMapSystem] 就绪：{0}×{1} / {2} 格；邻居方向自检 {3}/{4}（{5:P1}）",
+                _data.Cols, _data.Rows, cells, hit, probed, rate);
 
             if (miss > 0)
             {

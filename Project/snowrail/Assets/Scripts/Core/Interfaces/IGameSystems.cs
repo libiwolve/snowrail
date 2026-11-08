@@ -52,22 +52,28 @@ namespace Snowrail.Core
         /// <summary>把逻辑格坐标转成世界坐标（表现层用；给列车/摄像机定位）。</summary>
         bool TryGetWorldPosition(HexCoord hex, out float x, out float y, out float z);
 
-        // —— 资源（2026-11-04 补）——
+        // —— 资源（2026-11-04 补；11-04 晚改成字符串 id，加新资源不用改代码）——
         // 事件系统挑牌时要问「这格能捡到什么」，比如"温泉旁边有枯木"才能生火。
         // 这几格的数据由 Map/PCG 的资源层写进 MapCell，地图只负责如实回答。
 
         /// <summary>
         /// 查询某格的资源位掩码：第 n 位（<c>1 &lt;&lt; n</c>）= 第 n 种资源存在，0 = 什么都没有。
-        /// ★ 故意返回 int 而不是 <see cref="ResourceKind"/> —— ResourceKind 是种类下标（0,1,2…），
-        ///   不是 [Flags] 枚举，直接透传会让人以为能按枚举名比较。要判断某一种请用 HasResource。
+        /// ★ 第 n 种是哪个资源由 <see cref="ResourceIds"/> 决定（按 id 字典序，确定性）。
+        ///   要判断某一种资源请用 <see cref="HasResource"/>，别自己拆位。
         /// </summary>
         int GetResources(HexCoord hex);
 
-        /// <summary>该格有没有某种资源。</summary>
-        bool HasResource(HexCoord hex, ResourceKind kind);
+        /// <summary>这张图上有哪些资源 id，下标 = 位掩码的位序。（空数组 = 没跑资源层）</summary>
+        string[] ResourceIds { get; }
+
+        /// <summary>资源 id → 位序；这张图上没有这种资源返回 -1。</summary>
+        int ResourceIndexOf(string resourceId);
+
+        /// <summary>该格有没有某种资源。id 用 <see cref="ResourceIds"/> 里的字符串（如 "wood"）。</summary>
+        bool HasResource(HexCoord hex, string resourceId);
 
         /// <summary>该格某种资源的丰度 1~5；没有这种资源返回 0。</summary>
-        int GetResourceAmount(HexCoord hex, ResourceKind kind);
+        int GetResourceAmount(HexCoord hex, string resourceId);
     }
 
     // =========================================================================

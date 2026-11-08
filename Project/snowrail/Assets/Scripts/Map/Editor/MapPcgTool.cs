@@ -11,7 +11,7 @@ namespace Snowrail.Map.EditorTools
     /// </summary>
     public static class MapPcgTool
     {
-        private const string SettingsPath = "Assets/Settings/PcgSettings.asset";
+        private const string SettingsPath = "Assets/Settings/PcgSettings/PcgSettings.asset";
         private const string TreeMatPath = "Assets/Materials/PCG/TreePine.mat";
 
         [MenuItem("Tools/Snowrail/地图 PCG/生成地图（读 StreamingAssets）", false, 40)]
@@ -21,21 +21,30 @@ namespace Snowrail.Map.EditorTools
             if (data == null) return;
 
             PcgSettings settings = LoadOrCreateSettings();
+            FillMissingSubAssets(settings);                            // ★ 老 asset 里空着的子资产先补上，否则下面全是 NRE
             PcgMaterials mats = new PcgMaterials().EnsureAll(false);   // 不覆盖你手改的颜色
             EnsureTreeMaterial(settings);
             EnsureSteamMaterial(settings, mats);
 
-            GameObject old = GameObject.Find(PcgMapGenerator.RootName);
-            if (old != null)
-            {
-                Undo.RegisterFullObjectHierarchyUndo(old, "重建 PCG 地图");
-                Object.DestroyImmediate(old);
-            }
+            // Validate the new layout before touching an existing scene root.
+            PcgLayoutPreparation.Apply(data, settings);
+            if (settings.railwayAppearance is PcgBakedRailAppearance baked &&
+                baked.sourceSignature != PcgBakedRailAppearance.Signature(data))
+                throw new System.InvalidOperationException("铁路外观与地图不匹配，原场景未改动。");
 
+            GameObject old = GameObject.Find(PcgMapGenerator.RootName);
+            Vector3 previousPosition = old ? old.transform.position : Vector3.zero;
+            Quaternion previousRotation = old ? old.transform.rotation : Quaternion.identity;
+            Vector3 previousScale = old ? old.transform.localScale : Vector3.one;
             var generator = new PcgMapGenerator();
             GameObject root = generator.Generate(data, settings, mats.TerrainMats, mats.WaterKinds);
             if (root != null)
             {
+                if (old) Undo.DestroyObjectImmediate(old);
+                root.transform.SetPositionAndRotation(previousPosition, previousRotation);
+                root.transform.localScale = previousScale;
+                var system = root.AddComponent<PcgMapSystem>();
+                system.generationSettings = settings;
                 Undo.RegisterCreatedObjectUndo(root, "生成 PCG 地图");
                 Selection.activeGameObject = root;
             }
@@ -123,11 +132,39 @@ namespace Snowrail.Map.EditorTools
                 AssetDatabase.SaveAssets();
                 Debug.Log("[PCG] 已创建树材质：" + TreeMatPath);
             }
-            if (settings.treeMaterial == null)
+            if (settings.tree.treeMaterial == null)
             {
-                settings.treeMaterial = m;
-                EditorUtility.SetDirty(settings);
+                settings.tree.treeMaterial = m;
+                EditorUtility.SetDirty(settings.tree);
+                AssetDatabase.SaveAssets();
             }
+        }
+
+        /// <summary>Repair missing references with persistent, independently editable assets.</summary>
+        private static void FillMissingSubAssets(PcgSettings s)
+        {
+            s.climate = EnsureAsset(s.climate, "PcgClimate", PcgClimateSettings.CreateDefault);
+            s.biome = EnsureAsset(s.biome, "PcgBiome", PcgBiomeSettings.CreateDefault);
+            s.settlement = EnsureAsset(s.settlement, "PcgSettlement", PcgSettlementSettings.CreateDefault);
+            s.resource = EnsureAsset(s.resource, "PcgResource", PcgResourceSettings.CreateDefault);
+            s.terrain = EnsureAsset(s.terrain, "PcgTerrain", PcgTerrainSettings.CreateDefault);
+            s.snow = EnsureAsset(s.snow, "PcgSnow", PcgSnowSettings.CreateDefault);
+            s.steam = EnsureAsset(s.steam, "PcgSteam", PcgSteamSettings.CreateDefault);
+            s.water = EnsureAsset(s.water, "PcgWater", PcgWaterSettings.CreateDefault);
+            s.tree = EnsureAsset(s.tree, "PcgTree", PcgTreeSettings.CreateDefault);
+            EditorUtility.SetDirty(s);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static T EnsureAsset<T>(T current, string name, System.Func<T> create) where T : ScriptableObject
+        {
+            if (current && AssetDatabase.Contains(current)) return current;
+            string path = "Assets/Settings/PcgSettings/" + name + ".asset";
+            var saved = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (saved) return saved;
+            var asset = current ? current : create();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
         }
 
         /// <summary>蒸汽粒子材质：没有就建一张，并挂到 settings.steamMaterial（留空 = 地热层不冒气）</summary>
@@ -135,11 +172,12 @@ namespace Snowrail.Map.EditorTools
         {
             Material m = mats.EnsureSteam();
             if (m == null) return;
-            if (settings.steamMaterial == null)
+            if (settings.steam.steamMaterial == null)
             {
-                settings.steamMaterial = m;
-                EditorUtility.SetDirty(settings);
-                Debug.Log("[PCG] 已把蒸汽材质挂到 PcgSettings.steamMaterial");
+                settings.steam.steamMaterial = m;
+                EditorUtility.SetDirty(settings.steam);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[PCG] 已把蒸汽材质挂到 PcgSettings.steam.steamMaterial");
             }
         }
 
@@ -158,7 +196,9 @@ namespace Snowrail.Map.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/Settings"))
                 AssetDatabase.CreateFolder("Assets", "Settings");
 
-            settings = PcgSettings.CreateDefault();
+            if (!AssetDatabase.IsValidFolder("Assets/Settings/PcgSettings"))
+                AssetDatabase.CreateFolder("Assets/Settings", "PcgSettings");
+            settings = ScriptableObject.CreateInstance<PcgSettings>();
             AssetDatabase.CreateAsset(settings, SettingsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[PCG] 已创建参数资产：" + SettingsPath);

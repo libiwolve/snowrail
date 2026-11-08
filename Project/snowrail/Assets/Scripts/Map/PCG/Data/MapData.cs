@@ -20,13 +20,20 @@ namespace Snowrail.Map.PCG
         public float frst;      // 森林权重 0~1
         public int terr;        // 地形类型 0 山 / 1 雪原 / 2 平原 / 3 森林 / 4 湖 / 5 河
         public float wn;        // 河宽权重 0~1（按累计汇流量归一）
+        public float geo;       // 地热强度 0~1（温泉与煤矿的成因）
+        public int wd;          // 到最近水面的格数（0 = 自己是水）
     }
 
     /// <summary>JSON 根（只用来反序列化）</summary>
     [Serializable]
     public class MapDataDto
     {
+        /// <summary>列数（老字段；长条图时 == cols，方形图时 cols == rows == grid）</summary>
         public int grid;
+        /// <summary>列数。缺省时退回 grid</summary>
+        public int cols;
+        /// <summary>行数。缺省时退回 grid</summary>
+        public int rows;
         public float cellW;
         public float relief;
         public MapCellDto[] cells;
@@ -54,12 +61,38 @@ namespace Snowrail.Map.PCG
             return TerrainNames[t];
         }
 
+        /// <summary>列数。老代码用 Grid 的一律换成 Cols；Grid 保留 == Cols（兼容）</summary>
+        public readonly int Cols;
+        /// <summary>行数。方形图时等于 Cols，长条图时小于 Cols</summary>
+        public readonly int Rows;
         public readonly int Grid;
         public readonly float CellW;
         public readonly float Relief;
         public readonly MapCell[] Cells;
         public readonly float MinHeight;
         public readonly float MaxHeight;
+
+        /// <summary>
+        /// 这张图上有哪些资源（按 id 的字典序排好），
+        /// 下标 n 就是 `MapCell.Resources` 第 n 位的含义。
+        /// ★ 由 `PcgResource.Apply` 在生成时填；没跑资源层时是空数组。
+        /// ★ 排序是**确定性**的（ordinal），所以 id 不改 ⇒ 位序就不会变 ⇒ 存档不串味。
+        /// </summary>
+        public string[] ResourceIds = new string[0];
+
+        public PcgWorldLayout Layout { get; internal set; }
+        public PcgPlacementMask Placement { get; internal set; }
+
+        /// <summary>某个资源 id 在这张图上的位序；没有这种资源返回 -1。</summary>
+        public int ResourceIndexOf(string id)
+        {
+            if (ResourceIds == null || string.IsNullOrEmpty(id)) return -1;
+            for (int i = 0; i < ResourceIds.Length; i++)
+            {
+                if (ResourceIds[i] == id) return i;
+            }
+            return -1;
+        }
 
         private readonly float[] _bandMin = new float[BandCount];
 
@@ -68,7 +101,10 @@ namespace Snowrail.Map.PCG
             if (dto == null || dto.cells == null || dto.cells.Length == 0)
                 throw new ArgumentException("MapDataDto 是空的", "dto");
 
-            Grid = dto.grid;
+            // 长条图（64×256）：cols/rows 分开存；老方形图没有这两个字段 ⇒ 退回 grid
+            Cols = dto.cols > 0 ? dto.cols : dto.grid;
+            Rows = dto.rows > 0 ? dto.rows : dto.grid;
+            Grid = Cols;
             CellW = dto.cellW;
             Relief = dto.relief;
 
@@ -98,7 +134,7 @@ namespace Snowrail.Map.PCG
             {
                 MapCellDto d = dto.cells[i];
                 Cells[i] = new MapCell(d.i, d.x, d.z, d.h, d.lv, d.ice, d.flat, d.nb, BandOfHeight(d.h),
-                               d.dn, d.moi, d.frst, d.terr);
+                               d.dn, d.moi, d.frst, d.terr, d.geo, d.wd);
                 Cells[i].WaterWidth = Mathf.Clamp(0.20f + 1.15f * d.wn, 0.20f, 1.35f);
             }
         }

@@ -22,7 +22,7 @@ namespace Snowrail.Map.PCG
             int n = data.Cells.Length;
             _byIndex = new Dictionary<int, MapCell>(n);
             _dens = new Dictionary<int, float>(n);
-            float minF = set.treeMinForest;
+            float minF = set.tree.treeMinForest;
             float inv = 1f / Mathf.Max(0.01f, 1f - minF);
             for (int i = 0; i < n; i++)
             {

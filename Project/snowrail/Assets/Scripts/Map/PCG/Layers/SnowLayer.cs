@@ -102,7 +102,7 @@ namespace Snowrail.Map.PCG
                 uint hf2 = (uint)c.Index * 2654435761u;
                 if (c.Terrain == 3 && !bank)
                 {
-                    float minF = set.treeMinForest;
+                    float minF = set.tree.treeMinForest;
                     float dens = Mathf.Clamp01((c.Forest - minF) / Mathf.Max(0.01f, 1f - minF));
                     float pct = Mathf.Lerp(60f, 14f, dens);   // 稀林 60% ~ 密林 14%（2026-10-26 要求雪斑更大胆）
                     forestSpeck = ((hf2 >> 11) % 100u) < (uint)pct && !core.IsCore(c);   // 密林核心不露残雪
@@ -129,7 +129,7 @@ namespace Snowrail.Map.PCG
                 //   原来这里写死 1.0 / 山 0.55 —— 那是配 64×64 的（全图坡度 p50 就到 1.1）。
                 //   128×128 坡度整体减半（p50 0.27 / p90 0.63）⇒ 1.0 等于全图都不超阈值，
                 //   除陡山以外每格都铺满雪，群落的地面色全被盖住（用户 2026-10-30 实测反馈）。
-                float thr = c.Terrain == 0 ? set.snowMaxSlopeMountain : set.snowMaxSlope;
+                float thr = c.Terrain == 0 ? set.snow.snowMaxSlopeMountain : set.snow.snowMaxSlope;
                 if (thr <= 0.001f) thr = 0.001f;
                 if (!bank && slope >= thr) { skipped++; continue; } // 陡：雪挂不住，露岩（水岸例外）
 
@@ -161,7 +161,7 @@ namespace Snowrail.Map.PCG
                 float k = 1f - slope / thr;                          // 1 = 平地, 0 = 临界陡
                 // 2026-10-30：雪片半径可缩（snowRadiusScale）。默认 0.82 ⇒ 缓坡每格露出边缘一圈，
                 // 格缝里透出底下群落的地面色 —— 用户"大部分地方被雪盖住"的那口气就出在这里。
-                float maxR = MaxRadius * Mathf.Clamp(set.snowRadiusScale, 0.4f, 1.1f);
+                float maxR = MaxRadius * Mathf.Clamp(set.snow.snowRadiusScale, 0.4f, 1.1f);
                 float radius = Mathf.Lerp(maxR * 0.55f, maxR, k);
                 // 林隙雪占满整格（0.96~1.00 的外接圆半径，几乎贴格边）
                 if (forestSpeck) radius = 0.96f + ((hf2 >> 17) % 6u) * 0.008f;
