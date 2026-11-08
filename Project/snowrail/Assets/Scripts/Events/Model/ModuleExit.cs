@@ -23,8 +23,11 @@ namespace Snowrail.Events
     /// <summary>一条出口：目标模块 + 能不能走 + 走了谁 + 走了之后写什么。</summary>
     public sealed class ModuleExit
     {
-        /// <summary>指向哪个模块（<see cref="EventModule.Id"/>，剧情内唯一）。</summary>
-        public int ToModuleId;
+        /// <summary>
+        /// 指向哪个模块（<see cref="EventModule.Id"/>，剧情内唯一）。
+        /// ★ <c>null</c> / 空 = **这条出口直接结束事件**（例如“离开”，不另建一个结束节点）。
+        /// </summary>
+        public string ToModuleId;
 
         /// <summary>牌桌上画在连线旁 / 日志里的名字，例如「抓住」「打猎」。可空。</summary>
         public string Label;

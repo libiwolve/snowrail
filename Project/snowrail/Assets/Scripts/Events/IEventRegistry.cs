@@ -163,6 +163,18 @@ namespace Snowrail.Events
         /// <summary>结算某条事件（回应完 / 领完奖之后收尾）。</summary>
         bool Finish(string instanceId);
 
+        /// <summary>
+        /// 读这条事件的牌桌（三类牌分桶：节点牌 / 槽位牌 / 结算候选）。
+        /// 没建过桶返回 null。★ 牌桌上的每张牌都是 `CardInstance`，`Zone` 为 `Pickable` 或 `Table`。
+        /// </summary>
+        EventSystem.TableCards GetTableCards(string instanceId);
+
+        /// <summary>
+        /// 收摊：把槽位里还没确认的回应牌放回它们各自的原分区（`Pickable → Origin`）。
+        /// 关窗、换事件时由 UI 调。**不动**节点牌与结算候选（候选跟模块同生命周期）。
+        /// </summary>
+        void ReleasePickable(string instanceId);
+
         /// <summary>丢弃某条事件（未结算就扔掉，会收回它的临时行动牌）。</summary>
         bool Abandon(string instanceId);
 

@@ -76,8 +76,8 @@ namespace Snowrail.UI
         [Tooltip("起步位置比最终位置高多少像素。")]
         public float EntranceRise = 420f;
 
-        [Tooltip("淡入时长（秒）。0 = 不淡入。")]
-        public float EntranceFadeDuration = 0.18f;
+        [Tooltip("淡入时长（秒）。★ 3D 卡没有 CanvasGroup，首版固定 0（只留位移）。")]
+        public float EntranceFadeDuration = 0f;
 
         [Tooltip("滑入缓动：x = 归一化时间，y = 归一化位移。")]
         public AnimationCurve EntranceEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
@@ -93,6 +93,10 @@ namespace Snowrail.UI
         private EventTableWindowView _window;
         private EventTableView _table;           // 窗口里的小牌桌（首次开窗时现建）
 
+        // ---- 3D 化：牌堆自己的渲染层（每方一个，见设计文档三·六）----
+        private CardStageRenderer _stage;
+        private static GameObject _placeholderPrefab;
+
         /// <summary>卡片节点（按 InstanceId 复用，不整批销毁重建）。</summary>
         private readonly Dictionary<string, CardRefs> _cards = new Dictionary<string, CardRefs>();
         private readonly List<string> _scratchIds = new List<string>();       // 复用的小缓冲，避免每次分配
@@ -101,19 +105,22 @@ namespace Snowrail.UI
         /// <summary>正在播入场动画的卡（★ 用 Update 推进，不用协程：协程会在组件禁用/未激活时静默不跑）。</summary>
         private readonly List<CardRefs> _entering = new List<CardRefs>();
 
-        private static Font _uiFont;
-
         /// <summary>一张卡的几个引用（避免每次 GetComponentInChildren）。</summary>
         private sealed class CardRefs
         {
             public GameObject Root;
             public RectTransform Rt;
-            public Image Bg;
-            public Image Icon;
-            public Text Title;
-            public Text Description;
 
-            /// <summary>淡入用；入场动画期间由协程写 alpha。</summary>
+            /// <summary>代理的命中区（alpha=0，看得见的是 3D 卡）。</summary>
+            public Image Bg;
+
+            /// <summary>代理背后的 3D 卡（由 CardStageRenderer 渲染进 RT）。</summary>
+            public Transform Model;
+
+            /// <summary>当前模型是按哪份 CardData 建的；事件推进换了卡面时用来判断要不要重建。</summary>
+            public CardData ModelSource;
+
+            /// <summary>淡入用。★ 3D 卡没有 CanvasGroup，所以 EntranceFadeDuration 取 0 时它不参与视觉。</summary>
             public CanvasGroup Group;
 
             /// <summary>正在播入场动画（此时 ApplyCard 不要改 anchoredPosition，否则会打断它）。</summary>
@@ -137,6 +144,22 @@ namespace Snowrail.UI
         {
             EnsureCanvas();
             EnsureStructure();
+            EnsureStage();
+        }
+
+        /// <summary>
+        /// 牌堆自己的渲染层：正交相机 → RT → 透明 RawImage（挂在 [Pile] 下面，只覆盖牌堆区域）。
+        /// ★ 和手牌那个 Stage 是两个实例：牌堆在 Canvas 110、手牌在 100，一个 RawImage 做不到两种排序。
+        /// </summary>
+        private void EnsureStage()
+        {
+            if (_stage != null || _pileRoot == null) return;
+            _stage = CardStageRenderer.Create("[CardStage-Pile]", _pileRoot, fullscreen: false);
+        }
+
+        private void OnDestroy()
+        {
+            if (_stage != null) Destroy(_stage.gameObject);
         }
 
         private void OnEnable() => TryBind();
@@ -209,9 +232,13 @@ namespace Snowrail.UI
                 }
                 if (!keep) _scratchIds.Add(pair.Key);
             }
-            for (int i = 0; i < _scratchIds.Count; i++)
+            for (int i = _scratchIds.Count - 1; i >= 0; i--)
             {
-                if (_cards.TryGetValue(_scratchIds[i], out var dead) && dead.Root != null) Destroy(dead.Root);
+                if (_cards.TryGetValue(_scratchIds[i], out var dead))
+                {
+                    DestroyModel(dead);
+                    if (dead.Root != null) Destroy(dead.Root);
+                }
                 _cards.Remove(_scratchIds[i]);
             }
 
@@ -252,6 +279,7 @@ namespace Snowrail.UI
         {
             var refs = new CardRefs();
 
+            // ★ 代理：只负责“占位 + 点击”，本身完全透明（看得见的是 RT 里的 3D 卡）
             refs.Root = new GameObject("Card_" + instanceId, typeof(RectTransform));
             refs.Rt = (RectTransform)refs.Root.transform;
             refs.Group = refs.Root.AddComponent<CanvasGroup>();
@@ -262,40 +290,49 @@ namespace Snowrail.UI
             refs.Rt.localScale = Vector3.one;
 
             refs.Bg = refs.Root.AddComponent<Image>();
-            refs.Bg.color = CardColorPublished;
+            refs.Bg.color = new Color(0f, 0f, 0f, 0f);   // alpha=0 但保留 raycast
+            refs.Bg.raycastTarget = true;
 
             var button = refs.Root.AddComponent<Button>();
             button.targetGraphic = refs.Bg;
             button.onClick.AddListener(() => OnCardClicked(instanceId));   // id 永远不变，闭包安全
 
-            // 图标（有才显示）
-            var iconRt = NewRect("Icon", refs.Rt);
-            iconRt.anchorMin = iconRt.anchorMax = new Vector2(0.5f, 1f);
-            iconRt.pivot = new Vector2(0.5f, 1f);
-            iconRt.anchoredPosition = new Vector2(0f, -20f);
-            iconRt.sizeDelta = new Vector2(128f, 128f);
-            refs.Icon = iconRt.gameObject.AddComponent<Image>();
-            refs.Icon.raycastTarget = false;
-            refs.Icon.preserveAspect = true;
-
-            // 标题（★ 字号 30：之前 22 太小，看不清）
-            var titleRt = NewRect("Title", refs.Rt);
-            titleRt.anchorMin = new Vector2(0f, 1f);
-            titleRt.anchorMax = new Vector2(1f, 1f);
-            titleRt.pivot = new Vector2(0.5f, 1f);
-            titleRt.anchoredPosition = new Vector2(0f, -156f);
-            titleRt.sizeDelta = new Vector2(-24f, 72f);
-            refs.Title = NewText(titleRt, 30, TextAnchor.MiddleCenter, 2);
-
-            // 描述（★ 字号 22：之前 16 太小；只给 3~4 行，溢出裁掉）
-            var descRt = NewRect("Description", refs.Rt);
-            descRt.anchorMin = new Vector2(0f, 0f);
-            descRt.anchorMax = new Vector2(1f, 1f);
-            descRt.offsetMin = new Vector2(18f, 20f);
-            descRt.offsetMax = new Vector2(-18f, -240f);
-            refs.Description = NewText(descRt, 22, TextAnchor.UpperLeft, 0);
-
             return refs;
+        }
+
+        /// <summary>给这张事件卡配一个 3D 模型（没配 ModelPrefab 就用占位卡）。</summary>
+        private void SpawnModel(CardRefs card, CardData data)
+        {
+            DestroyModel(card);
+            card.ModelSource = data;
+            if (_stage == null || data == null) return;
+
+            var prefab = data.ModelPrefab != null ? data.ModelPrefab : Placeholder;
+            if (prefab == null) return;
+
+            var model = Instantiate(prefab, _stage.StageRoot, false);
+            model.name = "Model_" + data.Id;
+            _stage.Track(model.transform);
+            card.Model = model.transform;
+        }
+
+        private void DestroyModel(CardRefs card)
+        {
+            if (card == null || card.Model == null) return;
+
+            if (_stage != null) _stage.Untrack(card.Model);
+            Destroy(card.Model.gameObject);
+            card.Model = null;
+        }
+
+        private static GameObject Placeholder
+        {
+            get
+            {
+                if (_placeholderPrefab == null)
+                    _placeholderPrefab = Resources.Load<GameObject>("Cards/Card_Placeholder");
+                return _placeholderPrefab;
+            }
         }
 
         private void ApplyCard(CardRefs card, IEventSnapshot snap, int index)
@@ -303,28 +340,15 @@ namespace Snowrail.UI
             // 排列：同一高度，纯横向 + sibling 递增（z 轴压叠）
             card.TargetPosition = new Vector2(index * StepX, 0f);
 
-            // ★ 入场动画期间位置由协程接管，这里不能写，否则第一帧就被拽到终点。
+            // ★ 入场动画期间位置由动画接管，这里不能写，否则第一帧就被拽到终点。
             if (!card.Entering) card.Rt.anchoredPosition = card.TargetPosition;
 
             card.Rt.SetSiblingIndex(index);
 
+            // 卡面：字已经在贴图里，所以只需要“模型跟着卡面走”。
+            // ★ 不能只在 BuildCard 时建：事件可能推进到下一张 blueprint，模型得跟着换。
             CardData data = snap.Blueprint != null ? snap.Blueprint : snap.CurrentCard;
-            card.Title.text = data != null && !string.IsNullOrEmpty(data.DisplayName)
-                ? data.DisplayName
-                : snap.InstanceId;
-            card.Description.text = data != null ? data.Description : string.Empty;
-
-            if (data != null && data.Icon != null)
-            {
-                card.Icon.gameObject.SetActive(true);
-                card.Icon.sprite = data.Icon;
-            }
-            else
-            {
-                card.Icon.gameObject.SetActive(false);
-            }
-
-            card.Bg.color = StatusColor(snap.Status);
+            if (data != card.ModelSource) SpawnModel(card, data);
         }
 
         /// <summary>
@@ -351,8 +375,27 @@ namespace Snowrail.UI
 
         private void Update()
         {
-            if (_entering.Count == 0) return;
+            if (_entering.Count > 0) StepEntrance();
+        }
 
+        /// <summary>
+        /// 把每张代理的位置/大小写给它的 3D 卡。
+        /// ★ 入场动画只改代呈的 anchoredPosition，这里每帧重算 ⇒ 滑入动画自动生效。
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (_stage == null || _cards.Count == 0) return;
+
+            foreach (var pair in _cards)
+            {
+                var card = pair.Value;
+                if (card == null || card.Model == null || card.Rt == null) continue;
+                _stage.Place(card.Model, card.Rt, card.Rt.GetSiblingIndex());
+            }
+        }
+
+        private void StepEntrance()
+        {
             float dt = Time.unscaledDeltaTime;   // 弹窗/暂停期间 timeScale 可能是 0
             float duration = Mathf.Max(0.0001f, EntranceDuration);
 
@@ -385,15 +428,9 @@ namespace Snowrail.UI
             }
         }
 
-        private Color StatusColor(EventStatus status)
-        {
-            switch (status)
-            {
-                case EventStatus.Responding: return CardColorResponding;    // 焦点高亮
-
-                default: return CardColorPublished;
-            }
-        }
+        // ★ 原来是 StatusColor(status) 给卡牌底色（Responding 变金色）。
+        //   3D 化后代理是全透明的，颜色只能从卡本体来 ——
+        //   TODO：状态高亮改成“给 3D 卡加描边/浅色光晕”，或把代理放到 RawImage 之上描边。
 
         // ---------------------------------------------------------------------
         //  点击：Focus → 开窗（之后的一切在牌桌里）
@@ -554,29 +591,7 @@ namespace Snowrail.UI
         // ---------------------------------------------------------------------
         //  小工具
         // ---------------------------------------------------------------------
-        private static RectTransform NewRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            rt.localScale = Vector3.one;
-            return rt;
-        }
-
-        private Text NewText(RectTransform rt, int size, TextAnchor anchor, float lineSpacing)
-        {
-            var t = rt.gameObject.AddComponent<Text>();
-            // ★ 旧版 UnityEngine.UI.Text + LegacyRuntime.ttf：TMP 默认字体没有汉字，会变方块 □
-            if (_uiFont == null) _uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            t.font = _uiFont;
-            t.fontSize = size;
-            t.color = InkColor;
-            t.alignment = anchor;
-            t.lineSpacing = lineSpacing;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.raycastTarget = false;
-            return t;
-        }
+        // ★ 原来这里有 NewRect / NewText（Icon + 标题 + 描述的 2D 绘制），
+        //   3D 化后字已经在 face 贴图里，全部删掉。
     }
 }

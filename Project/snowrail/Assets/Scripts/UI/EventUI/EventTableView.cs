@@ -8,12 +8,12 @@
 //    · EventCardVisual     卡面绘制工厂
 //    · 本类                订阅 Changed、暂存手牌、提交回应、领奖、结束
 //
-//  ★ 和手牌的关系：不 push 状态，而是往 HandCardHud.CardFilter 登记一个过滤器，
+//  ★ 和手牌的关系：牌拖到槽位时**真的**从手牌分区挪走（Zone → Pickable），
+//    取回/确认时再挪回去或改成 Table。所以不再需要往手牌区登记过滤器。
 //    手牌自己去问"这张该不该画"。本组件失活就自动失效，不需要配对清理。
 // =============================================================================
 using System.Collections.Generic;
-using Snowrail.Cards;      // HandCardHud（手牌过滤）
-using Snowrail.Core;       // CardData / CardInstance
+using Snowrail.Core;       // CardData / CardInstance / CardZone / Services
 using Snowrail.Events;     // IEventRegistry / EventStatus
 using UnityEngine;
 
@@ -24,9 +24,13 @@ namespace Snowrail.UI
     {
         [Header("布局（像素）")]
         public float LeftMargin = 40f;
-        public Vector2 CardSize = new Vector2(210f, 123f);
-        public Vector2 SmallSize = new Vector2(150f, 88f);
-        public Vector2 SlotSize = new Vector2(196f, 112f);
+
+        [Tooltip("事件牌尺寸（纵向 = 卡面比例 0.715，3D 卡会正好填满这个框）")]
+        public Vector2 CardSize = new Vector2(123f, 172f);
+        public Vector2 SmallSize = new Vector2(88f, 123f);
+
+        [Tooltip("槽位尺寸：与事件牌一致，打上牌之后卡牌正好盖住虚线框")]
+        public Vector2 SlotSize = new Vector2(123f, 172f);
         public float Gap = 56f;
         public float RowGap = 18f;
 
@@ -63,16 +67,25 @@ namespace Snowrail.UI
         /// <summary>最后一次成功取到的快照（事件结束后要靠它把内容重刷一遍"不可点"）。</summary>
         private StoryGraphView _lastView;
         private IEventSnapshot _lastSnap;
+
+        /// <summary>最后一份牌桌数据。★ 事件 Resolved 后 1 秒 runtime 就被移出注册表，
+        /// 但窗口还开着 —— 得接着用这一份画，否则结算留在桌上的牌会凭空消失
+        /// （节点牌看不出问题，是因为它能靠 `step.CardId` 退回图纸）。</summary>
+        private EventSystem.TableCards _lastTable;
         private EventStatus _lastStatus = EventStatus.Published;
 
-        /// <summary>槽位下标 → 玩家拖进来暂存的牌（只在 UI 这边，没提交前引擎不知道）。</summary>
-        private readonly Dictionary<int, CardInstance> _staged = new Dictionary<int, CardInstance>();
+        /// <summary>
+        /// 桌面上的牌桶（三类牌分存）。★ 槽位里"哪张牌在哪"直接读这里，不再自己维护一份字典。
+        /// </summary>
+        private EventSystem.TableCards Table =>
+            _registry != null && !string.IsNullOrEmpty(_instanceId) ? _registry.GetTableCards(_instanceId) : null;
 
         /// <summary>
-        /// 结算模块已点选（但还没提交）的卡牌 id。
-        /// ★ 仅是 UI 的临时高亮，引擎只在「确认」时收到最终列表（设计 §4.4.1）。
+        /// 结算已点选的候选牌（**实物**，来自桌面 `TableCards.Offers`）。
+        /// ★ 不能存卡牌 id：候选里允许同一个 id 写多遍（"给两张柴"），按 id 记会把两张一起选中。
+        /// ★ 只是 UI 的临时选中态，引擎只在「确认」时收到最终列表（设计 §4.4.1）。
         /// </summary>
-        private readonly List<string> _picked = new List<string>();
+        private readonly List<CardInstance> _picked = new List<CardInstance>();
 
         /// <summary>这条事件已经结束了（拿不到快照）。★ 结束后**不清空牌桌**，但所有操作失效。</summary>
         private bool _finished;
@@ -93,8 +106,13 @@ namespace Snowrail.UI
         internal CardData ResolveCard(string cardDataId) =>
             _registry != null ? _registry.LookupCard(cardDataId) : null;
 
-        internal CardInstance StagedOf(int slotIndex) =>
-            _staged.TryGetValue(slotIndex, out CardInstance card) ? card : null;
+        internal CardInstance StagedOf(int slotIndex)
+        {
+            EventSystem.TableCards table = Table;
+            if (table != null && table.Slots.TryGetValue(slotIndex, out EventSystem.SlotEntry entry))
+                return entry.Card;
+            return null;
+        }
 
         // ---------------------------------------------------------------------
         //  生命周期 / 绑定
@@ -130,11 +148,15 @@ namespace Snowrail.UI
             // 换成另一条事件 ⇒ 坐标缓存与已画内容整个作废
             if (_instanceId != instanceId)
             {
+                // ★ 换事件之前，把上一条桌上的槽位牌放回原分区
+                if (_registry != null && !string.IsNullOrEmpty(_instanceId))
+                    _registry.ReleasePickable(_instanceId);
+
                 _layout.Reset(LeftMargin);
-                _staged.Clear();
                 _picked.Clear();
                 _lastView = null;
                 _lastSnap = null;
+                _lastTable = null;
                 _finished = false;
                 if (_renderer != null) _renderer.Clear();
             }
@@ -144,53 +166,38 @@ namespace Snowrail.UI
 
             if (_registry != null) _registry.Changed += OnRegistryChanged;
 
-            SyncHandFilter(true);
             Refresh();
         }
 
-        private void OnEnable() => SyncHandFilter(true);
+        /// <summary>
+        /// 每帧把代理坐标写给牌桌上的 3D 卡。
+        /// ★ 必须有：牌桌可平移/缩放（TablePanZoom），代理位置会变，卡得跟着走。
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (_renderer != null) _renderer.SyncPositions();
+        }
 
         private void OnDisable()
         {
             if (_registry != null) _registry.Changed -= OnRegistryChanged;
-            _registry = null;
 
-            // 窗口关着的时候看不见牌桌 ⇒ 摆在桌上的牌该回手牌区
-            SyncHandFilter(false);
+            // 窗口关着的时候看不见牌桌 ⇒ 槽位里没确认的牌该回原分区
+            if (_registry != null && !string.IsNullOrEmpty(_instanceId))
+                _registry.ReleasePickable(_instanceId);
+
+            _registry = null;
         }
 
         private void OnDestroy()
         {
             if (_window != null) _window.Confirmed -= OnConfirm;
 
-            SyncHandFilter(false);
-            if (_renderer != null) _renderer.Clear();
-        }
+            if (_registry != null && !string.IsNullOrEmpty(_instanceId))
+                _registry.ReleasePickable(_instanceId);
 
-        // ---------------------------------------------------------------------
-        //  手牌过滤（反转依赖：手牌问我们，而不是我们改手牌）
-        // ---------------------------------------------------------------------
-        private void SyncHandFilter(bool register)
-        {
-            HandCardHud hud = HandCardHud.Instance;
-            if (hud == null) return;
-
-            hud.CardFilter -= IsCardOnTable;        // 幂等
-            if (register) hud.CardFilter += IsCardOnTable;
-
-            hud.Refresh();                          // 一次性重排（不是每张牌刷一次）
-        }
-
-        /// <summary>这张牌是不是正摆在牌桌的某个槽位里（⇒ 手牌区不要画它）。</summary>
-        private bool IsCardOnTable(CardInstance card)
-        {
-            if (card == null) return false;
-
-            foreach (var pair in _staged)
-            {
-                if (ReferenceEquals(pair.Value, card)) return true;
-            }
-            return false;
+            // 连 Stage 一起拆（只 Clear 会留下 [CardStage-Table] 节点）
+            if (_renderer != null) _renderer.Dispose();
         }
 
         // ---------------------------------------------------------------------
@@ -198,15 +205,13 @@ namespace Snowrail.UI
         // ---------------------------------------------------------------------
         private void OnRegistryChanged()
         {
-            // 引擎已经把这一步锁了 ⇒ 暂存作废（否则会拿旧牌去提下一步）
+            // 引擎已经把这一步锁了 ⇒ 选中作废（槽位里的牌由引擎 ReturnSlots 回原分区）
             StoryGraphView view = _registry != null && !string.IsNullOrEmpty(_instanceId)
                 ? _registry.GetView(_instanceId) : null;
             if (view == null || view.ResponseLocked)
             {
-                bool dropped = _staged.Count > 0;
-                _staged.Clear();
                 _picked.Clear();
-                if (dropped) HandCardHud.Instance?.Refresh();
+                if (_registry != null) _registry.ReleasePickable(_instanceId);
             }
 
             Refresh();
@@ -261,87 +266,131 @@ namespace Snowrail.UI
             IReadOnlyList<StoryExitView> edges = view.Exits ?? System.Array.Empty<StoryExitView>();
             IReadOnlyList<StoryOfferView> offers = view.Offers ?? System.Array.Empty<StoryOfferView>();
 
-            _layout.Ensure(history, slots, this);
+            EventSystem.TableCards table = _registry.GetTableCards(_instanceId);
+
+            // ★ 事件结束后 runtime 会被移出注册表（`ResolvedLingerSeconds = 1f`），但窗口还开着。
+            //   这时继续用最后那一份牌桌，否则结算留在桌上的牌会凭空消失。
+            if (table != null) _lastTable = table;
+            else table = _lastTable;
+
+            _layout.Ensure(history, slots, offers, table, this);
 
             // ★ 等回应时不剧透后续路径：引擎语义上 ResponseLocked 之后出口才亮
             _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsTerminal,
-                             snap, offers, _picked, _layout);
+                             snap, offers, _picked, table, _layout);
         }
 
         // ---------------------------------------------------------------------
         //  暂存 / 提交
         // ---------------------------------------------------------------------
 
-        /// <summary>把手牌放进某个槽位（只暂存，不提交）。★ 放上去的牌同时从手牌区消失。</summary>
+        /// <summary>
+        /// 把一张牌放进某个槽位：**真的**从原分区挪到 `Pickable`（不是隐藏）。
+        /// ★ 牌离开手牌区后，手牌上限 / 排序自然就不算它了；取回时回原分区（临时行动牌回临时区）。
+        /// </summary>
         public void StageCard(int slotIndex, CardInstance card)
         {
             if (!CanOperate || card == null) return;
 
-            _staged[slotIndex] = card;
-            HandCardHud.Instance?.Refresh();      // 手牌区重排：这张被过滤掉
+            EventSystem.TableCards table = Table;
+            if (table == null) return;
+
+            CardZone origin = card.Zone;
+            if (!MoveCard(card, CardZone.Pickable))
+            {
+                SetStatus("放不上去：这张牌现在不能挪到牌桌。");
+                return;
+            }
+
+            table.Slots[slotIndex] = new EventSystem.SlotEntry { Card = card, Origin = origin };
             Refresh();
         }
 
-        /// <summary>取回某个槽位暂存的牌（同时让它回手牌区）。</summary>
+        /// <summary>取回某个槽位的牌（回它原来的分区）。</summary>
         public void ClearStaged(int slotIndex)
         {
             if (!CanOperate) return;
-            if (!_staged.Remove(slotIndex)) return;
 
-            HandCardHud.Instance?.Refresh();
+            EventSystem.TableCards table = Table;
+            if (table == null || !table.Slots.TryGetValue(slotIndex, out EventSystem.SlotEntry entry)) return;
+
+            table.Slots.Remove(slotIndex);
+            if (entry.Card != null) MoveCard(entry.Card, entry.Origin);
+
             Refresh();
         }
 
-        /// <summary>结算栅：点牌 = 选中，再点 = 取消（设计 §4.4.1，选完还要点底部「确认」）。</summary>
-        public void TogglePick(string cardId)
+        /// <summary>挪分区（统一走手牌系统，它会发通知重排 UI；没有手牌系统时直接改字段）。</summary>
+        private static bool MoveCard(CardInstance card, CardZone zone)
         {
-            if (!CanOperate || string.IsNullOrEmpty(cardId)) return;
+            if (card == null) return false;
+
+            var hand = Services.Hand;
+            if (hand != null) return hand.MoveToZone(card, zone);
+
+            card.Zone = zone;
+            return true;
+        }
+
+        /// <summary>结算栅：点牌 = 选中，再点 = 取消（设计 §4.4.1，选完还要点底部「确认」）。</summary>
+        /// <param name="card">桌面上的那张候选牌（实物）。</param>
+        public void TogglePick(CardInstance card)
+        {
+            if (!CanOperate || card == null) return;
 
             StoryGraphView view = _registry != null ? _registry.GetView(_instanceId) : null;
             if (view == null || view.Kind != ModuleKind.Settlement || view.ResponseLocked) return;
 
-            if (_picked.Remove(cardId)) { Refresh(); return; }
+            if (_picked.Remove(card)) { Refresh(); return; }
 
-            if (!CanPickMore(view, cardId))
+            EventSystem.TableCards table = _registry.GetTableCards(_instanceId);
+            int offerIndex = OfferOfFlat(view.Offers, FlatIndexOf(table, card));
+            if (offerIndex < 0) return;
+
+            int left = 0;
+            for (int i = 0; i < _picked.Count; i++)
             {
-                SetStatus("这一栏已经选满了，先取消一张再选。");
+                if (OfferOfFlat(view.Offers, FlatIndexOf(table, _picked[i])) == offerIndex) left++;
+            }
+
+            int maxPick = view.Offers[offerIndex].MaxPick;
+            if (left >= maxPick)
+            {
+                SetStatus($"这一栏最多选 {maxPick} 张，先取消一张再选。");
                 return;
             }
 
-            _picked.Add(cardId);
+            _picked.Add(card);
             Refresh();
         }
 
-        /// <summary>这张牌所在的栅还没选满吗（超过 MaxPick 就不让再选，不自动替换）。</summary>
-        private bool CanPickMore(StoryGraphView view, string cardId)
+        /// <summary>候选牌在桌面 `Offers` 里的扁平下标（顺序同 EventSystem.BuildOffers）。找不到返回 -1。</summary>
+        private static int FlatIndexOf(EventSystem.TableCards table, CardInstance card)
         {
-            IReadOnlyList<StoryOfferView> offers = view != null ? view.Offers : null;
-            if (offers == null) return false;
+            if (table == null || card == null) return -1;
 
+            for (int i = 0; i < table.Offers.Count; i++)
+            {
+                if (ReferenceEquals(table.Offers[i], card)) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>扁平下标属于第几栏（按各栏候选数累加）。找不到返回 -1。</summary>
+        private static int OfferOfFlat(IReadOnlyList<StoryOfferView> offers, int flat)
+        {
+            if (offers == null || flat < 0) return -1;
+
+            int cursor = 0;
             for (int o = 0; o < offers.Count; o++)
             {
-                StoryOfferView offer = offers[o];
-                string[] ids = offer.CardIds;
-                if (ids == null) continue;
+                string[] ids = offers[o].CardIds;
+                if (ids == null || ids.Length == 0) continue;
 
-                bool inThisOffer = false;
-                for (int c = 0; c < ids.Length; c++)
-                {
-                    if (ids[c] == cardId) { inThisOffer = true; break; }
-                }
-                if (!inThisOffer) continue;
-
-                int pickedHere = 0;
-                for (int p = 0; p < _picked.Count; p++)
-                {
-                    for (int c = 0; c < ids.Length; c++)
-                    {
-                        if (ids[c] == _picked[p]) { pickedHere++; break; }
-                    }
-                }
-                return pickedHere < offer.MaxPick;
+                if (flat < cursor + ids.Length) return o;
+                cursor += ids.Length;
             }
-            return false;
+            return -1;
         }
 
         /// <summary>底部按钮：结算模块走 <see cref="ConfirmSettle"/>，其它模块把暂存的牌交给引擎。</summary>
@@ -356,39 +405,60 @@ namespace Snowrail.UI
                 return;
             }
 
-            var cards = new List<CardInstance>(_staged.Count);
-            foreach (var pair in _staged)
+            EventSystem.TableCards table = Table;
+
+            // 槽位里现在的牌（按槽位号排序，结果稳定）
+            var entries = new List<KeyValuePair<int, EventSystem.SlotEntry>>();
+            if (table != null) entries.AddRange(table.Slots);
+            entries.Sort((a, b) => a.Key.CompareTo(b.Key));
+
+            var cards = new List<CardInstance>(entries.Count);
+            for (int i = 0; i < entries.Count; i++)
             {
-                if (pair.Value != null) cards.Add(pair.Value);
+                if (entries[i].Value.Card != null) cards.Add(entries[i].Value.Card);
             }
+
+            // ★ 先清空槽位表：引擎推进时 EnsureTable 会 ReturnSlots，
+            //   不清的话会把刚确认的牌当成"没确认"退回原分区。
+            if (table != null) table.Slots.Clear();
 
             if (_registry.Respond(_instanceId, cards))
             {
-                _staged.Clear();
-                HandCardHud.Instance?.Refresh();
+                // 确认出牌 ⇒ 牌从 Pickable 变成 Table（留在桌上当记录）
+                for (int i = 0; i < cards.Count; i++) MoveCard(cards[i], CardZone.Table);
                 if (Log) Debug.Log($"[Events][UI] 已提交回应（{cards.Count} 张）。");
             }
             else
             {
-                // 被拒时状态不变 ⇒ 暂存**不清**，让玩家改了再交
+                // 被拒时状态不变 ⇒ 槽位**装回去**，让玩家改了再交
+                if (table != null)
+                {
+                    for (int i = 0; i < entries.Count; i++) table.Slots[entries[i].Key] = entries[i].Value;
+                }
                 SetStatus("回应被拒绝（原因看 Console），暂存保留。");
             }
 
             Refresh();
         }
 
-        /// <summary>底部「确认」在结算模块里的提交：把已选的 id 列表交给引擎。</summary>
+        /// <summary>底部「确认」在结算模块里的提交：把已选实物换成卡牌 id 交给引擎。</summary>
         private void ConfirmSettle()
         {
-            if (!_registry.Settle(_instanceId, _picked, out string reason))
+            var pickedIds = new List<string>(_picked.Count);
+            for (int i = 0; i < _picked.Count; i++)
+            {
+                CardInstance card = _picked[i];
+                if (card != null && card.Data != null) pickedIds.Add(card.Data.Id);
+            }
+
+            if (!_registry.Settle(_instanceId, pickedIds, out string reason))
             {
                 SetStatus("结算被拒绡：" + reason + "　—— 状态没变，可以重选。");
                 return;
             }
 
-            if (Log) Debug.Log($"[Events][UI] 结算提交（{_picked.Count} 张）。");
+            if (Log) Debug.Log($"[Events][UI] 结算提交（{pickedIds.Count} 张）。");
             _picked.Clear();
-            HandCardHud.Instance?.Refresh();
             Refresh();
         }
 
@@ -399,8 +469,7 @@ namespace Snowrail.UI
 
             if (_registry.ClaimReward(_instanceId, cardDataId))
             {
-                _staged.Clear();
-                HandCardHud.Instance?.Refresh();
+                _picked.Clear();
                 if (Log) Debug.Log($"[Events][UI] 已领取奖励 {cardDataId}。");
             }
             else
@@ -425,8 +494,7 @@ namespace Snowrail.UI
                 SetStatus("结束被拒绝（原因看 Console）。");
             }
 
-            _staged.Clear();
-            HandCardHud.Instance?.Refresh();
+            _picked.Clear();
             if (_window != null) _window.Close();
             Refresh();
         }
@@ -485,7 +553,7 @@ namespace Snowrail.UI
                     StorySlotView slot = view.Slots[i];
                     if (slot.Optional) continue;
                     need++;
-                    if (_staged.ContainsKey(slot.Index)) have++;
+                    if (Table != null && Table.Slots.ContainsKey(slot.Index)) have++;
                 }
             }
 
@@ -516,12 +584,22 @@ namespace Snowrail.UI
                 return $"{view.ModuleLabel} · 还需要选 {needPick - _picked.Count} 张";
             }
 
-            int need = 0;
+            int need = 0, have = 0;
             if (view.Slots != null)
             {
-                for (int i = 0; i < view.Slots.Count; i++) if (!view.Slots[i].Optional) need++;
+                for (int i = 0; i < view.Slots.Count; i++)
+                {
+                    StorySlotView slot = view.Slots[i];
+                    if (slot.Optional) continue;
+                    need++;
+                    if (Table != null && Table.Slots.ContainsKey(slot.Index)) have++;
+                }
             }
-            return need == 0 ? $"{view.ModuleLabel} · 点「继续」往下走" : $"{view.ModuleLabel} · 还需要放 {need} 张牌";
+
+            if (need == 0) return $"{view.ModuleLabel} · 点「继续」往下走";
+            return have >= need
+                ? $"{view.ModuleLabel} · 必填槽位已放满，点「确认出牌」"
+                : $"{view.ModuleLabel} · 必填槽位还差 {need - have} 张";
         }
 
         /// <summary>按 InstanceId 找回当前事件的快照（ActiveEvents 每次访问都重建，当场用完）。</summary>

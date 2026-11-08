@@ -47,19 +47,26 @@ namespace Snowrail.Cards
         private readonly List<HandCardView> _views = new List<HandCardView>();
 
         /// <summary>
-        /// 「这张牌现在不该画」的过滤器。外部（如事件牌桌）登记一个，手牌就跳过这些牌。
-        ///
-        /// ★ 2026-10-21 架构复盘：原来是个 <c>HashSet&lt;CardInstance&gt; _hiddenCards</c>，
-        ///   由推方（EventTableView）自己负责恢复 —— 无主状态 + 靠调用方纪律配对，
-        ///   漏一条路径就永久丢牌。现在**反转依赖**：手牌去**问**外面，
-        ///   登记方消失（OnDisable / 对象被销毁）就自动失效，不需要任何配对。
-        /// ★ 只影响**画**，不动手牌数据（数量 / 横置 / 弃牌都跟这个无关）。
+        /// <summary>—— 已移除 ——
+        /// 曾经有个 <c>CardFilter</c> 钩子给事件牌桌"隐藏已摆上桌的牌"。
+        /// 现在牌拖上桌时**真的**从手牌分区挪到 <c>CardZone.Pickable</c>，
+        /// 手牌本来就看不见它，不再需要过滤器。
         /// </summary>
-        public Func<CardInstance, bool> CardFilter;
 
         private IHandCardSystem _hand;
         private bool _isBound;
         private HandCardView _dragging;
+
+        // ---- 3D 化（见 UI/Plan/2026-11-06-手牌3D化设计.md）----
+        // 每张手牌 = 透明 UI 代理（管点击/拖拽）+ 一个 3D 卡实例（管好看）
+        private static readonly Color Transparent = new Color(0f, 0f, 0f, 0f);
+        private const float CardWidth = 150f;    // 扑克牌比例 0.7143（原来是 180×214 = 0.841）
+        private const float CardHeight = 210f;
+
+        private CardStageRenderer _stage;
+        private readonly Dictionary<HandCardView, Transform> _models = new Dictionary<HandCardView, Transform>();
+        private HandCardView _hovered;
+        private static GameObject _placeholderPrefab;
 
         /// <summary>面板本体（_panel 没拖时 = 本节点）。</summary>
         public RectTransform Panel => _panel != null ? _panel : (RectTransform)transform;
@@ -69,7 +76,8 @@ namespace Snowrail.Cards
 
         /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
         public RectTransform DragLayer => _dragLayer != null ? _dragLayer : CardRoot;
-
+        /// <summary>诊断用：当前手牌的渲染层（见 Card 3D：④ 渲染层诊断）。</summary>
+        public CardStageRenderer Stage => _stage;
         private void Awake()
         {
             // 场景里只允许一份；第二份自己退场，避免两个 HUD 抢同一份手牌数据。
@@ -93,6 +101,27 @@ namespace Snowrail.Cards
                 EnsureDragLayerOnTop();
             if (_dropZones == null || _dropZones.Length == 0)
                 Debug.LogWarning("[Cards] _dropZones 没拖：拖拽时不会高亮，也不能投放（PLAY/DISCARD/EQUIP 失效）。");
+
+            EnsureStage();
+        }
+
+        /// <summary>
+        /// 建一块手牌专属的渲染层：正交相机 → RT → 透明 RawImage。
+        /// ★ RawImage 挂在 Canvas 根下（不是 _cardRoot）：布局组会把它当成一张卡排进去。
+        /// </summary>
+        private void EnsureStage()
+        {
+            if (_stage != null) return;
+
+            var canvas = GetComponentInParent<Canvas>();
+            var surfaceParent = canvas != null ? canvas.transform as RectTransform : null;
+            if (surfaceParent == null)
+            {
+                Debug.LogError("[Cards] 找不到父 Canvas，3D 卡无处可贴。");
+                return;
+            }
+
+            _stage = CardStageRenderer.Create("[CardStage-Hand]", surfaceParent, fullscreen: true);
         }
 
         /// <summary>
@@ -114,6 +143,7 @@ namespace Snowrail.Cards
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (_stage != null) Destroy(_stage.gameObject);   // 渲染层跟 HUD 同生共死
         }
 
         private void Update()
@@ -196,74 +226,81 @@ namespace Snowrail.Cards
             ClearViews();
 
             var cards = _hand.Hand;
-            var filter = CardFilter;
             for (int i = 0; i < cards.Count; i++)
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
-                if (filter != null && filter(card)) continue;   // 已摆到牌桌上 ⇒ 不画
                 var view = CreateCardView(card, root);
                 _views.Add(view);
             }
         }
 
+        /// <summary>
+        /// 建一张手牌 = 透明 UI 代理（负责点击 / 拖拽 / 投放）+ 一个 3D 卡实例（负责好看）。
+        /// ★ 代理的 Image 是 alpha=0 但 raycastTarget=true —— 它本身就是命中区，
+        ///   所以 HandCardView / HandCardDropZone 一行都不用改。
+        /// </summary>
         private HandCardView CreateCardView(CardInstance card, Transform parent)
         {
             var go = new GameObject("Card_" + card.Id, typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
+
             var rect = (RectTransform)go.transform;
-            rect.sizeDelta = new Vector2(180f, 214f);
+            rect.sizeDelta = new Vector2(CardWidth, CardHeight);
+
             var layout = go.GetComponent<LayoutElement>();
-            layout.preferredWidth = 180f;
-            layout.preferredHeight = 214f;
-            layout.minWidth = 180f;
-            layout.minHeight = 214f;
+            layout.preferredWidth = CardWidth;
+            layout.preferredHeight = CardHeight;
+            layout.minWidth = CardWidth;
+            layout.minHeight = CardHeight;
 
             var view = go.AddComponent<HandCardView>();
-            view.Configure(card, CardColor(card));
+            view.Configure(card, Transparent);   // 透明代理：看得见的是 RT 里的 3D 卡
             SubscribeToView(view);
 
-            if (card.Data.Icon != null)
-            {
-                var icon = CreateRect("Icon", rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                                      new Vector2(0.5f, 0.5f), new Vector2(0f, 28f), new Vector2(92f, 92f), Vector2.zero);
-                var image = icon.gameObject.AddComponent<Image>();
-                image.sprite = card.Data.Icon;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-            }
-
-            AddLabel(rect, string.IsNullOrEmpty(card.DisplayName) ? card.Id : card.DisplayName,
-                     20, Color.white, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                     new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(160f, 42f));
-            string body = card.Data.Description;
-            if (card.Data.Cost != 0 || card.Data.Value != 0)
-                body += $"\nCost {card.Data.Cost}  Value {card.Data.Value}";
-            var text = AddLabel(rect, body, 13, new Color(0.86f, 0.9f, 0.95f, 1f),
-                                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                                new Vector2(0f, 16f), new Vector2(158f, 70f));
-            text.alignment = TextAnchor.UpperCenter;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-
-            if (card.IsTapped)
-            {
-                var tapped = go.GetComponent<Image>().color;
-                tapped.a = 0.58f;
-                go.GetComponent<Image>().color = tapped;
-            }
+            SpawnModel(view);
             return view;
+        }
+
+        /// <summary>给代理背后配一个 3D 卡；没配模型就用占位卡（不能什么都不画，等于牌消失）。</summary>
+        private void SpawnModel(HandCardView view)
+        {
+            if (_stage == null || view == null || view.Card == null || view.Card.Data == null) return;
+
+            var prefab = view.Card.Data.ModelPrefab != null ? view.Card.Data.ModelPrefab : Placeholder;
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[Cards] 卡「{view.Card.Id}」没有 ModelPrefab，也没有占位卡资源" +
+                                 "（Assets/Resources/Cards/Card_Placeholder.prefab）。这张牌会看不见。");
+                return;
+            }
+
+            var model = Instantiate(prefab, _stage.StageRoot, false);
+            model.name = "Model_" + view.Card.Id;
+            _stage.Track(model.transform);      // Track 会量基准高度 + 设 CardLayer
+            _models[view] = model.transform;
+        }
+
+        /// <summary>占位卡放在 Resources 下才能被运行时加载。跑一次「① 生成 Prefab」就会生成。</summary>
+        private static GameObject Placeholder
+        {
+            get
+            {
+                if (_placeholderPrefab == null)
+                    _placeholderPrefab = Resources.Load<GameObject>("Cards/Card_Placeholder");
+                return _placeholderPrefab;
+            }
         }
 
         public void PlayCard(CardInstance card)
         {
             var system = HandCardSystem.Instance;
             // 两条路都走"实物重载"：TryPlay(string) 是按图纸 id 找第一张可用的，
-            // 同图纸有多张时会打错牌（玩家点的是右边那张、横置的却是左边那张）。
+            // 同图纸有多张时会打错牌（玩家点的是右边那张、打出的却是左边那张）。
             bool ok = system != null
                 ? system.TryPlayInstance(card)
                 : (_hand != null && _hand.TryPlayInstance(card));
-            if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}（已横置，仍在手牌）");
+            if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}");
         }
 
         private void SubscribeToView(HandCardView view)
@@ -291,12 +328,15 @@ namespace Snowrail.Cards
         private void OnCardPointerEntered(HandCardView view, PointerEventData eventData)
         {
             view?.SetHoverVisual(true);
-            if (view != null) view.transform.SetAsLastSibling();
+            _hovered = view;
+            // ★ 不再 SetAsLastSibling：在 HorizontalLayoutGroup 下它会改变排列顺序（悬停时牌跳位）。
+            //   需要“盖在最上面”的语义，已经在 OrderOf() 里用 -1000 表达了。
         }
 
         private void OnCardPointerExited(HandCardView view, PointerEventData eventData)
         {
             view?.SetHoverVisual(false);
+            if (_hovered == view) _hovered = null;
         }
 
         private void OnCardPointerClicked(HandCardView view, PointerEventData eventData)
@@ -314,6 +354,7 @@ namespace Snowrail.Cards
             view.transform.SetAsLastSibling();
             view.SetDraggingVisual();
             layer.SetAsLastSibling();
+            _stage?.SetElevated(true);   // ★ 整块 RT 抬到 140：拖出牌桌时也能看见
 
             // ★ 必须判空：场景里可能忘了拖 _dropZones，没判会在拖第一张牌时 NRE
             if (_dropZones != null)
@@ -339,6 +380,7 @@ namespace Snowrail.Cards
             if (view == null) return;
             view.RestoreDragVisual();
             if (_dragging == view) _dragging = null;
+            _stage?.SetElevated(false);
 
             // DropZone 先处理投放，成功时 RefreshCards 会销毁旧视图；只有仍存在时才回原位。
             var layer = DragLayer;
@@ -389,63 +431,46 @@ namespace Snowrail.Cards
                 var view = _views[i];
                 if (view == null) continue;
                 UnsubscribeFromView(view);
+                DestroyModel(view);
                 Destroy(view.gameObject);
             }
             _views.Clear();
+            _hovered = null;
         }
 
-        private static Color CardColor(CardInstance card)
+        /// <summary>销毁代理背后的 3D 卡（并告诉渲染层不用再算了）。</summary>
+        private void DestroyModel(HandCardView view)
         {
-            switch (card.Kind)
+            if (view == null) return;
+            if (!_models.TryGetValue(view, out var model)) return;
+
+            _models.Remove(view);
+            if (_stage != null) _stage.Untrack(model);
+            if (model != null) Destroy(model.gameObject);
+        }
+
+        /// <summary>
+        /// 每帧把代理的位置/尺寸写给 3D 卡。
+        /// 因为一切都从代理算，所以布局组、悬停放大、拖拽、面板收放都自动跟随，不需要另外同步任何状态。
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (_stage == null || _models.Count == 0) return;
+
+            foreach (var pair in _models)
             {
-                case CardKind.Action: return new Color(0.15f, 0.28f, 0.48f, 0.98f);
-                case CardKind.Equipment: return new Color(0.34f, 0.3f, 0.12f, 0.98f);
-                case CardKind.Combat: return new Color(0.46f, 0.18f, 0.18f, 0.98f);
-                case CardKind.Effect: return new Color(0.25f, 0.18f, 0.4f, 0.98f);
-                default: return new Color(0.14f, 0.35f, 0.28f, 0.98f);
+                var view = pair.Key;
+                if (view == null || pair.Value == null) continue;
+                _stage.Place(pair.Value, view.Rect, OrderOf(view));
             }
         }
 
-        private static RectTransform CreateRect(string name, RectTransform parent, Vector2 anchorMin,
-                                                Vector2 anchorMax, Vector2 pivot, Vector2 position,
-                                                Vector2 size, Vector2 unused)
+        /// <summary>越小越靠前：拖拽中 &gt; 悬停 &gt; 普通（按布局顺序）。</summary>
+        private int OrderOf(HandCardView view)
         {
-            var go = new GameObject(name, typeof(RectTransform));
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.pivot = pivot;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            return rect;
-        }
-
-        private static Text AddLabel(RectTransform parent, string value, int fontSize, Color color,
-                                     Vector2 anchorMin = default(Vector2), Vector2 anchorMax = default(Vector2),
-                                     Vector2 pivot = default(Vector2), Vector2 position = default(Vector2),
-                                     Vector2 size = default(Vector2))
-        {
-            // default(Vector2) 只能作为“未传入”的标记；标题和正文都会显式传参。
-            if (anchorMin == Vector2.zero && anchorMax == Vector2.zero)
-            {
-                anchorMin = new Vector2(0.5f, 0.5f);
-                anchorMax = new Vector2(0.5f, 0.5f);
-                pivot = new Vector2(0.5f, 0.5f);
-                size = new Vector2(160f, 42f);
-            }
-            var rect = CreateRect("Label", parent, anchorMin, anchorMax, pivot, position, size, Vector2.zero);
-            var text = rect.gameObject.AddComponent<Text>();
-            text.text = value ?? string.Empty;
-            // Unity 2022.3 的内置 UI 字体已更名；Arial.ttf 会抛异常并中断 HUD 初始化。
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = fontSize;
-            text.color = color;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.raycastTarget = false;
-            return text;
+            if (view.IsDragging) return -2000;
+            if (view == _hovered) return -1000;
+            return view.transform.GetSiblingIndex();
         }
     }
 }

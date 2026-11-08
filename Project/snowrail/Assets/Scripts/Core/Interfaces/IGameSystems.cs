@@ -164,10 +164,21 @@ namespace Snowrail.Core
         bool DiscardInstance(CardInstance instance);
 
         /// <summary>
-        /// ★ 这张**实物**现在是否在手牌或临时行动区里（跨系统校验用）。
+        /// ★ 这张**实物**现在是否还在玩家手上 —— 判定范围是 `Hand` / `Temporary` / `Pickable`。
         /// 事件系统在替玩家出牌前用它挡住"牌已经不在手上"的调用，避免悄悄打错或悄悄吞掉。
+        /// ★ 为什么算上 `Pickable`：回应牌拖进槽位时已经从手牌移出、变成 `Pickable`，
+        ///   但玩家还没按确认 —— 它依旧“在玩家手上”。
         /// </summary>
         bool IsInHand(CardInstance instance);
+
+        /// <summary>
+        /// ★ 把一张已经存在的实物挪到另一个分区（不销毁、不重造）。
+        /// 全工程**唯一**改 <see cref="CardInstance.Zone"/> 的入口：
+        /// 旧分区移除 → 改 Zone → （目标是玩家侧分区才）加入新列表 → 发通知。
+        /// ★ 目标是 <see cref="CardZone.Pickable"/> / <see cref="CardZone.Table"/> 时**只改字段**，
+        ///   不进任何列表 —— 牌桌上的牌由事件系统的桶持有。
+        /// </summary>
+        bool MoveToZone(CardInstance instance, CardZone zone);
 
         /// <summary>装备：从手牌移入背包，并在角色卡上加"标签条"。</summary>
         bool MoveToBackpack(string cardId, string characterId);

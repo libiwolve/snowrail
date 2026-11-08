@@ -41,8 +41,8 @@ namespace Snowrail.Events
     /// </summary>
     public abstract class EventModule
     {
-        /// <summary>剧情内唯一的 id。出口（<see cref="ModuleExit.ToModuleId"/>）靠它找人。</summary>
-        public int Id;
+        /// <summary>剧情内唯一的 id（如 <c>NOD-bush-find</c>）。出口（<see cref="ModuleExit.ToModuleId"/>）靠它找人。</summary>
+        public string Id;
 
         /// <summary>编辑器 / 日志里的名字，例如「野猪」。留空则显示 <c>#id</c>。</summary>
         public string Label;
@@ -67,7 +67,7 @@ namespace Snowrail.Events
 
         public abstract ModuleKind Kind { get; }
 
-        public bool IsValid => Id > 0;
+        public bool IsValid => !string.IsNullOrEmpty(Id);
 
         /// <summary>没有出口 ⇒ 剧情末端（正常终止 T1）。</summary>
         public bool IsTerminal => Exits == null || Exits.Count == 0;
@@ -75,7 +75,7 @@ namespace Snowrail.Events
         public bool HasExits => !IsTerminal;
 
         public string DisplayName =>
-            !string.IsNullOrEmpty(Label) ? Label : "#" + Id.ToString();
+            !string.IsNullOrEmpty(Label) ? Label : Id;
     }
 
     /// <summary>事件节点：打出**一张**牌，然后等玩家点「继续」。最薄的模块。</summary>

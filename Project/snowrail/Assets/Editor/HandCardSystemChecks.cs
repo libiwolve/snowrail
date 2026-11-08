@@ -67,33 +67,28 @@ namespace Snowrail.Editor
                     "Event drawings are kept out of the hand zone");
 
                 Check(system.TryPlayInstance(first), "first duplicate can be played");
-                Check(first.IsTapped, "successful play taps the instance");
-                Check(system.TryPlay(duplicate.Id), "TryPlay skips tapped duplicate and plays first available");
-                Check(second.IsTapped, "second duplicate is tapped after first is unavailable");
+                Check(system.TryPlay(duplicate.Id), "TryPlay by id still plays a duplicate");
 
-                first.IsTapped = false;
                 first.IsFaceDown = true;
-                Check(!system.TryPlayInstance(first) && !first.IsTapped,
-                    "face-down instance cannot be played and remains unchanged");
+                Check(!system.TryPlayInstance(first),
+                    "face-down instance cannot be played");
                 first.IsFaceDown = false;
                 first.StackCount = 0;
-                Check(!system.TryPlayInstance(first) && !first.IsTapped,
-                    "zero-stack instance cannot be played and remains unchanged");
+                Check(!system.TryPlayInstance(first),
+                    "zero-stack instance cannot be played");
                 first.StackCount = 1;
 
                 director = new MockDirector();
                 Services.Register<ICameraDirector>(director);
                 director.IsTransitioning = true;
-                first.IsTapped = false;
-                Check(!system.TryPlayInstance(first) && !first.IsTapped,
-                    "transition blocks card interaction without tapping");
+                Check(!system.TryPlayInstance(first),
+                    "transition blocks card interaction");
                 director.IsTransitioning = false;
 
                 var rejectingResolver = new RejectingResolver();
                 system.PlayResolver = rejectingResolver;
-                first.IsTapped = false;
-                Check(!system.TryPlayInstance(first) && !first.IsTapped,
-                    "resolver rejection leaves card untapped");
+                Check(!system.TryPlayInstance(first),
+                    "resolver rejection blocks the play");
                 system.PlayResolver = null;
 
                 system.AddTemporary(new List<CardData> { action, equipment });

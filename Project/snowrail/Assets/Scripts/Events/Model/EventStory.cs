@@ -29,8 +29,8 @@ namespace Snowrail.Events
         /// <summary>显示名（日志 / UI 用）。</summary>
         public string DisplayName;
 
-        /// <summary>从哪个模块开始（必须是 Modules 里存在的 id）。</summary>
-        public int EntryModuleId;
+        /// <summary>从哪个模块开始（必须是 Modules 里存在的 id，如 <c>NOD-bush-find</c>）。</summary>
+        public string EntryModuleId;
 
         /// <summary>
         /// 出现倾向：权重 = Base × 区域 × 时段 × 天气。
@@ -49,19 +49,19 @@ namespace Snowrail.Events
 
         // ── 运行时索引（载入后调一次 RebuildIndex）────────────────────────
 
-        private Dictionary<int, EventModule> _byId;
+        private Dictionary<string, EventModule> _byId;
         private bool _indexed;
 
         /// <summary>重建 id 索引。载入器填完 Modules 之后调一次；之后再改 Modules 必须重调。</summary>
         public void RebuildIndex()
         {
-            _byId = new Dictionary<int, EventModule>(Modules != null ? Modules.Count : 0);
+            _byId = new Dictionary<string, EventModule>(Modules != null ? Modules.Count : 0);
             if (Modules != null)
             {
                 for (int i = 0; i < Modules.Count; i++)
                 {
                     EventModule module = Modules[i];
-                    if (module == null || module.Id <= 0) continue;
+                    if (module == null || string.IsNullOrEmpty(module.Id)) continue;
 
                     // 重复 id：先出现的赢。校验器负责报错，运行期不崩。
                     if (!_byId.ContainsKey(module.Id)) _byId.Add(module.Id, module);
@@ -70,11 +70,11 @@ namespace Snowrail.Events
             _indexed = true;
         }
 
-        /// <summary>按 id 找模块。找不到返回 null（★ 不兜底成"第一个模块"）。</summary>
-        public EventModule FindModule(int moduleId)
+        /// <summary>按 id 找模块。找不到返回 null（★ 不兜底成“第一个模块”）。</summary>
+        public EventModule FindModule(string moduleId)
         {
             if (!_indexed) RebuildIndex();
-            if (_byId == null) return null;
+            if (_byId == null || string.IsNullOrEmpty(moduleId)) return null;
             return _byId.TryGetValue(moduleId, out EventModule module) ? module : null;
         }
 
