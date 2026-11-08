@@ -17,6 +17,7 @@ namespace Snowrail.Map.PCG
     {
         [Header("统一布局：据点、铁路和净空")]
         public PcgLayoutSource layoutSource;
+        public SettlementCatalog settlementCatalog;
         public PcgClearanceSettings clearance;
         public PcgSiteAppearance[] siteAppearances = new PcgSiteAppearance[0];
         public PcgRailAppearance railwayAppearance;

@@ -18,14 +18,17 @@ namespace Snowrail.Train
         [Tooltip("世界坐标锚点（由菜单从现役铁路 JSON 写入）。至少两个。")]
         public Vector3[] anchors = new Vector3[0];
 
-        [Tooltip("整条曲线在 y 上的抬升（米）。列车贴在钢轨上跑时给一点点。")]
-        public float liftY = 0.06f;
+        [Tooltip("轨面相对曲线 y 的抬升（米）。与铺轨共用 RailCurveContract.RailTopOffset，别两边各写一个数。")]
+        public float liftY = RailCurveContract.RailTopOffset;
 
         [Tooltip("重采样步长（米）。0.5 对 300 米级轨道足够顺；太小只是白占内存。")]
         [Range(0.1f, 2f)] public float sampleStep = 0.5f;
 
         [Tooltip("1 = 纯样条（顺），0 = 纯折线（贴着格心拐硬角）。")]
         [Range(0f, 1f)] public float blend = 1f;
+
+        [Tooltip("纵断面平滑窗长（米）。格心高度是离散的，0 会让列车一格一跳；6 是实测舒服的值。")]
+        [Range(0f, 24f)] public float verticalSmooth = 6f;
 
         [Tooltip("在场景里画一条参考线，方便肉眼核对列车是不是真的在轨道上。")]
         public bool showLine = true;
@@ -73,7 +76,7 @@ namespace Snowrail.Train
             for (int i = 0; i < n; i++)
                 lifted[i] = anchors[i] + Vector3.up * liftY;
 
-            spline = new TrainRailSpline(lifted, sampleStep, blend);
+            spline = new TrainRailSpline(lifted, sampleStep, blend, 4f, verticalSmooth);
         }
 
         /// <summary>把弧长曲线画成 LineRenderer。位置放在本物体上，坐标就是世界坐标。</summary>

@@ -208,7 +208,7 @@ namespace Snowrail.Map.PCG
             for (int i = 0; i < n; i++)
             {
                 MapCell c = cells[i];
-                if (c.Level <= 0) continue;
+                if (!c.IsRiver || c.IsLake) continue; // 湖的冰圈已在上一步计算，不能被河流规则覆盖。
 
                 float dh = 0f;
                 MapCell downstream;

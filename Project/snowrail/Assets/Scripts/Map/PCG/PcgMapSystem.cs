@@ -31,6 +31,12 @@ namespace Snowrail.Map.PCG
         [Tooltip("PCG 地图根物体（世界坐标 = 它的 TransformPoint(格局部坐标)）。留空 = 用本物体。")]
         [SerializeField] private Transform mapRoot;
 
+        /// <summary>真正承载格局部坐标的那个根（mapRoot 留空时就是本物体）。列车等外部系统据此对齐世界坐标。</summary>
+        public Transform Root
+        {
+            get { return mapRoot != null ? mapRoot : transform; }
+        }
+
         [Tooltip("与地图生成器共享的配置；据点与铁路从同一个布局源读取。")]
         public PcgSettings generationSettings;
 

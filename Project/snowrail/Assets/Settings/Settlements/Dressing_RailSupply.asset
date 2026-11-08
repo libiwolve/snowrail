@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ee9b5050d15d4408a3ab4852044e71, type: 3}
+  m_Name: Dressing_RailSupply
+  m_EditorClassIdentifier: 
+  modules:
+  - name: Loading shelter
+    group: Freight and repair yards
+    prefab: {fileID: 9031308487306994855, guid: 7c32982be1c9aae4da88301dd920adc7,
+      type: 3}
+    offset: {x: -6.5, y: 0, z: -5.3}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 0
+    reserve: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: Timber reserve
+    group: Freight and repair yards
+    prefab: {fileID: 8160960255621564982, guid: 031091516bc2f0e40a1fac551e2fad4b,
+      type: 3}
+    offset: {x: -4.5, y: 0, z: -5.4}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 0
+    reserve: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: Supply crate A
+    group: Freight and repair yards
+    prefab: {fileID: 3290378991684156660, guid: 62afa4084260de3498d787c54bccec35,
+      type: 3}
+    offset: {x: -5.2, y: 0, z: -4.1}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 0
+    reserve: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: Supply crate B
+    group: Freight and repair yards
+    prefab: {fileID: 3290378991684156660, guid: 62afa4084260de3498d787c54bccec35,
+      type: 3}
+    offset: {x: -4.5, y: 0, z: -4.1}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 0
+    reserve: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: Workshop parts
+    group: Freight and repair yards
+    prefab: {fileID: 3290378991684156660, guid: 62afa4084260de3498d787c54bccec35,
+      type: 3}
+    offset: {x: 6.3, y: 0, z: -6.7}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 0
+    reserve: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  lanes:
+  - name: Loading yard access
+    points:
+    - {x: -6.5, y: -3.1}
+    - {x: -3.6, y: -3.1}
+    - {x: -3.6, y: -4.6}
+    - {x: 0, y: -4.6}
+    width: 0.65
+  - name: Station entrance
+    points:
+    - {x: -3, y: 0}
+    - {x: -3, y: 0.8}
+    width: 0.65
+  openSpaces:
+  - m_Center: {x: -5.5, y: 0, z: -4.8}
+    m_Extent: {x: 2, y: 0.5, z: 1.8}
+  - m_Center: {x: 5.5, y: 0, z: -6.7}
+    m_Extent: {x: 1.7, y: 0.5, z: 1.9}
+  treeTransitionWidth: 4.5
+  treeEdgeDensity: 0.12

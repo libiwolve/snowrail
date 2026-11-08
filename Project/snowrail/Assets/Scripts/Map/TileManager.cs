@@ -42,6 +42,13 @@ public class TileManager : MonoBehaviour
 
         RebuildNeighbours();
 
+        // The PCG sandbox can use TrainConvoy without the legacy tile-based Train.
+        if (player == null || hexTiles.Length == 0)
+        {
+            Debug.LogWarning("[TileManager] 没有旧格子列车或格子，跳过旧地图出生点布置。", this);
+            return;
+        }
+
         //Put the player on a random tile
         HexTile tile = hexTiles[UnityEngine.Random.Range(0, hexTiles.Length)];
         

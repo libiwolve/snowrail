@@ -20,13 +20,16 @@ namespace Snowrail.Train
         public int Count { get { return points.Length; } }
         public float Length { get { return cumulative.Length > 0 ? cumulative[cumulative.Length - 1] : 0f; } }
         public bool IsUsable { get { return points.Length >= 2 && Length > 0.01f; } }
+
         public Vector3[] Points { get { return points; } }
 
         /// <param name="anchors">世界坐标锚点（格心 + 高度），至少两个</param>
         /// <param name="step">重采样步长（米）。越小越顺，0.5 米对 300 米级轨道足够</param>
         /// <param name="blend">1 = 纯样条，0 = 纯折线</param>
         /// <param name="cornerRadius">拐角倒角半径（米）。0 = 不倒角</param>
-        public TrainRailSpline(IList<Vector3> anchors, float step = 0.5f, float blend = 1f, float cornerRadius = 4f)
+        /// <param name="verticalSmooth">纵断面平滑窗长（米）。0 = 完全贴着格心高度（会一格一跳）</param>
+        public TrainRailSpline(IList<Vector3> anchors, float step = 0.5f, float blend = 1f,
+            float cornerRadius = 4f, float verticalSmooth = 6f)
         {
             step = Mathf.Max(0.05f, step);
             blend = Mathf.Clamp01(blend);
@@ -82,6 +85,13 @@ namespace Snowrail.Train
             //   对采样点做 2 米窗的均值，锯齿被抹平，几何仍贴着轨道。
             pts = Smooth(pts, Mathf.Max(1, Mathf.RoundToInt(2f / step)));
 
+            // ★ 纵断面单独平滑：格心高度是逐格离散的，六边形邻接一格高差能到 0.3~0.4 米，
+            //   0.5 米一个采样点就是 40%~80% 的局部坡度（2026-11-08 曲线体检实测）。
+            //   横向 2 米窗抹不掉这个，必须对 Y 单独用更长的窗（默认 6 米）。
+            //   代价：线路会切掉一点山包顶 / 稍微进土，铺轨方用路基与桥隧补 —— 但列车和轨道
+            //   吃的是同一条曲线，所以两边永远一致。
+            pts = SmoothHeight(pts, Mathf.Max(0, Mathf.RoundToInt(verticalSmooth / step)));
+
             points = pts.ToArray();
             cumulative = new float[points.Length];
             for (int i = 1; i < points.Length; i++)
@@ -128,6 +138,26 @@ namespace Snowrail.Train
             return outPts;
         }
 
+        /// <summary>只对 Y 做滑动平均（首尾固定），XZ 一个点都不动。</summary>
+        static List<Vector3> SmoothHeight(List<Vector3> src, int half)
+        {
+            if (half < 1 || src.Count < 2 * half + 3) return src;
+
+            var outPts = new List<Vector3>(src.Count) { src[0] };
+            for (int i = 1; i < src.Count - 1; i++)
+            {
+                int lo = Mathf.Max(0, i - half);
+                int hi = Mathf.Min(src.Count - 1, i + half);
+                float sum = 0f;
+                for (int k = lo; k <= hi; k++) sum += src[k].y;
+                Vector3 v = src[i];
+                v.y = sum / (hi - lo + 1);
+                outPts.Add(v);
+            }
+            outPts.Add(src[src.Count - 1]);
+            return outPts;
+        }
+
         /// <summary>
         /// 把 s 夹进 [0, Length] —— **不绕圈**时用它。
         /// 车厢是用 head - i*spacing 取样的，车头靠近起点时后面的车 s 会变负；
@@ -153,17 +183,42 @@ namespace Snowrail.Train
             return v * 0.5f;
         }
 
-        /// <summary>把 s 折回 [0, Length) —— 列车绕圈时用它，不让 float 越跑越大丢精度。</summary>
-        public float Wrap(float s)
+        /// <summary>
+        /// 把一个世界坐标投影到曲线上，返回最近的弧长 s。
+        /// 站台标记只要摆个大概位置，运行时换算成 s 才能算出「离站还有多少米」。
+        /// </summary>
+        public float Project(Vector3 world)
         {
-            float len = Length;
-            if (len <= 0.0001f) return 0f;
-            s %= len;
-            if (s < 0f) s += len;
-            return s;
+            if (!IsUsable) return 0f;
+
+            int best = 0;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < points.Length; i++)
+            {
+                float d = (points[i] - world).sqrMagnitude;
+                if (d < bestDist) { bestDist = d; best = i; }
+            }
+
+            // 最近采样点两侧各取一格再细分，避免站台标记正好卡在两个采样点中间
+            int iLo = best - 1;
+            if (iLo < 0) iLo = 0;
+            int iHi = best + 1;
+            if (iHi > cumulative.Length - 1) iHi = cumulative.Length - 1;
+
+            float lo = cumulative[iLo];
+            float hi = cumulative[iHi];
+            float bestS = cumulative[best];
+            const int refine = 16;
+            for (int k = 0; k <= refine; k++)
+            {
+                float s = Mathf.Lerp(lo, hi, (float)k / refine);
+                float d = (PositionAt(s) - world).sqrMagnitude;
+                if (d < bestDist) { bestDist = d; bestS = s; }
+            }
+            return bestS;
         }
 
-        /// <summary>按弧长取位置。s 会被自动折回，可传负数（= 车头后面的车厢）。</summary>
+        /// <summary>按弧长取位置。s 会被**夹到 [0, Length]**（不折回），可传负数（= 车头后面的车厢）。</summary>
         public Vector3 PositionAt(float s)
         {
             Sample(s, out Vector3 p, out _);
@@ -186,7 +241,10 @@ namespace Snowrail.Train
                 return;
             }
 
-            float target = Wrap(s);
+            // ★ 只夹不折：`Wrap` 那套（把 s % Length 折回起点）已整段删除。
+            //   原因是 `Length % Length == 0` —— 终点会被折成起点，车头开到尽头就"消失"到地图另一头。
+            //   现在超出 [0, Length] 的取样一律贴在端点，物理上也对（那段车还在线上）。
+            float target = Clamp(s);
 
             // 弧长表单调递增 ⇒ 二分找区间。每帧每节车厢各查一次，线性扫在 1000+ 采样点上偏贵。
             int lo = 0, hi = cumulative.Length - 1;

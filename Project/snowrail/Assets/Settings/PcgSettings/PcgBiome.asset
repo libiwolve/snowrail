@@ -20,7 +20,9 @@ MonoBehaviour:
     enabled: 1
     priority: 100
     terrainMask: 00000000010000000200000003000000
-    temperature: {x: 4, y: 60}
+    temperature: {x: -60, y: 60}
+    minGeo: 0.55
+    maxWaterDist: 2
     moisture: {x: 0, y: 1}
     altitude: {x: 0, y: 1}
     maxSlope: 1.2

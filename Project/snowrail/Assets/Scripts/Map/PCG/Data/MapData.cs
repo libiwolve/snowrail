@@ -81,6 +81,7 @@ namespace Snowrail.Map.PCG
         public string[] ResourceIds = new string[0];
 
         public PcgWorldLayout Layout { get; internal set; }
+        public ISettlementInformation Settlements { get; internal set; }
         public PcgPlacementMask Placement { get; internal set; }
 
         /// <summary>某个资源 id 在这张图上的位序；没有这种资源返回 -1。</summary>

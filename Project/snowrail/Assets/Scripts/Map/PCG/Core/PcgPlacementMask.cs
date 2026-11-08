@@ -8,6 +8,8 @@ namespace Snowrail.Map.PCG
     public sealed class PcgPlacementMask
     {
         struct Segment { public Vector2 a, b; }
+        struct TreeTransition { public PcgSiteAppearance site; public Bounds bounds; }
+        readonly List<TreeTransition> treeTransitions=new List<TreeTransition>();
         readonly Dictionary<Vector2Int, List<Segment>> bins = new Dictionary<Vector2Int, List<Segment>>();
         readonly PcgWorldLayout layout;
         readonly PcgClearanceSettings settings;
@@ -17,6 +19,14 @@ namespace Snowrail.Map.PCG
         {
             this.map = map; this.layout = layout; this.settings = settings;
             if (!settings) throw new ArgumentException("必须指定植被净空配置。");
+            foreach(var site in layout.Appearances)
+            {
+                if(site.treeTransitionWidth<=0 || site.zones.Length==0)continue;
+                var bounds=site.zones[0].bounds;
+                foreach(var zone in site.zones)bounds.Encapsulate(zone.bounds);
+                bounds.Expand(new Vector3(2*(site.treeTransitionWidth+settings.siteEdgeMargin),0,2*(site.treeTransitionWidth+settings.siteEdgeMargin)));
+                treeTransitions.Add(new TreeTransition{site=site,bounds=bounds});
+            }
             var used = new HashSet<ulong>();
             foreach (var path in layout.Paths)
             for (int i = 1; i < path.p.Length; i++)
@@ -63,6 +73,7 @@ namespace Snowrail.Map.PCG
         }
         public bool Blocks(float x, float z, bool tree = false, float radius = 0)
         {
+            if(tree && TreeSample(x,z)>TreeDensity(x,z))return true;
             if (RailDistance(x, z, settings.trackHalfWidth + radius + settings.treeMargin) < settings.trackHalfWidth + (tree ? settings.treeMargin : settings.lowPlantMargin) + radius) return true;
             foreach (var site in layout.Appearances)
                 foreach (var zone in site.zones)
@@ -82,5 +93,35 @@ namespace Snowrail.Map.PCG
             return layout.IsSettlementCell(closest);
         }
         static float FlatSquared(MapCell c, float x, float z) => (c.X - x) * (c.X - x) + (c.Z - z) * (c.Z - z);
+        /// <summary>Thins existing forest near configured yards; never adds trees or changes administrative ownership.</summary>
+        public float TreeDensity(float x,float z)
+        {
+            float density=1;
+            foreach(var transition in treeTransitions)
+            {
+                var site=transition.site;var envelope=transition.bounds;
+                if(site.treeTransitionWidth<=0)continue;
+                if(x<envelope.min.x || x>envelope.max.x || z<envelope.min.z || z>envelope.max.z)continue;
+                float distance=float.PositiveInfinity;
+                foreach(var zone in site.zones)
+                {
+                    var b=zone.bounds;
+                    float dx=Mathf.Max(0,Mathf.Max(b.min.x-x,x-b.max.x)-settings.siteEdgeMargin);
+                    float dz=Mathf.Max(0,Mathf.Max(b.min.z-z,z-b.max.z)-settings.siteEdgeMargin);
+                    distance=Mathf.Min(distance,Mathf.Sqrt(dx*dx+dz*dz));
+                }
+                density=Mathf.Min(density,Mathf.Lerp(Mathf.Clamp01(site.treeEdgeDensity),1,Mathf.Clamp01(distance/site.treeTransitionWidth)));
+            }
+            return density;
+        }
+        static float TreeSample(float x,float z)
+        {
+            unchecked
+            {
+                uint h=(uint)Mathf.RoundToInt(x*100)*73856093u^(uint)Mathf.RoundToInt(z*100)*19349663u;
+                h^=h>>16;h*=2246822519u;h^=h>>13;
+                return (h&0xFFFFFF)/16777216f;
+            }
+        }
     }
 }

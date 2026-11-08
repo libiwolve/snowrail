@@ -161,7 +161,8 @@ namespace Snowrail.Map.PCG
             foreach (var site in layout.Appearances)
             {
                 var instance = UnityEngine.Object.Instantiate(site.prefab, root.transform);
-                instance.name = "[Town" + site.centerCell + "] " + site.name;
+                string displayName=ctx.Data.Settlements!=null && ctx.Data.Settlements.TryGet(site.centerCell,out var info) ? info.Name : site.name;
+                instance.name = "[Town" + site.centerCell + "] " + displayName;
                 instance.transform.localPosition = site.position;
                 instance.transform.localRotation = Quaternion.Euler(site.rotation);
             }

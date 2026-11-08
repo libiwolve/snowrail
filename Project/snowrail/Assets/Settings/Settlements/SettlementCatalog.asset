@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d7cadff90994b04ea2d024b9ccf4cca, type: 3}
+  m_Name: SettlementCatalog
+  m_EditorClassIdentifier: 
+  sites:
+  - siteId: 9445
+    displayName: "\u5761\u53F0\u6696\u9662"
+    definition: {fileID: 11400000, guid: 0f058e086785c7346ae4e92de5d6edb6, type: 2}
+    seed: 9445
+  - siteId: 12941
+    displayName: "\u6CB3\u6E7E\u6696\u7AD9"
+    definition: {fileID: 11400000, guid: 1ef02181984c4624bb6688a00c6695f0, type: 2}
+    seed: 12941
+  - siteId: 18974
+    displayName: "\u5C94\u53E3\u8865\u7ED9\u9547"
+    definition: {fileID: 11400000, guid: ba69c6772bdf5764d9519c8a8bff9ad6, type: 2}
+    seed: 105

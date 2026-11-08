@@ -28,7 +28,7 @@ namespace Snowrail.Map.PCG
             LostCells = new HashSet<int>(settlements.lost_cells ?? new int[0]);
             var ids = new HashSet<int>();
             foreach (var c in settlements.centers)
-                if (c == null || c.i < 0 || c.i >= size || c.lv < 1 || c.lv > 7 || !ids.Add(c.i))
+                if (c == null || c.i < 0 || c.i >= size || !SettlementLevels.IsCenterLevel(c.lv) || !ids.Add(c.i))
                     throw new ArgumentException("据点中心无效或重复。");
             foreach (var p in Paths)
             {
@@ -57,7 +57,7 @@ namespace Snowrail.Map.PCG
             }
             foreach (var c in settlements.centers)
                 if (Cells.ContainsKey(c.i) && !owners.ContainsKey(c.i)) throw new ArgumentException("据点中心缺少占地：" + c.i);
-            foreach (int lv in settlements.level) if (lv < 0 || lv > 7) throw new ArgumentException("无效据点等级。");
+            foreach (int lv in settlements.level) if (lv != 0 && !SettlementLevels.IsCenterLevel(lv)) throw new ArgumentException("无效据点等级。");
             foreach (var s in settlements.scatter ?? new SettlementLayer.ScatterDto[0])
                 if (s == null || s.i < 0 || s.i >= size) throw new ArgumentException("零散地点格号无效。");
         }

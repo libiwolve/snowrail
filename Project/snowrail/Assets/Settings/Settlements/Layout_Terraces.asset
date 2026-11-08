@@ -1,0 +1,187 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c10a370618a9a824f94d197bbddda7a1, type: 3}
+  m_Name: Layout_Terraces
+  m_EditorClassIdentifier: 
+  supportedScale: 3
+  displayName: "\u5206\u53F0\u5F0F\u6797\u9547"
+  notes: "\u4ECE\u5761\u53F0\u6696\u9662\u63D0\u53D6\u7684\u9519\u843D\u5730\u5757\u89C4\u5219\uFF0C\u4F9B\u6A21\u5757\u4E0E\u79CD\u5B50\u66FF\u6362\u3002\u5730\u5757\u53EF\u72EC\u7ACB\u8C03\u6574\uFF0C\u5165\u6237\u63A5\u70B9\u53EF\u6CBF\u5F2F\u8DEF\u8BBE\u7F6E\u3002"
+  rows:
+  - id: station
+    district: Services
+    facility: 0
+    start: {x: -4, y: 1.4}
+    end: {x: -4, y: 1.4}
+    capacity: 1
+    facing: 60
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: platform
+    district: Services
+    facility: 1
+    start: {x: -2.6, y: 2.2}
+    end: {x: -2.6, y: 2.2}
+    capacity: 1
+    facing: 60
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: warehouse
+    district: Services
+    facility: 2
+    start: {x: -6.5, y: 0.2}
+    end: {x: -6.5, y: 0.2}
+    capacity: 1
+    facing: 60
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: boiler
+    district: Services
+    facility: 4
+    start: {x: -2.8, y: -2}
+    end: {x: -2.8, y: -2}
+    capacity: 1
+    facing: 90
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: generator
+    district: Services
+    facility: 5
+    start: {x: -5.3, y: -2}
+    end: {x: -5.3, y: -2}
+    capacity: 1
+    facing: 10
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: workshop
+    district: Services
+    facility: 6
+    start: {x: -7.1, y: -6.8}
+    end: {x: -7.1, y: -6.8}
+    capacity: 1
+    facing: 90
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: water
+    district: Services
+    facility: 7
+    start: {x: 0.2, y: -3.9}
+    end: {x: 0.2, y: -3.9}
+    capacity: 1
+    facing: 0
+    laneDistance: 1.7
+    explicitLaneJoin: 0
+    laneJoin: {x: 0, y: 0}
+  - id: house0
+    district: Homes / house0
+    facility: 3
+    start: {x: -6.3, y: -5.1}
+    end: {x: -6.3, y: -5.1}
+    capacity: 1
+    facing: 104.87536
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: -5, y: -4}
+  - id: house1
+    district: Homes / house1
+    facility: 3
+    start: {x: -3.6, y: -7}
+    end: {x: -3.6, y: -7}
+    capacity: 1
+    facing: 5.7294016
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: -3.5, y: -4.8}
+  - id: house2
+    district: Homes / house2
+    facility: 3
+    start: {x: -0.6, y: -6.9}
+    end: {x: -0.6, y: -6.9}
+    capacity: 1
+    facing: 341.12463
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: -1.1, y: -4.7}
+  - id: house3
+    district: Homes / house3
+    facility: 3
+    start: {x: 1.15, y: -5}
+    end: {x: 1.15, y: -5}
+    capacity: 1
+    facing: 263.4166
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: -1.1, y: -4.7}
+  - id: house4
+    district: Homes / house4
+    facility: 3
+    start: {x: 3.9, y: -1.8}
+    end: {x: 3.9, y: -1.8}
+    capacity: 1
+    facing: 259.2706
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: 2.2, y: -2.5}
+  - id: house5
+    district: Homes / house5
+    facility: 3
+    start: {x: 4.5, y: -5}
+    end: {x: 4.5, y: -5}
+    capacity: 1
+    facing: 274.2706
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: 2.7, y: -4.9}
+  - id: house6
+    district: Homes / house6
+    facility: 3
+    start: {x: 5, y: -7.6}
+    end: {x: 5, y: -7.6}
+    capacity: 1
+    facing: 268.12463
+    laneDistance: 1.7
+    explicitLaneJoin: 1
+    laneJoin: {x: 3.4, y: -7.5}
+  lanes:
+  - name: Station to common court
+    points:
+    - {x: -1.1, y: 0.3}
+    - {x: -0.7, y: -2.2}
+    - {x: -1.1, y: -4.7}
+    width: 0.8
+  - name: Upper court lane
+    points:
+    - {x: -1.1, y: -4.7}
+    - {x: -3.5, y: -4.8}
+    - {x: -5, y: -4}
+    width: 0.65
+  - name: East stepped lane
+    points:
+    - {x: -0.7, y: -2.2}
+    - {x: 2.2, y: -2.5}
+    - {x: 2.8, y: -5.4}
+    - {x: 3.4, y: -7.5}
+    width: 0.65
+  openCourts:
+  - m_Center: {x: -1.2, y: 0, z: -2.8}
+    m_Extent: {x: 3.1, y: 0.5, z: 2.8}
+  - m_Center: {x: -2.5, y: 0, z: -5.8}
+    m_Extent: {x: 4.3, y: 0.5, z: 2.35}
+  - m_Center: {x: 4.2, y: 0, z: -5.3}
+    m_Extent: {x: 2.9, y: 0.5, z: 3.9}
+  - m_Center: {x: -5.1, y: 0, z: 1.8}
+    m_Extent: {x: 3.15, y: 0.5, z: 2.3}

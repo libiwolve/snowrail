@@ -33,7 +33,7 @@ namespace Snowrail.Map.PCG
         public IList<IPcgLayer> Layers { get { return _layers; } }
 
         public GameObject Generate(MapData data, PcgSettings settings,
-                                   Material[] terrainMats, Material[] waterKinds)
+                                   Material[] terrainMats, Material[] waterKinds, bool transient = false)
         {
             if (data == null)
             {
@@ -90,6 +90,11 @@ namespace Snowrail.Map.PCG
             }
 
             var root = new GameObject(RootName);
+            if (transient)
+            {
+                root.hideFlags = HideFlags.DontSave;
+                root.AddComponent<PcgGeneratedContent>();
+            }
             var ctx = new PcgContext(data, settings, root.transform, terrainMats, waterKinds);
 
             int built = 0;
@@ -105,6 +110,8 @@ namespace Snowrail.Map.PCG
             }
             catch
             {
+                var owner = root.GetComponent<PcgGeneratedContent>();
+                if (owner) owner.Release();
                 foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
                 {
                     // Failed generation may have transient meshes; never delete asset-backed meshes.

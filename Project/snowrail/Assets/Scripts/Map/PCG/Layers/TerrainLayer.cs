@@ -507,6 +507,8 @@ namespace Snowrail.Map.PCG
 
             var filter = go.AddComponent<MeshFilter>();
             filter.sharedMesh = builder.ToMesh(name);
+            var owner = parent.GetComponentInParent<PcgGeneratedContent>();
+            if (owner) owner.Own(filter.sharedMesh);
 
             var renderer = go.AddComponent<MeshRenderer>();
             if (mat != null) renderer.sharedMaterial = mat;

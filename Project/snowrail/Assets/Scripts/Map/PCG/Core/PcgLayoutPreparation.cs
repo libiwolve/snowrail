@@ -10,9 +10,11 @@ namespace Snowrail.Map.PCG
             var layout = settings.layoutSource.Read(data);
             layout.Configure(settings.siteAppearances);
             var mask = new PcgPlacementMask(data, layout, settings.clearance);
+            var settlements = new SettlementInformation(data, layout, settings.settlementCatalog);
             // Commit only after all configuration checks succeed.
             foreach (var cell in data.Cells) cell.Settlement = layout.LevelAt(cell.Index);
             data.Layout = layout; data.Placement = mask;
+            data.Settlements = settlements;
         }
     }
 }

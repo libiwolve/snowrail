@@ -17,6 +17,9 @@ namespace Snowrail.Map.EditorTools
         [MenuItem("Tools/Snowrail/地图 PCG/生成地图（读 StreamingAssets）", false, 40)]
         public static void Generate()
         {
+            var managed = GameObject.Find(PcgMapGenerator.RootName);
+            if (managed && managed.GetComponent<PcgSceneBootstrap>())
+                throw new System.InvalidOperationException("此场景由轻量配方管理，请使用 Snowrail/沙盘交付/生成当前场景预览（不写入场景）。");
             MapData data = MapDataLoader.LoadFromStreamingAssets();
             if (data == null) return;
 
@@ -59,6 +62,8 @@ namespace Snowrail.Map.EditorTools
                 Debug.Log("[PCG] 场景里没有 " + PcgMapGenerator.RootName);
                 return;
             }
+            if (old.GetComponent<PcgSceneBootstrap>())
+                throw new System.InvalidOperationException("轻量沙盘根被相机/地图系统引用，请使用 Snowrail/沙盘交付/清除当前场景预览。");
             Undo.RegisterFullObjectHierarchyUndo(old, "删除 PCG 地图");
             Object.DestroyImmediate(old);
             Debug.Log("[PCG] 已删除 " + PcgMapGenerator.RootName);

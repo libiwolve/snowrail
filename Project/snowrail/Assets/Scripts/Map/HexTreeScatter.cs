@@ -21,9 +21,25 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [ExecuteInEditMode]
-[DisallowMultipleComponent]
+[DefaultExecutionOrder(-900), DisallowMultipleComponent]
 public class HexTreeScatter : MonoBehaviour
 {
+    [Tooltip("轻量场景模式：只保存现有撒树参数，进入游戏时重建；生成网格不写入场景。")]
+    public bool generateOnLoad;
+
+    void Awake() { if (generateOnLoad) Rebuild(); }
+
+    private void TrackGenerated(GameObject go, Mesh mesh)
+    {
+        if (!generateOnLoad) return;
+        go.hideFlags = HideFlags.DontSave;
+        var owner = GetComponent<Snowrail.Map.PCG.PcgGeneratedContent>();
+        if (!owner) owner = gameObject.AddComponent<Snowrail.Map.PCG.PcgGeneratedContent>();
+        owner.Own(mesh);
+    }
+
+    public void ClearGenerated() { ClearChildren(); }
+
     [Header("撒点")]
     [Tooltip("随机种子。同一个种子 = 逐棵一模一样的结果；换个数字就换一片林子。")]
     public int seed = 20261017;
@@ -489,6 +505,7 @@ public class HexTreeScatter : MonoBehaviour
                 GameObject go = new GameObject(m.name);
                 go.transform.SetParent(transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = m;
+                TrackGenerated(go, m);
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mats[vi];
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -717,6 +734,7 @@ public class HexTreeScatter : MonoBehaviour
         GameObject go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.AddComponent<MeshFilter>().sharedMesh = m;
+        TrackGenerated(go, m);
         MeshRenderer mr = go.AddComponent<MeshRenderer>();
         mr.sharedMaterial = mat;
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -729,6 +747,8 @@ public class HexTreeScatter : MonoBehaviour
 
     private void ClearChildren()
     {
+        var owner = GetComponent<Snowrail.Map.PCG.PcgGeneratedContent>();
+        if (owner) owner.Release();
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             Transform child = transform.GetChild(i);
