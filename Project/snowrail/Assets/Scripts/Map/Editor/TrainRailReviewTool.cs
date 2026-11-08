@@ -186,6 +186,21 @@ namespace Snowrail.Map.EditorTools
                 return;
             }
 
+            // ★ 签名要和铁路外观对得上，就必须先有统一布局（PcgBakedRailAppearance.Signature 会读 data.Layout）。
+            //   直接 LoadFromStreamingAssets 得到的 MapData 没有布局，这里补一次，口径与 PcgMapGenerator 一致。
+            if (map.Layout == null)
+            {
+                PcgSettings settings = AssetDatabase.LoadAssetAtPath<PcgSettings>("Assets/Settings/PcgSettings.asset");
+                if (settings == null)
+                {
+                    EditorUtility.DisplayDialog("导出曲线",
+                        "没找到 Assets/Settings/PcgSettings.asset，无法计算统一布局签名。\n" +
+                        "没有签名的曲线读端会直接拒绝，所以这次不导出。", "好");
+                    return;
+                }
+                PcgLayoutPreparation.Apply(map, settings);
+            }
+
             Vector3 rootOffset = RootOffsetOf(map);
             var ids = new HashSet<string>();
             var list = new List<RailCurve>();
