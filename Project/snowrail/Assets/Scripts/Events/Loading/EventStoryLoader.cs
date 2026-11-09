@@ -68,7 +68,7 @@ namespace Snowrail.Events
             {
                 StoryId = Str(root, "storyId", where, errors),
                 DisplayName = Str(root, "displayName", where, errors),
-                EntryModuleId = IntOpt(root, "entryModuleId", where, errors) ?? 0,
+                EntryModuleId = Str(root, "entryModuleId", where, errors),
                 RollingWeight = ParseRollingWeight(root, where, errors),
             };
             RejectLegacyFilterFields(root, where, errors);
@@ -115,8 +115,9 @@ namespace Snowrail.Events
 
         private static EventModule ParseModule(JObject m, string where, List<string> errors)
         {
-            int id = IntOpt(m, "id", where, errors) ?? 0;
-            if (id <= 0) errors.Add($"{where}：id 必须是正整数（出口靠它找人）。");
+            string id = Str(m, "id", where, errors);
+            if (string.IsNullOrEmpty(id))
+                errors.Add($"{where}：缺少 id（如 NOD-bush-find，出口靠它找人）。");
 
             string kind = (Str(m, "kind", where, errors) ?? string.Empty).Trim().ToLowerInvariant();
 
@@ -166,16 +167,16 @@ namespace Snowrail.Events
         {
             var exits = new List<ModuleExit>();
             JArray array = m["exits"] as JArray;
-            int next = IntOpt(m, "next", where, errors) ?? 0;
+            string next = Str(m, "next", where, errors);
 
-            // 语法糖："next": N 等价于一条无条件出口
+            // 语法糖："next": "NOD-xxx" 等价于一条无条件出口
             if (array == null || array.Count == 0)
             {
-                if (next > 0) exits.Add(new ModuleExit { ToModuleId = next });
+                if (!string.IsNullOrEmpty(next)) exits.Add(new ModuleExit { ToModuleId = next });
                 return exits;
             }
 
-            if (next > 0)
+            if (!string.IsNullOrEmpty(next))
                 errors.Add($"{where}：next 与 exits 不能同时写（next 只是单出口的简写）。");
 
             for (int i = 0; i < array.Count; i++)
@@ -187,8 +188,8 @@ namespace Snowrail.Events
                     continue;
                 }
 
-                int to = IntOpt(o, "to", ew, errors) ?? 0;
-                if (to <= 0) errors.Add($"{ew}：缺少 to（目标模块 id）。");
+                // ★ to 允许为空：= 这条出口直接结束事件（例如「离开」）
+                string to = Str(o, "to", ew, errors);
 
                 exits.Add(new ModuleExit
                 {

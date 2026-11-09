@@ -203,19 +203,14 @@ namespace Snowrail.Events
             int count = cardIds != null ? cardIds.Count : 0;
             var perOffer = new int[settlement.Offers != null ? settlement.Offers.Count : 0];
 
+            // id → 本次选了几张。★ 候选里允许同一个 id 写多遍（“给两张柴”），
+            //   所以不能见到重名就拒，只能比“候选里到底有几张”。
+            var pickedCount = new Dictionary<string, int>(StringComparer.Ordinal);
+
             for (int i = 0; i < count; i++)
             {
                 string id = cardIds[i];
                 if (string.IsNullOrEmpty(id)) { reason = "选中的牌里有一个空的 id。"; return StoryRespondResult.Rejected; }
-
-                for (int j = 0; j < i; j++)
-                {
-                    if (string.Equals(cardIds[j], id, StringComparison.Ordinal))
-                    {
-                        reason = $"同一张牌选了两次：{id}。";
-                        return StoryRespondResult.Rejected;
-                    }
-                }
 
                 if (!TryFindOffer(settlement, id, out int offerIndex))
                 {
@@ -223,7 +218,19 @@ namespace Snowrail.Events
                     return StoryRespondResult.Rejected;
                 }
 
+                pickedCount.TryGetValue(id, out int already);
+                pickedCount[id] = already + 1;
                 perOffer[offerIndex]++;
+            }
+
+            foreach (KeyValuePair<string, int> pair in pickedCount)
+            {
+                int available = CountCandidates(settlement, pair.Key);
+                if (pair.Value > available)
+                {
+                    reason = $"「{pair.Key}」候选里只有 {available} 张，最多只能选这么多。";
+                    return StoryRespondResult.Rejected;
+                }
             }
 
             for (int o = 0; o < perOffer.Length; o++)
@@ -257,6 +264,25 @@ namespace Snowrail.Events
                 if (offer != null && offer.Contains(cardId)) { offerIndex = i; return true; }
             }
             return false;
+        }
+
+        /// <summary>候选表里这个 id 一共出现几次（= 最多能选几张）。</summary>
+        private static int CountCandidates(Settlement settlement, string cardId)
+        {
+            if (settlement.Offers == null || string.IsNullOrEmpty(cardId)) return 0;
+
+            int total = 0;
+            for (int i = 0; i < settlement.Offers.Count; i++)
+            {
+                SettlementOffer offer = settlement.Offers[i];
+                if (offer == null || offer.Cards == null) continue;
+
+                for (int c = 0; c < offer.Cards.Length; c++)
+                {
+                    if (string.Equals(offer.Cards[c], cardId, StringComparison.Ordinal)) total++;
+                }
+            }
+            return total;
         }
 
         // =====================================================================
@@ -303,12 +329,18 @@ namespace Snowrail.Events
             //   story.* 跨模块常驻；module.* 写的是**刚离开的那个模块**的寄存器。
             ApplyEffects(exit.OnTake, runtime);
 
+            // ★ to 为空 = 这条出口直接结束事件（例如「离开」，不必再建一个结束节点）。
+            if (string.IsNullOrEmpty(exit.ToModuleId))
+            {
+                info = string.IsNullOrEmpty(exit.Label) ? "出口直接结束事件。" : $"「{exit.Label}」直接结束事件。";
+                return StoryAdvanceResult.Finished;
+            }
+
             if (!runtime.EnterModule(exit.ToModuleId, hourOfDay))
             {
                 info = $"出口指向的模块 {exit.ToModuleId} 不存在，剧情在此结束。";
                 return StoryAdvanceResult.Finished;
             }
-
             ApplyEffects(runtime.CurrentModule.OnEnter, runtime);
 
             taken = exit;

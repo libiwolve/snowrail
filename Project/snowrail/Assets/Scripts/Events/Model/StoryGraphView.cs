@@ -16,7 +16,7 @@ namespace Snowrail.Events
     /// <summary>一条出口在 UI 上的样子。</summary>
     public struct StoryExitView
     {
-        public int ToModuleId;
+        public string ToModuleId;
         public string Label;
 
         /// <summary>指向模块出示的牌 id（只有事件节点才有；UI 自己 LookupCard 找资源）。</summary>
@@ -60,7 +60,7 @@ namespace Snowrail.Events
     /// <summary>一条事件当前这一帧的全部 UI 数据。</summary>
     public sealed class StoryGraphView
     {
-        public int ModuleId;
+        public string ModuleId;
         public ModuleKind Kind;
 
         /// <summary>模块标题（策划写的 Label，可能为空）。</summary>
