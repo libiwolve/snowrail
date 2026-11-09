@@ -94,6 +94,30 @@ namespace Snowrail.EditorTools
 
                 RenderCamera(cam, 1600, 900, Path.Combine(OutDir, "game_view" + suffix + ".png"));
 
+                // 迷雾视角：镜头对准起点（Play 时 _focusCameraOnStart 也是这个构图）
+                var fog = Object.FindObjectOfType<ExpeditionFogOfWar>();
+                var graph = Object.FindObjectOfType<ExplorationGraph>();
+                if (fog != null && graph != null && !string.IsNullOrEmpty(graph.StartNodeId)
+                    && graph.TryGetNode(graph.StartNodeId, out var startNode))
+                {
+                    var fgo = new GameObject("DBG_FogCam");
+                    var fcam = fgo.AddComponent<Camera>();
+                    fcam.CopyFrom(cam);
+                    fcam.orthographic = false;
+                    fcam.fieldOfView = 22f;
+                    const float d = 31.1f;
+                    fcam.transform.position = new Vector3(
+                        startNode.Position.x,
+                        d * Mathf.Sin(45f * Mathf.Deg2Rad),
+                        startNode.Position.z - d * Mathf.Cos(45f * Mathf.Deg2Rad));
+                    fcam.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+                    RenderCamera(fcam, 1600, 900, Path.Combine(OutDir, "fog_view" + suffix + ".png"));
+                    Object.DestroyImmediate(fgo);
+                }
+
+                // 顶视 / 近景：先把迷雾揭开，否则整张图被雾盖住
+                if (fog != null) fog.SetDebugRevealAll(true);
+
                 // 额外一张：正上方正交，看整张图
                 var go = new GameObject("DBG_TopCam");
                 var top = go.AddComponent<Camera>();
@@ -120,6 +144,8 @@ namespace Snowrail.EditorTools
                 zoom.backgroundColor = new Color(0.08f, 0.07f, 0.06f);
                 RenderCamera(zoom, 1600, 900, Path.Combine(OutDir, "zoom_view" + suffix + ".png"));
                 Object.DestroyImmediate(zoomGo);
+
+                if (fog != null) fog.SetDebugRevealAll(false);
             }
             catch (System.Exception e)
             {
