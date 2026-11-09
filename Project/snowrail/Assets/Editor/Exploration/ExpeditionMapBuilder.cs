@@ -18,7 +18,7 @@ namespace Snowrail.Exploration.MapArt
         private const string MaterialFolder = "Assets/Materials/ExpeditionMap";
         private const string ScenePath = "Assets/Scenes/ExpeditionMap3D.unity";
         private const string ModelPath = "Assets/Models/ExpeditionMap/ExpeditionMap.fbx";
-        private const string CardModelPath = "Assets/Models/ExplorerCard/ExplorerCard.fbx";
+        private const string CardModelPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
 
         // Same layout as ExplorationGraph.BuildDefaultGraph (x, z): vertical
         // scroll, start at the bottom (z = -7) up to the outpost (z = 3.8).

@@ -45,7 +45,9 @@ namespace Snowrail.EditorTools
         // 当前唯一在用套图（旧套图 Terrain/Terrain_B/Agnes/Ink/Unified 已归档到 Assets/_UnusedArt/）
         private const string PcgArtDir = "Assets/Textures/Exploration/Terrain_D/";
 
-        private const string CardModelPath = "Assets/Models/ExplorerCard/ExplorerCard.fbx";
+        // 探险者棋子（2026-11-09 起替换原卡牌）
+        private const string PawnPrefabPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
+        private const string CardModelPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
         private const string MatDir = "Assets/Materials/ExplorationDiorama";
 
         // 地图尺寸（Unity 单位）★ 2026-10-24 起改横版全景：长边在 X
@@ -574,8 +576,25 @@ namespace Snowrail.EditorTools
         {
             if (_root.GetComponent<ExplorationGraph>() == null) _root.gameObject.AddComponent<ExplorationGraph>();
             if (_root.GetComponent<ExplorationSystem>() == null) _root.gameObject.AddComponent<ExplorationSystem>();
-            if (_root.GetComponent<ExpeditionMapPlayableInstaller>() == null)
-                _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
+            var installer = _root.GetComponent<ExpeditionMapPlayableInstaller>();
+            if (installer == null)
+                installer = _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
+            // 运行时 pawn 走 installer._pawnPrefab（否则 EnsurePawn 会造红色方块替身）
+            var pawnPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PawnPrefabPath);
+            if (installer != null && pawnPrefab != null)
+            {
+                var so = new SerializedObject(installer);
+                var prop = so.FindProperty("_pawnPrefab");
+                if (prop != null)
+                {
+                    prop.objectReferenceValue = pawnPrefab;
+                    var off = so.FindProperty("_pawnGroundOffset");
+                    if (off != null) off.vector3Value = new Vector3(0f, 0.005f, 0f);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    Debug.Log("[Diorama] 棋子 -> installer._pawnPrefab = " + PawnPrefabPath +
+                              " offset=" + (off != null ? off.vector3Value.ToString() : "n/a"));
+                }
+            }
 
             // 棋子属于"地形层"，第 0 层不摆。
             // ⚠️ 注意：第 0 层点 Play 时，installer 的 EnsurePawn 会自己造一个红色方块替身，
