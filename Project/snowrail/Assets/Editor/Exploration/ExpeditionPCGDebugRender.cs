@@ -16,7 +16,7 @@ namespace Snowrail.EditorTools
         private const string ScenePath = "Assets/Scenes/ExpeditionDiorama.unity";
         private const string OutDir = "/Users/zhouhongrui/Desktop/comp4122/雪国列车/工具/美术迭代/pcg_debug";
 
-        /// <summary>批处理：先按当前美术目录重建场景（横版 18×11.5），再出图。</summary>
+        /// <summary>批处理：先按当前美术目录重建场景（横版 36×23），再出图。</summary>
         public static void BuildThenRender()
         {
             ExpeditionDioramaBuilder.BuildScene();
@@ -99,7 +99,7 @@ namespace Snowrail.EditorTools
                 var top = go.AddComponent<Camera>();
                 top.CopyFrom(cam);
                 top.orthographic = true;
-                top.orthographicSize = 6.0f;
+                top.orthographicSize = 12.0f;
                 top.transform.position = new Vector3(0f, 30f, -1.6f);
                 top.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 top.clearFlags = CameraClearFlags.SolidColor;

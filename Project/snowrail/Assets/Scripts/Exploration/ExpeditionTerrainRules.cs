@@ -8,7 +8,7 @@
 //    ③ 每条规则都在 Docs/探险地形生成规则.md 里有对应的编号（R01…R10），
 //       校验器 ExpeditionTerrainValidator 报错时直接报编号，方便对照文档。
 //
-//  ★ 单位：世界单位（米）。地图宽 11.5 × 长 18，以**地图板中心**为原点。
+//  ★ 单位：世界单位（米）。地图宽 36 × 长 23，以**地图板中心**为原点。
 //    生成器把本地坐标转成世界坐标时统一加 MapCenterZ（见 ExpeditionPCGGenerator）。
 // =============================================================================
 using System;
@@ -51,27 +51,27 @@ namespace Snowrail.Exploration
     public sealed class ExpeditionNodeRules
     {
         /// <summary>纸面尺寸（世界单位），必须和场景里的地图板一致。</summary>
-        // ★ 横版全景（2026-10-24）：长边 = X 18，短边 = Z 11.5；一屏看全
-        public float MapWidth = 18f;
-        public float MapLength = 11.5f;
+        // ★ 横版全景（2026-10-24；2026-11-09 放大 2 倍）：长边 = X 36，短边 = Z 23；相机 D=44 保持旧构图
+        public float MapWidth = 36f;
+        public float MapLength = 23f;
         /// <summary>地图板中心的 Z（场景里 MapPlate_Parchment 在 z=-1.6）。</summary>
         public float MapCenterZ = -1.6f;
 
         /// <summary>层数（含起点、终点两层）。</summary>
-        public int Layers = 8;
-        public int MinPerLayer = 2;
-        public int MaxPerLayer = 3;
+        public int Layers = 12;
+        public int MinPerLayer = 3;
+        public int MaxPerLayer = 4;
         /// <summary>每层 z 的随机抖动；抖太大相邻层会挤到一起，站台圆就打架了。</summary>
         public float LayerJitterZ = 0.2f;
 
         /// <summary>同一层内两颗节点最小间距。</summary>
         public float SameLayerSpacing = 2.0f;
         /// <summary>任意两颗节点（跨层也算）最小间距。</summary>
-        public float AnyNodeSpacing = 2.05f;
+        public float AnyNodeSpacing = 2.0f;
 
         /// <summary>节点距纸边的安全距离。</summary>
-        public float EdgeMarginX = 1.6f;
-        public float EdgeMarginZ = 1.2f;
+        public float EdgeMarginX = 3.2f;
+        public float EdgeMarginZ = 2.4f;
 
         /// <summary>节点的「站台」半径：这个圆里必须 100% 是节点自己的 biome。</summary>
         public float StandRadius = 0.8f;
@@ -95,9 +95,9 @@ namespace Snowrail.Exploration
         public float MaxForestShare = 0.46f;
 
         /// <summary>单块斑块至少占地图的比例（至少约 4 平方单位；再小就并进对面）。</summary>
-        public float MinPatchShare = 0.015f;
+        public float MinPatchShare = 0.004f;
         /// <summary>小于这个比例的碎点/碎斑直接抹掉。</summary>
-        public float MinSpeckShare = 0.015f;
+        public float MinSpeckShare = 0.004f;
         /// <summary>每种 biome 最多几块（超过就合并最小的）。</summary>
         public int MaxPatchesPerBiome = 4;
 
@@ -135,7 +135,7 @@ namespace Snowrail.Exploration
         /// <summary>树（含丛）密度：每 100 平方单位多少棵。</summary>
         public float TreeDensityPer100 = 400f;
         public int MinTrees = 70;
-        public int MaxTrees = 620;
+        public int MaxTrees = 1600;
 
         // ★ 树缩小（原来 1.7–2.6 占地图长边 9–14%，概念图约 3.5%）：“林”靠数量，不靠单棵体积
         // ★ 2026-10-25：单棵树不再是主体（0.62–0.95），森林靠密集树丛堆成
@@ -175,9 +175,9 @@ namespace Snowrail.Exploration
         public float ForestEdgeMargin = 0.12f;
 
         /// <summary>岩石密度与尺寸。</summary>
-        public float RockDensityPer100 = 4f;
-        public int MinRocks = 6;
-        public int MaxRocks = 12;
+        public float RockDensityPer100 = 6f;
+        public int MinRocks = 24;
+        public int MaxRocks = 48;
         public float RockHeightMin = 0.55f;
         public float RockHeightMax = 0.95f;
         public float RockSpacing = 0.7f;
@@ -276,8 +276,8 @@ namespace Snowrail.Exploration
         public float LakeSizeFit = 0.92f;
 
         /// <summary>小雪堆 / 雪痕：抬高度场 + 烘焙时画轮廓，让雪原不空。</summary>
-        public int DriftMinCount = 12;
-        public int DriftMaxCount = 16;
+        public int DriftMinCount = 48;
+        public int DriftMaxCount = 64;
         public float DriftRadiusMin = 0.22f;
         public float DriftRadiusMax = 0.55f;
         public float DriftAspectMin = 0.45f;
@@ -322,8 +322,8 @@ namespace Snowrail.Exploration
     public sealed class ExpeditionBakeRules
     {
         /// <summary>biome 网格分辨率（俯视投影前的格子数）。</summary>
-        public int GridResX = 300;
-        public int GridResY = 192;
+        public int GridResX = 600;
+        public int GridResY = 384;
         /// <summary>烘焙出来的叠加层贴图尺寸（会被拉满整块板）。</summary>
         // ★ 2026-10-25：800×512 在 16:9 一屏下只有 1.9 屏幕像素/纹素，滚轮放大后发糊；
         //   拉到 2048×1312（≈114 纹素/单位），配合 3.2 倍最小缩放才够清晰。
@@ -437,7 +437,7 @@ namespace Snowrail.Exploration
 
             Prop.TreeDensityPer100 = Clamp(Prop.TreeDensityPer100, 0f, 400f);
             Prop.MinTrees = ClampInt(Prop.MinTrees, 0, 400);
-            Prop.MaxTrees = ClampInt(Prop.MaxTrees, Prop.MinTrees, 600);
+            Prop.MaxTrees = ClampInt(Prop.MaxTrees, Prop.MinTrees, 4000);
             Prop.TreeHeightMin = Clamp(Prop.TreeHeightMin, 0.2f, 8f);
             Prop.TreeHeightMax = Clamp(Prop.TreeHeightMax, Prop.TreeHeightMin, 12f);
             Prop.ClusterMin = ClampInt(Prop.ClusterMin, 1, 12);

@@ -29,7 +29,7 @@ namespace Snowrail.Exploration
         [SerializeField] private Vector2 _mapCenter = new Vector2(0f, -1.6f);
 
         [Tooltip("地图尺寸（宽、长）。")]
-        [SerializeField] private Vector2 _mapSize = new Vector2(18f, 11.5f);
+        [SerializeField] private Vector2 _mapSize = new Vector2(36f, 23f);
 
         [Tooltip("允许注视点越过纸边的余量（世界单位）。0 = 严格贴边；4 左右可以自由平移看边缘。")]
         [SerializeField] private float _edgeMargin = 4f;
@@ -39,13 +39,13 @@ namespace Snowrail.Exploration
         [SerializeField] private float _pitch = 45f;
 
         [Tooltip("相机沿视线后退的距离（正交下只影响裁剪与遮挡排序，不影响缩放）。")]
-        [SerializeField] private float _distance = 22f;
+        [SerializeField] private float _distance = 44f;
 
         [Header("缩放（滚轮）")]
         [Tooltip("最小正交尺寸（越小越近）。")]
         [SerializeField] private float _minZoom = 3.2f;   // 再近地形烘焙就跟不上了
         [Tooltip("最大正交尺寸（默认 5.3 = 一屏看全）。")]
-        [SerializeField] private float _maxZoom = 5.6f;
+        [SerializeField] private float _maxZoom = 11.2f;
         [Tooltip("一格滚轮的缩放比例。")]
         [SerializeField] private float _zoomStep = 0.12f;
 
