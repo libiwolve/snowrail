@@ -35,8 +35,8 @@ namespace Snowrail.Exploration
 
         [Header("地图板（R01）")]
         [Tooltip("必须和 MapPlate_Parchment 的尺寸、中心一致。")]
-        [SerializeField] private float _mapWidth = 36f;
-        [SerializeField] private float _mapLength = 23f;
+        [SerializeField] private float _mapWidth = 25.46f;
+        [SerializeField] private float _mapLength = 16.26f;
         [SerializeField] private float _mapCenterZ = -1.6f;
 
         [Header("约束规则（R01–R10，详见 Docs/探险地形生成规则.md）")]

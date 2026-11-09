@@ -49,13 +49,13 @@ namespace Snowrail.EditorTools
         private const string MatDir = "Assets/Materials/ExplorationDiorama";
 
         // 地图尺寸（Unity 单位）★ 2026-10-24 起改横版全景：长边在 X
-        private const float MapWidth = 36f;
-        private const float MapLength = 23f;
+        private const float MapWidth = 25.46f;
+        private const float MapLength = 16.26f;
         private const float MapCenterZ = -1.6f;   // 板子中心（和旧图对齐）
 
         // 相机正交 size（= 半高）。★ 横版全景：16:9 下水平可视 ≈ 2*size*1.78，
-        // 取 10.6 → 可视宽 37.7，刚好把 36 宽的地图整张装进画面（上下会露出一点桌面）。
-        private const float CameraViewSize = 10.6f;
+        // 取 7.5 → 可视宽 26.7，刚好把 25.46 宽的地图整张装进画面（上下会露出一点桌面）。
+        private const float CameraViewSize = 7.5f;
 
         // 和 ExplorationGraph.BuildDefaultGraph 完全一致的节点布局
         private static readonly (string id, float x, float z)[] Nodes =
@@ -431,7 +431,7 @@ namespace Snowrail.EditorTools
             var cam = camGo.GetComponent<Camera>();
 
             // 45° 俯视：相机在注视点的「上 + 后」各 D·sin45 / D·cos45 处
-            const float D = 44f;
+            const float D = 31.1f;
             var target = new Vector3(0f, 0f, MapCenterZ);
             cam.transform.localPosition = target + new Vector3(0f, D * Mathf.Sin(45f * Mathf.Deg2Rad), -D * Mathf.Cos(45f * Mathf.Deg2Rad));
             cam.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);

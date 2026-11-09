@@ -57,22 +57,25 @@ namespace Snowrail.Exploration
         public float AnySpacing;
         /// <summary>每层推进轴（横版 = X）的随机抖动，0 = 严格等距。</summary>
         public float LayerJitterZ;
+        /// <summary>相邻层「第二条连边」的保留概率（0=只留保证连通的第一条，1=全连）。</summary>
+        public float LinkChance;
 
         public static ExpeditionNodeConfig Default(int seed = 20261024)
         {
             return new ExpeditionNodeConfig
             {
                 Seed = seed,
-                Layers = 12,
+                Layers = 10,
                 MinPerLayer = 3,
                 MaxPerLayer = 4,
-                MapWidth = 36f,
-                MapLength = 23f,
+                MapWidth = 25.46f,
+                MapLength = 16.26f,
                 MarginX = 3.2f,
                 MarginZ = 2.4f,
                 MinSpacing = 2.0f,
                 AnySpacing = 2.0f,
                 LayerJitterZ = 0.2f,
+                LinkChance = 0.65f,
             };
         }
     }
@@ -177,7 +180,7 @@ namespace Snowrail.Exploration
             }
 
             AssignIds(nodes, layers);
-            BuildStsEdges(nodes, layers, cfg);
+            BuildStsEdges(nodes, layers, cfg, ref rng);
             return nodes;
         }
 
@@ -186,7 +189,7 @@ namespace Snowrail.Exploration
         /// 单调区间 = 源 i 的目标集合右端 ≤ 源 i+1 的目标集合左端（可共享端点）⇒ 无交叉。
         /// </summary>
         private static void BuildStsEdges(List<ExpeditionNodeSpec> nodes, List<List<int>> layers,
-                                          ExpeditionNodeConfig cfg)
+                                          ExpeditionNodeConfig cfg, ref Lcg rng)
         {
             var links = new List<int>[nodes.Count];
             for (int i = 0; i < nodes.Count; i++) links[i] = new List<int>();
@@ -208,7 +211,7 @@ namespace Snowrail.Exploration
                     continue;
                 }
 
-                ConnectMonotone(links, src, dst);
+                ConnectMonotone(links, src, dst, cfg.LinkChance, ref rng);
             }
 
             for (int i = 0; i < nodes.Count; i++)
@@ -223,7 +226,8 @@ namespace Snowrail.Exploration
         /// 把 src（按 z 升序）连到 dst（按 z 升序）：每个 src 至少一条出边，每个 dst 至少一条入边，
         /// 且任意跨层边对都不交叉。
         /// </summary>
-        private static void ConnectMonotone(List<int>[] links, List<int> src, List<int> dst)
+        private static void ConnectMonotone(List<int>[] links, List<int> src, List<int> dst,
+                                            float linkChance, ref Lcg rng)
         {
             int n = src.Count, m = dst.Count;
             if (n == 0 || m == 0) return;
@@ -272,11 +276,31 @@ namespace Snowrail.Exploration
                 if (hi[i] + 1 == lo[i + 1]) hi[i] = hi[i] + 1;
             }
 
+            // ⑤ 概率连边：第一条（lo）永远保留，保证每个源有出边；
+            //    其余候选目标按 LinkChance 保留。只在目标还有别的入边时才允许丢，
+            //    保证每个目标仍被覆盖、图仍连通；丢边不会引入交叉（只是单调边的子集）。
+            var indeg = new int[m];
+            for (int i = 0; i < n; i++)
+                for (int j = lo[i]; j <= hi[i] && j < m; j++)
+                    indeg[j]++;
+
+            float chance = linkChance;
+            if (chance < 0f) chance = 0f;
+            if (chance > 1f) chance = 1f;
+
             for (int i = 0; i < n; i++)
             {
                 int a = src[i];
-                for (int j = lo[i]; j <= hi[i] && j < m; j++)
+                AddEdge(links, a, dst[lo[i]]);   // 第一条必留
+                for (int j = lo[i] + 1; j <= hi[i] && j < m; j++)
+                {
+                    if (indeg[j] > 1 && rng.Next01() > chance)
+                    {
+                        indeg[j]--;
+                        continue;
+                    }
                     AddEdge(links, a, dst[j]);
+                }
             }
         }
 
