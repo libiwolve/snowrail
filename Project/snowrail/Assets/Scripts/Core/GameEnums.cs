@@ -180,26 +180,30 @@ namespace Snowrail.Core
     }
 
     /// <summary>
-    /// 资源种类（位掩码位序，一格可以同时有几种）。
-    /// 加新资源就往末尾追加，别插在中间 —— 存档/预览脚本按位序对齐。
-    /// ★ 放在 Core 而不是 Map/PCG：事件系统要按「这格有什么资源」挑牌，
-    ///   那是跨系统契约，不能依赖 PCG 的实现细节。
+    /// 内置资源的 id（**字符串**）。
+    ///
+    /// ★ 为什么不用 enum：加一种新资源如果要改 enum 就得重新编译，
+    ///   而资源这种东西注定会不断追加。所以对外统一用字符串 id ——
+    ///   以后加「硫磺」只要在 `PcgResource.asset` 的 rules 里填 `sulfur` 就行，不动代码。
+    ///
+    /// ★ 这里只是「常用那几个」的常量，**不是白名单**：你用任何没登记过的字符串都照样能跑。
+    /// ★ id 一旦定下来别改 —— 存档、离线预览脚本、事件配置都按 id 对齐。
     /// </summary>
-    public enum ResourceKind
+    public static class ResourceIds
     {
         /// <summary>枯木 —— 徒手能捡，开局的第一把火</summary>
-        Wood = 0,
+        public const string Wood = "wood";
         /// <summary>地衣苔藓 —— 苔原上的食物，驯鹿也吃它</summary>
-        Lichen = 1,
+        public const string Lichen = "lichen";
         /// <summary>石头 —— 唯一稳定的石料，全图不到 2%</summary>
-        Stone = 2,
-        /// <summary>泥炭 —— 冻沼里挖出来的燃料，比枯木耐烧</summary>
-        Peat = 3,
+        public const string Stone = "stone";
+        /// <summary>泥炭 —— 冻沼里挖出来的燃料，手就能挖，比枯木耐烧</summary>
+        public const string Peat = "peat";
+        /// <summary>煤 —— 古代森林 + 地质活动才成煤。要镐，比泥炭耐烧得多</summary>
+        public const string Coal = "coal";
         /// <summary>鱼 —— 只有靠水的格子有</summary>
-        Fish = 4,
+        public const string Fish = "fish";
         /// <summary>猎物 —— 森林深处的动物，给肉和皮毛</summary>
-        Game = 5,
-        /// <summary>种类数（不是资源，别当位掩码用）</summary>
-        Count = 6,
+        public const string Game = "game";
     }
 }

@@ -165,4 +165,56 @@ public static class RailPath
                     + (p1 * 3f - p0 - p2 * 3f + p3) * t3;
         return v * 0.5f;
     }
+
+    /// <summary>
+    /// 采样点上的**前进方向**（单位向量）。
+    /// ★ 用前后各 lookahead 个点做中心差分，而不是相邻两点 —— 相邻两点的方向在采样点
+    ///   交界处会跳一下（曲线上每段切线本来就不同），直接拿它定朝向会看到车身一抖一抖。
+    /// ★ 点数不足 / 退化成零向量时退回附近的一段，保证永远返回可用的方向。
+    /// </summary>
+    public static Vector3 Tangent(Vector3[] points, int cursor, int lookahead = 3)
+    {
+        if (points == null || points.Length < 2)
+        {
+            return Vector3.forward;
+        }
+
+        int last = points.Length - 1;
+        int a = Mathf.Clamp(cursor - lookahead, 0, last);
+        int b = Mathf.Clamp(cursor + lookahead, 0, last);
+        Vector3 d = points[b] - points[a];
+
+        if (d.sqrMagnitude < 1e-8f)
+        {
+            int i = Mathf.Clamp(cursor, 0, last - 1);
+            d = points[i + 1] - points[i];
+        }
+
+        return d.sqrMagnitude < 1e-8f ? Vector3.forward : d.normalized;
+    }
+
+    /// <summary>
+    /// 把前进方向转成物体的**朝向**（车头对齐轨道）。
+    /// </summary>
+    /// <param name="tangent">来自 <see cref="Tangent"/> 的前进方向。</param>
+    /// <param name="yawOffsetDeg">
+    /// 模型自身正前方与 +Z 的夹角。车头朝 +Z 填 0；朝 +X 填 -90；朝 -X 填 90。
+    /// </param>
+    /// <param name="flattenPitch">
+    /// true = 不跟坡度起伏，只做水平转向（车身永远水平）；
+    /// false = 连坡度一起对齐（上坡抬头、下坡低头，适合列车）。
+    /// </param>
+    public static Quaternion Facing(Vector3 tangent, float yawOffsetDeg = 0f, bool flattenPitch = false)
+    {
+        Vector3 dir = flattenPitch ? new Vector3(tangent.x, 0f, tangent.z) : tangent;
+        if (dir.sqrMagnitude < 1e-8f)
+        {
+            return Quaternion.identity;
+        }
+
+        Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
+        return Mathf.Approximately(yawOffsetDeg, 0f)
+            ? look
+            : look * Quaternion.Euler(0f, yawOffsetDeg, 0f);
+    }
 }

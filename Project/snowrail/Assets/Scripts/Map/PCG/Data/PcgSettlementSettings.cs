@@ -79,15 +79,46 @@ namespace Snowrail.Map.PCG
         [Tooltip("最小聚落面积（格）：小于它的连通域直接抹掉（否则会满地是 1 格的「村子」）")]
         public int minVillageCells = 12;
 
-        [Tooltip("★ 最多保留几个聚落（按面积从大到小取）。0 = 不限。" +
-                 "128×128 建议 5 = 1 城 2 镇 2 村 —— 世界要荒，人多了就不像末日了")]
-        public int maxSettlements = 5;
+        [Tooltip("★ 每多少格陆地长出一个聚落（数量随地图面积自动缩放）。0 = 不用这个，改用下面的 maxSettlements 固定值。" +
+                 "60656 格陆地 ⇒ 15 个。想要更荒就调到 8000（≈7 个）")]
+        public int cellsPerSettlement = 4000;
 
-        [Tooltip("L2 镇的最小面积（格）")]
-        public int townCells = 80;
+        [Tooltip("固定聚落上限（按面积从大到小取）。只在 cellsPerSettlement = 0 时生效；0 = 不限。" +
+                 "老口径：128×128 图配 5 = 1 城 2 镇 2 村")]
+        public int maxSettlements = 0;
 
-        [Tooltip("L3 城的最小面积（格）。原始设计里「城通常就是商业中心」")]
-        public int capitalCells = 180;
+        [Tooltip("★ 按面积排名，前百分之几算「城」。0.20 ⇒ 15 个里前 3 个是城")]
+        public float capitalRatio = 0.20f;
+
+        [Tooltip("★ 按面积排名，前百分之几算「镇」（剩下的都是村）。0.50 ⇒ 15 个里前 7~8 个是镇/城")]
+        public float townRatio = 0.50f;
+
+        [Tooltip("L3 城的最低体格（格）。排名够了但太小也当不成城 —— 防止 20 格的小村子被排成城")]
+        public int capitalCells = 100;
+
+        [Tooltip("L2 镇的最低体格（格）")]
+        public int townCells = 40;
+
+    // ── 聚落规格卡（2026-11-07 加）────────────────────────────
+    // 治「补丁摞补丁」的根：体量、高度、轮廓层次都在这里定，一处调全生效。
+    [Header("规格 · 体量")]
+    [Tooltip("城的最高点（米）。要和 Spread 一起看 —— 高度远大于摊开宽度就是一根牙签。")]
+    public float cityMaxHeight = 12f;
+    [Tooltip("城内建筑群的半径（格）。一格 1.732 米，0.44 格 = 0.76 米半径 —— 密到贴着格边。")]
+    public float citySpread = 0.44f;
+    [Tooltip("镇的底盘半径（格）。")]
+    public float townSpread = 0.34f;
+    [Tooltip("村的底盘半径（格）。")]
+    public float villageSpread = 0.26f;
+
+    [Header("规格 · 轮廓层次")]
+    [Tooltip("城有几层高低错落（1 = 全平，3 = 有明显天际线）。")]
+    [Range(1, 4)] public int cityTiers = 3;
+    [Range(1, 3)] public int townTiers = 2;
+
+    [Header("规格 · 清场")]
+    [Tooltip("聚落外要清掉树/灌木的半径（格）。0 = 只清聚落格本身。")]
+    public float clearRadius = 0.8f;
 
         public static PcgSettlementSettings CreateDefault()
         {

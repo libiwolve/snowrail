@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a0d376f7fe36464aaf3f7fb37caa66a, type: 3}
+  m_Name: Town_StructuresOnly
+  m_EditorClassIdentifier: 
+  modules:
+  - id: station
+    facility: 0
+    prefab: {fileID: 6849549022399372161, guid: 63ff6b1601629c94f9ba5dea6face8d4,
+      type: 3}
+    scale: 0.48
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: platform
+    facility: 1
+    prefab: {fileID: 8932813983702651865, guid: 9388ba54bcbf55947965ef60b8de4b6d,
+      type: 3}
+    scale: 0.5
+    yawOffset: 0
+    pathSurface: 1
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: warehouse
+    facility: 2
+    prefab: {fileID: 814869504789393523, guid: e6c6c58dd5c25ac40899c90e531f20e3, type: 3}
+    scale: 0.48
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: boiler
+    facility: 4
+    prefab: {fileID: 3229864499316283534, guid: e0224889814975343a644d8e6f948c25,
+      type: 3}
+    scale: 0.62
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: generator
+    facility: 5
+    prefab: {fileID: 506973158919467236, guid: 5e37b4b707426eb4984fa4f75a92f114, type: 3}
+    scale: 1
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: workshop
+    facility: 6
+    prefab: {fileID: 6783364068044842994, guid: 2b0c2efaccc60a344af8fa0c386756d2,
+      type: 3}
+    scale: 0.64
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: water
+    facility: 7
+    prefab: {fileID: 8316335682434091326, guid: d2157af59f9228a49b245952a4616897,
+      type: 3}
+    scale: 1
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 0
+    threshold: {x: 0, y: 0, z: 0}
+    outward: {x: 0, y: -1}
+  - id: dwelling0
+    facility: 3
+    prefab: {fileID: 5778727020021121135, guid: be2bad64f1b7404428f96d3d67733f54,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: -0.19306, y: 0.175, z: -1.46137}
+    outward: {x: -0.11971, y: -0.99281}
+  - id: dwelling2
+    facility: 3
+    prefab: {fileID: 1669965506240912524, guid: e32dae5eb9c27944cafbacfa96066bc2,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: -0.15932, y: 0.175, z: -1.48788}
+    outward: {x: -0.09983, y: -0.995}
+  - id: dwelling5
+    facility: 3
+    prefab: {fileID: 5791580895609661961, guid: 80a04a07b7637bd43a3e6cb26d82f0b6,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: 0.20802, y: 0.175, z: -1.58996}
+    outward: {x: 0.11971, y: -0.99281}
+  - id: dwelling3
+    facility: 3
+    prefab: {fileID: 5644171671428240688, guid: af59f8d08e245254bab4a51965be41d9,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: 0.12652, y: 0.175, z: -1.53233}
+    outward: {x: 0.07991, y: -0.9968}
+  - id: dwelling1
+    facility: 3
+    prefab: {fileID: 8902333057570349955, guid: ca70a1e069b3a69498d632a2a5905bc7,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: 0.17429, y: 0.175, z: -1.63963}
+    outward: {x: 0.09983, y: -0.995}
+  - id: dwelling6
+    facility: 3
+    prefab: {fileID: 7605302134404670975, guid: 273b1c5668de56f48b4063740c083faa,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: 0.15932, y: 0.175, z: -1.48788}
+    outward: {x: 0.09983, y: -0.995}
+  - id: dwelling8
+    facility: 3
+    prefab: {fileID: 1387452808220997940, guid: c9df693b0d2946749857e6ddf7872ee7,
+      type: 3}
+    scale: 0.56
+    yawOffset: 0
+    pathSurface: 0
+    entrance: 1
+    threshold: {x: 0.20203, y: 0.175, z: -1.53733}
+    outward: {x: 0.11971, y: -0.99281}
+  details: []
+  foundationMaterial: {fileID: 2100000, guid: 7af10932cd3ea9f45b1d2f9ec69becf9, type: 2}
+  pathMaterial: {fileID: 2100000, guid: 1347b8b3151d9ad40b88f4e9a7b35f43, type: 2}
+  clearance: 0.35

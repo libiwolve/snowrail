@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b5edf07e02ec8f4c9074b78c25385f1, type: 3}
+  m_Name: PcgTree
+  m_EditorClassIdentifier: 
+  treeMinForest: 0.42
+  treeMaxPerCell: 18
+  treeHeight: 1.55
+  treeJitter: 0.38
+  treeMaterial: {fileID: 2100000, guid: 57e0f93834253ed43b873b93b92f05b6, type: 2}
+  treeFootDisc: 1
+  bankClearCells: 1
+  bankForestRadius: 3
+  bankForestBoost: 1
+  treeDeadRatio: 0.06
+  treeCollarRatio: 0.8
+  treeTipCellRatio: 0.2
+  bushMinForest: 0.3
+  bushLift: 0.008
+  soilRadius: 0.96
+  soilChance: 0.18
+  soilLift: 0.014
