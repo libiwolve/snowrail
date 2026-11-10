@@ -35,8 +35,8 @@ namespace Snowrail.Exploration
 
         [Header("地图板（R01）")]
         [Tooltip("必须和 MapPlate_Parchment 的尺寸、中心一致。")]
-        [SerializeField] private float _mapWidth = 11.5f;
-        [SerializeField] private float _mapLength = 18f;
+        [SerializeField] private float _mapWidth = 25.46f;
+        [SerializeField] private float _mapLength = 16.26f;
         [SerializeField] private float _mapCenterZ = -1.6f;
 
         [Header("约束规则（R01–R10，详见 Docs/探险地形生成规则.md）")]
@@ -309,6 +309,28 @@ namespace Snowrail.Exploration
             ScatterProps();
             PlaceFeatures();
             PlaceDrifts();
+            BuildFogOfWar();
+        }
+
+        /// <summary>
+        /// 战争迷雾：所有纸面 decal 都在 y≈0.03，迷雾 quad 抬到 0.12，能盖住树/POI/名牌/连线；
+        /// 棋子（≈0.28）在雾上方，仍然可见。初始视野 = 起点 + 相邻 1 格。
+        /// </summary>
+        private void BuildFogOfWar()
+        {
+            var graph = GetComponent<ExplorationGraph>();
+            var system = GetComponent<ExplorationSystem>();
+            if (graph == null)
+            {
+                Debug.LogWarning("[PCG] 迷雾跳过：找不到 ExplorationGraph。", this);
+                return;
+            }
+
+            var fog = GetComponent<ExpeditionFogOfWar>();
+            if (fog == null) fog = gameObject.AddComponent<ExpeditionFogOfWar>();
+            fog.Initialize(_rules.Node.MapWidth, _rules.Node.MapLength, _mapCenterZ, graph, system);
+            if (_verboseLog)
+                Debug.Log("[PCG] 迷雾：初始视野=起点+相邻1格；已访问节点/走过的边常亮。", this);
         }
 
         /// <summary>

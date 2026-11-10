@@ -90,6 +90,7 @@ namespace Snowrail.Exploration
             cfg.MinSpacing = rules.Node.SameLayerSpacing;
             cfg.AnySpacing = rules.Node.AnyNodeSpacing;
             cfg.LayerJitterZ = rules.Node.LayerJitterZ;
+            cfg.LinkChance = rules.Node.LinkChance;
 
             plan.Nodes = ExpeditionNodeField.Generate(cfg);
             if (plan.Nodes.Count == 0) return plan;

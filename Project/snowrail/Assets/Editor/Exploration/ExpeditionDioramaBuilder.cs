@@ -45,17 +45,20 @@ namespace Snowrail.EditorTools
         // 当前唯一在用套图（旧套图 Terrain/Terrain_B/Agnes/Ink/Unified 已归档到 Assets/_UnusedArt/）
         private const string PcgArtDir = "Assets/Textures/Exploration/Terrain_D/";
 
-        private const string CardModelPath = "Assets/Models/ExplorerCard/ExplorerCard.fbx";
+        // 探险者棋子：2026-11-09 起由"立牌卡"换成 3D 半身像棋子（底座 Ø0.6，总高约 0.93）
+        // 探险者棋子（2026-11-09 起替换原卡牌）：运行时由 installer 的 _pawnPrefab 实例化
+        private const string PawnPrefabPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
+        private const string CardModelPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
         private const string MatDir = "Assets/Materials/ExplorationDiorama";
 
         // 地图尺寸（Unity 单位）★ 2026-10-24 起改横版全景：长边在 X
-        private const float MapWidth = 18f;
-        private const float MapLength = 11.5f;
+        private const float MapWidth = 25.46f;
+        private const float MapLength = 16.26f;
         private const float MapCenterZ = -1.6f;   // 板子中心（和旧图对齐）
 
         // 相机正交 size（= 半高）。★ 横版全景：16:9 下水平可视 ≈ 2*size*1.78，
-        // 取 5.3 → 可视宽 18.8，刚好把 18 宽的地图整张装进画面（上下会露出一点桌面）。
-        private const float CameraViewSize = 5.3f;
+        // 取 7.5 → 可视宽 26.7，刚好把 25.46 宽的地图整张装进画面（上下会露出一点桌面）。
+        private const float CameraViewSize = 7.5f;
 
         // 和 ExplorationGraph.BuildDefaultGraph 完全一致的节点布局
         private static readonly (string id, float x, float z)[] Nodes =
@@ -431,7 +434,7 @@ namespace Snowrail.EditorTools
             var cam = camGo.GetComponent<Camera>();
 
             // 45° 俯视：相机在注视点的「上 + 后」各 D·sin45 / D·cos45 处
-            const float D = 22f;
+            const float D = 31.1f;
             var target = new Vector3(0f, 0f, MapCenterZ);
             cam.transform.localPosition = target + new Vector3(0f, D * Mathf.Sin(45f * Mathf.Deg2Rad), -D * Mathf.Cos(45f * Mathf.Deg2Rad));
             cam.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
@@ -574,8 +577,29 @@ namespace Snowrail.EditorTools
         {
             if (_root.GetComponent<ExplorationGraph>() == null) _root.gameObject.AddComponent<ExplorationGraph>();
             if (_root.GetComponent<ExplorationSystem>() == null) _root.gameObject.AddComponent<ExplorationSystem>();
-            if (_root.GetComponent<ExpeditionMapPlayableInstaller>() == null)
-                _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
+            var installer = _root.GetComponent<ExpeditionMapPlayableInstaller>();
+            if (installer == null)
+                installer = _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
+            // 运行时 pawn 走 installer._pawnPrefab（否则 EnsurePawn 会造红色方块替身）
+            var pawnPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PawnPrefabPath);
+            if (installer != null && pawnPrefab != null)
+            {
+                var so = new SerializedObject(installer);
+                var prop = so.FindProperty("_pawnPrefab");
+                if (prop != null)
+                {
+                    prop.objectReferenceValue = pawnPrefab;
+                    var off = so.FindProperty("_pawnGroundOffset");
+                    if (off != null)
+                    {
+                        // 棋子站在节点正中、底座贴纸面（不再偏到节点前方）
+                        off.vector3Value = new Vector3(0f, 0.005f, 0f);
+                    }
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    Debug.Log("[Diorama] 棋子 -> installer._pawnPrefab = " + PawnPrefabPath +
+                              "  offset=" + (off != null ? off.vector3Value.ToString() : "n/a"));
+                }
+            }
 
             // 棋子属于"地形层"，第 0 层不摆。
             // ⚠️ 注意：第 0 层点 Play 时，installer 的 EnsurePawn 会自己造一个红色方块替身，

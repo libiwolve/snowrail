@@ -389,8 +389,9 @@ namespace Snowrail.Exploration
             for (int i = props.Count - 1; i >= 0 && trees > rules.MaxTrees; i--)
             {
                 if (!IsTreeKind(props[i].Kind)) continue;
+                var kind = props[i].Kind;
                 props.RemoveAt(i);
-                trees -= CountAs(props[i].Kind);
+                trees -= CountAs(kind);
             }
         }
 

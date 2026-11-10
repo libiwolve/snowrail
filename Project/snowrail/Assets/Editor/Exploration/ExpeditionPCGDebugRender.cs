@@ -16,7 +16,7 @@ namespace Snowrail.EditorTools
         private const string ScenePath = "Assets/Scenes/ExpeditionDiorama.unity";
         private const string OutDir = "/Users/zhouhongrui/Desktop/comp4122/雪国列车/工具/美术迭代/pcg_debug";
 
-        /// <summary>批处理：先按当前美术目录重建场景（横版 18×11.5），再出图。</summary>
+        /// <summary>批处理：先按当前美术目录重建场景（横版 25.46×16.26），再出图。</summary>
         public static void BuildThenRender()
         {
             ExpeditionDioramaBuilder.BuildScene();
@@ -94,12 +94,36 @@ namespace Snowrail.EditorTools
 
                 RenderCamera(cam, 1600, 900, Path.Combine(OutDir, "game_view" + suffix + ".png"));
 
+                // 迷雾视角：镜头对准起点（Play 时 _focusCameraOnStart 也是这个构图）
+                var fog = Object.FindObjectOfType<ExpeditionFogOfWar>();
+                var graph = Object.FindObjectOfType<ExplorationGraph>();
+                if (fog != null && graph != null && !string.IsNullOrEmpty(graph.StartNodeId)
+                    && graph.TryGetNode(graph.StartNodeId, out var startNode))
+                {
+                    var fgo = new GameObject("DBG_FogCam");
+                    var fcam = fgo.AddComponent<Camera>();
+                    fcam.CopyFrom(cam);
+                    fcam.orthographic = false;
+                    fcam.fieldOfView = 22f;
+                    const float d = 31.1f;
+                    fcam.transform.position = new Vector3(
+                        startNode.Position.x,
+                        d * Mathf.Sin(45f * Mathf.Deg2Rad),
+                        startNode.Position.z - d * Mathf.Cos(45f * Mathf.Deg2Rad));
+                    fcam.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+                    RenderCamera(fcam, 1600, 900, Path.Combine(OutDir, "fog_view" + suffix + ".png"));
+                    Object.DestroyImmediate(fgo);
+                }
+
+                // 顶视 / 近景：先把迷雾揭开，否则整张图被雾盖住
+                if (fog != null) fog.SetDebugRevealAll(true);
+
                 // 额外一张：正上方正交，看整张图
                 var go = new GameObject("DBG_TopCam");
                 var top = go.AddComponent<Camera>();
                 top.CopyFrom(cam);
                 top.orthographic = true;
-                top.orthographicSize = 6.0f;
+                top.orthographicSize = 8.5f;
                 top.transform.position = new Vector3(0f, 30f, -1.6f);
                 top.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 top.clearFlags = CameraClearFlags.SolidColor;
@@ -120,6 +144,8 @@ namespace Snowrail.EditorTools
                 zoom.backgroundColor = new Color(0.08f, 0.07f, 0.06f);
                 RenderCamera(zoom, 1600, 900, Path.Combine(OutDir, "zoom_view" + suffix + ".png"));
                 Object.DestroyImmediate(zoomGo);
+
+                if (fog != null) fog.SetDebugRevealAll(false);
             }
             catch (System.Exception e)
             {
