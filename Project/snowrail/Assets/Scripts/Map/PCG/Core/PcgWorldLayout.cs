@@ -73,9 +73,12 @@ namespace Snowrail.Map.PCG
 
         public void Configure(IEnumerable<PcgSiteAppearance> sites)
         {
+            int slot = 0;
             foreach (var site in sites ?? new PcgSiteAppearance[0])
             {
-                if (!site || !site.prefab || !Settlements.centers.Any(c => c.i == site.centerCell)) throw new ArgumentException("据点外观缺少中心或 Prefab。");
+                if (!site) throw new ArgumentException("据点外观配置第 " + slot + " 项为空；请补齐 PcgSettings.siteAppearances 引用的资产及 .meta。");
+                if (!site.prefab) throw new ArgumentException("据点外观 " + site.name + "（中心 " + site.centerCell + "）缺少 Prefab；请补齐建筑预制体及其依赖，不要删除据点绕过检查。");
+                if (!Settlements.centers.Any(c => c.i == site.centerCell)) throw new ArgumentException("据点外观 " + site.name + " 的中心 " + site.centerCell + " 不在当前聚落数据中，请核对地图与外观配方版本。");
                 if (appearances.ContainsKey(site.centerCell)) throw new ArgumentException("据点外观重复：" + site.centerCell);
                 foreach (int id in site.reservedCells)
                 {
@@ -84,6 +87,7 @@ namespace Snowrail.Map.PCG
                     if (!reserved.Add(id)) throw new ArgumentException("外观预留格重叠：" + id);
                 }
                 appearances.Add(site.centerCell, site);
+                slot++;
             }
         }
     }
