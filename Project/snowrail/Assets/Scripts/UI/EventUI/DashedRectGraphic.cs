@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace Snowrail.UI
 {
     [DisallowMultipleComponent]
-    internal sealed class DashedRectGraphic : MaskableGraphic
+    public sealed class DashedRectGraphic : MaskableGraphic
     {
         [Tooltip("一段虚线的长度（像素）")]
         public float Dash = 11f;
