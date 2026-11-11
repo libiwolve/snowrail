@@ -139,6 +139,348 @@ namespace Snowrail.Cards.EditorTools
             EditorUtility.SetDirty(data);
         }
 
+        // ------------------------------------------------------------------ 通用模型 + 各自卡面
+
+        private const string CommonModelPath = "Assets/Cards/Models/CardModel.fbx";
+        private const string CardTextureFolder = "Assets/Cards/Textures";
+        private const string CardFaceFolder = CardTextureFolder + "/Faces";
+
+        /// <summary>所有卡统一这个高度（世界单位），和旧卡一致 —— 渲染层不用改。</summary>
+        private const float TargetCardHeight = 0.09f;
+
+        /// <summary>
+        /// ★ 换模型前跑「诊断：打印卡模几何」，用实测值定这个角。
+        ///   2026-11 这版 CardModel.fbx 实测：包围盒 (0.06, 0.00, 0.09)，
+        ///   高度在 **Z**、厚度在 **Y** ⇒ 绕 X 转 +90° 才能把高度转到 Y、正面朝 -Z。
+        /// </summary>
+        private static readonly Vector3 ModelEuler = new Vector3(90f, 0f, 0f);
+
+        /// <summary>
+        /// ★ 2026-11 美术改版：一个通用卡模 + 每张卡一张正面贴图。
+        /// 生成 Materials/Card{Front_&lt;id&gt;,Back,Edge}.mat 与 Prefabs/Cards/Card_&lt;id&gt;.prefab，
+        /// 并把 CardData.ModelPrefab 指过去 —— 运行时渲染链路一行都不用改。
+        /// </summary>
+        [MenuItem("Tools/Snowrail/卡牌/重建 3D 卡（通用模型 + 各自卡面）", false, 58)]
+        public static void BuildCommonModelCards()
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null)
+            {
+                Debug.LogError("[CardModel] 找不到 URP/Lit shader。");
+                return;
+            }
+
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(CommonModelPath);
+            if (fbx == null)
+            {
+                Debug.LogError($"[CardModel] 读不到 {CommonModelPath}。先把美术的 CardModel.fbx 放进 Assets/Cards/Models。");
+                return;
+            }
+
+            EnsureFolder(PrefabFolder);
+            EnsureFolder(MaterialFolder);
+            EnsureNormalMap($"{CardTextureFolder}/PaperNormal.png");
+
+            var paperNormal = LoadTexture($"{CardTextureFolder}/PaperNormal.png");
+            var paperSmoothness = LoadTexture($"{CardTextureFolder}/PaperSmoothness.png");
+
+            var backMat = EnsureCardMaterial($"{MaterialFolder}/CardBack.mat", lit,
+                LoadTexture($"{CardTextureFolder}/CardBack.png"), null, null);
+            var edgeMat = EnsureCardMaterial($"{MaterialFolder}/CardEdge.mat", lit,
+                LoadTexture($"{CardTextureFolder}/CardEdge.png"), null, null);
+
+            if (!Directory.Exists(CardFaceFolder))
+            {
+                Debug.LogError($"[CardModel] 没有 {CardFaceFolder}。");
+                return;
+            }
+
+            int made = 0;
+            foreach (var file in Directory.GetFiles(CardFaceFolder, "*_face.png"))
+            {
+                var facePath = file.Replace('\\', '/');
+                var fileName = Path.GetFileNameWithoutExtension(facePath);
+
+                // ★ 约定：<卡 id>_face.png，卡 id 自带三字码（EVT- / ITM- / ACT- …）
+                //   例：EVT-discover-bush_face.png → CardData/EVT-discover-bush.asset
+                var cardId = fileName.EndsWith("_face", System.StringComparison.OrdinalIgnoreCase)
+                    ? fileName.Substring(0, fileName.Length - "_face".Length)
+                    : fileName;
+
+                if (AssetDatabase.LoadAssetAtPath<CardData>($"{CardDataFolder}/{cardId}.asset") == null)
+                {
+                    // 兜底：老命名（DiscoverBush）走模糊匹配；再找不到就跳过
+                    var fuzzy = FindCardId(cardId);
+                    if (fuzzy == null)
+                    {
+                        Debug.LogWarning($"[CardModel] 卡面 {Path.GetFileName(facePath)} 找不到对应 CardData " +
+                                         $"（期望 {CardDataFolder}/{cardId}.asset，或名字能后缀匹配到某个卡）。跳过。");
+                        continue;
+                    }
+                    cardId = fuzzy;
+                }
+
+                var frontMat = EnsureCardMaterial($"{MaterialFolder}/CardFront_{cardId}.mat", lit,
+                    AssetDatabase.LoadAssetAtPath<Texture2D>(facePath), paperNormal, paperSmoothness);
+
+                var prefabPath = $"{PrefabFolder}/Card_{cardId}.prefab";
+                if (BuildOneFromCommon(fbx, cardId, prefabPath, frontMat, backMat, edgeMat) == null) continue;
+
+                LinkCardData(cardId, AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath));
+                made++;
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            Debug.Log($"[CardModel] 已用通用模型重建 {made} 张卡（每张只差正面材质）。渲染链路没动。");
+        }
+
+        private static string BuildOneFromCommon(GameObject fbx, string cardId, string prefabPath,
+                                                 Material front, Material back, Material edge)
+        {
+            var root = new GameObject("Card_" + cardId);
+            try
+            {
+                var model = new GameObject("Model");
+                model.transform.SetParent(root.transform, false);
+                model.transform.localEulerAngles = ModelEuler;      // ★ 把高度从 Z 转到 Y
+
+                // Unpack 成普通副本：嵌套 prefab 实例上的材质覆盖在保存时会被丢掉
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(fbx);
+                PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                instance.name = "CardModel";
+                instance.transform.SetParent(model.transform, false);
+
+                // ★ 必须删掉美术 blend 里带的相机和灯。
+                //   CardModel_paper.blend 是带灯光和相机做渲染预览的，FBX 会一起导出来；
+                //   每 spawn 一张卡就多复制一个相机 + 三盏灯 ——
+                //   那个相机 depth=0 且没有 targetTexture，会直接渲染到屏幕，和主相机抢画面，
+                //   表现为「画面抖一下、然后满屏一张巨卡、地图不见了」。
+                StripCamerasAndLights(instance);
+
+                // 归一化到统一高度（乘上去，保留 FBX 自带的 scale 100）
+                var bounds = MeasureRendererBounds(instance);
+                float longest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+                instance.transform.localPosition = -bounds.center;
+                if (longest > 0.0001f)
+                    instance.transform.localScale *= TargetCardHeight / longest;
+
+                // ★ 按材质名对槽位，不能按索引：实测顺序是 [CardEdge, CardFront, CardBack]
+                foreach (var renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var mats = renderer.sharedMaterials;
+                    int replaced = 0;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        string name = mats[i] != null ? mats[i].name : "";
+                        if (name.EndsWith("CardFront", System.StringComparison.OrdinalIgnoreCase))
+                        {
+                            mats[i] = front; replaced++;
+                        }
+                        else if (name.EndsWith("CardBack", System.StringComparison.OrdinalIgnoreCase))
+                        {
+                            mats[i] = back; replaced++;
+                        }
+                        else if (name.EndsWith("CardEdge", System.StringComparison.OrdinalIgnoreCase))
+                        {
+                            mats[i] = edge; replaced++;
+                        }
+                    }
+                    if (replaced == 0)
+                        Debug.LogWarning($"[CardModel] {renderer.name} 的材质槽 [CardFront/CardBack/CardEdge] 一个都没匹配上，" +
+                                         "确认 FBX 内嵌材质名。", renderer);
+                    renderer.sharedMaterials = mats;
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                return prefabPath;
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        /// <summary>
+        /// 删掉模型里夹带的相机和灯（美术 blend 里做渲染预览用的）。
+        /// 不删的话每张卡都会带一个会渲染到屏幕的相机 —— 那是"画面抖 + 满屏巨卡"的源头。
+        /// </summary>
+        private static void StripCamerasAndLights(GameObject instance)
+        {
+            int removed = 0;
+
+            foreach (var cam in instance.GetComponentsInChildren<Camera>(true))
+            {
+                Object.DestroyImmediate(cam.gameObject);
+                removed++;
+            }
+
+            foreach (var light in instance.GetComponentsInChildren<Light>(true))
+            {
+                Object.DestroyImmediate(light.gameObject);
+                removed++;
+            }
+
+            if (removed > 0)
+                Debug.Log($"[CardModel] 从模型里删掉了 {removed} 个相机/灯光节点（美术做预览用的，不该进卡牌）。");
+        }
+
+        /// <summary>按「去掉非字母数字 + 小写 + 后缀匹配」把 `DiscoverBush` 对到 `EVT-discover-bush`。</summary>
+        private static string FindCardId(string faceKey)
+        {
+            var key = NormalizeId(faceKey);
+            if (string.IsNullOrEmpty(key)) return null;
+
+            foreach (var guid in AssetDatabase.FindAssets("t:CardData", new[] { CardDataFolder }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var id = Path.GetFileNameWithoutExtension(path);
+                if (NormalizeId(id).EndsWith(key)) return id;
+            }
+            return null;
+        }
+
+        private static string NormalizeId(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+
+            var chars = new List<char>(value.Length);
+            foreach (var c in value)
+                if (char.IsLetterOrDigit(c)) chars.Add(char.ToLowerInvariant(c));
+            return new string(chars.ToArray());
+        }
+
+        private static void LinkCardData(string cardId, GameObject prefab)
+        {
+            var path = $"{CardDataFolder}/{cardId}.asset";
+            var data = AssetDatabase.LoadAssetAtPath<CardData>(path);
+            if (data == null)
+            {
+                Debug.LogWarning($"[CardModel] 找不到 CardData：{path}");
+                return;
+            }
+
+            data.ModelPrefab = prefab;
+            EditorUtility.SetDirty(data);
+        }
+
+        private static Bounds MeasureRendererBounds(GameObject instance)
+        {
+            var renderers = instance.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.one * TargetCardHeight);
+
+            var bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
+        }
+
+        /// <summary>正面带纸感（法线 + 哑光），卡背/侧边只是纯贴图。</summary>
+        private static Material EnsureCardMaterial(string path, Shader shader, Texture2D baseMap,
+                                                   Texture2D normalMap, Texture2D smoothnessMap)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else
+            {
+                mat.shader = shader;
+            }
+
+            // ★ 只写 _BaseMap：别顺手写 mainTexture，那会往遗留槽 _MainTex 再塞一份。
+            if (baseMap != null) mat.SetTexture("_BaseMap", baseMap);
+
+            if (normalMap != null)
+            {
+                mat.SetTexture("_BumpMap", normalMap);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+
+            if (smoothnessMap != null)
+            {
+                mat.SetTexture("_MetallicGlossMap", smoothnessMap);
+                mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                mat.SetFloat("_SmoothnessTextureChannel", 0f);   // Metallic Alpha
+            }
+
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>法线贴图必须改成 NormalMap 类型，否则纸纤维凹凸不生效。</summary>
+        private static void EnsureNormalMap(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null || importer.textureType == TextureImporterType.NormalMap) return;
+
+            importer.textureType = TextureImporterType.NormalMap;
+            importer.SaveAndReimport();
+        }
+
+        private static Texture2D LoadTexture(string path)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null) Debug.LogWarning($"[CardModel] 找不到贴图 {path}（先让 Unity 导入一次）。");
+            return tex;
+        }
+
+        // ------------------------------------------------------------------ 诊断（只读，不改任何资产）
+
+        /// <summary>
+        /// ★ 只读诊断：把 CardModel.fbx 导入后的真实尺寸和每层旋转打出来。
+        /// 换模型前先跑一次，用数据定旋转，不要靠试。
+        /// </summary>
+        [MenuItem("Tools/Snowrail/卡牌/诊断：打印卡模几何（只读）", false, 57)]
+        public static void DumpCardModelGeometry()
+        {
+            const string path = "Assets/Cards/Models/CardModel.fbx";
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (fbx == null)
+            {
+                Debug.LogError($"[诊断] 读不到 {path}。先把美术的 CardModel.fbx 放进 Assets/Cards/Models。");
+                return;
+            }
+
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(fbx);
+            try
+            {
+                var renderers = instance.GetComponentsInChildren<MeshRenderer>(true);
+                if (renderers.Length == 0)
+                {
+                    Debug.LogError("[诊断] 模型里没有任何 MeshRenderer。");
+                    return;
+                }
+
+                var bounds = renderers[0].bounds;
+                for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+
+                Debug.Log($"[诊断] 根节点  localScale={instance.transform.localScale}  " +
+                          $"localEuler={instance.transform.localEulerAngles}");
+                Debug.Log($"[诊断] 包围盒  center={bounds.center}  size={bounds.size}" +
+                          $"   ← X 宽 / Y 高 / Z 厚，长边应在 Y");
+
+                foreach (var t in instance.GetComponentsInChildren<Transform>(true))
+                {
+                    var rend = t.GetComponent<MeshRenderer>();
+                    if (rend == null && t == instance.transform) continue;
+                    if (rend == null) continue;
+
+                    var mats = new List<string>();
+                    foreach (var m in rend.sharedMaterials) mats.Add(m != null ? m.name : "null");
+
+                    Debug.Log($"[诊断] 节点 {t.name}  localEuler={t.localEulerAngles}  " +
+                              $"localScale={t.localScale}  材质=[{string.Join(", ", mats)}]");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
         // ------------------------------------------------------------------ Prefab
 
         private static string BuildOne(string fbxPath, string cardId, Shader shader, Material edgeMat)
