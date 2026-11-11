@@ -229,8 +229,9 @@ namespace Snowrail.Cards.EditorTools
             var mat = new Material(shader) { name = Path.GetFileNameWithoutExtension(fileName) };
             if (tex != null)
             {
+                // ★ 只写 `_BaseMap`。别顺手写 `mainTexture` —— 那等价于往遗留槽 `_MainTex` 也塞一份，
+                //   URP 根本不看它，只会让 .mat 多出一行无意义差异（每次材质重建都来一遍）。
                 mat.SetTexture("_BaseMap", tex);
-                mat.mainTexture = tex;          // 兼容非 URP shader 的兜底
             }
             mat.SetColor("_BaseColor", Color.white);
             AssetDatabase.CreateAsset(mat, path);
