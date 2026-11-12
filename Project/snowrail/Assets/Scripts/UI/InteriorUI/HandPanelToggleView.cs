@@ -14,6 +14,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Snowrail.UI
 {
@@ -27,6 +28,12 @@ namespace Snowrail.UI
         [SerializeField] private RectTransform _panel;
         [Tooltip("按钮上的文字（可选）：显示「展开 / 收起」。")]
         [SerializeField] private TMP_Text _label;
+        [Tooltip("按钮上的图标（可选）。留空 = 自动找子节点 Icon。")]
+        [SerializeField] private Image _icon;
+        [Tooltip("展开中的图标。★ 表达「点一下会收起」，所以是叠齐的牌堆，和文案 Hide Hand 一致。")]
+        [SerializeField] private Sprite _iconWhenExpanded;
+        [Tooltip("收起时的图标。★ 表达「点一下会展开」，所以是展开的扇形牌，和文案 Show Hand 一致。")]
+        [SerializeField] private Sprite _iconWhenCollapsed;
 
         [Header("两个位置（面板的 anchoredPosition）")]
         [Tooltip("展开时面板在哪。默认 (0,0) = 面板底部贴着屏幕下沿（面板是底部锚点）。")]
@@ -76,6 +83,13 @@ namespace Snowrail.UI
             if (_interact == null) _interact = GetComponent<HudInteractView>();
             if (_interact == null)
                 Debug.LogWarning($"[UI] {name} 上没有 HudInteractView，这个按钮点了不会有反应。");
+
+            // 图标节点由美术套用工具建在子节点 Icon 上，名字固定，没连线也能自己找到
+            if (_icon == null)
+            {
+                var iconTransform = transform.Find("Icon");
+                if (iconTransform != null) _icon = iconTransform.GetComponent<Image>();
+            }
 
             // ★ 收起时靠 CanvasGroup 关交互，所以没有就补一个（CanvasGroup 不影响显示，只影响交互）
             if (_panelGroup == null && _panel != null)
@@ -135,6 +149,12 @@ namespace Snowrail.UI
 
             if (_label != null)
                 _label.text = expanded ? _labelWhenExpanded : _labelWhenCollapsed;
+
+            if (_icon != null)
+            {
+                var sprite = expanded ? _iconWhenExpanded : _iconWhenCollapsed;
+                if (sprite != null) _icon.sprite = sprite;   // 没配图就不动，保持美术摆好的样子
+            }
 
             ApplyPanelInteraction();
 
