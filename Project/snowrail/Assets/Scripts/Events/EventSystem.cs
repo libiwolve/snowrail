@@ -150,8 +150,16 @@ namespace Snowrail.Events
             _engine = new StoryEngine();
             _engine.ConditionEvaluator = EvaluateCondition;   // 出口条件：文本表达式
             _engine.Warn = message => Debug.LogWarning(message);
+            _engine.Error = message => Debug.LogError(message);
             _engine.StateApplier = ApplyToGameState;          // char.* 效果 → GameState
             _engine.StateCommitted = NotifyCharacterChanged;  // 一个数组写完 → 通知 UI
+            _engine.TimeCommit = minutes =>
+            {
+                var manager = GameManager.Instance;
+                if (manager == null) return false;
+                manager.AdvanceMinutes(minutes);
+                return true;
+            };
             _warnedNoCharacter = false;
             _deathPending = false;
 
@@ -571,7 +579,6 @@ namespace Snowrail.Events
                     Debug.Log($"[Events] 事件 {instanceId} 走到模块 {runtime.CurrentModuleId}" +
                               $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）" +
                               $"：{runtime.Describe()}");
-                    ChargeModuleTime(runtime);
                     // 落到 Node 就继续自动走（Node 不需要玩家操作）
                     AutoAdvanceNodes(runtime);
                     break;
@@ -637,7 +644,6 @@ namespace Snowrail.Events
                     SyncTemporaryActions();
                     Debug.Log($"[Events] 结算完成（{instanceId}），走到模块 {runtime.CurrentModuleId}" +
                               $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）：{runtime.Describe()}");
-                    ChargeModuleTime(runtime);
                     // 结算后的模块也可能是 Node ⇒ 继续自动走
                     AutoAdvanceNodes(runtime);
                     break;
@@ -1029,30 +1035,6 @@ namespace Snowrail.Events
         /// 一直走到需要玩家的模块（Demand / Settlement）或剧情结束。
         /// ★ 每一轮都重新问 <see cref="StoryRuntime.CurrentModule"/>，所以 Node 连着 Node 也会一路走完。
         /// </summary>
-        /// <summary>
-        /// 进入非入口模块时扣该模块的 timeCostMinutes。
-        /// ★ 入口模块不扣：移动系统已经在到达前推进了路上时间，入口再扣就是双记账。
-        /// </summary>
-        private void ChargeModuleTime(StoryRuntime runtime)
-        {
-            if (runtime == null) return;
-
-            EventModule module = runtime.CurrentModule;
-            if (module == null || module.TimeCostMinutes <= 0) return;
-            if (ReferenceEquals(module, runtime.Story.Entry)) return;
-
-            var manager = GameManager.Instance;
-            if (manager == null)
-            {
-                Debug.LogWarning("[Events] 没有 GameManager，跳过模块耗时（编辑器/单测）。");
-                return;
-            }
-
-            manager.AdvanceMinutes(module.TimeCostMinutes);
-            Debug.Log($"[Events] 事件 {runtime.InstanceId} 进入模块 {module.Id}，耗时 {module.TimeCostMinutes} 分钟 → " +
-                      $"第 {manager.State.World.DayCount} 天 {manager.State.World.HourOfDay:0.00}h");
-        }
-
         private void AutoAdvanceNodes(StoryRuntime runtime)
         {
             // 防御：剧情只有几十个模块，64 步足够；真的绕成环也会在 Advance 的 maxSteps 里先被拦下
@@ -1078,7 +1060,6 @@ namespace Snowrail.Events
                         SyncTemporaryActions();
                         Debug.Log($"[Events] 事件 {runtime.InstanceId} 自动走过节点 → {runtime.CurrentModuleId}" +
                                   $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）");
-                        ChargeModuleTime(runtime);
                         EnsureTable(runtime);
                         continue;
 

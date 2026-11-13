@@ -28,8 +28,7 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 写入方式：<c>set</c>（默认，省略即此）/ <c>add</c>。
-        /// ★ 只对 <c>char.*</c> 有效；<c>story.*</c> / <c>module.*</c> 上写 op 会被校验器拒绝
-        /// （它们的语义是"顺序覆盖"，不需要增量）。
+        /// <c>char.*</c> 和 <c>varsInt</c> 的 int buffer 支持 add；字符串变量不支持。
         /// </summary>
         public string Op;
 
@@ -39,10 +38,17 @@ namespace Snowrail.Events
         /// </summary>
         public string Value;
 
+        /// <summary>
+        /// 把哪个 buffer 的值应用为推进时间，如 <c>module.timeCost</c>。
+        /// ★ 与 Key/Op/Value 互斥；一个 effect 数组最多一条；没有 set 是合法的。
+        /// </summary>
+        public string ApplyTime;
+
         /// <summary>这条效果什么时候执行。空 = 必执行。</summary>
         public string Condition;
 
         public bool HasCondition => !string.IsNullOrEmpty(Condition);
         public bool HasKey => !string.IsNullOrEmpty(Key);
+        public bool HasApplyTime => !string.IsNullOrEmpty(ApplyTime);
     }
 }

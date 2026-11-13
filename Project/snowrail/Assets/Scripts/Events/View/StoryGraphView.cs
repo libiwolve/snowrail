@@ -25,8 +25,6 @@ namespace Snowrail.Events
         /// <summary>相对权重（不是百分比）。</summary>
         public float Weight;
 
-        public bool IsFallback;
-
         /// <summary>现在能不能走（本模块尚未完成 / 条件不成立时为 false）。</summary>
         public bool Available;
 

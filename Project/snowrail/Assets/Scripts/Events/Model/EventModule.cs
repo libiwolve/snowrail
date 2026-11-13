@@ -47,9 +47,6 @@ namespace Snowrail.Events
         /// <summary>编辑器 / 日志里的名字，例如「野猪」。留空则显示 <c>#id</c>。</summary>
         public string Label;
 
-        /// <summary>未来：能不能把位置回到这里（本轮不读，回退排在 P3）。</summary>
-        public bool CanRewind;
-
         /// <summary>出口集合。空表 = 剧情在这一站结束。</summary>
         public List<ModuleExit> Exits = new List<ModuleExit>();
 
@@ -58,12 +55,6 @@ namespace Snowrail.Events
 
         /// <summary>玩家完成本模块的动作之后执行（有序）。</summary>
         public List<EventEffect> OnResolve = new List<EventEffect>();
-
-        /// <summary>
-        /// 进入本模块时消耗的游戏分钟数（0 = 不耗时）。
-        /// ★ 入口模块必须为 0：移动系统已经在到达前推进了路上时间，入口再扣就是双记账。
-        /// </summary>
-        public int TimeCostMinutes;
 
         /// <summary>
         /// 本模块自己的寄存器**声明与初值**。

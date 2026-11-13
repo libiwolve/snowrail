@@ -113,6 +113,10 @@ namespace Snowrail.Events
                 {
                     report.Error($"{at} → modules[{i}]：缺少 id（如 NOD-bush-find）。");
                 }
+                else if (module.Id == ModuleExit.EndModuleId)
+                {
+                    report.Error($"{at}：模块 id 不能使用保留伪 id {ModuleExit.EndModuleId}。");
+                }
                 else if (!seen.Add(module.Id))
                 {
                     report.Error($"{at}：模块 id {module.Id} 重复（出口会指到先出现的那个）。");
@@ -212,13 +216,6 @@ namespace Snowrail.Events
         private static void ValidateModule(EventStory story, EventModule module, string where,
                                            CardCatalog cards, ValidationReport report)
         {
-            if (module.TimeCostMinutes < 0)
-                report.Error($"{where}.timeCostMinutes：不能为负（当前 {module.TimeCostMinutes}）。");
-
-            if (module.TimeCostMinutes > 0 && ReferenceEquals(module, story.Entry))
-                report.Error($"{where}.timeCostMinutes：入口模块不能有耗时（当前 {module.TimeCostMinutes} 分钟）。" +
-                             "移动系统已经在到达前推进了路上时间，入口再扣就是双记账；把它改成 0 或删掉。");
-
             switch (module)
             {
                 case EventNode node:
@@ -380,10 +377,14 @@ namespace Snowrail.Events
 
         private static void ValidateExits(EventStory story, EventModule module, string where, ValidationReport report)
         {
-            if (!module.HasExits) return;   // 没有出口 = 剧情末端，正常
+            if (!module.HasExits)
+            {
+                report.Error($"{where}.exits：每个模块至少一条出口；结束写 to:\"END-end\"。");
+                return;
+            }
 
-            int fallbackCount = 0;
             bool hasUnconditional = false;
+            bool hasPositiveWeight = false;
 
             for (int i = 0; i < module.Exits.Count; i++)
             {
@@ -395,33 +396,30 @@ namespace Snowrail.Events
                 }
 
                 string ew = $"{where}.exits[{i}]";
+                string to = exit.ToModuleId;
 
-                // ★ to 为空 = 该出口直接结束事件，属于合法写法
-                if (!string.IsNullOrEmpty(exit.ToModuleId) && story.FindModule(exit.ToModuleId) == null)
-                    report.Error($"{ew}.to：目标模块 {exit.ToModuleId} 不存在。");
+                if (string.IsNullOrEmpty(to))
+                {
+                    report.Error($"{ew}.to：不能为空；结束写 \"END-end\"。");
+                }
+                else if (to != ModuleExit.EndModuleId && story.FindModule(to) == null)
+                {
+                    report.Error($"{ew}.to：目标模块 {to} 不存在。");
+                }
 
-                if (exit.IsFallback)
-                {
-                    fallbackCount++;
-                    if (exit.HasCondition)
-                        report.Error($"{ew}：兜底出口不能带条件（兜底的定义就是「其它都不成立时才走」）。");
-                }
-                else
-                {
-                    if (!exit.HasCondition) hasUnconditional = true;
-                    if (exit.Weight <= 0f)
-                        report.Warning($"{ew}：weight = {exit.Weight}，这条出口实际上不会被随机选中。");
-                }
+                if (!exit.HasCondition) hasUnconditional = true;
+                if (exit.Weight > 0f) hasPositiveWeight = true;
+                else report.Warning($"{ew}：weight = {exit.Weight}，这条出口实际上不会被随机选中。");
 
                 ValidateCondition(exit.Condition, ew + ".when", report);
                 ValidateEffects(exit.OnTake, ew + ".onTake", story, module, report);
             }
 
-            if (fallbackCount > 1)
-                report.Error($"{where}：有 {fallbackCount} 条兜底出口，只能有一条。");
+            if (!hasPositiveWeight)
+                report.Error($"{where}：所有出口 weight <= 0，永远没有可走的路。");
 
-            if (!hasUnconditional && fallbackCount == 0)
-                report.Warning($"{where}：所有出口都带条件且没有兜底 —— 条件都不成立时事件会直接终止。");
+            if (!hasUnconditional)
+                report.Warning($"{where}：所有出口都带条件；条件都不成立时会 Error 并强制结束。");
         }
 
         // =====================================================================
@@ -471,6 +469,10 @@ namespace Snowrail.Events
         {
             if (effects == null || effects.Count == 0) return;
 
+            int applyTimeCount = 0;
+            bool isEntryOnEnter = ReferenceEquals(module, story.Entry)
+                               && where.EndsWith(".onEnter", StringComparison.Ordinal);
+
             for (int i = 0; i < effects.Count; i++)
             {
                 EventEffect effect = effects[i];
@@ -482,6 +484,17 @@ namespace Snowrail.Events
 
                 string ew = $"{where}[{i}]";
                 ValidateCondition(effect.Condition, ew + ".when", report);
+
+                if (effect.HasApplyTime)
+                {
+                    applyTimeCount++;
+                    if (applyTimeCount > 1)
+                        report.Error($"{ew}：同一效果数组最多一条 applyTime。");
+                    if (effect.HasKey || !string.IsNullOrEmpty(effect.Op) || effect.Value != null)
+                        report.Error($"{ew}：applyTime 不能和 set/op/value 同条。");
+                    ValidateApplyTime(effect.ApplyTime, ew, story, module, isEntryOnEnter, report);
+                    continue;
+                }
 
                 string key = effect.Key;
                 if (string.IsNullOrEmpty(key)) continue;   // Loader 已经报过
@@ -500,15 +513,6 @@ namespace Snowrail.Events
                     continue;
                 }
 
-                // story.* / module.* 的语义是"按顺序覆盖"，本来就没有增量。
-                // 写了 op 说明内容作者以为能 add —— 静默忽略就是最难查的那种 bug。
-                if (!string.IsNullOrEmpty(effect.Op))
-                {
-                    report.Error($"{ew}.op：story. / module. 不支持 op（只有 char.* 能用 add）。" +
-                                 "要做算术就多写几条、靠顺序覆盖。");
-                    continue;
-                }
-
                 VarSet table = isStory ? story.Vars : module.Vars;
                 string scopeText = isStory ? "剧情级" : "模块级";
 
@@ -519,13 +523,60 @@ namespace Snowrail.Events
                     continue;
                 }
 
+                bool isInt = table.Int.ContainsKey(name);
+                string op = string.IsNullOrEmpty(effect.Op) ? "set" : effect.Op;
+                if (op != "set" && op != "add")
+                {
+                    report.Error($"{ew}.op：只支持 set / add（实际「{effect.Op}」）。");
+                    continue;
+                }
+                if (op == "add" && !isInt)
+                {
+                    report.Error($"{ew}.op：字符串变量不能 add。");
+                    continue;
+                }
+
                 // 类型一致性：value 是数字/bool 就不能写进字符串表，反之亦然
                 bool valueIsNumeric = IsNumericOrBool(effect.Value);
-                if (valueIsNumeric && table.Str.ContainsKey(name))
-                    report.Error($"{ew}：变量「{name}」是字符串类型，但 value 写的是数字/布尔。");
-                else if (!valueIsNumeric && effect.Value != null && table.Int.ContainsKey(name))
+                if (isInt && !valueIsNumeric)
                     report.Error($"{ew}：变量「{name}」是整数类型，但 value 写的是字符串。");
+                else if (!isInt && effect.Value != null && valueIsNumeric)
+                    report.Error($"{ew}：变量「{name}」是字符串类型，但 value 写的是数字/布尔。");
             }
+        }
+
+        private static void ValidateApplyTime(string path, string ew, EventStory story, EventModule module,
+                                              bool isEntryOnEnter, ValidationReport report)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                report.Error($"{ew}.applyTime：不能为空。");
+                return;
+            }
+
+            if (!TrySplitScope(path, out bool isStory, out string name))
+            {
+                report.Error($"{ew}.applyTime：必须以 story. / module. 开头（实际「{path}」）。");
+                return;
+            }
+
+            VarSet table = isStory ? story.Vars : module.Vars;
+            string scopeText = isStory ? "剧情级" : "模块级";
+            if (!table.Contains(name))
+            {
+                report.Error($"{ew}.applyTime：{scopeText}变量「{name}」没有声明" +
+                             (isStory ? "（请加到剧情的 varsInt 里）" : "（请加到本模块的 varsInt 里）") + "。");
+                return;
+            }
+
+            if (!table.Int.ContainsKey(name))
+            {
+                report.Error($"{ew}.applyTime：缓冲区「{path}」不是 int 变量。");
+                return;
+            }
+
+            if (isEntryOnEnter)
+                report.Error($"{ew}.applyTime：入口模块的 onEnter 不能推进时间。");
         }
 
         /// <summary>
@@ -597,6 +648,7 @@ namespace Snowrail.Events
 
             var reached = new HashSet<string>();
             var queue = new Queue<string>();
+            bool reachedEnd = false;
             queue.Enqueue(entry.Id);
             reached.Add(entry.Id);
 
@@ -609,11 +661,19 @@ namespace Snowrail.Events
                 {
                     ModuleExit exit = module.Exits[i];
                     if (exit == null || string.IsNullOrEmpty(exit.ToModuleId)) continue;
+                    if (exit.ToModuleId == ModuleExit.EndModuleId)
+                    {
+                        reachedEnd = true;
+                        continue;
+                    }
                     if (!reached.Add(exit.ToModuleId)) continue;
 
                     if (story.FindModule(exit.ToModuleId) != null) queue.Enqueue(exit.ToModuleId);
                 }
             }
+
+            if (!reachedEnd)
+                report.Error($"{at}：从入口沿 exits 走不到 END-end（忽略条件/权重），剧情没有显式结尾。");
 
             for (int i = 0; i < story.Modules.Count; i++)
             {

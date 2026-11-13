@@ -74,4 +74,5 @@
 ## 6. 边界
 
 - 事件不负责“死之后怎么办”：只写数值、发死亡事件，后续由其它系统处理；
-- 事件不直接改时间和天气；如果以后要让事件耗时，走 `EventModule.timeCostMinutes`（见 `Docs/时间推进双模式-2026-11-13.md`），不要写 `world.*`。
+- `story.*` / `module.*` 的 `set` **不会自动创建变量**：必须先在 `varsInt` / `varsStr` 声明；未声明载入 Error，运行期 Warn + 跳过；
+- 事件不直接改时间和天气；事件耗时走普通 buffer（`module.*` / `story.*` 的 int）+ `applyTime`（见 `Docs/时间推进双模式-2026-11-13.md`），不要写 `world.*`。

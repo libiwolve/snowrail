@@ -227,16 +227,17 @@ namespace Snowrail.UI
             EventTableStepLayout cur = last >= 0 ? layout.Steps[last] : null;
             bool hasEdges = edges != null && edges.Count > 0;
 
-            if (offers != null && offers.Count > 0 && !showNext)
+            if (isChainEnd)
+            {
+                // ★ 终局优先：不再画 offers / 出口预览，避免 Resolved 后残留废弃箭头。
+                Trunk(cur, rightX);
+                DrawEndMark(rightX);
+            }
+            else if (offers != null && offers.Count > 0 && !showNext)
             {
                 // 结算模块：还没提交 ⇒ 候选挂在箭头两侧（提交后 showNext 为真，走下面的出口/结束分支）
                 Trunk(cur, rightX);
                 DrawSettlement(offers, picked, table, cur != null ? cur.CardX : rightX);
-            }
-            else if (isChainEnd)
-            {
-                Trunk(cur, rightX);
-                DrawEndMark(rightX);
             }
             else if (showNext && hasEdges)
             {

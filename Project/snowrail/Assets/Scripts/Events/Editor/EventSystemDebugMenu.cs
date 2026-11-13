@@ -212,7 +212,7 @@ namespace Snowrail.Events.EditorTools
                 for (int i = 0; i < view.Exits.Count; i++)
                 {
                     var exit = view.Exits[i];
-                    sb.AppendLine($"  出口[{i}]{(exit.IsFallback ? "[兜底]" : string.Empty)}「{exit.Label}」" +
+                    sb.AppendLine($"  出口[{i}]「{exit.Label}」" +
                                   $"→ {exit.ToModuleId}（权重 {exit.Weight}）｜{(exit.Available ? "亮" : $"不亮：{exit.BlockedReason}")}");
                 }
             }

@@ -223,7 +223,7 @@ namespace Snowrail.Events.EditorTools
                 for (int i = 0; i < view.Exits.Count; i++)
                 {
                     StoryExitView e = view.Exits[i];
-                    lines.Add($"    exit[{i}] → {e.ToModuleId}「{e.Label}」w={e.Weight} 兜底={e.IsFallback} " +
+                    lines.Add($"    exit[{i}] → {e.ToModuleId}「{e.Label}」w={e.Weight} " +
                               (e.Available ? "可走" : $"不可走（{e.BlockedReason}）"));
                 }
             }

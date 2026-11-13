@@ -37,7 +37,7 @@ EventStory（剧情）
    └─ settlement  出示 N 栏候选，玩家选牌（奖励 / 惩罚都只是"给玩家牌"）
 ```
 
-每个模块都有：`exits`（出口 = 条件 + 权重 + 兜底 + 离开时效果）、
+每个模块都有：`exits`（出口 = 条件 + 权重 + 离开时效果）、
 `onEnter` / `onResolve`（进入 / 玩家动作完成时执行的效果）、自己的一层 `Vars`（寄存器）。
 
 三条硬规则：
@@ -60,14 +60,12 @@ EventStory（剧情）
 {
   "storyId": "example_boar",
   "displayName": "示例：雪地里的野猪",
-  "entryModuleId": 1,
-  "allowedRegions": [],
-  "allowedTerrains": [],
+  "entryModuleId": "DMD-boar",
   "varsInt": { "hunted": false, "maxSteps": 20 },
   "varsStr": { "note": "随便写点什么" },
   "modules": [
     {
-      "id": 1,
+      "id": "DMD-boar",
       "kind": "demand",
       "label": "野猪",
       "varsInt": { "sawBoar": false },
@@ -76,25 +74,29 @@ EventStory（剧情）
         { "index": 0, "label": "回应它", "optional": true, "acceptsKinds": ["Action", "Item"] }
       ],
       "exits": [
-        { "to": 2, "label": "正面应对", "weight": 2,
+        { "to": "NOD-fight", "label": "正面应对", "weight": 2,
           "when": "slot0 == \"action_rest\"",
           "onTake": [ { "set": "story.hunted", "value": true } ] },
-        { "to": 3, "label": "退开", "weight": 1 }
+        { "to": "END-end", "label": "退开", "weight": 1 }
       ]
     },
-    { "id": 2, "kind": "node", "label": "击退野猪", "card": "event_wilderness_mountain", "next": 4 },
-    { "id": 4, "kind": "settlement", "label": "结算",
+    { "id": "NOD-fight", "kind": "node", "label": "击退野猪", "card": "event_wilderness_mountain",
+      "exits": [ { "to": "STL-boar" } ] },
+    { "id": "STL-boar", "kind": "settlement", "label": "结算",
       "offers": [ { "kind": "reward", "cards": ["reward_medical_kit", "reward_survival_rations"],
-                    "minPick": 1, "maxPick": 1 } ] }
+                    "minPick": 1, "maxPick": 1 } ],
+      "exits": [ { "to": "END-end", "label": "结束" } ] }
   ]
 }
 ```
 
 要点：
-- `"next": 4` 是语法糖 = 一条无条件出口；`next` 与 `exits` **不能同时写**。
-- 兜底出口：`"isFallback": true`，**只能一条且不能带条件**。
+- **只支持 `exits` 数组**：没有 `next`，没有 `to:null`；结束分支写 `"to": "END-end"`。
+- **`END-end` 是保留伪 id**：不需要在 `modules` 里定义；剧情必须至少有一条显式的 `END-end` 出口。
+- **不设兜底**：不写 `fallback`，也不做“都没命中就自动结束”。没有可用出口 = 内容错误，运行期报 Error。
 - 所有卡牌都写 **id 字符串**（不是引用）；id 必须能在 `CardCatalog.asset` 里查到。
 - 变量必须先声明（`varsInt` / `varsStr`）才能被 effect 写；`story.xxx` 跨模块，`module.xxx` 只在本模块有效。
+- **`set` 不会自动创建变量**：`story.a` 没在剧情 `varsInt`/`varsStr` 里、`module.a` 没在本模块声明 → 载入 **Error**；运行期兜底是 `Warn` + 跳过，不会偷偷建 key。
 - 数量规则：至多 N = `minPick:0, maxPick:N`；至少 N = `minPick:N, maxPick:Cards.Length`；恰好 N = 两者相等。
 
 ### 2.3 顶层字段
@@ -103,10 +105,10 @@ EventStory（剧情）
 |---|---|---|---|
 | `storyId` | string | ✅ | 全局唯一；`StartChain(sourceNodeId, storyId)` 用它 |
 | `displayName` | string | | 日志/调试显示用（缺省就用 storyId） |
-| `entryModuleId` | int | ✅ | 从哪个模块开始，必须存在，且**必须是 `node` 模块**（否则没有卡面封面，载入报 Error） |
+| `entryModuleId` | string | ✅ | 从哪个模块开始，必须存在，且**必须是 `node` 模块**（否则没有卡面封面，载入报 Error） |
 | `rollingWeight` | object | | 出现权重：`base` × `regions` × `times` × `weathers`，全不写 = 等概率（见第六节） |
 | `varsInt` / `varsStr` | object | | 剧情级变量声明（bool 写 `true/false`，内部记 1/0） |
-| `modules` | array | ✅ | 平铺模块表；`id` 剧内唯一且 > 0 |
+| `modules` | array | ✅ | 平铺模块表；`id` 剧内唯一（字符串） |
 
 > ⚠️ `allowedRegions` / `allowedTerrains` **已删除**（2026-11-04），写了会报 Error。
 > 想表达"只在矿区出现"就写 `"regions": { "*": 0, "Mine": 1 }`。
@@ -117,14 +119,15 @@ EventStory（剧情）
 
 | 字段 | 说明 |
 |---|---|
-| `id` | int ✅ 剧内唯一，> 0 |
+| `id` | string ✅ 剧内唯一（如 `"DMD-boar"`） |
 | `kind` | string ✅ `node` / `demand` / `settlement` |
 | `label` | 牌桌标题、日志用 |
 | `varsInt` / `varsStr` | 本模块**寄存器**声明：进模块重建，离开即废 |
 | `onEnter` / `onResolve` | effect[]，见 §2.5 |
-| `exits` / `next` | 出口（`next` = 一条无条件出口的语法糖，二者不能同时写） |
-| `canRewind` | bool（**本轮不读**，回退未实现） |
-| `timeCostMinutes` | int：进入本模块消耗的游戏分钟；**入口模块必须 0 / 不写**，见 §2.4.4 |
+| `exits` | 出口数组；**每个模块必须有**，不能为空；唯一的转移语法，没有 `next` |
+| `next` | **已删除**：写了载入 Error |
+| `canRewind` | **已删除**：旧 JSON 写了会被忽略；回退未实现 |
+| `timeCostMinutes` | **已删除**：写了载入 Error；进入耗时用 `onEnter` 的 buffer + `applyTime` |
 
 **每种 kind 各自要写的：**
 
@@ -138,18 +141,23 @@ EventStory（剧情）
 
 | 字段 | 说明 |
 |---|---|
-| `to` | int ✅ 目标模块 id，必须存在 |
+| `to` | string ✅ 目标模块 id，或保留伪 id `END-end`；不能为空 |
 | `label` | 牌桌上的箭头文字；也是记入 `StoryStep.TakenExitLabel` 的名字 |
 | `weight` | 相对权重（不是百分比），默认 1；≤ 0 永远不会被随机选中 |
 | `when` | 条件表达式；空 = 无条件 |
-| `isFallback` | 兜底：**只能一条且不能带 `when`** |
 | `onTake` | effect[]，走这条出口时执行 |
 
-选择顺序（引擎固定，不要自己发明）：
-① 排除条件不成立的，兜底不参与筛选 ② 剩下的非兜底按权重加权随机 ③ 权重全是 0 就取第一条
-④ 都不行才用兜底 ⑤ 都没有 ⇒ 剧情终止（不报错，但 Console 会有 Warning）。
+选择顺序（引擎固定，不设兜底）：
+
+1. 排除条件不成立的出口；
+2. 剩下的按 `weight` 加权随机（权重必须 > 0）；
+3. 没有可用出口，或可用权重全 ≤ 0 ⇒ **内容错误**：打 Error 日志并强制结束，不自动选一条。
+
+**载入期校验**：同一模块的 `exits` 不能全部 `weight <= 0`；全 0 直接 Error，不等到运行期。
 
 ⚠️ 出口只在**本模块完成过一次玩家动作后**才参与求值（`ResponseLocked == true`）。
+⚠️ 结束必须走显式 `"to": "END-end"` 出口；`exits: []` 不再表示“正常结束”。
+⚠️ 旧 `next` / `to:null` / `fallback` 已删除；写了载入 Error，新内容不要再用。
 
 #### 2.4.2 结算栏 `offers`
 
@@ -179,27 +187,40 @@ EventStory（剧情）
 > **不写就没有任何临时牌**（全局 `ResponseActionCards` 池已删掉，不再有隐式兜底）。
 > 没写的 `demand` 在 `载入并校验全部剧情` 里会报 Warning。
 
-#### 2.4.4 时间消耗 `timeCostMinutes`
+#### 2.4.4 时间消耗
 
-| 规则 | 说明 |
-|---|---|
-| 只写非入口模块 | `entryModuleId` 指向的**入口模块必须 0 / 不写**；写了 `> 0` 载入直接 **Error** |
-| 为什么 | 移动系统已经在 `StartChain` 之前推进了路上时间；入口节点是“到达后看到的东西”，再扣一次就是双记账 |
-| 何时扣 | 进入该模块时扣（入口模块永远不扣） |
-| 单位 | 游戏分钟，整数，≥ 0；不设上限 |
-| 显示 | 事件卡/出口按钮**不显示**耗时，只写日志 |
-
-示例（入口模块不写，后续节点写 15）：
+**推荐写法：普通 buffer + `applyTime`（已实现）**
 
 ```json
-"modules": [
-  { "id": 1, "kind": "node", "card": "card_arrive", "exits": [{ "to": 2 }] },
-  { "id": 2, "kind": "node", "card": "card_bush", "timeCostMinutes": 15, "exits": [] }
+"varsInt": { "timeCost": 0 },
+"onResolve": [
+  { "set": "module.timeCost", "value": 10 },
+  { "set": "module.timeCost", "op": "add", "value": 20, "when": "slot0 == card_heavy_pick" },
+  { "applyTime": "module.timeCost" }
 ]
 ```
 
-> ✅ 字段已接入：载入器会读取；入口模块写非 0 会直接载入失败。
-> 事件卡/出口按钮不显示耗时，只写 `[Events]` 日志。
+| 规则 | 说明 |
+|---|---|
+| buffer | `module.*` / `story.*` 的 **int** 变量，必须在 `varsInt` 声明 |
+| 中途计算 | 普通 `set` / `add`；`module.*` 进模块重建，适合本次回应的临时耗时 |
+| `applyTime` | 唯一新增语法；一个 effect 数组最多一条；数组末尾读最终值、提交一次 |
+| 入口模块例外 | 入口模块的 `onEnter` **不允许** `applyTime`（移动已在到达前扣过路上时间） |
+| 按牌不同 | 用 `when`：`slot0 == card_heavy_pick` 等 |
+| 按出口不同 | 写在 `onTake` |
+| 显示 | 事件卡/出口按钮**不显示**耗时，只写日志 |
+
+示例（按回应扣不同时间，基础 10 + 重工具 20）：
+
+```json
+"onResolve": [
+  { "set": "module.timeCost", "value": 10 },
+  { "set": "module.timeCost", "op": "add", "value": 20, "when": "slot0 == card_heavy_pick" },
+  { "applyTime": "module.timeCost" }
+]
+```
+
+**`timeCostMinutes` 已删除**：写旧字段 → 载入 Error。进入耗时改成 `onEnter` 里的 buffer + `applyTime`，不再有兼容写法。
 
 ### 2.5 effect（**唯一**能改状态的东西）
 
@@ -207,10 +228,14 @@ EventStory（剧情）
 
 | 字段 | 说明 |
 |---|---|
-| `set` | string ✅ 目标：`story.xxx` / `module.xxx`（**已在 vars 里声明**），或 `char.xxx`（见 §2.5.1） |
-| `op` | 可选：`set`（默认）/ `add`。**只对 `char.*` 有效**；`story.*` / `module.*` 上写 op 会载入报 Error |
+| `set` | string ✅ 目标：`story.xxx` / `module.xxx`（**已在 vars 里声明**）、`char.xxx`（见 §2.5.1）。未声明的 `story.*` / `module.*` 不会自动创建，载入 Error |
+| `op` | 可选：`set`（默认）/ `add`。`add` 可用于 `char.*` 和 `varsInt` 里的 int buffer；字符串 / story/module 的字符串变量不能 `add` |
 | `value` | 字面量：`true` / `false` / `12` / `"文本"`；`char.*` **只接受整数**（`"-15"` 可以，`"-1.5"` 不行） |
+| `applyTime` | string：把哪个 `module.*` / `story.*` int buffer 的值应用为推进时间；一个数组最多一条 |
 | `when` | 可选条件；不成立就跳过这一条 |
+
+> ⚠️ `char.*` 的 `add`、`story/module` 的 int buffer `add`、`applyTime` 已接入；
+> `timeCostMinutes` 已删除；新内容只写 buffer + `applyTime`。
 
 #### 2.5.1 改角色数值（`char.*`）
 
@@ -280,7 +305,7 @@ Advance
   { "set": "module.sawBoar", "value": true }
 ],
 "exits": [
-  { "to": 2, "when": "slot0 == \"action_rest\"",
+  { "to": "NOD-next", "when": "slot0 == \"action_rest\"",
     "onTake": [ { "set": "story.hunted", "value": true } ] }
 ],
 "onResolve": [
@@ -302,7 +327,7 @@ Advance
 
 - 引擎**没有**自动把 `sysCard` / `slot{n}` / `pickedCount` 写成 module 寄存器；这些值现在**只能在条件里读**，不能当变量再被 effect 读。
 - 没有 `onExit` / `onFinish`；链尾不兜底发奖。
-- `canRewind` 字段存在但未实现。
+- `canRewind` 字段已删除；旧 JSON 写了会被忽略。
 
 ### 2.6 条件表达式（`when`，effect 用的也是 `when`）
 
@@ -323,7 +348,7 @@ Advance
 
 ### 2.7 自检（写完必跑）
 `Snowrail → 载入并校验全部剧情`：**0 error 才算可用**。
-Warning 也要看一眼（尤其是"引用了未接入的 g.xxx"和"所有出口都带条件却没有兜底"）。
+Warning 也要看一眼（尤其是"引用了未接入的 g.xxx"和"所有出口都带条件、运行时可能没有可用出口"）。
 
 ---
 

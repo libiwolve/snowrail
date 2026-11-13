@@ -147,9 +147,10 @@ namespace Snowrail.Events
 
             module.Id = id;
             module.Label = Str(m, "label", where, errors);
-            module.CanRewind = BoolOpt(m, "canRewind", where, errors) ?? false;
-            module.TimeCostMinutes = IntOpt(m, "timeCostMinutes", where, errors) ?? 0;
             module.Vars = ParseVarSet(m, where, errors);
+
+            if (m["timeCostMinutes"] != null)
+                errors.Add($"{where}.timeCostMinutes：字段已删除；进入耗时改用 onEnter 的 buffer + applyTime。");
             module.OnEnter = ParseEffects(m["onEnter"] as JArray, where + ".onEnter", errors);
             module.OnResolve = ParseEffects(m["onResolve"] as JArray, where + ".onResolve", errors);
             module.Exits = ParseExits(m, where, errors);
@@ -168,17 +169,15 @@ namespace Snowrail.Events
         {
             var exits = new List<ModuleExit>();
             JArray array = m["exits"] as JArray;
-            string next = Str(m, "next", where, errors);
 
-            // 语法糖："next": "NOD-xxx" 等价于一条无条件出口
+            if (m["next"] != null)
+                errors.Add($"{where}：next 已删除；所有转移写 exits，结束写 to:\"END-end\"。");
+
             if (array == null || array.Count == 0)
             {
-                if (!string.IsNullOrEmpty(next)) exits.Add(new ModuleExit { ToModuleId = next });
+                errors.Add($"{where}：缺少 exits（每个模块至少一条出口；结束写 to:\"END-end\"）。");
                 return exits;
             }
-
-            if (!string.IsNullOrEmpty(next))
-                errors.Add($"{where}：next 与 exits 不能同时写（next 只是单出口的简写）。");
 
             for (int i = 0; i < array.Count; i++)
             {
@@ -189,15 +188,18 @@ namespace Snowrail.Events
                     continue;
                 }
 
-                // ★ to 允许为空：= 这条出口直接结束事件（例如「离开」）
                 string to = Str(o, "to", ew, errors);
+                if (string.IsNullOrEmpty(to))
+                    errors.Add($"{ew}.to：不能为空；结束写 \"END-end\"。");
+
+                if (o["fallback"] != null || o["isFallback"] != null)
+                    errors.Add($"{ew}：fallback 已删除；不要设兜底，所有出口都必须显式。");
 
                 exits.Add(new ModuleExit
                 {
                     ToModuleId = to,
                     Label = Str(o, "label", ew, errors),
                     Weight = FloatOpt(o, "weight", ew, errors) ?? 1f,
-                    IsFallback = BoolOpt(o, "fallback", ew, errors) ?? false,
                     Condition = Str(o, "when", ew, errors),
                     OnTake = ParseEffects(o["onTake"] as JArray, ew + ".onTake", errors),
                 });
@@ -225,17 +227,28 @@ namespace Snowrail.Events
                 }
 
                 string key = Str(o, "set", ew, errors);
-                if (string.IsNullOrEmpty(key))
-                    errors.Add($"{ew}：缺少 set（写到哪个变量，形如 story.xxx / module.xxx）。");
+                string applyTime = Str(o, "applyTime", ew, errors);
+                string op = Str(o, "op", ew, errors);
+                string value = LiteralString(o["value"], ew, errors);
+                string when = Str(o, "when", ew, errors);
+
+                if (string.IsNullOrEmpty(applyTime))
+                {
+                    if (string.IsNullOrEmpty(key))
+                        errors.Add($"{ew}：缺少 set（写到哪个变量，形如 story.xxx / module.xxx）。");
+                }
+                else if (!string.IsNullOrEmpty(key) || !string.IsNullOrEmpty(op) || value != null)
+                {
+                    errors.Add($"{ew}：applyTime 不能和 set/op/value 同条。");
+                }
 
                 effects.Add(new EventEffect
                 {
                     Key = key,
-                    // op 不写 = set：默认值只在 EventStateTargets.TryParseOp 里定义一处，
-                    // 这里保持原样（null），不复制第二份默认语义。
-                    Op = Str(o, "op", ew, errors),
-                    Value = LiteralString(o["value"], ew, errors),
-                    Condition = Str(o, "when", ew, errors),
+                    Op = op,
+                    Value = value,
+                    ApplyTime = applyTime,
+                    Condition = when,
                 });
             }
 
