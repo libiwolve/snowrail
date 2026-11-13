@@ -12,12 +12,12 @@
 //   · 不读 Time / Random（随机值由调用方传进来 → 可重现、可断言）
 //   · 不持有事件列表、不记 TTL / 焦点（那些是 EventSystem 的事）
 //
-// 【P0 阶段的两处空档（故意的）】
-//   1. **条件求值**还没接（EventExpression 排在 P1）。`ConditionEvaluator` 为 null 时，
-//      带条件的出口一律判"不可走"，并在 BlockedReason 里直说"条件求值未接入（P1）"。
-//   2. **效果执行**（OnEnter / OnResolve / OnTake）还没接（Vars 运行期排在 P1）。
-//      目前只在走过出口时记日志，不写状态。
-//   两处都留了明确的挂点，P1 接上时不需要改这里的流程。
+// 【为什么不直接用 Unity / Core】本层要能脱离引擎单测，所以外部能力一律靠委托注入：
+//   · ConditionEvaluator —— 条件求值（EventSystem 接 EventExpression）
+//   · StateApplier / StateCommitted —— char.* 效果写进 GameState，并在数组跑完后通知 UI
+//     （前者每条效果调一次；后者每个数组一次，由实现方负责发 GameEvents）
+//   · Warn —— 诊断输出（EventSystem 注入 Debug.LogWarning）
+//   为 null 时的行为：条件出口一律"不可走"；char.* 效果报警后跳过；Warn 为空就静默。
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -70,9 +70,29 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 条件求值器：输入一段表达式，返回真假。
-        /// ★ P1 接 EventExpression；为 null 时"带条件的出口"一律判不可走。
+        /// ★ 由 EventSystem 接 EventExpression；为 null 时"带条件的出口"一律判不可走。
         /// </summary>
         public Func<string, StoryRuntime, bool> ConditionEvaluator;
+
+        /// <summary>
+        /// 把一条 <c>char.*</c> 效果写进 GameState。返回 true = 已处理（做完了该做的事）。
+        /// ★ 由 EventSystem 实现；本层不引用 Core / UnityEngine。
+        /// 返回 false 或未注入 ⇒ 引擎按"目标不认识"报警并跳过。
+        /// </summary>
+        public Func<EventEffect, StoryRuntime, bool> StateApplier;
+
+        /// <summary>
+        /// 一个效果数组跑完（且至少有一条 <c>char.*</c> 效果生效）时调一次。
+        /// ★ 用来通知 UI（GameEvents.CharacterChanged），避免"10 条效果重画 10 次"。
+        /// 与 <see cref="StateApplier"/> 分开放，就是为了让"一次动作一次刷新"由引擎保证。
+        /// </summary>
+        public Action StateCommitted;
+
+        /// <summary>
+        /// 诊断输出（拼错的 key、没声明的变量…）。由 EventSystem 注入 Debug.LogWarning。
+        /// ★ 不直接调 Debug：本层保持纯 C#，能脱离引擎单测。
+        /// </summary>
+        public Action<string> Warn;
 
         /// <summary>读这条事件允许走多少步（剧情自己定，缺省兜底）。</summary>
         public static int MaxStepsOf(StoryRuntime runtime)
@@ -426,13 +446,16 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 按数组顺序执行效果，<b>后者覆盖前者</b>（JSON 里的先后就是语义）。
-        /// · 目标必须是已声明的 <c>story.xxx</c> / <c>module.xxx</c>（Validator 已保证）
-        /// · 按目标变量类型写入：整数表收 true/false(=1/0) 与整数；字符串表收原文
-        /// · 带条件的效果：条件不成立就跳过（条件求值未接入 ⇒ 跳过）
+        /// · <c>story.xxx</c> / <c>module.xxx</c>：写事件自己的变量表（Validator 已保证声明过）
+        /// · <c>char.xxx</c>：交给 <see cref="StateApplier"/>（白名单在 EventStateTargets）
+        /// · 认不出的目标 / 没声明的变量：报警，**不再静默跳过**
+        /// · 带条件的效果：条件不成立就跳过
         /// </summary>
         private void ApplyEffects(List<EventEffect> effects, StoryRuntime runtime)
         {
             if (effects == null || effects.Count == 0 || runtime == null) return;
+
+            bool stateApplied = false;
 
             for (int i = 0; i < effects.Count; i++)
             {
@@ -446,7 +469,11 @@ namespace Snowrail.Events
                 }
 
                 int dot = effect.Key.IndexOf('.');
-                if (dot <= 0) continue;
+                if (dot <= 0)
+                {
+                    Warn?.Invoke($"[Events] 效果目标没有前缀：{effect.Key}");
+                    continue;
+                }
 
                 string scope = effect.Key.Substring(0, dot);
                 string name = effect.Key.Substring(dot + 1);
@@ -454,17 +481,37 @@ namespace Snowrail.Events
                 VarSet table = scope == "story" ? runtime.StoryVars
                              : scope == "module" ? runtime.ModuleVars
                              : null;
-                if (table == null || !table.Contains(name)) continue;
 
-                if (table.Int.ContainsKey(name))
+                if (table != null)
                 {
-                    if (TryParseInt(effect.Value, out int iv)) table.SetInt(name, iv);
+                    if (!table.Contains(name))
+                    {
+                        // 载入期 Validator 已经拦过；走到这里说明是运行期绕过了校验。
+                        Warn?.Invoke($"[Events] 变量没声明：{effect.Key}");
+                        continue;
+                    }
+
+                    if (table.Int.ContainsKey(name))
+                    {
+                        if (TryParseInt(effect.Value, out int iv)) table.SetInt(name, iv);
+                    }
+                    else
+                    {
+                        table.SetStr(name, effect.Value ?? string.Empty);
+                    }
+                }
+                else if (StateApplier != null && StateApplier(effect, runtime))
+                {
+                    stateApplied = true;
                 }
                 else
                 {
-                    table.SetStr(name, effect.Value ?? string.Empty);
+                    Warn?.Invoke($"[Events] 效果目标不认识：{effect.Key}");
                 }
             }
+
+            // ★ 一个数组跑完只通知一次：10 条效果不该让 HUD 重画 10 次。
+            if (stateApplied) StateCommitted?.Invoke();
         }
 
         private static bool TryParseInt(string raw, out int value)

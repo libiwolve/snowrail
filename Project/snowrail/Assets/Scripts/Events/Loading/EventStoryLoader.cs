@@ -230,6 +230,9 @@ namespace Snowrail.Events
                 effects.Add(new EventEffect
                 {
                     Key = key,
+                    // op 不写 = set：默认值只在 EventStateTargets.TryParseOp 里定义一处，
+                    // 这里保持原样（null），不复制第二份默认语义。
+                    Op = Str(o, "op", ew, errors),
                     Value = LiteralString(o["value"], ew, errors),
                     Condition = Str(o, "when", ew, errors),
                 });

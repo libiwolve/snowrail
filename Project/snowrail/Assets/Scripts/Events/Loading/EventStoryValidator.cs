@@ -432,15 +432,27 @@ namespace Snowrail.Events
                 return;
             }
 
-            // C2：引用了还没接入的 g.xxx ⇒ 恒不成立。不阻断载入（允许先写内容后接系统），但绝不静默。
+            // C2：引用了还没接入的全局 key ⇒ 恒不成立。不阻断载入（允许先写内容后接系统），但绝不静默。
             for (int i = 0; i < expression.Paths.Count; i++)
             {
                 string path = expression.Paths[i];
-                if (path == null || !path.StartsWith("g.", StringComparison.Ordinal)) continue;
+                if (path == null) continue;
 
-                string key = path.Substring(2);
-                if (!EventExpression.IsKnownGlobalKey(key))
-                    report.Warning($"{where}：条件里的 {path} 还没接入 —— 这条条件现在恒不成立。");
+                // g.xxx —— 世界快照
+                if (path.StartsWith("g.", StringComparison.Ordinal))
+                {
+                    string key = path.Substring(2);
+                    if (!EventExpression.IsKnownGlobalKey(key))
+                        report.Warning($"{where}：条件里的 {path} 还没接入 —— 这条条件现在恒不成立。");
+                    continue;
+                }
+
+                // char.xxx —— 角色数值（与写侧共用 EventStateTargets 白名单）
+                if (EventStateTargets.IsStateKey(path) && !EventStateTargets.TryResolve(path, out _))
+                {
+                    report.Warning($"{where}：条件里的 {path} 不是已接入的角色字段" +
+                                   $"（可用：{EventStateTargets.DescribeFields()}）—— 这条条件现在恒不成立。");
+                }
             }
         }
 
@@ -462,14 +474,31 @@ namespace Snowrail.Events
                 }
 
                 string ew = $"{where}[{i}]";
-                ValidateCondition(effect.Condition, ew + ".if", report);
+                ValidateCondition(effect.Condition, ew + ".when", report);
 
                 string key = effect.Key;
                 if (string.IsNullOrEmpty(key)) continue;   // Loader 已经报过
 
+                // ★ char.* 是第一类目标：必须先分流，
+                //   否则会被下面「必须以 story. / module. 开头」误报成前缀错误。
+                if (EventStateTargets.IsStateKey(key))
+                {
+                    ValidateStateEffect(effect, ew, report);
+                    continue;
+                }
+
                 if (!TrySplitScope(key, out bool isStory, out string name))
                 {
-                    report.Error($"{ew}.set：必须以 story. 或 module. 开头（实际「{key}」）。");
+                    report.Error($"{ew}.set：必须以 story. / module. / char. 开头（实际「{key}」）。");
+                    continue;
+                }
+
+                // story.* / module.* 的语义是"按顺序覆盖"，本来就没有增量。
+                // 写了 op 说明内容作者以为能 add —— 静默忽略就是最难查的那种 bug。
+                if (!string.IsNullOrEmpty(effect.Op))
+                {
+                    report.Error($"{ew}.op：story. / module. 不支持 op（只有 char.* 能用 add）。" +
+                                 "要做算术就多写几条、靠顺序覆盖。");
                     continue;
                 }
 
@@ -489,6 +518,32 @@ namespace Snowrail.Events
                     report.Error($"{ew}：变量「{name}」是字符串类型，但 value 写的是数字/布尔。");
                 else if (!valueIsNumeric && effect.Value != null && table.Int.ContainsKey(name))
                     report.Error($"{ew}：变量「{name}」是整数类型，但 value 写的是字符串。");
+            }
+        }
+
+        /// <summary>
+        /// char.* 的三项校验：字段名 / op / value。
+        /// ★ 三处都与 EventStateTargets 共用同一份定义，避免"校验放行、运行时认不出"。
+        /// </summary>
+        private static void ValidateStateEffect(EventEffect effect, string ew, ValidationReport report)
+        {
+            if (!EventStateTargets.TryResolve(effect.Key, out _))
+            {
+                report.Error($"{ew}.set：char. 后面只能是 {EventStateTargets.DescribeFields()}" +
+                             $"（实际「{effect.Key}」）。");
+                return;
+            }
+
+            if (!EventStateTargets.TryParseOp(effect.Op, out _))
+            {
+                report.Error($"{ew}.op：只支持 set / add（实际「{effect.Op}」）。");
+                return;
+            }
+
+            // value 缺失 / 类型不支持时 Loader 已经报过，这里不重复报
+            if (effect.Value != null && !EventStateTargets.TryParseInteger(effect.Value, out _))
+            {
+                report.Error($"{ew}.value：char.* 只接受整数（实际「{effect.Value}」）。");
             }
         }
 

@@ -184,9 +184,38 @@ EventStory（剧情）
 
 | 字段 | 说明 |
 |---|---|
-| `set` | string ✅ 目标：`story.xxx` 或 `module.xxx`，且**已在 vars 里声明** |
-| `value` | 字面量：`true` / `false` / `12` / `"文本"` |
+| `set` | string ✅ 目标：`story.xxx` / `module.xxx`（**已在 vars 里声明**），或 `char.xxx`（见 §2.5.1） |
+| `op` | 可选：`set`（默认）/ `add`。**只对 `char.*` 有效**；`story.*` / `module.*` 上写 op 会载入报 Error |
+| `value` | 字面量：`true` / `false` / `12` / `"文本"`；`char.*` **只接受整数**（`"-15"` 可以，`"-1.5"` 不行） |
 | `when` | 可选条件；不成立就跳过这一条 |
+
+#### 2.5.1 改角色数值（`char.*`）
+
+`char.*` 写的是**玩家当前操控的角色**（`GameState.ControlledCharacter`），不是事件变量 ——
+事件结束不会还原。只有这 5 个字段，写入自动夹到区间（超界静默夹取，不报错）：
+
+| 字段 | 含义 | 区间 |
+|---|---|---|
+| `char.health` | 生命 | 0–100 |
+| `char.satiety` | 饱食度 | 0–100 |
+| `char.hydration` | 水分 | 0–100 |
+| `char.bodyTemperature` | 体温（℃） | 0–40 |
+| `char.spirit` | 精神 | 0–100 |
+
+- `op` 省略 = `set`（覆盖）；`add` = 在原值上加减。不支持 `mul` / `clamp`。
+- `value` 必须是整数（体温也是整数：`add -3` = 降 3 度，`-0.5` 载入报 Error）。
+- 作用对象固定是玩家，不能写 `char:<id>.xxx` 指定别人。
+- 条件里也能读（见 §2.6），例如 `char.bodyTemperature < 30`。
+- 生命或体温归零 = 死亡；事件系统只负责写数值并发通知，不负责"死之后怎么办"。
+- 本版**不支持** `char.coldResistance`，也不支持改 `world.*`（时刻 / 天气 / 室外温度）。
+
+```json
+"onResolve": [
+  { "set": "char.satiety", "op": "add", "value": "-15" },
+  { "set": "char.bodyTemperature", "op": "add", "value": "-3",
+    "when": "g.region == \"Wilderness\"" }
+]
+```
 
 #### 三个执行点（时间线）
 
@@ -217,7 +246,8 @@ Advance
 1. 同一数组**按顺序**执行，**后者覆盖前者** —— 这就是用"分档 key"当计数器的方式。
 2. 类型由**目标变量**决定：int 表收 `true/false`（=1/0）与整数；str 表收原文。
 3. 目标未声明 / 类型不匹配 ⇒ **载入阶段就报 Error，整份剧情丢弃**（不允许默默写不进去）。
-4. `value` 只能是字面量，**不能写表达式**（`"module.a + 1"` 不成立）。要算术就多分几档、用顺序覆盖实现。
+4. `value` 只能是字面量，**不能写表达式**（`"module.a + 1"` 不成立）。`story.*` / `module.*` 要算术就多分几档、用顺序覆盖实现；
+   **例外**：`char.*` 用 `op: "add"` 做增减。
 5. 带 `when` 的 effect：条件不成立就跳过；条件写错 ⇒ 载入报 Error。
 
 #### 写法示例
@@ -259,10 +289,14 @@ Advance
 | `slot0`、`slotCount` | 槽位里放的卡牌 id（空槽 = 空串）、槽位总数（只在 `demand` 有意义） |
 | `pickedCount` | 本模块玩家选择数（demand = 放了几张 / settlement = 选了几张） |
 | `g.region` / `g.terrain` / `g.hour` / `g.hand` | 世界快照；`"card_x" in g.hand` 表示"手上有这张牌" |
+| `char.health` / `char.satiety` / `char.hydration` / `char.bodyTemperature` / `char.spirit` | 玩家当前状态，**整数**；例 `char.bodyTemperature < 30` |
+
+★ `char.*` 读出来是整数（**向下取整**）：`char.x < N` 与真实值一致，`char.x <= N` 会宽一档
+（34.9 也算 `<= 34`）。要表达"跌破"请用 `<`。
 
 运算符：`== != < <= > >=`、`&& || !`、`+ - * / %`、`in` / `not in`、括号。
 **禁止**赋值、方法调用、循环。写法错了 ⇒ 载入报 Error 整份丢弃；
-引用了还没接入的 `g.xxx`（如 `g.injured`）⇒ 载入报 **Warning**，该条件恒不成立。
+引用了还没接入的 `g.xxx`（如 `g.injured`）或写错的 `char.xxx` ⇒ 载入报 **Warning**，该条件恒不成立。
 
 ### 2.7 自检（写完必跑）
 `Snowrail → 载入并校验全部剧情`：**0 error 才算可用**。

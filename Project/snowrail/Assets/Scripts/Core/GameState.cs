@@ -2,6 +2,8 @@
 //  GameState.cs —— ★ 全局变量总表（唯一数据源）
 //  归属：Core（公共骨架）。改字段 = 改契约，改之前先在群里说。
 //  规则：任何人可读；写要经过 GameManager / 各子系统的方法（配套发事件）。
+//  ★ 例外（2026-11-13）：事件效果写角色数值走 EventSystem.ApplyToGameState，
+//    写完发 GameEvents.CharacterChanged —— 同样是"配套发事件"，不是绕过约定。
 //  本文件只依赖 UnityEngine 的 ScriptableObject（卡牌图纸 CardData），其余引擎无关。
 // =============================================================================
 using System;
@@ -129,19 +131,19 @@ namespace Snowrail.Core
         private int _backpackCapacity;
 
         /// <summary>生命值。不允许为负；降到 0 = 死亡。</summary>
-        public float Health { get => _health; set => _health = StatGuard.NonNegative(value); }
+        public float Health { get => _health; set => _health = StatGuard.Clamp(value, 0f, GameState.MaxStatValue); }
         /// <summary>饱食度。不允许为负；随时间下降，清零后开始扣生命值。</summary>
-        public float Satiety { get => _satiety; set => _satiety = StatGuard.NonNegative(value); }
+        public float Satiety { get => _satiety; set => _satiety = StatGuard.Clamp(value, 0f, GameState.MaxStatValue); }
         /// <summary>饥渴度。不允许为负；随时间下降，清零后开始扣生命值。</summary>
-        public float Hydration { get => _hydration; set => _hydration = StatGuard.NonNegative(value); }
+        public float Hydration { get => _hydration; set => _hydration = StatGuard.Clamp(value, 0f, GameState.MaxStatValue); }
         /// <summary>体温。不允许为负；降到 0 = 死亡。降温速率由 耐寒度 与 外部温度 共同决定。</summary>
-        public float BodyTemperature { get => _bodyTemperature; set => _bodyTemperature = StatGuard.NonNegative(value); }
+        public float BodyTemperature { get => _bodyTemperature; set => _bodyTemperature = StatGuard.Clamp(value, 0f, GameState.MaxBodyTemperature); }
         /// <summary>耐寒度。够就不掉体温，不够按时间掉。</summary>
-        public float ColdResistance { get => _coldResistance; set => _coldResistance = StatGuard.NonNegative(value); }
+        public float ColdResistance { get => _coldResistance; set => _coldResistance = StatGuard.Clamp(value, 0f, GameState.MaxStatValue); }
         /// <summary>精神力。策划书标"待补充"，先占位。</summary>
-        public float Spirit { get => _spirit; set => _spirit = StatGuard.NonNegative(value); }
+        public float Spirit { get => _spirit; set => _spirit = StatGuard.Clamp(value, 0f, GameState.MaxStatValue); }
         /// <summary>背包上限（物品牌作为手牌带出的容量约束，策划书 4.4）。不允许为负。</summary>
-        public int BackpackCapacity { get => _backpackCapacity; set => _backpackCapacity = StatGuard.NonNegative(value); }
+        public int BackpackCapacity { get => _backpackCapacity; set => _backpackCapacity = StatGuard.Clamp(value, 0, GameState.MaxBackpackCapacity); }
 
         /// <summary>是否在车上。外出探险时 = false。</summary>
         public bool IsOnTrain;
@@ -388,6 +390,21 @@ namespace Snowrail.Core
     [Serializable]
     public class GameState
     {
+        /// <summary>生命 / 饱食 / 水分的满值。★ GameState 只存数值不存上限，满值在这里统一约定。</summary>
+        public const float MaxStatValue = 100f;
+
+        /// <summary>正常体温（摄氏度）。剖面 HUD 的体温上限是 40，所以 37 会显示成接近满。</summary>
+        public const float NormalBodyTemperature = 37f;
+
+        /// <summary>体温上限（℃）。与剖面 HUD 体温图标的上限（InteriorHudBuilder 传的 40f）一致。</summary>
+        public const float MaxBodyTemperature = 40f;
+
+        /// <summary>背包容量上限。★ 占位值，等背包系统定了再改（CharacterState 用它夹取）。</summary>
+        public const int MaxBackpackCapacity = 99;
+
+        /// <summary>开局默认角色 id。建角流程接上后由它决定，这里只是临时占位。</summary>
+        public const string DefaultPlayerId = "player";
+
         /// <summary>★ 角色名册（按 id 查）。建角流程填，其余系统只读。</summary>
         public Characters Characters;
 
@@ -418,8 +435,26 @@ namespace Snowrail.Core
         /// </summary>
         public GameState()
         {
-            Characters = new Characters();   // 开局没有角色，由建角流程填
-            ControlledCharacterId = "";
+            Characters = new Characters();
+
+            // ★ 临时默认角色：建角流程（选职业 / 起名）还没做，但剖面 HUD 要有一个具体的人来显示，
+            //   否则四条状态全是 0。建角流程接上后由它替换这里，其余系统不用改。
+            var starter = new CharacterState(
+                id: DefaultPlayerId,
+                displayName: "Player",
+                profession: Profession.Guard,
+                health: MaxStatValue,
+                satiety: MaxStatValue,
+                hydration: MaxStatValue,
+                bodyTemperature: NormalBodyTemperature,
+                coldResistance: 50f,
+                spirit: MaxStatValue,
+                isOnTrain: true,
+                backpackCapacity: 5);
+
+            Characters.Add(starter);
+            ControlledCharacterId = starter.Id;
+
             World = new WorldState(
                 dayCount: 1,
                 hourOfDay: 8f,

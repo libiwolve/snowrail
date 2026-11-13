@@ -13,14 +13,25 @@
 // 【Key 的前缀决定写哪张表】
 //   story.xxx  → 剧情级（跨模块，活全程）
 //   module.xxx → 模块级（当前模块的寄存器）
+//   char.xxx   → 玩家角色数值，写进 GameState（白名单见 EventStateTargets）
 // =============================================================================
 namespace Snowrail.Events
 {
     /// <summary>一条赋值效果：「可选的 when 条件」+「set 目标」+「value」。</summary>
     public sealed class EventEffect
     {
-        /// <summary>写哪个变量。形如 <c>story.hpHigh</c> / <c>module.fled</c>。</summary>
+        /// <summary>
+        /// 写哪个变量。形如 <c>story.hpHigh</c> / <c>module.fled</c> / <c>char.satiety</c>。
+        /// ★ <c>char.</c> 前缀走 EventSystem 的 GameState 出口（白名单见 EventStateTargets）。
+        /// </summary>
         public string Key;
+
+        /// <summary>
+        /// 写入方式：<c>set</c>（默认，省略即此）/ <c>add</c>。
+        /// ★ 只对 <c>char.*</c> 有效；<c>story.*</c> / <c>module.*</c> 上写 op 会被校验器拒绝
+        /// （它们的语义是"顺序覆盖"，不需要增量）。
+        /// </summary>
+        public string Op;
 
         /// <summary>
         /// 值（字面量，JSON 里写 <c>true</c> / <c>12</c> / <c>"card_x"</c>）。
