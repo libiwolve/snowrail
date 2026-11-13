@@ -100,6 +100,10 @@ namespace Snowrail.UI
             text += $"{hour:00}:{minute:00}";
             if (_showWeather) text += $"   {WeatherName(world.Weather)}";
 
+            // 方便确认当前是自动/手动/暂停
+            string mode = !manager.IsAuto ? "手动" : manager.IsPaused ? "自动（暂停）" : "自动";
+            text += $"   [{mode}]";
+
             return text;
         }
 

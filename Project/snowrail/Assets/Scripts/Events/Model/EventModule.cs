@@ -60,6 +60,12 @@ namespace Snowrail.Events
         public List<EventEffect> OnResolve = new List<EventEffect>();
 
         /// <summary>
+        /// 进入本模块时消耗的游戏分钟数（0 = 不耗时）。
+        /// ★ 入口模块必须为 0：移动系统已经在到达前推进了路上时间，入口再扣就是双记账。
+        /// </summary>
+        public int TimeCostMinutes;
+
+        /// <summary>
         /// 本模块自己的寄存器**声明与初值**。
         /// ★ 运行期不会写这里 —— 进模块时复制一份到 EventRuntime.ModuleVars。
         /// </summary>

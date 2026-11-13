@@ -212,6 +212,13 @@ namespace Snowrail.Events
         private static void ValidateModule(EventStory story, EventModule module, string where,
                                            CardCatalog cards, ValidationReport report)
         {
+            if (module.TimeCostMinutes < 0)
+                report.Error($"{where}.timeCostMinutes：不能为负（当前 {module.TimeCostMinutes}）。");
+
+            if (module.TimeCostMinutes > 0 && ReferenceEquals(module, story.Entry))
+                report.Error($"{where}.timeCostMinutes：入口模块不能有耗时（当前 {module.TimeCostMinutes} 分钟）。" +
+                             "移动系统已经在到达前推进了路上时间，入口再扣就是双记账；把它改成 0 或删掉。");
+
             switch (module)
             {
                 case EventNode node:

@@ -250,16 +250,19 @@ namespace Snowrail.Core
     [Serializable]
     public class WorldState
     {
-        private int _dayCount;
-        private float _hourOfDay;
+        private int _totalMinutes;
 
-        /// <summary>第几天（从 1 开始，展示用）。至少为 1。</summary>
-        public int DayCount { get => _dayCount; set => _dayCount = StatGuard.AtLeastOne(value); }
         /// <summary>
-        /// 当天时刻，0~24。列车行驶时一直流动（比例待定）。
-        /// 不允许为负；上限**不裁剪**，跨天由时钟自己减 24（见 GameManager.AdvanceOneMinute）。
+        /// 游戏时间权威：从第 1 天 00:00 起累计的游戏分钟数（int，避免 float 累加漂移）。
+        /// DayCount / HourOfDay 都由它派生。
         /// </summary>
-        public float HourOfDay { get => _hourOfDay; set => _hourOfDay = StatGuard.NonNegative(value); }
+        public int TotalMinutes { get => _totalMinutes; set => _totalMinutes = StatGuard.NonNegative(value); }
+
+        /// <summary>第几天（从 1 开始，展示用）。由 TotalMinutes 派生。</summary>
+        public int DayCount => TotalMinutes / 1440 + 1;
+
+        /// <summary>当天时刻，0~24。由 TotalMinutes 派生，恒在 [0, 24)。</summary>
+        public float HourOfDay => (TotalMinutes % 1440) / 60f;
 
         public WeatherType Weather;
         /// <summary>外部温度（℃）。影响体温下降速率。★ 这个允许为负（零下），不做下限保护。</summary>
@@ -271,11 +274,10 @@ namespace Snowrail.Core
         public RegionType CurrentRegion;
 
         /// <summary>★ 显式传全参数（没有默认值）。</summary>
-        public WorldState(int dayCount, float hourOfDay, WeatherType weather, float outsideTemperature,
+        public WorldState(int totalMinutes, WeatherType weather, float outsideTemperature,
                           HexCoord currentHex, RegionType currentRegion)
         {
-            DayCount = dayCount;
-            HourOfDay = hourOfDay;
+            TotalMinutes = totalMinutes;
             Weather = weather;
             OutsideTemperature = outsideTemperature;
             CurrentHex = currentHex;
@@ -456,8 +458,7 @@ namespace Snowrail.Core
             ControlledCharacterId = starter.Id;
 
             World = new WorldState(
-                dayCount: 1,
-                hourOfDay: 8f,
+                totalMinutes: 480,   // 第 1 天 08:00
                 weather: WeatherType.LightSnow,
                 outsideTemperature: -30f,
                 currentHex: HexCoord.Zero,

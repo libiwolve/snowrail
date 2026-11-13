@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using Snowrail.Events;      // 事件系统（2026-10-20 起由本类直接挂上）
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Snowrail.Core
 {
@@ -27,8 +28,8 @@ namespace Snowrail.Core
         [Tooltip("现实 1 秒 = 游戏内多少分钟。列车行驶时时钟一直流动（比例待定，先给 1）。")]
         [SerializeField] private float _gameMinutesPerRealSecond = 1f;
 
-        [Tooltip("时钟是否在走。外出探险时可能想暂停主时钟，由 Exploration 系统自行控制。")]
-        [SerializeField] private bool _timeFlowing = true;
+        [Tooltip("自动推进开关：沙盘/车厢 true，探险 false；由场景策略切换。")]
+        [SerializeField] private bool _isAuto = true;
 
         [Header("子系统（把各子系统实现 IGameSystem 的组件拖到这里）")]
         [Tooltip("也可以让子系统自己在 Start() 里调 GameManager.Instance.RegisterSystem(this)")]
@@ -40,14 +41,25 @@ namespace Snowrail.Core
         /// <summary>★ 全局变量总表。谁都能读；写要走各自系统的方法。</summary>
         public GameState State { get; private set; }
 
-        public bool TimeFlowing
-        {
-            get => _timeFlowing;
-            set => _timeFlowing = value;
-        }
+        /// <summary>自动推进开关：true = 沙盘/车厢，false = 探险。</summary>
+        public bool IsAuto => _isAuto;
+
+        /// <summary>暂停：有任一 reason，或无 reason 的全局暂停。</summary>
+        public bool IsPaused => _pauseAll || _pauseReasons.Count > 0;
+
+        /// <summary>综合状态：只有“自动 且 未暂停”才会自动走。</summary>
+        public bool IsTimeFlowing => IsAuto && !IsPaused;
+
+        /// <summary>旧接口：已废弃，等价于 <see cref="IsTimeFlowing"/>；不要写。</summary>
+        [System.Obsolete("Use IsTimeFlowing / IsAuto / IsPaused")]
+        public bool TimeFlowing => IsTimeFlowing;
 
         private readonly List<IGameSystem> _registered = new List<IGameSystem>();
         private float _minuteAccumulator;
+        private bool _advancingMinutes;
+
+        private bool _pauseAll;
+        private readonly HashSet<string> _pauseReasons = new HashSet<string>();
 
         // Core 自带的两个系统：由本类在 Awake 里 AddComponent 挂到 [GameManager] 物体上
         // （它们是 MonoBehaviour，需要自己的 Update 驱动转场 / 建 UI 层）。
@@ -116,6 +128,22 @@ namespace Snowrail.Core
             RegisterSystem(_eventSystem);
 
             RunBootCallbacks();
+        }
+
+        private void Start()
+        {
+            // GameManager 在 BeforeSceneLoad 由 AutoBoot 创建，Start 时场景已经加载好。
+            // 直接开场景 Play 时也要按场景切 IsAuto；正常切场景由 SetScene 负责。
+            var active = SceneManager.GetActiveScene();
+            if (GameSceneCatalog.TryGetSceneId(active.name, out var sceneId))
+            {
+                ApplyScenePolicy(sceneId);
+            }
+            else
+            {
+                SetAuto(true, "未知场景默认自动");
+                Debug.LogWarning($"[GameManager] 场景「{active.name}」没有登记在 GameSceneCatalog 里，时间按 Auto 处理。");
+            }
         }
 
         private void OnDestroy()
@@ -224,11 +252,11 @@ namespace Snowrail.Core
 
         private void Update()
         {
-            if (_timeFlowing) TickTime(Time.deltaTime);
+            if (IsAuto && !IsPaused) TickTime(Time.deltaTime);
         }
 
-        /// <summary>推进时钟。由 Update 调用；测试或特殊流程也可以手动调。</summary>
-        public void TickTime(float realSeconds)
+        /// <summary>推进时钟。只允许 Update 走现实秒这条路；外部要加时间请用 AdvanceMinutes。</summary>
+        private void TickTime(float realSeconds)
         {
             if (realSeconds <= 0f) return;
 
@@ -243,16 +271,40 @@ namespace Snowrail.Core
             }
         }
 
+        /// <summary>
+        /// 显式推进 N 个游戏分钟（事件节点/移动/调试都走这里）。
+        /// ★ 不受 IsAuto / IsPaused 影响；不设上限；每分钟广播一次 TimeAdvanced。
+        /// </summary>
+        public int AdvanceMinutes(int minutes)
+        {
+            if (minutes <= 0) return 0;
+
+            if (_advancingMinutes)
+            {
+                Debug.LogWarning("[GameManager] AdvanceMinutes 在 TimeAdvanced 回调里被重入，已拒绝。");
+                return 0;
+            }
+
+            _advancingMinutes = true;
+            try
+            {
+                for (int i = 0; i < minutes; i++) AdvanceOneMinute();
+            }
+            finally
+            {
+                _advancingMinutes = false;
+            }
+
+            var w = State.World;
+            Debug.Log($"[GameManager] AdvanceMinutes({minutes}) → 第 {w.DayCount} 天 " +
+                      $"{w.HourOfDay:0.00}h（IsAuto={IsAuto}, IsPaused={IsPaused}）");
+            return minutes;
+        }
+
         private void AdvanceOneMinute()
         {
             var w = State.World;
-            w.HourOfDay += 1f / 60f;
-
-            if (w.HourOfDay >= 24f)
-            {
-                w.HourOfDay -= 24f;
-                w.DayCount++;
-            }
+            w.TotalMinutes++;
 
             GameEvents.RaiseTimeAdvanced(w.DayCount, w.HourOfDay);
 
@@ -267,6 +319,78 @@ namespace Snowrail.Core
         }
 
         // ---------------------------------------------------------------------
+        //  自动 / 暂停
+        // ---------------------------------------------------------------------
+
+        /// <summary>切自动/手动。幂等；变化时广播 AutoChanged。</summary>
+        public void SetAuto(bool isAuto, string reason = null)
+        {
+            if (_isAuto == isAuto) return;
+
+            _isAuto = isAuto;
+            if (!isAuto) _minuteAccumulator = 0f;   // 回来时不要补半分钟
+
+            Debug.Log($"[GameManager] 自动推进 = {isAuto}（{reason ?? "未说明"}）");
+            GameEvents.RaiseAutoChanged(isAuto);
+        }
+
+        /// <summary>
+        /// 暂停/恢复自动时钟（只影响自动 Tick，不影响 AdvanceMinutes）。
+        /// reason 为空：true = 全局暂停；false = 清空全局 + 所有 reason（切场景/兜底）。
+        /// reason 非空：按 reason 记录/移除，支持嵌套。
+        /// </summary>
+        public void SetTimePause(bool paused, string reason = null)
+        {
+            bool wasPaused = IsPaused;
+
+            if (string.IsNullOrEmpty(reason))
+            {
+                if (paused)
+                {
+                    _pauseAll = true;
+                }
+                else
+                {
+                    _pauseAll = false;
+                    _pauseReasons.Clear();
+                }
+            }
+            else if (paused)
+            {
+                _pauseReasons.Add(reason);
+            }
+            else
+            {
+                _pauseReasons.Remove(reason);
+            }
+
+            bool nowPaused = IsPaused;
+            if (nowPaused == wasPaused) return;
+
+            Debug.Log($"[GameManager] 时间暂停 = {nowPaused}（{reason ?? "全局/清空"}）");
+            GameEvents.RaiseTimePausedChanged(nowPaused);
+        }
+
+        private void ApplyScenePolicy(GameSceneId sceneId)
+        {
+            bool auto;
+            switch (sceneId)
+            {
+                case GameSceneId.Exploration:
+                case GameSceneId.BattleTable:
+                case GameSceneId.Settlement:
+                    auto = false;
+                    break;
+
+                default:
+                    auto = true;
+                    break;
+            }
+
+            SetAuto(auto, $"场景 {sceneId}");
+        }
+
+        // ---------------------------------------------------------------------
         //  场景切换
         // ---------------------------------------------------------------------
 
@@ -276,9 +400,13 @@ namespace Snowrail.Core
         /// </summary>
         public void SetScene(GameSceneId target)
         {
+            // 即使 from == target 也要应用一次：读档/直接开场景时可能保留旧的 IsAuto。
+            ApplyScenePolicy(target);
+
             var from = State.CurrentScene;
             if (from == target) return;
 
+            SetTimePause(false);   // 无 reason = 清空全局 + 所有 UI 的暂停
             State.CurrentScene = target;
 
             foreach (var s in _registered)

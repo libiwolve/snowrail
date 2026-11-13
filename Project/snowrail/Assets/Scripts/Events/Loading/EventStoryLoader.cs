@@ -148,6 +148,7 @@ namespace Snowrail.Events
             module.Id = id;
             module.Label = Str(m, "label", where, errors);
             module.CanRewind = BoolOpt(m, "canRewind", where, errors) ?? false;
+            module.TimeCostMinutes = IntOpt(m, "timeCostMinutes", where, errors) ?? 0;
             module.Vars = ParseVarSet(m, where, errors);
             module.OnEnter = ParseEffects(m["onEnter"] as JArray, where + ".onEnter", errors);
             module.OnResolve = ParseEffects(m["onResolve"] as JArray, where + ".onResolve", errors);
