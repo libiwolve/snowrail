@@ -1,31 +1,34 @@
 // =============================================================================
-//  CardModelPrefabBuilder.cs —— 从 Assets/卡牌原型/ 一键生成 3D 卡 Prefab（Editor only）
+//  CardModelPrefabBuilder.cs —— 生成 3D 卡 Prefab（Editor only）
 //  归属：Cards/Editor
-//  设计文档：Assets/Scripts/UI/Plan/2026-11-06-手牌3D化设计.md（阶段 1 + 2）
+//  设计文档：Assets/Scripts/UI/Plan/2026-11-06-手牌3D化设计.md §三·五
 //
-//  ★ 为什么需要这个工具
-//    FBX 的内嵌材质 ShadingModel = Phong ⇒ Unity 会给它套 Standard ⇒ 在 URP 项目里**必粉紫**。
-//    手动一张张重建材质 + 摆正 + 存 Prefab 要重复 8 次，所以写成一次跑完。
+//  ★ 当前入口（2026-11 起）：BuildCommonModelCards()
+//    Tools/Snowrail/卡牌/重建 3D 卡（通用模型 + 各自卡面）
+//    一个 Assets/Cards/Models/CardModel.fbx + 每卡 Assets/Cards/Textures/Faces/<id>_face.png
+//    → 每卡 Prefab Card_<id>.prefab + 正面材质 CardFront_<id>.mat；CardBack/CardEdge 共享。
+//    常规内容一律走这个入口，不要再为每张卡出 FBX。
 //
-//  ★ 生成什么
-//    Assets/Cards/Materials/CardEdge.mat      ← 8 张卡共用的卡边材质（美术只定一个色）
-//    Assets/Cards/Materials/<Name>_face.mat   ← URP/Unlit + face 贴图
-//    Assets/Cards/Materials/<Name>_back.mat   ← URP/Unlit + back 贴图
-//    Assets/Prefabs/Cards/Card_<id>.prefab    ← 结构见下
+//  ★ BuildAll() 是旧的“一卡一 FBX”路径
+//    从 Assets/卡牌原型/ 读每个 FBX，给单卡特例用；常规内容不要用。
+//
+//  ★ 生成什么（当前通用模型路径）
+//    Assets/Cards/Materials/CardFront_<id>.mat  ← URP/Lit + 正面贴图 + 纸感法线
+//    Assets/Cards/Materials/CardBack.mat       ← 所有卡共用
+//    Assets/Cards/Materials/CardEdge.mat       ← 所有卡共用
+//    Assets/Prefabs/Cards/Card_<id>.prefab     ← 同一卡模，只换正面材质
 //
 //    Card_<id>                根（单位变换，代码只动这一层的位置/缩放/Z）
-//    └── Model                ★ localEulerAngles = (-90, 0, 180)
-//        └── <FbxName>        FBX 实例（自带 scale = 100 ⇒ 实际卡高 ≈ 0.09）
+//    └── Model                ★ localEulerAngles = (90, 0, 0)（当前 CardModel.fbx）
+//        └── CardModel        共用卡模实例；builder 量 bounds 后归一化到高 0.09
 //
-//  ★ 为什么要转 (-90, 0, 180)
-//    模型正面朝 -Y、上方朝 +Z（美术给定）。三条边记作 a > b > c（长 > 宽 > 厚）。
-//    摆正后必须满足：a 沿 +Y、ab 面（正面）朝 -Z、c（厚）沿 +Z。这个欧拉角正好满足：
-//      正面 (0,-1,0) → (0,0,-1)   上方/a 边 (0,0,1) → (0,1,0)   厚度 c: Y → Z
-//    旋转加在 Model 这一层，FBX 自己的 scale=100 不受影响。
+//  ★ 为什么当前是 (90, 0, 0)
+//    当前 CardModel.fbx 高度在 Z、厚度在 Y；绕 X +90° 把高度转到 Y、正面朝 -Z。
+//    旧 RockPile.fbx 的 (-90, 0, 180) 只适用于旧“一卡一 FBX”路径，不要混用。
 //    生成后 DescribePrefab() 会断言 a>b>c 与“正面在 -Z 侧”，不对就在 Console 里报警。
 //
 //  ★ 幂等
-//    已存在的 .mat / .prefab 会被**覆盖重建**（因为源头是 FBX，手改 Prefab 会被冲掉）。
+//    已存在的 .mat / .prefab 会被**覆盖重建**（源头是通用卡模 + face 贴图，手改 Prefab 会被冲掉）。
 //    想在 Prefab 上微调 pivot 的话，改完就别再跑这个菜单。
 // =============================================================================
 using System.Collections.Generic;
@@ -53,7 +56,7 @@ namespace Snowrail.Cards.EditorTools
         private static Shader UnlitShader =>
             Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Universal Render Pipeline/Lit");
 
-        [MenuItem("Tools/Snowrail/卡牌/重建 3D 卡资源（Prefab + CardData）", false, 60)]
+        [MenuItem("Tools/Snowrail/卡牌/旧：按 FBX 文件名生成（兼容）", false, 60)]
         public static void BuildAll()
         {
             var shader = UnlitShader;
@@ -580,7 +583,7 @@ namespace Snowrail.Cards.EditorTools
             return mat;
         }
 
-        /// <summary>8 张卡共用的卡边色。没有 edge 贴图，所以就是一个纯色。</summary>
+        /// <summary>所有卡共用的卡边色。没有 edge 贴图，所以就是一个纯色。</summary>
         private static Material EnsureEdgeMaterial(Shader shader)
         {
             var existing = AssetDatabase.LoadAssetAtPath<Material>(EdgeMaterialPath);
@@ -594,7 +597,7 @@ namespace Snowrail.Cards.EditorTools
         }
 
         /// <summary>
-        /// 占位卡：还没出模型的卡（现有 18 张里绝大多数）都显示它 —— 不能什么都不画，否则牌会“消失”。
+        /// 占位卡：还没出 face 贴图的卡都显示它 —— 不能什么都不画，否则牌会“消失”。
         /// </summary>
         /// <remarks>
         /// 用 Quad 而不是 FBX：Quad 默认正面朝 -Z、上朝 +Y，正好等于我们想要的摆正结果，不需要再转。
