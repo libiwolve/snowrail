@@ -320,7 +320,7 @@ namespace Snowrail.UI.EditorTools
                 }
 
                 // ⑤ 把虚线框连给运行时组件
-                var dropZone = zone.GetComponent<Snowrail.Cards.HandCardDropZone>();
+                var dropZone = zone.GetComponent<Snowrail.UI.HandCardDropZone>();
                 if (dropZone != null)
                 {
                     var so = new SerializedObject(dropZone);

@@ -21,8 +21,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
-namespace Snowrail.Cards
+namespace Snowrail.UI
 {
     [DefaultExecutionOrder(-8000)]
     [DisallowMultipleComponent]
@@ -44,6 +45,16 @@ namespace Snowrail.Cards
                  "否则拖着牌经过牌桌时卡片会被面板盖住看不见。默认 UISortingOrder.DragLayer(130)。")]
         [SerializeField] private int _dragLayerSortingOrder = UISortingOrder.DragLayer;
 
+        [Header("手牌布局（设计：Docs/CleverXiaobai/设计-手牌区布局-2026-11-13.md）")]
+        [Tooltip("布局参数资产（Assets/Settings/Cards/HandCardLayoutSettings.asset）。留空 = 默认参数、不能卷动。")]
+        [SerializeField] private HandCardLayoutSettings _layoutSettings;
+        [Tooltip("左卷动感应区（放在显示区左侧外，约 2×peek + 外扩）。留空 = 不能往左卷。")]
+        [SerializeField] private HandScrollZone _scrollLeft;
+        [Tooltip("右卷动感应区。留空 = 不能往右卷。")]
+        [SerializeField] private HandScrollZone _scrollRight;
+        [Tooltip("算显示区容量用的宽度；留空 = CardRoot。")]
+        [SerializeField] private RectTransform _viewport;
+
         private readonly List<HandCardView> _views = new List<HandCardView>();
 
         /// <summary>
@@ -56,17 +67,20 @@ namespace Snowrail.Cards
         private IHandCardSystem _hand;
         private bool _isBound;
         private HandCardView _dragging;
+        private bool _droppedThisDrag;
+        private HandCardView _hovered;
+
+        // ---- 表现层分工 ----
+        // 布局（算槽位 + 写 RectTransform + 摆感应区）→ HandCardLayoutView
+        // 3D 卡（渲染层 + 模型）→ HandCardModelPresenter
+        private HandCardLayoutView _layoutView;
+        private readonly HandCardModelPresenter _modelPresenter = new HandCardModelPresenter();
 
         // ---- 3D 化（见 UI/Plan/2026-11-06-手牌3D化设计.md）----
         // 每张手牌 = 透明 UI 代理（管点击/拖拽）+ 一个 3D 卡实例（管好看）
-        private static readonly Color Transparent = new Color(0f, 0f, 0f, 0f);
-        private const float CardWidth = 150f;    // 扑克牌比例 0.7143（原来是 180×214 = 0.841）
-        private const float CardHeight = 210f;
-
-        private CardStageRenderer _stage;
-        private readonly Dictionary<HandCardView, Transform> _models = new Dictionary<HandCardView, Transform>();
-        private HandCardView _hovered;
-        private static GameObject _placeholderPrefab;
+        internal static readonly Color Transparent = new Color(0f, 0f, 0f, 0f);
+        internal const float CardWidth = 150f;    // 扑克牌比例 0.7143（原来是 180×214 = 0.841）
+        internal const float CardHeight = 210f;
 
         /// <summary>面板本体（_panel 没拖时 = 本节点）。</summary>
         public RectTransform Panel => _panel != null ? _panel : (RectTransform)transform;
@@ -76,8 +90,16 @@ namespace Snowrail.Cards
 
         /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
         public RectTransform DragLayer => _dragLayer != null ? _dragLayer : CardRoot;
+
         /// <summary>诊断用：当前手牌的渲染层（见 Card 3D：④ 渲染层诊断）。</summary>
-        public CardStageRenderer Stage => _stage;
+        public CardStageRenderer Stage => _modelPresenter.Stage;
+
+        /// <summary>诊断用：布局视图是否已接线。</summary>
+        public bool HasLayout => _layoutView != null && _layoutView.Configured;
+
+        /// <summary>诊断用：布局跑过多少帧（0 = Update 没跑到布局）。</summary>
+        public int LayoutTicks => _layoutView != null ? _layoutView.LayoutTicks : 0;
+
         private void Awake()
         {
             // 场景里只允许一份；第二份自己退场，避免两个 HUD 抢同一份手牌数据。
@@ -93,7 +115,9 @@ namespace Snowrail.Cards
             if (_panel == null) _panel = (RectTransform)transform;
             if (_cardRoot == null) _cardRoot = _panel;
 
-            ConfigureCardLayout(_cardRoot);   // 卡牌容器缺布局组就补一个；场景里配好的不动
+            // 布局交给 HandCardLayoutView：禁用旧布局组、读配置、订阅感应区
+            _layoutView = new HandCardLayoutView();
+            _layoutView.Configure(_layoutSettings, CardRoot, _viewport, _scrollLeft, _scrollRight);
 
             if (_dragLayer == null)
                 Debug.LogWarning("[Cards] _dragLayer 没拖：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
@@ -111,8 +135,6 @@ namespace Snowrail.Cards
         /// </summary>
         private void EnsureStage()
         {
-            if (_stage != null) return;
-
             var canvas = GetComponentInParent<Canvas>();
             var surfaceParent = canvas != null ? canvas.transform as RectTransform : null;
             if (surfaceParent == null)
@@ -121,7 +143,7 @@ namespace Snowrail.Cards
                 return;
             }
 
-            _stage = CardStageRenderer.Create("[CardStage-Hand]", surfaceParent, fullscreen: true);
+            _modelPresenter.EnsureStage(surfaceParent);
         }
 
         /// <summary>
@@ -138,23 +160,40 @@ namespace Snowrail.Cards
             canvas.sortingOrder = _dragLayerSortingOrder;
         }
 
-        private void Start() => Refresh();
-
-        private void OnDestroy()
+        private void Start()
         {
-            if (Instance == this) Instance = null;
-            if (_stage != null) Destroy(_stage.gameObject);   // 渲染层跟 HUD 同生共死
+            Refresh();
+            // ★ 初始隐藏必须放在 Start：Awake 阶段投放区自己的 Awake 还没跑，
+            //   在别人的 Awake 之前动它的 GameObject/组件容易踩初始化顺序的坑。
+            SetDropZonesVisible(false);
         }
 
         private void Update()
         {
+            if (Instance != this) return;
+
             // HandCardSystem 在某些启动顺序下会比 HUD 晚一帧注册；只在未绑定时重试。
             if (!_isBound) RebindHand();
+            _layoutView?.TickAndApply(_views, Time.deltaTime);
         }
 
-        private void OnEnable() => SubscribeDropZones(true);
+        private void OnEnable()
+        {
+            SubscribeDropZones(true);
+        }
 
-        private void OnDisable() => SubscribeDropZones(false);
+        private void OnDisable()
+        {
+            SubscribeDropZones(false);
+        }
+
+        private void OnDestroy()
+        {
+            _layoutView?.Dispose();
+            _modelPresenter.Dispose();
+
+            if (Instance == this) Instance = null;
+        }
 
         /// <summary>投放区的 DropRequested 只在这里订阅/退订（场景里它们的引用是固定的）。</summary>
         private void SubscribeDropZones(bool subscribe)
@@ -200,39 +239,95 @@ namespace Snowrail.Cards
             _isBound = false;
         }
 
-        /// <summary>
-        /// 卡牌容器上得有布局组才能排牌。★ 场景里已经配好的布局组**一律不动它**（间距/内边距由美术定），
-        /// 只有代码新建时才写一套默认值。占位子节点 Hint 已废弃，不用再管。
-        /// </summary>
-        private void ConfigureCardLayout(RectTransform panel)
+        private void SetDropZonesVisible(bool visible)
         {
-            if (panel == null) return;
-            if (panel.GetComponent<HorizontalLayoutGroup>() != null) return;
-
-            var layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 18f;
-            layout.padding = new RectOffset(24, 24, 18, 18);
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
+            if (_dropZones == null) return;
+            for (int i = 0; i < _dropZones.Length; i++)
+                if (_dropZones[i] != null) _dropZones[i].SetVisible(visible);
         }
 
+        /// <summary>
+        /// 增量同步：按 CardInstance 对齐视图，只增删变化的部分。
+        /// ★ 卷动/排序需要稳定视图：不能每次整套 Destroy/Instantiate（会闪、会打断动画）。
+        /// </summary>
         private void RefreshCards()
         {
             var root = CardRoot;
-            if (root == null || _hand == null) return;
-            ClearViews();
+            if (root == null) return;
 
-            var cards = _hand.Hand;
+            var cards = _hand != null ? _hand.Hand : null;
+            if (cards == null)
+            {
+                ClearViews();
+                return;
+            }
+
+            // ① 删掉已经不在手牌里的视图
+            for (int i = _views.Count - 1; i >= 0; i--)
+            {
+                var view = _views[i];
+                if (view == null || view.Card == null || IndexOf(cards, view.Card) < 0)
+                    RemoveViewAt(i);
+            }
+
+            // ② 补上新增的牌
             for (int i = 0; i < cards.Count; i++)
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
-                var view = CreateCardView(card, root);
-                _views.Add(view);
+                if (FindView(card) != null) continue;
+                _views.Add(CreateCardView(card, root));
             }
+
+            // ③ 按手牌顺序重排视图（sibling 只影响兜底射线；真正的层级由 HandSlot.depth 决定）
+            var ordered = new List<HandCardView>(cards.Count);
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var view = FindView(cards[i]);
+                if (view != null) ordered.Add(view);
+            }
+            _views.Clear();
+            _views.AddRange(ordered);
+
+            for (int i = 0; i < _views.Count; i++)
+            {
+                var v = _views[i];
+                if (v != null && v.transform.parent == root) v.transform.SetSiblingIndex(i);
+            }
+
+            _layoutView?.Invalidate();
+            _layoutView?.TickAndApply(_views, 0f);
+        }
+
+        private static int IndexOf(IReadOnlyList<CardInstance> cards, CardInstance card)
+        {
+            for (int i = 0; i < cards.Count; i++)
+                if (ReferenceEquals(cards[i], card)) return i;
+            return -1;
+        }
+
+        private HandCardView FindView(CardInstance card)
+        {
+            for (int i = 0; i < _views.Count; i++)
+            {
+                var view = _views[i];
+                if (view != null && ReferenceEquals(view.Card, card)) return view;
+            }
+            return null;
+        }
+
+        private void RemoveViewAt(int index)
+        {
+            var view = _views[index];
+            _views.RemoveAt(index);
+            if (view == null) return;
+
+            _layoutView?.Forget(view);
+            if (_hovered == view) _hovered = null;
+            if (_dragging == view) _dragging = null;
+            UnsubscribeFromView(view);
+            _modelPresenter.Forget(view);
+            Destroy(view.gameObject);
         }
 
         /// <summary>
@@ -258,38 +353,8 @@ namespace Snowrail.Cards
             view.Configure(card, Transparent);   // 透明代理：看得见的是 RT 里的 3D 卡
             SubscribeToView(view);
 
-            SpawnModel(view);
+            _modelPresenter.Spawn(view);
             return view;
-        }
-
-        /// <summary>给代理背后配一个 3D 卡；没配模型就用占位卡（不能什么都不画，等于牌消失）。</summary>
-        private void SpawnModel(HandCardView view)
-        {
-            if (_stage == null || view == null || view.Card == null || view.Card.Data == null) return;
-
-            var prefab = view.Card.Data.ModelPrefab != null ? view.Card.Data.ModelPrefab : Placeholder;
-            if (prefab == null)
-            {
-                Debug.LogWarning($"[Cards] 卡「{view.Card.Id}」没有 ModelPrefab，也没有占位卡资源" +
-                                 "（Assets/Resources/Cards/Card_Placeholder.prefab）。这张牌会看不见。");
-                return;
-            }
-
-            var model = Instantiate(prefab, _stage.StageRoot, false);
-            model.name = "Model_" + view.Card.Id;
-            _stage.Track(model.transform);      // Track 会量基准高度 + 设 CardLayer
-            _models[view] = model.transform;
-        }
-
-        /// <summary>占位卡放在 Resources 下才能被运行时加载。跑一次「① 生成 Prefab」就会生成。</summary>
-        private static GameObject Placeholder
-        {
-            get
-            {
-                if (_placeholderPrefab == null)
-                    _placeholderPrefab = Resources.Load<GameObject>("Cards/Card_Placeholder");
-                return _placeholderPrefab;
-            }
         }
 
         public void PlayCard(CardInstance card)
@@ -330,7 +395,7 @@ namespace Snowrail.Cards
             view?.SetHoverVisual(true);
             _hovered = view;
             // ★ 不再 SetAsLastSibling：在 HorizontalLayoutGroup 下它会改变排列顺序（悬停时牌跳位）。
-            //   需要“盖在最上面”的语义，已经在 OrderOf() 里用 -1000 表达了。
+            //   需要“盖在最上面”的语义，由 HandCardLayoutView.OrderOf() 的层级表达。
         }
 
         private void OnCardPointerExited(HandCardView view, PointerEventData eventData)
@@ -350,11 +415,14 @@ namespace Snowrail.Cards
             if (view == null || layer == null) return;
 
             _dragging = view;
+            _droppedThisDrag = false;
+            _layoutView?.StopAndSnap();      // 卷动与拖拽互斥
+            _layoutView?.Invalidate();
             view.transform.SetParent(layer, true);
             view.transform.SetAsLastSibling();
             view.SetDraggingVisual();
             layer.SetAsLastSibling();
-            _stage?.SetElevated(true);   // ★ 整块 RT 抬到 140：拖出牌桌时也能看见
+            _modelPresenter.SetElevated(true);   // ★ 整块 RT 抬到 140：拖出牌桌时也能看见
 
             // ★ 必须判空：场景里可能忘了拖 _dropZones，没判会在拖第一张牌时 NRE
             if (_dropZones != null)
@@ -362,6 +430,8 @@ namespace Snowrail.Cards
                 for (int i = 0; i < _dropZones.Length; i++)
                     if (_dropZones[i] != null) _dropZones[i].SetHovered(false);
             }
+
+            SetDropZonesVisible(true);   // 拖牌时才显示 PLAY / DISCARD / EQUIP
 
             OnCardDragged(view, eventData);
         }
@@ -378,15 +448,45 @@ namespace Snowrail.Cards
         private void OnCardEndDrag(HandCardView view, PointerEventData eventData)
         {
             if (view == null) return;
+
+            bool dropped = _droppedThisDrag;
+            _droppedThisDrag = false;
+
             view.RestoreDragVisual();
             if (_dragging == view) _dragging = null;
-            _stage?.SetElevated(false);
+            _modelPresenter.SetElevated(false);
+            SetDropZonesVisible(false);
 
-            // DropZone 先处理投放，成功时 RefreshCards 会销毁旧视图；只有仍存在时才回原位。
+            // ★ Unity 的 OnDrop 在 OnEndDrag 之前触发：真正投放时 HandleDrop 已经置了标记，
+            //   这里不要再把同一次拖拽当成排序处理一遍。
+            if (!dropped) TryReorder(view, eventData);
+
             var layer = DragLayer;
-            if (view != null && view.gameObject != null && layer != null &&
-                view.transform.parent == layer)
+            if (view.gameObject != null && layer != null && view.transform.parent == layer)
                 view.RestoreOriginalParent();
+
+            RefreshCards();
+        }
+
+        /// <summary>
+        /// 拖回手牌区 = 调整顺序（设计 §五）。
+        /// 落点在显示区里按"落点 vs 每张牌中心"算插入位；落在左右堆叠区 = 插到最前 / 最后。
+        /// </summary>
+        private void TryReorder(HandCardView view, PointerEventData eventData)
+        {
+            if (view == null || _hand == null || _layoutView == null || eventData == null) return;
+
+            var root = CardRoot;
+            if (root == null) return;
+
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    root, eventData.position, eventData.pressEventCamera, out var local))
+                return;
+
+            if (!root.rect.Contains(local)) return;   // 拖到 UI 外 = 取消
+
+            _layoutView.MarkUserInteracted();
+            _hand.MoveInHand(view.Card, _layoutView.ComputeInsertIndex(local.x, _views));
         }
 
         private void OnDropRequested(HandCardView view, HandCardDropAction action,
@@ -415,7 +515,11 @@ namespace Snowrail.Cards
                     break;
             }
 
-            if (accepted) RefreshCards();
+            if (accepted)
+            {
+                _droppedThisDrag = true;
+                RefreshCards();
+            }
         }
 
         private string ResolveCharacterId()
@@ -431,22 +535,12 @@ namespace Snowrail.Cards
                 var view = _views[i];
                 if (view == null) continue;
                 UnsubscribeFromView(view);
-                DestroyModel(view);
                 Destroy(view.gameObject);
             }
             _views.Clear();
             _hovered = null;
-        }
-
-        /// <summary>销毁代理背后的 3D 卡（并告诉渲染层不用再算了）。</summary>
-        private void DestroyModel(HandCardView view)
-        {
-            if (view == null) return;
-            if (!_models.TryGetValue(view, out var model)) return;
-
-            _models.Remove(view);
-            if (_stage != null) _stage.Untrack(model);
-            if (model != null) Destroy(model.gameObject);
+            _layoutView?.ResetViews();
+            _modelPresenter.Clear();
         }
 
         /// <summary>
@@ -455,22 +549,8 @@ namespace Snowrail.Cards
         /// </summary>
         private void LateUpdate()
         {
-            if (_stage == null || _models.Count == 0) return;
-
-            foreach (var pair in _models)
-            {
-                var view = pair.Key;
-                if (view == null || pair.Value == null) continue;
-                _stage.Place(pair.Value, view.Rect, OrderOf(view));
-            }
-        }
-
-        /// <summary>越小越靠前：拖拽中 &gt; 悬停 &gt; 普通（按布局顺序）。</summary>
-        private int OrderOf(HandCardView view)
-        {
-            if (view.IsDragging) return -2000;
-            if (view == _hovered) return -1000;
-            return view.transform.GetSiblingIndex();
+            if (Instance != this || _layoutView == null) return;
+            _modelPresenter.PlaceAll(view => _layoutView.OrderOf(view, _hovered));
         }
     }
 }

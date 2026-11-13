@@ -2,8 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Snowrail.Cards;
 
-namespace Snowrail.Cards
+namespace Snowrail.UI
 {
     public enum HandCardDropAction
     {
@@ -46,7 +47,10 @@ namespace Snowrail.Cards
 
         private void Awake()
         {
-            // 场景里摆好的投放区：开局就把 Inspector 配的颜色刷上去
+            // 场景里摆好的投放区：开局就把 Inspector 配的颜色刷上去。
+            // ★ 这里**不要**隐藏自己：事件牌桌的回应槽也复用本组件（代码里 AddComponent 后立即 Configure），
+            //   它不归 HUD 管；统一在 Awake 里 SetActive(false) 会把回应槽一起关掉。
+            //   PLAY/DISCARD/EQUIP 的显隐由 HandCardHud.Start / 拖拽时统一控制。
             EnsureVisual();
             ApplyColor(_normalColor);
         }
@@ -82,6 +86,19 @@ namespace Snowrail.Cards
         {
             EnsureVisual();
             ApplyColor(hovered ? _hoverColor : _normalColor);
+        }
+
+        /// <summary>
+        /// 显隐 + 射线一起切：平时（不拖牌）完全不可见、不可投放；拖牌时由 HUD 打开。
+        /// ★ 用 CanvasGroup 而不是 SetActive：后者会打断正在进行的补间/动画。
+        /// </summary>
+        public void SetVisible(bool visible)
+        {
+            // ★ 不要在这里动态 AddComponent<CanvasGroup>：HUD 的 Awake 早于本组件自己的 Awake，
+            //   在那时加组件会拿到伪空引用（!= null 为 false），下一行就 NRE。
+            //   投放区没有补间动画，直接用 SetActive 最稳：不可见 = 不渲染、不接射线。
+            if (!visible) SetHovered(false);
+            if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
         }
 
         /// <summary>

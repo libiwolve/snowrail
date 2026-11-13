@@ -3,8 +3,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
-namespace Snowrail.Cards
+namespace Snowrail.UI
 {
     /// <summary>
     /// 单张牌的交互表现。这里只发布本地 UI 事件并维护自身拖拽状态，
@@ -35,6 +36,12 @@ namespace Snowrail.Cards
         public CardInstance Card => _card;
         public RectTransform Rect => _rect;
         public bool IsDragging => _dragging;
+
+        /// <summary>透明代理的 Image（HUD 用它开关射线：堆叠区的牌不可点）。</summary>
+        internal Image Background => _background;
+
+        /// <summary>代理的 CanvasGroup（HUD 用它整体开关射线）。</summary>
+        internal CanvasGroup Group => _canvasGroup;
 
         internal Transform OriginalParent => _originalParent;
         internal int OriginalSiblingIndex => _originalSiblingIndex;
