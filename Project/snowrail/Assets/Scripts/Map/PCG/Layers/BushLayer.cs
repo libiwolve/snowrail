@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Snowrail.Map.PCG
@@ -27,7 +27,7 @@ namespace Snowrail.Map.PCG
             PcgSettings set = ctx.Settings;
 
             var mb = new MeshBuilder();
-            float minF = set.bushMinForest;
+            float minF = set.tree.bushMinForest;
             int patches = 0;
             int cells = 0;
 
@@ -36,6 +36,14 @@ namespace Snowrail.Map.PCG
                 MapCell c = data.Cells[i];
                 if (c.IsRiver || c.IsLake) continue;
                 if (c.Terrain != 3) continue;                       // 只长在森林格
+
+                // ★ 温泉格不长灌木（2026-11-06 用户：「温泉上也长灌木丛了」）。
+                //   和 TreeLayer 同一条判据：温泉是 40~90℃ 的酸性泉，草木活不了。
+                if (set.biome != null)
+                {
+                    BiomeRule steamRule = set.biome.RuleOf(c.Biome);
+                    if (steamRule != null && steamRule.steamPerCell > 0) continue;
+                }
 
                 float dens = Mathf.Clamp01((c.Forest - minF) / Mathf.Max(0.01f, 1f - minF));
                 float sparse = 1f - dens;                           // 树越少 ⇒ 灌木越旺
@@ -64,6 +72,7 @@ namespace Snowrail.Map.PCG
                         if (dx * dx + dz * dz > 0.72f * 0.72f) continue;
 
                         float radius = 0.07f + 0.06f * Hash01(c.Index, cl * 37 + s * 7 + 67);
+                        if (data.Placement != null && data.Placement.Blocks(px, pz, false, radius)) continue;
                         float height = 0.090f + 0.060f * Hash01(c.Index, cl * 37 + s * 7 + 79);
                         float shade = 0.55f * Hash01(c.Index, cl * 37 + s * 7 + 83) + 0.45f * dens;
 
@@ -74,7 +83,7 @@ namespace Snowrail.Map.PCG
                             255);
 
                         mb.Tint(col);
-                        mb.AddHexPrism(px, pz, c.Height + set.bushLift + height, c.Height + set.bushLift - 0.010f, radius);
+                        mb.AddHexPrism(px, pz, c.Height + set.tree.bushLift + height, c.Height + set.tree.bushLift - 0.010f, radius);
                         patches++;
                         any = true;
                     }

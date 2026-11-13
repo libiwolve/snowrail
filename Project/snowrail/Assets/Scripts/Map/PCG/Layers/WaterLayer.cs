@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Snowrail.Map.PCG
@@ -41,12 +41,12 @@ namespace Snowrail.Map.PCG
 
                     int iceKind = Mathf.Clamp(Mathf.Max(a.Ice, b.Ice), 0, MapData.IceKindCount - 1);
                     segments++;
-                    float bias = set.layerStep * (segments % 5);  // 错开高度，避免共面重叠闪面
+                    float bias = set.water.layerStep * (segments % 5);  // 错开高度，避免共面重叠闪面
 
                     if (iceKind >= 2)
                     {
                         EmitRiver(builders[0], a, b, set, 1f, bias, true);
-                        EmitRiver(builders[iceKind], a, b, set, set.iceCapScale, bias + set.iceCapLift, false);
+                        EmitRiver(builders[iceKind], a, b, set, set.water.iceCapScale, bias + set.water.iceCapLift, false);
                     }
                     else
                     {
@@ -72,7 +72,7 @@ namespace Snowrail.Map.PCG
                     if (a.Downstream == j || b.Downstream == a.Index) continue;
 
                     int patchKind = Mathf.Clamp(Mathf.Max(a.Ice, b.Ice), 0, MapData.IceKindCount - 1);
-                    float y = Mathf.Max(a.Height, b.Height) + set.waterLift - set.layerStep;
+                    float y = Mathf.Max(a.Height, b.Height) + set.water.waterLift - set.water.layerStep;
                     MeshBuilder mb = patchKind >= 2 ? builders[0] : builders[patchKind];
                     mb.AddQuad(a.X, a.Z, y, b.X, b.Z, y, a.WaterWidth, b.WaterWidth);
                     patches++;
@@ -85,8 +85,26 @@ namespace Snowrail.Map.PCG
                 MapCell c = data.Cells[i];
                 if (!c.IsFlatWet) continue;
                 int kind = c.Ice >= 2 ? 3 : 2;
-                builders[kind].AddHexDisc(c.X, c.Height + set.flatIceLift, c.Z, set.flatIceRadius);
+                builders[kind].AddHexDisc(c.X, c.Height + set.water.flatIceLift, c.Z, set.water.flatIceRadius);
                 flatIce++;
+            }
+
+            // ★ 温泉格出水：地热把地下水顶上来 ⇒ 温泉自己就是一汪水。
+            //   因果链是「地热 → 上面有水 → 才是温泉」，所以这汪水归**水层**铺，
+            //   SteamLayer 只管往上冒的气柱（2026-11-06 用户：
+            //   「不应该先有地热层然后上面有水才有温泉层」）。
+            int steamPond = 0;
+            if (set.biome != null)
+            {
+                for (int i = 0; i < data.Cells.Length; i++)
+                {
+                    MapCell c = data.Cells[i];
+                    if (c.IsRiver || c.IsLake) continue;
+                    BiomeRule sr = set.biome.RuleOf(c.Biome);
+                    if (sr == null || sr.steamPerCell <= 0) continue;
+                    builders[0].AddHexDisc(c.X, c.Height + 0.02f, c.Z, 0.98f);
+                    steamPond++;
+                }
             }
 
             var root = ctx.CreateChild("[PCG水面]");
@@ -125,8 +143,8 @@ namespace Snowrail.Map.PCG
             float wa = a.WaterWidth * scale;
             float wb = b.WaterWidth * scale;
             float wm = (wa + wb) * 0.5f;
-            float ya = a.Height + set.waterLift + lift;
-            float yb = b.Height + set.waterLift + lift;
+            float ya = a.Height + set.water.waterLift + lift;
+            float yb = b.Height + set.water.waterLift + lift;
 
             if (Mathf.Abs(ya - yb) < 1e-4f)
             {
@@ -150,9 +168,9 @@ namespace Snowrail.Map.PCG
             // 水墙本来正好落在两格共用的那条边上，而六棱柱自己的侧面也在那条边上 ⇒ 两个面完全共面，
             // 必然 z-fighting（2026-10-23 用户实测）。往【下游格】里缩进一点点，让水墙贴在瀑布内侧。
             float toLoX = (lo.X - hi.X) / len, toLoZ = (lo.Z - hi.Z) / len;
-            float wx = mx + toLoX * set.waterWallInset;
-            float wz = mz + toLoZ * set.waterWallInset;
-            float ww = wm * Mathf.Clamp(set.waterWallWidthScale, 0.2f, 1f);
+            float wx = mx + toLoX * set.water.waterWallInset;
+            float wz = mz + toLoZ * set.water.waterWallInset;
+            float ww = wm * Mathf.Clamp(set.water.waterWallWidthScale, 0.2f, 1f);
 
             mb.AddQuad(hi.X, hi.Z, yh, wx, wz, yh, hi.WaterWidth * scale, wm);
             // 冰盖不画竖直段：它的竖直面与底下河水完全共面（只窄 16%，内圈照样重合）⇒ 必然闪。

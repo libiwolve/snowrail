@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Snowrail.Map.PCG
@@ -31,7 +31,7 @@ namespace Snowrail.Map.PCG
             var core = new ForestCoreMap(data, set);
             var byIndex = new Dictionary<int, MapCell>(data.Cells.Length);
             for (int i = 0; i < data.Cells.Length; i++) byIndex[data.Cells[i].Index] = data.Cells[i];
-            float minF = set.bushMinForest;
+            float minF = set.tree.bushMinForest;
             int drawn = 0;
 
             for (int i = 0; i < data.Cells.Length; i++)
@@ -70,11 +70,12 @@ namespace Snowrail.Map.PCG
                         }
                     }
                 }
-                float chance = nearWater ? set.soilChance * 2.2f
-                             : (atEdge ? set.soilChance * 1.2f : set.soilChance * 0.12f);
+                float chance = nearWater ? set.tree.soilChance * 2.2f
+                             : (atEdge ? set.tree.soilChance * 1.2f : set.tree.soilChance * 0.12f);
                 if (Hash01(c.Index, 11) > chance) continue;
 
-                float radius = set.soilRadius;
+                float radius = set.tree.soilRadius;
+                if (data.Placement != null && data.Placement.Blocks(c.X, c.Z, false, radius)) continue;
 
                 // 密林树荫下更潮 ⇒ 湿土；稀林风大 ⇒ 冻土 / 带霜
                 float pick = Hash01(c.Index, 3);
@@ -91,7 +92,7 @@ namespace Snowrail.Map.PCG
                     255);
 
                 mb.Tint(tinted);
-                mb.AddHexPrism(c.X, c.Z, c.Height + set.soilLift + 0.006f, c.Height + set.soilLift - 0.004f, radius);
+                mb.AddHexPrism(c.X, c.Z, c.Height + set.tree.soilLift + 0.006f, c.Height + set.tree.soilLift - 0.004f, radius);
                 drawn++;
             }
 
@@ -105,7 +106,7 @@ namespace Snowrail.Map.PCG
             }
 
             Debug.Log(string.Format("[PCG] 土斑层完成：{0} 片（整格 r={1:F2}，概率 {2:P0}）",
-                drawn, set.soilRadius, set.soilChance));
+                drawn, set.tree.soilRadius, set.tree.soilChance));
             return root;
         }
 

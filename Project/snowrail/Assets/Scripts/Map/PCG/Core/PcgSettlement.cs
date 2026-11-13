@@ -194,16 +194,39 @@ namespace Snowrail.Map.PCG
             int minV = Mathf.Max(1, set.minVillageCells);
             int townAt = Mathf.Max(minV + 1, set.townCells);
             int capitalAt = Mathf.Max(townAt + 1, set.capitalCells);
-            int maxCount = set.maxSettlements;   // 0 = 不限；blobs 已按面积从大到小排好
+            // blobs 已按面积从大到小排好。数量两种口径：
+            //   ① cellsPerSettlement > 0 ⇒ 随陆地面积自动缩放（60656 格 ⇒ 15 个）
+            //   ② 否则用固定的 maxSettlements（0 = 不限）
+            int maxCount = set.maxSettlements;
+            if (set.cellsPerSettlement > 0)
+            {
+                maxCount = Mathf.Max(1, land.Count / set.cellsPerSettlement);
+            }
             int villages = 0, towns = 0, capitals = 0, covered = 0;
 
+            // 先把够格（>= minV）的块收进来，再按排名分档 —— 否则「按绝对格数分档」会把
+            // 一堆大小相近的块全判成同一级（实测 434/357/351/293/222 全 > 门槛 ⇒ 全是城）。
+            var kept = new List<int>();
             for (int b = 0; b < blobs.Count; b++)
             {
-                List<int> one = blobs[b];
+                if (blobs[b].Count < minV) continue;
+                kept.Add(b);
+                if (maxCount > 0 && kept.Count >= maxCount) break;
+            }
+
+            int keptN = kept.Count;
+            int capitalN = Mathf.Max(1, Mathf.RoundToInt(keptN * Mathf.Clamp01(set.capitalRatio)));
+            int townN = Mathf.Max(capitalN, Mathf.RoundToInt(keptN * Mathf.Clamp01(set.townRatio)));
+
+            for (int k = 0; k < keptN; k++)
+            {
+                List<int> one = blobs[kept[k]];
                 int size = one.Count;
-                if (size < minV) continue;
-                if (maxCount > 0 && villages + towns + capitals >= maxCount) break;
-                int lv = size >= capitalAt ? 3 : (size >= townAt ? 2 : 1);
+                // 排名在前 + 体格够大才算城/镇；排名够但太小会掉回下一级（20 格的小村子当不了城）
+                int lv;
+                if (k < capitalN && size >= capitalAt) lv = 3;
+                else if (k < townN && size >= townAt) lv = 2;
+                else lv = 1;
                 if (lv == 3) capitals++;
                 else if (lv == 2) towns++;
                 else villages++;

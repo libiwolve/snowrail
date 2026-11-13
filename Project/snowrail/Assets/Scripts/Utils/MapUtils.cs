@@ -6,6 +6,18 @@ using UnityEngine;
 
 public static class MapUtils
 {
+    /// <summary>
+    /// ★ 统一的「这一格归谁管」判据（2026-11-07 加）。
+    /// 以后加新格子类型（矿洞 / 奇观 / 遗迹核心）只在这里登记一次，
+    /// 树、灌木、废墟、地面装饰会一起跟上 —— 不用再逐个层补 continue。
+    /// </summary>
+    public static bool IsTaken(int settlement, bool isWater)
+    {
+        if (settlement > 0) return true;   // 聚落（含矿业城 / 地下城）
+        if (isWater) return true;
+        return false;
+    }
+
     public static Vector3 GetPositionForHexFromCoordinate(int column, int row, float radius = 1f, bool isFlatTop = false)
     {
         float width;

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f1a6c2e8b4d47a09c5e1f7b2d8a4c60, type: 3}
+  m_Name: ResGame
+  m_EditorClassIdentifier: 
+  id: game
+  displayName: "\u730E\u7269"
+  color: {r: 0.659, g: 0.369, b: 0.29, a: 1}
+  description: "\u6797\u5730\u6DF1\u5904\u6D3B\u52A8\u7684\u9E7F\u4E0E\u5154\u3002\u8DDF\u7740\u811A\u5370\u8D70\uFF0C\u53EA\u5728\u6797\u5B50\u6838\u5FC3\u533A\u9047\u5230\u3002"
+  category: 2
+  stackLimit: 10
+  terrainAllow:
+  - 0
+  - 0
+  - 0
+  - 1
+  - 0
+  - 0
+  biomeNames:
+  - "\u96EA\u677E\u6797"
+  - "\u843D\u53F6\u677E\u6797"
+  - "\u9614\u53F6\u67AB\u6797"
+  requireForestCore: 1
+  requireBank: 0
+  minHeight: 0
+  maxHeight: 1
+  minSlope: 0.0
+  maxSlope: 3
+  maxCells: 0
+  chance: 0.08
+  maxAmount: 3
+  biomeAllow: []
