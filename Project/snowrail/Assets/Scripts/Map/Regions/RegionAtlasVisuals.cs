@@ -13,12 +13,18 @@ namespace Snowrail.Map.Regions
         {
             var region=plan.regions[data.index];var art=profile.landscape;
             for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var riverBed=new AtlasMesh();
+                var iceFace=new AtlasMesh();var iceLip=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
                     var cell=data.cells[row*plan.cellColumns+col];var center=plan.CellPosition(data.index,col,row,cell.height);var corners=new Vector3[6];
                     for(int k=0;k<6;k++){float angle=(30+k*60)*Mathf.Deg2Rad;corners[k]=center+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*plan.hexRadius;}
                     for(int k=0;k<6;k++){int n=(k+1)%6;(cell.water?(cell.frozen?water:!string.IsNullOrEmpty(cell.springId)?warm:openWater):cell.impactFloor?ash:cell.sanctuaryRoad?path:top).Triangle(center,corners[n],corners[k]);
                         var sample=center+((corners[k]+corners[n])*.5f-center).normalized*(Mathf.Sqrt(3)*plan.hexRadius);
-                        float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr))height=(ni==data.index?data.cells[nr*plan.cellColumns+nc]:field.Sample(ni,nc,nr)).groundHeight;
+                        float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr)){
+                            var neighbor=ni==data.index?data.cells[nr*plan.cellColumns+nc]:field.Sample(ni,nc,nr);
+                            height=neighbor.groundHeight;
+                            if(profile.scenery.riverIceFaces&&cell.water&&cell.river&&cell.frozen&&neighbor.water&&neighbor.river&&neighbor.frozen)
+                                RiverIceEdge(iceFace,iceLip,corners[k],corners[n],Mathf.Max(neighbor.height,cell.groundHeight));
+                        }
                         if(cell.water){var offset=Vector3.up*(cell.groundHeight-cell.height);riverBed.Triangle(center+offset,corners[n]+offset,corners[k]+offset);}
                         if(height<cell.groundHeight-.001f){var a=corners[k];var b=corners[n];a.y=b.y=cell.groundHeight;var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
@@ -29,6 +35,7 @@ namespace Snowrail.Map.Regions
                 if(pool){var m=pool.GetComponent<MeshFilter>().sharedMesh;var colors=new Color32[m.vertexCount];for(int i=0;i<colors.Length;i++)colors[i]=new Color32(255,255,255,255);m.colors32=colors;}
                 ash.Build("核爆坑底",root,profile.impact.ash);
                 path.Build("旧运粮山道",root,profile.sanctuary.path);
+                iceFace.Build("冻河冰层断面 "+first,root,profile.scenery.riverIceFace);iceLip.Build("冻河霜白上沿 "+first,root,profile.scenery.riverIceLip);
                 riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
             if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
@@ -43,6 +50,15 @@ namespace Snowrail.Map.Regions
             AtlasTurnouts.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
+        }
+        // Only the higher frozen cell owns this face; leave the rock exposed below its bed.
+        static void RiverIceEdge(AtlasMesh face,AtlasMesh lip,Vector3 a,Vector3 b,float bottom){
+            float drop=a.y-bottom;if(drop<=.001f)return;
+            float lipHeight=Mathf.Min(.085f,drop*.18f);
+            var seamA=a-Vector3.up*lipHeight;var seamB=b-Vector3.up*lipHeight;
+            lip.Quad(a,b,seamB,seamA);
+            var baseA=a;var baseB=b;baseA.y=baseB.y=bottom;
+            face.Quad(seamA,seamB,baseB,baseA);
         }
         static bool Owner(RegionAtlasPlan p,int index,Vector3 position)=>p.Coordinates(position,out int found,out _,out _)&&found==index;
         static void Rails(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root,RegionAtlasField fieldForPiers)

@@ -18,6 +18,8 @@ namespace Snowrail.ArtTools.Regions
                 cfg=ScriptableObject.CreateInstance<AtlasSceneryProfile>();
                 Material Mat(string name,Color color){var m=new Material(Shader.Find("Universal Render Pipeline/Lit"));m.SetColor("_BaseColor",color);AssetDatabase.CreateAsset(m,folder+"/"+name+".mat");return m;}
                 cfg.iceEdge=Mat("PressedIce",new Color(.64f,.82f,.87f));cfg.exposedRock=Mat("ColdShale",new Color(.33f,.38f,.40f));
+                cfg.riverIceFace=AssetDatabase.LoadAssetAtPath<Material>(RegionAtlasScene.Art+"/Glacier/BlueIceBandV2.mat");
+                cfg.riverIceLip=AssetDatabase.LoadAssetAtPath<Material>(RegionAtlasScene.Art+"/Glacier/OldGlacialIceV2.mat");
                 AssetDatabase.CreateAsset(cfg,folder+"/Settings.asset");
             }
             p.scenery=cfg;EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();OnlyScenery=true;
