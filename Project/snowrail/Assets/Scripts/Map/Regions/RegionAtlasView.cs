@@ -50,10 +50,11 @@ namespace Snowrail.Map.Regions
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
             int decision=journey.NextDecision;
             if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);
-                var route=world.Plan.legs[decision];string[] names={route.northLabel,route.southLabel,route.spurLabel};for(int choice=0;choice<3;choice++){
+                for(int choice=0;choice<3;choice++){
                     string report="通行未核实";if(world.KnowsRoute(decision,choice)){var end=world.Plan.legs[decision].End(choice);
                         report=end==AtlasRouteEnd.Through?"可通往下一地区":end==AtlasRouteEnd.BrokenTrack?"断轨，不能穿越":"尽头支线，需原路返回";}
-                    if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+names[choice]+" · "+report,button))journey.Choose(decision,choice);}}
+                    if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+AtlasRouteWayfinding.ChoiceName(world.Plan,decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
+                if(world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
             else GUILayout.Label(journey.Returning?"沿已选择的路线返回":"按计划继续前进",small);
             GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}

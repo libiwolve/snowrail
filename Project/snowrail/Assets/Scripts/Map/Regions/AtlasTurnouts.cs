@@ -83,6 +83,7 @@ namespace Snowrail.Map.Regions
             foreach(var t in plan.turnouts??Array.Empty<AtlasTurnout>())if(t.regionIndex==region){
                 var obj=UnityEngine.Object.Instantiate(profile.turnouts.stand,t.position,Quaternion.Euler(0,t.yaw,0),parent);obj.name="旧扳道器 ["+t.id+"]";
             }
+            AtlasRouteWayfinding.Build(plan,profile,region,parent);
         }
     }
 }

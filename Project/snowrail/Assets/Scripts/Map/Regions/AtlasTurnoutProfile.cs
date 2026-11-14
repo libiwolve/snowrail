@@ -12,10 +12,15 @@ namespace Snowrail.Map.Regions
         [Range(.3f,2)] public float maximumBankRise=1.2f;
         [Range(.3f,2)] public float maximumRailHeightDifference=1.15f;
         public GameObject stand;
+        [Tooltip("原扳道器上加旧方向牌，只表示线路编号与去向，不显示通断。")]
+        public bool showWaymarkers;
+        [Range(.4f,.65f)] public float markerLength=.64f;
+        public Material markerBoard,markerPaint;
         public void Validate(){
             if(enabledLayer&&(!stand||searchRadius<3||searchRadius>8||maximumBankRise<.3f||maximumBankRise>2||
                 maximumRailHeightDifference<.3f||maximumRailHeightDifference>2))
                 throw new InvalidOperationException("道岔机械缺少模型或搜索范围无效。");
+            if(enabledLayer&&showWaymarkers&&(!markerBoard||!markerPaint||markerLength<.4f||markerLength>.65f))throw new InvalidOperationException("岔路方向牌缺少材质或超出原扳道器范围。");
         }
     }
     [Serializable] public sealed class AtlasTurnout
