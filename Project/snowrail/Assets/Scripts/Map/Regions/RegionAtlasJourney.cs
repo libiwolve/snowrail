@@ -16,10 +16,18 @@ namespace Snowrail.Map.Regions
         public float RouteLength=>Convoy?Convoy.track.Length:0;
         public float NormalSpeed=>world.Plan.ReferenceTravelDistance/world.profile.typicalStopSeconds;
         float saveAt;
-        public int NextDecision
+        const float ChoiceLockDistance=8;
+        float[] decisionArcs;
+        public int NextDecision=>FindDecision(out _);
+        public int FindDecision(out float distanceBeforeLock)
         {
-            get{if(!Convoy||Returning)return -1;var arcs=world.Plan.DecisionArcs(world.Memory.choices);
-                for(int i=0;i<arcs.Length;i++)if(!float.IsInfinity(arcs[i])&&Convoy.Progress<arcs[i]-8)return i;return -1;}
+            distanceBeforeLock=0;if(!Convoy||Returning||decisionArcs==null)return -1;
+            for(int i=0;i<decisionArcs.Length;i++){
+                float left=decisionArcs[i]-ChoiceLockDistance-Convoy.Progress;
+                if(float.IsInfinity(left)||left<=0)continue;
+                distanceBeforeLock=left;return i;
+            }
+            return -1;
         }
         void Start()
         {
@@ -29,6 +37,7 @@ namespace Snowrail.Map.Regions
         }
         void Install(float progress)
         {
+            decisionArcs=world.Plan.DecisionArcs(world.Memory.choices);
             var points=world.Plan.Route(world.Memory.choices);if(Returning)Array.Reverse(points);
             var prepared=new TrainRailSpline(points,1,1,0,0,0);var flat=new float[points.Length*3];var tangents=new float[points.Length*2];
             for(int i=0;i<points.Length;i++){flat[i*3]=points[i].x;flat[i*3+1]=points[i].y;flat[i*3+2]=points[i].z;
@@ -60,7 +69,7 @@ namespace Snowrail.Map.Regions
         public bool Choose(int leg,int choice)
         {
             if(!Convoy||Returning||choice<0||choice>2||leg<0||leg>=world.Plan.legs.Length)return false;
-            float fork=world.Plan.DecisionArcs(world.Memory.choices)[leg];if(float.IsInfinity(fork)||Convoy.Progress>=fork-8)return false;
+            float fork=decisionArcs[leg];if(float.IsInfinity(fork)||Convoy.Progress>=fork-ChoiceLockDistance)return false;
             if(world.Memory.choices[leg]==choice)return true;float progress=Convoy.Progress;world.Memory.choices[leg]=choice;Install(progress);world.Save();return true;
         }
         public void TogglePause(){Paused=!Paused;}
@@ -80,10 +89,11 @@ namespace Snowrail.Map.Regions
         public AtlasReport NearbyRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.Nearby(world,cars[0].position,Paused,Returning):null;
         public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;
         public string LastRouteRecord{get;private set;}="";
+        public int LastRouteRecordLeg{get;private set;}=-1;
         public bool ReadLocalReport(){
             var report=NearbyRouteRecord;if(report==null)return false;
             if(!AtlasRouteIntel.Read(world,report.id,cars[0].position,Paused,Returning))return false;
-            LastRouteRecord=AtlasRouteIntel.Text(world.Plan,report);return true;
+            LastRouteRecord=AtlasRouteIntel.Text(world.Plan,report);LastRouteRecordLeg=report.legIndex;return true;
         }
         void Update()
         {

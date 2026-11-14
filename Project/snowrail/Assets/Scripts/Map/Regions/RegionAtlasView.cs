@@ -13,6 +13,10 @@ namespace Snowrail.Map.Regions
         [Header("沙盘边缘取景，不改变列车或地图坐标")]
         public bool keepMapInFrame=true;
         [Range(0,.2f)] public float trainEdgeMargin=.08f;
+        [Header("沿途选路提示")]
+        [Tooltip("按当前运行车速，在不能再改线前多少秒自动打开路线表；设为零则只手动打开。")]
+        [Min(0)] public float routeNoticeSeconds=18;
+        int manualLeg=-1;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
         Vector3 focus;GUIStyle label,button,small;
@@ -58,29 +62,34 @@ namespace Snowrail.Map.Regions
             if(!journey||journey.world.Memory==null)return;
             if(label==null){var f=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);label=new GUIStyle(GUI.skin.label){font=f,fontSize=18,wordWrap=true};button=new GUIStyle(GUI.skin.button){font=f,fontSize=18};small=new GUIStyle(label){fontSize=15};}
             var world=journey.world;
-            GUI.Box(new Rect(12,12,435,445),GUIContent.none);GUILayout.BeginArea(new Rect(25,20,410,430));
+            GUILayout.BeginArea(new Rect(12,12,Mathf.Min(435,Screen.width-24),Screen.height-24));
+            GUILayout.BeginVertical(GUI.skin.box);
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
-            int decision=journey.NextDecision;
-            if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);
+            int decision=journey.FindDecision(out float left);
+            if(manualLeg!=decision)manualLeg=-1;
+            bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
+            if(decision>=0&&!approaching&&GUILayout.Button(manualLeg==decision?"收起路线表":"查看下一枢纽路线表",button))manualLeg=manualLeg==decision?-1:decision;
+            if(decision>=0&&(approaching||manualLeg==decision)){GUILayout.Label((approaching?"前方岔口":"下一枢纽")+" · 第 "+(decision+1)+" 段",small);
                 for(int choice=0;choice<3;choice++){
                     string report="通行未核实";if(world.KnowsRoute(decision,choice)){var end=world.Plan.legs[decision].End(choice);
                         report=end==AtlasRouteEnd.Through?"可通往下一地区":end==AtlasRouteEnd.BrokenTrack?"断轨，不能穿越":"尽头支线，需原路返回";}
                     if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+AtlasRouteWayfinding.ChoiceName(world.Plan,decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
                 if(world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
-            else GUILayout.Label(journey.Returning?"沿已选择的路线返回":"按计划继续前进",small);
+            else if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
             GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
             var nearby=journey.NearbyRouteRecord;
             if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
-            if(!string.IsNullOrEmpty(journey.LastRouteRecord))GUILayout.Label(journey.LastRouteRecord,small);
+            if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.LastRouteRecordLeg==(nearby!=null?nearby.legIndex:decision))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
-            GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);
+            GUILayout.EndVertical();GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);
         }
+        public bool ShowApproach(int decision,float remaining,float speed)=>decision>=0&&remaining>0&&speed>0&&routeNoticeSeconds>0&&remaining<=speed*routeNoticeSeconds;
         void DrawAtlas(RegionAtlasWorld world)
         {
             float w=340,h=340,x=Screen.width-w-20,y=24;GUI.Box(new Rect(x,y,w,h+60),GUIContent.none);GUI.Label(new Rect(x+12,y+8,w-24,25),"远征全图 · 未知地区待探索",label);
