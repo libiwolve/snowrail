@@ -35,7 +35,7 @@ namespace Snowrail.Map.Regions
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
             int decision=journey.NextDecision;
             if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);
-                string[] names={"林镇线","矿村线","旧货场线"};for(int choice=0;choice<3;choice++){
+                var route=world.Plan.legs[decision];string[] names={route.northLabel,route.southLabel,route.spurLabel};for(int choice=0;choice<3;choice++){
                     string report="通行未核实";if(world.KnowsRoute(decision,choice)){var end=world.Plan.legs[decision].End(choice);
                         report=end==AtlasRouteEnd.Through?"可通往下一地区":end==AtlasRouteEnd.BrokenTrack?"断轨，不能穿越":"尽头支线，需原路返回";}
                     if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+names[choice]+" · "+report,button))journey.Choose(decision,choice);}}

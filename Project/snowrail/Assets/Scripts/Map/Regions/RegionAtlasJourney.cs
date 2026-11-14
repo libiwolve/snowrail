@@ -43,7 +43,8 @@ namespace Snowrail.Map.Regions
             var station=new GameObject("远征终点停车").AddComponent<TrainStation>();station.transform.SetParent(go.transform,false);station.terminal=true;station.dwell=0;
             float stopArc=track.Length-2;
             if(Returning&&world.Memory.retreatLeg>=0){float fork=world.Plan.DecisionArcs(world.Memory.choices)[world.Memory.retreatLeg];
-                stopArc=track.Length-(fork-world.profile.routeRules.retreatClearance);}
+                float forwardClearance=Mathf.Max(spacing*(cars.Length-1)+bogieHalf+1,fork-world.profile.routeRules.retreatClearance);
+                stopArc=track.Length-forwardClearance;}
             station.transform.position=track.Spline.PositionAt(stopArc);
             Convoy=go.AddComponent<TrainConvoy>();Convoy.track=track;Convoy.cars=cars;Convoy.stations=new[]{station};Convoy.carSpacing=spacing;Convoy.bogieHalf=bogieHalf;
             Convoy.startOffset=Mathf.Clamp(progress,spacing*(cars.Length-1)+bogieHalf,track.Length-2);Convoy.speed=Speed();Convoy.accel=1;Convoy.decel=1;go.SetActive(true);Convoy.enabled=false;Convoy.Place();Remember();
@@ -78,7 +79,7 @@ namespace Snowrail.Map.Regions
         }
         public int NearbyReport
         {get{if(!Paused||Returning)return -1;for(int i=0;i<world.Plan.legs.Length;i++){
-            var d=cars[0].position-world.Plan.sites[i*5].position;d.y=0;if(d.magnitude<=32)return i;}return -1;}}
+            var d=cars[0].position-(world.Plan.legs[i].entry+world.Plan.legs[i].fork)*.5f;d.y=0;if(d.magnitude<=32)return i;}return -1;}}
         public bool ReadLocalReport()
         {int leg=NearbyReport;if(leg<0)return false;for(int c=0;c<3;c++)world.RecordRouteObservation(leg,c);return true;}
         void Update()

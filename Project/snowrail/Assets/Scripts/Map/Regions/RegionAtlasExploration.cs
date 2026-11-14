@@ -20,7 +20,7 @@ namespace Snowrail.Map.Regions
             public Vector3 requestedWorld,groundWorld,mapOriginWorld=Vector3.zero,mapRightWorld=Vector3.right,mapForwardWorld=Vector3.forward;
             public string rejection;
             public CellWire[] cells;public PlaceWire[] places;
-            public string[] unsupported={"radiation","waterContamination","resourceDistribution","resourceDepletion","settlementSupplyAvailability","footpathReachability","railOperations","finalWaterFreezeState"};
+            public string[] unsupported={"radiation","waterContamination","resourceDepletion","settlementSupplyAvailability","footpathReachability","railOperations","iceLoadBearing","resourceYield"};
         }
         [Serializable] sealed class CellWire
         {
@@ -54,10 +54,13 @@ namespace Snowrail.Map.Regions
                     var neighbours=new List<int>();foreach(var direction in Directions)
                         if(TryAddress(plan,q+dq+direction.x,gr+dr+direction.y,out _,out _,out _,out int ni))neighbours.Add(ni);
                     bool rail=world.Field.RailDistance(center)<1;
-                    cells.Add(new CellWire{cellId=id,q=q+dq,r=gr+dr,mapLocalCenter=center,hasWater=fact.water,isLake=fact.water,
-                        explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.tree?"Forest":fact.height>7?"Mountain":"Snowfield",
-                        region=string.IsNullOrEmpty(fact.siteId)?"Wilderness":"Settlement",biomeName=plan.regions[ri].name,
-                        placeId=string.IsNullOrEmpty(fact.siteId)?"":plan.worldId+"/"+fact.siteId,baseForestWeight=fact.tree?1:0,neighbours=neighbours.ToArray()});
+                    var resources=new List<PcgAreaResource>();for(int resource=0;resource<plan.nature.resourceIds.Length;resource++)if((fact.resources&(1<<resource))!=0)
+                        resources.Add(new PcgAreaResource(plan.nature.resourceIds[resource],false,0));
+                    cells.Add(new CellWire{cellId=id,q=q+dq,r=gr+dr,mapLocalCenter=center,hasWater=fact.water,isLake=fact.water&&!fact.river,isRiver=fact.river,
+                        baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
+                        explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
+                        region=string.IsNullOrEmpty(fact.siteId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
+                        placeId=string.IsNullOrEmpty(fact.siteId)?"":plan.worldId+"/"+fact.siteId,baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;

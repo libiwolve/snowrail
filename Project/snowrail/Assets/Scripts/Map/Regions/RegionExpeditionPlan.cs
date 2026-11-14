@@ -9,6 +9,8 @@ namespace Snowrail.Map.Regions
     {
         public int column,row; public float height,moisture; public bool water,tree,frozen;
         public string siteId;
+        public int natureCell,resources,resourceAmount,biome,ice,terrain;
+        public bool river;
     }
     [Serializable] public sealed class ExpeditionRegion
     {

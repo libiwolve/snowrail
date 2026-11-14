@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+using Snowrail.Map.PCG;
+namespace Snowrail.Map.Regions
+{
+    [CreateAssetMenu(menuName="Snowrail/地区远征/自然与聚居框架")]
+    public sealed class AtlasNatureProfile:ScriptableObject
+    {
+        [Tooltip("全图先生成粗六边格事实；每个粗格随后展开为局部细格。须整除地区宽高。")]
+        public int cellStride=4;
+        public float relief=42,terrainScale=.014f,basinDepth=.65f,riverCatchment=65;
+        [Tooltip("无量纲长期融雪/降水补给系数；用于生成湖面，不是实时气象模拟。")]
+        public float runoffSupply=.04f;
+        [Tooltip("湖面单位面积的综合渗漏/蒸发损失，和补给使用相同生成尺度。")]
+        public float lakeLoss=.65f;
+        public int minimumLakeCells=4;
+        public PcgClimateSettings climate;public PcgBiomeSettings biome;
+        public PcgResourceSettings resources;public PcgSettlementSettings settlement;
+        [Tooltip("供养查询半径（粗格）；不是资源掉落量或人口模拟。")]
+        public int supportRadius=3;
+        public float resourceWeight=.2f,minimumSuitability=.33f,maximumSiteSlope=.65f;
+        public float settlementSpacing=48;
+        [Tooltip("每个2×2地区可取的聚落上限，按自然候选排序，不足时不凭空补点。")]
+        public int sitesPerDistrict=5;
+        public float citySupport=.65f,townSupport=.56f,villageSupport=.55f;
+        public void Validate(RegionAtlasProfile p)
+        {if(cellStride<2||p.landscape.columns%cellStride!=0||p.landscape.rows%cellStride!=0||!climate||!biome||!resources||!settlement||!resources.applyOnLoad||resources.resources.Length==0||supportRadius<1||sitesPerDistrict<3||relief<=0||runoffSupply<=0||lakeLoss<=0||minimumLakeCells<1)
+            throw new InvalidOperationException("自然框架配置缺失，或粗格尺度不能整除地区。需要明确配置气候、群落、资源和宜居规则。");}
+    }
+    [Serializable] public sealed class AtlasNaturalCell
+    {
+        public int id,downstream,waterDistance,terrain,ice,biome,resources,amount;
+        public Vector3 position;
+        public float bed,waterLevel,flow,moisture,forest,geothermal,slope,suitability,support;
+        public float lakeSurface,lakeSupply,lakeCapacityArea;
+        public float precipitation;
+        public bool lake,river;
+        public int[] neighbours;
+        public bool Wet=>lake||river;
+    }
+    [Serializable] public sealed class AtlasNature
+    {
+        public int columns,rows,stride;public float radius;public AtlasNaturalCell[] cells;
+        public string[] resourceIds,biomeNames;
+        public int IndexAt(Vector3 p)
+        {
+            float aq=(p.x/Mathf.Sqrt(3)-p.z/3)/radius,ar=p.z/(1.5f*radius),ay=-aq-ar;
+            int q=Mathf.RoundToInt(aq),r=Mathf.RoundToInt(ar),y=Mathf.RoundToInt(ay);
+            float dx=Mathf.Abs(q-aq),dy=Mathf.Abs(y-ay),dz=Mathf.Abs(r-ar);
+            if(dx>dy&&dx>dz)q=-y-r;else if(dz>dy)r=-q-y;
+            return Mathf.Clamp(r,0,rows-1)*columns+Mathf.Clamp(q+(r-(r&1))/2,0,columns-1);
+        }
+        public AtlasNaturalCell At(Vector3 p)=>cells[IndexAt(p)];
+        public float Height(Vector3 p)
+        {
+            var c=At(p);float total=0,value=0;
+            Add(c);foreach(int n in c.neighbours)Add(cells[n]);return value/total;
+            void Add(AtlasNaturalCell a){float d=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(a.position.x,a.position.z));float w=1/Mathf.Max(.05f,d*d);value+=a.position.y*w;total+=w;}
+        }
+    }
+}

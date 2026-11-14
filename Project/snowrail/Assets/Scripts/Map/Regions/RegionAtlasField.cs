@@ -26,39 +26,35 @@ namespace Snowrail.Map.Regions
         }
         public RegionCell Sample(int index,int col,int row)
         {
-            var region=plan.regions[index];var p=plan.CellPosition(index,col,row,0);float rail=RailDistance(p);
-            AtlasSite site=null;float formation=Mathf.SmoothStep(0,1,(rail-4)/18);
-            foreach(var s in plan.sites){float d=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(s.position.x,s.position.z));
-                if(d<s.radius+1)site=s;formation=Mathf.Min(formation,Mathf.SmoothStep(0,1,(d-s.radius-1)/12));}
-            float wet=Noise(p,.024f,90);float ridge=Mathf.Pow(Mathf.Max(0,Noise(p,.012f,42)-.36f)*2,2)*profile.landscape.mountainHeight;
-            // World-space relief continues across all borders, including north/south.
-            float raw=Noise(p,.025f,10)*2.8f+ridge;
-            float height=2+Mathf.Round(raw*formation*2)/2;
-            bool lake=Lake(p)&&rail>8&&site==null;
-            bool gap=plan.InRailGap(p);if(gap){height=-2;lake=false;}
+            var region=plan.regions[index];var p=plan.CellPosition(index,col,row,0);var source=plan.nature.At(p);
+            float rail=RailDistance(p,out float railHeight),height=plan.nature.Height(p);bool water=source.Wet;
+            AtlasSite site=null;
+            if(!water){
+                height+=Mathf.PerlinNoise(p.x*.1f,p.z*.1f)*.3f;
+                if(rail<8)height=Mathf.Lerp(railHeight-.65f,height,Mathf.SmoothStep(0,1,(rail-2.3f)/5.7f));
+                foreach(var s in plan.sites){float distance=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(s.position.x,s.position.z));
+                    if(distance<s.radius+1)site=s;
+                    if(distance<s.radius+6)height=Mathf.Lerp(s.position.y,height,Mathf.SmoothStep(0,1,(distance-s.radius-1)/5));}
+            }else height=source.position.y;
+            bool gap=plan.InRailGap(p);if(gap){height-=4;water=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
-            float density=region.name=="开阔冻原"?.52f:region.name=="针叶林丘陵"?1.15f:.8f;
-            return new RegionCell{column=col,row=row,height=lake?.8f:height,water=lake,frozen=lake,moisture=wet,siteId=site?.id??"",
-                tree=!gap&&!lake&&rail>2.6f&&site==null&&height<12&&wet>.35f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*density};
+            // Region detail inherits water, resource potential and settlement identity from the saved whole-world facts.
+            return new RegionCell{column=col,row=row,height=height,water=water,frozen=water&&source.ice>=2,river=water&&source.river,moisture=source.moisture,
+                natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=source.ice,terrain=source.terrain,siteId=site?.id??"",
+                tree=!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*source.forest};
         }
         public float HeightAt(Vector3 p)
         {return plan.Coordinates(p,out int i,out int col,out int row)?Sample(i,col,row).height:-1;}
-        float Noise(Vector3 p,float scale,float offset)=>Mathf.PerlinNoise(p.x*scale+offset+plan.seed%1009,p.z*scale+offset+plan.seed%997);
-        bool Lake(Vector3 p)
+        public float RailDistance(Vector3 p)=>RailDistance(p,out _);
+        public float RailDistance(Vector3 p,out float height)
         {
-            // Isolated basins stay within a region, while the surrounding relief is shared.
-            float x=p.x/plan.Width,z=p.z/plan.Depth;int rx=Mathf.FloorToInt(x),rz=Mathf.FloorToInt(z);
-            if((rx+rz)%3!=1)return false;
-            float dx=(x-rx-.48f)/.16f,dz=(z-rz-.73f)/.12f;return dx*dx+dz*dz<1;
-        }
-        public float RailDistance(Vector3 p)
-        {
+            height=0;
             float best=float.MaxValue;p.y=0;
             foreach(var line in coarse)for(int i=1;i<line.Length;i++){
-                var a=line[i-1];var b=line[i];a.y=b.y=0;
+                var a=line[i-1];var b=line[i];float ay=a.y,by=b.y;a.y=b.y=0;
                 // Cheap segment bounds prevent far-away countries affecting the current region's sample cost.
                 if(p.x<Mathf.Min(a.x,b.x)-35||p.x>Mathf.Max(a.x,b.x)+35||p.z<Mathf.Min(a.z,b.z)-35||p.z>Mathf.Max(a.z,b.z)+35)continue;
-                var ab=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,ab)/Mathf.Max(.0001f,ab.sqrMagnitude));best=Mathf.Min(best,(p-a-t*ab).sqrMagnitude);
+                var ab=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,ab)/Mathf.Max(.0001f,ab.sqrMagnitude));float d=(p-a-t*ab).sqrMagnitude;if(d<best){best=d;height=Mathf.Lerp(ay,by,t);}
             }return Mathf.Sqrt(best);
         }
     }

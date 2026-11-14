@@ -13,10 +13,13 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasSite
     {
         public string id,name,scale,livelihood;public int regionIndex;public Vector3 position;public float radius;
+        public Vector3 railPosition;public int natureCell,waterSource;public int[] resourceSources;
+        public float suitability,supplyPotential;
     }
     [Serializable] public sealed class AtlasLeg
     {
         public string id;public int order;public Vector3 entry,exit,fork,merge;
+        public string startSiteId,endSiteId,northSiteId,southSiteId,spurSiteId,northLabel,southLabel,spurLabel;
         public Vector3[] approach,north,south,departure,connector;
         public Vector3[] spur;
         public float northBreak=-1,southBreak=-1,gapLength,stopBeforeGap;
@@ -32,6 +35,7 @@ namespace Snowrail.Map.Regions
         public int version,seed,regionColumns,regionRows,cellColumns,cellRows;
         public float hexRadius;public string worldId;
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
+        public AtlasNature nature;
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
         public Vector3 CellPosition(int index,int col,int row,float height)
@@ -78,7 +82,7 @@ namespace Snowrail.Map.Regions
         {foreach(var leg in legs)for(int choice=0;choice<2;choice++)if(leg.BreakArc(choice)>0){var center=choice==0?leg.northBreakPosition:leg.southBreakPosition;
             if(Vector2.Distance(new Vector2(p.x,p.z),new Vector2(center.x,center.z))<leg.gapLength*.5f)return true;}return false;}
         public static float Length(Vector3[] p){float s=0;for(int i=1;i<p.Length;i++)s+=Vector3.Distance(p[i-1],p[i]);return s;}
-        public float ReferenceTravelDistance=>Length(legs[0].approach)-ClosestArc(legs[0].approach,sites[0].position)+ClosestArc(legs[0].north,sites[1].position);
+        public float ReferenceTravelDistance=>Length(legs[0].approach)-ClosestArc(legs[0].approach,sites.First(s=>s.id==legs[0].startSiteId).railPosition)+ClosestArc(legs[0].north,sites.First(s=>s.id==legs[0].northSiteId).railPosition);
         public static float ClosestArc(Vector3[] line,Vector3 position)
         {
             float best=float.MaxValue,arc=0,prefix=0;
@@ -109,51 +113,19 @@ namespace Snowrail.Map.Regions
     {
         public static RegionAtlasPlan Build(RegionAtlasProfile p)
         {
-            p.Validate();var plan=new RegionAtlasPlan{version=RegionAtlasProfile.Version,seed=p.seed,regionColumns=p.regionColumns,regionRows=p.regionRows,cellColumns=p.landscape.columns,cellRows=p.landscape.rows,hexRadius=p.landscape.hexRadius};
+            p.Validate();var plan=new RegionAtlasPlan{version=RegionAtlasProfile.Version,seed=p.seed,regionColumns=p.regionColumns,regionRows=p.regionRows,
+                cellColumns=p.landscape.columns,cellRows=p.landscape.rows,hexRadius=p.landscape.hexRadius};
+            plan.nature=AtlasNatureGenerator.Generate(p);
             plan.regions=new AtlasRegion[p.regionColumns*p.regionRows];
-            string[] types={"针叶林丘陵","河谷矿区","开阔冻原","山口旧城"};
             for(int z=0;z<p.regionRows;z++)for(int x=0;x<p.regionColumns;x++){
-                int i=z*p.regionColumns+x;plan.regions[i]=new AtlasRegion{id="r"+x+"-"+z,index=i,x=x,z=z,seed=unchecked(p.seed+i*7919),name=types[(x+z*2)%4],country="territory-"+(z/2),origin=new Vector3(x*p.Width,0,z*p.Depth)};}
-            var legs=new List<AtlasLeg>();
-            // Macro-blocks snake from the south-west. A country may span several blocks;
-            // crossing a standard region boundary never itself triggers a choice.
-            int bxCount=p.regionColumns/2,bzCount=p.regionRows/2;
-            for(int bz=0;bz<bzCount;bz++)for(int j=0;j<bxCount;j++){
-                int bx=bz%2==0?j:bxCount-1-j;bool mirror=bz%2!=0;
-                Vector3 P(float x,float z)=>new Vector3((bx*2+(mirror?2-x:x))*p.Width,2,(bz*2+z)*p.Depth);
-                float v=(RegionExpeditionGenerator.Random01(p.seed,bx,bz,9)-.5f)*.12f;
-                var entry=P(.08f,.34f);var fork=P(.32f,.34f);var merge=P(1.72f,1.60f);var exit=P(1.92f,1.60f);
-                var leg=new AtlasLeg{id="leg-"+legs.Count,order=legs.Count,entry=entry,exit=exit,fork=fork,merge=merge,
-                    approach=AtlasRailGeometry.Round(entry,fork),
-                    north=AtlasRailGeometry.Round(fork,P(.43f,.34f),P(.62f,.59f),P(.62f,1.12f),P(.48f,1.40f+v),P(.82f,1.64f),P(1.18f,1.64f),P(1.48f,1.60f),merge),
-                    south=AtlasRailGeometry.Round(fork,P(.43f,.34f),P(.73f,.19f),P(1.20f,.29f+v),P(1.50f,.57f),P(1.50f,1.12f),P(1.57f,1.60f),merge),
-                    departure=AtlasRailGeometry.Round(merge,exit),connector=Array.Empty<Vector3>(),
-                    spur=AtlasRailGeometry.Round(fork,P(.40f,.34f),P(.48f,.10f),P(.78f,.08f),P(.93f,.11f)),
-                    gapLength=p.routeRules.gapLength,stopBeforeGap=p.routeRules.stopBeforeGap};
-                if(Array.IndexOf(p.routeRules.blockedNorthBlocks,leg.order)>=0)leg.northBreak=RegionAtlasPlan.Length(leg.north)*p.routeRules.breakFraction;
-                if(Array.IndexOf(p.routeRules.blockedSouthBlocks,leg.order)>=0)leg.southBreak=RegionAtlasPlan.Length(leg.south)*p.routeRules.breakFraction;
-                if(leg.northBreak>0)leg.northBreakPosition=AtlasRailGeometry.At(leg.north,leg.northBreak);
-                if(leg.southBreak>0)leg.southBreakPosition=AtlasRailGeometry.At(leg.south,leg.southBreak);
-                legs.Add(leg);
+                int i=z*p.regionColumns+x;var origin=new Vector3(x*p.Width,0,z*p.Depth);
+                var facts=plan.nature.cells.Where(c=>c.position.x>=origin.x&&c.position.x<origin.x+p.Width&&c.position.z>=origin.z&&c.position.z<origin.z+p.Depth).ToArray();
+                string name=facts.Count(c=>c.Wet)>facts.Length*.1f?"河湖地区":facts.Average(c=>c.forest)>.38f?"林区":facts.Average(c=>c.slope)>.2f?"山地":"雪原";
+                plan.regions[i]=new AtlasRegion{id="r"+x+"-"+z,index=i,x=x,z=z,seed=unchecked(p.seed+i*7919),name=name,country="territory-"+(z/2),origin=origin};
             }
-            for(int i=0;i<legs.Count-1;i++){
-                var from=legs[i].exit;var to=legs[i+1].entry;var fwd=(legs[i].exit-legs[i].merge).normalized;var incoming=(legs[i+1].fork-legs[i+1].entry).normalized;
-                if(Vector3.Dot(fwd,incoming)>.9f){float boundary=(from.x+to.x)*.5f;float z=(from.z+to.z)*.5f;
-                    legs[i].connector=AtlasRailGeometry.Round(from,from+fwd*12,new Vector3(from.x+fwd.x*16,2,z),new Vector3(to.x-incoming.x*16,2,z),to-incoming*12,to);}
-                else{float middleZ=(from.z+to.z)*.5f;float bendX=Mathf.Clamp(from.x+fwd.x*12,6,p.Width*p.regionColumns-6);
-                    legs[i].connector=AtlasRailGeometry.Round(from,new Vector3(bendX,2,from.z),new Vector3(bendX,2,middleZ),new Vector3(to.x-incoming.x*12,2,to.z),to);}
-            }
-            plan.legs=legs.ToArray();var sites=new List<AtlasSite>();
-            for(int i=0;i<legs.Count;i++){
-                var leg=legs[i];Add(leg.approach[leg.approach.Length/2]+Vector3.back*11,i==0?"Town":"Dwelling",i==0?"远征起始镇":"换线驿舍","railway");
-                Add(leg.north[(int)(leg.north.Length*.57f)]+Vector3.forward*12,"Town","林间供热镇","forestry");
-                Add(leg.south[(int)(leg.south.Length*.55f)]+Vector3.back*12,"Village","矿工村","coal");
-                Add(leg.departure[leg.departure.Length/2]+Vector3.forward*14,"City",i==legs.Count-1?"终点旧城":"山口汇合城","transport");
-                Add(leg.spur[leg.spur.Length-1]+Vector3.forward*8,"Dwelling","废货场守路屋","shelter");
-            }
-            void Add(Vector3 position,string scale,string name,string livelihood){if(!plan.Coordinates(position,out int region,out _,out _))throw new InvalidOperationException("聚落超出地区。");
-                var template=p.Template(scale);sites.Add(new AtlasSite{id="site-"+sites.Count,name=name,scale=scale,livelihood=livelihood,regionIndex=region,position=position,radius=template.radius});}
-            plan.sites=sites.ToArray();return plan;
+            AtlasSettlementPlanner.Populate(plan,p);
+            AtlasTransportPlanner.Connect(plan,p);
+            return plan;
         }
     }
 }
