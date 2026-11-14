@@ -7,7 +7,7 @@ namespace Snowrail.Map.Regions
 {
     [Serializable] public sealed class RegionCell
     {
-        public int column,row; public float height,moisture; public bool water,tree;
+        public int column,row; public float height,moisture; public bool water,tree,frozen;
         public string siteId;
     }
     [Serializable] public sealed class ExpeditionRegion

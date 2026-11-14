@@ -12,7 +12,7 @@ namespace Snowrail.Map.Regions
         public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var region=plan.regions[data.index];var art=profile.landscape;
-            for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();
+            for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var lakeSnow=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
                     var cell=data.cells[row*plan.cellColumns+col];var center=plan.CellPosition(data.index,col,row,cell.height);var corners=new Vector3[6];
                     for(int k=0;k<6;k++){float angle=(30+k*60)*Mathf.Deg2Rad;corners[k]=center+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*plan.hexRadius;}
@@ -21,10 +21,13 @@ namespace Snowrail.Map.Regions
                         float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr))height=ni==data.index?data.cells[nr*plan.cellColumns+nc].height:field.Sample(ni,nc,nr).height;
                         if(height<cell.height-.001f){var a=corners[k];var b=corners[n];var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
+                    if(cell.frozen){float patch=Mathf.PerlinNoise(center.x*.12f+13,center.z*.12f+31);
+                        if(patch>.45f){float scale=Mathf.Clamp01((patch-.4f)*2.8f);var snowCenter=center+Vector3.up*.012f;
+                            for(int k=0;k<6;k++)lakeSnow.Triangle(snowCenter,snowCenter+(corners[(k+1)%6]-center)*scale,snowCenter+(corners[k]-center)*scale);}}
                 }
-                top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冰湖 "+first,root,art.water);yield return null;
+                top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结湖面 "+first,root,profile.lakeIce);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
-            Rails(plan,profile,data.index,root);Sites(plan,profile,data.index,root);yield return null;
+            Rails(plan,profile,data.index,root);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){Forest(plan,profile,data,first,root);yield return null;}
         }
         static bool Owner(RegionAtlasPlan p,int index,Vector3 position)=>p.Coordinates(position,out int found,out _,out _)&&found==index;
@@ -33,17 +36,35 @@ namespace Snowrail.Map.Regions
             var bed=new AtlasMesh();var steel=new AtlasMesh();var ties=new AtlasMesh();var poles=new AtlasMesh();
             foreach(var points in plan.RailLines()){
                 for(int i=1;i<points.Length;i++){
-                    var a=points[i-1];var b=points[i];if(!Owner(plan,index,(a+b)*.5f))continue;
+                    var a=points[i-1];var b=points[i];if(!Owner(plan,index,(a+b)*.5f)||plan.InRailGap((a+b)*.5f))continue;
                     var right=Vector3.Cross(Vector3.up,(b-a).normalized);a.y+=.015f;b.y+=.015f;
                     bed.Quad(a-right*.64f,b-right*.64f,b+right*.64f,a+right*.64f);
                     foreach(float offset in new[]{-.38f,.38f}){var x=a+right*offset+Vector3.up*.045f;var y=b+right*offset+Vector3.up*.045f;steel.Quad(x-right*.045f,y-right*.045f,y+right*.045f,x+right*.045f);}
                 }
                 var spline=new TrainRailSpline(points,1,1,0,0,0);
-                for(float arc=0;arc<spline.Length;arc+=1.1f){spline.Sample(arc,out var p,out var tangent);if(Owner(plan,index,p))ties.Box(p+Vector3.up*.025f,new Vector3(1.12f,.04f,.16f),Quaternion.LookRotation(tangent));}
-                for(float arc=14;arc<spline.Length;arc+=22){spline.Sample(arc,out var p,out var tangent);if(!Owner(plan,index,p))continue;p+=Vector3.Cross(Vector3.up,tangent).normalized*2.1f;
+                for(float arc=0;arc<spline.Length;arc+=1.1f){spline.Sample(arc,out var p,out var tangent);if(Owner(plan,index,p)&&!plan.InRailGap(p))ties.Box(p+Vector3.up*.025f,new Vector3(1.12f,.04f,.16f),Quaternion.LookRotation(tangent));}
+                for(float arc=14;arc<spline.Length;arc+=22){spline.Sample(arc,out var p,out var tangent);if(!Owner(plan,index,p)||plan.InRailGap(p))continue;p+=Vector3.Cross(Vector3.up,tangent).normalized*2.1f;
                     poles.Box(p+Vector3.up*1.65f,new Vector3(.12f,3.3f,.12f),Quaternion.identity);poles.Box(p+Vector3.up*3,new Vector3(1,.1f,.12f),Quaternion.LookRotation(tangent));}
             }
             bed.Build("路基",root,profile.landscape.railBed);steel.Build("钢轨",root,profile.landscape.railSteel);ties.Build("枕木",root,profile.landscape.sleepers);poles.Build("电线杆",root,profile.landscape.timber);
+        }
+        static void RouteRemains(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root)
+        {
+            var wood=new AtlasMesh();var iron=new AtlasMesh();
+            foreach(var leg in plan.legs){var end=leg.spur[leg.spur.Length-1];
+                if(Owner(plan,index,end)){var rotation=Quaternion.LookRotation(end-leg.spur[leg.spur.Length-2]);
+                    wood.Box(end+Vector3.up*.4f,new Vector3(1.7f,.2f,.2f),rotation);
+                    foreach(float x in new[]{-.6f,.6f})wood.Box(end+rotation*new Vector3(x,.3f,0),new Vector3(.16f,.6f,.2f),rotation);}
+                for(int choice=0;choice<2;choice++){float arc=leg.BreakArc(choice);if(arc<0)continue;var line=leg.Branch(choice);
+                    var center=AtlasRailGeometry.At(line,arc);if(!Owner(plan,index,center))continue;
+                    var tangent=(AtlasRailGeometry.At(line,arc+1)-AtlasRailGeometry.At(line,arc-1)).normalized;var rotation=Quaternion.LookRotation(tangent);
+                    for(int i=0;i<6;i++){var p=center+rotation*new Vector3((i%2==0?-1:1)*1.3f,-3.6f,(i-2.5f)*1.7f);
+                        wood.Box(p,new Vector3(1.7f,.18f,.25f),rotation*Quaternion.Euler(14,i*31,0));}
+                    foreach(float sign in new[]{-1f,1f}){var p=center+tangent*sign*(leg.gapLength*.5f-1.3f);
+                        iron.Box(p+Vector3.down*.3f,new Vector3(.13f,.13f,2.8f),rotation*Quaternion.Euler(sign*22,sign*18,0));}
+                    wood.Box(center+rotation*new Vector3(2.6f,-.3f,0),new Vector3(.16f,4,.16f),rotation*Quaternion.Euler(0,0,65));
+                }}
+            wood.Build("断轨残骸与货场挡车木",root,profile.landscape.timber);iron.Build("弯折断轨",root,profile.landscape.railSteel);
         }
         static void Sites(RegionAtlasPlan plan,RegionAtlasProfile p,int index,Transform root)
         {

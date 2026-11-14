@@ -31,17 +31,21 @@ namespace Snowrail.Map.Regions
             if(!journey||journey.world.Memory==null)return;
             if(label==null){var f=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);label=new GUIStyle(GUI.skin.label){font=f,fontSize=18,wordWrap=true};button=new GUIStyle(GUI.skin.button){font=f,fontSize=18};small=new GUIStyle(label){fontSize=15};}
             var world=journey.world;
-            GUI.Box(new Rect(12,12,405,260),GUIContent.none);GUILayout.BeginArea(new Rect(25,20,380,245));
+            GUI.Box(new Rect(12,12,435,365),GUIContent.none);GUILayout.BeginArea(new Rect(25,20,410,350));
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
             int decision=journey.NextDecision;
-            if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);GUILayout.BeginHorizontal();
-                if(GUILayout.Button((world.Memory.choices[decision]?"✓ ":"")+"林镇方向",button))journey.Choose(decision,true);
-                if(GUILayout.Button((!world.Memory.choices[decision]?"✓ ":"")+"矿村方向",button))journey.Choose(decision,false);GUILayout.EndHorizontal();}
+            if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);
+                string[] names={"林镇线","矿村线","旧货场线"};for(int choice=0;choice<3;choice++){
+                    string report="通行未核实";if(world.KnowsRoute(decision,choice)){var end=world.Plan.legs[decision].End(choice);
+                        report=end==AtlasRouteEnd.Through?"可通往下一地区":end==AtlasRouteEnd.BrokenTrack?"断轨，不能穿越":"尽头支线，需原路返回";}
+                    if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+names[choice]+" · "+report,button))journey.Choose(decision,choice);}}
             else GUILayout.Label(journey.Returning?"沿已选择的路线返回":"按计划继续前进",small);
             GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
-            if(journey.Convoy&&journey.Convoy.Stopped&&GUILayout.Button("原路返回",button))journey.ReverseAtTerminal();
+            if(journey.NearbyReport>=0&&GUILayout.Button("查阅附近驿站的路况记录",button))journey.ReadLocalReport();
+            if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
+                if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);

@@ -13,8 +13,10 @@ namespace Snowrail.Map.Regions
     {public string placeId,state;}
     [Serializable] public sealed class AtlasJourneyMemory
     {
-        public string worldId;public int version;public bool[] visited,choices;
+        public string worldId;public int version;public bool[] visited;public int[] choices;
         public bool returning,hasJourney;public float progress;
+        public int retreatLeg=-1;
+        public List<string> knownRoutes=new List<string>();
         public List<AtlasPlaceChange> placeChanges=new List<AtlasPlaceChange>();
     }
     public sealed class RegionAtlasWorld : MonoBehaviour
@@ -45,9 +47,9 @@ namespace Snowrail.Map.Regions
             if(Plan==null||Plan.version!=RegionAtlasProfile.Version||Plan.regionColumns!=profile.regionColumns||Plan.regionRows!=profile.regionRows||Plan.seed!=profile.seed)
                 throw new InvalidOperationException("配方与已保存远征不匹配，请主动生成新版本。");
             Field=new RegionAtlasField(Plan,profile);
-            Memory=new AtlasJourneyMemory{worldId=Plan.worldId,version=Plan.version,visited=new bool[Plan.regions.Length],choices=Enumerable.Repeat(true,Plan.legs.Length).ToArray()};
+            Memory=new AtlasJourneyMemory{worldId=Plan.worldId,version=Plan.version,visited=new bool[Plan.regions.Length],choices=new int[Plan.legs.Length]};
             if(persist&&File.Exists(Path.Combine(SaveDirectory,"journey.json"))){var m=JsonUtility.FromJson<AtlasJourneyMemory>(File.ReadAllText(Path.Combine(SaveDirectory,"journey.json")));
-                if(m==null||m.worldId!=Plan.worldId||m.version!=Plan.version||m.visited==null||m.choices==null||m.placeChanges==null||float.IsNaN(m.progress)||float.IsInfinity(m.progress)||m.progress<0||m.visited.Length!=Plan.regions.Length||m.choices.Length!=Plan.legs.Length)
+                if(m==null||m.worldId!=Plan.worldId||m.version!=Plan.version||m.visited==null||m.choices==null||m.knownRoutes==null||m.choices.Any(c=>c<0||c>2)||m.retreatLeg>=Plan.legs.Length||m.placeChanges==null||float.IsNaN(m.progress)||float.IsInfinity(m.progress)||m.progress<0||m.visited.Length!=Plan.regions.Length||m.choices.Length!=Plan.legs.Length)
                     throw new InvalidDataException("远征存档不匹配，保留原文件。");Memory=m;}
             foreach(var entry in initialRegions){var d=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);Check(d,entry.index);data[entry.index]=d;visuals[entry.index]=entry.visual;
                 // These geography facts are immutable. Persist the same initial facts used by the baked visuals.
@@ -111,6 +113,10 @@ namespace Snowrail.Map.Regions
             if(!Plan.sites.Any(s=>s.id==id))throw new ArgumentException("未知地点身份。");
             var entry=Memory.placeChanges.Find(p=>p.placeId==id);if(entry==null){entry=new AtlasPlaceChange{placeId=id};Memory.placeChanges.Add(entry);}entry.state=state;Save();
         }
+        public bool KnowsRoute(int leg,int choice)=>Memory.knownRoutes.Contains(Plan.legs[leg].id+":"+choice);
+        public void RecordRouteObservation(int leg,int choice)
+        {if(leg<0||leg>=Plan.legs.Length||choice<0||choice>2)throw new ArgumentOutOfRangeException();string id=Plan.legs[leg].id+":"+choice;
+            if(!Memory.knownRoutes.Contains(id)){Memory.knownRoutes.Add(id);Save();}}
         public void Save(){if(persist&&Memory!=null)WriteAtomic(Path.Combine(SaveDirectory,"journey.json"),JsonUtility.ToJson(Memory,true));}
         public static void WriteAtomic(string path,string text)
         {Directory.CreateDirectory(Path.GetDirectoryName(path));string temporary=path+".tmp";File.WriteAllText(temporary,text);if(File.Exists(path))File.Replace(temporary,path,path+".bak");else File.Move(temporary,path);}

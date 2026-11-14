@@ -35,10 +35,11 @@ namespace Snowrail.Map.Regions
             float raw=Noise(p,.025f,10)*2.8f+ridge;
             float height=2+Mathf.Round(raw*formation*2)/2;
             bool lake=Lake(p)&&rail>8&&site==null;
+            bool gap=plan.InRailGap(p);if(gap){height=-2;lake=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
             float density=region.name=="开阔冻原"?.52f:region.name=="针叶林丘陵"?1.15f:.8f;
-            return new RegionCell{column=col,row=row,height=lake?.8f:height,water=lake,moisture=wet,siteId=site?.id??"",
-                tree=!lake&&rail>2.6f&&site==null&&height<12&&wet>.35f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*density};
+            return new RegionCell{column=col,row=row,height=lake?.8f:height,water=lake,frozen=lake,moisture=wet,siteId=site?.id??"",
+                tree=!gap&&!lake&&rail>2.6f&&site==null&&height<12&&wet>.35f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*density};
         }
         public float HeightAt(Vector3 p)
         {return plan.Coordinates(p,out int i,out int col,out int row)?Sample(i,col,row).height:-1;}

@@ -18,6 +18,7 @@ namespace Snowrail.ArtTools.Regions
         static RegionAtlasReview(){EditorApplication.update+=Tick;}
         public static void Run()
         {
+            if(RegionAtlasProfile.Version>=2){RegionRouteConsequenceReview.Run();return;}
             EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();
             world.saveNamespace="-review-"+DateTime.Now.ToString("yyyyMMdd-HHmmss");

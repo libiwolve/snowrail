@@ -19,7 +19,7 @@ namespace Snowrail.Map.Regions
         public int NextDecision
         {
             get{if(!Convoy||Returning)return -1;var arcs=world.Plan.DecisionArcs(world.Memory.choices);
-                for(int i=0;i<arcs.Length;i++)if(Convoy.Progress<arcs[i]-8)return i;return -1;}
+                for(int i=0;i<arcs.Length;i++)if(!float.IsInfinity(arcs[i])&&Convoy.Progress<arcs[i]-8)return i;return -1;}
         }
         void Start()
         {
@@ -41,7 +41,10 @@ namespace Snowrail.Map.Regions
             var track=go.AddComponent<TrainRailTrack>();track.showLine=false;track.debugCurve=false;track.strictSignature=false;track.curveFileName=path;track.curvePathId=curve.pathId;track.Rebuild();
             if(track.Spline.Points.Length!=points.Length)throw new InvalidOperationException("远征列车轨道被重新采样。");
             var station=new GameObject("远征终点停车").AddComponent<TrainStation>();station.transform.SetParent(go.transform,false);station.terminal=true;station.dwell=0;
-            station.transform.position=track.Spline.PositionAt(track.Length-2);
+            float stopArc=track.Length-2;
+            if(Returning&&world.Memory.retreatLeg>=0){float fork=world.Plan.DecisionArcs(world.Memory.choices)[world.Memory.retreatLeg];
+                stopArc=track.Length-(fork-world.profile.routeRules.retreatClearance);}
+            station.transform.position=track.Spline.PositionAt(stopArc);
             Convoy=go.AddComponent<TrainConvoy>();Convoy.track=track;Convoy.cars=cars;Convoy.stations=new[]{station};Convoy.carSpacing=spacing;Convoy.bogieHalf=bogieHalf;
             Convoy.startOffset=Mathf.Clamp(progress,spacing*(cars.Length-1)+bogieHalf,track.Length-2);Convoy.speed=Speed();Convoy.accel=1;Convoy.decel=1;go.SetActive(true);Convoy.enabled=false;Convoy.Place();Remember();
         }
@@ -52,20 +55,36 @@ namespace Snowrail.Map.Regions
             return (RegionAtlasPlan.Length(leg.approach)+RegionAtlasPlan.Length(leg.north)+RegionAtlasPlan.Length(leg.departure))/world.profile.landscape.classroomSeconds;
         }
         public bool Choose(int leg,bool north)
+            =>Choose(leg,north?0:1);
+        public bool Choose(int leg,int choice)
         {
-            if(!Convoy||Returning||leg<0||leg>=world.Plan.legs.Length||Convoy.Progress>=world.Plan.DecisionArcs(world.Memory.choices)[leg]-8)return false;
-            if(world.Memory.choices[leg]==north)return true;float progress=Convoy.Progress;world.Memory.choices[leg]=north;Install(progress);world.Save();return true;
+            if(!Convoy||Returning||choice<0||choice>2||leg<0||leg>=world.Plan.legs.Length)return false;
+            float fork=world.Plan.DecisionArcs(world.Memory.choices)[leg];if(float.IsInfinity(fork)||Convoy.Progress>=fork-8)return false;
+            if(world.Memory.choices[leg]==choice)return true;float progress=Convoy.Progress;world.Memory.choices[leg]=choice;Install(progress);world.Save();return true;
         }
         public void TogglePause(){Paused=!Paused;}
         public void SetClassroom(bool value){classroom=value;if(Convoy)Convoy.speed=Speed();}
         public void ReverseAtTerminal()
         {
             if(!Convoy||!Convoy.Stopped)return;float progress=RouteLength-Convoy.Progress+spacing*(cars.Length-1);
+            if(!Returning)world.Memory.retreatLeg=world.Plan.TerminatedLeg(world.Memory.choices);
+            else world.Memory.retreatLeg=-1;
             world.Memory.returning=!Returning;Array.Reverse(cars);Paused=true;Install(progress);world.Save();
         }
+        public string TerminalMessage
+        {
+            get{if(Returning)return world.Memory.retreatLeg>=0?"已退回岔口，可重新选路":"已返回出发地";
+                int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
+        }
+        public int NearbyReport
+        {get{if(!Paused||Returning)return -1;for(int i=0;i<world.Plan.legs.Length;i++){
+            var d=cars[0].position-world.Plan.sites[i*5].position;d.y=0;if(d.magnitude<=32)return i;}return -1;}}
+        public bool ReadLocalReport()
+        {int leg=NearbyReport;if(leg<0)return false;for(int c=0;c<3;c++)world.RecordRouteObservation(leg,c);return true;}
         void Update()
         {
             if(!Convoy)return;
+            if(Convoy.Stopped&&!Returning){int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
             world.Observe(cars[0].position);var ahead=Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Convoy.speed*2)));
             WaitingForRegion=!world.ReadyAt(ahead)||!world.ReadyAt(cars[0].position)||world.Failure!=null;
             Convoy.enabled=!Paused&&!WaitingForRegion;Remember();

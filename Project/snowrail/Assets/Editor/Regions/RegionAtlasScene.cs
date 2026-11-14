@@ -14,7 +14,7 @@ namespace Snowrail.ArtTools.Regions
     public static class RegionAtlasScene
     {
         public const string Art="Assets/Art/RegionAtlasV02",Local="Assets/LocalRegionAtlasV02";
-        public const string Output="../../美术/四地区远征-2026-11-14";
+        public const string Output="../../美术/地区远征-冰湖与断路-2026-11-14";
         public const string ProfilePath=Art+"/Atlas.asset";
         [MenuItem("Snowrail/地区远征第二版/打开四区远征与16区骨架")]
         public static void Open()
@@ -37,6 +37,7 @@ namespace Snowrail.ArtTools.Regions
             p.Validate();var plan=RegionAtlasPlanner.Build(p);
             string inputs=JsonUtility.ToJson(plan)+File.ReadAllText(ProfilePath)+File.ReadAllText(AssetDatabase.GetAssetPath(p.landscape));
             foreach(var s in new[]{p.city,p.town,p.village,p.dwelling})inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(s));
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeRules))+File.ReadAllText(AssetDatabase.GetAssetPath(p.lakeIce));
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputs))).Replace("-","").Substring(0,12);
             string folder=Local+"/"+plan.worldId;
             Directory.CreateDirectory(Output);
@@ -80,6 +81,9 @@ namespace Snowrail.ArtTools.Regions
                 var site=plan.sites.First(s=>s.scale==scale);RegionExpeditionScene.Frame(camera,site.position,scale=="City"?24:18);
                 RegionExpeditionScene.Capture(camera,Path.Combine(Output,"02-聚落-"+scale+".png"));}
             RegionExpeditionScene.Frame(camera,plan.legs[0].fork,24);RegionExpeditionScene.Capture(camera,Path.Combine(Output,"03-林区岔口.png"));
+            RegionExpeditionScene.Frame(camera,new Vector3(p.Width*.48f,1,p.Depth*1.73f),40);RegionExpeditionScene.Capture(camera,Path.Combine(Output,"07-冻结湖面.png"));
+            var first=plan.legs[0];RegionExpeditionScene.Frame(camera,AtlasRailGeometry.At(first.south,first.southBreak),24);RegionExpeditionScene.Capture(camera,Path.Combine(Output,"08-无法穿越的断轨.png"));
+            RegionExpeditionScene.Frame(camera,first.spur[first.spur.Length-1],19);RegionExpeditionScene.Capture(camera,Path.Combine(Output,"09-旧货场尽头.png"));
             Frame(camera,p);EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
         }
         static Transform[] Cars(Transform root,RegionExpeditionProfile art,string folder)
@@ -99,7 +103,7 @@ namespace Snowrail.ArtTools.Regions
         }
         public static RegionAtlasProfile CreateProfile()
         {
-            var existing=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(ProfilePath);if(existing)return existing;
+            var existing=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(ProfilePath);if(existing){EnsureRouteAssets(existing);return existing;}
             Directory.CreateDirectory(Art);AssetDatabase.Refresh();var p=ScriptableObject.CreateInstance<RegionAtlasProfile>();
             using(var lease=new PcgGenerationAssetLease(p)){
                 p.landscape=Object.Instantiate(AssetDatabase.LoadAssetAtPath<RegionExpeditionProfile>(RegionExpeditionScene.ProfilePath));p.landscape.name="地区自然环境与时长";
@@ -114,11 +118,19 @@ namespace Snowrail.ArtTools.Regions
                 p.dwelling=Site("Dwelling","林间散居",4,Module(town+"dwelling2.prefab",Vector3.zero,.7f),Module(town+"FirewoodShelter.prefab",new Vector3(2,0,0),.65f));
                 var shader=Shader.Find("Universal Render Pipeline/Unlit");if(!shader)throw new InvalidOperationException("缺少迷雾材质着色器。");
                 var fog=new Material(shader);fog.SetColor("_BaseColor",new Color(.58f,.66f,.72f));AssetDatabase.CreateAsset(fog,Art+"/Fog.mat");
-                var plan=RegionAtlasPlanner.Build(p);var route=plan.Route(Enumerable.Repeat(true,plan.legs.Length).ToArray());var spline=new Snowrail.Train.TrainRailSpline(route,1,1,0,0,0);
+                EnsureRouteAssets(p);var plan=RegionAtlasPlanner.Build(p);var route=plan.Route(Enumerable.Repeat(true,plan.legs.Length).ToArray());var spline=new Snowrail.Train.TrainRailSpline(route,1,1,0,0,0);
                 float a=spline.Project(plan.sites[0].position),b=spline.Project(plan.sites[1].position);
                 p.landscape.normalSpeed=(b-a)/p.typicalStopSeconds;EditorUtility.SetDirty(p.landscape);
                 AssetDatabase.CreateAsset(p,ProfilePath);AssetDatabase.SaveAssets();return p;
             }
+        }
+        static void EnsureRouteAssets(RegionAtlasProfile p)
+        {
+            if(!p.routeRules){p.routeRules=AssetDatabase.LoadAssetAtPath<RegionRouteRules>(Art+"/RouteRules.asset");
+                if(!p.routeRules){p.routeRules=ScriptableObject.CreateInstance<RegionRouteRules>();AssetDatabase.CreateAsset(p.routeRules,Art+"/RouteRules.asset");}}
+            if(!p.lakeIce){p.lakeIce=AssetDatabase.LoadAssetAtPath<Material>(Art+"/LakeIce.mat");
+                if(!p.lakeIce){p.lakeIce=new Material(Shader.Find("Universal Render Pipeline/Lit"));p.lakeIce.SetColor("_BaseColor",new Color(.67f,.80f,.84f));p.lakeIce.SetFloat("_Smoothness",.48f);AssetDatabase.CreateAsset(p.lakeIce,Art+"/LakeIce.mat");}}
+            EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();
         }
     }
 }

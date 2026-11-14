@@ -55,7 +55,7 @@ namespace Snowrail.Map.Regions
                         if(TryAddress(plan,q+dq+direction.x,gr+dr+direction.y,out _,out _,out _,out int ni))neighbours.Add(ni);
                     bool rail=world.Field.RailDistance(center)<1;
                     cells.Add(new CellWire{cellId=id,q=q+dq,r=gr+dr,mapLocalCenter=center,hasWater=fact.water,isLake=fact.water,
-                        explored=world.Memory.visited[ri],terrain=fact.water?"Water":rail?"Rail":fact.tree?"Forest":fact.height>7?"Mountain":"Snowfield",
+                        explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.tree?"Forest":fact.height>7?"Mountain":"Snowfield",
                         region=string.IsNullOrEmpty(fact.siteId)?"Wilderness":"Settlement",biomeName=plan.regions[ri].name,
                         placeId=string.IsNullOrEmpty(fact.siteId)?"":plan.worldId+"/"+fact.siteId,baseForestWeight=fact.tree?1:0,neighbours=neighbours.ToArray()});
                 }
