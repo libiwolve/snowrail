@@ -35,7 +35,7 @@ namespace Snowrail.ArtTools.Regions
             if(warm.Length!=spring.waterCells.Length||warm.Any(c=>c.frozen||c.ice!=0||!c.water||c.river))throw new InvalidDataException("泉眼水格不一致。");
             var steam=block.visual.GetComponentsInChildren<ParticleSystem>().Where(s=>s.name.StartsWith("大温泉")).ToArray();
             foreach(var ps in steam){ps.Simulate(3.5f,false,true);ps.Pause();}
-            if(steam.Length!=3||steam.Any(ps=>ps.particleCount==0))throw new InvalidDataException("泉气未绘制。");
+            if(steam.Length!=AtlasSpringView.Outlets(plan,world.profile.spring,spring).Length||steam.Any(ps=>ps.particleCount==0))throw new InvalidDataException("泉气未绘制。");
             var view=map.GetComponent<RegionAtlasView>();var win=view.windowCamera;
             var mp=map.transform.position;var mr=map.transform.rotation;float size=map.orthographicSize;
             var wp=win.transform.position;var wr=win.transform.rotation;
