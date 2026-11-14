@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c30a514cb1e644c7b6e6af239e0deb34, type: 3}
+  m_Name: P1StationPlatform
+  m_EditorClassIdentifier: 
+  train: {fileID: 11400000, guid: d5d328627609ccc4ebd6ad7df65b945f, type: 2}
+  deckMaterial: {fileID: 2100000, guid: 1347b8b3151d9ad40b88f4e9a7b35f43, type: 2}
+  supportMaterial: {fileID: 2100000, guid: 7af10932cd3ea9f45b1d2f9ec69becf9, type: 2}
+  floorAdjustment: 0
+  lateralClearance: 0.3
+  width: 1.1
+  deckThickness: 0.16
+  sampleStep: 0.5
+  supportSpacing: 2
+  supportWidth: 0.18
+  maximumSupportHeight: 3
+  reservationMargin: 0.3
+  accessWidth: 0.8
+  maximumAccessLength: 8
+  treadDepth: 0.3
+  maximumStepRise: 0.16

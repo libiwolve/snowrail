@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -19,9 +20,6 @@ namespace Snowrail.Map.EditorTools
     public static class TrainRailReviewTool
     {
         const string ScenePath = "Assets/Scenes/TrainRailReview.unity";
-
-        /// <summary>主地图根 [PCG] 的实际平移（第一阶段验收记录给出的实测值）。</summary>
-        static readonly Vector3 MapRootOffset = new Vector3(-262.68747f, 0f, -161.7625f);
 
         [MenuItem("Snowrail/列车/① 生成列车验收场景", false, 70)]
         public static void BuildReviewScene()
@@ -46,12 +44,12 @@ namespace Snowrail.Map.EditorTools
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var root = new GameObject("[列车验收]");
-            root.transform.position = MapRootOffset;
+            root.transform.position = Vector3.zero;   // 锚点已是世界坐标，根不用再挪
 
             var trackGo = new GameObject("轨道 " + group + "[" + index + "] " + path.p.Length + " 格");
             trackGo.transform.SetParent(root.transform, false);
             var track = trackGo.AddComponent<TrainRailTrack>();
-            track.anchors = anchors;      // 世界坐标，已经含 MapRootOffset
+            track.anchors = anchors;      // 世界坐标（已含地图根平移）
             track.showLine = true;
             track.Rebuild();
 
@@ -60,6 +58,7 @@ namespace Snowrail.Map.EditorTools
             var convoy = convoyGo.AddComponent<TrainConvoy>();
             convoy.track = track;
             convoy.cars = BuildCars(convoyGo.transform);
+            ApplyCarSet(convoy);
             // ★ 编辑期就摆一次：否则保存的场景里所有车厢都叠在世界原点，进 Play 第一帧才瞬移到轨道上（肉眼看到的就是"闪现一下又没了"）
             convoy.Place();
 
@@ -141,7 +140,7 @@ namespace Snowrail.Map.EditorTools
         /// <summary>格号 → 世界坐标。★ 地图根平移只加这一次，之后全是世界坐标。</summary>
         static Vector3[] AnchorsOf(MapData map, RailLayer.PathDto path)
         {
-            return AnchorsOf(map, path, MapRootOffset);
+            return AnchorsOf(map, path, RootOffsetOf(map));
         }
 
         /// <summary>同上，但地图根的平移由调用方给 —— 主场景的根位置以 PcgMapSystem.Root 为准，不是常数。</summary>
@@ -168,7 +167,8 @@ namespace Snowrail.Map.EditorTools
         // 数据类在运行时程序集（`Assets/Scripts/Train/RailCurveSource.cs`）里，
         // 导出端与读端共用同一份定义 —— 别在这里再声明一遍 DTO。
 
-        public const string CurvePath = "Assets/StreamingAssets/" + RailCurveContract.FileName;
+        /// <summary>曲线写到哪：按当前地图区域自动拼（换图不用改代码）。</summary>
+        public static string CurvePath { get { return "Assets/StreamingAssets/" + RailCurveContract.FileName; } }
 
         const float CurveStep = 0.5f;
         const float CurveBlend = 1f;
@@ -222,6 +222,11 @@ namespace Snowrail.Map.EditorTools
                 step = CurveStep,
                 blend = CurveBlend,
                 verticalSmooth = CurveVertical,
+                // ★ 生成端必须把「实际用的参数」写进根级：发布器只读不猜（2026-11-09 Codex §37 / DS §41）
+                alignment = "grid-center",
+                algorithm = string.Format(CultureInfo.InvariantCulture,
+                    "grid-center|step{0:0.###}|blend{1:0.###}|corner{2:0.###}|vsmooth{3:0.###}",
+                    CurveStep, CurveBlend, CurveCorner, CurveVertical),
                 curves = list.ToArray()
             };
 
@@ -236,6 +241,183 @@ namespace Snowrail.Map.EditorTools
             Debug.Log(string.Format("[轨道曲线] 已导出 {0}：{1} 条线路 / 总长 {2:0.0} 米 / 采样 {3} 米 / 削角 {4} 米 / 纵断面 {5} 米 / 版本 {6}",
                 CurvePath, list.Count, total, CurveStep, CurveCorner, CurveVertical, RailCurveContract.SchemaVersion));
             Debug.Log("[轨道曲线] signature " + file.signature + "（地图/路网/参数任一变化都会变，旧曲线会被读端拒绝）");
+        }
+
+        /// <summary>
+        /// 发布最终曲线（菜单入口）：只负责「凑输入」，真正的发布逻辑在 <see cref="RailCurvePublisher.Publish"/>，
+        /// 外部集成（Codex 的 P1 装载器）调同一个方法，不复制签名实现。
+        /// </summary>
+        [MenuItem("Snowrail/列车/⑦ 发布最终曲线（重算 pHash + 签名）", false, 75)]
+        public static void PublishFinalCurves()
+        {
+            MapData map = MapDataLoader.LoadFromStreamingAssets();
+            if (map != null && map.Layout == null)
+            {
+                PcgSettings settings = AssetDatabase.LoadAssetAtPath<PcgSettings>("Assets/Settings/PcgSettings.asset");
+                if (settings != null) PcgLayoutPreparation.Apply(map, settings);
+            }
+
+            var input = new RailCurvePublishInput
+            {
+                inputPath = Path.GetFullPath(CurvePath),
+                outputPath = Path.GetFullPath(CurvePath),
+                mapName = RailCurveContract.MapName,
+                rootOffset = map != null ? RootOffsetOf(map) : Vector3.zero,
+                terrainRevision = ReadTerrainRevision(),
+                algorithm = "",   // 沿用生成端写进文件根级的实际参数，不在菜单里猜
+                stationsPath = ""
+            };
+
+            RailCurveFile file;
+            string message;
+            if (!RailCurvePublisher.Publish(map, input, out file, out message))
+            {
+                EditorUtility.DisplayDialog("发布曲线", message, "好");
+                Debug.LogWarning("[轨道曲线] 发布失败：" + message);
+                return;
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[轨道曲线] " + message);
+        }
+
+        /// <summary>发布到指定文件（给 Codex 的 P1 集成用：输入是它烘好的曲线，输出进它的包）。</summary>
+        [MenuItem("Snowrail/列车/⑧ 发布到指定文件…", false, 76)]
+        public static void PublishFinalCurvesTo()
+        {
+            string pick = EditorUtility.OpenFilePanel("选择要发布的曲线（已含最终点数组）", "Assets/StreamingAssets", "json");
+            if (string.IsNullOrEmpty(pick)) return;
+            string rel = pick.Replace('\\', '/');
+            int idx = rel.IndexOf("Assets/", System.StringComparison.Ordinal);
+            if (idx < 0)
+            {
+                EditorUtility.DisplayDialog("发布曲线", "只能发布 Assets 目录下的文件。", "好");
+                return;
+            }
+            string assetPath = rel.Substring(idx);
+
+            // 可选：同时盖站区表（曲线与站区必须同 pHash，2026-11-09 Codex §26）
+            string pickStations = EditorUtility.OpenFilePanel("选择要一起盖 pHash 的站区表（取消 = 跳过）", "Assets/StreamingAssets", "json");
+            string stationsAsset = "";
+            if (!string.IsNullOrEmpty(pickStations))
+            {
+                string srel = pickStations.Replace('\\', '/');
+                int sidx = srel.IndexOf("Assets/", System.StringComparison.Ordinal);
+                if (sidx >= 0) stationsAsset = srel.Substring(sidx);
+            }
+
+            MapData map = MapDataLoader.LoadFromStreamingAssets();
+            if (map != null && map.Layout == null)
+            {
+                PcgSettings settings = AssetDatabase.LoadAssetAtPath<PcgSettings>("Assets/Settings/PcgSettings.asset");
+                if (settings != null) PcgLayoutPreparation.Apply(map, settings);
+            }
+
+            var input = new RailCurvePublishInput
+            {
+                inputPath = Path.GetFullPath(assetPath),
+                outputPath = Path.GetFullPath(assetPath),
+                mapName = "",
+                rootOffset = map != null ? RootOffsetOf(map) : Vector3.zero,
+                terrainRevision = ReadTerrainRevision(),
+                algorithm = "",
+                stationsPath = string.IsNullOrEmpty(stationsAsset) ? "" : Path.GetFullPath(stationsAsset)
+            };
+
+            RailCurveFile file;
+            string message;
+            if (!RailCurvePublisher.Publish(map, input, out file, out message))
+            {
+                EditorUtility.DisplayDialog("发布曲线", message, "好");
+                return;
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[轨道曲线] " + message);
+        }
+
+        /// <summary>读 Codex 的地形归档 revision；没有归档就返回空串（不伪造）。</summary>
+        /// <summary>
+        /// 发布 P1 长途曲线：地图不读 DefaultFileName，而是读 <c>MapArchives/P1/manifest.json</c>，
+        /// 布局用 P1 的 settlement / rail 两份真实 DTO 装配（与运行时装载器同一套类），
+        /// 一次把曲线 + 站区 + crossings 绑成同一个 pHash。
+        /// </summary>
+        [MenuItem("Snowrail/列车/⑨ 发布 P1 长途曲线（绑定站区与 crossings）", false, 77)]
+        public static void PublishP1Curves()
+        {
+            const string dir = "Assets/StreamingAssets/";
+            string manifest = Path.GetFullPath(dir + "MapArchives/P1/manifest.json");
+            if (!File.Exists(manifest))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", "找不到 " + manifest + "\n先让 Codex 打包 P1 地形档案。", "好");
+                return;
+            }
+
+            MapData map = PcgMapArchive.Load(manifest);
+            if (map == null)
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", "P1 地形档案读不出来：" + manifest, "好");
+                return;
+            }
+
+            string settlementPath = Path.GetFullPath(dir + "long_settlement_p1.json");
+            string railPath = Path.GetFullPath(dir + "long_rail_p1.json");
+            string curvePath = Path.GetFullPath(dir + "long_rail_curve_p1.json");
+            string stationsPath = Path.GetFullPath(dir + "long_stations_p1.json");
+            if (!File.Exists(settlementPath) || !File.Exists(railPath) || !File.Exists(curvePath))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线",
+                    "缺文件：long_settlement_p1.json / long_rail_p1.json / long_rail_curve_p1.json 必须同时在 StreamingAssets。", "好");
+                return;
+            }
+
+            SettlementLayer.SettlementDto settlements =
+                JsonUtility.FromJson<SettlementLayer.SettlementDto>(File.ReadAllText(settlementPath));
+            RailLayer.RailDto railway = JsonUtility.FromJson<RailLayer.RailDto>(File.ReadAllText(railPath));
+            PcgLayoutPreparation.Attach(map, new PcgWorldLayout(map, settlements, railway), null);
+
+            string terrain = ReadTerrainRevision("P1");
+            if (string.IsNullOrEmpty(terrain))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", "读不到 P1 的 mapRevision（manifest 里没有？）。", "好");
+                return;
+            }
+
+            var input = new RailCurvePublishInput
+            {
+                inputPath = curvePath,
+                outputPath = curvePath,
+                mapName = "p1",
+                rootOffset = Vector3.zero,          // P1 的根偏移就是 0（p 已是世界坐标）
+                terrainRevision = terrain,
+                algorithm = "",                     // 读文件根级，不猜
+                stationsPath = File.Exists(stationsPath) ? stationsPath : "",
+                railPath = railPath
+            };
+
+            RailCurveFile file;
+            string message;
+            if (!RailCurvePublisher.Publish(map, input, out file, out message))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", message, "好");
+                Debug.LogWarning("[轨道曲线] P1 发布失败：" + message);
+                return;
+            }
+
+            AssetDatabase.Refresh();
+            Debug.Log("[轨道曲线] " + message);
+        }
+
+        static string ReadTerrainRevision()
+        {
+            return ReadTerrainRevision(RailCurveContract.MapName);
+        }
+
+        static string ReadTerrainRevision(string mapName)
+        {
+            string p = "Assets/StreamingAssets/MapArchives/" + mapName + "/manifest.json";
+            if (!File.Exists(Path.GetFullPath(p))) return "";
+            string txt = File.ReadAllText(Path.GetFullPath(p));
+            var m = System.Text.RegularExpressions.Regex.Match(txt, "\"mapRevision\"\\s*:\\s*\"([^\"]+)\"");
+            return m.Success ? m.Groups[1].Value : "";
         }
 
         static void AddCurves(MapData map, string group, RailLayer.PathDto[] paths, List<RailCurve> into, HashSet<string> ids)
@@ -289,12 +471,28 @@ namespace Snowrail.Map.EditorTools
             }
         }
 
-        /// <summary>地图根的世界偏移（导出曲线时实际用的那个，写进文件供校验）。</summary>
+        /// <summary>
+        /// 场景里地图根的世界平移。**优先认 `[PCG]` 根**（各层就是往它下面写格局部坐标），
+        /// 其次 PcgMapSystem.Root。两者都没有就返回零并警告 —— 不再用一个写死的偏移量兜底：
+        /// 换一张图那个常数立刻是错的，而且错得很安静（2026-11-08 实测把整列车抬到 81 米）。
+        /// </summary>
         static Vector3 RootOffsetOf(MapData map)
         {
+            Transform root = MapRootInScene();
+            if (root != null) return root.position;
+
+            Debug.LogWarning("[列车] 场景里既没有 [PCG] 根也没有 PcgMapSystem，按 (0,0,0) 摆 —— 位置会歪。" +
+                             "先把沙盘生成出来，再点这个菜单。");
+            return Vector3.zero;
+        }
+
+        /// <summary>场景里的地图根（`[PCG]` 优先，其次 PcgMapSystem.Root）。没有就返回 null。</summary>
+        static Transform MapRootInScene()
+        {
+            GameObject pcg = GameObject.Find("[" + "PCG" + "]");
+            if (pcg != null) return pcg.transform;
             PcgMapSystem sys = Object.FindObjectOfType<PcgMapSystem>();
-            if (sys != null) return sys.Root.position;
-            return MapRootOffset;
+            return sys != null ? sys.Root : null;
         }
 
         /// <summary>
@@ -357,6 +555,36 @@ namespace Snowrail.Map.EditorTools
         // 才插/刷新一份 [列车]。反复点是安全的（先删旧的那份再建）。
 
         const string TrainRootName = "[列车]";
+        const string CarSetPath = "Assets/Settings/TrainCarSet.asset";
+
+        /// <summary>车厢尺寸配置（没有就返回 null，退回代码里的默认值）。</summary>
+        static TrainCarSet LoadCarSet()
+        {
+            return AssetDatabase.LoadAssetAtPath<TrainCarSet>(CarSetPath);
+        }
+
+        /// <summary>新建或定位车厢尺寸配置资产。用户改完尺寸，再点 ①/⑤ 重生成即可看到效果。</summary>
+        [MenuItem("Snowrail/列车/⑥ 新建或定位车厢尺寸配置", false, 74)]
+        static void CreateOrSelectCarSet()
+        {
+            var current = LoadCarSet();
+            if (current == null)
+            {
+                current = ScriptableObject.CreateInstance<TrainCarSet>();
+                if (!AssetDatabase.IsValidFolder("Assets/Settings"))
+                    AssetDatabase.CreateFolder("Assets", "Settings");
+                AssetDatabase.CreateAsset(current, CarSetPath);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[列车] 已新建 " + CarSetPath + "：改里面的长/宽/高/轨距，再点 ① 或 ⑤ 重生成车厢。");
+            }
+            else
+            {
+                Debug.Log("[列车] 车厢尺寸配置在 " + CarSetPath + "：改完点 ① 或 ⑤ 重生成车厢。");
+            }
+
+            Selection.activeObject = current;
+            EditorGUIUtility.PingObject(current);
+        }
 
         [MenuItem("Snowrail/列车/⑤ 在当前场景插入/刷新列车（主场景用）", false, 73)]
         public static void InsertTrainIntoCurrentScene()
@@ -378,21 +606,12 @@ namespace Snowrail.Map.EditorTools
             }
 
             // 地图根的平移：先认场景里那个叫 [PCG] 的根（各层就是往它下面写格局部坐标），
-            // 再退回 PcgMapSystem.Root，最后才退回验收场景用的常数。
-            // ★ 2026-11-08 实测坑：Sandbox 里 PcgMapSystem.Root 指到了离地 81 米的物体上，
-            //   照它对齐会把整列车抬到半空 ⇒ 名字优先，组件其次。
-            Transform mapRoot = null;
-            GameObject pcgRoot = GameObject.Find("[" + "PCG" + "]");
-            if (pcgRoot != null) mapRoot = pcgRoot.transform;
+            // 再退回 PcgMapSystem.Root。★ 2026-11-08 实测坑：Sandbox 里 PcgMapSystem.Root
+            // 指到了离地 81 米的物体上，照它对齐会把整列车抬到半空 ⇒ 名字优先，组件其次。
+            Transform mapRoot = MapRootInScene();
+            Vector3 offset = mapRoot != null ? mapRoot.position : Vector3.zero;
             if (mapRoot == null)
-            {
-                PcgMapSystem system = Object.FindObjectOfType<PcgMapSystem>();
-                if (system != null) mapRoot = system.Root;
-            }
-
-            Vector3 offset = mapRoot != null ? mapRoot.position : MapRootOffset;
-            if (mapRoot == null)
-                Debug.LogWarning("[列车] 场景里既没有 [PCG] 也没有 PcgMapSystem，按常数 " + offset + " 对齐，位置可能整体偏掉。");
+                Debug.LogWarning("[列车] 场景里既没有 [PCG] 也没有 PcgMapSystem，按 (0,0,0) 对齐，位置会歪。");
             else if (Mathf.Abs(offset.y) > 20f)
                 Debug.LogWarning("[列车] 对齐用的根 " + mapRoot.name + " 在 y=" + offset.y + "，比地形高得多，位置大概率会歪。");
 
@@ -420,6 +639,12 @@ namespace Snowrail.Map.EditorTools
             var track = trackGo.AddComponent<TrainRailTrack>();
             track.anchors = anchors;
             track.showLine = false;      // 主场景里已经有铺好的轨，参考线只会碍眼
+
+            // ★ 2026-11-08 与 Codex 约定：列车与铺轨读**同一份权威曲线**，不从格心各自重算。
+            //   有曲线就用曲线；锚点留作退路（文件缺失/签名不符时列车照样能跑）。
+            track.curveFileName = RailCurveContract.FileName;
+            track.curvePathId = string.Format("{0}:{1}:{2}-{3}", group, index,
+                path.p[0], path.p[path.p.Length - 1]);
             track.Rebuild();
 
             var convoyGo = new GameObject("列车（占位长方体）");
@@ -427,6 +652,7 @@ namespace Snowrail.Map.EditorTools
             var convoy = convoyGo.AddComponent<TrainConvoy>();
             convoy.track = track;
             convoy.cars = BuildCars(convoyGo.transform);
+            ApplyCarSet(convoy);
             convoy.startOffset = convoy.carSpacing * 2f;   // 开局整列都在轨上，不在起点挤成一坨
             convoy.Place();              // 编辑期就摆好，进 Play 不会闪一下
 
@@ -486,6 +712,7 @@ namespace Snowrail.Map.EditorTools
             var convoy = convoyGo.AddComponent<TrainConvoy>();
             convoy.track = track;
             convoy.cars = BuildCars(convoyGo.transform, 3);
+            ApplyCarSet(convoy);
             convoy.logStops = true;
             // ★ 试验线是**开放轨道**（首尾没接上）：不绕圈，跑到底就停。
             //   一绕圈 headS 一 Wrap 就会从终点瞬移到起点，看上去就是"列车闪一下"。
@@ -547,6 +774,15 @@ namespace Snowrail.Map.EditorTools
             }
         }
 
+        /// <summary>把配置资产里的编组参数同步到车上（没有资产就不动，保留 Inspector 现值）。</summary>
+        static void ApplyCarSet(TrainConvoy convoy)
+        {
+            TrainCarSet set = LoadCarSet();
+            if (set == null || convoy == null) return;
+            convoy.carSpacing = set.carSpacing;
+            convoy.bogieHalf = set.bogieHalf;
+        }
+
         /// <summary>默认五节。每节下面：Body（Evan 换视觉的地方）+ 前后转向架空节点。</summary>
         static Transform[] BuildCars(Transform parent)
         {
@@ -555,10 +791,13 @@ namespace Snowrail.Map.EditorTools
 
         static Transform[] BuildCars(Transform parent, int count)
         {
-            // ★ 车宽 1.05 = 2.2 × 现役轨距 0.476（收窄后），接近真实列车的车宽/轨距比。
-            //   这是**美术试用比例**，不是定稿尺寸 —— 换真模型时只替换 Body，根节点契约不变。
-            const float length = 3.6f, width = 1.05f, height = 1.4f;
-            const float halfGauge = 0.238f;   // = 0.476 / 2，轮对必须踩在两根钢轨上
+            // 尺寸来自 Assets/Settings/TrainCarSet.asset（菜单 ⑥ 新建）；没有资产就退回默认值。
+            TrainCarSet set = LoadCarSet();
+            float length = set != null ? set.length : 3.6f;
+            float width = set != null ? set.width : 1.05f;
+            float height = set != null ? set.height : 1.4f;
+            float halfGauge = (set != null ? set.gauge : 0.476f) * 0.5f;   // 轮对必须踩在两根钢轨上
+            float clearance = set != null ? set.floorClearance : 0.18f;
             var cars = new Transform[count];
 
             for (int i = 0; i < count; i++)
@@ -566,15 +805,28 @@ namespace Snowrail.Map.EditorTools
                 var car = new GameObject("Car_" + i).transform;
                 car.SetParent(parent, false);
 
-                GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                body.name = "Body";
-                body.transform.SetParent(car, false);
-                // ★ 长轴必须落在局部 +Z：TrainConvoy 用 LookRotation(前转向架 - 后转向架) 定朝向，
-                //   前进方向是 +Z。写成 (length, height, width) 会让 3.6 米那条边横在左右两侧，
-                //   表现就是"车厢横着跑"。
-                body.transform.localScale = new Vector3(width, height, length);
-                // ★ 车根 = 转向架所在高度（= 轨面）。车体要抬到轨面以上：半个车高 + 一点离地。
-                body.transform.localPosition = Vector3.up * (height * 0.5f + 0.18f);
+                GameObject body;
+                if (set != null && set.carPrefab != null)
+                {
+                    // 真模型：预制体原点请放在「轨面、车体正中」，根节点契约（Body/Bogie_F/Bogie_R）不变。
+                    body = PrefabUtility.InstantiatePrefab(set.carPrefab) as GameObject;
+                    body.name = "Body";
+                    body.transform.SetParent(car, false);
+                    body.transform.localPosition = Vector3.zero;
+                    body.transform.localRotation = Quaternion.identity;
+                }
+                else
+                {
+                    body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    body.name = "Body";
+                    body.transform.SetParent(car, false);
+                    // ★ 长轴必须落在局部 +Z：TrainConvoy 用 LookRotation(前转向架 - 后转向架) 定朝向，
+                    //   前进方向是 +Z。写成 (length, height, width) 会让 3.6 米那条边横在左右两侧，
+                    //   表现就是"车厢横着跑"。
+                    body.transform.localScale = new Vector3(width, height, length);
+                    // ★ 车根 = 转向架所在高度（= 轨面）。车体要抬到轨面以上：半个车高 + 一点离地。
+                    body.transform.localPosition = Vector3.up * (height * 0.5f + clearance);
+                }
 
                 var bogieF = MakeBogie(car, "Bogie_F", halfGauge);
                 var bogieR = MakeBogie(car, "Bogie_R", halfGauge);

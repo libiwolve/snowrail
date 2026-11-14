@@ -15,6 +15,7 @@ namespace Snowrail.Map.PCG
         public Vector3 scale = Vector3.one;
         public bool foundation = true;
         public bool reserve = true;
+        [Range(1,64)] public int clearanceSlices = 1;
         [Tooltip("允许公共小路接入的步行表面，例如站台；普通建筑保持关闭。")]
         public bool pathSurface;
         [Tooltip("可选：模型本地坐标的支脚连接点，烘焙时向下补到各自地面。")]

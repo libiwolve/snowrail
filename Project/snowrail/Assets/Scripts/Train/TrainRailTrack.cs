@@ -1,4 +1,5 @@
-using UnityEngine;
+﻿using UnityEngine;
+using Snowrail.Map.PCG;
 
 namespace Snowrail.Train
 {
@@ -15,11 +16,20 @@ namespace Snowrail.Train
     [DisallowMultipleComponent]
     public sealed class TrainRailTrack : MonoBehaviour
     {
-        [Tooltip("世界坐标锚点（由菜单从现役铁路 JSON 写入）。至少两个。")]
+        [Tooltip("世界坐标锚点（由菜单从现役铁路 JSON 写入）。至少两个。curveFileName 为空时才用它。")]
         public Vector3[] anchors = new Vector3[0];
+
+        [Tooltip("权威曲线文件名（StreamingAssets 下，和铺轨读的是同一份）。留空 = 只用锚点。")]
+        public string curveFileName = "";
+
+        [Tooltip("读哪条曲线（pathId）。留空 = 自动挑离 anchors[0] 最近的一条。")]
+        public string curvePathId = "";
 
         [Tooltip("轨面相对曲线 y 的抬升（米）。与铺轨共用 RailCurveContract.RailTopOffset，别两边各写一个数。")]
         public float liftY = RailCurveContract.RailTopOffset;
+
+        [Tooltip("读权威曲线时是否核对地图签名。场景里找不到 PcgMapSystem 时会退化成只校验版本与字段，并打黄字。")]
+        public bool strictSignature = true;
 
         [Tooltip("重采样步长（米）。0.5 对 300 米级轨道足够顺；太小只是白占内存。")]
         [Range(0.1f, 2f)] public float sampleStep = 0.5f;
@@ -29,6 +39,9 @@ namespace Snowrail.Train
 
         [Tooltip("纵断面平滑窗长（米）。格心高度是离散的，0 会让列车一格一跳；6 是实测舒服的值。")]
         [Range(0f, 24f)] public float verticalSmooth = 6f;
+
+        [Tooltip("在 Console 打一行：这条线是从权威曲线直接采样来的还是退回场景锚点。")]
+        public bool debugCurve = true;
 
         [Tooltip("在场景里画一条参考线，方便肉眼核对列车是不是真的在轨道上。")]
         public bool showLine = true;
@@ -69,6 +82,8 @@ namespace Snowrail.Train
 
         void Build()
         {
+            if (TryBuildFromCurve()) return;
+
             int n = anchors == null ? 0 : anchors.Length;
             if (n < 2) { spline = new TrainRailSpline(null); return; }
 
@@ -77,6 +92,53 @@ namespace Snowrail.Train
                 lifted[i] = anchors[i] + Vector3.up * liftY;
 
             spline = new TrainRailSpline(lifted, sampleStep, blend, 4f, verticalSmooth);
+        }
+
+        /// <summary>场景里现成的地图数据，用来核对权威曲线的 signature；没有就返回 null。</summary>
+        static MapData ResolveMap()
+        {
+            PcgMapSystem sys = Object.FindObjectOfType<PcgMapSystem>();
+            return sys == null ? null : sys.Data;
+        }
+
+        /// <summary>
+        /// 优先读**权威曲线**（和铺轨同一份文件）：曲线点已经平滑等距，直接当锚点用，
+        /// 不再削角/平滑 —— 再加工一次等于自己又造一条线，两边就分叉了。
+        /// 读不到（没文件 / 签名不符 / 字段坏）就退回场景锚点，不让列车因为缺文件就不动。
+        /// </summary>
+        bool TryBuildFromCurve()
+        {
+            if (string.IsNullOrEmpty(curveFileName)) return false;
+
+            MapData map = ResolveMap();
+            RailCurveSource src = RailCurveSource.Load(map, curveFileName);
+            if (map == null && strictSignature)
+                Debug.LogWarning("[列车] 场景里没有 PcgMapSystem，权威曲线只校验了版本与字段，签名未核对 —— 严格同源验收请在沙盘场景里跑。");
+            if (!src.IsValid)
+            {
+                Debug.LogWarning("[列车] 权威曲线用不了：" + src.Reject + " —— 退回场景锚点。");
+                return false;
+            }
+
+            RailCurve c = src.Find(curvePathId);
+            if (c == null && anchors != null && anchors.Length > 0)
+                c = src.Nearest(anchors[0]);
+            if (c == null) c = src.Curves[0];
+            if (c == null) return false;
+
+            int m = c.p.Length / 3;
+            var pts = new Vector3[m];
+            for (int i = 0; i < m; i++)
+                pts[i] = new Vector3(c.p[i * 3], c.p[i * 3 + 1] + liftY, c.p[i * 3 + 2]);
+
+            // ★ 直接采样：曲线点原样成为采样点（smoothHalf = 0 + 不倒角 + 不混合），
+            //   这里只做一次 +liftY 平移，几何一点没动 —— 和铺轨那份是同一批点。
+            spline = new TrainRailSpline(pts, Mathf.Max(0.2f, c.step), 1f, 0f, 0f, 0);
+            if (spline.IsUsable && spline.Points.Length != m)
+                Debug.LogWarning(string.Format("[列车] 权威曲线 {0} 点被改写成 {1} 点。", m, spline.Points.Length));
+            else if (spline.IsUsable && debugCurve)
+                Debug.Log(string.Format("[列车] 权威曲线直接采样：{0} 点，弧长 {1:F1} 米，未倒角/未平滑/未重采样。", m, spline.Length));
+            return spline.IsUsable;
         }
 
         /// <summary>把弧长曲线画成 LineRenderer。位置放在本物体上，坐标就是世界坐标。</summary>
