@@ -7,8 +7,12 @@ namespace Snowrail.Map.Regions
     public sealed class RegionAtlasView : MonoBehaviour
     {
         public RegionAtlasJourney journey;public Camera mapCamera,windowCamera;
-        public bool overview=true,follow=true,atlasOpen;public float nearSize=23;
+        [Tooltip("启用后以四区总览开场；默认在车旁看清六边形。")]
+        public bool startInOverview;
+        public bool follow=true,atlasOpen;public float nearSize=23;
+        bool overview;
         Vector3 focus;GUIStyle label,button,small;
+        void Awake(){overview=startInOverview;}
         void LateUpdate()
         {
             if(!journey||journey.world.Plan==null)return;
@@ -20,12 +24,18 @@ namespace Snowrail.Map.Regions
                 if(move.sqrMagnitude>0){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
 #endif
             var plan=journey.world.Plan;
+            float size=nearSize;
             if(overview){var region=plan.regions[journey.world.CurrentRegion];int x=region.x/2*2,z=region.z/2*2;
-                focus=new Vector3((x+1)*plan.Width,4,(z+1)*plan.Depth);mapCamera.orthographicSize=Mathf.Max(plan.Width/mapCamera.aspect,plan.Depth*.87f)*1.08f;}
-            else{if(follow)focus=journey.cars[0].position;mapCamera.orthographicSize=nearSize;}
-            mapCamera.transform.position=focus+new Vector3(0,1.5f,-1).normalized*mapCamera.orthographicSize*3;mapCamera.transform.LookAt(focus);
+                focus=new Vector3((x+1)*plan.Width,4,(z+1)*plan.Depth);size=Mathf.Max(plan.Width/mapCamera.aspect,plan.Depth*.87f)*1.08f;}
+            else if(follow)focus=journey.cars[0].position;
+            FrameMap(mapCamera,focus,size);
             var car=journey.cars[0];WindowPose(car.position,car.rotation,out var eye,out var look);
             windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look));
+        }
+        public static void FrameMap(Camera camera,Vector3 center,float size){
+            camera.orthographicSize=size;
+            camera.transform.position=center+new Vector3(0,1.5f,-1).normalized*size*3;
+            camera.transform.LookAt(center);
         }
         public static void WindowPose(Vector3 rail,Quaternion rotation,out Vector3 eye,out Vector3 look){
             var right=rotation*Vector3.right;eye=rail+Vector3.up*.88f+right*.3f;

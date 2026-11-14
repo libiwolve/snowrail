@@ -1,5 +1,7 @@
 using System.IO;
 using UnityEngine;
+using UnityEditor.SceneManagement;
+using Snowrail.Map.Regions;
 using Object=UnityEngine.Object;
 namespace Snowrail.ArtTools.Regions
 {
@@ -8,7 +10,19 @@ namespace Snowrail.ArtTools.Regions
         public const string Art="Assets/Art/RegionExpeditionV02";
         public const string ProfilePath=Art+"/TwoRegions.asset";
         internal static void Frame(Camera camera,Vector3 focus,float size)
-        {camera.orthographic=true;camera.orthographicSize=size;camera.aspect=16f/9;camera.transform.position=focus+new Vector3(0,1.5f,-1).normalized*size*3;camera.transform.LookAt(focus);}
+        {camera.orthographic=true;camera.aspect=16f/9;RegionAtlasView.FrameMap(camera,focus,size);}
+        // Read the retained scene without generating terrain or advancing the train.
+        public static void CaptureDeparture(){
+            EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
+            var view=Object.FindObjectOfType<RegionAtlasView>();
+            if(view.startInOverview||!view.follow)throw new System.InvalidOperationException("当前场景未使用跟车开局。");
+            var camera=view.mapCamera;var center=view.journey.cars[0].position;
+            var folder="../../美术/地区远征-开局视角/"+Path.GetFileName(Path.GetDirectoryName(EditorSceneManager.GetActiveScene().path));
+            Directory.CreateDirectory(folder);
+            Frame(camera,center,view.nearSize);
+            Capture(camera,Path.Combine(folder,"发车沙盘.png"));
+            Debug.Log("发车沙盘视角："+center+"；垂直半幅="+view.nearSize+"。");
+        }
         internal static void Capture(Camera camera,string path)
         {
             var target=RenderTexture.GetTemporary(1920,1080,24,RenderTextureFormat.ARGB32);var previous=camera.targetTexture;var active=RenderTexture.active;var rect=camera.rect;
