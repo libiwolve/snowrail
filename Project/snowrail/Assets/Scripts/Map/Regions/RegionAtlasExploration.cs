@@ -59,8 +59,8 @@ namespace Snowrail.Map.Regions
                     cells.Add(new CellWire{cellId=id,q=q+dq,r=gr+dr,mapLocalCenter=center,hasWater=fact.water,isLake=fact.water&&!fact.river,isRiver=fact.river,
                         baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
                         explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
-                        region=string.IsNullOrEmpty(fact.siteId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
-                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
+                        region=string.IsNullOrEmpty(fact.siteId)&&string.IsNullOrEmpty(fact.sanctuaryId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
+                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
@@ -88,6 +88,12 @@ namespace Snowrail.Map.Regions
                 string id=plan.worldId+"/"+s.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
                 if(footprint.Length>0)places.Add(new PlaceWire{placeId=id,kind="hot-spring",scale="Landmark",designStatus="LocalGeothermalVent",
                     proposedLivelihood="",centerCell=s.centerCell,mapLocalCenter=s.position,routeConnected=false,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
+            }
+            if(plan.sanctuaries!=null)foreach(var s in plan.sanctuaries){
+                string id=plan.worldId+"/"+s.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
+                if(footprint.Length>0)places.Add(new PlaceWire{placeId=id,kind="food-sanctuary",scale="Village",designStatus="LocalGeothermalFoodBasin",
+                    proposedLivelihood="food-export",centerCell=s.centerCell,mapLocalCenter=s.position,routeConnected=false,footprintCellsInArea=footprint,
+                    associatedCellsInArea=cells.Where(c=>Array.BinarySearch(s.modifiedCells,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
             }
             string areaId=plan.worldId+":"+centerId+":hex-radius-"+radius;
             var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v1",

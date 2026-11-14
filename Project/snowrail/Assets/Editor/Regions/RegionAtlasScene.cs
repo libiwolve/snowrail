@@ -35,11 +35,13 @@ namespace Snowrail.ArtTools.Regions
         static void BuildRetained(RegionAtlasProfile p)
         {
             p.Validate();var plan=RegionAtlasPlanner.Build(p);
+            if(SanctuarySceneCapture.OnlySanctuary&&plan.sanctuaries.Length==0)throw new InvalidOperationException("本种子无符合桃花源条件的干燥盆地，未生成替代场景。");
             string inputs=JsonUtility.ToJson(plan)+File.ReadAllText(ProfilePath)+File.ReadAllText(AssetDatabase.GetAssetPath(p.landscape));
             foreach(var s in new[]{p.city,p.town,p.village,p.dwelling,p.miningVillage})inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(s));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeRules))+File.ReadAllText(AssetDatabase.GetAssetPath(p.lakeIce));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.nature))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.climate))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.biome))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.resources))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.settlement));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.spring)).ToString();
+            inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.sanctuary)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.traces));
             foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
             foreach(var resource in p.nature.resources.resources)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(resource));
@@ -82,6 +84,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(!Object.FindObjectOfType<RegionAtlasWorld>())EditorSceneManager.OpenScene(File.ReadAllText(Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var camera=Camera.main;
+            if(SanctuarySceneCapture.OnlySanctuary){SanctuarySceneCapture.Capture(world,plan,camera);return;}
             if(SpringSceneCapture.OnlySpring){SpringSceneCapture.Capture(world,plan,camera);return;}
             Frame(camera,p);RegionSceneCapture.Capture(camera,Path.Combine(Output,"01-四地区全图-制作视图.png"));
             foreach(var scale in new[]{"City","Town","Village","Dwelling"}){
@@ -142,6 +145,7 @@ namespace Snowrail.ArtTools.Regions
         }
         static void EnsureRouteAssets(RegionAtlasProfile p)
         {
+            if(!p.sanctuary)p.sanctuary=AssetDatabase.LoadAssetAtPath<AtlasSanctuaryProfile>(Art+"/Sanctuary/Settings.asset");
             if(!p.spring)p.spring=AssetDatabase.LoadAssetAtPath<AtlasSpringProfile>(Art+"/GreatSpring.asset");
             EnsureNatureAssets(p);
             AtlasTraceAssets.Ensure(p);

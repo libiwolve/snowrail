@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd46e4db31f1b9e4594a88850571e02e, type: 3}
+  m_Name: Farm
+  m_EditorClassIdentifier: 
+  identity: "\u6843\u82B1\u6E90\u7CAE\u8C37"
+  radius: 10
+  modules:
+  - prefab: {fileID: 1159879400643742537, guid: cf82930f54b5a67489345d023137e610,
+      type: 3}
+    offset: {x: -4.4, y: 0.032290548, z: -2.9999325}
+    yaw: 0
+    scale: 0.32290542
+  - prefab: {fileID: 3650119978817090827, guid: e3c956429d50dd7458a8b51758ccc947,
+      type: 3}
+    offset: {x: -0.1, y: 0.032290548, z: -2.9999325}
+    yaw: 0
+    scale: 0.32290542
+  - prefab: {fileID: 3650119978817090827, guid: e3c956429d50dd7458a8b51758ccc947,
+      type: 3}
+    offset: {x: -4.4, y: 0.032290548, z: 3.0000675}
+    yaw: 0
+    scale: 0.32290542
+  - prefab: {fileID: 1159879400643742537, guid: cf82930f54b5a67489345d023137e610,
+      type: 3}
+    offset: {x: -0.1, y: 0.032290548, z: 3.0000675}
+    yaw: 0
+    scale: 0.32290542
+  - prefab: {fileID: 5450246377992738184, guid: 604634d05b8b8984da7be78c1074bea2,
+      type: 3}
+    offset: {x: 5.1, y: 0, z: 3.0027099}
+    yaw: 0
+    scale: 0.72265005
+  - prefab: {fileID: 1669965506240912524, guid: e32dae5eb9c27944cafbacfa96066bc2,
+      type: 3}
+    offset: {x: 5.1000004, y: 0, z: -3}
+    yaw: 0
+    scale: 1.078213
