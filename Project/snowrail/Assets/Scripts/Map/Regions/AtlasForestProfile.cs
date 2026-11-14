@@ -17,6 +17,11 @@ namespace Snowrail.Map.Regions
         public PcgBiomeTreeTemplate unclassified;
         [Tooltip("每株高度相对于群落模板参考高度的变化范围。")]
         public Vector2 heightRange=new Vector2(.82f,1.25f);
+        [Header("林地内部的林团与空隙，随世界保存，不随地区边界重置")]
+        public bool groupedWoodland=true;
+        public AtlasForestPatchSettings patches=new AtlasForestPatchSettings();
+
+        public AtlasForestPatchSettings PatchSnapshot()=>enabledLayer&&groupedWoodland?JsonUtility.FromJson<AtlasForestPatchSettings>(JsonUtility.ToJson(patches)):null;
 
         public PcgBiomeTreeTemplate Template(int biome)
         {
@@ -33,6 +38,7 @@ namespace Snowrail.Map.Regions
             if(!enabledLayer)return;
             if(!source||templates==null||!unclassified||heightRange.x<=0||heightRange.y<heightRange.x)
                 throw new InvalidOperationException("地区群落林相缺少配置或高度范围无效。");
+            if(groupedWoodland){if(patches==null)throw new InvalidOperationException("缺少林团配置。");patches.Validate(source.Count);}
             var assigned=new bool[source.Count];
             foreach(var template in templates){
                 if(!template)throw new InvalidOperationException("地区群落树模板引用为空。");
@@ -44,6 +50,24 @@ namespace Snowrail.Map.Regions
             foreach(bool found in assigned)if(!found)throw new InvalidOperationException("请为每个自然群落配置树模板。");
             unclassified.Validate();
             if(unclassified.source!=source)throw new InvalidOperationException("未分类树模板须使用同一自然群落来源。");
+        }
+    }
+    [Serializable] public sealed class AtlasForestPatchSettings
+    {
+        [Tooltip("只调制这些林地群落；苔原、风口和冻沼不因此加密。")]
+        public int[] biomes={4,5,6,7};
+        [Tooltip("世界距离上的林团变化尺度；不改变自然格森林潜力。")]
+        [Min(4)] public float length=30;
+        [Tooltip("自然概率的疏林/密林倍率，最终仍经过水面、占地和铁路净空筛选。")]
+        public Vector2 densityRange=new Vector2(.18f,2.25f);
+        public float Factor(int seed,Vector3 position,int biome){
+            if(Array.IndexOf(biomes,biome)<0)return 1;
+            float noise=Mathf.PerlinNoise(position.x/length+seed%997+517,position.z/length+seed%1009+239);
+            return Mathf.Lerp(densityRange.x,densityRange.y,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.3f,.7f,noise)));
+        }
+        public void Validate(int count){
+            if(length<4||densityRange.x<0||densityRange.y<densityRange.x||densityRange.y>4||biomes==null||Array.Exists(biomes,b=>b<0||b>=count))
+                throw new InvalidOperationException("林团尺度、密度倍率或群落编号无效。");
         }
     }
 }

@@ -37,6 +37,10 @@ namespace Snowrail.Map.Regions
         public float hexRadius;public string worldId;
         public float stationShoulderRelief;
         public AtlasSettlementFringeSettings settlementFringe;
+        public AtlasForestPatchSettings forestPatches;
+        public int forestPatchRevision;
+        // Unity may construct missing nested records on old JSON; the explicit revision preserves old worlds.
+        public float ForestPatchFactor(Vector3 position,int biome)=>forestPatchRevision>0&&forestPatches!=null?forestPatches.Factor(seed,position,biome):1;
         public float railCutClearance,railBedHalfWidth;
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
@@ -153,6 +157,8 @@ namespace Snowrail.Map.Regions
             if(p.railEarthworks.enabledLayer){plan.railCutClearance=p.railEarthworks.clearance;plan.railBedHalfWidth=p.railEarthworks.bedHalfWidth;}
             plan.turnouts=AtlasTurnouts.Select(plan,p);
             plan.settlementFringe=p.settlementFringe.Snapshot();
+            plan.forestPatches=p.forest.PatchSnapshot();
+            plan.forestPatchRevision=plan.forestPatches==null?0:1;
             plan.linePoles=AtlasLinePoles.Select(plan,p);
             plan.fallout=AtlasFalloutRules.Build(plan,p);
             return plan;

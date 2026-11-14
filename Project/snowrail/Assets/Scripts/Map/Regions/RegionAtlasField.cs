@@ -102,7 +102,7 @@ namespace Snowrail.Map.Regions
                 height=earthworks.Lower(globalCell,height);
             return new RegionCell{column=col,row=row,routeDamageId=routeDamageId,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
                 natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=warm?0:source.ice,terrain=!string.IsNullOrEmpty(impactId)||sanctuaryRidge?0:bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
-                tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<Mathf.Clamp01(profile.landscape.forestChance*source.forest*profile.forest.Density(profile.nature.biome,source.biome)*(site==null?1:fringe?.TreeFactor(p,rail)??0))};
+                tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<Mathf.Clamp01(profile.landscape.forestChance*source.forest*profile.forest.Density(profile.nature.biome,source.biome)*plan.ForestPatchFactor(p,source.biome)*(site==null?1:fringe?.TreeFactor(p,rail)??0))};
         }
         // Both the sandbox and the exploration handoff sample the same channel raster.
         struct CrossSection {public float distance,width,surface,floor;public int sourceId;}
