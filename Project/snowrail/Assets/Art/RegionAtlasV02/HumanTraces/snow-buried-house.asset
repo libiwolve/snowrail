@@ -19,11 +19,11 @@ MonoBehaviour:
   - buried-door
   - former-resident
   condition: 1
+  minimumForest: 0.2
   priority: 2
-  uphillSearchRings: 3
   variants:
-  - {fileID: 4666787848246991342, guid: 62d98ce0830c9ba48b4265e4383f538c, type: 3}
-  - {fileID: 8898123769726203203, guid: 522b2b599f680934eab755b83a13a8fd, type: 3}
+  - {fileID: 2970706904630204373, guid: 7957433344d364243a13c11cf647ea9c, type: 3}
+  - {fileID: 8769676970447212948, guid: c46154dabcf7d384aa0eafd7bacd76ab, type: 3}
   radius: 5.2
   railDistance: {x: 8, y: 100}
   settlementDistance: {x: 27, y: 240}
@@ -31,6 +31,8 @@ MonoBehaviour:
   maximumFootprintRelief: 1.4
   minimumUphillRelief: 4
   minimumAltitude: 20
+  uphillSearchRings: 3
   maximumWaterDistance: 3
   maximumPerRegion: 1
   probability: 0.9
+  minimumRiverRadius: 2
