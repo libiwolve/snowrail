@@ -10,6 +10,10 @@ namespace Snowrail.Map.Regions
         [Tooltip("启用后以四区总览开场；默认在车旁看清六边形。")]
         public bool startInOverview;
         public bool follow=true,atlasOpen;public float nearSize=23;
+        [Header("沙盘边缘取景，不改变列车或地图坐标")]
+        public bool keepMapInFrame=true;
+        [Range(0,.2f)] public float trainEdgeMargin=.08f;
+        AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
         Vector3 focus;GUIStyle label,button,small;
         void Awake(){overview=startInOverview;}
@@ -28,9 +32,17 @@ namespace Snowrail.Map.Regions
             if(overview){var region=plan.regions[journey.world.CurrentRegion];int x=region.x/2*2,z=region.z/2*2;
                 focus=new Vector3((x+1)*plan.Width,4,(z+1)*plan.Depth);size=Mathf.Max(plan.Width/mapCamera.aspect,plan.Depth*.87f)*1.08f;}
             else if(follow)focus=journey.cars[0].position;
-            FrameMap(mapCamera,focus,size);
+            var framed=FrameSandbox(plan,journey.world.Field,focus,size,follow&&!overview);
+            if(!follow&&!overview)focus=framed;
             var car=journey.cars[0];WindowPose(car.position,car.rotation,out var eye,out var look);
             windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look));
+        }
+        public Vector3 FrameSandbox(RegionAtlasPlan plan,RegionAtlasField field,Vector3 center,float size,bool keepTrain){
+            if(keepMapInFrame){
+                if(framing==null||framedPlan!=plan){framing=new AtlasMapFraming(plan,field);framedPlan=plan;}
+                center=framing.Constrain(center,size,mapCamera.aspect,keepTrain,trainEdgeMargin);
+            }
+            FrameMap(mapCamera,center,size);return center;
         }
         public static void FrameMap(Camera camera,Vector3 center,float size){
             camera.orthographicSize=size;
