@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "deltaMode": "signed-final-overlay",
+  "grid": {
+    "cols": 1200,
+    "rows": 700
+  },
+  "candidate": {
+    "revision": "p1-terrain-e0d104fed6fff10d",
+    "curveHash": "3F0F35323BD169D536FC636F0980A6FF1E2AB09CAF023095E42D54444B39EF43",
+    "stationHash": "F01C972163C15DBF07B669077DC2ADFD016DA22F9EDE8CB66DA3C03E78E70AF7",
+    "deltaCsvSha256": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+  },
+  "suitabilitySha256": "19527030D08ABA457EB758437A23A5B496AECDB9FE1B17F2FD0651FC3C699D9B",
+  "coverageSha256": "B2EEA60A6E5D218922B329BD13B18BF01302CC802264DD3CCC260280E4A463CA",
+  "slopeSha256": "36B69CEB65905771E8B0C701DE44765CE8A2CE359B2425265405EF5E79B8389E",
+  "signedCells": 61548,
+  "negativeCells": 1871,
+  "rule": "slope-decay 30..50deg from 3x3-dilated final slope of (baseline + signed graded delta); w=clip(|delta|/2,0,1); applies to BOTH raised and cut cells, so cut faces retreat by their own recomputed slope instead of being waved through at 1.0; coverage covers every delta!=0",
+  "note": "signed overlay over graded delta (curve-10 + basin rim); coverage covers every delta!=0",
+  "negativeRule": "cut faces use the same slope decay (no special-case 1.0); only rule-level handling, no extra layer"
+}

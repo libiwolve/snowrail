@@ -80,6 +80,9 @@ namespace Snowrail.Map.PCG
     /// <summary>聚落：聚落格算 Settlement 区域。</summary>
     public sealed class PcgSettlementExtension : IMapExtension
     {
+        readonly PcgMapSystem map;
+        public PcgSettlementExtension(){}
+        internal PcgSettlementExtension(PcgMapSystem map){this.map=map;}
         static readonly TerrainType[] NoTerrain = new TerrainType[0];
         static readonly RegionType[] Claims = { RegionType.Settlement };
 
@@ -96,8 +99,31 @@ namespace Snowrail.Map.PCG
         public bool TryGetRegion(HexCoord hex, MapCell cell, out RegionType region)
         {
             region = RegionType.Settlement;
-            return cell.Settlement > 0;
+            if(cell.Settlement>0||(map&&map.InStationRegion(cell.Index)))return true;
+            var layout=map?map.Data?.Layout:null;
+            if(layout==null||!layout.IsReservedCell(cell.Index))return false;
+            // Legacy town art and its courtyards may exceed the administrative cells.
+            // Registered exterior places share the clearance mask, including non-settlements.
+            if(!layout.TryGetPlaceAtCell(cell.Index,out var place))return !cell.HasWater&&!cell.IsLake;
+            return place.Kind=="city"||place.Kind=="village"||place.Kind=="dwelling"||place.Kind=="town";
         }
+    }
+
+    // One claim per provider, so existing RegionOrder and third-party overrides still apply.
+    internal sealed class PcgPlaceKindRegion : IMapExtension
+    {
+        readonly PcgMapSystem map;
+        readonly PcgWorldLayout layout;
+        readonly string kind;
+        readonly RegionType region;
+        public PcgPlaceKindRegion(PcgMapSystem map,PcgWorldLayout layout,string kind,RegionType region)
+        {this.map=map;this.layout=layout;this.kind=kind;this.region=region;RegionClaims=new[]{region};}
+        public string ExtensionName=>"Published place: "+kind;
+        public TerrainType[] TerrainClaims=>System.Array.Empty<TerrainType>();
+        public RegionType[] RegionClaims {get;}
+        public bool TryGetTerrain(HexCoord hex,MapCell cell,out TerrainType value){value=default;return false;}
+        public bool TryGetRegion(HexCoord hex,MapCell cell,out RegionType value)
+        {value=region;return (layout.TryGetPlaceAtCell(cell.Index,out var place)||map.TryGetPlatformPlace(cell.Index,out place))&&place.Kind==kind;}
     }
 
     /// <summary>地热温泉：温度 ≥ 4℃ 算 Geothermal 区域（与群落规则同一门槛）。</summary>

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3b1bc25d99b58c42954160a8a151f8f, type: 3}
+  m_Name: FishingRemains
+  m_EditorClassIdentifier: 
+  enabled: 1
+  prefab: {fileID: 3667520501863759972, guid: 2121a443090c1e4479e14b1c0499ffaa, type: 3}
+  fishingSettlement: {fileID: 11400000, guid: 1600b3ff462cdff4b82e12540fe0577d, type: 2}
+  terrainRevision: p1-terrain-e0d104fed6fff10d
+  waterCell: 701934
+  position: {x: 1964.1456, y: 4.0377445, z: 876}
+  rotation: {x: -3, y: 0, z: 8}
+  waterlineOffset: -0.08
+  maximumSettlementDistance: 120
+  maximumShoreDistance: 22
+  fishEvidenceRadius: 100
+  waterMargin: 0.25

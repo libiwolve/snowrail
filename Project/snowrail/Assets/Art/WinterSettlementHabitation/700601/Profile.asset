@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c281c2aaa1bec1409636516c21de040, type: 3}
+  m_Name: Profile
+  m_EditorClassIdentifier: 
+  enabled: 1
+  maintainedWindowLimit: 4
+  site: {fileID: 11400000, guid: 4c17cc4cc02158947b4a67e5352589bf, type: 2}
+  houses:
+  - moduleName: home/0
+    condition: 0
+    original: {fileID: 8017468579492423123, guid: a4ab332cfb96cdd438a3fbb3ec0a5a18,
+      type: 3}
+    generated: {fileID: 7346194406103564754, guid: 0c6f68e2c77b8bc42be620922f503714,
+      type: 3}
+  coldGlass: {fileID: 2100000, guid: 00b1ee2301d168b40a41436c679a06ac, type: 2}
+  shutterWood: {fileID: 2100000, guid: dff698f8c02716544aeb873f6a700941, type: 2}
+  exposedRoof: {fileID: 2100000, guid: 1ad8494199f3a934fb8d83743456c7f8, type: 2}
+  legacyHouseMaterial: {fileID: 2100000, guid: 4b95473e857c71c4b865d83fe1bd50de, type: 2}
+  appliedSignature: 840425943CDECD56E8839FC210F9A3F07FC4FAA41B2E2F64FF11009654AF384B

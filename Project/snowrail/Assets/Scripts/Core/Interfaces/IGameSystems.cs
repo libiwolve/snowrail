@@ -198,6 +198,13 @@ namespace Snowrail.Core
         /// <summary>当前手牌（只读快照）。</summary>
         IReadOnlyList<CardInstance> Hand { get; }
 
+        /// <summary>
+        /// 在普通手牌（<c>GameState.Cards.Hand</c>）内调整顺序：把 <paramref name="card"/> 挪到第
+        /// <paramref name="insertIndex"/> 个位置（0 = 最前，Count = 最后）。
+        /// ★ 只动 Hand，不动 Temporary（临时行动牌固定排在后面）；顺序真的变了才返回 true。
+        /// </summary>
+        bool MoveInHand(CardInstance card, int insertIndex);
+
         /// <summary>按 id 找一张手牌（找不到返回 null）。</summary>
         CardInstance FindInHand(string cardId);
 

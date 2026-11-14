@@ -83,6 +83,7 @@ namespace Snowrail.Map.PCG
         public PcgWorldLayout Layout { get; internal set; }
         public ISettlementInformation Settlements { get; internal set; }
         public PcgPlacementMask Placement { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<PcgBranchLayout> Branches { get; internal set; } = Array.AsReadOnly(new PcgBranchLayout[0]);
 
         /// <summary>某个资源 id 在这张图上的位序；没有这种资源返回 -1。</summary>
         public int ResourceIndexOf(string id)

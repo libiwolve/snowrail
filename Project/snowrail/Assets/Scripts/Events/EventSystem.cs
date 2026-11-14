@@ -148,7 +148,20 @@ namespace Snowrail.Events
             _cards = cards != null ? cards : Resources.Load<CardCatalog>(DefaultCardCatalogPath);
             _clock = Time.realtimeSinceStartup;
             _engine = new StoryEngine();
-            _engine.ConditionEvaluator = EvaluateCondition;   // 出口条件：文本表达式（P1）
+            _engine.ConditionEvaluator = EvaluateCondition;   // 出口条件：文本表达式
+            _engine.Warn = message => Debug.LogWarning(message);
+            _engine.Error = message => Debug.LogError(message);
+            _engine.StateApplier = ApplyToGameState;          // char.* 效果 → GameState
+            _engine.StateCommitted = NotifyCharacterChanged;  // 一个数组写完 → 通知 UI
+            _engine.TimeCommit = minutes =>
+            {
+                var manager = GameManager.Instance;
+                if (manager == null) return false;
+                manager.AdvanceMinutes(minutes);
+                return true;
+            };
+            _warnedNoCharacter = false;
+            _deathPending = false;
 
             if (_cards == null)
             {
@@ -1522,19 +1535,158 @@ namespace Snowrail.Events
         }
 
         /// <summary>
-        /// <c>g.xxx</c> 世界快照。没接入的 key 返回 None ⇒ 条件不成立。
-        /// ★ 现在接入的是 region / terrain / hour / hand；
-        ///   party、injured、trainHp、bodyTemp 等 GameState 里没现成字段的，等对应系统就位再添。
+        /// <c>g.xxx</c> 世界快照 / <c>char.xxx</c> 角色数值。认不出的 key 返回 None ⇒ 条件不成立。
+        /// ★ 收到的是**完整路径**（StoryExpressionContext 不再剥前缀），这里按前缀分流。
+        /// ★ 现在接入的是 g.region / g.terrain / g.hour / g.hand 与 char.* 的五个字段；
+        ///   party、injured、trainHp 等 GameState 里没现成字段的，等对应系统就位再添。
         /// </summary>
         private ExprValue GlobalFact(string key)
         {
-            switch (key)
+            if (string.IsNullOrEmpty(key)) return ExprValue.None;
+
+            if (key.StartsWith("g.", StringComparison.Ordinal))
             {
-                case "region": return ExprValue.FromStr(CurrentRegion().ToString());
-                case "terrain": return ExprValue.FromStr(CurrentTerrain().ToString());
-                case "hour": return ExprValue.FromInt(Mathf.FloorToInt(CurrentHourOfDay()));
-                case "hand": return ExprValue.FromList(HandCardIds());
-                default: return ExprValue.None;
+                switch (key.Substring(2))
+                {
+                    case "region": return ExprValue.FromStr(CurrentRegion().ToString());
+                    case "terrain": return ExprValue.FromStr(CurrentTerrain().ToString());
+                    case "hour": return ExprValue.FromInt(Mathf.FloorToInt(CurrentHourOfDay()));
+                    case "hand": return ExprValue.FromList(HandCardIds());
+                    default: return ExprValue.None;
+                }
+            }
+
+            if (EventStateTargets.IsStateKey(key))
+            {
+                if (!EventStateTargets.TryResolve(key, out EventStatField field)) return ExprValue.None;
+
+                CharacterState character = CurrentControlledCharacter();
+                if (character == null) return ExprValue.None;
+
+                // ★ 事件侧整数语义：读侧 FloorToInt（29.9 → 29，跌破阈值立即成立）。
+                return ExprValue.FromInt(Mathf.FloorToInt(ReadStat(character, field)));
+            }
+
+            return ExprValue.None;
+        }
+
+        // =====================================================================
+        //  效果 → GameState（char.*）
+        // =====================================================================
+
+        /// <summary>没有操控角色的警告只打一次（别每条效果刷一行）。</summary>
+        private bool _warnedNoCharacter;
+
+        /// <summary>本数组里是否有角色"刚死"（写完后统一补发 CharacterDied）。</summary>
+        private bool _deathPending;
+
+        /// <summary>
+        /// 把一条 <c>char.*</c> 效果写进玩家当前操控的角色。
+        /// 返回 true = 已经处理（写成功，或"认得出是 char.* 但内容不合法，已报警"）。
+        /// ★ 越界由 CharacterState 的属性夹取，这里不自己 clamp；日志打夹取后的值。
+        /// </summary>
+        private bool ApplyToGameState(EventEffect effect, StoryRuntime runtime)
+        {
+            if (effect == null || !EventStateTargets.IsStateKey(effect.Key)) return false;
+
+            if (!EventStateTargets.TryResolve(effect.Key, out EventStatField field))
+            {
+                Debug.LogWarning($"[Events] {effect.Key} 跳过：字段不认识（可用：{EventStateTargets.DescribeFields()}）。");
+                return true;   // 已经报警，别让引擎再报一次"目标不认识"
+            }
+
+            if (!EventStateTargets.TryParseOp(effect.Op, out EventStatOp op))
+            {
+                Debug.LogWarning($"[Events] {effect.Key} 跳过：op 不认识（{effect.Op}）。");
+                return true;
+            }
+
+            if (!EventStateTargets.TryParseInteger(effect.Value, out int amount))
+            {
+                Debug.LogWarning($"[Events] {effect.Key} 跳过：value 不是整数（{effect.Value}）。");
+                return true;
+            }
+
+            CharacterState character = CurrentControlledCharacter();
+            if (character == null)
+            {
+                if (!_warnedNoCharacter)
+                {
+                    _warnedNoCharacter = true;
+                    Debug.LogWarning("[Events] char.* 效果跳过：当前没有操控角色（ControlledCharacter 为空）。");
+                }
+                return true;
+            }
+
+            bool wasAlive = character.IsAlive;
+
+            float value = op == EventStatOp.Add
+                ? ReadStat(character, field) + amount
+                : amount;
+
+            WriteStat(character, field, value);
+
+            // ★ 打夹取之后的值：内容写着 150、实际记 100 时要看得出来
+            float applied = ReadStat(character, field);
+            Debug.Log($"[Events] {effect.Key} {EventStateTargets.DescribeOp(op)} {amount} → " +
+                      applied.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+
+            if (wasAlive && !character.IsAlive) _deathPending = true;
+            return true;
+        }
+
+        /// <summary>
+        /// 一个效果数组写完后调一次：通知 UI 重画，并在"刚死"时补发 CharacterDied。
+        /// ★ 复用已有的 GameEvents.CharacterChanged —— 剖面 HUD 就在订阅它，不新增事件。
+        /// ★ CharacterDied 目前没有订阅者：先把信号发出来，切人/结算后续再接。
+        /// </summary>
+        private void NotifyCharacterChanged()
+        {
+            CharacterState character = CurrentControlledCharacter();
+            if (character == null) return;
+
+            GameEvents.RaiseCharacterChanged(character);
+
+            if (_deathPending)
+            {
+                _deathPending = false;
+                GameEvents.RaiseCharacterDied(character);
+            }
+        }
+
+        private static CharacterState CurrentControlledCharacter()
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null) return null;
+            return manager.State.ControlledCharacter;
+        }
+
+        private static float ReadStat(CharacterState character, EventStatField field)
+        {
+            if (character == null) return 0f;
+
+            switch (field)
+            {
+                case EventStatField.Health: return character.Health;
+                case EventStatField.Satiety: return character.Satiety;
+                case EventStatField.Hydration: return character.Hydration;
+                case EventStatField.BodyTemperature: return character.BodyTemperature;
+                case EventStatField.Spirit: return character.Spirit;
+                default: return 0f;
+            }
+        }
+
+        private static void WriteStat(CharacterState character, EventStatField field, float value)
+        {
+            if (character == null) return;
+
+            switch (field)
+            {
+                case EventStatField.Health: character.Health = value; break;
+                case EventStatField.Satiety: character.Satiety = value; break;
+                case EventStatField.Hydration: character.Hydration = value; break;
+                case EventStatField.BodyTemperature: character.BodyTemperature = value; break;
+                case EventStatField.Spirit: character.Spirit = value; break;
             }
         }
 

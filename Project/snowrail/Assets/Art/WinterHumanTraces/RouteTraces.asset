@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71fb221c06a0439e967fe65b4d7687ae, type: 3}
+  m_Name: RouteTraces
+  m_EditorClassIdentifier: 
+  enabled: 1
+  routeSearchRadius: 75
+  maximumOffset: 34
+  minimumRailClearance: 7
+  minimumRouteSeparation: 160
+  maximumGroundRelief: 0.18
+  treeMargin: 0.8
+  landmarks:
+  - id: p1-abandoned-empty-cart
+    enabled: 1
+    prefab: {fileID: 6199446787016441315, guid: 46b54682e7c2ec246931399f4390c4ef,
+      type: 3}
+    fixedAppearance: {fileID: 0}
+    routeFraction: 0.34
+    leftSide: 0
+    preferredOffset: 14

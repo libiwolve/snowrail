@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8fefe9fe91567b4893e09db11ef572f, type: 3}
+  m_Name: Shore
+  m_EditorClassIdentifier: 
+  enabled: 1
+  terrainRevision: p1-terrain-e0d104fed6fff10d
+  regionCentre: {x: 1872.7799, y: 504.75}
+  regionRadius: 62
+  minimumGeo: 0.65
+  maximumWaterDistance: 2
+  maximumVents: 14
+  minimumSpacing: 6
+  depositRadius: 0.7
+  mineral: {r: 0.24, g: 0.29, b: 0.24, a: 1}
+  crust: {r: 0.49, g: 0.44, b: 0.31, a: 1}
+  fissure: {r: 0.1, g: 0.16, b: 0.15, a: 1}
+  groundMaterial: {fileID: 2100000, guid: 95f1d5b534d8c0549b74701ddbb1b3a0, type: 2}
+  warmWater: {fileID: 11400000, guid: 0ebab6ba93646ea4a8fa52e31a9a16d7, type: 2}
+  approach: {fileID: 11400000, guid: 7d05c4e61dc4cf3479c40a4bbeb1be30, type: 2}
+  shelves: {fileID: 11400000, guid: ee1be06c484aec7479d57226e6e040c5, type: 2}
+  steam: {fileID: 11400000, guid: 39605b388261d9241ad0a8f35489074e, type: 2}
+  opacity: 0.25
+  steamDrift: {x: 0.24, y: 0.07}
+  steamVerticalScale: 0.43

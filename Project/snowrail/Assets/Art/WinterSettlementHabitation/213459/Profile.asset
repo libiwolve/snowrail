@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c281c2aaa1bec1409636516c21de040, type: 3}
+  m_Name: Profile
+  m_EditorClassIdentifier: 
+  enabled: 1
+  maintainedWindowLimit: 4
+  site: {fileID: 11400000, guid: 87549814e34705c4b833016b1c9b459a, type: 2}
+  houses:
+  - moduleName: home/2
+    condition: 0
+    original: {fileID: 877922697418578500, guid: 9c77a57d03a044d4f86b93e8addee09f,
+      type: 3}
+    generated: {fileID: 6430797754433176516, guid: c2ab16d59528d9b48bf84ba4d867cdbc,
+      type: 3}
+  - moduleName: home/3
+    condition: 0
+    original: {fileID: 6225100068391797812, guid: e1a36089d49867d41b38f6513f090e50,
+      type: 3}
+    generated: {fileID: 7954366184942573442, guid: d2f92a00adf68214eb0c47b81bd7bb56,
+      type: 3}
+  - moduleName: home/1
+    condition: 1
+    original: {fileID: 9001925225842586036, guid: f67c607358d5c534881a7b869e6f2c7c,
+      type: 3}
+    generated: {fileID: 4891967999991046250, guid: 062bd5f285cbe9049b7e04e3d67bba7b,
+      type: 3}
+  - moduleName: home/0
+    condition: 2
+    original: {fileID: 5692781858065742932, guid: 08be46acd1f3b1144acb33e356244964,
+      type: 3}
+    generated: {fileID: 6871029402048875676, guid: 708d1ff2d1dba8a4b80b7b849b85ccce,
+      type: 3}
+  - moduleName: home/4
+    condition: 1
+    original: {fileID: 1258966285453738657, guid: 76a6ed05105a8814d8f87af910ac73ad,
+      type: 3}
+    generated: {fileID: 2346352674271305049, guid: 722ee8191e786a747b47f194bb72aeee,
+      type: 3}
+  coldGlass: {fileID: 2100000, guid: 00b1ee2301d168b40a41436c679a06ac, type: 2}
+  shutterWood: {fileID: 2100000, guid: dff698f8c02716544aeb873f6a700941, type: 2}
+  exposedRoof: {fileID: 2100000, guid: 1ad8494199f3a934fb8d83743456c7f8, type: 2}
+  legacyHouseMaterial: {fileID: 2100000, guid: 4b95473e857c71c4b865d83fe1bd50de, type: 2}
+  appliedSignature: 3B6BB8531CE3E6B1F4590A9367D35D0E0D4F6F52100248131D7ABA5DE2C19EFC

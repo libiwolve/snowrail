@@ -1,0 +1,1057 @@
+{
+  "schema": "p1-places-v2",
+  "name": "P1 places (7 published exterior places)",
+  "note": "Authoritative place intake for settlement/mine exteriors. Footprints are read from the actual Appearance assets, not recomputed. Status is Proposed; no authoritative population or route change. | v02: adds farm 433343 from WinterGrainDepotV02 appearance, C042 signed terrain; Proposed only. | Regional transport and mining city exteriors appended; both retain their proposed design status, without new station or rail service.",
+  "grid": {
+    "cols": 1200,
+    "rows": 700,
+    "cellW": 1.7320508075688772,
+    "cellStepZ": 1.5,
+    "index": "cell=row*cols+col",
+    "x": "(col+0.5*(row&1))*cellW",
+    "z": "row*cellStepZ",
+    "axes": "+X east, +Z north"
+  },
+  "yaw": {
+    "unit": "degrees",
+    "convention": "Unity Y convention: yaw=0 means local +Z points to world +Z; positive yaw rotates toward +X (clockwise seen from above)"
+  },
+  "terrainSource": {
+    "revision": "p1-terrain-e0d104fed6fff10d",
+    "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B",
+    "baseline": "pass-baseline-g1c-v01 (surface-centres.f32le, cell-flags.u8)",
+    "curveHash": "3F0F35323BD169D536FC636F0980A6FF1E2AB09CAF023095E42D54444B39EF43",
+    "stationHash": "F01C972163C15DBF07B669077DC2ADFD016DA22F9EDE8CB66DA3C03E78E70AF7",
+    "note": "curveHash/stationHash from pass-baseline-g1c-v01 manifest; content must match or the place file is stale",
+    "deltaNote": "graded delta (curve-10 lift + food-basin rim, 61,548 signed cells); all five places re-stamped to this version"
+  },
+  "places": [
+    {
+      "id": "p1-village-443490",
+      "kind": "village",
+      "scale": "Village",
+      "settlementLevel": 1,
+      "centerCell": 443490,
+      "row": 369,
+      "col": 690,
+      "worldXZ": [
+        1195.981,
+        553.5
+      ],
+      "appearancePosition": [
+        1195.9811,
+        8.1148,
+        553.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footprint": {
+        "reservedCells": 370,
+        "zonePurpose": "reserved clearance incl. snow paths",
+        "zoneExtentM": [
+          30.86,
+          27.16
+        ],
+        "reservedBBoxM": [
+          1183.9,
+          540.0,
+          1215.0,
+          568.5
+        ],
+        "reservedBBoxCells": [
+          360,
+          683,
+          379,
+          701
+        ],
+        "nonZeroFlagsInside": 0
+      },
+      "distanceToRailM": 370.6,
+      "distanceToWater": 23.3,
+      "distanceToStationsM": {
+        "start_west": 1198.4,
+        "final_ark": 700.1
+      },
+      "forestWeightCell": 0.333,
+      "forestMean120m": 0.547,
+      "moisture": 0.131,
+      "resources120m": {
+        "coal": 0,
+        "fish": 121,
+        "game": 67,
+        "lichen": 2072,
+        "peat": 296,
+        "stone": 143,
+        "wood": 446
+      },
+      "proposed": {
+        "livelihood": "Forestry",
+        "food": [
+          "Fishing",
+          "Hunting"
+        ],
+        "heat": "Wood",
+        "water": "Lake",
+        "power": "None"
+      },
+      "status": "Proposed",
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "appearance": {
+        "path": "Assets/Art/WinterSettlementVariedCityV04/VillageAppearance.asset",
+        "guid": "722f93364e14c494fbaaf35de13cb385"
+      },
+      "route": {
+        "connected": false,
+        "railDistanceM": 370.6,
+        "note": "no stop, no new station, no new track"
+      }
+    },
+    {
+      "id": "p1-dwelling-700601",
+      "kind": "dwelling",
+      "scale": "Dwelling",
+      "settlementLevel": 0,
+      "centerCell": 700601,
+      "row": 583,
+      "col": 1001,
+      "worldXZ": [
+        1734.649,
+        874.5
+      ],
+      "appearancePosition": [
+        1734.6489,
+        5.6442995,
+        874.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footprint": {
+        "reservedCells": 46,
+        "zonePurpose": "reserved clearance incl. snow paths",
+        "zoneExtentM": [
+          8.79,
+          8.55
+        ],
+        "reservedBBoxM": [
+          1730.3,
+          868.5,
+          1739.8,
+          879.0
+        ],
+        "reservedBBoxCells": [
+          579,
+          999,
+          586,
+          1004
+        ],
+        "nonZeroFlagsInside": 0
+      },
+      "distanceToRailM": 356.3,
+      "distanceToWater": 21.0,
+      "distanceToStationsM": {
+        "start_west": 1821.1,
+        "final_ark": 340.5
+      },
+      "forestWeightCell": 0.287,
+      "forestMean120m": 0.173,
+      "moisture": 0.153,
+      "resources120m": {
+        "coal": 0,
+        "fish": 68,
+        "game": 18,
+        "lichen": 2833,
+        "peat": 30,
+        "stone": 0,
+        "wood": 160
+      },
+      "proposed": {
+        "livelihood": "Forestry",
+        "food": [
+          "Hunting"
+        ],
+        "heat": "Wood",
+        "water": "Lake",
+        "power": "None"
+      },
+      "status": "Proposed",
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "appearance": {
+        "path": "Assets/Art/WinterSettlementVariedCityV04/DwellingAppearance.asset",
+        "guid": "4c17cc4cc02158947b4a67e5352589bf"
+      },
+      "route": {
+        "connected": false,
+        "railDistanceM": 356.3,
+        "note": "no stop, no new station, no new track"
+      }
+    },
+    {
+      "id": "p1-city-676916",
+      "kind": "city",
+      "scale": "City",
+      "settlementLevel": 3,
+      "centerCell": 676916,
+      "row": 564,
+      "col": 116,
+      "worldXZ": [
+        200.918,
+        846.0
+      ],
+      "appearancePosition": [
+        200.9179,
+        2.9376783,
+        846.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footprint": {
+        "reservedCells": 4140,
+        "zonePurpose": "reserved clearance incl. snow paths",
+        "zoneExtentM": [
+          102.05,
+          101.31
+        ],
+        "reservedBBoxM": [
+          149.0,
+          792.0,
+          252.0,
+          894.0
+        ],
+        "reservedBBoxCells": [
+          528,
+          86,
+          596,
+          145
+        ],
+        "nonZeroFlagsInside": 0
+      },
+      "distanceToRailM": 630.0,
+      "distanceToWater": 61.9,
+      "distanceToStationsM": {
+        "start_west": 758.4,
+        "final_ark": 1716.4
+      },
+      "forestWeightCell": 0.0,
+      "forestMean120m": 0.111,
+      "moisture": 0.064,
+      "resources120m": {
+        "coal": 0,
+        "fish": 0,
+        "game": 34,
+        "lichen": 2248,
+        "peat": 670,
+        "stone": 0,
+        "wood": 706
+      },
+      "proposed": {
+        "livelihood": "Forestry",
+        "food": [
+          "Imported",
+          "Hunting"
+        ],
+        "heat": "Peat",
+        "water": "Lake",
+        "power": "Steam"
+      },
+      "status": "Proposed",
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "appearance": {
+        "path": "Assets/Art/WinterSettlementVariedCityV04/CityAppearance.asset",
+        "guid": "651aadf78be98ed40aad6904c3601e23"
+      },
+      "route": {
+        "connected": false,
+        "railDistanceM": 630.0,
+        "note": "no stop, no new station, no new track"
+      }
+    },
+    {
+      "id": "p1-mine-447432",
+      "kind": "mine",
+      "scale": "Unknown",
+      "settlementLevel": 0,
+      "centerCell": 447432,
+      "row": 372,
+      "col": 1032,
+      "worldXZ": [
+        1787.476,
+        558.0
+      ],
+      "appearancePosition": [
+        1787.4764,
+        8.851491,
+        558.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        317.55103,
+        0.0
+      ],
+      "footprint": {
+        "reservedCells": 168,
+        "zonePurpose": "reserved clearance incl. snow paths",
+        "zoneExtentM": [
+          19.33,
+          18.8
+        ],
+        "reservedBBoxM": [
+          1781.4,
+          547.5,
+          1801.3,
+          567.0
+        ],
+        "reservedBBoxCells": [
+          365,
+          1028,
+          378,
+          1040
+        ],
+        "nonZeroFlagsInside": 0
+      },
+      "distanceToRailM": 46.0,
+      "distanceToWater": 57.0,
+      "distanceToStationsM": {
+        "start_west": 1760.8,
+        "final_ark": 109.5
+      },
+      "forestWeightCell": 0.0,
+      "forestMean120m": 0.178,
+      "moisture": 0.064,
+      "resources120m": {
+        "coal": 947,
+        "fish": 35,
+        "game": 22,
+        "lichen": 2573,
+        "peat": 82,
+        "stone": 0,
+        "wood": 169
+      },
+      "proposed": {
+        "livelihood": "Mining",
+        "food": [
+          "Imported"
+        ],
+        "heat": "Coal",
+        "water": "Spring",
+        "power": "None"
+      },
+      "status": "Proposed",
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "appearance": {
+        "path": "Assets/Art/WinterMineEntranceK1Surface/MineEntrance.asset",
+        "guid": "dc80c0bb6b01d3f48a5b186a2182bd01"
+      },
+      "route": {
+        "connected": false,
+        "railDistanceM": 46.0,
+        "note": "no stop, no new station, no new track"
+      }
+    },
+    {
+      "id": "p1-farm-433343",
+      "kind": "farm",
+      "scale": "Village",
+      "settlementLevel": 0,
+      "centerCell": 433343,
+      "row": 361,
+      "col": 143,
+      "worldXZ": [
+        249.868,
+        538.777
+      ],
+      "appearancePosition": [
+        248.54929,
+        4.718731,
+        541.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footprint": {
+        "reservedCells": 1407,
+        "zonePurpose": "farm plots, depot, loading platform, access path",
+        "zoneExtentM": [
+          88.12,
+          85.51
+        ],
+        "reservedBBoxM": [
+          203.5,
+          489.0,
+          292.7,
+          574.5
+        ],
+        "reservedBBoxCells": [
+          117,
+          326,
+          169,
+          383
+        ],
+        "nonZeroFlagsInside": 0,
+        "zones": 515
+      },
+      "distanceToRailM": 357.5,
+      "distanceToWater": 3.0,
+      "distanceToStationsM": {
+        "station_76851": 473.4,
+        "station_460694": 1647.5
+      },
+      "forestWeightCell": 0.017,
+      "forestMean120m": 0.073,
+      "moisture": 0.12,
+      "proposed": {
+        "livelihood": "Farming",
+        "food": [
+          "Greenhouse"
+        ],
+        "heat": "SharedBoiler",
+        "power": "LocalGenerator",
+        "water": "SurfaceWater",
+        "note": "grain basin: potatoes/wheat for export, greenhouse only; values mirror the actual Sanctuary Definition.asset (scale Village / Farming / SharedBoiler / LocalGenerator / SurfaceWater / Greenhouse); no Fungi model exists, so it is not claimed"
+      },
+      "status": "Proposed",
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B",
+        "note": "signed delta of food-freight-pass-v02 (C8E3 base) per Codex §340"
+      },
+      "appearance": {
+        "path": "Assets/Art/WinterGrainDepotV02/Appearance.asset",
+        "guid": "fa2da1701c622ae488445c46a4b50847"
+      },
+      "route": {
+        "connected": false,
+        "railDistanceM": 357.5,
+        "note": "served by grain branch (curve-10), not a station; no stop"
+      }
+    },
+    {
+      "id": "p1-city-587852",
+      "kind": "city",
+      "scale": "City",
+      "status": "Proposed",
+      "centerCell": 587852,
+      "appearancePosition": [
+        1822.9835205078125,
+        5.7341279983520508,
+        733.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRegionalCities/Transport/Site/Appearance.asset",
+        "guid": "17540902d9c5e764f98fc1ec562e39b2"
+      },
+      "footprint": {
+        "reservedCells": 3009
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Transport",
+        "heat": "DistrictHeating",
+        "water": "MeltedSnow",
+        "power": "LocalGenerator",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-city-361164",
+      "kind": "city",
+      "scale": "City",
+      "status": "Proposed",
+      "centerCell": 361164,
+      "appearancePosition": [
+        2016.107177734375,
+        5.173253059387207,
+        450.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRegionalCities/Mining/Site/Appearance.asset",
+        "guid": "c566dd6217835de40a13d7d36b820c44"
+      },
+      "footprint": {
+        "reservedCells": 2772
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Mining",
+        "heat": "DistrictHeating",
+        "water": "MeltedSnow",
+        "power": "PowerStation",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-village-62367",
+      "kind": "village",
+      "scale": "Village",
+      "status": "Proposed",
+      "centerCell": 62367,
+      "appearancePosition": [
+        2022.1693115234375,
+        4.5318140983581543,
+        76.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/ForestryVillage/Site/Appearance.asset",
+        "guid": "47f51768bfe380d48818407aea5838d5"
+      },
+      "footprint": {
+        "reservedCells": 322
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Forestry",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Hunting"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-village-667167",
+      "kind": "village",
+      "scale": "Village",
+      "status": "Proposed",
+      "centerCell": 667167,
+      "appearancePosition": [
+        2022.1693115234375,
+        5.4117445945739746,
+        832.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/RiverValleyVillage/Site/Appearance.asset",
+        "guid": "1600b3ff462cdff4b82e12540fe0577d"
+      },
+      "footprint": {
+        "reservedCells": 252
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Fishing",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Fishing"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-village-364497",
+      "kind": "village",
+      "scale": "Village",
+      "status": "Proposed",
+      "centerCell": 364497,
+      "appearancePosition": [
+        1554.515625,
+        6.4849972724914551,
+        454.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/CoalWorkersVillage/Site/Appearance.asset",
+        "guid": "58b2f398c0cc6244fbcc1cc5d32c0af3"
+      },
+      "footprint": {
+        "reservedCells": 357
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Mining",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-dwelling-504969",
+      "kind": "dwelling",
+      "scale": "Dwelling",
+      "status": "Proposed",
+      "centerCell": 504969,
+      "appearancePosition": [
+        1678.357177734375,
+        5.3664546012878418,
+        630.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/ForestDwelling/Site/Appearance.asset",
+        "guid": "e2991ce258f2489458f8c748ca125fa9"
+      },
+      "footprint": {
+        "reservedCells": 35
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Forestry",
+        "heat": "HouseholdStoves",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Hunting"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-dwelling-699477",
+      "kind": "dwelling",
+      "scale": "Dwelling",
+      "status": "Proposed",
+      "centerCell": 699477,
+      "appearancePosition": [
+        1865.418701171875,
+        5.969153881072998,
+        873.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/ShoreDwelling/Site/Appearance.asset",
+        "guid": "cb08ef280ad29be4a909e77acf984734"
+      },
+      "footprint": {
+        "reservedCells": 66
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Fishing",
+        "heat": "HouseholdStoves",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Fishing"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-dwelling-796452",
+      "kind": "dwelling",
+      "scale": "Dwelling",
+      "status": "Proposed",
+      "centerCell": 796452,
+      "appearancePosition": [
+        1476.5733642578125,
+        4.4087581634521484,
+        994.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/WindDwelling/Site/Appearance.asset",
+        "guid": "d68ffcd07a281524a9915894b0d8bb51"
+      },
+      "footprint": {
+        "reservedCells": 114
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Mixed",
+        "heat": "HouseholdStoves",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-town-432320",
+      "kind": "town",
+      "scale": "Town",
+      "status": "Proposed",
+      "centerCell": 432320,
+      "appearancePosition": [
+        554.25628662109375,
+        4.9323759078979492,
+        540.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterAdditionalTowns/Timber/Site/Appearance.asset",
+        "guid": "a2ef00b7c03edbd47bbc79eb546d68e4"
+      },
+      "footprint": {
+        "reservedCells": 2172
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Forestry",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-town-317256",
+      "kind": "town",
+      "scale": "Town",
+      "status": "Proposed",
+      "centerCell": 144488,
+      "appearancePosition": [
+        845.2408,
+        5.98696327,
+        180.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterAdditionalTowns/Supply/Site/Appearance.asset",
+        "guid": "d5fd1cd86b6a8bb4cb3628b6b9becc5b"
+      },
+      "footprint": {
+        "reservedCells": 759
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Transport",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-village-213459",
+      "kind": "village",
+      "scale": "Village",
+      "status": "Proposed",
+      "centerCell": 213459,
+      "appearancePosition": [
+        1835.1077880859375,
+        4.5634832382202148,
+        265.5
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/HuntingVillage/Site/Appearance.asset",
+        "guid": "87549814e34705c4b833016b1c9b459a"
+      },
+      "footprint": {
+        "reservedCells": 332
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Mixed",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Hunting"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-village-806901",
+      "kind": "village",
+      "scale": "Village",
+      "status": "Proposed",
+      "centerCell": 806901,
+      "appearancePosition": [
+        867.7574462890625,
+        7.6959576606750488,
+        1008.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/LakeVillage/Site/Appearance.asset",
+        "guid": "501752a75f1095848a10a45e664ea8a6"
+      },
+      "footprint": {
+        "reservedCells": 578
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Fishing",
+        "heat": "SharedBoiler",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Fishing"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-dwelling-806451",
+      "kind": "dwelling",
+      "scale": "Dwelling",
+      "status": "Proposed",
+      "centerCell": 806451,
+      "appearancePosition": [
+        88.3345947265625,
+        2.148540735244751,
+        1008.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/RidgeDwelling/Site/Appearance.asset",
+        "guid": "4d0aa06178acf12439ea6993af1f68f6"
+      },
+      "footprint": {
+        "reservedCells": 159
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Mixed",
+        "heat": "HouseholdStoves",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    },
+    {
+      "id": "p1-dwelling-526443",
+      "kind": "dwelling",
+      "scale": "Dwelling",
+      "status": "Proposed",
+      "centerCell": 526443,
+      "appearancePosition": [
+        1460.1187744140625,
+        5.4803929328918457,
+        657.0
+      ],
+      "appearanceRotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "appearance": {
+        "path": "Assets/Art/WinterRuralTemplates/TrapperDwelling/Site/Appearance.asset",
+        "guid": "1fd11ee6d059c314fba6bb36b52677a3"
+      },
+      "footprint": {
+        "reservedCells": 68
+      },
+      "version": {
+        "revision": "p1-terrain-e0d104fed6fff10d",
+        "deltaHash": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B"
+      },
+      "proposed": {
+        "livelihood": "Mixed",
+        "heat": "HouseholdStoves",
+        "water": "MeltedSnow",
+        "power": "None",
+        "food": [
+          "Imported",
+          "Hunting"
+        ]
+      },
+      "route": {
+        "connected": false,
+        "note": "Exterior settlement; no new railway, station, or stop."
+      }
+    }
+  ],
+  "stationReferences": [
+    {
+      "cell": 76851,
+      "source": "Assets/Art/WhiteSnowSource/LocalP1World/Towns/Town76851/Appearance.asset",
+      "sourceKind": "existing settlement catalog",
+      "guid": "a5d82ec32b1a58bdb854c27d46d2b16c",
+      "note": "reference only; footprint and level are not duplicated here"
+    },
+    {
+      "cell": 460694,
+      "source": "Assets/Art/WhiteSnowSource/LocalP1World/Towns/Town460694/Appearance.asset",
+      "sourceKind": "existing settlement catalog",
+      "guid": "decd116498ac5fe5bf8325035b0fb65e",
+      "note": "reference only; footprint and level are not duplicated here"
+    }
+  ],
+  "contract": {
+    "layout": "single PcgWorldLayout registers administrative settlements (centers) and exterior places (reserved footprint, scatter/landmark exclusion, query) in one layout",
+    "noFakeLevelGrid": true,
+    "placeRecord": "placeId/kind/scale/status live in this JSON; Appearance stays the geometric source and must not duplicate livelihood/status",
+    "footprintSource": "reservedCells and zones[].m_Extent read from the referenced Appearance asset; not recomputed from the cell centre",
+    "mineScale": "Unknown (Mine is a kind, not a SettlementScale)",
+    "routeNotes": "Published exterior records do not create operational station stops; inspect each route field and the separate rail contracts.",
+    "stationMerge": "query layer merges this file with the existing settlement catalog; source and version must be reported; duplicate ids are rejected"
+  }
+}

@@ -65,11 +65,24 @@ namespace Snowrail.Train
         float[] stationS = new float[0];
         int lastStoppedIndex = -1;   // 刚停过的那一站（-1 = 还没停过）
         float departS;               // 刚离开那一站时的车头弧长
+        bool firstFrameDone;         // 只丢弃进入 Play 的第一个长帧（§56/§59）
 
 
         public TrainRailSpline Spline { get { return track != null ? track.Spline : null; } }
         public float Progress { get { return headS; } }
         public bool Stopped { get { return stopped; } }
+
+        /// <summary>
+        /// 显式继续行驶（终点站停稳之后用）。**不要**用超大 dwell 或禁用组件来"继续"——
+        /// 那会把站区余量吃掉、也说不清语义。
+        /// </summary>
+        public void Resume()
+        {
+            if (!stopped) return;
+            stopped = false;
+            lastStoppedIndex = -1;
+            departS = headS;
+        }
 
         void Awake()
         {
@@ -81,6 +94,7 @@ namespace Snowrail.Train
             dwellLeft = 0f;
             lastStoppedIndex = -1;
             departS = 0f;
+            firstFrameDone = false;
             ResolveStations();
             Place();
         }
@@ -93,22 +107,39 @@ namespace Snowrail.Train
             TrainRailSpline spline = Spline;
             if (spline == null || !spline.IsUsable) return;
 
-            // ★ 第一帧的 deltaTime 可能是十几秒（进 Play 前的域重载 / 资源加载 / 编辑器卡一下），
-            //   直接乘上去列车会"闪一下就到一百多米外"。这里按最大 0.05 秒（20 帧/秒）截断，
-            //   单帧最多走 speed * 0.05 = 0.4 米，肉眼看不出来，物理也不会崩。
-            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            // ★ 2026-11-09 §56/§59：只丢弃**进入 Play 的第一个长帧**（域重载/资源加载会给出十几秒的
+            //   deltaTime），此后按真实时间积分。
+            //   以前是每帧 Mathf.Min(Time.deltaTime, 0.05f)，等于把所有慢帧的超额时间永久丢掉：
+            //   Codex 实测稳定巡航段有效速度从 8 掉到 6.53，低帧率下还会冲过站点。
+            float dt = Time.deltaTime;
+            if (!firstFrameDone) { firstFrameDone = true; dt = 0f; }
+            if (dt <= 0f) { Place(); return; }
 
+            // 定长小步：单步 ≤ 0.02 秒，一次 Update 最多补 32 步（0.64 秒）。
+            // 更长的卡顿（切窗口、断点）只补到上限，剩下的**不追** —— 无限追帧会把自己卡死，
+            // 而且真实卡顿本来就不该换算成"车又往前跑了大半张图"。
+            const float StepMax = 0.02f;
+            const int StepCap = 32;
+            float budget = Mathf.Min(dt, StepMax * StepCap);
+            int steps = Mathf.Clamp(Mathf.CeilToInt(budget / StepMax), 1, StepCap);
+            float h = budget / steps;
+
+            for (int k = 0; k < steps && !stopped; k++) Advance(spline, h);
+            Place();
+        }
+
+        /// <summary>一个定长小步的推进：刹车 → 到站/越站判定 → 位移。</summary>
+        void Advance(TrainRailSpline spline, float dt)
+        {
             // 停站中：原地等，等够了就走
             if (dwellLeft > 0f)
             {
                 dwellLeft -= dt;
                 currentSpeed = 0f;
-                Place();
                 return;
             }
 
             float targetSpeed = speed;
-
             float gap;
             int nextIndex = NextStationIndex(out gap);
             if (nextIndex >= 0)
@@ -116,30 +147,29 @@ namespace Snowrail.Train
                 // 刹车曲线：v² = 2·a·d ⇒ 此刻允许的最大速度 = sqrt(2·a·(d - 吸附余量))
                 float allow = Mathf.Sqrt(2f * Mathf.Max(0.01f, decel) * Mathf.Max(0f, gap - stopSnap));
                 targetSpeed = Mathf.Min(speed, allow);
+            }
 
-                if (gap <= stopSnap && currentSpeed < 0.3f)
+            float rate = targetSpeed > currentSpeed ? accel : decel;
+            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, Mathf.Max(0.01f, rate) * dt);
+
+            float nextS = headS + currentSpeed * dt;
+
+            if (nextIndex >= 0)
+            {
+                float stationStop = stationS[nextIndex];
+                // ★ 到站判定必须看「这一步会不会踩过去」：低帧率下速度还没降到 0.3 就冲过 stopS，
+                //   旧逻辑会判成"这站已经过了"然后重新加速到 8 —— 正式路线上真实发生过（§59）。
+                //   这里在**越站前一步**就吸附到 stopS 并置零，不放大 stopSnap、不挪停车点。
+                bool willReach = nextS >= stationStop - stopSnap;
+                bool slowEnough = gap <= stopSnap && currentSpeed < 0.3f;
+                if (willReach || slowEnough)
                 {
-                    headS = spline.Clamp(stationS[nextIndex]);
-                    currentSpeed = 0f;
-                    dwellLeft = Mathf.Max(0f, stations[nextIndex] != null ? stations[nextIndex].dwell : 0f);
-                    // ★ 记住刚停的是哪一站：否则起步那一刻 gap 仍然是 0，
-                    //   下一帧又判"到站"，dwell 重置 ⇒ 永远停在第二站不动。
-                    lastStoppedIndex = nextIndex;
-                    departS = headS;
-                    if (logStops)
-                        Debug.Log(string.Format("[列车] 到站 {0}：车头弧长 {1:F2} 米 / 全长 {2:F2} 米",
-                            stations[nextIndex] != null ? stations[nextIndex].stationName : "#" + nextIndex,
-                            headS, spline.Length));
-                    Place();
+                    Arrive(spline, nextIndex);
                     return;
                 }
             }
 
-            // 加速用 accel、减速用 decel：不绕圈时到终点也按 decel 停住，不会一头撞出去
-            float rate = targetSpeed > currentSpeed ? accel : decel;
-            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, Mathf.Max(0.01f, rate) * dt);
-
-            headS += currentSpeed * dt;
+            headS = nextS;
 
             // ★ 只有一种语义：**开到哪停在哪**。没有绕回起点这回事
             //   （2026-11-08 用户：「在主场景其实就不用从头开始了，到哪里就是哪里了，
@@ -153,8 +183,26 @@ namespace Snowrail.Train
                 currentSpeed = 0f;
                 stopped = true;
             }
+        }
 
-            Place();
+        void Arrive(TrainRailSpline spline, int index)
+        {
+            headS = spline.Clamp(stationS[index]);
+            currentSpeed = 0f;
+            dwellLeft = Mathf.Max(0f, stations[index] != null ? stations[index].dwell : 0f);
+            // ★ 记住刚停的是哪一站：否则起步那一刻 gap 仍然是 0，
+            //   下一帧又判"到站"，dwell 重置 ⇒ 永远停在第二站不动。
+            lastStoppedIndex = index;
+            departS = headS;
+            // ★ 终点站：停稳就锁死，别等 dwell 结束再往 spline 末尾蹭（那会把站区余量吃掉、
+            //   并把前转向架夹在端点上）。以后要"继续行驶"走 Resume()，不靠超大 dwell 糊过去。
+            bool terminal = stations[index] != null && stations[index].terminal;
+            if (terminal) { dwellLeft = 0f; stopped = true; }
+            if (logStops)
+                Debug.Log(string.Format("[列车] 到站 {0}{1}：车头弧长 {2:F2} 米 / 全长 {3:F2} 米",
+                    stations[index] != null ? stations[index].stationName : "#" + index,
+                    terminal ? "（终点站，保持停车）" : "",
+                    headS, spline.Length));
         }
 
         /// <summary>

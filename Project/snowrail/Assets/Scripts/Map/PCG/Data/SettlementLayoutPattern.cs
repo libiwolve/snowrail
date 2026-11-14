@@ -9,6 +9,8 @@ namespace Snowrail.Map.PCG
         public string id;
         public string district;
         public SettlementFacility facility;
+        [Tooltip("可选的指定美术模块 ID；留空时按种子从同设施模块中选择。")]
+        public string moduleId;
         public Vector2 start;
         public Vector2 end;
         [Min(1)] public int capacity=1;

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c281c2aaa1bec1409636516c21de040, type: 3}
+  m_Name: Profile
+  m_EditorClassIdentifier: 
+  enabled: 1
+  maintainedWindowLimit: 4
+  site: {fileID: 11400000, guid: d68ffcd07a281524a9915894b0d8bb51, type: 2}
+  houses:
+  - moduleName: home/0
+    condition: 0
+    original: {fileID: 3937401240541937766, guid: 6cddb602c7e790a4ea17b7f4906ecc11,
+      type: 3}
+    generated: {fileID: 1667711833493689459, guid: dbe07a86117ce9e4295b7a68071351a8,
+      type: 3}
+  - moduleName: home/2
+    condition: 1
+    original: {fileID: 552746191057558480, guid: e46a4f44c36059f4b9b31ecf483757cf,
+      type: 3}
+    generated: {fileID: 8463323204329180532, guid: e2a8fa9af73f84348ba68f0f88126917,
+      type: 3}
+  - moduleName: home/1
+    condition: 1
+    original: {fileID: 7617049463448898580, guid: 0b310557c9f94874a902b53f2b17867e,
+      type: 3}
+    generated: {fileID: 4286714727036808139, guid: 562c8a600a0d16b48babc462ac39ab81,
+      type: 3}
+  coldGlass: {fileID: 2100000, guid: 00b1ee2301d168b40a41436c679a06ac, type: 2}
+  shutterWood: {fileID: 2100000, guid: dff698f8c02716544aeb873f6a700941, type: 2}
+  exposedRoof: {fileID: 2100000, guid: 1ad8494199f3a934fb8d83743456c7f8, type: 2}
+  legacyHouseMaterial: {fileID: 2100000, guid: 4b95473e857c71c4b865d83fe1bd50de, type: 2}
+  appliedSignature: 2FDF19B8A800B39874BBAE84B06A9BCF6545150DD1D5023DB3A3BD2B4C7B1877

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cbb9547d7bb8d446b516788fa5b295f, type: 3}
+  m_Name: LocalRadiation
+  m_EditorClassIdentifier: 
+  enabled: 1
+  sourceId: p1-impact-fallout
+  terrainRevision: p1-terrain-e0d104fed6fff10d
+  source: {fileID: 11400000, guid: ea46afb14c83b6f48af265a927d1ffce, type: 2}
+  restrictedRadius: 155
+  cautionRadius: 210

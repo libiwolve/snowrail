@@ -12,6 +12,8 @@ namespace Snowrail.Map.PCG
         [Min(.01f)] public float scale=1;
         public float yawOffset;
         public bool pathSurface;
+        [Tooltip("沿模型局部Z分段记录净空；长条装卸台可避免旋转后的大方框误占邻轨。")]
+        [Range(1,64)] public int clearanceSlices=1;
         public bool entrance;
         public Vector3 threshold;
         public Vector2 outward=new Vector2(0,-1);
