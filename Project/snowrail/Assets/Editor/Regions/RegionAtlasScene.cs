@@ -133,6 +133,7 @@ namespace Snowrail.ArtTools.Regions
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
             if(SettlementEntranceArt.Capturing){SettlementEntranceArt.Capture(world,plan,camera);return;}
             if(StrandedBoatArt.Capturing){StrandedBoatArt.Capture(world,plan,camera);return;}
+            if(RelayRuinArt.Capturing){RelayRuinArt.Capture(world,plan,camera);return;}
             if(BuildingWearCapture.OnlyWear){BuildingWearCapture.Capture(world,plan,camera);return;}
             if(RouteDamageCapture.OnlyDamage){RouteDamageCapture.Capture(world,plan,camera);return;}
             if(ImpactSceneCapture.OnlyImpact){ImpactSceneCapture.Capture(world,plan,camera);return;}

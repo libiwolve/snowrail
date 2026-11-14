@@ -19,11 +19,12 @@ MonoBehaviour:
   - frequency-note
   - last-transmission
   condition: 4
+  minimumForest: 0.2
   priority: 3
-  uphillSearchRings: 3
+  useRemainingSpace: 0
   variants:
-  - {fileID: 6398566426112542341, guid: 51eb7f36c6bf6a14f8ee687199d9242e, type: 3}
-  - {fileID: 4012080198795118242, guid: 810e6f262ae58b44b9302004b4765ab8, type: 3}
+  - {fileID: 4093452258826552512, guid: 1b1d823db4b653440bb2b4675a585219, type: 3}
+  - {fileID: 1975416963194269421, guid: 19312be18269cd7489821c60039e3abf, type: 3}
   radius: 4.2
   railDistance: {x: 8, y: 150}
   settlementDistance: {x: 27, y: 160}
@@ -31,6 +32,8 @@ MonoBehaviour:
   maximumFootprintRelief: 1.4
   minimumUphillRelief: 5
   minimumAltitude: 18
+  uphillSearchRings: 3
   maximumWaterDistance: 3
   maximumPerRegion: 1
   probability: 0.9
+  minimumRiverRadius: 2
