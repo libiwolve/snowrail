@@ -11,10 +11,10 @@ namespace Snowrail.Map.Regions
         public static AtlasSpring[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile)
         {
             var config=profile.spring;if(!config.enabledLayer)return Array.Empty<AtlasSpring>();
-            var field=new RegionAtlasField(plan,profile);
+            var field=new RegionAtlasField(plan,profile);var sight=new AtlasSpringSightline(plan,field,profile);
             foreach(var leg in plan.legs){
                 var lines=new List<Vector3[]>{leg.approach};
-                for(int c=0;c<2;c++)if(leg.End(c)==AtlasRouteEnd.Through)lines.Add(leg.Branch(c));
+                for(int c=0;c<3;c++)lines.Add(leg.DriveLine(c));
                 lines.Add(leg.departure);if(leg.connector.Length>1)lines.Add(leg.connector);
                 AtlasSpring winner=null;float best=float.NegativeInfinity;
                 foreach(var cell in plan.nature.cells){
@@ -23,21 +23,23 @@ namespace Snowrail.Map.Regions
                     if(!plan.Coordinates(focus,out int ri,out int col,out int row))continue;
                     if(col<config.thawRadius/plan.hexRadius||row<config.thawRadius/plan.hexRadius||
                        plan.cellColumns-col<=config.thawRadius/plan.hexRadius||plan.cellRows-row<=config.thawRadius/plan.hexRadius)continue;
-                    int[] footprint=null;
+                    int[] footprint=null;Vector3[] probes=null;
                     foreach(var line in lines)for(int step=1;step<line.Length-1;step+=4){
                         var point=line[step];var forward=(line[step+1]-line[step-1]).normalized;
-                        float dist=Vector3.Distance(point,focus);if(dist<12||dist>config.windowRange)continue;
+                        float dist=Vector3.Distance(point,focus);if(dist<config.thawRadius||dist>config.windowRange)continue;
                         RegionAtlasView.WindowPose(point,Quaternion.LookRotation(forward),out var eye,out var look);
                         var ray=focus-eye;float facing=Vector3.Dot(look,ray.normalized);if(facing<.88f||ray.y>-.6f)continue;
                         if(footprint==null)footprint=FrozenPatch();
                         if(footprint.Length<12)continue;
-                        float score=facing*12+Mathf.Min(footprint.Length,65)*.09f+cell.geothermal-dist*.045f;
-                        if(score<=best)continue;
-                        bool visible=true;for(float s=2;s<ray.magnitude-1;s+=1.5f){
-                            var probe=eye+ray.normalized*s;
-                            if(field.HeightAt(probe)>probe.y+.04f){visible=false;break;}
+                        if(probes==null){
+                            int width=plan.regionColumns*plan.cellColumns;
+                            probes=Enumerable.Range(0,Mathf.Min(9,footprint.Length)).Select(i=>{
+                                int id=footprint[i*(footprint.Length-1)/8];
+                                return plan.CellPosition(ri,id%width%plan.cellColumns,id/width%plan.cellRows,focus.y);
+                            }).ToArray();
                         }
-                        if(!visible)continue;
+                        float score=sight.Score(line,step,probes)*Mathf.Min(footprint.Length,65);
+                        if(score<=0||score<=best)continue;
                         best=score;winner=new AtlasSpring{id="great-spring-"+cell.id,sourceCell=cell.id,regionIndex=ri,
                             centerCell=Global(col,row),position=focus,railPoint=point,railForward=forward,waterCells=footprint};
                     }
