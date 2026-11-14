@@ -27,6 +27,7 @@ namespace Snowrail.Map.Regions
         public AtlasRailEarthworkProfile railEarthworks;
         public AtlasSettlementArtProfile settlementArt;
         public AtlasSettlementEdgeProfile settlementEdges;
+        public AtlasSettlementFringeProfile settlementFringe;
         public CompactSiteProfile miningVillage;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
@@ -59,6 +60,7 @@ namespace Snowrail.Map.Regions
             if(!railEarthworks)throw new InvalidOperationException("缺少铁路雪地净空配置。");railEarthworks.Validate();
             if(!settlementArt)throw new InvalidOperationException("缺少聚落生计外观配置。");settlementArt.Validate(this);
             if(!settlementEdges)throw new InvalidOperationException("缺少聚落旧损边缘配置。");settlementEdges.Validate();
+            if(!settlementFringe)throw new InvalidOperationException("缺少聚落自然边缘配置。");settlementFringe.Validate();
         }
     }
 }

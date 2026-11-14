@@ -14,11 +14,13 @@ namespace Snowrail.Map.Regions
         readonly Vector3[][] coarse;
         readonly AtlasStationShoulders shoulders;
         readonly AtlasRailEarthworks earthworks;
+        readonly AtlasSettlementFringe fringe;
         public RegionAtlasField(RegionAtlasPlan plan,RegionAtlasProfile profile)
         {
             this.plan=plan;this.profile=profile;var lines=new List<Vector3[]>();
             if(plan.stationShoulderRelief>0)shoulders=new AtlasStationShoulders(plan,profile);
             if(plan.railCutClearance>0)earthworks=new AtlasRailEarthworks(plan);
+            if(plan.settlementFringe!=null)fringe=new AtlasSettlementFringe(plan,profile);
             foreach(var source in plan.RailLines()){var c=new List<Vector3>();for(int i=0;i<source.Length;i+=8)c.Add(source[i]);
                 if(c[c.Count-1]!=source[source.Length-1])c.Add(source[source.Length-1]);lines.Add(c.ToArray());}coarse=lines.ToArray();
         }
@@ -46,6 +48,8 @@ namespace Snowrail.Map.Regions
                     if(distance<s.radius+6)height=Mathf.Lerp(s.position.y,height,Mathf.SmoothStep(0,1,(distance-s.radius-1)/5));}
                 if(shoulders!=null && section.distance>=section.width+profile.nature.bankReach && !plan.InRailGap(p))
                     height=shoulders.Grade(p,rail,natural,height);
+                if(fringe!=null && section.distance>=section.width+profile.nature.bankReach && !plan.InRailGap(p))
+                    height=fringe.Grade(p,rail,natural,height);
                 if(site==null && section.distance<section.width+profile.nature.bankReach){
                     float t=Mathf.SmoothStep(0,1,(section.distance-section.width)/profile.nature.bankReach);
                     height=Mathf.Lerp(Mathf.Min(height,section.surface+.12f),height,t);
@@ -98,7 +102,7 @@ namespace Snowrail.Map.Regions
                 height=earthworks.Lower(globalCell,height);
             return new RegionCell{column=col,row=row,routeDamageId=routeDamageId,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
                 natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=warm?0:source.ice,terrain=!string.IsNullOrEmpty(impactId)||sanctuaryRidge?0:bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
-                tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<Mathf.Clamp01(profile.landscape.forestChance*source.forest*profile.forest.Density(profile.nature.biome,source.biome))};
+                tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<Mathf.Clamp01(profile.landscape.forestChance*source.forest*profile.forest.Density(profile.nature.biome,source.biome)*(site==null?1:fringe?.TreeFactor(p,rail)??0))};
         }
         // Both the sandbox and the exploration handoff sample the same channel raster.
         struct CrossSection {public float distance,width,surface,floor;public int sourceId;}

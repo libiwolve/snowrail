@@ -36,6 +36,7 @@ namespace Snowrail.Map.Regions
         public int version,seed,regionColumns,regionRows,cellColumns,cellRows;
         public float hexRadius;public string worldId;
         public float stationShoulderRelief;
+        public AtlasSettlementFringeSettings settlementFringe;
         public float railCutClearance,railBedHalfWidth;
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
@@ -149,6 +150,7 @@ namespace Snowrail.Map.Regions
             plan.stationShoulderRelief=p.nature.stationShoulderRelief;
             if(p.railEarthworks.enabledLayer){plan.railCutClearance=p.railEarthworks.clearance;plan.railBedHalfWidth=p.railEarthworks.bedHalfWidth;}
             plan.turnouts=AtlasTurnouts.Select(plan,p);
+            plan.settlementFringe=p.settlementFringe.Snapshot();
             return plan;
         }
     }

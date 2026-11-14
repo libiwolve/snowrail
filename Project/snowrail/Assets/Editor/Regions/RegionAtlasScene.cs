@@ -111,6 +111,7 @@ namespace Snowrail.ArtTools.Regions
             if(BuriedHouseArt.OnlyHouses){BuriedHouseArt.Capture(world,plan,camera);return;}
             if(EvacuationCampArt.OnlyCamps){EvacuationCampArt.Capture(world,plan,camera);return;}
             if(RoadsideWorkArt.OnlyWork){RoadsideWorkArt.Capture(world,plan,camera);return;}
+            if(SettlementFringeCapture.OnlyFringe){SettlementFringeCapture.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
@@ -185,6 +186,7 @@ namespace Snowrail.ArtTools.Regions
             if(!p.bridges)p.bridges=AssetDatabase.LoadAssetAtPath<AtlasBridgeProfile>(Art+"/Bridges/Settings.asset");
             if(!p.turnouts)p.turnouts=AssetDatabase.LoadAssetAtPath<AtlasTurnoutProfile>(Art+"/Turnouts/Settings.asset");
             if(!p.railEarthworks)p.railEarthworks=AssetDatabase.LoadAssetAtPath<AtlasRailEarthworkProfile>(Art+"/RailEarthworks.asset");
+            if(!p.settlementFringe)p.settlementFringe=AssetDatabase.LoadAssetAtPath<AtlasSettlementFringeProfile>(Art+"/SettlementFringe.asset");
             if(!p.settlementArt)p.settlementArt=AssetDatabase.LoadAssetAtPath<AtlasSettlementArtProfile>(Art+"/SettlementArt/Settings.asset");
             if(!p.settlementEdges)p.settlementEdges=AssetDatabase.LoadAssetAtPath<AtlasSettlementEdgeProfile>(Art+"/SettlementEdges/Settings.asset");
             if(!p.impact)p.impact=AssetDatabase.LoadAssetAtPath<AtlasImpactProfile>(Art+"/Impact/Settings.asset");
