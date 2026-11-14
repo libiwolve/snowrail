@@ -37,7 +37,7 @@ namespace Snowrail.Map.Regions
             AtlasImpactView.Build(plan,profile,data.index,field,root);
             AtlasRouteIntel.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
-            for(int first=0;first<plan.cellRows;first+=16){Forest(plan,profile,data,first,root);yield return null;}
+            for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
         }
         static bool Owner(RegionAtlasPlan p,int index,Vector3 position)=>p.Coordinates(position,out int found,out _,out _)&&found==index;
         static void Rails(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root,RegionAtlasField fieldForPiers)
@@ -86,23 +86,6 @@ namespace Snowrail.Map.Regions
                 var holder=new GameObject(site.name+" · "+site.scale+" ["+site.id+"]").transform;holder.SetParent(root,false);holder.position=site.position;
                 foreach(var m in template.modules){var go=UnityEngine.Object.Instantiate(m.prefab,holder);go.transform.localPosition=m.offset;go.transform.localRotation=Quaternion.Euler(0,m.yaw,0);go.transform.localScale=Vector3.one*m.scale;}
             }
-        }
-        static void Forest(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,int first,Transform root)
-        {
-            var batches=new Dictionary<Material,List<CombineInstance>>();var region=plan.regions[data.index];
-            for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
-                var cell=data.cells[row*plan.cellColumns+col];if(!cell.tree)continue;
-                float r=RegionExpeditionGenerator.Random01(plan.seed,region.x*plan.cellColumns+col,region.z*plan.cellRows+row,8);
-                var templates=p.landscape.treeTemplates;var prefab=templates[Mathf.Min(templates.Length-1,(int)(r*templates.Length))];
-                var filters=prefab.GetComponentsInChildren<MeshFilter>();Bounds bounds=default;bool has=false;
-                foreach(var f in filters){var b=f.GetComponent<Renderer>().bounds;if(has)bounds.Encapsulate(b);else{bounds=b;has=true;}}
-                float scale=(3.2f+r*2)/Mathf.Max(.1f,bounds.size.y);var position=plan.CellPosition(data.index,col,row,cell.height);
-                var matrix=Matrix4x4.TRS(position,Quaternion.Euler(0,r*360,0),Vector3.one*scale)*Matrix4x4.Translate(new Vector3(0,-bounds.min.y,0));
-                foreach(var f in filters){var materials=f.GetComponent<Renderer>().sharedMaterials;for(int sub=0;sub<f.sharedMesh.subMeshCount;sub++){
-                    var mat=materials[Mathf.Min(sub,materials.Length-1)];if(!batches.TryGetValue(mat,out var list)){list=new List<CombineInstance>();batches[mat]=list;}
-                    list.Add(new CombineInstance{mesh=f.sharedMesh,subMeshIndex=sub,transform=matrix*prefab.transform.worldToLocalMatrix*f.transform.localToWorldMatrix});}}
-            }
-            foreach(var b in batches){var mesh=new Mesh{name="地区林带 "+first,indexFormat=IndexFormat.UInt32};mesh.CombineMeshes(b.Value.ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach("地区林带 "+first,root,b.Key,mesh);}
         }
     }
 }

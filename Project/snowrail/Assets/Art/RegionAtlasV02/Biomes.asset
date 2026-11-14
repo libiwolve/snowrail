@@ -229,9 +229,9 @@ MonoBehaviour:
     priority: 70
     terrainMask: 0200000003000000
     temperature: {x: -60, y: -4}
-    moisture: {x: 0.44, y: 1}
+    moisture: {x: 0.58, y: 1}
     altitude: {x: 0, y: 1}
-    maxSlope: 1
+    maxSlope: 0.16
     minSlope: 0
     groundColor: {r: 0.435, g: 0.4, b: 0.349, a: 1}
     groundMix: 1
@@ -249,7 +249,7 @@ MonoBehaviour:
     snowFull: 0
     steamPerCell: 0
     minGeo: 0
-    maxWaterDist: 99
+    maxWaterDist: 2
   - name: "\u51BB\u571F\u82D4\u539F"
     enabled: 1
     priority: 0
