@@ -9,6 +9,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasRegion
     {
         public string id,name,country;public int index,x,z,seed;public Vector3 origin;
+        public AtlasRegionalLandscape landscapeFacts;
     }
     [Serializable] public sealed class AtlasSite
     {
@@ -129,9 +130,8 @@ namespace Snowrail.Map.Regions
             plan.regions=new AtlasRegion[p.regionColumns*p.regionRows];
             for(int z=0;z<p.regionRows;z++)for(int x=0;x<p.regionColumns;x++){
                 int i=z*p.regionColumns+x;var origin=new Vector3(x*p.Width,0,z*p.Depth);
-                var facts=plan.nature.cells.Where(c=>c.position.x>=origin.x&&c.position.x<origin.x+p.Width&&c.position.z>=origin.z&&c.position.z<origin.z+p.Depth).ToArray();
-                string name=facts.Count(c=>c.Wet)>facts.Length*.1f?"河湖地区":facts.Average(c=>c.forest)>.38f?"林区":facts.Average(c=>c.slope)>.2f?"山地":"雪原";
-                plan.regions[i]=new AtlasRegion{id="r"+x+"-"+z,index=i,x=x,z=z,seed=unchecked(p.seed+i*7919),name=name,country="territory-"+(z/2),origin=origin};
+                var facts=AtlasRegionalLandscape.Describe(plan.nature,x,z,plan.cellColumns/plan.nature.stride,plan.cellRows/plan.nature.stride,p.scenery);
+                plan.regions[i]=new AtlasRegion{id="r"+x+"-"+z,index=i,x=x,z=z,seed=unchecked(p.seed+i*7919),name=facts.Name(p.scenery),landscapeFacts=facts,country="territory-"+(z/2),origin=origin};
             }
             AtlasSettlementPlanner.Populate(plan,p);
             AtlasTransportPlanner.Connect(plan,p);

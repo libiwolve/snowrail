@@ -1,0 +1,46 @@
+using System;
+using UnityEngine;
+namespace Snowrail.Map.Regions
+{
+    [CreateAssetMenu(menuName="Snowrail/地区远征/地区地貌与野外小景")]
+    public sealed class AtlasSceneryProfile:ScriptableObject
+    {
+        [Header("按自然粗格判读地区，不改变实际地形")]
+        [Range(.01f,1)] public float lakeShare=.055f,wideReachShare=.023f,woodlandShare=.15f;
+        [Min(.1f)] public float wideRiverRadius=2.3f,highRelief=17.5f;
+        [Tooltip("计入林地占比的自然群落编号")] public int[] woodlandBiomes={4,5,6,7};
+        [Header("冰湖、河岸和坡地上的可选小景，无碰撞或奖励")]
+        public bool showAccents=true;
+        [Range(0,1)] public float lakeChance=.018f,bankChance=.055f,ridgeChance=.006f;
+        [Min(0)] public float ridgeSlope=.55f;
+        public Material iceEdge,exposedRock;
+        public void Validate(int biomes){
+            if(lakeShare<=0||lakeShare>1||wideReachShare<=0||wideReachShare>1||woodlandShare<=0||woodlandShare>1||
+                highRelief<=0||wideRiverRadius<=0||woodlandBiomes==null||Array.Exists(woodlandBiomes,i=>i<0||i>=biomes)||
+                lakeChance<0||lakeChance>1||bankChance<0||bankChance>1||ridgeChance<0||ridgeChance>1||ridgeSlope<0||
+                showAccents&&(!iceEdge||!exposedRock))throw new InvalidOperationException("地区地貌阈值、群落编号或小景材质无效。");
+        }
+    }
+    [Serializable] public sealed class AtlasRegionalLandscape
+    {
+        public int cells,lakeCells,riverCells,wideRiverCells,woodlandCells;
+        public float relief;
+        public static AtlasRegionalLandscape Describe(AtlasNature n,int rx,int rz,int columns,int rows,AtlasSceneryProfile settings){
+            var facts=new AtlasRegionalLandscape{cells=columns*rows};var heights=new float[facts.cells];int i=0;
+            for(int r=rz*rows;r<(rz+1)*rows;r++)for(int c=rx*columns;c<(rx+1)*columns;c++){
+                var cell=n.cells[r*n.columns+c];heights[i++]=cell.bed;
+                if(cell.lake)facts.lakeCells++;
+                else if(cell.river){facts.riverCells++;if(cell.channelWidth>=settings.wideRiverRadius)facts.wideRiverCells++;}
+                else if(Array.IndexOf(settings.woodlandBiomes,cell.biome)>=0)facts.woodlandCells++;
+            }
+            Array.Sort(heights);facts.relief=heights[9*(i-1)/10]-heights[(i-1)/10];return facts;
+        }
+        public string Name(AtlasSceneryProfile s){
+            if(lakeCells>=cells*s.lakeShare)return "冰湖盆地";
+            if(wideRiverCells>=cells*s.wideReachShare)return "宽河谷地";
+            if(woodlandCells>=cells*s.woodlandShare)return "雪林丘地";
+            if(relief>=s.highRelief)return "高差山地";
+            return riverCells>0?"支流雪丘":"开阔雪原";
+        }
+    }
+}

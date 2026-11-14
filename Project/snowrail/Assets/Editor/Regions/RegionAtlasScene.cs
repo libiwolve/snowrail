@@ -48,6 +48,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeDamage));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.routeDamage)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.forest)).ToString();
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.scenery))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.scenery)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementArt)).ToString();
             // Saved combination references must participate immediately, even before the dependency cache refreshes.
             foreach(var rule in p.settlementArt.rules)foreach(var variant in rule.variants){
@@ -98,6 +99,7 @@ namespace Snowrail.ArtTools.Regions
             if(!Object.FindObjectOfType<RegionAtlasWorld>())EditorSceneManager.OpenScene(File.ReadAllText(Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var camera=Camera.main;
             if(ReportSceneCapture.OnlyReports){ReportSceneCapture.Capture(world,plan,camera);return;}
+            if(SceneryCapture.OnlyScenery){SceneryCapture.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
@@ -168,6 +170,7 @@ namespace Snowrail.ArtTools.Regions
             if(!p.routeDamage)p.routeDamage=AssetDatabase.LoadAssetAtPath<AtlasRouteDamageProfile>(Art+"/RouteDamage/Settings.asset");
             if(!p.reports)p.reports=AssetDatabase.LoadAssetAtPath<AtlasReportProfile>(Art+"/RouteReports/Settings.asset");
             if(!p.forest)p.forest=AssetDatabase.LoadAssetAtPath<AtlasForestProfile>(Art+"/Forest/Settings.asset");
+            if(!p.scenery)p.scenery=AssetDatabase.LoadAssetAtPath<AtlasSceneryProfile>(Art+"/Scenery/Settings.asset");
             if(!p.settlementArt)p.settlementArt=AssetDatabase.LoadAssetAtPath<AtlasSettlementArtProfile>(Art+"/SettlementArt/Settings.asset");
             if(!p.settlementEdges)p.settlementEdges=AssetDatabase.LoadAssetAtPath<AtlasSettlementEdgeProfile>(Art+"/SettlementEdges/Settings.asset");
             if(!p.impact)p.impact=AssetDatabase.LoadAssetAtPath<AtlasImpactProfile>(Art+"/Impact/Settings.asset");

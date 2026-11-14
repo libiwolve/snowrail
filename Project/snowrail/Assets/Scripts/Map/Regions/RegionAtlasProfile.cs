@@ -21,6 +21,7 @@ namespace Snowrail.Map.Regions
         public AtlasImpactProfile impact;
         public AtlasReportProfile reports;
         public AtlasForestProfile forest;
+        public AtlasSceneryProfile scenery;
         public AtlasSettlementArtProfile settlementArt;
         public AtlasSettlementEdgeProfile settlementEdges;
         public CompactSiteProfile miningVillage;
@@ -49,6 +50,7 @@ namespace Snowrail.Map.Regions
             landscape.Validate();foreach(var s in new[]{city,town,village,dwelling}){if(!s)throw new InvalidOperationException("四级微缩聚落模板不完整。");s.Validate();}
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
             if(!forest)throw new InvalidOperationException("缺少地区群落林相配置。");forest.Validate(nature.biome);
+            if(!scenery)throw new InvalidOperationException("缺少地区地貌配置。");scenery.Validate(nature.biome.Count);
             if(!settlementArt)throw new InvalidOperationException("缺少聚落生计外观配置。");settlementArt.Validate(this);
             if(!settlementEdges)throw new InvalidOperationException("缺少聚落旧损边缘配置。");settlementEdges.Validate();
         }
