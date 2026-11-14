@@ -15,8 +15,17 @@ namespace Snowrail.Map.Regions
                 AtlasReport found=null;
                 // Search the approach before the fork, beyond the departure settlement's footprint.
                 float length=RegionAtlasPlan.Length(leg.approach);
+                var blast=cfg.militaryDispatchEnabled?plan.routeDamage.FirstOrDefault(d=>d.legIndex==li&&d.kind==AtlasRouteDamageKind.MilitaryBlast):null;
+                if(blast!=null&&leg.End(blast.choice)==AtlasRouteEnd.BrokenTrack){
+                    foreach(float t in new[]{.25f,.1f,.4f}){
+                        if(length*(1-t)<=8)continue; // Must still allow the approaching player to change route.
+                        found=SmallRecord(plan,field,cfg,leg,li,blast.choice,length*t,true);
+                        if(found!=null)break;
+                    }
+                    if(found!=null){result.Add(found);continue;}
+                }
                 if(li==0&&cfg.departureBoardEnabled&&leg.End(branch)==AtlasRouteEnd.BrokenTrack){
-                    var board=DepartureBoard(plan,field,cfg,leg,branch);
+                    var board=SmallRecord(plan,field,cfg,leg,li,branch,length*.25f,false);
                     if(board!=null){result.Add(board);continue;}
                 }
                 foreach(float beforeFork in new[]{9f,12f,6f,15f,18f,21f}){
@@ -46,8 +55,8 @@ namespace Snowrail.Map.Regions
             return result.ToArray();
         }
         // Search original hexes alongside the departure track, without claiming the city's footprint.
-        static AtlasReport DepartureBoard(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int branch){
-            var length=RegionAtlasPlan.Length(leg.approach);var at=AtlasRailGeometry.At(leg.approach,length*.25f);
+        static AtlasReport SmallRecord(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int legIndex,int branch,float arc,bool military){
+            var at=AtlasRailGeometry.At(leg.approach,arc);
             if(!plan.Coordinates(at,out int ri,out int cc,out int rr))return null;
             var candidates=new List<(AtlasReport report,float score)>();
             int span=Mathf.CeilToInt(cfg.readDistance/plan.hexRadius)+1;
@@ -68,8 +77,8 @@ namespace Snowrail.Map.Regions
                 if(!ok||ids.Count==0||hi-lo>1.1f)continue;
                 p.y=(lo+hi)*.5f;if(Vector3.Distance(at,p)>cfg.readDistance)continue;
                 var look=at-p;look.y=0;
-                candidates.Add((new AtlasReport{id="departure-board-"+leg.id,siteId=leg.startSiteId,source="出发站 · 巡道班交接簿",
-                    departureBoard=true,legIndex=0,choice=branch,regionIndex=ri,centerCell=CellId(col,row),position=p,railPosition=at,
+                candidates.Add((new AtlasReport{id=(military?"dispatch-copy-":"departure-board-")+leg.id,siteId=leg.startSiteId,source=military?"旧铁路电话箱 · 末班车退行抄件":"出发站 · 巡道班交接簿",
+                    departureBoard=!military,dispatchCabinet=military,legIndex=legIndex,choice=branch,regionIndex=ri,centerCell=CellId(col,row),position=p,railPosition=at,
                     yaw=Quaternion.LookRotation(look).eulerAngles.y,footprint=ids.OrderBy(i=>i).ToArray()},dist+2*(hi-lo)));
             }
             return candidates.OrderBy(c=>c.score).ThenBy(c=>c.report.centerCell).Select(c=>c.report).FirstOrDefault();

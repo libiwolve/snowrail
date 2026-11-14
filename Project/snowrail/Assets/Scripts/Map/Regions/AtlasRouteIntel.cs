@@ -18,13 +18,15 @@ namespace Snowrail.Map.Regions
         public static string Text(RegionAtlasPlan plan,AtlasReport report){
             var leg=plan.legs[report.legIndex];string name=AtlasRouteWayfinding.ChoiceName(plan,report.legIndex,report.choice);
             var damage=AtlasRouteDamagePlanner.Find(plan,report.legIndex,report.choice);
+            if(report.dispatchCabinet&&damage?.kind==AtlasRouteDamageKind.MilitaryBlast)
+                return report.source+" · "+name+"\n“到旧基地坑沿，前方钢轨断开。全列原路退回。”其余方向没有记录。";
             string content=leg.End(report.choice)==AtlasRouteEnd.BrokenTrack?"记录注明："+(damage?.Summary??"前方铁轨损毁")+"，不能穿越，驶入后需原路折返。":
                 leg.End(report.choice)==AtlasRouteEnd.Terminus?"记录注明：这条线止于旧货场，不能由此进入下一个地区。":"记录注明：这条线可连接下一个地区。";
             return report.source+" · "+name+"\n"+content+"其余方向没有记录。";
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,int region,Transform parent){
             foreach(var report in plan.reports??Array.Empty<AtlasReport>()){
-                if(report.regionIndex!=region)continue;var go=UnityEngine.Object.Instantiate(report.departureBoard?profile.reports.departureBoard:profile.reports.shelter,parent);
+                if(report.regionIndex!=region)continue;var go=UnityEngine.Object.Instantiate(report.dispatchCabinet?profile.reports.dispatchCabinet:report.departureBoard?profile.reports.departureBoard:profile.reports.shelter,parent);
                 go.name=report.ObjectName+" ["+report.id+"]";go.transform.SetPositionAndRotation(report.position,Quaternion.Euler(0,report.yaw,0));
             }
         }

@@ -60,7 +60,7 @@ namespace Snowrail.Map.Regions
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
             var nearby=journey.NearbyRouteRecord;
-            if(nearby!=null&&GUILayout.Button(nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
+            if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
             if(!string.IsNullOrEmpty(journey.LastRouteRecord))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}

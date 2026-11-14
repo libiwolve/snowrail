@@ -104,6 +104,7 @@ namespace Snowrail.ArtTools.Regions
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var camera=Camera.main;
             if(RegionSceneCapture.OnlyDeparture){RegionSceneCapture.CaptureDepartureInScene();return;}
             if(RegionSceneCapture.OnlyJourney){RegionSceneCapture.CaptureJourneyInScene();return;}
+            if(MilitaryDispatchArt.Capturing){MilitaryDispatchArt.Capture(world,plan,camera);return;}
             if(ReportSceneCapture.OnlyReports){ReportSceneCapture.Capture(world,plan,camera);return;}
             if(SceneryCapture.OnlyScenery){SceneryCapture.Capture(world,plan,camera);return;}
             if(ConfluenceTraceCapture.OnlyConfluence){ConfluenceTraceCapture.Capture(world,plan,camera);return;}
