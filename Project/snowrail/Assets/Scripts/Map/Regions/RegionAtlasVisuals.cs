@@ -106,7 +106,7 @@ namespace Snowrail.Map.Regions
         {
             foreach(var site in plan.sites){if(site.regionIndex!=index)continue;var template=p.Template(site.scale,site.livelihood,site.natureCell);
                 var holder=new GameObject(site.name+" · "+site.scale+" ["+site.id+"]").transform;holder.SetParent(root,false);holder.position=site.position;
-                foreach(var m in template.modules){var go=UnityEngine.Object.Instantiate(m.prefab,holder);go.transform.localPosition=m.offset;go.transform.localRotation=Quaternion.Euler(0,m.yaw,0);go.transform.localScale=Vector3.one*m.scale;}
+                foreach(var m in template.modules){var go=UnityEngine.Object.Instantiate(p.supplyArt.Resolve(plan,site,m.prefab),holder);go.transform.localPosition=m.offset;go.transform.localRotation=Quaternion.Euler(0,m.yaw,0);go.transform.localScale=Vector3.one*m.scale;}
             }
         }
     }
