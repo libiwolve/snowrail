@@ -47,6 +47,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.reports)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.forest)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementArt)).ToString();
+            inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementEdges)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.traces));
             foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
             foreach(var resource in p.nature.resources.resources)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(resource));
@@ -92,6 +93,7 @@ namespace Snowrail.ArtTools.Regions
             if(ReportSceneCapture.OnlyReports){ReportSceneCapture.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
+            if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
             if(ImpactSceneCapture.OnlyImpact){ImpactSceneCapture.Capture(world,plan,camera);return;}
             if(SanctuarySceneCapture.OnlySanctuary){SanctuarySceneCapture.Capture(world,plan,camera);return;}
             if(SpringSceneCapture.OnlySpring){SpringSceneCapture.Capture(world,plan,camera);return;}
@@ -157,6 +159,7 @@ namespace Snowrail.ArtTools.Regions
             if(!p.reports)p.reports=AssetDatabase.LoadAssetAtPath<AtlasReportProfile>(Art+"/RouteReports/Settings.asset");
             if(!p.forest)p.forest=AssetDatabase.LoadAssetAtPath<AtlasForestProfile>(Art+"/Forest/Settings.asset");
             if(!p.settlementArt)p.settlementArt=AssetDatabase.LoadAssetAtPath<AtlasSettlementArtProfile>(Art+"/SettlementArt/Settings.asset");
+            if(!p.settlementEdges)p.settlementEdges=AssetDatabase.LoadAssetAtPath<AtlasSettlementEdgeProfile>(Art+"/SettlementEdges/Settings.asset");
             if(!p.impact)p.impact=AssetDatabase.LoadAssetAtPath<AtlasImpactProfile>(Art+"/Impact/Settings.asset");
             if(!p.sanctuary)p.sanctuary=AssetDatabase.LoadAssetAtPath<AtlasSanctuaryProfile>(Art+"/Sanctuary/Settings.asset");
             if(!p.spring)p.spring=AssetDatabase.LoadAssetAtPath<AtlasSpringProfile>(Art+"/GreatSpring.asset");

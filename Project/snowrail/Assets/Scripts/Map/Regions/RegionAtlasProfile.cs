@@ -21,6 +21,7 @@ namespace Snowrail.Map.Regions
         public AtlasReportProfile reports;
         public AtlasForestProfile forest;
         public AtlasSettlementArtProfile settlementArt;
+        public AtlasSettlementEdgeProfile settlementEdges;
         public CompactSiteProfile miningVillage;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
@@ -47,6 +48,7 @@ namespace Snowrail.Map.Regions
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
             if(!forest)throw new InvalidOperationException("缺少地区群落林相配置。");forest.Validate(nature.biome);
             if(!settlementArt)throw new InvalidOperationException("缺少聚落生计外观配置。");settlementArt.Validate(this);
+            if(!settlementEdges)throw new InvalidOperationException("缺少聚落旧损边缘配置。");settlementEdges.Validate();
         }
     }
 }

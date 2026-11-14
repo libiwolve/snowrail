@@ -40,6 +40,7 @@ namespace Snowrail.Map.Regions
         public AtlasSanctuary[] sanctuaries=Array.Empty<AtlasSanctuary>();
         public AtlasImpact[] impacts=Array.Empty<AtlasImpact>();
         public AtlasReport[] reports=Array.Empty<AtlasReport>();
+        public AtlasSettlementEdge[] settlementEdges=Array.Empty<AtlasSettlementEdge>();
         public AtlasTrace[] traces=Array.Empty<AtlasTrace>();
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
@@ -138,6 +139,7 @@ namespace Snowrail.Map.Regions
             plan.sanctuaries=AtlasSanctuaryPlanner.Select(plan,p);
             plan.impacts=AtlasImpactPlanner.Select(plan,p);
             plan.reports=AtlasReportPlanner.Select(plan,p);
+            plan.settlementEdges=AtlasSettlementEdges.Select(plan,p);
             return plan;
         }
     }
