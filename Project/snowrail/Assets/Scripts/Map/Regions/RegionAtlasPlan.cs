@@ -22,12 +22,12 @@ namespace Snowrail.Map.Regions
         public string startSiteId,endSiteId,northSiteId,southSiteId,spurSiteId,northLabel,southLabel,spurLabel;
         public Vector3[] approach,north,south,departure,connector;
         public Vector3[] spur;
-        public float northBreak=-1,southBreak=-1,gapLength,stopBeforeGap;
-        public Vector3 northBreakPosition,southBreakPosition;
+        public float northBreak=-1,southBreak=-1,spurBreak=-1,gapLength,stopBeforeGap;
+        public Vector3 northBreakPosition,southBreakPosition,spurBreakPosition;
         public float forkArc;
         public Vector3[] Branch(int choice)=>choice==0?north:choice==1?south:choice==2?spur:throw new ArgumentOutOfRangeException(nameof(choice));
-        public float BreakArc(int choice)=>choice==0?northBreak:choice==1?southBreak:-1;
-        public AtlasRouteEnd End(int choice)=>choice==2?AtlasRouteEnd.Terminus:BreakArc(choice)>0?AtlasRouteEnd.BrokenTrack:AtlasRouteEnd.Through;
+        public float BreakArc(int choice)=>choice==0?northBreak:choice==1?southBreak:choice==2?spurBreak:-1;
+        public AtlasRouteEnd End(int choice)=>BreakArc(choice)>0?AtlasRouteEnd.BrokenTrack:choice==2?AtlasRouteEnd.Terminus:AtlasRouteEnd.Through;
         public Vector3[] DriveLine(int choice)=>End(choice)==AtlasRouteEnd.BrokenTrack?AtlasRailGeometry.Prefix(Branch(choice),BreakArc(choice)-gapLength*.5f-stopBeforeGap):Branch(choice);
     }
     [Serializable] public sealed class RegionAtlasPlan
@@ -38,6 +38,7 @@ namespace Snowrail.Map.Regions
         public AtlasNature nature;
         public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
         public AtlasSanctuary[] sanctuaries=Array.Empty<AtlasSanctuary>();
+        public AtlasImpact[] impacts=Array.Empty<AtlasImpact>();
         public AtlasTrace[] traces=Array.Empty<AtlasTrace>();
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
@@ -82,7 +83,7 @@ namespace Snowrail.Map.Regions
         }
         public int TerminatedLeg(int[] choices){for(int i=0;i<legs.Length;i++)if(legs[i].End(choices[i])!=AtlasRouteEnd.Through)return i;return -1;}
         public bool InRailGap(Vector3 p)
-        {foreach(var leg in legs)for(int choice=0;choice<2;choice++)if(leg.BreakArc(choice)>0){var center=choice==0?leg.northBreakPosition:leg.southBreakPosition;
+        {foreach(var leg in legs)for(int choice=0;choice<3;choice++)if(leg.BreakArc(choice)>0){var center=choice==0?leg.northBreakPosition:choice==1?leg.southBreakPosition:leg.spurBreakPosition;
             if(Vector2.Distance(new Vector2(p.x,p.z),new Vector2(center.x,center.z))<leg.gapLength*.5f)return true;}return false;}
         public static float Length(Vector3[] p){float s=0;for(int i=1;i<p.Length;i++)s+=Vector3.Distance(p[i-1],p[i]);return s;}
         public float ReferenceTravelDistance=>Length(legs[0].approach)-ClosestArc(legs[0].approach,sites.First(s=>s.id==legs[0].startSiteId).railPosition)+ClosestArc(legs[0].north,sites.First(s=>s.id==legs[0].northSiteId).railPosition);
@@ -131,6 +132,7 @@ namespace Snowrail.Map.Regions
             AtlasTracePlanner.Populate(plan,p);
             plan.springs=AtlasSpringPlanner.Select(plan,p);
             plan.sanctuaries=AtlasSanctuaryPlanner.Select(plan,p);
+            plan.impacts=AtlasImpactPlanner.Select(plan,p);
             return plan;
         }
     }
