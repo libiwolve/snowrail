@@ -6,7 +6,7 @@ namespace Snowrail.Map.Regions
     [CreateAssetMenu(menuName="Snowrail/地区远征/远征骨架与地区配方")]
     public sealed class RegionAtlasProfile : ScriptableObject
     {
-        public const int Version=3;
+        public const int Version=4;
         public int seed=20261114;
         [Tooltip("全图自然框架先生成；2×2地区作为聚落预算分组，铁路由实际地点连接，宽高须为偶数。")]
         [Range(2,8)] public int regionColumns=4,regionRows=4;

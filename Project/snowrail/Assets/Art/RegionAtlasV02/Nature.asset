@@ -16,10 +16,15 @@ MonoBehaviour:
   relief: 42
   terrainScale: 0.014
   basinDepth: 0.65
-  riverCatchment: 65
-  runoffSupply: 0.04
-  lakeLoss: 0.65
-  minimumLakeCells: 4
+  riverCatchment: 3
+  runoffSupply: 1.5
+  precipitationThreshold: 0.42
+  glacierSnowline: 23
+  glacierMeltSupply: 1.5
+  lakeBasinDepth: 6
+  lakeBasinCells: 12
+  lakeLoss: 4
+  minimumLakeCells: 6
   climate: {fileID: 11400000, guid: 03a1759488a22d245956899bed2fe1ce, type: 2}
   biome: {fileID: 11400000, guid: f470006debb7532479db180f6bb298bd, type: 2}
   resources: {fileID: 11400000, guid: 6924cb4b3a99f9647bd4b614448ddfe1, type: 2}

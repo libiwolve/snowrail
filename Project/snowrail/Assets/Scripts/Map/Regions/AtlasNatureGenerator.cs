@@ -22,27 +22,22 @@ namespace Snowrail.Map.Regions
                 float h=2+Mathf.Pow(terrain,2)*config.relief+Mathf.Pow(Mathf.Abs(Noise(pos,config.terrainScale*2.2f,123)*2-1),3)*config.relief*.7f;
                 int q=c-(r-(r&1))/2;var neighbours=new List<int>();foreach(var d in Directions){int nr=r+d.y,nq=q+d.x,nc=nq+(nr-(nr&1))/2;
                     if(nr>=0&&nr<result.rows&&nc>=0&&nc<result.columns)neighbours.Add(nr*result.columns+nc);}
-                float precipitation=.3f+Noise(pos,.009f,77);
-                cells[i]=new AtlasNaturalCell{id=i,position=new Vector3(pos.x,h,pos.z),bed=h,waterLevel=h,downstream=-1,flow=precipitation,precipitation=precipitation,
+                float precipitation=Noise(pos,.009f,77);
+                float cover=Mathf.Clamp01((h-config.glacierSnowline)/(config.relief*.22f))*Mathf.InverseLerp(.22f,.46f,precipitation);
+                cells[i]=new AtlasNaturalCell{id=i,position=new Vector3(pos.x,h,pos.z),bed=h,waterLevel=h,downstream=-1,precipitation=precipitation,glacierCover=cover,glacierMelt=cover*config.glacierMeltSupply,rainRunoff=Mathf.Max(0,precipitation-config.precipitationThreshold)*config.runoffSupply,
                     geothermal=Mathf.Clamp01((Noise(pos,.008f,211)-.62f)*4),neighbours=neighbours.ToArray()};
             }
-            // Priority flood computes basin spill levels and a downhill drainage tree, shared across every region boundary.
-            var open=new SortedSet<(float,int)>();var seen=new bool[n];var order=new List<int>(n);
-            for(int i=0;i<n;i++)if(cells[i].neighbours.Length<6){open.Add((cells[i].bed,i));seen[i]=true;}
-            while(open.Count>0){var first=open.Min;open.Remove(first);int i=first.Item2;order.Add(i);
-                foreach(int j in cells[i].neighbours)if(!seen[j]){seen[j]=true;cells[j].waterLevel=Mathf.Max(cells[j].bed,cells[i].waterLevel);cells[j].downstream=i;open.Add((cells[j].waterLevel,j));}}
-            for(int k=order.Count-1;k>=0;k--){var c=cells[order[k]];if(c.downstream>=0)cells[c.downstream].flow+=c.flow;}
             AtlasLakeBudget.Apply(cells,config);
             var queue=new Queue<int>();foreach(var c in cells){c.waterDistance=c.Wet?0:int.MaxValue;if(c.Wet)queue.Enqueue(c.id);}
             while(queue.Count>0){int i=queue.Dequeue();foreach(int j in cells[i].neighbours)if(cells[j].waterDistance>cells[i].waterDistance+1){cells[j].waterDistance=cells[i].waterDistance+1;queue.Enqueue(j);}}
             var dto=new MapDataDto{cols=result.columns,rows=result.rows,cellW=Mathf.Sqrt(3)*result.radius,relief=config.relief,cells=new MapCellDto[n]};
             foreach(var c in cells){c.slope=c.neighbours.Max(j=>Mathf.Abs(cells[j].position.y-c.position.y)/dto.cellW);
                 // Regional precipitation contributes even where no river is nearby.
-                c.moisture=Mathf.Clamp01(.55f*Noise(c.position,.012f,83)+.45f/(1+c.waterDistance*.35f));
+                c.moisture=Mathf.Clamp01(.55f*c.precipitation+.45f/(1+c.waterDistance*.35f));
                 c.forest=c.Wet?0:Mathf.Clamp01((c.moisture-.15f)*1.7f)*(1-Mathf.Clamp01(c.slope));
                 c.terrain=c.lake?4:c.river?5:c.slope>.45f?0:c.forest>.38f?3:1;
                 dto.cells[c.id]=new MapCellDto{i=c.id,x=c.position.x,z=c.position.z,h=c.position.y,lv=c.lake?4:c.river?2:0,ice=2,flat=false,nb=c.neighbours,dn=c.downstream,
-                    moi=c.moisture,frst=c.forest,terr=c.terrain,wn=Mathf.Clamp01(c.flow/300),geo=c.geothermal,wd=c.waterDistance};}
+                    moi=c.moisture,frst=c.forest,terr=c.terrain,wn=Mathf.Clamp01(c.flow/(config.riverCatchment*12)),geo=c.geothermal,wd=c.waterDistance};}
             var data=new MapData(dto);PcgClimate.Apply(data,config.climate);PcgBiome.Apply(data,config.biome);PcgResource.Apply(data,config.resources,config.biome);
             result.resourceIds=data.ResourceIds;result.biomeNames=config.biome.rules.Select(b=>b.name).ToArray();
             foreach(var c in cells){var source=data.Cells[c.id];c.ice=source.Ice;c.biome=source.Biome;c.resources=source.Resources;c.amount=source.ResourceAmount;}

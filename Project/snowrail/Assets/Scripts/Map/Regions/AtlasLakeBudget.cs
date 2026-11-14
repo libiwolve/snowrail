@@ -1,36 +1,122 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
+
 namespace Snowrail.Map.Regions
 {
-    /// <summary>Spill height is capacity, not actual water. A simple generation-scale balance limits persistent surface area.</summary>
+    // The outer boundary drains to the world edge; selected deep basins are terminal lakes.
     public static class AtlasLakeBudget
     {
-        public static void Apply(AtlasNaturalCell[] cells,AtlasNatureProfile profile)
+        public static void Apply(AtlasNaturalCell[] cells, AtlasNatureProfile rules)
         {
-            var seen=new bool[cells.Length];var queue=new Queue<int>();var upstream=new List<int>[cells.Length];
-            for(int i=0;i<cells.Length;i++)upstream[i]=new List<int>();foreach(var c in cells)if(c.downstream>=0)upstream[c.downstream].Add(c.id);
-            foreach(var start in cells){if(seen[start.id]||start.waterLevel-start.bed<=profile.basinDepth)continue;
-                var basin=new List<int>();queue.Enqueue(start.id);seen[start.id]=true;
-                while(queue.Count>0){int i=queue.Dequeue();basin.Add(i);foreach(int j in cells[i].neighbours)
-                    if(!seen[j]&&cells[j].waterLevel-cells[j].bed>profile.basinDepth&&Math.Abs(cells[j].waterLevel-start.waterLevel)<.001f){seen[j]=true;queue.Enqueue(j);}}
-                var contributing=new HashSet<int>(basin);var pending=new Queue<int>(basin);
-                // Count precipitation once per contributing cell, even when a drainage path leaves and re-enters a basin fringe.
-                while(pending.Count>0){int i=pending.Dequeue();foreach(int source in upstream[i])if(contributing.Add(source))pending.Enqueue(source);}
-                float catchment=contributing.Sum(i=>cells[i].precipitation);
-                float supply=catchment*profile.runoffSupply;
-                int supported=Math.Min(basin.Count,(int)Math.Floor(supply/profile.lakeLoss));
-                foreach(int i in basin){cells[i].lakeSupply=supply;cells[i].lakeCapacityArea=basin.Count;}
-                if(supported<profile.minimumLakeCells)continue;
-                var sorted=basin.OrderBy(i=>cells[i].bed).ToArray();
-                float surface=supported==basin.Count?start.waterLevel:(cells[sorted[supported-1]].bed+cells[sorted[supported]].bed)*.5f;
-                if(surface-cells[sorted[0]].bed<profile.basinDepth)continue;
-                foreach(int i in basin)if(cells[i].bed<surface){cells[i].lake=true;cells[i].lakeSurface=surface;}
+            var sinkSpill = new Dictionary<int,float>();
+            var owner = new int[cells.Length];
+            Drain(cells, sinkSpill, owner);
+            var visited = new bool[cells.Length];
+            var basin = new List<int>();
+            foreach (var start in cells)
+            {
+                if (visited[start.id] || start.waterLevel-start.bed <= rules.basinDepth) continue;
+                basin.Clear(); basin.Add(start.id); visited[start.id]=true;
+                var bottom=start;
+                for(int k=0;k<basin.Count;k++)
+                {
+                    var cell=cells[basin[k]];
+                    if(cell.bed<bottom.bed) bottom=cell;
+                    foreach(int j in cell.neighbours)
+                    {
+                        var n=cells[j];
+                        if(visited[j] || n.waterLevel-n.bed<=rules.basinDepth || Mathf.Abs(n.waterLevel-start.waterLevel)>.001f) continue;
+                        visited[j]=true; basin.Add(j);
+                    }
+                }
+                if(basin.Count>=rules.lakeBasinCells && start.waterLevel-bottom.bed>=rules.lakeBasinDepth)
+                    sinkSpill.Add(bottom.id,start.waterLevel);
             }
-            foreach(var c in cells){
-                // In a non-spilling dry depression the river ends; never draw an uphill river over an imaginary filled basin.
-                c.river=!c.lake&&c.waterLevel-c.bed<=profile.basinDepth&&c.flow>=profile.riverCatchment;
-                c.position.y=c.lake?c.lakeSurface:c.bed;
+
+            // Assign each source exactly one route and one outlet (edge or closed basin).
+            var order=Drain(cells,sinkSpill,owner);
+            foreach(var c in cells) c.flow=c.rainRunoff+c.glacierMelt;
+            for(int k=order.Count-1;k>=0;k--)
+            {
+                var c=cells[order[k]];
+                if(c.downstream>=0) cells[c.downstream].flow+=c.flow;
+            }
+            foreach(var sink in sinkSpill) FillLake(cells,owner,sink.Key,sink.Value,rules);
+
+            // Cut drainage through shallow sills; the river surface cannot climb downstream.
+            for(int k=order.Count-1;k>=0;k--)
+            {
+                var c=cells[order[k]];
+                c.river=!c.lake && c.flow>=rules.riverCatchment;
+                if(!c.river) continue;
+                c.channelWidth=Mathf.Clamp(1.25f+.48f*Mathf.Log(c.flow/rules.riverCatchment,2),1.25f,3.1f);
+                c.position.y=Mathf.Min(c.position.y,c.bed-.12f);
+                if(c.downstream<0) continue;
+                var next=cells[c.downstream];
+                if(!next.lake) next.position.y=Mathf.Min(next.position.y,c.position.y);
+            }
+            foreach(int i in order)
+            {
+                var c=cells[i];
+                if(c.river && c.downstream>=0) c.position.y=Mathf.Max(c.position.y,cells[c.downstream].position.y);
+            }
+        }
+
+        static List<int> Drain(AtlasNaturalCell[] cells, Dictionary<int,float> sinks,int[] owner)
+        {
+            // On equal spill plateaus, prefer shorter routes through low ground, not row-major cell IDs.
+            var cost=new float[cells.Length]; var settled=new bool[cells.Length];
+            var open=new SortedSet<(float,float,int)>(); var order=new List<int>(cells.Length);
+            foreach(var c in cells)
+            {
+                c.downstream=-1;c.waterLevel=float.PositiveInfinity;cost[c.id]=float.PositiveInfinity;
+                if(c.neighbours.Length==6 && !sinks.ContainsKey(c.id)) continue;
+                cost[c.id]=0;c.waterLevel=c.bed;owner[c.id]=c.id;open.Add((c.bed,0,c.id));
+            }
+            while(open.Count>0)
+            {
+                var first=open.Min;open.Remove(first);var c=cells[first.Item3];
+                if(settled[c.id]) continue;settled[c.id]=true;order.Add(c.id);
+                foreach(int j in c.neighbours)
+                {
+                    if(settled[j]) continue;
+                    var n=cells[j];float level=Mathf.Max(n.bed,c.waterLevel);
+                    float distance=cost[c.id]+1+.1f*Mathf.Abs(n.bed-c.bed);
+                    if(level>n.waterLevel || (level==n.waterLevel && distance>=cost[j])) continue;
+                    n.downstream=c.id;owner[j]=owner[c.id];cost[j]=distance;
+                    n.waterLevel=level;open.Add((level,distance,j));
+                }
+            }
+            return order;
+        }
+
+        static void FillLake(AtlasNaturalCell[] cells,int[] owner,int sink,float spill,AtlasNatureProfile rules)
+        {
+            int budget=Mathf.FloorToInt(cells[sink].flow/rules.lakeLoss);
+            if(budget<rules.minimumLakeCells) return;
+            // Expand from the bottom only through connected ground below the same physical waterline.
+            // Accept an entire equal-height band or none; never leap a ridge to a separate low patch.
+            var open=new SortedSet<(float,int)>{(cells[sink].bed,sink)};
+            var seen=new HashSet<int>{sink};var wet=new List<int>();var band=new List<int>();float surface=cells[sink].bed;
+            while(open.Count>0 && open.Min.Item1<spill)
+            {
+                float h=open.Min.Item1;band.Clear();
+                while(open.Count>0 && open.Min.Item1==h)
+                {
+                    var first=open.Min;open.Remove(first);band.Add(first.Item2);
+                    foreach(int j in cells[first.Item2].neighbours)
+                        if(owner[j]==sink && seen.Add(j)) open.Add((Mathf.Max(h,cells[j].bed),j));
+                }
+                if(wet.Count+band.Count>budget) break;
+                wet.AddRange(band);
+                float next=open.Count==0?spill:Mathf.Min(open.Min.Item1,spill);
+                surface=(h+next)*.5f;
+            }
+            if(wet.Count<rules.minimumLakeCells || surface-cells[sink].bed<rules.basinDepth) return;
+            foreach(int i in wet)
+            {
+                var c=cells[i];c.lake=true;c.lakeSurface=surface;c.position.y=surface;c.lakeSupply=cells[sink].flow;
             }
         }
     }

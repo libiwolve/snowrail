@@ -21,7 +21,7 @@ namespace Snowrail.Map.Regions
                         float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr))height=ni==data.index?data.cells[nr*plan.cellColumns+nc].height:field.Sample(ni,nc,nr).height;
                         if(height<cell.height-.001f){var a=corners[k];var b=corners[n];var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
-                    if(cell.frozen){float patch=Mathf.PerlinNoise(center.x*.12f+13,center.z*.12f+31);
+                    if(cell.frozen&&!cell.river){float patch=Mathf.PerlinNoise(center.x*.12f+13,center.z*.12f+31);
                         if(patch>.45f){float scale=Mathf.Clamp01((patch-.4f)*2.8f);var snowCenter=center+Vector3.up*.012f;
                             for(int k=0;k<6;k++)lakeSnow.Triangle(snowCenter,snowCenter+(corners[(k+1)%6]-center)*scale,snowCenter+(corners[k]-center)*scale);}}
                 }

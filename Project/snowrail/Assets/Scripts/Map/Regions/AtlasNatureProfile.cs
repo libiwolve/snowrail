@@ -8,12 +8,17 @@ namespace Snowrail.Map.Regions
     {
         [Tooltip("全图先生成粗六边格事实；每个粗格随后展开为局部细格。须整除地区宽高。")]
         public int cellStride=4;
-        public float relief=42,terrainScale=.014f,basinDepth=.65f,riverCatchment=65;
-        [Tooltip("无量纲长期融雪/降水补给系数；用于生成湖面，不是实时气象模拟。")]
-        public float runoffSupply=.04f;
+        public float relief=42,terrainScale=.014f,basinDepth=.65f,riverCatchment=3;
+        [Tooltip("局部降水超过有效径流阈值的部分进入水系；其余留在雪地。")]
+        public float runoffSupply=1.5f, precipitationThreshold=.42f;
+        [Tooltip("高山雪线与冰川融水强度。高处有积雪才提供冰川融水。")]
+        public float glacierSnowline=23, glacierMeltSupply=1.5f;
+        [Tooltip("只有足够深、足够大的封闭洼地才保留为内流盆地。")]
+        public float lakeBasinDepth=6;
+        public int lakeBasinCells=12;
         [Tooltip("湖面单位面积的综合渗漏/蒸发损失，和补给使用相同生成尺度。")]
-        public float lakeLoss=.65f;
-        public int minimumLakeCells=4;
+        public float lakeLoss=4;
+        public int minimumLakeCells=6;
         public PcgClimateSettings climate;public PcgBiomeSettings biome;
         public PcgResourceSettings resources;public PcgSettlementSettings settlement;
         [Tooltip("供养查询半径（粗格）；不是资源掉落量或人口模拟。")]
@@ -24,7 +29,7 @@ namespace Snowrail.Map.Regions
         public int sitesPerDistrict=5;
         public float citySupport=.65f,townSupport=.56f,villageSupport=.55f;
         public void Validate(RegionAtlasProfile p)
-        {if(cellStride<2||p.landscape.columns%cellStride!=0||p.landscape.rows%cellStride!=0||!climate||!biome||!resources||!settlement||!resources.applyOnLoad||resources.resources.Length==0||supportRadius<1||sitesPerDistrict<3||relief<=0||runoffSupply<=0||lakeLoss<=0||minimumLakeCells<1)
+        {if(cellStride<2||p.landscape.columns%cellStride!=0||p.landscape.rows%cellStride!=0||!climate||!biome||!resources||!settlement||!resources.applyOnLoad||resources.resources.Length==0||supportRadius<1||sitesPerDistrict<3||relief<=0||runoffSupply<0||glacierMeltSupply<0||riverCatchment<=0||lakeBasinDepth<=basinDepth||lakeBasinCells<minimumLakeCells||precipitationThreshold<0||precipitationThreshold>=1||lakeLoss<=0||minimumLakeCells<1)
             throw new InvalidOperationException("自然框架配置缺失，或粗格尺度不能整除地区。需要明确配置气候、群落、资源和宜居规则。");}
     }
     [Serializable] public sealed class AtlasNaturalCell
@@ -33,7 +38,7 @@ namespace Snowrail.Map.Regions
         public Vector3 position;
         public float bed,waterLevel,flow,moisture,forest,geothermal,slope,suitability,support;
         public float lakeSurface,lakeSupply,lakeCapacityArea;
-        public float precipitation;
+        public float precipitation, rainRunoff, glacierMelt, glacierCover, channelWidth;
         public bool lake,river;
         public int[] neighbours;
         public bool Wet=>lake||river;

@@ -14,7 +14,7 @@ namespace Snowrail.ArtTools.Regions
     public static class RegionAtlasScene
     {
         public const string Art="Assets/Art/RegionAtlasV02",Local="Assets/LocalRegionAtlasV02";
-        public const string Output="../../美术/地区远征-自然框架-2026-11-14";
+        public const string Output="../../美术/地区远征-冰川河网-2026-11-14";
         public const string ProfilePath=Art+"/Atlas.asset";
         [MenuItem("Snowrail/沙盘/打开当前沙盘")]
         public static void Open()
@@ -86,6 +86,10 @@ namespace Snowrail.ArtTools.Regions
             RegionSceneCapture.Frame(camera,plan.legs[0].fork,24);RegionSceneCapture.Capture(camera,Path.Combine(Output,"03-林区岔口.png"));
             var lake=plan.nature.cells.FirstOrDefault(c=>c.lake&&c.position.x<2*p.Width&&c.position.z<2*p.Depth);
             if(lake!=null){RegionSceneCapture.Frame(camera,lake.position,35);RegionSceneCapture.Capture(camera,Path.Combine(Output,"07-汇水生成的冰湖.png"));}
+            var river=plan.nature.cells.Where(c=>c.river&&c.position.x>30&&c.position.z>30&&c.position.x<2*p.Width-30&&c.position.z<2*p.Depth-30)
+                .OrderByDescending(c=>c.neighbours.Count(i=>plan.nature.cells[i].river&&plan.nature.cells[i].downstream==c.id))
+                .ThenByDescending(c=>c.flow).FirstOrDefault();
+            if(river!=null){RegionSceneCapture.Frame(camera,river.position,48);RegionSceneCapture.Capture(camera,Path.Combine(Output,"10-河流汇合.png"));}
             var first=plan.legs[0];if(first.southBreak>0){RegionSceneCapture.Frame(camera,first.southBreakPosition,24);RegionSceneCapture.Capture(camera,Path.Combine(Output,"08-无法穿越的断轨.png"));}
             RegionSceneCapture.Frame(camera,first.spur[first.spur.Length-1],19);RegionSceneCapture.Capture(camera,Path.Combine(Output,"09-旧货场尽头.png"));
             Frame(camera,p);EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
