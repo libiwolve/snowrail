@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Snowrail.Map.Regions
+{
+    // The route names a settlement; a nearby rail alone does not give it a station.
+    internal static class AtlasStationAccess
+    {
+        public static Vector3[] ServingLine(RegionAtlasPlan plan, string id)
+        {
+            foreach (var leg in plan.legs)
+            {
+                if (leg.startSiteId == id) return leg.approach;
+                if (leg.endSiteId == id) return leg.departure;
+                if (leg.northSiteId == id) return leg.north;
+                if (leg.southSiteId == id) return leg.south;
+                if (leg.spurSiteId == id) return leg.spur;
+            }
+            return null;
+        }
+
+        // Query a few hexes at the entrance, independently of the requested snapshot radius.
+        // A strip must touch BOTH the real track and the reserved site on traversable ground.
+        public static HashSet<int> Entrance(RegionAtlasWorld world, AtlasSite site, Vector3[] line)
+        {
+            var plan = world.Plan;
+            float hex = plan.hexRadius;
+            var port = AtlasRailGeometry.At(line, RegionAtlasPlan.ClosestArc(line, site.railPosition));
+            var found = new HashSet<int>();
+            if (AtlasTracePlanner.Horizontal(port, site.railPosition) > 2 * hex ||
+                !plan.Coordinates(port, out int region, out int col, out int row)) return found;
+
+            var town = new Vector2(site.position.x, site.position.z);
+            var track = new Vector2(port.x, port.z);
+            var axis = (track - town).normalized;
+            var inner = town + axis * Mathf.Max(0, site.radius - hex);
+            var segment = track - inner;
+            int width = plan.regionColumns * plan.cellColumns;
+            int gx = plan.regions[region].x * plan.cellColumns + col;
+            int gy = plan.regions[region].z * plan.cellRows + row;
+            var queue = new Queue<Vector2Int>();
+            var center = new Vector2Int(gx, gy);
+            var heights = new Dictionary<Vector2Int,float>();
+            var stands = new HashSet<int>((plan.turnouts ?? Array.Empty<AtlasTurnout>()).Select(t => t.centerCell));
+            bool reached = false;
+            Visit(center, null);
+            while (queue.Count > 0)
+            {
+                var at = queue.Dequeue();
+                int side = (at.y & 1) == 0 ? -1 : 1;
+                foreach (var d in new[]{new Vector2Int(-1,0),new Vector2Int(1,0),new Vector2Int(0,-1),
+                    new Vector2Int(side,-1),new Vector2Int(0,1),new Vector2Int(side,1)})
+                    Visit(at + d, heights[at]);
+            }
+            if (!reached) found.Clear();
+            return found;
+
+            void Visit(Vector2Int cell, float? previous)
+            {
+                if (cell.x < 0 || cell.y < 0 || cell.x >= width || cell.y >= plan.regionRows * plan.cellRows ||
+                    heights.ContainsKey(cell)) return;
+                int ri = cell.y / plan.cellRows * plan.regionColumns + cell.x / plan.cellColumns;
+                int c = cell.x % plan.cellColumns, r = cell.y % plan.cellRows, id = cell.y * width + cell.x;
+                var p = plan.CellPosition(ri, c, r, 0);
+                var delta = new Vector2(p.x, p.z) - inner;
+                float t = Mathf.Clamp01(Vector2.Dot(delta, segment) / Mathf.Max(.0001f, segment.sqrMagnitude));
+                if ((delta - t * segment).sqrMagnitude > 4 * hex * hex || plan.InRailGap(p) || stands.Contains(id)) return;
+                var f = world.LoadFacts(ri).cells[r * plan.cellColumns + c];
+                if (f.water || (previous.HasValue && Mathf.Abs(f.height - previous.Value) > hex) ||
+                    !string.IsNullOrEmpty(f.traceId) || !string.IsNullOrEmpty(f.springId) ||
+                    !string.IsNullOrEmpty(f.sanctuaryId) || f.sanctuaryRoad || f.sanctuaryRidge ||
+                    !string.IsNullOrEmpty(f.impactId) || !string.IsNullOrEmpty(f.reportId) ||
+                    !string.IsNullOrEmpty(f.routeDamageId) || (!string.IsNullOrEmpty(f.siteId) && f.siteId != site.id)) return;
+                heights[cell] = f.height;
+                if (f.siteId == site.id) { reached = true; return; }
+                found.Add(id);
+                queue.Enqueue(cell);
+            }
+        }
+    }
+}

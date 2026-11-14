@@ -84,11 +84,24 @@ namespace Snowrail.Map.Regions
                     designStatus="VisualRailEquipment",centerCell=turnout.centerCell,mapLocalCenter=turnout.position,
                     routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint,proposedLivelihood=""});
             }
-            foreach(var site in plan.sites){string id=plan.worldId+"/"+site.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).OrderBy(c=>c).ToArray();
-                if(footprint.Length==0)continue;
+            // Assign station associations after the occupancy decision. Open ground at a station
+            // can name its town without becoming a reserved building site.
+            foreach(var site in plan.sites.OrderBy(s=>s.id,StringComparer.Ordinal)){
+                string id=plan.worldId+"/"+site.id;
+                var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).OrderBy(c=>c).ToArray();
+                var line=AtlasStationAccess.ServingLine(plan,site.id);
+                float reach=AtlasTracePlanner.Horizontal(site.position,site.railPosition)+4*plan.hexRadius;
+                if(line!=null && cells.Any(c=>string.IsNullOrEmpty(c.placeId)&&AtlasTracePlanner.Horizontal(c.mapLocalCenter,site.position)<=reach)){
+                    var entrance=AtlasStationAccess.Entrance(world,site,line);
+                    foreach(var cell in cells)if(string.IsNullOrEmpty(cell.placeId)&&entrance.Contains(cell.cellId)){
+                        cell.placeId=id;cell.region="Settlement";
+                    }
+                }
+                var associated=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).OrderBy(c=>c).ToArray();
+                if(associated.Length==0)continue;
                 plan.Coordinates(site.position,out int ri,out int c,out int r);int globalRow=plan.regions[ri].z*plan.cellRows+r,globalCol=plan.regions[ri].x*plan.cellColumns+c;
                 places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,designStatus=AtlasFalloutRules.Closure(plan,site.id)!=null?"SupplySuspendedByLocalFallout":"RegionalPrototype",centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
-                    mapLocalCenter=site.position,routeConnected=false,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
+                    mapLocalCenter=site.position,routeConnected=line!=null,footprintCellsInArea=footprint,associatedCellsInArea=associated});
             }
             foreach(var trace in plan.traces){
                 string id=plan.worldId+"/"+trace.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
@@ -126,7 +139,7 @@ namespace Snowrail.Map.Regions
                     proposedLivelihood="",centerCell=d.centerCell,mapLocalCenter=d.position,routeConnected=true,footprintCellsInArea=footprint,
                     associatedCellsInArea=cells.Where(c=>Array.BinarySearch(d.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
             }
-            var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v1",
+            var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v2",
                 routeRevision=plan.worldId+"/rails-v1",stopRevision="unavailable",centerCell=centerId,radiusCells=radius,missingCellCount=1+3*radius*(radius+1)-cells.Count,
                 geographySeed=StableSeed(areaId),cellWidth=Mathf.Sqrt(3)*plan.hexRadius,requestedWorld=requested,groundWorld=new Vector3(requested.x,origin.mapLocalCenter.y,requested.z),
                 rejection=rejection.ToString(),cells=cells.OrderBy(c=>c.cellId).ToArray(),places=places.ToArray()};
