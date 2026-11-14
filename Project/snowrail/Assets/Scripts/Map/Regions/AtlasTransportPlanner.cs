@@ -11,8 +11,9 @@ namespace Snowrail.Map.Regions
             var sites=plan.sites.ToDictionary(s=>s.id);var nature=plan.nature;
             foreach(var leg in plan.legs){var start=sites[leg.startSiteId];var end=sites[leg.endSiteId];var north=sites[leg.northSiteId];var south=sites[leg.southSiteId];var spur=sites[leg.spurSiteId];
                 var direction=end.railPosition-start.railPosition;direction.y=0;direction.Normalize();
-                leg.entry=start.railPosition-direction*12;leg.fork=start.railPosition+direction*12;
-                leg.merge=end.railPosition-direction*12;leg.exit=end.railPosition+direction*12;
+                var startTangent=StationTangent(start,direction);var endTangent=StationTangent(end,direction);
+                leg.entry=start.railPosition-startTangent*12;leg.fork=start.railPosition+startTangent*12;
+                leg.merge=end.railPosition-endTangent*12;leg.exit=end.railPosition+endTangent*12;
                 leg.approach=AtlasRailGeometry.Round(leg.entry,start.railPosition,leg.fork);
                 leg.north=Join(Path(plan,leg.fork,north.railPosition,null),Path(plan,north.railPosition,leg.merge,null));
                 // Secondary routes pay a cost for reusing the same corridor, rather than being drawn as a fixed oval.
@@ -42,21 +43,43 @@ namespace Snowrail.Map.Regions
         }
         static float Distance(Vector3[] line,Vector3 p)=>Vector3.Distance(AtlasRailGeometry.At(line,RegionAtlasPlan.ClosestArc(line,p)),p);
         static Vector3[] Join(Vector3[] a,Vector3[] b)=>a.Concat(b.Skip(1)).ToArray();
+        static Vector3 StationTangent(AtlasSite site,Vector3 direction)
+        {
+            var outward=site.railPosition-site.position;outward.y=0;
+            var tangent=Vector3.Cross(Vector3.up,outward).normalized;
+            return Vector3.Dot(tangent,direction)<0?-tangent:tangent;
+        }
+        public static bool ClearsSettlements(RegionAtlasPlan plan,Vector3 a,Vector3 b)
+        {
+            a.y=b.y=0;var delta=b-a;
+            foreach(var site in plan.sites){
+                var center=site.position;center.y=0;
+                float t=Mathf.Clamp01(Vector3.Dot(center-a,delta)/Mathf.Max(.00001f,delta.sqrMagnitude));
+                // Includes the rail bed and the poles alongside it, using the same site radius as the art and trees.
+                if((center-a-t*delta).sqrMagnitude<(site.radius+2.8f)*(site.radius+2.8f))return false;
+            }
+            return true;
+        }
         static Vector3[] Path(RegionAtlasPlan plan,Vector3 from,Vector3 to,HashSet<int> avoided)
         {
             var nature=plan.nature;int start=nature.IndexAt(from),goal=nature.IndexAt(to),count=nature.cells.Length;
             var cost=Enumerable.Repeat(float.PositiveInfinity,count).ToArray();var parent=Enumerable.Repeat(-1,count).ToArray();var open=new SortedSet<(float,int)>();var closed=new bool[count];
+            Vector3 Position(int i)=>i==start?from:i==goal?to:nature.cells[i].position+Vector3.up*(nature.cells[i].Wet?1.4f:0);
             cost[start]=0;open.Add((0,start));
             while(open.Count>0){var item=open.Min;open.Remove(item);int i=item.Item2;if(closed[i])continue;closed[i]=true;if(i==goal)break;
-                foreach(int j in nature.cells[i].neighbours){if(closed[j])continue;var cell=nature.cells[j];float distance=Vector3.Distance(nature.cells[i].position,cell.position);
-                    float grade=Mathf.Abs(nature.cells[i].position.y-cell.position.y)/Mathf.Max(.01f,distance);
+                foreach(int j in nature.cells[i].neighbours){if(closed[j])continue;var cell=nature.cells[j];var a=Position(i);var b=Position(j);
+                    if(!ClearsSettlements(plan,a,b))continue;
+                    float distance=Vector3.Distance(a,b);float grade=Mathf.Abs(a.y-b.y)/Mathf.Max(.01f,distance);
                     float next=cost[i]+distance*(1+grade*12+(cell.Wet?8:0)+(avoided!=null&&avoided.Contains(j)?3:0));
-                    foreach(var s in plan.sites)if(Vector3.Distance(cell.position,s.position)<s.radius+1)next+=35;
                     if(next>=cost[j])continue;cost[j]=next;parent[j]=i;open.Add((next+Vector3.Distance(cell.position,nature.cells[goal].position),j));}}
             if(start!=goal&&parent[goal]<0)throw new InvalidOperationException("无法连接自然选址的交通需求。");
-            var points=new List<Vector3>();for(int at=goal;at>=0;at=parent[at]){var c=nature.cells[at];points.Add(c.position+Vector3.up*(c.Wet?1.4f:0));if(at==start)break;}
+            var points=new List<Vector3>();for(int at=goal;at>=0;at=parent[at]){points.Add(Position(at));if(at==start)break;}
             points.Reverse();points[0]=from;if(points.Count==1)points.Add(to);else points[points.Count-1]=to;
-            return AtlasRailGeometry.Round(points.ToArray());
+            foreach(float cut in new[]{16f,2f,.5f,0f}){
+                var rounded=AtlasRailGeometry.RoundLimited(cut,points.ToArray());
+                if(Enumerable.Range(1,rounded.Length-1).All(i=>ClearsSettlements(plan,rounded[i-1],rounded[i])))return rounded;
+            }
+            throw new InvalidOperationException("铁路连接不能满足聚落统一净空，请检查站口位置。");
         }
     }
 }

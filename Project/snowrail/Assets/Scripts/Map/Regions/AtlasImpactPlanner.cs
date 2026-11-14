@@ -77,6 +77,7 @@ namespace Snowrail.Map.Regions
             cost[start]=0;open.Add((0,start));
             while(open.Count>0){var item=open.Min;open.Remove(item);int i=item.Item2;if(closed[i])continue;closed[i]=true;if(i==goal)break;
                 foreach(int j in nature.cells[i].neighbours){if(closed[j]||!Node(j))continue;var a=Position(i);var b=Position(j);
+                    if(!AtlasTransportPlanner.ClearsSettlements(plan,a,b))continue;
                     if(!Clear(Vector3.Lerp(a,b,.25f))||!Clear(Vector3.Lerp(a,b,.5f))||!Clear(Vector3.Lerp(a,b,.75f)))continue;
                     float next=cost[i]+Vector3.Distance(a,b)+Mathf.Abs(a.y-b.y)*5;if(next>=cost[j])continue;
                     cost[j]=next;parent[j]=i;open.Add((next+Distance(b,to),j));

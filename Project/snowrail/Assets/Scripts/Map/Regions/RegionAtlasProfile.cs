@@ -20,6 +20,7 @@ namespace Snowrail.Map.Regions
         public AtlasImpactProfile impact;
         public AtlasReportProfile reports;
         public AtlasForestProfile forest;
+        public AtlasSettlementArtProfile settlementArt;
         public CompactSiteProfile miningVillage;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
@@ -31,7 +32,7 @@ namespace Snowrail.Map.Regions
         public float Depth=>landscape.Depth;
         public CompactSiteProfile Template(string scale)
         {switch(scale){case "City":return city;case "Town":return town;case "Village":return village;case "Dwelling":return dwelling;default:throw new ArgumentException("Unknown settlement scale "+scale);}}
-        public CompactSiteProfile Template(string scale,string livelihood)=>scale=="Village"&&livelihood=="coal"?miningVillage:Template(scale);
+        public CompactSiteProfile Template(string scale,string livelihood,int identity)=>settlementArt.enabledLayer?settlementArt.Resolve(scale,livelihood,identity):scale=="Village"&&livelihood=="coal"?miningVillage:Template(scale);
         public void Validate()
         {
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
@@ -45,6 +46,7 @@ namespace Snowrail.Map.Regions
             landscape.Validate();foreach(var s in new[]{city,town,village,dwelling}){if(!s)throw new InvalidOperationException("四级微缩聚落模板不完整。");s.Validate();}
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
             if(!forest)throw new InvalidOperationException("缺少地区群落林相配置。");forest.Validate(nature.biome);
+            if(!settlementArt)throw new InvalidOperationException("缺少聚落生计外观配置。");settlementArt.Validate(this);
         }
     }
 }

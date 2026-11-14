@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd46e4db31f1b9e4594a88850571e02e, type: 3}
+  m_Name: City-shelter-1
+  m_EditorClassIdentifier: 
+  identity: "\u8352\u91CE \xB7 City \xB7 2"
+  radius: 11
+  modules:
+  - prefab: {fileID: 1894057129716413934, guid: 6b3011feb09245744a1e8f07c5acb8e8,
+      type: 3}
+    offset: {x: 3, y: 0.02453997, z: 1.7343558}
+    yaw: -0
+    scale: 0.49079752
+  - prefab: {fileID: 7948043909534605820, guid: a39a80c4b4ca77c4bbc1d54aef8b75b9,
+      type: 3}
+    offset: {x: -2.1237488, y: 0.014962651, z: 3.0714464}
+    yaw: -60
+    scale: 0.29925188
+  - prefab: {fileID: 3452720241504433931, guid: 87f1b3ee2784f314489463921af4b573,
+      type: 3}
+    offset: {x: -2.8275774, y: 0.02084769, z: -1.7004516}
+    yaw: 60
+    scale: 0.4169562
+  - prefab: {fileID: 5166584017296337594, guid: 92bd5d9fc9441f2498d705e8ec37a8e9,
+      type: 3}
+    offset: {x: 2, y: 0, z: -3.8}
+    yaw: -0
+    scale: 3.902439
+  - prefab: {fileID: 963517971287358462, guid: 124ff4d7d0d84bb41ae5b35b27696e23, type: 3}
+    offset: {x: -0, y: 0.0086956015, z: 0.036956538}
+    yaw: -0
+    scale: 0.17391303

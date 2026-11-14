@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd46e4db31f1b9e4594a88850571e02e, type: 3}
+  m_Name: Town-shelter-1
+  m_EditorClassIdentifier: 
+  identity: "\u8352\u91CE \xB7 Town \xB7 2"
+  radius: 7.5
+  modules:
+  - prefab: {fileID: 7605302134404670975, guid: 273b1c5668de56f48b4063740c083faa,
+      type: 3}
+    offset: {x: 2.0000002, y: 0, z: 1.8000001}
+    yaw: -0
+    scale: 1.04554
+  - prefab: {fileID: 5644171671428240688, guid: af59f8d08e245254bab4a51965be41d9,
+      type: 3}
+    offset: {x: -2, y: 0, z: 1.9999999}
+    yaw: -60
+    scale: 0.84328884
+  - prefab: {fileID: 5166584017296337594, guid: 92bd5d9fc9441f2498d705e8ec37a8e9,
+      type: 3}
+    offset: {x: -0.3, y: 0, z: -2.3}
+    yaw: -0
+    scale: 3.495935
+  - prefab: {fileID: 8251716899525408188, guid: 59b7d2d736821a043af451c4283174e0,
+      type: 3}
+    offset: {x: 2.9103286, y: 0, z: -1.1980592}
+    yaw: -0
+    scale: 0.23912348

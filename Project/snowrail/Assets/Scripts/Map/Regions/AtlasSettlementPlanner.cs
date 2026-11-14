@@ -42,7 +42,7 @@ namespace Snowrail.Map.Regions
             int townLimit=Mathf.Max(cityLimit,Mathf.RoundToInt(sites.Count*profile.nature.settlement.townRatio));
             for(int i=0;i<ordered.Length;i++){var s=ordered[i];float strength=s.suitability*.65f+s.supplyPotential*.35f;
                 s.scale=i<cityLimit&&strength>=rules.citySupport?"City":i<townLimit&&strength>=rules.townSupport?"Town":strength>=rules.villageSupport?"Village":"Dwelling";
-                s.radius=profile.Template(s.scale).radius;
+                s.radius=profile.Template(s.scale,s.livelihood,s.natureCell).radius;
                 string identity=s.livelihood=="coal"?"矿业":s.livelihood=="fishing"?"渔业":s.livelihood=="forestry"?"林业":"荒野";
                 s.name=identity+(s.scale=="City"?"城":s.scale=="Town"?"镇":s.scale=="Village"?"村":"住户");
                 s.railPosition=StationPort(nature,s);

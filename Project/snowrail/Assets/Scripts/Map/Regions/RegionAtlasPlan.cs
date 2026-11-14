@@ -102,13 +102,16 @@ namespace Snowrail.Map.Regions
         public static Vector3[] Prefix(Vector3[] line,float length)
         {var points=new List<Vector3>{line[0]};for(int i=1;i<line.Length;i++){float d=Vector3.Distance(line[i-1],line[i]);if(d>=length){points.Add(Vector3.Lerp(line[i-1],line[i],length/d));break;}points.Add(line[i]);length-=d;}return points.ToArray();}
         public static Vector3[] Round(params Vector3[] controls)
+            =>RoundLimited(16,controls);
+        public static Vector3[] RoundLimited(float maximumCut,params Vector3[] controls)
         {
             var result=new List<Vector3>{controls[0]};
             Action<Vector3> line=end=>{var start=result[result.Count-1];int steps=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(start,end)/.7f));for(int i=1;i<=steps;i++)result.Add(Vector3.Lerp(start,end,i/(float)steps));};
             for(int k=1;k<controls.Length-1;k++){
                 var before=controls[k]-controls[k-1];var after=controls[k+1]-controls[k];
                 if(Vector3.Dot(before.normalized,after.normalized)>.9999f){line(controls[k]);continue;}
-                float cut=Mathf.Min(16,Mathf.Min(before.magnitude,after.magnitude)*.4f);
+                float cut=Mathf.Min(maximumCut,Mathf.Min(before.magnitude,after.magnitude)*.4f);
+                if(cut<.0001f){line(controls[k]);continue;}
                 var a=controls[k]-before.normalized*cut;var b=controls[k]+after.normalized*cut;line(a);
                 int steps=Mathf.Max(8,Mathf.CeilToInt(cut*3));for(int i=1;i<=steps;i++){float t=i/(float)steps;result.Add((1-t)*(1-t)*a+2*(1-t)*t*controls[k]+t*t*b);}
             }line(controls[controls.Length-1]);return result.ToArray();
