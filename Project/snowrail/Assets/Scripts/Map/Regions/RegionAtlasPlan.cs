@@ -36,6 +36,7 @@ namespace Snowrail.Map.Regions
         public float hexRadius;public string worldId;
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
+        public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
         public AtlasTrace[] traces=Array.Empty<AtlasTrace>();
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
@@ -127,6 +128,7 @@ namespace Snowrail.Map.Regions
             AtlasSettlementPlanner.Populate(plan,p);
             AtlasTransportPlanner.Connect(plan,p);
             AtlasTracePlanner.Populate(plan,p);
+            plan.springs=AtlasSpringPlanner.Select(plan,p);
             return plan;
         }
     }

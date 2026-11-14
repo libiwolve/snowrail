@@ -57,9 +57,13 @@ namespace Snowrail.Map.Regions
                     break;
                 }
             }
+            string springId="";
+            if(water && plan.springs!=null)foreach(var spring in plan.springs)
+                if(spring.regionIndex==index&&Array.BinarySearch(spring.waterCells,globalCell)>=0){springId=spring.id;break;}
+            bool warm=springId.Length!=0;
             // Region detail inherits water, resource potential and settlement identity from the saved whole-world facts.
-            return new RegionCell{column=col,row=row,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,frozen=water&&source.ice>=2,river=water&&river,moisture=source.moisture,
-                natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=source.ice,terrain=bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
+            return new RegionCell{column=col,row=row,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
+                natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=warm?0:source.ice,terrain=bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
                 tree=traceId.Length==0&&!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*source.forest};
         }
         // Both the sandbox and the exploration handoff sample the same channel raster.

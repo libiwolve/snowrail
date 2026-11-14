@@ -39,6 +39,7 @@ namespace Snowrail.ArtTools.Regions
             foreach(var s in new[]{p.city,p.town,p.village,p.dwelling,p.miningVillage})inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(s));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeRules))+File.ReadAllText(AssetDatabase.GetAssetPath(p.lakeIce));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.nature))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.climate))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.biome))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.resources))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.settlement));
+            inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.spring)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.traces));
             foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
             foreach(var resource in p.nature.resources.resources)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(resource));
@@ -81,6 +82,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(!Object.FindObjectOfType<RegionAtlasWorld>())EditorSceneManager.OpenScene(File.ReadAllText(Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var camera=Camera.main;
+            if(SpringSceneCapture.OnlySpring){SpringSceneCapture.Capture(world,plan,camera);return;}
             Frame(camera,p);RegionSceneCapture.Capture(camera,Path.Combine(Output,"01-四地区全图-制作视图.png"));
             foreach(var scale in new[]{"City","Town","Village","Dwelling"}){
                 var site=plan.sites.FirstOrDefault(s=>s.scale==scale&&(s.regionIndex==0||s.regionIndex==1||s.regionIndex==p.regionColumns||s.regionIndex==p.regionColumns+1));if(site==null)continue;RegionSceneCapture.Frame(camera,site.position,scale=="City"?24:18);
@@ -140,6 +142,7 @@ namespace Snowrail.ArtTools.Regions
         }
         static void EnsureRouteAssets(RegionAtlasProfile p)
         {
+            if(!p.spring)p.spring=AssetDatabase.LoadAssetAtPath<AtlasSpringProfile>(Art+"/GreatSpring.asset");
             EnsureNatureAssets(p);
             AtlasTraceAssets.Ensure(p);
             if(!p.routeRules){p.routeRules=AssetDatabase.LoadAssetAtPath<RegionRouteRules>(Art+"/RouteRules.asset");

@@ -15,6 +15,7 @@ namespace Snowrail.Map.Regions
         public RegionRouteRules routeRules;
         public AtlasNatureProfile nature;
         public AtlasTraceProfile traces;
+        public AtlasSpringProfile spring;
         public CompactSiteProfile miningVillage;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
@@ -33,6 +34,7 @@ namespace Snowrail.Map.Regions
             if(!landscape||regionColumns<2||regionRows<2||regionColumns>8||regionRows>8||regionColumns%2!=0||regionRows%2!=0||landscape.rows%2!=0)throw new InvalidOperationException("地区网格宽高须为2–8的偶数，且六边地区行数须为偶数。");
             if(prepareRadius<1||prepareRadius>2||typicalStopSeconds<120||typicalStopSeconds>180)throw new InvalidOperationException("邻区准备范围须为1–2，普通站间校准时长须为120–180秒。");
             if(!traces)throw new InvalidOperationException("缺少人为痕迹配置；关闭该层请取消配置内的启用选项。");traces.Validate();
+            if(!spring)throw new InvalidOperationException("缺少大温泉配置。");spring.Validate();
             landscape.Validate();foreach(var s in new[]{city,town,village,dwelling}){if(!s)throw new InvalidOperationException("四级微缩聚落模板不完整。");s.Validate();}
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
         }

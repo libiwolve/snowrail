@@ -24,7 +24,12 @@ namespace Snowrail.Map.Regions
                 focus=new Vector3((x+1)*plan.Width,4,(z+1)*plan.Depth);mapCamera.orthographicSize=Mathf.Max(plan.Width/mapCamera.aspect,plan.Depth*.87f)*1.08f;}
             else{if(follow)focus=journey.cars[0].position;mapCamera.orthographicSize=nearSize;}
             mapCamera.transform.position=focus+new Vector3(0,1.5f,-1).normalized*mapCamera.orthographicSize*3;mapCamera.transform.LookAt(focus);
-            var car=journey.cars[0];windowCamera.transform.position=car.position+Vector3.up*.88f+car.right*.3f;windowCamera.transform.rotation=Quaternion.LookRotation((car.forward+car.right*.65f+Vector3.down*.04f).normalized);
+            var car=journey.cars[0];WindowPose(car.position,car.rotation,out var eye,out var look);
+            windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look));
+        }
+        public static void WindowPose(Vector3 rail,Quaternion rotation,out Vector3 eye,out Vector3 look){
+            var right=rotation*Vector3.right;eye=rail+Vector3.up*.88f+right*.3f;
+            look=(rotation*Vector3.forward+right*.65f+Vector3.down*.04f).normalized;
         }
         void OnGUI()
         {
