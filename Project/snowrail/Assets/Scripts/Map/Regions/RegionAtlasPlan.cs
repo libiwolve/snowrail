@@ -48,6 +48,7 @@ namespace Snowrail.Map.Regions
         public AtlasTrace[] traces=Array.Empty<AtlasTrace>();
         public AtlasRouteDamage[] routeDamage=Array.Empty<AtlasRouteDamage>();
         public AtlasTurnout[] turnouts=Array.Empty<AtlasTurnout>();
+        public AtlasLinePole[] linePoles=Array.Empty<AtlasLinePole>();
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
         public Vector3 CellPosition(int index,int col,int row,float height)
@@ -151,6 +152,7 @@ namespace Snowrail.Map.Regions
             if(p.railEarthworks.enabledLayer){plan.railCutClearance=p.railEarthworks.clearance;plan.railBedHalfWidth=p.railEarthworks.bedHalfWidth;}
             plan.turnouts=AtlasTurnouts.Select(plan,p);
             plan.settlementFringe=p.settlementFringe.Snapshot();
+            plan.linePoles=AtlasLinePoles.Select(plan,p);
             return plan;
         }
     }
