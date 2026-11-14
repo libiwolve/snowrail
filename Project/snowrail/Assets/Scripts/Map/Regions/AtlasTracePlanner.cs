@@ -10,10 +10,11 @@ namespace Snowrail.Map.Regions
         {
             var settings=profile.traces;if(!settings.enabled){plan.traces=Array.Empty<AtlasTrace>();return;}
             var field=new RegionAtlasField(plan,profile);var result=new List<AtlasTrace>();
+            foreach(bool remaining in new[]{false,true})
             foreach(var region in plan.regions)
             {
-                int placed=0;
-                var rules=settings.rules.OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
+                int placed=result.Count(t=>t.regionIndex==region.index);
+                var rules=settings.rules.Where(r=>r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
                 foreach(var rule in rules)
                 {
                     int taken=0;int salt=Salt(rule.id);
@@ -37,6 +38,12 @@ namespace Snowrail.Map.Regions
                         if(rule.condition==AtlasTraceCondition.ExposedRidge&&(c.bed<rule.minimumAltitude||c.neighbours.Count(i=>plan.nature.cells[i].bed<c.bed)<3))continue;
                         int resourceSource=-1,waterSource=-1;
                         int[] tributaries=Array.Empty<int>();
+                        if(rule.condition==AtlasTraceCondition.CoalProspect){
+                            int coal=Array.IndexOf(plan.nature.resourceIds,"coal");
+                            if(coal<0||settlement.livelihood!="coal")continue;
+                            resourceSource=new[]{c.id}.Concat(c.neighbours).Where(i=>!plan.nature.cells[i].Wet&&(plan.nature.cells[i].resources&(1<<coal))!=0).DefaultIfEmpty(-1).First();
+                            if(resourceSource<0)continue;
+                        }
                         if(rule.condition==AtlasTraceCondition.RiverConfluence){
                             waterSource=c.neighbours.Where(i=>{
                                 var river=plan.nature.cells[i];return river.river&&!river.lake&&river.ice>=2&&river.channelWidth>=rule.minimumRiverRadius&&

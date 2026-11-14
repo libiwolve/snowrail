@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
-    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence }
+    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence, CoalProspect }
     [CreateAssetMenu(menuName="Snowrail/地区远征/人为痕迹条件")]
     public sealed class AtlasTraceRule : ScriptableObject
     {
@@ -13,6 +13,7 @@ namespace Snowrail.Map.Regions
         public AtlasTraceCondition condition;
         [Range(0,1)] public float minimumForest=.2f;
         [Tooltip("稀少条件可优先选址，仍须满足全部条件和间距。")] public int priority;
+        [Tooltip("各区常规遗迹选完后，仅使用余下的间距与数量预算。")] public bool useRemainingSpace;
         public GameObject[] variants=Array.Empty<GameObject>();
         [Min(1)] public float radius=4;
         public Vector2 railDistance=new Vector2(8,55), settlementDistance=new Vector2(25,150);
