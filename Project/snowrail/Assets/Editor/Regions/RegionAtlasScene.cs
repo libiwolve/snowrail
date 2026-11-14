@@ -109,6 +109,7 @@ namespace Snowrail.ArtTools.Regions
             if(TurnoutSceneArt.OnlyTurnouts){TurnoutSceneArt.Capture(world,plan,camera);return;}
             if(RailEarthworkCapture.OnlyEarthworks){RailEarthworkCapture.Capture(world,plan,camera);return;}
             if(BuriedHouseArt.OnlyHouses){BuriedHouseArt.Capture(world,plan,camera);return;}
+            if(EvacuationCampArt.OnlyCamps){EvacuationCampArt.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}

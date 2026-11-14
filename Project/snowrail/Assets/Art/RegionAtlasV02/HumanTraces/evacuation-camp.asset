@@ -19,11 +19,11 @@ MonoBehaviour:
   - evacuation-direction
   - camp-log
   condition: 2
+  minimumForest: 0.2
   priority: 0
-  uphillSearchRings: 3
   variants:
-  - {fileID: 6861325788936356743, guid: 04b58a91a04ef0648bc315acaa0e0945, type: 3}
-  - {fileID: 6511559418955867665, guid: b7e5274e220d0aa40a9aab889e65a9e2, type: 3}
+  - {fileID: 4301741703012346696, guid: 619ea6b6fb41e544ca34ea9910571b62, type: 3}
+  - {fileID: 5590016413162287954, guid: ba1c05e926ad8da438a7a487d89fd5e3, type: 3}
   radius: 4.8
   railDistance: {x: 8, y: 100}
   settlementDistance: {x: 27, y: 160}
@@ -31,6 +31,8 @@ MonoBehaviour:
   maximumFootprintRelief: 1.4
   minimumUphillRelief: 5
   minimumAltitude: 20
+  uphillSearchRings: 3
   maximumWaterDistance: 3
   maximumPerRegion: 1
   probability: 0.9
+  minimumRiverRadius: 2
