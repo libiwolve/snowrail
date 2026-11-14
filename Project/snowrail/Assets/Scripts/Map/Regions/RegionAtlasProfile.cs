@@ -24,6 +24,7 @@ namespace Snowrail.Map.Regions
         public AtlasSceneryProfile scenery;
         public AtlasBridgeProfile bridges;
         public AtlasTurnoutProfile turnouts;
+        public AtlasRailEarthworkProfile railEarthworks;
         public AtlasSettlementArtProfile settlementArt;
         public AtlasSettlementEdgeProfile settlementEdges;
         public CompactSiteProfile miningVillage;
@@ -55,6 +56,7 @@ namespace Snowrail.Map.Regions
             if(!scenery)throw new InvalidOperationException("缺少地区地貌配置。");scenery.Validate(nature.biome.Count);
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
+            if(!railEarthworks)throw new InvalidOperationException("缺少铁路雪地净空配置。");railEarthworks.Validate();
             if(!settlementArt)throw new InvalidOperationException("缺少聚落生计外观配置。");settlementArt.Validate(this);
             if(!settlementEdges)throw new InvalidOperationException("缺少聚落旧损边缘配置。");settlementEdges.Validate();
         }
