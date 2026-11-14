@@ -9,7 +9,22 @@ namespace Snowrail.Map.Regions
             foreach(var s in plan.impacts){if(s.regionIndex!=region)continue;
                 var concrete=new AtlasMesh();var iron=new AtlasMesh();var snow=new AtlasMesh();
                 var origin=s.basePosition;origin.y=field.HeightAt(origin);var q=Quaternion.Euler(0,s.yaw,0);
-                // Broken silo collar and two displaced lids. Exterior only.
+                if(profile.impact.siloExterior){
+                    float r=profile.impact.siloFoundationRadius,top=origin.y;
+                    Vector3 Corner(int k){float a=k*Mathf.PI/3;return origin+q*new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r);}
+                    for(int k=0;k<6;k++)top=Mathf.Max(top,field.HeightAt(Corner(k)),field.HeightAt((Corner(k)+Corner(k+1))*.5f));
+                    top+=.08f;
+                    // Exposed buried foundation follows the crater wall; the collar itself stays level.
+                    for(int k=0;k<6;k++){
+                        var a=Corner(k);var b=Corner(k+1);var at=a;var bt=b;at.y=bt.y=top;
+                        a.y=field.HeightAt(a)-.3f;b.y=field.HeightAt(b)-.3f;
+                        concrete.Quad(a,at,bt,b);concrete.Quad(b,bt,at,a);
+                        var center=origin;center.y=top;concrete.Triangle(center,bt,at);
+                    }
+                    var model=UnityEngine.Object.Instantiate(profile.impact.siloExterior,root);
+                    model.name="旧发射井 · 错盖与倒架";model.transform.SetPositionAndRotation(new Vector3(origin.x,top,origin.z),q);
+                }else{
+                // Legacy scenes retain their original exterior if no template was assigned.
                 for(int k=0;k<6;k++){
                     float a=(30+k*60)*Mathf.Deg2Rad;var point=origin+q*new Vector3(Mathf.Cos(a)*2,.35f,Mathf.Sin(a)*2);
                     concrete.Box(point,new Vector3(2.1f,.7f,.4f),q*Quaternion.Euler(0,-30-k*60,0));
@@ -20,6 +35,7 @@ namespace Snowrail.Map.Regions
                 var wall=origin+q*new Vector3(-4,0,2.7f);wall.y=field.HeightAt(wall);
                 concrete.Box(wall+Vector3.up*.9f,new Vector3(.4f,1.8f,4),q);
                 concrete.Box(wall+q*new Vector3(1.5f,.55f,1.7f),new Vector3(3,.95f,.4f),q);
+                }
                 // Sparse broken wire around the crater: deliberate missing sections, collapsed posts, no force field.
                 int count=24;float radius=s.radius+3;
                 Vector3 FencePoint(int k){float a=k*Mathf.PI*2/count;var p=s.position+new Vector3(Mathf.Sin(a),0,Mathf.Cos(a))*radius;p.y=field.HeightAt(p);return p;}
