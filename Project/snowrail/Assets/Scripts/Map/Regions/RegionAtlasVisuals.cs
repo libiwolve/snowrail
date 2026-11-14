@@ -33,6 +33,7 @@ namespace Snowrail.Map.Regions
                 riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
             if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
+            AtlasGlacierView.Build(plan,profile,data,field,root);
             AtlasSanctuaryView.Build(plan,profile,data.index,root);
             AtlasImpactView.Build(plan,profile,data.index,field,root);
             AtlasRouteIntel.Build(plan,profile,data.index,root);

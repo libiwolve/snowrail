@@ -22,6 +22,7 @@ namespace Snowrail.Map.Regions
         public AtlasReportProfile reports;
         public AtlasForestProfile forest;
         public AtlasSceneryProfile scenery;
+        public AtlasGlacierProfile glacier;
         public AtlasBridgeProfile bridges;
         public AtlasTurnoutProfile turnouts;
         public AtlasRailEarthworkProfile railEarthworks;
@@ -55,6 +56,7 @@ namespace Snowrail.Map.Regions
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
             if(!forest)throw new InvalidOperationException("缺少地区群落林相配置。");forest.Validate(nature.biome);
             if(!scenery)throw new InvalidOperationException("缺少地区地貌配置。");scenery.Validate(nature.biome.Count);
+            if(!glacier)throw new InvalidOperationException("缺少山地冰川露面配置。");glacier.Validate();
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
             if(!railEarthworks)throw new InvalidOperationException("缺少铁路雪地净空配置。");railEarthworks.Validate();

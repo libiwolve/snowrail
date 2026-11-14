@@ -52,6 +52,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.bridges))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.bridges)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.turnouts))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.turnouts)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.railEarthworks));
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.glacier))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.glacier)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementArt)).ToString();
             // Saved combination references must participate immediately, even before the dependency cache refreshes.
             foreach(var rule in p.settlementArt.rules)foreach(var variant in rule.variants){
@@ -112,6 +113,7 @@ namespace Snowrail.ArtTools.Regions
             if(EvacuationCampArt.OnlyCamps){EvacuationCampArt.Capture(world,plan,camera);return;}
             if(RoadsideWorkArt.OnlyWork){RoadsideWorkArt.Capture(world,plan,camera);return;}
             if(SettlementFringeCapture.OnlyFringe){SettlementFringeCapture.Capture(world,plan,camera);return;}
+            if(GlacierSceneCapture.OnlyGlacier){GlacierSceneCapture.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
@@ -187,6 +189,7 @@ namespace Snowrail.ArtTools.Regions
             if(!p.turnouts)p.turnouts=AssetDatabase.LoadAssetAtPath<AtlasTurnoutProfile>(Art+"/Turnouts/Settings.asset");
             if(!p.railEarthworks)p.railEarthworks=AssetDatabase.LoadAssetAtPath<AtlasRailEarthworkProfile>(Art+"/RailEarthworks.asset");
             if(!p.settlementFringe)p.settlementFringe=AssetDatabase.LoadAssetAtPath<AtlasSettlementFringeProfile>(Art+"/SettlementFringe.asset");
+            if(!p.glacier)p.glacier=AssetDatabase.LoadAssetAtPath<AtlasGlacierProfile>(Art+"/Glacier/Settings.asset");
             if(!p.settlementArt)p.settlementArt=AssetDatabase.LoadAssetAtPath<AtlasSettlementArtProfile>(Art+"/SettlementArt/Settings.asset");
             if(!p.settlementEdges)p.settlementEdges=AssetDatabase.LoadAssetAtPath<AtlasSettlementEdgeProfile>(Art+"/SettlementEdges/Settings.asset");
             if(!p.impact)p.impact=AssetDatabase.LoadAssetAtPath<AtlasImpactProfile>(Art+"/Impact/Settings.asset");
