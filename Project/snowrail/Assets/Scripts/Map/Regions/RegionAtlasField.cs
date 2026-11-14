@@ -12,9 +12,11 @@ namespace Snowrail.Map.Regions
     {
         readonly RegionAtlasPlan plan;readonly RegionAtlasProfile profile;
         readonly Vector3[][] coarse;
+        readonly AtlasStationShoulders shoulders;
         public RegionAtlasField(RegionAtlasPlan plan,RegionAtlasProfile profile)
         {
             this.plan=plan;this.profile=profile;var lines=new List<Vector3[]>();
+            if(plan.stationShoulderRelief>0)shoulders=new AtlasStationShoulders(plan,profile);
             foreach(var source in plan.RailLines()){var c=new List<Vector3>();for(int i=0;i<source.Length;i+=8)c.Add(source[i]);
                 if(c[c.Count-1]!=source[source.Length-1])c.Add(source[source.Length-1]);lines.Add(c.ToArray());}coarse=lines.ToArray();
         }
@@ -35,10 +37,13 @@ namespace Snowrail.Map.Regions
             AtlasSite site=null;
             if(!water){
                 height+=Mathf.PerlinNoise(p.x*.1f,p.z*.1f)*.3f;
+                float natural=height;
                 if(rail<8)height=Mathf.Lerp(railHeight-.65f,height,Mathf.SmoothStep(0,1,(rail-2.3f)/5.7f));
                 foreach(var s in plan.sites){float distance=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(s.position.x,s.position.z));
                     if(distance<s.radius+1)site=s;
                     if(distance<s.radius+6)height=Mathf.Lerp(s.position.y,height,Mathf.SmoothStep(0,1,(distance-s.radius-1)/5));}
+                if(shoulders!=null && section.distance>=section.width+profile.nature.bankReach && !plan.InRailGap(p))
+                    height=shoulders.Grade(p,rail,natural,height);
                 if(site==null && section.distance<section.width+profile.nature.bankReach){
                     float t=Mathf.SmoothStep(0,1,(section.distance-section.width)/profile.nature.bankReach);
                     height=Mathf.Lerp(Mathf.Min(height,section.surface+.12f),height,t);

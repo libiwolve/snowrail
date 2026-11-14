@@ -29,6 +29,8 @@ namespace Snowrail.Map.Regions
         public int supportRadius=3;
         public float resourceWeight=.2f,minimumSuitability=.33f,maximumSiteSlope=.65f;
         public float settlementSpacing=48;
+        [Tooltip("城镇站场空地可保留的原坡高差；0 保留旧平地。单位同沙盘高度。")]
+        [Range(0,4)] public float stationShoulderRelief=1.25f;
         [Tooltip("每个2×2地区可取的聚落上限，按自然候选排序，不足时不凭空补点。")]
         public int sitesPerDistrict=5;
         public float citySupport=.65f,townSupport=.56f,villageSupport=.55f;

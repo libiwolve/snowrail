@@ -9,11 +9,18 @@ namespace Snowrail.ArtTools.Regions
     {
         public const string Art="Assets/Art/RegionExpeditionV02";
         public const string ProfilePath=Art+"/TwoRegions.asset";
+        internal static bool OnlyDeparture{get;private set;}
+        public static void BuildDeparture(){
+            OnlyDeparture=true;try{RegionAtlasScene.Build();}finally{OnlyDeparture=false;}
+        }
         internal static void Frame(Camera camera,Vector3 focus,float size)
         {camera.orthographic=true;camera.aspect=16f/9;RegionAtlasView.FrameMap(camera,focus,size);}
         // Read the retained scene without generating terrain or advancing the train.
         public static void CaptureDeparture(){
             EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
+            CaptureDepartureInScene();
+        }
+        internal static void CaptureDepartureInScene(){
             var view=Object.FindObjectOfType<RegionAtlasView>();
             if(view.startInOverview||!view.follow)throw new System.InvalidOperationException("当前场景未使用跟车开局。");
             var camera=view.mapCamera;var center=view.journey.cars[0].position;

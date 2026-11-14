@@ -35,6 +35,7 @@ namespace Snowrail.Map.Regions
     {
         public int version,seed,regionColumns,regionRows,cellColumns,cellRows;
         public float hexRadius;public string worldId;
+        public float stationShoulderRelief;
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
         public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
@@ -142,6 +143,8 @@ namespace Snowrail.Map.Regions
             plan.routeDamage=AtlasRouteDamagePlanner.Select(plan);
             plan.reports=AtlasReportPlanner.Select(plan,p);
             plan.settlementEdges=AtlasSettlementEdges.Select(plan,p);
+            // Grade unoccupied station margins after all fixed supports have been chosen.
+            plan.stationShoulderRelief=p.nature.stationShoulderRelief;
             return plan;
         }
     }

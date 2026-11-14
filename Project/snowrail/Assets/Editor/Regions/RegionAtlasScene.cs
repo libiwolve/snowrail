@@ -99,6 +99,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(!Object.FindObjectOfType<RegionAtlasWorld>())EditorSceneManager.OpenScene(File.ReadAllText(Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var camera=Camera.main;
+            if(RegionSceneCapture.OnlyDeparture){RegionSceneCapture.CaptureDepartureInScene();return;}
             if(ReportSceneCapture.OnlyReports){ReportSceneCapture.Capture(world,plan,camera);return;}
             if(SceneryCapture.OnlyScenery){SceneryCapture.Capture(world,plan,camera);return;}
             if(ConfluenceTraceCapture.OnlyConfluence){ConfluenceTraceCapture.Capture(world,plan,camera);return;}
