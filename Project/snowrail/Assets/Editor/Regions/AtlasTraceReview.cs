@@ -30,6 +30,13 @@ namespace Snowrail.ArtTools.Regions
                 var rule=rules.rules.Single(r=>r.id==trace.ruleId);
                 Require(trace.railDistance>=rule.railDistance.x&&trace.railDistance<=rule.railDistance.y,"铁路条件错误");
                 Require(trace.settlementDistance>=rule.settlementDistance.x&&trace.settlementDistance<=rule.settlementDistance.y,"聚落条件错误");
+                if(rule.condition==AtlasTraceCondition.ForestWorksite){
+                    int wood=Array.IndexOf(plan.nature.resourceIds,"wood");
+                    Require(trace.resourceSourceCell>=0&&wood>=0&&(plan.nature.cells[trace.resourceSourceCell].resources&(1<<wood))!=0,"运材遗迹没有真实木材来源");
+                }
+                if(rule.condition==AtlasTraceCondition.WaterIntake)
+                    Require(trace.waterSourceCell>=0&&plan.nature.cells[trace.waterSourceCell].Wet&&
+                        plan.sites.Single(s=>s.id==trace.relatedSiteId).waterSource==trace.waterSourceCell,"泵房未关联聚落实际水源");
                 foreach(var other in plan.traces)if(other.id!=trace.id)Require(AtlasTracePlanner.Horizontal(other.position,trace.position)>=rules.minimumSpacing,"间距错误");
                 foreach(int id in trace.footprintCells){
                     int width=plan.regionColumns*plan.cellColumns,gr=id/width,gc=id%width;

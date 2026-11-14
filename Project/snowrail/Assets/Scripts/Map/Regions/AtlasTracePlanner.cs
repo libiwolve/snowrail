@@ -35,13 +35,25 @@ namespace Snowrail.Map.Regions
                         if(rule.condition==AtlasTraceCondition.SnowRunout&&(high<rule.minimumUphillRelief||c.precipitation<.3f))continue;
                         if(rule.condition==AtlasTraceCondition.FishingShore&&(settlement.livelihood!="fishing"||c.waterDistance>rule.maximumWaterDistance))continue;
                         if(rule.condition==AtlasTraceCondition.ExposedRidge&&(c.bed<rule.minimumAltitude||c.neighbours.Count(i=>plan.nature.cells[i].bed<c.bed)<3))continue;
+                        int resourceSource=-1,waterSource=-1;
+                        if(rule.condition==AtlasTraceCondition.ForestWorksite){
+                            int wood=Array.IndexOf(plan.nature.resourceIds,"wood");
+                            if(wood<0||c.forest<rule.minimumForest||settlement.livelihood!="forestry")continue;
+                            resourceSource=c.neighbours.Concat(new[]{c.id}).Where(i=>(plan.nature.cells[i].resources&(1<<wood))!=0).DefaultIfEmpty(-1).First();
+                            if(resourceSource<0)continue;
+                        }
+                        if(rule.condition==AtlasTraceCondition.WaterIntake){
+                            waterSource=settlement.waterSource;
+                            if(c.waterDistance>rule.maximumWaterDistance||waterSource<0||
+                                Horizontal(c.position,plan.nature.cells[waterSource].position)>rule.maximumWaterDistance*plan.nature.radius*Mathf.Sqrt(3))continue;
+                        }
                         if(!Footprint(plan,field,c.position,rule.radius,rule.maximumFootprintRelief,out var footprint,out float y))continue;
                         int seed=Salt(plan.seed+":"+c.id+":"+rule.id);
                         result.Add(new AtlasTrace{id="trace-"+rule.id+"-"+c.id,ruleId=rule.id,name=rule.displayName,scenario=rule.scenario,
                             explorationHooks=(string[])rule.explorationHooks.Clone(),relatedSiteId=settlement.id,regionIndex=region.index,natureCell=c.id,
                             position=new Vector3(c.position.x,y,c.position.z),radius=rule.radius,variant=seed%rule.variants.Length,contentSeed=seed,
                             yaw=Random(plan.seed,c.id,salt+27)*360,railDistance=rail,settlementDistance=siteDistance,uphillRelief=high,
-                            altitude=c.bed,slope=c.slope,waterDistance=c.waterDistance,uphillSourceCell=upslope,footprintCells=footprint});
+                            altitude=c.bed,slope=c.slope,waterDistance=c.waterDistance,resourceSourceCell=resourceSource,waterSourceCell=waterSource,uphillSourceCell=upslope,footprintCells=footprint});
                         placed++;taken++;
                     }
                 }

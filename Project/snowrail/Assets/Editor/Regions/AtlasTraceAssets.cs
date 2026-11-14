@@ -35,6 +35,22 @@ namespace Snowrail.ArtTools.Regions
             }
             atlas.traces=settings;EditorUtility.SetDirty(atlas);AssetDatabase.SaveAssets();
         }
+        public static void InstallSecondBatch()
+        {
+            var atlas=RegionAtlasScene.CreateProfile();
+            var additions=new[]{
+                Rule(atlas,"logging-sled","林缘运材遗址",AtlasTraceCondition.ForestWorksite,4.8f,
+                    "林场运输停止后，运材橇和生锈绞盘留在林缘，几根没运走的原木已经覆雪。","logging-route","work-crew-ledger"),
+                Rule(atlas,"water-intake","停摆的取水泵房",AtlasTraceCondition.WaterIntake,4.6f,
+                    "聚落旧取水点只剩缺顶泵房、锈管和冻结的接水槽，供水早已停止。","water-maintenance-log","supply-interruption"),
+                Rule(atlas,"rail-shelter","风雪候车亭",AtlasTraceCondition.RailShelter,4.6f,
+                    "旧候车亭的玻璃碎了，长凳仍在，牌板和行李箱被留在雪中。","old-stop-name","last-departure")
+            };
+            var current=atlas.traces.rules.ToList();
+            foreach(var rule in additions)if(!current.Any(r=>r.id==rule.id))current.Add(rule);
+            atlas.traces.rules=current.ToArray();EditorUtility.SetDirty(atlas.traces);AssetDatabase.SaveAssets();
+            AtlasTraceReview.BuildAndReview();
+        }
         static AtlasTraceRule Rule(RegionAtlasProfile atlas,string id,string label,AtlasTraceCondition condition,float radius,string story,params string[] hooks)
         {
             string path=Folder+"/"+id+".asset";var rule=AssetDatabase.LoadAssetAtPath<AtlasTraceRule>(path);if(rule)return rule;
@@ -47,6 +63,9 @@ namespace Snowrail.ArtTools.Regions
             if(condition==AtlasTraceCondition.ExposedRidge){rule.minimumAltitude=18;rule.maximumSlope=.65f;rule.railDistance.y=150;}
             if(condition==AtlasTraceCondition.FishingShore){rule.maximumWaterDistance=2;rule.settlementDistance.y=110;rule.railDistance.y=160;}
             if(condition==AtlasTraceCondition.Memorial)rule.settlementDistance.y=80;
+            if(condition==AtlasTraceCondition.ForestWorksite){rule.priority=3;rule.minimumForest=.2f;rule.settlementDistance.y=180;rule.railDistance.y=130;}
+            if(condition==AtlasTraceCondition.WaterIntake){rule.priority=3;rule.maximumWaterDistance=3;rule.settlementDistance=new Vector2(25,110);rule.railDistance.y=160;}
+            if(condition==AtlasTraceCondition.RailShelter){rule.priority=1;rule.railDistance=new Vector2(8,24);rule.settlementDistance.y=130;}
             rule.variants=new GameObject[2];for(int v=0;v<2;v++)rule.variants[v]=Prefab(atlas,rule,v);
             AssetDatabase.CreateAsset(rule,path);return rule;
         }
@@ -66,6 +85,37 @@ namespace Snowrail.ArtTools.Regions
             var canvas=Material("FadedCanvas",new Color(.35f,.39f,.33f));
             try{
                 switch(rule.condition){
+                    case AtlasTraceCondition.ForestWorksite:
+                        foreach(float x in new[]{-1f,1f})wood.Box(new Vector3(x,.15f,0),new Vector3(.18f,.3f,3.6f),Quaternion.identity);
+                        for(int i=0;i<4;i++)wood.Box(new Vector3(0,.37f,-1.3f+i*.85f),new Vector3(2.3f,.16f,.22f),Quaternion.identity);
+                        for(int i=0;i<3;i++)Cylinder(wood,new Vector3((i-1)*.63f,.75f,0),.3f,3.1f,Quaternion.Euler(0,variant*9-4,0));
+                        if(variant==1)Cylinder(wood,new Vector3(0,1.28f,.1f),.29f,2.8f,Quaternion.identity);
+                        Cylinder(iron,new Vector3(2.2f,.55f,.2f),.38f,1.3f,Quaternion.Euler(0,90,0));
+                        foreach(float x in new[]{1.55f,2.85f})iron.Box(new Vector3(x,.3f,.2f),new Vector3(.15f,.7f,.95f),Quaternion.identity);
+                        Beam(iron,new Vector3(2.2f,.6f,.2f),new Vector3(2.1f,.12f,2.1f),.045f);
+                        snow.Box(new Vector3(0,variant==1?1.57f:1.05f,.2f),new Vector3(.4f,.07f,2.4f),Quaternion.identity);break;
+                    case AtlasTraceCondition.WaterIntake:
+                        stone.Box(new Vector3(-1,.8f,0),new Vector3(.24f,1.6f,2.8f),Quaternion.identity);
+                        stone.Box(new Vector3(0,.55f,1.3f),new Vector3(2,.95f,.25f),Quaternion.identity);
+                        stone.Box(new Vector3(1,.32f,.6f),new Vector3(.24f,.65f,1.35f),Quaternion.identity);
+                        wood.Box(new Vector3(-.1f,1.7f,.6f),new Vector3(2.4f,.15f,1.4f),Quaternion.Euler(0,0,9+variant*8));
+                        snow.Box(new Vector3(-.1f,1.8f,.6f),new Vector3(2.3f,.07f,1.3f),Quaternion.Euler(0,0,9+variant*8));
+                        Cylinder(iron,new Vector3(0,.55f,0),.3f,1.1f,Quaternion.Euler(90,0,0));
+                        Beam(iron,new Vector3(0,.5f,0),new Vector3(.1f,.28f,-2.7f),.18f);
+                        Cylinder(iron,new Vector3(.4f,.8f,-.2f),.35f,.08f,Quaternion.Euler(0,90,0));
+                        stone.Box(new Vector3(2,.14f,-1.6f),new Vector3(1.1f,.18f,1.9f),Quaternion.identity);
+                        foreach(float x in new[]{1.45f,2.55f})stone.Box(new Vector3(x,.35f,-1.6f),new Vector3(.12f,.5f,1.9f),Quaternion.identity);
+                        snow.Box(new Vector3(2,.3f,-1.6f),new Vector3(.95f,.05f,1.8f),Quaternion.identity);break;
+                    case AtlasTraceCondition.RailShelter:
+                        foreach(float x in new[]{-1.5f,1.5f})foreach(float z in new[]{-.8f,.8f})Beam(iron,new Vector3(x,0,z),new Vector3(x,2,z),.12f);
+                        iron.Box(new Vector3(0,2.05f,.1f),new Vector3(3.5f,.13f,2.4f),Quaternion.Euler(0,0,variant*6));
+                        snow.Box(new Vector3(.2f,2.14f,.15f),new Vector3(2.7f,.08f,2.1f),Quaternion.Euler(0,0,variant*6));
+                        wood.Box(new Vector3(0,.55f,.4f),new Vector3(2.6f,.15f,.5f),Quaternion.identity);
+                        foreach(float x in new[]{-1,1})iron.Box(new Vector3(x,.28f,.4f),new Vector3(.12f,.55f,.35f),Quaternion.identity);
+                        wood.Box(new Vector3(0,1.1f,.8f),new Vector3(2.7f,.6f,.1f),Quaternion.identity);
+                        iron.Box(new Vector3(-1.5f,1.45f,-.8f),new Vector3(.65f,.65f,.07f),Quaternion.Euler(0,0,12));
+                        wood.Box(new Vector3(2.2f,.25f,-.6f),new Vector3(.8f,.5f,.55f),Quaternion.Euler(0,28,0));
+                        Beam(iron,new Vector3(2.1f,.53f,-.6f),new Vector3(2.4f,.53f,-.6f),.06f);break;
                     case AtlasTraceCondition.Transport:
                         Existing(root,"Assets/Art/WinterHumanTraces/被搬空的破推车.prefab",4.7f);
                         Crate(wood,new Vector3(2.1f,.1f,-1),variant);
@@ -132,6 +182,14 @@ namespace Snowrail.ArtTools.Regions
             var bounds=renderers[0].bounds;foreach(var r in renderers.Skip(1))bounds.Encapsulate(r.bounds);
             float scale=width/Mathf.Max(bounds.size.x,bounds.size.z);go.transform.localScale*=scale;
             go.transform.localPosition=-new Vector3(bounds.center.x,bounds.min.y,bounds.center.z)*scale;
+        }
+        static void Cylinder(AtlasMesh mesh,Vector3 center,float radius,float length,Quaternion rotation){
+            var front=center+rotation*Vector3.forward*length*.5f;var back=center-rotation*Vector3.forward*length*.5f;
+            for(int i=0;i<8;i++){float a=i*Mathf.PI/4,b=(i+1)*Mathf.PI/4;
+                var u=rotation*new Vector3(Mathf.Cos(a)*radius,Mathf.Sin(a)*radius,0);
+                var v=rotation*new Vector3(Mathf.Cos(b)*radius,Mathf.Sin(b)*radius,0);
+                mesh.Quad(back+u,back+v,front+v,front+u);mesh.Triangle(front,front+u,front+v);mesh.Triangle(back,back+v,back+u);
+            }
         }
         static void Beam(AtlasMesh m,Vector3 a,Vector3 b,float width)=>m.Box((a+b)*.5f,new Vector3(width,width,Vector3.Distance(a,b)),Quaternion.LookRotation(b-a));
         static void Crate(AtlasMesh m,Vector3 p,int v){

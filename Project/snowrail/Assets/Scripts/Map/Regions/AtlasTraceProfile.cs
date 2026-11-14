@@ -25,7 +25,7 @@ namespace Snowrail.Map.Regions
         public int regionIndex,natureCell,variant,contentSeed,uphillSourceCell;
         public Vector3 position;
         public float radius,yaw,railDistance,settlementDistance,uphillRelief,altitude,slope;
-        public int waterDistance;
+        public int waterDistance,resourceSourceCell=-1,waterSourceCell=-1;
         public int[] footprintCells;
     }
 }

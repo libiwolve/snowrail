@@ -14,7 +14,7 @@ namespace Snowrail.ArtTools.Regions
     public static class RegionAtlasScene
     {
         public const string Art="Assets/Art/RegionAtlasV02",Local="Assets/LocalRegionAtlasV02";
-        public const string Output="../../美术/地区远征-人为痕迹-2026-11-14";
+        public const string Output="../../美术/地区远征-人为痕迹第二批-2026-11-14";
         public const string ProfilePath=Art+"/Atlas.asset";
         [MenuItem("Snowrail/沙盘/打开当前沙盘")]
         public static void Open()
