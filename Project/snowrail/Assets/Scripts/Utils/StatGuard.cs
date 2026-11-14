@@ -6,8 +6,8 @@
 //    不要散在各个子系统里再互相复制一份。
 //    判据：换个游戏也照样能用 → 属于 Utils；提到"列车 / 角色 / 卡牌" → 不属于，回你自己的子系统。
 //
-//  用法：Health = StatGuard.NonNegative(value);
-//  原则：只做"不允许为负 / 至少为 1"这一件事；越界静默夹取，不抛异常。
+//  用法：Health = StatGuard.Clamp(value, 0f, GameState.MaxStatValue);
+//  原则：只做"夹取"这一类事情（下限 / 区间 / 至少为 1）；越界静默夹取，不抛异常。
 //  本文件不依赖 UnityEngine。
 // =============================================================================
 
@@ -27,5 +27,24 @@ namespace Snowrail.Utils
 
         /// <summary>小于 1 时返回 1（"第几天"这类从 1 开始的计数用）。</summary>
         public static int AtLeastOne(int v) => v < 1 ? 1 : v;
+
+        /// <summary>
+        /// 夹到 [min, max]。用于"有满值"的数值（角色生命/饱食/体温…）。
+        /// 越界静默夹取，不抛异常；min &gt; max 时按 min 处理（防御，不报错）。
+        /// </summary>
+        public static float Clamp(float v, float min, float max)
+        {
+            if (max < min) max = min;
+            if (v < min) return min;
+            return v > max ? max : v;
+        }
+
+        /// <summary>夹到 [min, max]（整型版）。</summary>
+        public static int Clamp(int v, int min, int max)
+        {
+            if (max < min) max = min;
+            if (v < min) return min;
+            return v > max ? max : v;
+        }
     }
 }

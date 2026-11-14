@@ -14,6 +14,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Snowrail.UI
 {
@@ -27,12 +28,19 @@ namespace Snowrail.UI
         [SerializeField] private RectTransform _panel;
         [Tooltip("按钮上的文字（可选）：显示「展开 / 收起」。")]
         [SerializeField] private TMP_Text _label;
+        [Tooltip("按钮上的图标（可选）。留空 = 自动找子节点 Icon。")]
+        [SerializeField] private Image _icon;
+        [Tooltip("展开中的图标。★ 表达「点一下会收起」，所以是叠齐的牌堆，和文案 Hide Hand 一致。")]
+        [SerializeField] private Sprite _iconWhenExpanded;
+        [Tooltip("收起时的图标。★ 表达「点一下会展开」，所以是展开的扇形牌，和文案 Show Hand 一致。")]
+        [SerializeField] private Sprite _iconWhenCollapsed;
 
         [Header("两个位置（面板的 anchoredPosition）")]
         [Tooltip("展开时面板在哪。默认 (0,0) = 面板底部贴着屏幕下沿（面板是底部锚点）。")]
         [SerializeField] private Vector2 _expandedPosition = new Vector2(0f, 0f);
-        [Tooltip("收起时在展开位置基础上再往下压多少余量。★ 收起偏移 = 面板高度 + 这个值，保证整块在屏幕下方之外。")]
-        [SerializeField] private float _collapseMargin = 24f;
+        [Tooltip("收起时屏幕上仍保留的面板高度（px）。★ 留一段可见，玩家才看得出自己手里有牌；" +
+                 "按卡牌上沿算，默认 170 ≈ 露出卡顶。")]
+        [SerializeField] private float _collapsedPeek = 170f;
 
         [Header("手感")]
         [Tooltip("滑动速度（像素/秒）。0 = 瞬间到位（先这样也行，不接 Tween 也能跑）。")]
@@ -51,8 +59,8 @@ namespace Snowrail.UI
         public bool IsExpanded { get; private set; }
 
         /// <summary>
-        /// 收起位置：★ 按面板**实际高度**算，把整块推到屏幕下方之外。
-        /// 不手填数字（面板变高后老的 -340 会露一截），面板多高就推多远。
+        /// 收起位置：把面板往下推，但**保留 <see cref="_collapsedPeek"/> 的高度在屏幕内**，
+        /// 让玩家始终能看到卡牌上沿，知道手里有没有牌、大概有几张。
         /// </summary>
         public Vector2 CollapsedPosition
         {
@@ -64,7 +72,9 @@ namespace Snowrail.UI
                     height = _panel.rect.height;
                     if (height <= 0f) height = _panel.sizeDelta.y;   // 布局还没跑时的兜底
                 }
-                return new Vector2(_expandedPosition.x, _expandedPosition.y - (height + _collapseMargin));
+
+                float peek = Mathf.Clamp(_collapsedPeek, 0f, Mathf.Max(0f, height - 1f));
+                return new Vector2(_expandedPosition.x, _expandedPosition.y - (height - peek));
             }
         }
 
@@ -76,6 +86,13 @@ namespace Snowrail.UI
             if (_interact == null) _interact = GetComponent<HudInteractView>();
             if (_interact == null)
                 Debug.LogWarning($"[UI] {name} 上没有 HudInteractView，这个按钮点了不会有反应。");
+
+            // 图标节点由美术套用工具建在子节点 Icon 上，名字固定，没连线也能自己找到
+            if (_icon == null)
+            {
+                var iconTransform = transform.Find("Icon");
+                if (iconTransform != null) _icon = iconTransform.GetComponent<Image>();
+            }
 
             // ★ 收起时靠 CanvasGroup 关交互，所以没有就补一个（CanvasGroup 不影响显示，只影响交互）
             if (_panelGroup == null && _panel != null)
@@ -135,6 +152,12 @@ namespace Snowrail.UI
 
             if (_label != null)
                 _label.text = expanded ? _labelWhenExpanded : _labelWhenCollapsed;
+
+            if (_icon != null)
+            {
+                var sprite = expanded ? _iconWhenExpanded : _iconWhenCollapsed;
+                if (sprite != null) _icon.sprite = sprite;   // 没配图就不动，保持美术摆好的样子
+            }
 
             ApplyPanelInteraction();
 

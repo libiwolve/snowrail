@@ -19,6 +19,7 @@
 //  ★ 不碰事件逻辑：不知道 IEventRegistry，也不调 Focus / Respond。那全是调用方的事。
 // =============================================================================
 using System;
+using Snowrail.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -66,18 +67,34 @@ namespace Snowrail.UI
 
         private void Awake() => EnsureBuilt();
 
+        private bool _timePauseHeld;
+
+        /// <summary>打开/关闭事件桌时暂停/恢复游戏时钟（只影响自动 Tick）。</summary>
+        private void SetTimePauseHeld(bool held)
+        {
+            if (_timePauseHeld == held) return;
+            _timePauseHeld = held;
+
+            var manager = GameManager.Instance;
+            if (manager != null) manager.SetTimePause(held, "event-table");
+        }
+
         public void Open()
         {
             gameObject.SetActive(true);
             transform.SetAsLastSibling();   // 牌堆是后建的，不抬就被压住
+            SetTimePauseHeld(true);
             if (Log) Debug.Log("[Events][UI] 牌桌窗口：打开。");
         }
 
         public void Close()
         {
+            SetTimePauseHeld(false);
             gameObject.SetActive(false);
             if (Log) Debug.Log("[Events][UI] 牌桌窗口：关闭。");
         }
+
+        private void OnDisable() => SetTimePauseHeld(false);
 
         /// <summary>底部那行状态字（缺哪个槽位、被拒原因…）。</summary>
         public void SetStatus(string text)

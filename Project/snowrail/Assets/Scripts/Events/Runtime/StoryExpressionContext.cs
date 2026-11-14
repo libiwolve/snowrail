@@ -8,9 +8,11 @@
 //   slotCount     本模块的槽位总数
 //   pickedCount   本模块玩家放进去的牌数（回应里挑了几张）
 //   g.xxx         世界快照（区域/地形/时刻/手牌…，由外部注入，见 Global 委托）
+//   char.xxx      角色数值（health / satiety / hydration / bodyTemperature / spirit，同样走 Global）
 //
-// 【为什么不直接摸 WorldState】Model 层要能脱离 Core 单测；世界数据一律走
+// 【为什么不直接摸 WorldState / 角色】Model 层要能脱离 Core 单测；世界与角色数据一律走
 //   Global 委托进来，没接入的 key 返回 None（⇒ 条件不成立），也不会抛。
+//   ★ 委托收到的是**完整路径**（"g.region" / "char.satiety"），由 EventSystem.GlobalFact 按前缀分流。
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -41,11 +43,12 @@ namespace Snowrail.Events
 
             int dot = path.IndexOf('.');
 
-            // g.xxx —— 世界快照
-            if (path.StartsWith("g.", StringComparison.Ordinal))
+            // g.xxx（世界快照）/ char.xxx（角色数值）—— 都交给外部，传**完整路径**
+            if (path.StartsWith("g.", StringComparison.Ordinal)
+                || EventStateTargets.IsStateKey(path))
             {
                 if (_global == null) return false;
-                value = _global(path.Substring(2));
+                value = _global(path);
                 return value.Kind != ExprKind.None;
             }
 

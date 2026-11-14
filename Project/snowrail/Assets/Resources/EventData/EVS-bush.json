@@ -11,7 +11,7 @@
       "kind": "node",
       "label": "发现灌木丛",
       "card": "EVT-discover-bush",
-      "next": "DMD-bush-respond"
+      "exits": [ { "to": "DMD-bush-respond" } ]
     },
     {
       "id": "DMD-bush-respond",
@@ -23,7 +23,7 @@
       ],
       "exits": [
         { "to": "STL-bush", "label": "收集", "when": "slot0 == \"ACT-gather-bush\"" },
-        { "to": null, "label": "离开", "when": "slot0 == \"ACT-leave-bush\"" }
+        { "to": "END-end", "label": "离开" }
       ]
     },
     {
@@ -38,7 +38,7 @@
           "maxPick": 2
         }
       ],
-      "next": null
+      "exits": [ { "to": "END-end", "label": "结束" } ]
     }
   ]
 }

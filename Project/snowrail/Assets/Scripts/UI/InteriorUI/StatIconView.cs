@@ -4,7 +4,8 @@
 //
 //  ★ 四个部件（Inspector 里拖）：
 //      背景    _background   子节点 Background。常显；Button 的高亮打在它身上
-//      数值条  _bar          子节点 Bar。常显。fillAmount = 当前值 / _maxValue
+//      数值条  _bar          子节点 Bar。★ 常显（水位圆，竖切从下往上）；悬停时保留，
+//                            只是图标让位给数字。fillAmount = 当前值 / _maxValue
 //                            ★ 这个 Image 的 Type 要设成 Filled（横条 / 竖条 / 圆环都行）
 //      贴图    _art          子节点 Art。普通状态显示；颜色随数值（低于阈值变红）
 //      数字    _valueText    子节点 ValueText。★ 只有悬停时才显示
@@ -64,6 +65,12 @@ namespace Snowrail.UI
         [SerializeField] private Color _normalColor = Color.white;
         [SerializeField] private Color _lowColor = new Color(0.85f, 0.25f, 0.2f, 1f);
 
+        [Header("分档换图（贴图随数值换档）")]
+        [Tooltip("三档贴图：0 = 高档，1 = 中档，2 = 低档。留空 = 用 Art 上原本那张不动。")]
+        [SerializeField] private Sprite[] _artByStage = new Sprite[3];
+        [Tooltip("各档下界（比例），★ 必须从高到低，和 _artByStage 一一对应。默认 0.66 / 0.33 / 0。")]
+        [SerializeField] private float[] _stageThresholds = { 0.66f, 0.33f, 0f };
+
         [Header("悬停行为")]
         [Tooltip("悬停时是否把贴图藏起来（饥荒的做法：看数字时贴图让位）。")]
         [SerializeField] private bool _hideArtOnHover = true;
@@ -72,6 +79,9 @@ namespace Snowrail.UI
 
         /// <summary>当前显示的比例（0~1）。给别的表现脚本（呼吸灯 / 抖动）读。</summary>
         public float Ratio { get; private set; }
+
+        /// <summary>上一次贴的是第几档（-1 = 还没贴过）。</summary>
+        private int _stageIndex = -1;
 
         /// <summary>当前显示的原始数值。</summary>
         public float CurrentValue { get; private set; }
@@ -153,6 +163,8 @@ namespace Snowrail.UI
             if (_bar != null) _bar.fillAmount = Ratio;
             if (_valueText != null) _valueText.text = FormattedText;
 
+            ApplyStageSprite(Ratio);
+
             var tint = (_lowRatio > 0f && Ratio < _lowRatio) ? _lowColor : _normalColor;
             if (_art != null) _art.color = tint;
             if (_valueText != null) _valueText.color = tint;
@@ -165,6 +177,33 @@ namespace Snowrail.UI
         /// 想加"贴图按阶段换图 / 按阈值换色阶 / 低值抖动"，在这里做，别去动上面的数值来源。
         /// </summary>
         protected virtual void OnValueChanged(float value, float ratio) { }
+
+        /// <summary>按比例挑第几档贴图（从高到低找第一个满足的下界）。没配阈值返回 -1。</summary>
+        private int StageIndexOf(float ratio)
+        {
+            if (_artByStage == null || _stageThresholds == null) return -1;
+
+            int n = Mathf.Min(_artByStage.Length, _stageThresholds.Length);
+            for (int i = 0; i < n; i++)
+                if (ratio >= _stageThresholds[i]) return i;
+
+            return n - 1;
+        }
+
+        /// <summary>换档（档没变就不动 sprite，避免每帧重设）。</summary>
+        private void ApplyStageSprite(float ratio)
+        {
+            if (_art == null) return;
+
+            int index = StageIndexOf(ratio);
+            if (index < 0 || index == _stageIndex) return;
+
+            var sprite = _artByStage[index];
+            if (sprite == null) return;      // 这一档还没配图 → 保留当前图
+
+            _stageIndex = index;
+            _art.sprite = sprite;
+        }
 
         /// <summary>★ 唯一从 GameState 取数的地方。要加新数值就在这里加一个 case。</summary>
         protected virtual float ReadValue(CharacterState character)
