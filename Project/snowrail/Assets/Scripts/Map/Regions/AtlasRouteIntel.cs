@@ -24,8 +24,8 @@ namespace Snowrail.Map.Regions
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,int region,Transform parent){
             foreach(var report in plan.reports??Array.Empty<AtlasReport>()){
-                if(report.regionIndex!=region)continue;var go=UnityEngine.Object.Instantiate(profile.reports.shelter,parent);
-                go.name="旧养路记录亭 ["+report.id+"]";go.transform.SetPositionAndRotation(report.position,Quaternion.Euler(0,report.yaw,0));
+                if(report.regionIndex!=region)continue;var go=UnityEngine.Object.Instantiate(report.departureBoard?profile.reports.departureBoard:profile.reports.shelter,parent);
+                go.name=report.ObjectName+" ["+report.id+"]";go.transform.SetPositionAndRotation(report.position,Quaternion.Euler(0,report.yaw,0));
             }
         }
     }

@@ -41,7 +41,7 @@ namespace Snowrail.ArtTools.Regions
         }
         internal static void Capture(RegionAtlasWorld world,RegionAtlasPlan plan,Camera camera){
             if(plan.reports.Length==0)throw new InvalidOperationException("没有可安全摆放的养路记录亭。");
-            var report=plan.reports.FirstOrDefault(r=>world.initialRegions.Any(b=>b.index==r.regionIndex))??plan.reports[0];
+            var report=plan.reports.FirstOrDefault(r=>r.departureBoard)??plan.reports.FirstOrDefault(r=>world.initialRegions.Any(b=>b.index==r.regionIndex))??plan.reports[0];
             GameObject preview=null;
             if(!world.initialRegions.Any(b=>b.index==report.regionIndex)){
                 var field=new RegionAtlasField(plan,world.profile);preview=new GameObject("记录亭后续地区预览");
@@ -50,10 +50,28 @@ namespace Snowrail.ArtTools.Regions
             string folder="../../美术/地区远征-路况记录/"+plan.worldId;Directory.CreateDirectory(folder);
             var position=camera.transform.position;var rotation=camera.transform.rotation;float size=camera.orthographicSize;
             try{
-                RegionSceneCapture.Frame(camera,report.position,6);RegionSceneCapture.Capture(camera,Path.Combine(folder,"01-养路记录亭.png"));
+                if(report.departureBoard){
+                    var initial=world.initialRegions.Single(r=>r.index==report.regionIndex);
+                    Require(initial.visual.transform.Find(report.ObjectName+" ["+report.id+"]"),"发车点没有生成巡道交接牌实体");
+                    var focus=report.position+Vector3.up*.83f;camera.orthographic=true;camera.orthographicSize=2.6f;
+                    camera.transform.position=focus+Quaternion.Euler(0,report.yaw,0)*new Vector3(2,2.6f,5);
+                    camera.transform.LookAt(focus);RegionSceneCapture.Capture(camera,Path.Combine(folder,"01-巡道交接牌.png"));
+                }else{RegionSceneCapture.Frame(camera,report.position,6);RegionSceneCapture.Capture(camera,Path.Combine(folder,"01-养路记录亭.png"));}
                 RegionSceneCapture.Frame(camera,Vector3.Lerp(plan.legs[report.legIndex].fork,report.position,.5f),24);RegionSceneCapture.Capture(camera,Path.Combine(folder,"02-岔口前的线索.png"));
             }finally{camera.transform.SetPositionAndRotation(position,rotation);camera.orthographicSize=size;if(preview)UnityEngine.Object.DestroyImmediate(preview);}
             world.persist=false;world.Initialize();world.Memory.knownRoutes.Clear();
+            string departure="";
+            if(world.profile.reports.departureBoardEnabled&&world.profile.reports.preferBlockedRoute&&Enumerable.Range(0,3).Any(c=>plan.legs[0].End(c)==AtlasRouteEnd.BrokenTrack)){
+                Require(report.departureBoard&&report.legIndex==0&&plan.legs[0].End(report.choice)==AtlasRouteEnd.BrokenTrack,"首站交接牌缺失或写错线路");
+                var journey=UnityEngine.Object.FindObjectOfType<RegionAtlasJourney>();
+                float arc=journey.spacing*(journey.cars.Length-1)+journey.bogieHalf+1;
+                var head=AtlasRailGeometry.At(plan.legs[0].approach,arc);
+                Require(arc<plan.DecisionArcs(world.Memory.choices)[0]-8&&AtlasRouteIntel.Nearby(world,head,true,false)?.id==report.id,"首站无法在锁定选路前查阅");
+                Require(!world.KnowsRoute(0,report.choice)&&AtlasRouteIntel.Read(world,report.id,head,true,false),"发车位置读取失败或预先泄露");
+                Require(world.Memory.knownRoutes.Count==1&&world.KnowsRoute(0,report.choice),"发车牌泄露其他方向");
+                departure=$"departure={report.id}; center={report.centerCell}; rangeFromSpawn={Vector3.Distance(head,report.position):F2}; remainingBeforeChoiceLock={plan.DecisionArcs(world.Memory.choices)[0]-8-arc:F2}; singleEntry=PASS\n";
+                world.Memory.knownRoutes.Clear();
+            }
             foreach(var r in plan.reports){
                 Require(AtlasRouteIntel.Nearby(world,r.railPosition,true,false)?.id==r.id,"停车读取范围没有覆盖实际铁路");
                 Require(!AtlasRouteIntel.Read(world,r.id,r.railPosition,false,false),"行车中不应读取记录");
@@ -72,7 +90,7 @@ namespace Snowrail.ArtTools.Regions
             Require(area.Area.Places.Any(p=>p.PlaceId==plan.worldId+"/"+report.id),"探索快照缺记录亭");
             File.WriteAllText(Path.Combine(folder,"area.json"),area.ToJson(true));
             File.WriteAllText(Path.Combine(folder,"reports.txt"),string.Join("\n\n",plan.reports.Select(r=>r.id+" @ "+r.position+"\n"+AtlasRouteIntel.Text(plan,r))));
-            File.WriteAllText(Path.Combine(folder,"result.txt"),$"world={plan.worldId}; reportCount={plan.reports.Length}; PASS: paused/local/forward read gate, one-branch knowledge, repeat read, memory JSON, shared footprint and exploration context. No convoy run or NPC/occupation implementation.");
+            File.WriteAllText(Path.Combine(folder,"result.txt"),departure+$"world={plan.worldId}; reportCount={plan.reports.Length}; PASS: paused/local/forward read gate, one-branch knowledge, repeat read, memory JSON, shared footprint and exploration context. No convoy run or NPC/occupation implementation.");
         }
         static void Require(bool pass,string reason){if(!pass)throw new InvalidDataException(reason);}
     }

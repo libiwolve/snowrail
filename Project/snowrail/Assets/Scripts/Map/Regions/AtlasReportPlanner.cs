@@ -15,6 +15,10 @@ namespace Snowrail.Map.Regions
                 AtlasReport found=null;
                 // Search the approach before the fork, beyond the departure settlement's footprint.
                 float length=RegionAtlasPlan.Length(leg.approach);
+                if(li==0&&cfg.departureBoardEnabled&&leg.End(branch)==AtlasRouteEnd.BrokenTrack){
+                    var board=DepartureBoard(plan,field,cfg,leg,branch);
+                    if(board!=null){result.Add(board);continue;}
+                }
                 foreach(float beforeFork in new[]{9f,12f,6f,15f,18f,21f}){
                     float arc=Mathf.Max(0,length-beforeFork);
                     var at=AtlasRailGeometry.At(leg.approach,arc);var direction=(AtlasRailGeometry.At(leg.approach,arc+1)-at).normalized;
@@ -40,6 +44,36 @@ namespace Snowrail.Map.Regions
                 if(found!=null)result.Add(found);
             }
             return result.ToArray();
+        }
+        // Search original hexes alongside the departure track, without claiming the city's footprint.
+        static AtlasReport DepartureBoard(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int branch){
+            var length=RegionAtlasPlan.Length(leg.approach);var at=AtlasRailGeometry.At(leg.approach,length*.25f);
+            if(!plan.Coordinates(at,out int ri,out int cc,out int rr))return null;
+            var candidates=new List<(AtlasReport report,float score)>();
+            int span=Mathf.CeilToInt(cfg.readDistance/plan.hexRadius)+1;
+            for(int z=-span;z<=span;z++)for(int x=-span;x<=span;x++){
+                var p=plan.CellPosition(ri,cc+x,rr+z,0);
+                if(!plan.Coordinates(p,out int owner,out int col,out int row)||owner!=ri)continue;
+                float dist=AtlasTracePlanner.Horizontal(at,p);if(dist>cfg.readDistance||dist<3)continue;
+                var ids=new List<int>();float lo=float.PositiveInfinity,hi=float.NegativeInfinity;bool ok=true;
+                int reach=Mathf.CeilToInt(cfg.boardRadius/plan.hexRadius)+2;
+                for(int dz=-reach;dz<=reach&&ok;dz++)for(int dx=-reach;dx<=reach;dx++){
+                    var q=plan.CellPosition(ri,col+dx,row+dz,0);if(AtlasTracePlanner.Horizontal(p,q)>cfg.boardRadius+plan.hexRadius)continue;
+                    if(!plan.Coordinates(q,out int qi,out int qc,out int qr)||qi!=ri||field.RailDistance(q)<2.8f||plan.InRailGap(q)){ok=false;break;}
+                    var c=field.Sample(qi,qc,qr);
+                    if(c.water||!string.IsNullOrEmpty(c.siteId)||!string.IsNullOrEmpty(c.traceId)||!string.IsNullOrEmpty(c.impactId)||!string.IsNullOrEmpty(c.sanctuaryId)){ok=false;break;}
+                    lo=Mathf.Min(lo,c.height);hi=Mathf.Max(hi,c.height);
+                    ids.Add(CellId(qc,qr));
+                }
+                if(!ok||ids.Count==0||hi-lo>1.1f)continue;
+                p.y=(lo+hi)*.5f;if(Vector3.Distance(at,p)>cfg.readDistance)continue;
+                var look=at-p;look.y=0;
+                candidates.Add((new AtlasReport{id="departure-board-"+leg.id,siteId=leg.startSiteId,source="出发站 · 巡道班交接簿",
+                    departureBoard=true,legIndex=0,choice=branch,regionIndex=ri,centerCell=CellId(col,row),position=p,railPosition=at,
+                    yaw=Quaternion.LookRotation(look).eulerAngles.y,footprint=ids.OrderBy(i=>i).ToArray()},dist+2*(hi-lo)));
+            }
+            return candidates.OrderBy(c=>c.score).ThenBy(c=>c.report.centerCell).Select(c=>c.report).FirstOrDefault();
+            int CellId(int col,int row)=>(plan.regions[ri].z*plan.cellRows+row)*plan.regionColumns*plan.cellColumns+plan.regions[ri].x*plan.cellColumns+col;
         }
     }
 }
