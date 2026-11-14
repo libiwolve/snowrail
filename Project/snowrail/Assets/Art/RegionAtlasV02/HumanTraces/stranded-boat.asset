@@ -19,11 +19,12 @@ MonoBehaviour:
   - fishing-route
   - shore-cache
   condition: 3
+  minimumForest: 0.2
   priority: 3
-  uphillSearchRings: 3
+  useRemainingSpace: 0
   variants:
-  - {fileID: 230049069582237846, guid: e90a3590e2bd0054aa36607741b3fcfe, type: 3}
-  - {fileID: 4733083076698046085, guid: 57064c498b9e0444caebb06200b9bb1c, type: 3}
+  - {fileID: 1805053188495655487, guid: c1cc286d132a65f48a8d5323f7c8f35b, type: 3}
+  - {fileID: 7410627314733900140, guid: d97a32424854e6a40a0c30a3c25296a0, type: 3}
   radius: 5.4
   railDistance: {x: 8, y: 160}
   settlementDistance: {x: 27, y: 110}
@@ -31,6 +32,8 @@ MonoBehaviour:
   maximumFootprintRelief: 1.4
   minimumUphillRelief: 5
   minimumAltitude: 20
+  uphillSearchRings: 3
   maximumWaterDistance: 2
   maximumPerRegion: 1
   probability: 0.9
+  minimumRiverRadius: 2
