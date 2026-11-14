@@ -62,6 +62,10 @@ namespace Snowrail.Map.Regions
                         region=string.IsNullOrEmpty(fact.siteId)&&string.IsNullOrEmpty(fact.sanctuaryId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
                         placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:!string.IsNullOrEmpty(fact.impactId)?plan.worldId+"/"+fact.impactId:!string.IsNullOrEmpty(fact.reportId)?plan.worldId+"/"+fact.reportId:!string.IsNullOrEmpty(fact.routeDamageId)?plan.worldId+"/"+fact.routeDamageId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
+            foreach(var turnout in plan.turnouts??Array.Empty<AtlasTurnout>()){
+                var occupied=cells.FirstOrDefault(c=>c.cellId==turnout.centerCell);
+                if(occupied!=null&&string.IsNullOrEmpty(occupied.placeId))occupied.placeId=plan.worldId+"/"+turnout.id;
+            }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
             if(origin.hasWater)rejection|=PcgLocationRejection.Water;
@@ -70,6 +74,14 @@ namespace Snowrail.Map.Regions
             foreach(var direction in Directions)if(TryAddress(plan,q+direction.x,gr+direction.y,out int ri,out int c,out int r,out _))
                 if(Mathf.Abs(world.LoadFacts(ri).cells[r*plan.cellColumns+c].height-origin.mapLocalCenter.y)>plan.hexRadius)rejection|=PcgLocationRejection.GroundDiscontinuity;
             var places=new List<PlaceWire>();
+            foreach(var turnout in plan.turnouts??Array.Empty<AtlasTurnout>()){
+                var occupied=cells.FirstOrDefault(c=>c.cellId==turnout.centerCell);
+                if(occupied==null)continue;
+                var footprint=new[]{turnout.centerCell};
+                places.Add(new PlaceWire{placeId=plan.worldId+"/"+turnout.id,kind="rail-switch-stand",scale="Micro",
+                    designStatus="VisualRailEquipment",centerCell=turnout.centerCell,mapLocalCenter=turnout.position,
+                    routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint,proposedLivelihood=""});
+            }
             foreach(var site in plan.sites){string id=plan.worldId+"/"+site.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).OrderBy(c=>c).ToArray();
                 if(footprint.Length==0)continue;
                 plan.Coordinates(site.position,out int ri,out int c,out int r);int globalRow=plan.regions[ri].z*plan.cellRows+r,globalCol=plan.regions[ri].x*plan.cellColumns+c;

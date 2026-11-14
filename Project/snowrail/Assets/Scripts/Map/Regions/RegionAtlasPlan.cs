@@ -45,6 +45,7 @@ namespace Snowrail.Map.Regions
         public AtlasSettlementEdge[] settlementEdges=Array.Empty<AtlasSettlementEdge>();
         public AtlasTrace[] traces=Array.Empty<AtlasTrace>();
         public AtlasRouteDamage[] routeDamage=Array.Empty<AtlasRouteDamage>();
+        public AtlasTurnout[] turnouts=Array.Empty<AtlasTurnout>();
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
         public Vector3 CellPosition(int index,int col,int row,float height)
@@ -145,6 +146,7 @@ namespace Snowrail.Map.Regions
             plan.settlementEdges=AtlasSettlementEdges.Select(plan,p);
             // Grade unoccupied station margins after all fixed supports have been chosen.
             plan.stationShoulderRelief=p.nature.stationShoulderRelief;
+            plan.turnouts=AtlasTurnouts.Select(plan,p);
             return plan;
         }
     }

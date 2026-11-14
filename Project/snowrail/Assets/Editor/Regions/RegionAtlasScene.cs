@@ -50,6 +50,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.forest)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.scenery))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.scenery)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.bridges))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.bridges)).ToString();
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.turnouts))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.turnouts)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementArt)).ToString();
             // Saved combination references must participate immediately, even before the dependency cache refreshes.
             foreach(var rule in p.settlementArt.rules)foreach(var variant in rule.variants){
@@ -104,6 +105,7 @@ namespace Snowrail.ArtTools.Regions
             if(SceneryCapture.OnlyScenery){SceneryCapture.Capture(world,plan,camera);return;}
             if(ConfluenceTraceCapture.OnlyConfluence){ConfluenceTraceCapture.Capture(world,plan,camera);return;}
             if(BridgeSceneCapture.OnlyBridges){BridgeSceneCapture.Capture(world,plan,camera);return;}
+            if(TurnoutSceneArt.OnlyTurnouts){TurnoutSceneArt.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
@@ -176,6 +178,7 @@ namespace Snowrail.ArtTools.Regions
             if(!p.forest)p.forest=AssetDatabase.LoadAssetAtPath<AtlasForestProfile>(Art+"/Forest/Settings.asset");
             if(!p.scenery)p.scenery=AssetDatabase.LoadAssetAtPath<AtlasSceneryProfile>(Art+"/Scenery/Settings.asset");
             if(!p.bridges)p.bridges=AssetDatabase.LoadAssetAtPath<AtlasBridgeProfile>(Art+"/Bridges/Settings.asset");
+            if(!p.turnouts)p.turnouts=AssetDatabase.LoadAssetAtPath<AtlasTurnoutProfile>(Art+"/Turnouts/Settings.asset");
             if(!p.settlementArt)p.settlementArt=AssetDatabase.LoadAssetAtPath<AtlasSettlementArtProfile>(Art+"/SettlementArt/Settings.asset");
             if(!p.settlementEdges)p.settlementEdges=AssetDatabase.LoadAssetAtPath<AtlasSettlementEdgeProfile>(Art+"/SettlementEdges/Settings.asset");
             if(!p.impact)p.impact=AssetDatabase.LoadAssetAtPath<AtlasImpactProfile>(Art+"/Impact/Settings.asset");
