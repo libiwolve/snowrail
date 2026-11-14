@@ -53,6 +53,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.turnouts))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.turnouts)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.railEarthworks));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.linePoles))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.linePoles));
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.fallout))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.fallout));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.glacier))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.glacier)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementArt)).ToString();
             // Saved combination references must participate immediately, even before the dependency cache refreshes.
@@ -107,6 +108,7 @@ namespace Snowrail.ArtTools.Regions
             if(RegionSceneCapture.OnlyJourney){RegionSceneCapture.CaptureJourneyInScene();return;}
             if(FrozenReachCapture.OnlyReach){FrozenReachCapture.Capture(world,camera);return;}
             if(LinePoleCapture.OnlyPoles){LinePoleCapture.After(world,plan,camera);return;}
+            if(FalloutCapture.OnlyFallout){FalloutCapture.Capture(world,plan,camera);return;}
             if(MilitaryDispatchArt.Capturing){MilitaryDispatchArt.Capture(world,plan,camera);return;}
             if(ReportSceneCapture.OnlyReports){ReportSceneCapture.Capture(world,plan,camera);return;}
             if(SceneryCapture.OnlyScenery){SceneryCapture.Capture(world,plan,camera);return;}
@@ -195,6 +197,7 @@ namespace Snowrail.ArtTools.Regions
             if(!p.turnouts)p.turnouts=AssetDatabase.LoadAssetAtPath<AtlasTurnoutProfile>(Art+"/Turnouts/Settings.asset");
             if(!p.railEarthworks)p.railEarthworks=AssetDatabase.LoadAssetAtPath<AtlasRailEarthworkProfile>(Art+"/RailEarthworks.asset");
             if(!p.linePoles)p.linePoles=AssetDatabase.LoadAssetAtPath<AtlasLinePoleProfile>(Art+"/LinePoles.asset");
+            if(!p.fallout)p.fallout=AssetDatabase.LoadAssetAtPath<AtlasFalloutProfile>(Art+"/Fallout.asset");
             if(!p.settlementFringe)p.settlementFringe=AssetDatabase.LoadAssetAtPath<AtlasSettlementFringeProfile>(Art+"/SettlementFringe.asset");
             if(!p.glacier)p.glacier=AssetDatabase.LoadAssetAtPath<AtlasGlacierProfile>(Art+"/Glacier/Settings.asset");
             if(!p.settlementArt)p.settlementArt=AssetDatabase.LoadAssetAtPath<AtlasSettlementArtProfile>(Art+"/SettlementArt/Settings.asset");

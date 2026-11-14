@@ -42,6 +42,7 @@ namespace Snowrail.Map.Regions
             AtlasGlacierView.Build(plan,profile,data,field,root);
             AtlasSanctuaryView.Build(plan,profile,data.index,root);
             AtlasImpactView.Build(plan,profile,data.index,field,root);
+            AtlasFalloutView.Build(plan,profile,data.index,root);
             AtlasRouteIntel.Build(plan,profile,data.index,root);
             AtlasRouteDamageView.Build(plan,profile,data.index,field,root);
             AtlasSettlementEdges.Build(plan,profile,data.index,root);

@@ -26,6 +26,7 @@ namespace Snowrail.Map.Regions
         public AtlasBridgeProfile bridges;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
+        public AtlasFalloutProfile fallout;
         public AtlasRailEarthworkProfile railEarthworks;
         public AtlasSettlementArtProfile settlementArt;
         public AtlasSettlementEdgeProfile settlementEdges;
@@ -61,6 +62,7 @@ namespace Snowrail.Map.Regions
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
             if(!linePoles)throw new InvalidOperationException("缺少沿轨通信杆配置。");linePoles.Validate();
+            if(!fallout)throw new InvalidOperationException("缺少战后污染配置。");fallout.Validate();
             if(!railEarthworks)throw new InvalidOperationException("缺少铁路雪地净空配置。");railEarthworks.Validate();
             if(!settlementArt)throw new InvalidOperationException("缺少聚落生计外观配置。");settlementArt.Validate(this);
             if(!settlementEdges)throw new InvalidOperationException("缺少聚落旧损边缘配置。");settlementEdges.Validate();

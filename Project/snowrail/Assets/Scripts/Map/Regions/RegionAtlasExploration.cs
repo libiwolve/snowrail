@@ -54,9 +54,11 @@ namespace Snowrail.Map.Regions
                     var neighbours=new List<int>();foreach(var direction in Directions)
                         if(TryAddress(plan,q+dq+direction.x,gr+dr+direction.y,out _,out _,out _,out int ni))neighbours.Add(ni);
                     bool rail=world.Field.RailDistance(center)<1;
+                    var radiation=AtlasFalloutRules.Read(plan,center,fact.natureCell,fact.water,out var radiationSource,out _);
                     var resources=new List<PcgAreaResource>();for(int resource=0;resource<plan.nature.resourceIds.Length;resource++)if((fact.resources&(1<<resource))!=0)
                         resources.Add(new PcgAreaResource(plan.nature.resourceIds[resource],false,0));
                     cells.Add(new CellWire{cellId=id,q=q+dq,r=gr+dr,mapLocalCenter=center,hasWater=fact.water,isLake=fact.water&&!fact.river,isRiver=fact.river,
+                        radiationBand=radiation.ToString(),radiationSourceId=radiationSource,
                         baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
                         explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
                         region=string.IsNullOrEmpty(fact.siteId)&&string.IsNullOrEmpty(fact.sanctuaryId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
@@ -85,7 +87,7 @@ namespace Snowrail.Map.Regions
             foreach(var site in plan.sites){string id=plan.worldId+"/"+site.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).OrderBy(c=>c).ToArray();
                 if(footprint.Length==0)continue;
                 plan.Coordinates(site.position,out int ri,out int c,out int r);int globalRow=plan.regions[ri].z*plan.cellRows+r,globalCol=plan.regions[ri].x*plan.cellColumns+c;
-                places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
+                places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,designStatus=AtlasFalloutRules.Closure(plan,site.id)!=null?"SupplySuspendedByLocalFallout":"RegionalPrototype",centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
                     mapLocalCenter=site.position,routeConnected=false,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
             }
             foreach(var trace in plan.traces){
@@ -129,6 +131,11 @@ namespace Snowrail.Map.Regions
                 geographySeed=StableSeed(areaId),cellWidth=Mathf.Sqrt(3)*plan.hexRadius,requestedWorld=requested,groundWorld=new Vector3(requested.x,origin.mapLocalCenter.y,requested.z),
                 rejection=rejection.ToString(),cells=cells.OrderBy(c=>c.cellId).ToArray(),places=places.ToArray()};
             var area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));
+            if(plan.fallout!=null){
+                wire.radiationRevision=plan.worldId+"/fallout-v1";wire.radiationScope="static-local-fallout-and-water";
+                wire.unsupported=wire.unsupported.Where(s=>s!="radiation").Concat(new[]{"dynamicRadiationTransport","radiationDose","waterAndSupplyRequireAtlasFalloutContext"}).ToArray();
+                area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));
+            }
             context=PcgExplorationContext.Create(area,paperOrigin,forward,paperUnits,contentRevision,visitSeed);return true;
         }
         static int StableSeed(string text){unchecked{uint h=2166136261;foreach(char c in text)h=(h^c)*16777619;return (int)(h&0x7fffffff);}}
