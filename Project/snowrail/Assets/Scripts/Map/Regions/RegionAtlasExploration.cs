@@ -60,7 +60,7 @@ namespace Snowrail.Map.Regions
                         baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
                         explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
                         region=string.IsNullOrEmpty(fact.siteId)&&string.IsNullOrEmpty(fact.sanctuaryId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
-                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:!string.IsNullOrEmpty(fact.impactId)?plan.worldId+"/"+fact.impactId:!string.IsNullOrEmpty(fact.reportId)?plan.worldId+"/"+fact.reportId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
+                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:!string.IsNullOrEmpty(fact.impactId)?plan.worldId+"/"+fact.impactId:!string.IsNullOrEmpty(fact.reportId)?plan.worldId+"/"+fact.reportId:!string.IsNullOrEmpty(fact.routeDamageId)?plan.worldId+"/"+fact.routeDamageId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
@@ -106,6 +106,12 @@ namespace Snowrail.Map.Regions
                     proposedLivelihood="route-information",centerCell=s.centerCell,mapLocalCenter=s.position,routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
             }
             string areaId=plan.worldId+":"+centerId+":hex-radius-"+radius;
+            foreach(var d in plan.routeDamage??Array.Empty<AtlasRouteDamage>()){
+                string id=plan.worldId+"/"+d.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
+                if(footprint.Length>0)places.Add(new PlaceWire{placeId=id,kind="rail-damage",scale="Micro",designStatus="AuthoredDamageAtExistingRailClosure",
+                    proposedLivelihood="",centerCell=d.centerCell,mapLocalCenter=d.position,routeConnected=true,footprintCellsInArea=footprint,
+                    associatedCellsInArea=cells.Where(c=>Array.BinarySearch(d.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
+            }
             var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v1",
                 routeRevision=plan.worldId+"/rails-v1",stopRevision="unavailable",centerCell=centerId,radiusCells=radius,missingCellCount=1+3*radius*(radius+1)-cells.Count,
                 geographySeed=StableSeed(areaId),cellWidth=Mathf.Sqrt(3)*plan.hexRadius,requestedWorld=requested,groundWorld=new Vector3(requested.x,origin.mapLocalCenter.y,requested.z),

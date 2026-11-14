@@ -13,6 +13,7 @@ namespace Snowrail.Map.Regions
         public RegionExpeditionProfile landscape;
         public CompactSiteProfile city,town,village,dwelling;
         public RegionRouteRules routeRules;
+        public AtlasRouteDamageProfile routeDamage;
         public AtlasNatureProfile nature;
         public AtlasTraceProfile traces;
         public AtlasSpringProfile spring;
@@ -37,6 +38,7 @@ namespace Snowrail.Map.Regions
         public void Validate()
         {
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
+            if(!routeDamage)throw new InvalidOperationException("缺少断路现场外观配置。");routeDamage.Validate();
             if(!landscape||regionColumns<2||regionRows<2||regionColumns>8||regionRows>8||regionColumns%2!=0||regionRows%2!=0||landscape.rows%2!=0)throw new InvalidOperationException("地区网格宽高须为2–8的偶数，且六边地区行数须为偶数。");
             if(prepareRadius<1||prepareRadius>2||typicalStopSeconds<120||typicalStopSeconds>180)throw new InvalidOperationException("邻区准备范围须为1–2，普通站间校准时长须为120–180秒。");
             if(!traces)throw new InvalidOperationException("缺少人为痕迹配置；关闭该层请取消配置内的启用选项。");traces.Validate();

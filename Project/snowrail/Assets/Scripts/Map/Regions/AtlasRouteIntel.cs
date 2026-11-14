@@ -17,7 +17,8 @@ namespace Snowrail.Map.Regions
         }
         public static string Text(RegionAtlasPlan plan,AtlasReport report){
             var leg=plan.legs[report.legIndex];string name=report.choice==0?leg.northLabel:report.choice==1?leg.southLabel:leg.spurLabel;
-            string content=leg.End(report.choice)==AtlasRouteEnd.BrokenTrack?"记录注明：前方铁轨损毁，不能穿越，驶入后需原路折返。":
+            var damage=AtlasRouteDamagePlanner.Find(plan,report.legIndex,report.choice);
+            string content=leg.End(report.choice)==AtlasRouteEnd.BrokenTrack?"记录注明："+(damage?.Summary??"前方铁轨损毁")+"，不能穿越，驶入后需原路折返。":
                 leg.End(report.choice)==AtlasRouteEnd.Terminus?"记录注明：这条线止于旧货场，不能由此进入下一个地区。":"记录注明：这条线可连接下一个地区。";
             return report.source+" · "+name+"\n"+content+"其余方向没有记录。";
         }

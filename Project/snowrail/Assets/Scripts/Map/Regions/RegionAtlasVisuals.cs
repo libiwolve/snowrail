@@ -36,6 +36,7 @@ namespace Snowrail.Map.Regions
             AtlasSanctuaryView.Build(plan,profile,data.index,root);
             AtlasImpactView.Build(plan,profile,data.index,field,root);
             AtlasRouteIntel.Build(plan,profile,data.index,root);
+            AtlasRouteDamageView.Build(plan,profile,data.index,field,root);
             AtlasSettlementEdges.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
@@ -71,6 +72,7 @@ namespace Snowrail.Map.Regions
                     wood.Box(end+Vector3.up*.4f,new Vector3(1.7f,.2f,.2f),rotation);
                     foreach(float x in new[]{-.6f,.6f})wood.Box(end+rotation*new Vector3(x,.3f,0),new Vector3(.16f,.6f,.2f),rotation);}
                 for(int choice=0;choice<3;choice++){float arc=leg.BreakArc(choice);if(arc<0)continue;var line=leg.Branch(choice);
+                    if(Array.Exists(plan.routeDamage??Array.Empty<AtlasRouteDamage>(),d=>plan.legs[d.legIndex]==leg&&d.choice==choice))continue;
                     var center=AtlasRailGeometry.At(line,arc);if(!Owner(plan,index,center))continue;
                     var tangent=(AtlasRailGeometry.At(line,arc+1)-AtlasRailGeometry.At(line,arc-1)).normalized;var rotation=Quaternion.LookRotation(tangent);
                     for(int i=0;i<6;i++){var p=center+rotation*new Vector3((i%2==0?-1:1)*1.3f,-3.6f,(i-2.5f)*1.7f);

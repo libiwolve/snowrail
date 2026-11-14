@@ -47,6 +47,9 @@ namespace Snowrail.Map.Regions
             bool gap=plan.InRailGap(p);if(gap){height-=4;water=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
             int globalCell=gr*plan.regionColumns*plan.cellColumns+gc;string traceId="";
+            string routeDamageId="";
+            foreach(var damage in plan.routeDamage??Array.Empty<AtlasRouteDamage>())
+                if(Array.BinarySearch(damage.footprint,globalCell)>=0){routeDamageId=damage.id;break;}
             foreach(var trace in plan.traces){
                 if(trace.regionIndex==index && AtlasTracePlanner.Horizontal(trace.position,p)<=trace.radius+plan.hexRadius &&
                     Array.BinarySearch(trace.footprintCells,globalCell)>=0){
@@ -83,7 +86,7 @@ namespace Snowrail.Map.Regions
                 reportId=report.id;clear=true;height=report.position.y;break;
             }
             // Region detail inherits water, resource potential and settlement identity from the saved whole-world facts.
-            return new RegionCell{column=col,row=row,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
+            return new RegionCell{column=col,row=row,routeDamageId=routeDamageId,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
                 natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=warm?0:source.ice,terrain=!string.IsNullOrEmpty(impactId)||sanctuaryRidge?0:bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
                 tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<Mathf.Clamp01(profile.landscape.forestChance*source.forest*profile.forest.Density(profile.nature.biome,source.biome))};
         }

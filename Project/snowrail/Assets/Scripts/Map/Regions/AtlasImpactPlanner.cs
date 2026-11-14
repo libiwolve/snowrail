@@ -49,8 +49,8 @@ namespace Snowrail.Map.Regions
                     float bowl=top-cfg.depth+cfg.depth*Mathf.Pow(Mathf.Clamp01(d/cfg.radius),1.8f);
                     float y=d<cfg.radius?Mathf.Min(v.old,bowl):v.old;
                     y+=rim;
-                    // Preserve approach grade outside the actual blast rim.
-                    if(d>cfg.radius+2&&freshField.RailDistance(v.point,out float rail)<2.5f)y=rail-.65f;
+                    // Keep retained track visible up to the actual gap; the blast rim must not bury the approach.
+                    if(freshField.RailDistance(v.point,out float rail)<2.5f)y=Mathf.Min(y,rail-(plan.InRailGap(v.point)?2f:.65f));
                     return y;
                 }).ToArray();
                 var right=Vector3.Cross(Vector3.up,forward);var baseP=p+right*(cfg.radius-1);baseP.y=top;

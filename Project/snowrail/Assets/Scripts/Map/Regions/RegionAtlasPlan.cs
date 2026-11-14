@@ -42,6 +42,7 @@ namespace Snowrail.Map.Regions
         public AtlasReport[] reports=Array.Empty<AtlasReport>();
         public AtlasSettlementEdge[] settlementEdges=Array.Empty<AtlasSettlementEdge>();
         public AtlasTrace[] traces=Array.Empty<AtlasTrace>();
+        public AtlasRouteDamage[] routeDamage=Array.Empty<AtlasRouteDamage>();
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
         public Vector3 CellPosition(int index,int col,int row,float height)
@@ -138,6 +139,7 @@ namespace Snowrail.Map.Regions
             plan.springs=AtlasSpringPlanner.Select(plan,p);
             plan.sanctuaries=AtlasSanctuaryPlanner.Select(plan,p);
             plan.impacts=AtlasImpactPlanner.Select(plan,p);
+            plan.routeDamage=AtlasRouteDamagePlanner.Select(plan);
             plan.reports=AtlasReportPlanner.Select(plan,p);
             plan.settlementEdges=AtlasSettlementEdges.Select(plan,p);
             return plan;
