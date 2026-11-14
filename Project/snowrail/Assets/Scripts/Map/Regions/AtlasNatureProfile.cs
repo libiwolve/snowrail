@@ -19,6 +19,10 @@ namespace Snowrail.Map.Regions
         [Tooltip("湖面单位面积的综合渗漏/蒸发损失，和补给使用相同生成尺度。")]
         public float lakeLoss=4;
         public int minimumLakeCells=6;
+        [Tooltip("按全图汇流量的对数比例下切地形，之后重算汇流。单位为沙盘长度。")]
+        public float maximumIncision=3.6f;
+        [Tooltip("河源至干流的半宽，以及两岸削坡的过渡宽度（沙盘长度）。")]
+        public float headwaterRadius=.95f, mainRiverRadius=3.6f, bankReach=4;
         public PcgClimateSettings climate;public PcgBiomeSettings biome;
         public PcgResourceSettings resources;public PcgSettlementSettings settlement;
         [Tooltip("供养查询半径（粗格）；不是资源掉落量或人口模拟。")]
@@ -29,7 +33,7 @@ namespace Snowrail.Map.Regions
         public int sitesPerDistrict=5;
         public float citySupport=.65f,townSupport=.56f,villageSupport=.55f;
         public void Validate(RegionAtlasProfile p)
-        {if(cellStride<2||p.landscape.columns%cellStride!=0||p.landscape.rows%cellStride!=0||!climate||!biome||!resources||!settlement||!resources.applyOnLoad||resources.resources.Length==0||supportRadius<1||sitesPerDistrict<3||relief<=0||runoffSupply<0||glacierMeltSupply<0||riverCatchment<=0||lakeBasinDepth<=basinDepth||lakeBasinCells<minimumLakeCells||precipitationThreshold<0||precipitationThreshold>=1||lakeLoss<=0||minimumLakeCells<1)
+        {if(cellStride<2||p.landscape.columns%cellStride!=0||p.landscape.rows%cellStride!=0||!climate||!biome||!resources||!settlement||!resources.applyOnLoad||resources.resources.Length==0||supportRadius<1||sitesPerDistrict<3||relief<=0||runoffSupply<0||glacierMeltSupply<0||riverCatchment<=0||lakeBasinDepth<=basinDepth||lakeBasinCells<minimumLakeCells||precipitationThreshold<0||precipitationThreshold>=1||lakeLoss<=0||maximumIncision<0||headwaterRadius<=0||mainRiverRadius<headwaterRadius||bankReach<=0||minimumLakeCells<1)
             throw new InvalidOperationException("自然框架配置缺失，或粗格尺度不能整除地区。需要明确配置气候、群落、资源和宜居规则。");}
     }
     [Serializable] public sealed class AtlasNaturalCell
@@ -38,7 +42,7 @@ namespace Snowrail.Map.Regions
         public Vector3 position;
         public float bed,waterLevel,flow,moisture,forest,geothermal,slope,suitability,support;
         public float lakeSurface,lakeSupply,lakeCapacityArea;
-        public float precipitation, rainRunoff, glacierMelt, glacierCover, channelWidth;
+        public float precipitation, rainRunoff, glacierMelt, glacierCover, channelWidth, channelDepth, originalBed;
         public bool lake,river;
         public int[] neighbours;
         public bool Wet=>lake||river;

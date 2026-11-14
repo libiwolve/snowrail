@@ -11,6 +11,7 @@ namespace Snowrail.Map.Regions
         public string siteId;
         public int natureCell,resources,resourceAmount,biome,ice,terrain;
         public bool river;
+        public float groundHeight; // Solid riverbed under the independently rendered ice or water.
     }
     [Serializable] public sealed class ExpeditionRegion
     {

@@ -12,26 +12,27 @@ namespace Snowrail.Map.Regions
         public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var region=plan.regions[data.index];var art=profile.landscape;
-            for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var lakeSnow=new AtlasMesh();
+            for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var lakeSnow=new AtlasMesh();var riverBed=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
                     var cell=data.cells[row*plan.cellColumns+col];var center=plan.CellPosition(data.index,col,row,cell.height);var corners=new Vector3[6];
                     for(int k=0;k<6;k++){float angle=(30+k*60)*Mathf.Deg2Rad;corners[k]=center+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*plan.hexRadius;}
                     for(int k=0;k<6;k++){int n=(k+1)%6;(cell.water?(cell.frozen?water:openWater):top).Triangle(center,corners[n],corners[k]);
                         var sample=center+((corners[k]+corners[n])*.5f-center).normalized*(Mathf.Sqrt(3)*plan.hexRadius);
-                        float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr))height=ni==data.index?data.cells[nr*plan.cellColumns+nc].height:field.Sample(ni,nc,nr).height;
-                        if(height<cell.height-.001f){var a=corners[k];var b=corners[n];var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
+                        float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr))height=(ni==data.index?data.cells[nr*plan.cellColumns+nc]:field.Sample(ni,nc,nr)).groundHeight;
+                        if(cell.water){var offset=Vector3.up*(cell.groundHeight-cell.height);riverBed.Triangle(center+offset,corners[n]+offset,corners[k]+offset);}
+                        if(height<cell.groundHeight-.001f){var a=corners[k];var b=corners[n];a.y=b.y=cell.groundHeight;var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
                     if(cell.frozen&&!cell.river){float patch=Mathf.PerlinNoise(center.x*.12f+13,center.z*.12f+31);
                         if(patch>.45f){float scale=Mathf.Clamp01((patch-.4f)*2.8f);var snowCenter=center+Vector3.up*.012f;
                             for(int k=0;k<6;k++)lakeSnow.Triangle(snowCenter,snowCenter+(corners[(k+1)%6]-center)*scale,snowCenter+(corners[k]-center)*scale);}}
                 }
-                top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
+                riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
-            Rails(plan,profile,data.index,root);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);yield return null;
+            Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){Forest(plan,profile,data,first,root);yield return null;}
         }
         static bool Owner(RegionAtlasPlan p,int index,Vector3 position)=>p.Coordinates(position,out int found,out _,out _)&&found==index;
-        static void Rails(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root)
+        static void Rails(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root,RegionAtlasField fieldForPiers)
         {
             var bed=new AtlasMesh();var steel=new AtlasMesh();var ties=new AtlasMesh();var poles=new AtlasMesh();var piers=new AtlasMesh();
             foreach(var points in plan.RailLines()){
@@ -45,7 +46,7 @@ namespace Snowrail.Map.Regions
                 }
                 var spline=new TrainRailSpline(points,1,1,0,0,0);
                 for(float arc=0;arc<spline.Length;arc+=5){spline.Sample(arc,out var p,out var tangent);if(!Owner(plan,index,p)||plan.InRailGap(p))continue;
-                    var source=plan.nature.At(p);if(source.Wet){float bottom=source.bed-.4f;float height=Mathf.Max(.3f,p.y-bottom);piers.Box(new Vector3(p.x,bottom+height*.5f,p.z),new Vector3(.4f,height,.4f),Quaternion.identity);}}
+                    var source=plan.nature.At(p);if(source.Wet){float bottom=source.bed-.4f;if(plan.Coordinates(p,out var ri,out var col,out var row))bottom=fieldForPiers.Sample(ri,col,row).groundHeight-.4f;float height=Mathf.Max(.3f,p.y-bottom);piers.Box(new Vector3(p.x,bottom+height*.5f,p.z),new Vector3(.4f,height,.4f),Quaternion.identity);}}
                 for(float arc=0;arc<spline.Length;arc+=1.1f){spline.Sample(arc,out var p,out var tangent);if(Owner(plan,index,p)&&!plan.InRailGap(p))ties.Box(p+Vector3.up*.025f,new Vector3(1.12f,.04f,.16f),Quaternion.LookRotation(tangent));}
                 for(float arc=14;arc<spline.Length;arc+=22){spline.Sample(arc,out var p,out var tangent);if(!Owner(plan,index,p)||plan.InRailGap(p))continue;p+=Vector3.Cross(Vector3.up,tangent).normalized*2.1f;
                     poles.Box(p+Vector3.up*1.65f,new Vector3(.12f,3.3f,.12f),Quaternion.identity);poles.Box(p+Vector3.up*3,new Vector3(1,.1f,.12f),Quaternion.LookRotation(tangent));}

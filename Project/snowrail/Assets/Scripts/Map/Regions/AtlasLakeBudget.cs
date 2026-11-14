@@ -9,8 +9,45 @@ namespace Snowrail.Map.Regions
     {
         public static void Apply(AtlasNaturalCell[] cells, AtlasNatureProfile rules)
         {
-            var sinkSpill = new Dictionary<int,float>();
-            var owner = new int[cells.Length];
+            // v22: accumulate flow, incise the real elevation field, then reroute on the cut terrain.
+            var owner=new int[cells.Length];
+            Trace(cells,rules,owner,out _);
+            float peak=rules.riverCatchment;
+            foreach(var c in cells) peak=Mathf.Max(peak,c.flow);
+            foreach(var c in cells)
+            {
+                c.originalBed=c.bed;
+                if(c.flow>=rules.riverCatchment)
+                    c.bed-=rules.maximumIncision*Mathf.Log(1+c.flow)/Mathf.Log(1+peak);
+                c.position.y=c.bed;
+            }
+            var order=Trace(cells,rules,owner,out var sinkSpill);
+            foreach(var sink in sinkSpill) FillLake(cells,owner,sink.Key,sink.Value,rules);
+
+            // Cut drainage through shallow sills; the river surface cannot climb downstream.
+            for(int k=order.Count-1;k>=0;k--)
+            {
+                var c=cells[order[k]];
+                c.river=!c.lake && c.flow>=rules.riverCatchment;
+                if(!c.river) continue;
+                float scale=Mathf.Log(1+c.flow/rules.riverCatchment)/Mathf.Log(1+peak/rules.riverCatchment);
+                c.channelWidth=Mathf.Lerp(rules.headwaterRadius,rules.mainRiverRadius,Mathf.Clamp01(scale));
+                c.channelDepth=Mathf.Lerp(.22f,1.2f,Mathf.Clamp01(scale));
+                c.position.y=Mathf.Min(c.position.y,c.bed-.12f);
+                if(c.downstream<0) continue;
+                var next=cells[c.downstream];
+                if(!next.lake) next.position.y=Mathf.Min(next.position.y,c.position.y);
+            }
+            foreach(int i in order)
+            {
+                var c=cells[i];
+                if(c.river && c.downstream>=0) c.position.y=Mathf.Max(c.position.y,cells[c.downstream].position.y);
+            }
+        }
+
+        static List<int> Trace(AtlasNaturalCell[] cells,AtlasNatureProfile rules,int[] owner,out Dictionary<int,float> sinkSpill)
+        {
+            sinkSpill = new Dictionary<int,float>();
             Drain(cells, sinkSpill, owner);
             var visited = new bool[cells.Length];
             var basin = new List<int>();
@@ -42,25 +79,7 @@ namespace Snowrail.Map.Regions
                 var c=cells[order[k]];
                 if(c.downstream>=0) cells[c.downstream].flow+=c.flow;
             }
-            foreach(var sink in sinkSpill) FillLake(cells,owner,sink.Key,sink.Value,rules);
-
-            // Cut drainage through shallow sills; the river surface cannot climb downstream.
-            for(int k=order.Count-1;k>=0;k--)
-            {
-                var c=cells[order[k]];
-                c.river=!c.lake && c.flow>=rules.riverCatchment;
-                if(!c.river) continue;
-                c.channelWidth=Mathf.Clamp(1.25f+.48f*Mathf.Log(c.flow/rules.riverCatchment,2),1.25f,3.1f);
-                c.position.y=Mathf.Min(c.position.y,c.bed-.12f);
-                if(c.downstream<0) continue;
-                var next=cells[c.downstream];
-                if(!next.lake) next.position.y=Mathf.Min(next.position.y,c.position.y);
-            }
-            foreach(int i in order)
-            {
-                var c=cells[i];
-                if(c.river && c.downstream>=0) c.position.y=Mathf.Max(c.position.y,cells[c.downstream].position.y);
-            }
+            return order;
         }
 
         static List<int> Drain(AtlasNaturalCell[] cells, Dictionary<int,float> sinks,int[] owner)

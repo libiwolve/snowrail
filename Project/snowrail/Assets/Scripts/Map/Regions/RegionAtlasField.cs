@@ -27,7 +27,9 @@ namespace Snowrail.Map.Regions
         public RegionCell Sample(int index,int col,int row)
         {
             var region=plan.regions[index];var p=plan.CellPosition(index,col,row,0);var source=plan.nature.At(p);
-            float rail=RailDistance(p,out float railHeight),height=plan.nature.Height(p);bool river=Channel(source,p,out float channelY);
+            float rail=RailDistance(p,out float railHeight),height=plan.nature.Height(p);var section=Channel(source,p);
+            bool river=!source.lake && section.distance<=section.width;
+            if(river&&!source.river) source=plan.nature.cells[section.sourceId];
             bool water=source.lake||river;
             bool bank=source.river&&!water;
             AtlasSite site=null;
@@ -37,33 +39,39 @@ namespace Snowrail.Map.Regions
                 foreach(var s in plan.sites){float distance=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(s.position.x,s.position.z));
                     if(distance<s.radius+1)site=s;
                     if(distance<s.radius+6)height=Mathf.Lerp(s.position.y,height,Mathf.SmoothStep(0,1,(distance-s.radius-1)/5));}
-            }else height=source.lake?source.lakeSurface:channelY;
+                if(site==null && section.distance<section.width+profile.nature.bankReach){
+                    float t=Mathf.SmoothStep(0,1,(section.distance-section.width)/profile.nature.bankReach);
+                    height=Mathf.Lerp(Mathf.Min(height,section.surface+.12f),height,t);
+                }
+            }else height=source.lake?source.lakeSurface:section.surface;
             bool gap=plan.InRailGap(p);if(gap){height-=4;water=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
             // Region detail inherits water, resource potential and settlement identity from the saved whole-world facts.
-            return new RegionCell{column=col,row=row,height=height,water=water,frozen=water&&source.ice>=2,river=water&&source.river,moisture=source.moisture,
+            return new RegionCell{column=col,row=row,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,frozen=water&&source.ice>=2,river=water&&river,moisture=source.moisture,
                 natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=source.ice,terrain=bank?1:source.terrain,siteId=site?.id??"",
                 tree=!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*source.forest};
         }
         // Both the sandbox and the exploration handoff sample the same channel raster.
-        bool Channel(AtlasNaturalCell cell,Vector3 p,out float height)
+        struct CrossSection {public float distance,width,surface,floor;public int sourceId;}
+        CrossSection Channel(AtlasNaturalCell cell,Vector3 p)
         {
-            height=cell.position.y;
-            if(!cell.river) return false;
-            float best=float.PositiveInfinity, y=height;
-            if(cell.downstream>=0) Segment(cell,plan.nature.cells[cell.downstream]);
-            foreach(int j in cell.neighbours){
-                var from=plan.nature.cells[j];
-                if(from.downstream==cell.id && (from.river||from.lake)) Segment(from,cell);
-            }
-            height=y;return best<=1;
-            void Segment(AtlasNaturalCell a,AtlasNaturalCell b){
+            var hit=new CrossSection{distance=float.PositiveInfinity};float best=float.PositiveInfinity;
+            Probe(cell);
+            foreach(int j in cell.neighbours) Probe(plan.nature.cells[j]);
+            return hit;
+            void Probe(AtlasNaturalCell a){
+                if(!a.river || a.downstream<0) return;
+                var b=plan.nature.cells[a.downstream];
                 var delta=new Vector2(b.position.x-a.position.x,b.position.z-a.position.z);
                 var offset=new Vector2(p.x-a.position.x,p.z-a.position.z);
                 float t=Mathf.Clamp01(Vector2.Dot(offset,delta)/Mathf.Max(.001f,delta.sqrMagnitude));
-                float width=Mathf.Lerp(a.river?a.channelWidth:cell.channelWidth,b.river?b.channelWidth:cell.channelWidth,t);
-                float d=(offset-t*delta).sqrMagnitude/(width*width);
-                if(d<best){best=d;y=Mathf.Lerp(a.position.y,b.position.y,t);}
+                float width=Mathf.Lerp(a.channelWidth,b.river?b.channelWidth:a.channelWidth,t);
+                float distance=(offset-t*delta).magnitude;
+                float edge=distance-width;if(edge>=best) return;
+                best=edge;float surface=Mathf.Lerp(a.position.y,b.position.y,t);
+                float depth=Mathf.Lerp(a.channelDepth,b.river?b.channelDepth:a.channelDepth,t);
+                float u=Mathf.Clamp01(distance/width);
+                hit=new CrossSection{distance=distance,width=width,surface=surface,floor=surface-depth*(1-.85f*u*u),sourceId=t>.5f&&b.river?b.id:a.id};
             }
         }
         public float HeightAt(Vector3 p)
