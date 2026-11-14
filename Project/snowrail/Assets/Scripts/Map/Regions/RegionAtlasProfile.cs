@@ -1,0 +1,31 @@
+using System;
+using UnityEngine;
+
+namespace Snowrail.Map.Regions
+{
+    [CreateAssetMenu(menuName="Snowrail/地区远征/远征骨架与地区配方")]
+    public sealed class RegionAtlasProfile : ScriptableObject
+    {
+        public const int Version=1;
+        public int seed=20261114;
+        [Tooltip("地区按2×2组成一个有绕行和汇合的路段；世界宽高须为偶数。")]
+        [Range(2,8)] public int regionColumns=4,regionRows=4;
+        public RegionExpeditionProfile landscape;
+        public CompactSiteProfile city,town,village,dwelling;
+        [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
+        [Range(1,2)] public int prepareRadius=1;
+        [Min(0)] public float entryDistance=18;
+        [Range(120,180)] public float typicalStopSeconds=150;
+        public bool discoveryFog=true;
+        public float Width=>landscape.Width;
+        public float Depth=>landscape.Depth;
+        public CompactSiteProfile Template(string scale)
+        {switch(scale){case "City":return city;case "Town":return town;case "Village":return village;case "Dwelling":return dwelling;default:throw new ArgumentException("Unknown settlement scale "+scale);}}
+        public void Validate()
+        {
+            if(!landscape||regionColumns<2||regionRows<2||regionColumns>8||regionRows>8||regionColumns%2!=0||regionRows%2!=0||landscape.rows%2!=0)throw new InvalidOperationException("地区网格宽高须为2–8的偶数，且六边地区行数须为偶数。");
+            if(prepareRadius<1||prepareRadius>2||typicalStopSeconds<120||typicalStopSeconds>180)throw new InvalidOperationException("邻区准备范围须为1–2，普通站间校准时长须为120–180秒。");
+            landscape.Validate();foreach(var s in new[]{city,town,village,dwelling}){if(!s)throw new InvalidOperationException("四级微缩聚落模板不完整。");s.Validate();}
+        }
+    }
+}

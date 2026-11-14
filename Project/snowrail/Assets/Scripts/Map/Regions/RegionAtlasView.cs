@@ -1,0 +1,63 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+namespace Snowrail.Map.Regions
+{
+    public sealed class RegionAtlasView : MonoBehaviour
+    {
+        public RegionAtlasJourney journey;public Camera mapCamera,windowCamera;
+        public bool overview=true,follow=true,atlasOpen;public float nearSize=23;
+        Vector3 focus;GUIStyle label,button,small;
+        void LateUpdate()
+        {
+            if(!journey||journey.world.Plan==null)return;
+#if ENABLE_INPUT_SYSTEM
+            if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f){overview=false;nearSize=Mathf.Clamp(nearSize-Mouse.current.scroll.ReadValue().y*.03f,9,120);}
+            if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+                if(k.homeKey.wasPressedThisFrame){overview=false;follow=true;}
+                var move=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
+                if(move.sqrMagnitude>0){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
+#endif
+            var plan=journey.world.Plan;
+            if(overview){var region=plan.regions[journey.world.CurrentRegion];int x=region.x/2*2,z=region.z/2*2;
+                focus=new Vector3((x+1)*plan.Width,4,(z+1)*plan.Depth);mapCamera.orthographicSize=Mathf.Max(plan.Width/mapCamera.aspect,plan.Depth*.87f)*1.08f;}
+            else{if(follow)focus=journey.cars[0].position;mapCamera.orthographicSize=nearSize;}
+            mapCamera.transform.position=focus+new Vector3(0,1.5f,-1).normalized*mapCamera.orthographicSize*3;mapCamera.transform.LookAt(focus);
+            var car=journey.cars[0];windowCamera.transform.position=car.position+Vector3.up*.88f+car.right*.3f;windowCamera.transform.rotation=Quaternion.LookRotation((car.forward+car.right*.65f+Vector3.down*.04f).normalized);
+        }
+        void OnGUI()
+        {
+            if(!journey||journey.world.Memory==null)return;
+            if(label==null){var f=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);label=new GUIStyle(GUI.skin.label){font=f,fontSize=18,wordWrap=true};button=new GUIStyle(GUI.skin.button){font=f,fontSize=18};small=new GUIStyle(label){fontSize=15};}
+            var world=journey.world;
+            GUI.Box(new Rect(12,12,405,260),GUIContent.none);GUILayout.BeginArea(new Rect(25,20,380,245));
+            GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
+            int decision=journey.NextDecision;
+            if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);GUILayout.BeginHorizontal();
+                if(GUILayout.Button((world.Memory.choices[decision]?"✓ ":"")+"林镇方向",button))journey.Choose(decision,true);
+                if(GUILayout.Button((!world.Memory.choices[decision]?"✓ ":"")+"矿村方向",button))journey.Choose(decision,false);GUILayout.EndHorizontal();}
+            else GUILayout.Label(journey.Returning?"沿已选择的路线返回":"按计划继续前进",small);
+            GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
+            if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
+            if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
+            if(journey.Convoy&&journey.Convoy.Stopped&&GUILayout.Button("原路返回",button))journey.ReverseAtTerminal();
+            GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图",small);
+            bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
+            if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
+            GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);
+        }
+        void DrawAtlas(RegionAtlasWorld world)
+        {
+            float w=340,h=340,x=Screen.width-w-20,y=24;GUI.Box(new Rect(x,y,w,h+60),GUIContent.none);GUI.Label(new Rect(x+12,y+8,w-24,25),"远征全图 · 未知地区待探索",label);
+            int cols=world.Plan.regionColumns,rows=world.Plan.regionRows;float cw=(w-24)/cols,ch=(h-48)/rows;
+            foreach(var r in world.Plan.regions){var box=new Rect(x+12+r.x*cw,y+40+(rows-1-r.z)*ch,cw-3,ch-3);bool known=world.Memory.visited[r.index];
+                GUI.color=known?new Color(.4f,.63f,.63f):new Color(.22f,.28f,.32f);GUI.Box(box,GUIContent.none);GUI.color=Color.white;
+                GUI.Label(new Rect(box.x+5,box.y+5,box.width-10,box.height-10),known?r.name:"未知",small);
+                if(r.index==world.CurrentRegion)GUI.Label(new Rect(box.x+5,box.yMax-25,box.width-10,23),"● 列车",small);}
+            var end=world.Plan.legs[world.Plan.legs.Length-1].exit;world.Plan.Coordinates(end,out int index,out _,out _);var terminal=world.Plan.regions[index];
+            GUI.color=new Color(1,.8f,.28f);GUI.Label(new Rect(x+12+terminal.x*cw,y+44+(rows-1-terminal.z)*ch,cw,25),"★ 终点",label);GUI.color=Color.white;
+            GUI.Label(new Rect(x+12,y+h+8,w-24,45),"终点位置已知；沿途地点与路线信息随探索揭示。",small);
+        }
+    }
+}

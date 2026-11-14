@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edf49a71f8305f144ae5a35ecf1dc821, type: 3}
+  m_Name: Atlas
+  m_EditorClassIdentifier: 
+  seed: 20261114
+  regionColumns: 4
+  regionRows: 4
+  landscape: {fileID: 11400000, guid: bb556b3c2f7d4f142ab934a910785fe8, type: 2}
+  city: {fileID: 11400000, guid: 6a6ae75553276f84faae86b9e8539398, type: 2}
+  town: {fileID: 11400000, guid: a9c72301f2e152340bb5a3c9a75d3c34, type: 2}
+  village: {fileID: 11400000, guid: 1758e7fd0e8a6de43b2c4f521b10552b, type: 2}
+  dwelling: {fileID: 11400000, guid: 3f548865205075c41a20e1b74eefec60, type: 2}
+  prepareRadius: 1
+  entryDistance: 18
+  typicalStopSeconds: 150
+  discoveryFog: 1
