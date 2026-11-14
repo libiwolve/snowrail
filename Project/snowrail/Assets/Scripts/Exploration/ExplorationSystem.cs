@@ -12,13 +12,18 @@ namespace Snowrail.Exploration
         [SerializeField] private ExplorationGraph _graph;
         [SerializeField, Min(0)] private int _moveTimeCostMinutes = 10;
         [SerializeField] private bool _registerWithGameManager = true;
+        [Tooltip("没有棋子回调时的兜底发布时间（秒）；正常由 ExplorationPawnView 到达节点后回调。")]
+        [SerializeField, Min(0f)] private float _arrivalFallbackSeconds = 1f;
 
         private GameManager _manager;
         private string _currentNodeId;
         private bool _isExploring;
+        private bool _isMoving;
+        private string _pendingArrivalNodeId;
 
         public string SystemName => "Exploration";
         public bool IsExploring => _isExploring;
+        public bool IsMoving => _isMoving;
         public string CurrentNodeId => _currentNodeId;
         public int MoveTimeCostMinutes => _moveTimeCostMinutes;
         public int TotalMoveTimeSpentMinutes { get; private set; }
@@ -37,6 +42,7 @@ namespace Snowrail.Exploration
 
         private void OnDestroy()
         {
+            CancelInvoke(nameof(CompleteArrival));
             if (_manager != null) _manager.UnregisterSystem(this);
             if (ReferenceEquals(Services.Exploration, this)) Services.Unregister<IExplorationSystem>();
         }
@@ -70,6 +76,7 @@ namespace Snowrail.Exploration
                 return false;
             }
 
+            CancelPendingArrival();
             _isExploring = true;
             _currentNodeId = _graph.StartNodeId;
             TotalMoveTimeSpentMinutes = 0;
@@ -90,6 +97,11 @@ namespace Snowrail.Exploration
         public void MoveToNode(string nodeId)
         {
             if (!_isExploring) { Debug.Log("[Exploration] Move ignored: not exploring.", this); return; }
+            if (_isMoving)
+            {
+                Debug.Log($"[Exploration] Move ignored: 棋子还在前往 '{_pendingArrivalNodeId}'，等到达后再点。", this);
+                return;
+            }
             // ★ 原来这两处是静默 return（不打任何日志），"点了没反应"时无法判断卡在哪一环。改成会说话。
             if (string.IsNullOrEmpty(nodeId) || _graph == null || !_graph.TryGetNode(nodeId, out _))
             {
@@ -122,17 +134,59 @@ namespace Snowrail.Exploration
                     state.Progress.VisitedNodes.Add(nodeId);
             }
             Debug.Log($"[Exploration] Move {previous} -> {nodeId}, fixed time cost = {_moveTimeCostMinutes} game minutes, total = {TotalMoveTimeSpentMinutes}.", this);
+
+            // ★ 事件不再在点击/改状态这一瞬间发布：先让棋子走完（NodeMoved 驱动
+            //   ExplorationPawnView 的补间），到达后再由 NotifyPawnArrived 发布。
+            _isMoving = true;
+            _pendingArrivalNodeId = nodeId;
             NodeMoved?.Invoke(previous, nodeId);
+
+            // 场景里没有棋子（或棋子被禁用）时，兜底在 fallback 秒后发布，避免永远不触发事件。
+            if (_arrivalFallbackSeconds > 0f)
+                Invoke(nameof(CompleteArrival), _arrivalFallbackSeconds);
+        }
+
+        /// <summary>棋子补间到达节点后调用；只有当前待到达节点匹配时才发布事件。</summary>
+        public void NotifyPawnArrived(string nodeId)
+        {
+            if (!_isExploring || !_isMoving) return;
+            if (!string.IsNullOrEmpty(_pendingArrivalNodeId) && nodeId != _pendingArrivalNodeId)
+            {
+                Debug.LogWarning($"[Exploration] 忽略到达回调 '{nodeId}'：当前待到达的是 '{_pendingArrivalNodeId}'。", this);
+                return;
+            }
+            CompleteArrival();
+        }
+
+        private void CompleteArrival()
+        {
+            if (!_isMoving) return;
+            CancelInvoke(nameof(CompleteArrival));
+
+            string nodeId = _pendingArrivalNodeId;
+            _isMoving = false;
+            _pendingArrivalNodeId = null;
+
+            if (string.IsNullOrEmpty(nodeId)) return;
+            Debug.Log($"[Exploration] Arrived at {nodeId}; publishing event now.", this);
 
             if (Services.Events != null)
                 Services.Events.StartChain(nodeId);
             else
-                Debug.Log($"[Exploration] Arrived at {nodeId}; event bridge is not registered (TODO).", this);
+                Debug.Log($"[Exploration] 到达 {nodeId}，但事件桥未注册（TODO）。", this);
+        }
+
+        private void CancelPendingArrival()
+        {
+            CancelInvoke(nameof(CompleteArrival));
+            _isMoving = false;
+            _pendingArrivalNodeId = null;
         }
 
         public void ExitExpedition()
         {
             if (!_isExploring) return;
+            CancelPendingArrival();
             _isExploring = false;
             if (GameManager.Instance != null) GameManager.Instance.SetAuto(true, "离开探险");
             ExpeditionExited?.Invoke();

@@ -3,7 +3,7 @@
 //  归属：Exploration（本子系统自己的调试工具，不碰 Core / Cards 的公共契约）。
 //
 //  ★ 为什么需要它（事件链出口）：
-//    到达探险节点后 ExplorationSystem 会调 Services.Events.StartChain(nodeId)；
+//    棋子补间到达探险节点后 ExplorationSystem 才调 Services.Events.StartChain(nodeId)；
 //    事件链一开（InChain = true），ExplorationSystem 就把一切移动屏蔽掉。而按设计，
 //    关链的唯一出口 FinishChain() 只能由 UI 调 —— 偏偏 UIManager.ShowEventCard /
 //    ShowSettlement 现在还是空实现 ⇒ 一旦开链，就走不动了，测试直接卡死。
