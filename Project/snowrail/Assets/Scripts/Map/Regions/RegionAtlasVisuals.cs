@@ -47,6 +47,7 @@ namespace Snowrail.Map.Regions
             AtlasRouteDamageView.Build(plan,profile,data.index,field,root);
             AtlasSettlementEdges.Build(plan,profile,data.index,root);
             AtlasSceneryView.Build(plan,profile,data,field,root);
+            AtlasScreeView.Build(plan,profile,data,field,root);
             AtlasBridgeView.Build(plan,profile,data.index,field,root);
             AtlasTurnouts.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
