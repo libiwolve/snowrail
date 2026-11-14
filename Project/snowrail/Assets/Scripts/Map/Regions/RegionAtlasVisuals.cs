@@ -22,9 +22,8 @@ namespace Snowrail.Map.Regions
                         if(cell.water){var offset=Vector3.up*(cell.groundHeight-cell.height);riverBed.Triangle(center+offset,corners[n]+offset,corners[k]+offset);}
                         if(height<cell.groundHeight-.001f){var a=corners[k];var b=corners[n];a.y=b.y=cell.groundHeight;var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
-                    if(cell.frozen&&!cell.river){float patch=Mathf.PerlinNoise(center.x*.12f+13,center.z*.12f+31);
-                        if(patch>.45f){float scale=Mathf.Clamp01((patch-.4f)*2.8f);var snowCenter=center+Vector3.up*.012f;
-                            for(int k=0;k<6;k++)lakeSnow.Triangle(snowCenter,snowCenter+(corners[(k+1)%6]-center)*scale,snowCenter+(corners[k]-center)*scale);}}
+                    if(cell.water&&cell.frozen&&!cell.river&&profile.scenery.lakeSnowBands)
+                        AtlasLakeSnow.Add(lakeSnow,center,corners,profile.scenery,plan.seed);
                 }
                 var pool=warm.Build("大温泉 · 活水",root,profile.spring.current);
                 if(pool){var m=pool.GetComponent<MeshFilter>().sharedMesh;var colors=new Color32[m.vertexCount];for(int i=0;i<colors.Length;i++)colors[i]=new Color32(255,255,255,255);m.colors32=colors;}

@@ -20,6 +20,37 @@ namespace Snowrail.ArtTools.Regions
             EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
             CaptureDepartureInScene();
         }
+        // Fixed-distance framing of the retained first route; no generation or journey initialization.
+        internal static bool OnlyJourney{get;private set;}
+        public static void BuildJourney(){
+            OnlyJourney=true;try{RegionAtlasScene.Build();}finally{OnlyJourney=false;}
+        }
+        public static void CaptureJourney(){
+            EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
+            CaptureJourneyInScene();
+        }
+        internal static void CaptureJourneyInScene(){
+            var world=Object.FindObjectOfType<RegionAtlasWorld>();
+            var view=Object.FindObjectOfType<RegionAtlasView>();
+            var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
+            var line=plan.legs[0].north;float length=RegionAtlasPlan.Length(line);
+            var folder="../../美术/地区远征-旅途连续画面/"+plan.worldId;
+            Directory.CreateDirectory(folder);
+            var notes=new System.Collections.Generic.List<string>{plan.worldId,"Static editor captures; no train movement, fog simulation, regeneration or timing check.","nearSize="+view.nearSize};
+            float[] fractions={0,.15f,.3f,.5f,.7f,.85f,1};
+            for(int i=0;i<fractions.Length;i++){
+                var focus=AtlasRailGeometry.At(line,length*fractions[i]);
+                if(!plan.Coordinates(focus,out int region,out _,out _)
+                    ||!System.Array.Exists(world.initialRegions,r=>r.index==region))
+                    throw new System.InvalidOperationException("沿途截图需要已保留的地区："+region);
+                Frame(view.mapCamera,focus,view.nearSize);
+                string file=(i+1).ToString("00")+"-沿线"+Mathf.RoundToInt(fractions[i]*100)+".png";
+                Capture(view.mapCamera,Path.Combine(folder,file));
+                notes.Add(file+" arc="+(length*fractions[i])+" focus="+focus+" region="+region);
+            }
+            File.WriteAllLines(Path.Combine(folder,"capture.txt"),notes);
+            Debug.Log("保留场景首段沿途静态画面："+folder);
+        }
         internal static void CaptureDepartureInScene(){
             var view=Object.FindObjectOfType<RegionAtlasView>();
             if(view.startInOverview||!view.follow)throw new System.InvalidOperationException("当前场景未使用跟车开局。");

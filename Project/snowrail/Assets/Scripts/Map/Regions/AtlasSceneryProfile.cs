@@ -14,10 +14,16 @@ namespace Snowrail.Map.Regions
         [Range(0,1)] public float lakeChance=.018f,bankChance=.055f,ridgeChance=.006f;
         [Min(0)] public float ridgeSlope=.55f;
         public Material iceEdge,exposedRock;
+        [Header("冻结湖面上的静态风积雪（世界距离，不影响冰况）")]
+        public bool lakeSnowBands=true;
+        [Range(0,180)] public float snowBearing=28;
+        [Min(1)] public float snowBandLength=26,snowBandWidth=5;
+        [Range(.2f,.8f)] public float snowThreshold=.52f;
         public void Validate(int biomes){
             if(lakeShare<=0||lakeShare>1||wideReachShare<=0||wideReachShare>1||woodlandShare<=0||woodlandShare>1||
                 highRelief<=0||wideRiverRadius<=0||woodlandBiomes==null||Array.Exists(woodlandBiomes,i=>i<0||i>=biomes)||
                 lakeChance<0||lakeChance>1||bankChance<0||bankChance>1||ridgeChance<0||ridgeChance>1||ridgeSlope<0||
+                lakeSnowBands&&(snowBandLength<1||snowBandWidth<1||snowThreshold<.2f||snowThreshold>.8f)||
                 showAccents&&(!iceEdge||!exposedRock))throw new InvalidOperationException("地区地貌阈值、群落编号或小景材质无效。");
         }
     }
