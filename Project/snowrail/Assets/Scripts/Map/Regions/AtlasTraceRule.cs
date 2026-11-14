@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
-    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter }
+    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence }
     [CreateAssetMenu(menuName="Snowrail/地区远征/人为痕迹条件")]
     public sealed class AtlasTraceRule : ScriptableObject
     {
@@ -20,11 +20,12 @@ namespace Snowrail.Map.Regions
         [Min(1)] public int uphillSearchRings=3;
         [Min(0)] public int maximumWaterDistance=3,maximumPerRegion=1;
         [Range(0,1)] public float probability=.7f;
+        [Tooltip("汇流量水站要求相邻河格至少接收两条直接上游。")] [Min(.1f)] public float minimumRiverRadius=2;
         public void Validate()
         {
             if(string.IsNullOrWhiteSpace(id)||string.IsNullOrWhiteSpace(displayName)||variants==null||variants.Length==0||radius<1||
                 railDistance.x<3||railDistance.y<railDistance.x||settlementDistance.x<0||settlementDistance.y<settlementDistance.x||
-                uphillSearchRings<1||maximumSlope<0||maximumFootprintRelief<0||maximumPerRegion<0||probability<0||probability>1)
+                uphillSearchRings<1||maximumSlope<0||maximumFootprintRelief<0||maximumPerRegion<0||probability<0||probability>1||condition==AtlasTraceCondition.RiverConfluence&&minimumRiverRadius<=0)
                 throw new InvalidOperationException("痕迹条件不完整："+name);
             foreach(var prefab in variants)if(!prefab)throw new InvalidOperationException("痕迹缺少模型："+name);
         }

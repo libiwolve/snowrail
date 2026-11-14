@@ -27,5 +27,6 @@ namespace Snowrail.Map.Regions
         public float radius,yaw,railDistance,settlementDistance,uphillRelief,altitude,slope;
         public int waterDistance,resourceSourceCell=-1,waterSourceCell=-1;
         public int[] footprintCells;
+        public int[] tributarySourceCells=Array.Empty<int>();
     }
 }

@@ -36,6 +36,15 @@ namespace Snowrail.Map.Regions
                         if(rule.condition==AtlasTraceCondition.FishingShore&&(settlement.livelihood!="fishing"||c.waterDistance>rule.maximumWaterDistance))continue;
                         if(rule.condition==AtlasTraceCondition.ExposedRidge&&(c.bed<rule.minimumAltitude||c.neighbours.Count(i=>plan.nature.cells[i].bed<c.bed)<3))continue;
                         int resourceSource=-1,waterSource=-1;
+                        int[] tributaries=Array.Empty<int>();
+                        if(rule.condition==AtlasTraceCondition.RiverConfluence){
+                            waterSource=c.neighbours.Where(i=>{
+                                var river=plan.nature.cells[i];return river.river&&!river.lake&&river.ice>=2&&river.channelWidth>=rule.minimumRiverRadius&&
+                                    river.neighbours.Count(n=>plan.nature.cells[n].river&&!plan.nature.cells[n].lake&&plan.nature.cells[n].downstream==i)>=2;
+                            }).OrderByDescending(i=>plan.nature.cells[i].flow).ThenBy(i=>i).DefaultIfEmpty(-1).First();
+                            if(waterSource<0)continue;
+                            tributaries=plan.nature.cells[waterSource].neighbours.Where(i=>plan.nature.cells[i].river&&!plan.nature.cells[i].lake&&plan.nature.cells[i].downstream==waterSource).OrderBy(i=>i).ToArray();
+                        }
                         if(rule.condition==AtlasTraceCondition.ForestWorksite){
                             int wood=Array.IndexOf(plan.nature.resourceIds,"wood");
                             if(wood<0||c.forest<rule.minimumForest||settlement.livelihood!="forestry")continue;
@@ -52,7 +61,8 @@ namespace Snowrail.Map.Regions
                         result.Add(new AtlasTrace{id="trace-"+rule.id+"-"+c.id,ruleId=rule.id,name=rule.displayName,scenario=rule.scenario,
                             explorationHooks=(string[])rule.explorationHooks.Clone(),relatedSiteId=settlement.id,regionIndex=region.index,natureCell=c.id,
                             position=new Vector3(c.position.x,y,c.position.z),radius=rule.radius,variant=seed%rule.variants.Length,contentSeed=seed,
-                            yaw=Random(plan.seed,c.id,salt+27)*360,railDistance=rail,settlementDistance=siteDistance,uphillRelief=high,
+                            yaw=rule.condition==AtlasTraceCondition.RiverConfluence?Quaternion.LookRotation(plan.nature.cells[waterSource].position-c.position).eulerAngles.y:Random(plan.seed,c.id,salt+27)*360,
+                            tributarySourceCells=tributaries,railDistance=rail,settlementDistance=siteDistance,uphillRelief=high,
                             altitude=c.bed,slope=c.slope,waterDistance=c.waterDistance,resourceSourceCell=resourceSource,waterSourceCell=waterSource,uphillSourceCell=upslope,footprintCells=footprint});
                         placed++;taken++;
                     }

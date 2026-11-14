@@ -100,6 +100,7 @@ namespace Snowrail.ArtTools.Regions
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var camera=Camera.main;
             if(ReportSceneCapture.OnlyReports){ReportSceneCapture.Capture(world,plan,camera);return;}
             if(SceneryCapture.OnlyScenery){SceneryCapture.Capture(world,plan,camera);return;}
+            if(ConfluenceTraceCapture.OnlyConfluence){ConfluenceTraceCapture.Capture(world,plan,camera);return;}
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
