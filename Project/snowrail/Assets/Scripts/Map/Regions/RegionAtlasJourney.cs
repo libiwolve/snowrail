@@ -77,11 +77,14 @@ namespace Snowrail.Map.Regions
             get{if(Returning)return world.Memory.retreatLeg>=0?"已退回岔口，可重新选路":"已返回出发地";
                 int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
         }
-        public int NearbyReport
-        {get{if(!Paused||Returning)return -1;for(int i=0;i<world.Plan.legs.Length;i++){
-            var d=cars[0].position-(world.Plan.legs[i].entry+world.Plan.legs[i].fork)*.5f;d.y=0;if(d.magnitude<=32)return i;}return -1;}}
-        public bool ReadLocalReport()
-        {int leg=NearbyReport;if(leg<0)return false;for(int c=0;c<3;c++)world.RecordRouteObservation(leg,c);return true;}
+        public AtlasReport NearbyRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.Nearby(world,cars[0].position,Paused,Returning):null;
+        public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;
+        public string LastRouteRecord{get;private set;}="";
+        public bool ReadLocalReport(){
+            var report=NearbyRouteRecord;if(report==null)return false;
+            if(!AtlasRouteIntel.Read(world,report.id,cars[0].position,Paused,Returning))return false;
+            LastRouteRecord=AtlasRouteIntel.Text(world.Plan,report);return true;
+        }
         void Update()
         {
             if(!Convoy)return;

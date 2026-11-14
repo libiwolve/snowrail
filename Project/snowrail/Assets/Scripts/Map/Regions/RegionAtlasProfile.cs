@@ -18,6 +18,7 @@ namespace Snowrail.Map.Regions
         public AtlasSpringProfile spring;
         public AtlasSanctuaryProfile sanctuary;
         public AtlasImpactProfile impact;
+        public AtlasReportProfile reports;
         public CompactSiteProfile miningVillage;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
@@ -39,6 +40,7 @@ namespace Snowrail.Map.Regions
             if(!spring)throw new InvalidOperationException("缺少大温泉配置。");spring.Validate();
             if(!sanctuary)throw new InvalidOperationException("缺少桃花源配置。");sanctuary.Validate();
             if(!impact)throw new InvalidOperationException("缺少核打击遗址配置。");impact.Validate();
+            if(!reports)throw new InvalidOperationException("缺少路况记录点配置。");reports.Validate();
             landscape.Validate();foreach(var s in new[]{city,town,village,dwelling}){if(!s)throw new InvalidOperationException("四级微缩聚落模板不完整。");s.Validate();}
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
         }

@@ -77,8 +77,13 @@ namespace Snowrail.Map.Regions
                 if(impact.regionIndex!=index)continue;int at=Array.BinarySearch(impact.footprint,globalCell);if(at<0)continue;
                 height=impact.heights[at];impactId=impact.id;clear=true;impactFloor=AtlasTracePlanner.Horizontal(impact.position,p)<impact.radius*.86f;
             }
+            string reportId="";
+            foreach(var report in plan.reports??Array.Empty<AtlasReport>()){
+                if(report.regionIndex!=index||Array.BinarySearch(report.footprint,globalCell)<0)continue;
+                reportId=report.id;clear=true;height=report.position.y;break;
+            }
             // Region detail inherits water, resource potential and settlement identity from the saved whole-world facts.
-            return new RegionCell{column=col,row=row,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
+            return new RegionCell{column=col,row=row,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
                 natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=warm?0:source.ice,terrain=!string.IsNullOrEmpty(impactId)||sanctuaryRidge?0:bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
                 tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*source.forest};
         }

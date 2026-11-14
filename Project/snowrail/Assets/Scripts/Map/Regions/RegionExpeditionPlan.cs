@@ -8,7 +8,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class RegionCell
     {
         public int column,row; public float height,moisture; public bool water,tree,frozen;
-        public string siteId,traceId,springId,sanctuaryId,impactId;
+        public string siteId,traceId,springId,sanctuaryId,impactId,reportId;
         public bool impactFloor;
         public bool sanctuaryRoad,sanctuaryRidge;
         public int natureCell,resources,resourceAmount,biome,ice,terrain;

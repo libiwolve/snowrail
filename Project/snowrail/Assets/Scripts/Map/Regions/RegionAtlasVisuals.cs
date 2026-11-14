@@ -35,6 +35,7 @@ namespace Snowrail.Map.Regions
             if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
             AtlasSanctuaryView.Build(plan,profile,data.index,root);
             AtlasImpactView.Build(plan,profile,data.index,field,root);
+            AtlasRouteIntel.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){Forest(plan,profile,data,first,root);yield return null;}
         }

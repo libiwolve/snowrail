@@ -36,7 +36,7 @@ namespace Snowrail.Map.Regions
             if(!journey||journey.world.Memory==null)return;
             if(label==null){var f=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);label=new GUIStyle(GUI.skin.label){font=f,fontSize=18,wordWrap=true};button=new GUIStyle(GUI.skin.button){font=f,fontSize=18};small=new GUIStyle(label){fontSize=15};}
             var world=journey.world;
-            GUI.Box(new Rect(12,12,435,365),GUIContent.none);GUILayout.BeginArea(new Rect(25,20,410,350));
+            GUI.Box(new Rect(12,12,435,445),GUIContent.none);GUILayout.BeginArea(new Rect(25,20,410,430));
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
             int decision=journey.NextDecision;
             if(decision>=0){GUILayout.Label("下一枢纽：第 "+(decision+1)+" 段",small);
@@ -48,7 +48,8 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
-            if(journey.NearbyReport>=0&&GUILayout.Button("查阅附近驿站的路况记录",button))journey.ReadLocalReport();
+            if(journey.NearbyRouteRecord!=null&&GUILayout.Button("查阅附近养路记录亭",button))journey.ReadLocalReport();
+            if(!string.IsNullOrEmpty(journey.LastRouteRecord))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图",small);
