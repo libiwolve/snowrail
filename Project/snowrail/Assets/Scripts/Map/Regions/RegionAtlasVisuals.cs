@@ -28,7 +28,7 @@ namespace Snowrail.Map.Regions
                 }
                 riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
-            Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);yield return null;
+            Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){Forest(plan,profile,data,first,root);yield return null;}
         }
         static bool Owner(RegionAtlasPlan p,int index,Vector3 position)=>p.Coordinates(position,out int found,out _,out _)&&found==index;

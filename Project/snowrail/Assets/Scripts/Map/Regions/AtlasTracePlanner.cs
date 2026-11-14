@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+namespace Snowrail.Map.Regions
+{
+    public static class AtlasTracePlanner
+    {
+        public static void Populate(RegionAtlasPlan plan,RegionAtlasProfile profile)
+        {
+            var settings=profile.traces;if(!settings.enabled){plan.traces=Array.Empty<AtlasTrace>();return;}
+            var field=new RegionAtlasField(plan,profile);var result=new List<AtlasTrace>();
+            foreach(var region in plan.regions)
+            {
+                int placed=0;
+                var rules=settings.rules.OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
+                foreach(var rule in rules)
+                {
+                    int taken=0;int salt=Salt(rule.id);
+                    if(Random(plan.seed,region.index,salt+19)>rule.probability)continue;
+                    var candidates=plan.nature.cells.Where(c=>!c.Wet&&c.slope<=rule.maximumSlope&&
+                        plan.Coordinates(c.position,out int ri,out _,out _)&&ri==region.index)
+                        .OrderBy(c=>Random(plan.seed,c.id,salt)).ToArray();
+                    foreach(var c in candidates)
+                    {
+                        if(placed>=settings.maximumPerRegion||taken>=rule.maximumPerRegion)break;
+                        if(result.Any(t=>Horizontal(t.position,c.position)<Mathf.Max(settings.minimumSpacing,t.radius+rule.radius+5)))continue;
+                        var settlement=plan.sites.OrderBy(s=>Horizontal(s.position,c.position)).First();
+                        float siteDistance=Horizontal(settlement.position,c.position);
+                        if(plan.sites.Any(s=>Horizontal(s.position,c.position)<s.radius+rule.radius+8))continue;
+                        if(siteDistance<rule.settlementDistance.x||siteDistance>rule.settlementDistance.y)continue;
+                        float rail=field.RailDistance(c.position);
+                        if(rail<rule.railDistance.x||rail>rule.railDistance.y||plan.InRailGap(c.position))continue;
+                        int upslope=Uphill(plan.nature,c.id,rule.uphillSearchRings);float high=plan.nature.cells[upslope].bed-c.bed;
+                        if(rule.condition==AtlasTraceCondition.SnowRunout&&(high<rule.minimumUphillRelief||c.precipitation<.3f))continue;
+                        if(rule.condition==AtlasTraceCondition.FishingShore&&(settlement.livelihood!="fishing"||c.waterDistance>rule.maximumWaterDistance))continue;
+                        if(rule.condition==AtlasTraceCondition.ExposedRidge&&(c.bed<rule.minimumAltitude||c.neighbours.Count(i=>plan.nature.cells[i].bed<c.bed)<3))continue;
+                        if(!Footprint(plan,field,c.position,rule.radius,rule.maximumFootprintRelief,out var footprint,out float y))continue;
+                        int seed=Salt(plan.seed+":"+c.id+":"+rule.id);
+                        result.Add(new AtlasTrace{id="trace-"+rule.id+"-"+c.id,ruleId=rule.id,name=rule.displayName,scenario=rule.scenario,
+                            explorationHooks=(string[])rule.explorationHooks.Clone(),relatedSiteId=settlement.id,regionIndex=region.index,natureCell=c.id,
+                            position=new Vector3(c.position.x,y,c.position.z),radius=rule.radius,variant=seed%rule.variants.Length,contentSeed=seed,
+                            yaw=Random(plan.seed,c.id,salt+27)*360,railDistance=rail,settlementDistance=siteDistance,uphillRelief=high,
+                            altitude=c.bed,slope=c.slope,waterDistance=c.waterDistance,uphillSourceCell=upslope,footprintCells=footprint});
+                        placed++;taken++;
+                    }
+                }
+            }
+            plan.traces=result.ToArray();
+        }
+        // Follow rising ground out from the site: evidence of an upslope source, not a simulated avalanche.
+        static int Uphill(AtlasNature nature,int start,int rings){
+            var seen=new HashSet<int>{start};var queue=new Queue<(int,int)>();queue.Enqueue((start,0));int highest=start;
+            while(queue.Count>0){var (i,depth)=queue.Dequeue();
+                if(nature.cells[i].bed>nature.cells[highest].bed)highest=i;
+                if(depth>=rings)continue;
+                foreach(int n in nature.cells[i].neighbours)
+                    if(nature.cells[n].bed>=nature.cells[i].bed&&seen.Add(n))queue.Enqueue((n,depth+1));
+            }
+            return highest;
+        }
+        static bool Footprint(RegionAtlasPlan p,RegionAtlasField field,Vector3 center,float radius,float relief,out int[] ids,out float height)
+        {
+            var list=new List<int>();float lo=float.PositiveInfinity,hi=float.NegativeInfinity;int owner=-1;
+            p.Coordinates(center,out int region,out int col,out int row);
+            int span=Mathf.CeilToInt(radius/p.hexRadius)+2;
+            for(int dr=-span;dr<=span;dr++)for(int dc=-span;dc<=span;dc++){
+                var point=p.CellPosition(region,col+dc,row+dr,0);if(Horizontal(center,point)>radius+p.hexRadius)continue;
+                if(!p.Coordinates(point,out int ri,out int cc,out int rr)||ri!=region){ids=null;height=0;return false;}
+                var cell=field.Sample(ri,cc,rr);
+                if(cell.water||!string.IsNullOrEmpty(cell.siteId)||p.InRailGap(point)||field.RailDistance(point)<3){ids=null;height=0;return false;}
+                lo=Mathf.Min(lo,cell.height);hi=Mathf.Max(hi,cell.height);
+                var r=p.regions[ri];list.Add((r.z*p.cellRows+rr)*p.regionColumns*p.cellColumns+r.x*p.cellColumns+cc);owner=ri;
+            }
+            ids=list.Distinct().OrderBy(i=>i).ToArray();height=(lo+hi)*.5f;
+            return owner>=0&&hi-lo<=relief;
+        }
+        public static float Horizontal(Vector3 a,Vector3 b)=>Vector2.Distance(new Vector2(a.x,a.z),new Vector2(b.x,b.z));
+        static float Random(int seed,int index,int salt)=>RegionExpeditionGenerator.Random01(seed,index,0,salt);
+        static int Salt(string value){unchecked{uint h=2166136261;foreach(char c in value)h=(h^c)*16777619;return (int)(h&0x7fffffff);}}
+    }
+}

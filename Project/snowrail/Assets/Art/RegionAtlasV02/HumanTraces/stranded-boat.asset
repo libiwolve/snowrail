@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: stranded-boat
+  m_EditorClassIdentifier: 
+  id: stranded-boat
+  displayName: "\u5CB8\u4E0A\u7684\u5E9F\u8239"
+  scenario: "\u9760\u8FD1\u6E14\u4E1A\u805A\u843D\u7684\u5CB8\u8FB9\u9057\u4E0B\u4E86\u6E14\u8239\u3001\u7834\u7F51\u67B6\u4E0E\u7A7A\u9C7C\u7BB1\u3002"
+  explorationHooks:
+  - fishing-route
+  - shore-cache
+  condition: 3
+  priority: 3
+  uphillSearchRings: 3
+  variants:
+  - {fileID: 230049069582237846, guid: e90a3590e2bd0054aa36607741b3fcfe, type: 3}
+  - {fileID: 4733083076698046085, guid: 57064c498b9e0444caebb06200b9bb1c, type: 3}
+  radius: 5.4
+  railDistance: {x: 8, y: 160}
+  settlementDistance: {x: 27, y: 110}
+  maximumSlope: 0.45
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 20
+  maximumWaterDistance: 2
+  maximumPerRegion: 1
+  probability: 0.9

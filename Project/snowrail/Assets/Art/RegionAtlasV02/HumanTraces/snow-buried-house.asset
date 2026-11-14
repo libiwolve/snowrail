@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: snow-buried-house
+  m_EditorClassIdentifier: 
+  id: snow-buried-house
+  displayName: "\u96EA\u4E0B\u7684\u5C4B\u9876"
+  scenario: "\u9661\u5761\u811A\u4E0B\u7684\u65E7\u5C4B\u88AB\u96EA\u5806\u541E\u6CA1\uFF0C\u53EA\u9732\u51FA\u5C4B\u810A\u3001\u70DF\u56F1\u548C\u4E00\u622A\u95E8\u6846\u3002"
+  explorationHooks:
+  - buried-door
+  - former-resident
+  condition: 1
+  priority: 2
+  uphillSearchRings: 3
+  variants:
+  - {fileID: 4666787848246991342, guid: 62d98ce0830c9ba48b4265e4383f538c, type: 3}
+  - {fileID: 8898123769726203203, guid: 522b2b599f680934eab755b83a13a8fd, type: 3}
+  radius: 5.2
+  railDistance: {x: 8, y: 100}
+  settlementDistance: {x: 27, y: 240}
+  maximumSlope: 1.2
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 4
+  minimumAltitude: 20
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 0.9

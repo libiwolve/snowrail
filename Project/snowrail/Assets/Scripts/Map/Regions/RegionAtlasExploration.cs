@@ -60,7 +60,7 @@ namespace Snowrail.Map.Regions
                         baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
                         explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
                         region=string.IsNullOrEmpty(fact.siteId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
-                        placeId=string.IsNullOrEmpty(fact.siteId)?"":plan.worldId+"/"+fact.siteId,baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
+                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
@@ -75,6 +75,14 @@ namespace Snowrail.Map.Regions
                 plan.Coordinates(site.position,out int ri,out int c,out int r);int globalRow=plan.regions[ri].z*plan.cellRows+r,globalCol=plan.regions[ri].x*plan.cellColumns+c;
                 places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
                     mapLocalCenter=site.position,routeConnected=false,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
+            }
+            foreach(var trace in plan.traces){
+                string id=plan.worldId+"/"+trace.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
+                if(footprint.Length==0)continue;
+                plan.Coordinates(trace.position,out int ri,out int cc,out int rr);
+                int center=(plan.regions[ri].z*plan.cellRows+rr)*plan.regionColumns*plan.cellColumns+plan.regions[ri].x*plan.cellColumns+cc;
+                places.Add(new PlaceWire{placeId=id,kind="human-trace",scale="Micro",designStatus="AuthoredScenario",proposedLivelihood="",
+                    centerCell=center,mapLocalCenter=trace.position,routeConnected=false,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
             }
             string areaId=plan.worldId+":"+centerId+":hex-radius-"+radius;
             var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v1",

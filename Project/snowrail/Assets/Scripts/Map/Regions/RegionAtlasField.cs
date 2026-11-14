@@ -46,10 +46,21 @@ namespace Snowrail.Map.Regions
             }else height=source.lake?source.lakeSurface:section.surface;
             bool gap=plan.InRailGap(p);if(gap){height-=4;water=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
+            int globalCell=gr*plan.regionColumns*plan.cellColumns+gc;string traceId="";
+            foreach(var trace in plan.traces){
+                if(trace.regionIndex==index && AtlasTracePlanner.Horizontal(trace.position,p)<=trace.radius+plan.hexRadius &&
+                    Array.BinarySearch(trace.footprintCells,globalCell)>=0){
+                    traceId=trace.id;
+                    // Small inherited snow terrace under the ruin; feather its outer hexes into the terrain.
+                    float d=AtlasTracePlanner.Horizontal(trace.position,p);
+                    height=Mathf.Lerp(trace.position.y,height,Mathf.SmoothStep(0,1,(d-trace.radius)/plan.hexRadius));
+                    break;
+                }
+            }
             // Region detail inherits water, resource potential and settlement identity from the saved whole-world facts.
             return new RegionCell{column=col,row=row,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,frozen=water&&source.ice>=2,river=water&&river,moisture=source.moisture,
-                natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=source.ice,terrain=bank?1:source.terrain,siteId=site?.id??"",
-                tree=!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*source.forest};
+                natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=source.ice,terrain=bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
+                tree=traceId.Length==0&&!gap&&!water&&rail>2.6f&&site==null&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<profile.landscape.forestChance*source.forest};
         }
         // Both the sandbox and the exploration handoff sample the same channel raster.
         struct CrossSection {public float distance,width,surface,floor;public int sourceId;}

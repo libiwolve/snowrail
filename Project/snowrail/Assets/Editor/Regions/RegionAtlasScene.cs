@@ -14,7 +14,7 @@ namespace Snowrail.ArtTools.Regions
     public static class RegionAtlasScene
     {
         public const string Art="Assets/Art/RegionAtlasV02",Local="Assets/LocalRegionAtlasV02";
-        public const string Output="../../美术/地区远征-河谷下切-2026-11-14";
+        public const string Output="../../美术/地区远征-人为痕迹-2026-11-14";
         public const string ProfilePath=Art+"/Atlas.asset";
         [MenuItem("Snowrail/沙盘/打开当前沙盘")]
         public static void Open()
@@ -39,6 +39,8 @@ namespace Snowrail.ArtTools.Regions
             foreach(var s in new[]{p.city,p.town,p.village,p.dwelling,p.miningVillage})inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(s));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeRules))+File.ReadAllText(AssetDatabase.GetAssetPath(p.lakeIce));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.nature))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.climate))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.biome))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.resources))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.settlement));
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.traces));
+            foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
             foreach(var resource in p.nature.resources.resources)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(resource));
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputs))).Replace("-","").Substring(0,12);
             string folder=Local+"/"+plan.worldId;
@@ -92,6 +94,11 @@ namespace Snowrail.ArtTools.Regions
             if(river!=null){RegionSceneCapture.Frame(camera,river.position,48);RegionSceneCapture.Capture(camera,Path.Combine(Output,"10-河流汇合.png"));}
             var first=plan.legs[0];if(first.southBreak>0){RegionSceneCapture.Frame(camera,first.southBreakPosition,24);RegionSceneCapture.Capture(camera,Path.Combine(Output,"08-无法穿越的断轨.png"));}
             RegionSceneCapture.Frame(camera,first.spur[first.spur.Length-1],19);RegionSceneCapture.Capture(camera,Path.Combine(Output,"09-旧货场尽头.png"));
+            foreach(var rule in p.traces.rules){
+                var trace=plan.traces.FirstOrDefault(t=>t.ruleId==rule.id&&(t.regionIndex==0||t.regionIndex==1||t.regionIndex==p.regionColumns||t.regionIndex==p.regionColumns+1));
+                if(trace==null)continue;RegionSceneCapture.Frame(camera,trace.position+Vector3.up*.5f,8);
+                RegionSceneCapture.Capture(camera,Path.Combine(Output,"痕迹-"+rule.id+".png"));
+            }
             Frame(camera,p);EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
         }
         static Transform[] Cars(Transform root,RegionExpeditionProfile art,string folder)
@@ -134,6 +141,7 @@ namespace Snowrail.ArtTools.Regions
         static void EnsureRouteAssets(RegionAtlasProfile p)
         {
             EnsureNatureAssets(p);
+            AtlasTraceAssets.Ensure(p);
             if(!p.routeRules){p.routeRules=AssetDatabase.LoadAssetAtPath<RegionRouteRules>(Art+"/RouteRules.asset");
                 if(!p.routeRules){p.routeRules=ScriptableObject.CreateInstance<RegionRouteRules>();AssetDatabase.CreateAsset(p.routeRules,Art+"/RouteRules.asset");}}
             if(!p.lakeIce){p.lakeIce=AssetDatabase.LoadAssetAtPath<Material>(Art+"/LakeIce.mat");

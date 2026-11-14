@@ -6,7 +6,7 @@ namespace Snowrail.Map.Regions
     [CreateAssetMenu(menuName="Snowrail/地区远征/远征骨架与地区配方")]
     public sealed class RegionAtlasProfile : ScriptableObject
     {
-        public const int Version=5;
+        public const int Version=6;
         public int seed=20261114;
         [Tooltip("全图自然框架先生成；2×2地区作为聚落预算分组，铁路由实际地点连接，宽高须为偶数。")]
         [Range(2,8)] public int regionColumns=4,regionRows=4;
@@ -14,6 +14,7 @@ namespace Snowrail.Map.Regions
         public CompactSiteProfile city,town,village,dwelling;
         public RegionRouteRules routeRules;
         public AtlasNatureProfile nature;
+        public AtlasTraceProfile traces;
         public CompactSiteProfile miningVillage;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
@@ -31,6 +32,7 @@ namespace Snowrail.Map.Regions
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
             if(!landscape||regionColumns<2||regionRows<2||regionColumns>8||regionRows>8||regionColumns%2!=0||regionRows%2!=0||landscape.rows%2!=0)throw new InvalidOperationException("地区网格宽高须为2–8的偶数，且六边地区行数须为偶数。");
             if(prepareRadius<1||prepareRadius>2||typicalStopSeconds<120||typicalStopSeconds>180)throw new InvalidOperationException("邻区准备范围须为1–2，普通站间校准时长须为120–180秒。");
+            if(!traces)throw new InvalidOperationException("缺少人为痕迹配置；关闭该层请取消配置内的启用选项。");traces.Validate();
             landscape.Validate();foreach(var s in new[]{city,town,village,dwelling}){if(!s)throw new InvalidOperationException("四级微缩聚落模板不完整。");s.Validate();}
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
         }

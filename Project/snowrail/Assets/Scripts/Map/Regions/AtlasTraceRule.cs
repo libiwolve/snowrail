@@ -1,0 +1,31 @@
+using System;
+using UnityEngine;
+namespace Snowrail.Map.Regions
+{
+    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial }
+    [CreateAssetMenu(menuName="Snowrail/地区远征/人为痕迹条件")]
+    public sealed class AtlasTraceRule : ScriptableObject
+    {
+        public string id,displayName;
+        [TextArea] public string scenario;
+        [Tooltip("给探险地图的候选主题，不承诺物资、敌人、幸存者或任务。")]
+        public string[] explorationHooks=Array.Empty<string>();
+        public AtlasTraceCondition condition;
+        [Tooltip("稀少条件可优先选址，仍须满足全部条件和间距。")] public int priority;
+        public GameObject[] variants=Array.Empty<GameObject>();
+        [Min(1)] public float radius=4;
+        public Vector2 railDistance=new Vector2(8,55), settlementDistance=new Vector2(25,150);
+        [Min(0)] public float maximumSlope=.45f,maximumFootprintRelief=1.4f,minimumUphillRelief=5,minimumAltitude=20;
+        [Min(1)] public int uphillSearchRings=3;
+        [Min(0)] public int maximumWaterDistance=3,maximumPerRegion=1;
+        [Range(0,1)] public float probability=.7f;
+        public void Validate()
+        {
+            if(string.IsNullOrWhiteSpace(id)||string.IsNullOrWhiteSpace(displayName)||variants==null||variants.Length==0||radius<1||
+                railDistance.x<3||railDistance.y<railDistance.x||settlementDistance.x<0||settlementDistance.y<settlementDistance.x||
+                uphillSearchRings<1||maximumSlope<0||maximumFootprintRelief<0||maximumPerRegion<0||probability<0||probability>1)
+                throw new InvalidOperationException("痕迹条件不完整："+name);
+            foreach(var prefab in variants)if(!prefab)throw new InvalidOperationException("痕迹缺少模型："+name);
+        }
+    }
+}
