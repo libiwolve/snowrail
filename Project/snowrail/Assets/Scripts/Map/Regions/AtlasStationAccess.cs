@@ -24,8 +24,11 @@ namespace Snowrail.Map.Regions
         // Query a few hexes at the entrance, independently of the requested snapshot radius.
         // A strip must touch BOTH the real track and the reserved site on traversable ground.
         public static HashSet<int> Entrance(RegionAtlasWorld world, AtlasSite site, Vector3[] line)
+            =>Entrance(world.Plan,site,line,(ri,c,r)=>world.LoadFacts(ri).cells[r*world.Plan.cellColumns+c]);
+
+        internal static HashSet<int> Entrance(RegionAtlasPlan plan, AtlasSite site, Vector3[] line,
+            Func<int,int,int,RegionCell> sample)
         {
-            var plan = world.Plan;
             float hex = plan.hexRadius;
             var port = AtlasRailGeometry.At(line, RegionAtlasPlan.ClosestArc(line, site.railPosition));
             var found = new HashSet<int>();
@@ -67,7 +70,7 @@ namespace Snowrail.Map.Regions
                 var delta = new Vector2(p.x, p.z) - inner;
                 float t = Mathf.Clamp01(Vector2.Dot(delta, segment) / Mathf.Max(.0001f, segment.sqrMagnitude));
                 if ((delta - t * segment).sqrMagnitude > 4 * hex * hex || plan.InRailGap(p) || stands.Contains(id)) return;
-                var f = world.LoadFacts(ri).cells[r * plan.cellColumns + c];
+                var f = sample(ri,c,r);
                 if (f.water || (previous.HasValue && Mathf.Abs(f.height - previous.Value) > hex) ||
                     !string.IsNullOrEmpty(f.traceId) || !string.IsNullOrEmpty(f.springId) ||
                     !string.IsNullOrEmpty(f.sanctuaryId) || f.sanctuaryRoad || f.sanctuaryRidge ||
