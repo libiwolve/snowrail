@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 949d77fa0931bb3468b75172a10f8d8e, type: 3}
+  m_Name: Profile
+  m_EditorClassIdentifier: 
+  enabled: 1
+  appearance: {fileID: 11400000, guid: e2991ce258f2489458f8c748ca125fa9, type: 2}
+  composition: {fileID: 11400000, guid: 7759958c13685134fa06f011d5b82e0d, type: 2}
+  forest: {fileID: 11400000, guid: eebe43bac7698b84ea59d835a2bbac14, type: 2}
+  seed: 71383
+  edgeBand: 18
+  edgeDensity: 0.9
+  innerDensity: 0.1
+  patchScale: 12
+  buildingGap: 0.7
+  roadGap: 0.7
+  restoreMargin: 6
+  approachDirection: {x: 0.85559636, y: -0.5176436}
+  approachHalfAngle: 16
+  trees:
+  - cellId: 497767
+    variant: 1
+    palette: 5
+    position: {x: -3.3937988, y: -0.023117065, z: -8.403137}
+    height: 3.680763
+    colorJitter: {x: -0.05454852, y: 0.006521282}
+  - cellId: 498965
+    variant: 1
+    palette: 5
+    position: {x: -5.8757324, y: -0.027843475, z: -7.421753}
+    height: 2.3742738
+    colorJitter: {x: 0.089057736, y: 0.015531117}
+  - cellId: 498967
+    variant: 1
+    palette: 5
+    position: {x: -2.2928467, y: -0.018392563, z: -8.0772705}
+    height: 2.8531296
+    colorJitter: {x: -0.090129346, y: -0.016703324}
+  - cellId: 498970
+    variant: 1
+    palette: 5
+    position: {x: 3.000122, y: 0.0007519722, z: -7.2092896}
+    height: 3.671494
+    colorJitter: {x: 0.04994645, y: -0.01805101}
+  - cellId: 500165
+    variant: 0
+    palette: 5
+    position: {x: -6.4299316, y: -0.026497364, z: -6.2772827}
+    height: 3.6592944
+    colorJitter: {x: 0.102118015, y: -0.022059087}
+  - cellId: 500165
+    variant: 2
+    palette: 5
+    position: {x: -6.892456, y: -0.026791573, z: -5.7424927}
+    height: 3.788903
+    colorJitter: {x: -0.07217504, y: 0.016767511}
+  - cellId: 500166
+    variant: 0
+    palette: 5
+    position: {x: -5.8063965, y: -0.023128986, z: -5.7615967}
+    height: 2.8964322
+    colorJitter: {x: -0.00066136837, y: 0.032987453}
+  - cellId: 500166
+    variant: 2
+    palette: 5
+    position: {x: -5.678467, y: -0.023516178, z: -6.114441}
+    height: 2.864865
+    colorJitter: {x: 0.07544546, y: 0.03479872}
+  - cellId: 500167
+    variant: 0
+    palette: 5
+    position: {x: -2.9886475, y: -0.014529228, z: -6.095093}
+    height: 3.6472454
+    colorJitter: {x: 0.022431722, y: 0.027172435}
+  - cellId: 500171
+    variant: 2
+    palette: 9
+    position: {x: 3.2070312, y: 0.0053400993, z: -5.7666626}
+    height: 3.4570858
+    colorJitter: {x: -0.09532123, y: 0.0075016823}
+  - cellId: 501366
+    variant: 0
+    palette: 5
+    position: {x: -4.2130127, y: -0.0146045685, z: -4.0653687}
+    height: 3.5851223
+    colorJitter: {x: -0.0391553, y: -0.011945705}
+  - cellId: 502567
+    variant: 0
+    palette: 5
+    position: {x: -4.0828857, y: -0.013267517, z: -3.2547607}
+    height: 2.3195174
+    colorJitter: {x: -0.10812946, y: -0.008419915}
+  - cellId: 504965
+    variant: 1
+    palette: 5
+    position: {x: -7.246216, y: -0.025580406, z: 0.48364258}
+    height: 3.4618964
+    colorJitter: {x: 0.058541663, y: 0.03125316}
+  - cellId: 506171
+    variant: 0
+    palette: 9
+    position: {x: 4.1827393, y: 0.010981083, z: 1.453125}
+    height: 2.5118659
+    colorJitter: {x: -0.11831776, y: -0.030700803}
+  - cellId: 507365
+    variant: 2
+    palette: 5
+    position: {x: -7.0997314, y: -0.029476166, z: 3.6586914}
+    height: 3.1823726
+    colorJitter: {x: 0.045853544, y: 0.009745971}
+  - cellId: 508566
+    variant: 2
+    palette: 5
+    position: {x: -4.3927, y: -0.022106647, z: 4.873352}
+    height: 3.6918561
+    colorJitter: {x: 0.030209469, y: 0.030339967}
+  - cellId: 508568
+    variant: 1
+    palette: 5
+    position: {x: -0.44250488, y: -0.008596897, z: 4.562744}
+    height: 3.1094165
+    colorJitter: {x: 0.0567992, y: -0.008861422}
+  - cellId: 508569
+    variant: 2
+    palette: 9
+    position: {x: 1.0008545, y: -0.0042033195, z: 4.63739}
+    height: 2.6219077
+    colorJitter: {x: 0.037676297, y: -0.0074128616}
+  generatedPrefab: {fileID: 3064196907281633311, guid: 0ee90c38c3b93a644a09ab5fd4cdcdf5,
+    type: 3}
+  terrainRevision: p1-terrain-e0d104fed6fff10d
+  landscapeFingerprint: 8BDDCF2C6AFD6A52913942A7507850B16CD1D0B2244130E263FEDF2B16F513BD
+  sourceGeometryHash: a033985ad93a8bc911e8441696a684c2

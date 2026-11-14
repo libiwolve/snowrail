@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20f17ea8c43002b4789a86f362c73463, type: 3}
+  m_Name: P1RailEngineering
+  m_EditorClassIdentifier: 
+  railSurface: {fileID: 11400000, guid: 1a0b14c418429b042b2776e50df1bb7e, type: 2}
+  deckHalfWidth: 0.65
+  deckDepth: 0.18
+  girderDepth: 0.28
+  girderWidth: 0.1
+  segmentLength: 0.25
+  maximumPierSpacing: 4
+  pierWidth: 0.3
+  pierDepth: 0.4
+  surfaceEmbed: 0.35
+  roadbedTopHalfWidth: 0.38
+  roadbedFootHalfWidth: 0.46
+  roadbedEmbed: 0.1
+  roadbedSleeperSeat: 0.015
+  culvertSlabDepth: 0.22
+  culvertMinimumOpening: 0.35
+  culvertMaximumSpan: 6
+  roadbed: {r: 0.45, g: 0.48, b: 0.46, a: 1}
+  deck: {r: 0.31, g: 0.33, b: 0.32, a: 1}
+  girders: {r: 0.35, g: 0.24, b: 0.19, a: 1}
+  supports: {r: 0.43, g: 0.47, b: 0.46, a: 1}

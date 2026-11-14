@@ -25,6 +25,33 @@ namespace Snowrail.Map.PCG
             get { return Path.Combine(Application.streamingAssetsPath, DefaultFileName); }
         }
 
+        /// <summary>
+        /// 当前地图的**区域名**，例如 `winter304x216`。
+        /// 所有配套数据文件名（`rail_*` / `rail_curve_*` / `settlement_*`）都由它拼出来，
+        /// 换一张图只要换 <see cref="DefaultFileName"/>，不用到处改常量。
+        /// </summary>
+        public static string Region
+        {
+            get { return RegionOf(DefaultFileName); }
+        }
+
+        /// <summary>`map_winter304x216.json` → `winter304x216`（去掉目录、`map_` 前缀与扩展名）。</summary>
+        public static string RegionOf(string mapFileName)
+        {
+            if (string.IsNullOrEmpty(mapFileName)) return "map";
+            string name = Path.GetFileNameWithoutExtension(mapFileName);
+            const string prefix = "map_";
+            if (name.StartsWith(prefix, System.StringComparison.Ordinal))
+                name = name.Substring(prefix.Length);
+            return string.IsNullOrEmpty(name) ? "map" : name;
+        }
+
+        /// <summary>按当前区域拼一个数据文件名：`FileFor("rail_")` → `rail_winter304x216.json`。</summary>
+        public static string FileFor(string prefix, string extension = ".json")
+        {
+            return prefix + Region + extension;
+        }
+
         public static MapData LoadFromStreamingAssets()
         {
             return Load(DefaultPath);

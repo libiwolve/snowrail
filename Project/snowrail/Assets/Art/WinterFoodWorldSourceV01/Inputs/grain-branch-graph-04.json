@@ -1,0 +1,121 @@
+{
+ "schemaVersion": "grain-branch-graph-v2.1",
+ "terrain": {
+  "revision": "p1-terrain-e0d104fed6fff10d",
+  "deltaSha256": "C8E3E1D81BC2DBB38E070033554AE815C31E2A8B126200B5BB4476600256C4DC",
+  "sourceSurface": "pass-baseline-g1c-v01 surface-centres + C8E3 delta"
+ },
+ "nodes": [
+  {
+   "id": "basin-terminal",
+   "world": [
+    213.672,
+    5.907,
+    504.968
+   ],
+   "kind": "terminal",
+   "railTopY": 5.967
+  },
+  {
+   "id": "junction-734",
+   "world": [
+    649.0566,
+    5.8639,
+    358.5417
+   ],
+   "kind": "junction",
+   "ports": {
+    "trunk-west": {
+     "edge": "trunk-west",
+     "arcFromM": 733.9
+    },
+    "trunk-east": {
+     "edge": "trunk-east",
+     "arcFromM": 0.0
+    },
+    "branch": {
+     "edge": "grain-branch",
+     "arcFromM": 630.56
+    }
+   }
+  },
+  {
+   "id": "trunk-west",
+   "world": [
+    88.3346,
+    11.293,
+    96.0
+   ],
+   "kind": "trunk-end",
+   "sArc": 0.0
+  },
+  {
+   "id": "trunk-east",
+   "world": [
+    1895.7296,
+    5.545,
+    574.5
+   ],
+   "kind": "trunk-end",
+   "sArc": 2575.4
+  }
+ ],
+ "edges": [
+  {
+   "id": "trunk-west",
+   "from": "trunk-west",
+   "to": "junction-734",
+   "kind": "trunk",
+   "pathId": "trunk:0:76851-460694",
+   "arcFromM": 0.0,
+   "arcToM": 733.9,
+   "lengthM": 733.9
+  },
+  {
+   "id": "trunk-east",
+   "from": "junction-734",
+   "to": "trunk-east",
+   "kind": "trunk",
+   "pathId": "trunk:0:76851-460694",
+   "arcFromM": 733.9,
+   "arcToM": 2575.4,
+   "lengthM": 1841.5
+  },
+  {
+   "id": "grain-branch",
+   "from": "basin-terminal",
+   "to": "junction-734",
+   "kind": "branch",
+   "curve": "grain-branch-curve-10.json",
+   "lengthM": 630.56,
+   "storeOrder": "basin-to-junction",
+   "arrivalArcM": 630.56,
+   "curveSha256": "67AF0744890C0311E5EF77BDAE944B2A4DCE9512FCCCCC1524C39498CEB25C27",
+   "verticalLifts": "see curve-10 .vertical.lifts (4 sections)"
+  }
+ ],
+ "turnouts": [
+  {
+   "id": "T-734",
+   "node": "junction-734",
+   "branchPort": "branch",
+   "entryFromPort": "trunk-east",
+   "exitToPort": "branch",
+   "allowedDirection": "trunk-decreasing",
+   "commitLeadM": 20.0,
+   "lockHalfM": 2.0,
+   "releaseRule": "full car envelope (bogieHalf+tailOverhang) clears junction +/- lockHalf",
+   "switchTimeS": 4.0,
+   "branchSpeedMps": [
+    3.0,
+    4.0
+   ]
+  }
+ ],
+ "notes": [
+  "干线在 junction 处拆成两条边、共用同一 arc 坐标；道岔的 from/to 用端口表示，避免普通寻路在 junction 断开",
+  "branch 弧长从 junction 往 basin 增大；trunk 弧长 s 越岔 dist=733.9-s 对应 branch 弧长 630.56-dist",
+  "轨顶 = 曲线 y + 0.06（railTopOffsetM）；装粮台地面 y 不能当轨面",
+  "graph-03 引用 curve-06，已被 curve-10 取代（XZ 不变、仅 y 抬升）；reader 按文件名加载请改用 curve-10。"
+ ]
+}

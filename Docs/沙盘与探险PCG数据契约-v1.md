@@ -1,0 +1,120 @@
+# 沙盘 → 探险PCG数据契约 v1
+
+2026-11-14，按用户要求确立地图侧交接格式。**地图侧已实现并验证；探险生成器尚未消费此接口，未声称组员已经确认或完成接线。**不用再造第二张世界底图，也不要求把沙盘里的每棵树、每栋楼复制进探险图。
+
+## 1. 一张地图，两层内容
+
+沙盘决定“这是哪里、周围有什么、大致怎样相连”；探险PCG决定“玩家进去以后具体怎样探索”。城市、村庄、散居、荒野共用一个结构。
+
+| 必须保留的地图基础 | 探险PCG可以补充 |
+| --- | --- |
+| 地点身份、地形版本、地表高低关系、水陆分布、河湖方位、聚落所在侧及占地/关联范围 | 节点图、曲折小路、街区内巷道、房间、院落与微地形 |
+| 已有聚落的规模与生计提案；已登记矿洞等地点的身份和位置 | 同一地点内部的废屋、仓储、探索点、可搜刮区域；不直接赋予不存在的生产能力 |
+| 冻土/林区等生态基础；已明确的局部危险标记 | 单棵树、石头、雪堆、脚印、破损物件及小型临时营地 |
+| 原始资源类型与初始丰度的含义；未知能力标记 | 遭遇、敌人、拾取物、任务与访问状态，但由各自系统控制收益和消耗 |
+
+禁止用“必须有湖、森林至少30%、起终点固定雪原”等旧随机规则改写现实大地貌。探险节点/连线可以抽象，但连线跨湖不能自动声称实际可走，需消费方提供桥、绕行、冰面可达性等玩法依据。节点安全清场只挪细节，不把湖填掉。
+
+## 2. 已实现的数据类型与入口
+
+- 类型：`Snowrail.Map.PCG.PcgExplorationContext`，位于`Assets/Scripts/Map/PCG/Core/PcgExplorationContext.cs`。
+- 外层标识：`format="snowrail.exploration-context"`，`schemaVersion=1`。
+- `area`复用`PcgLocalAreaSnapshot` v2，没有再建立第二套地理权威源。
+- 生产入口：`bootstrap.LocalArea.CaptureExploration(...)`，需`bootstrap.IsReady`。
+- `ToJson(true)`导出；`PcgExplorationContext.FromJson(json)`还原并验证。直接对象传递和JSON语义一致，不包含GameObject、Transform或Unity实例ID。
+- JSON结构规范：`Docs/探险上下文-v1.schema.json`。结构校验之外，C#边界检查还核对坐标、格子数量/身份、关联地点、单位朝向与拒绝原因。
+
+```csharp
+using Snowrail.Map.PCG;
+using UnityEngine;
+
+// radiusCells、scale、heading由探险侧的范围配置决定；下面数值仅为调用示例。
+var context = bootstrap.LocalArea.CaptureExploration(
+    chosenLandingWorld,       // 已选择的候选下车点，不能直接用车厢中心代替
+    radiusCells: 8,
+    paperOrigin: new Vector2(0, -1.6f),
+    mapLocalForward: Vector2.up, // 纸面上方对应沙盘局部+Z；不是屏幕/列车当前朝向
+    paperUnitsPerMapUnit: 1f, // 纸面单位/沙盘局部单位；不是现实叙事比例尺
+    contentRevision: "expedition-v1",
+    visitSeed: visitSeed);
+
+if (!context.MapEntrySuitable) {
+    // 向上层返回 context.Area.Rejection；不悄悄换地点或允许下车。
+    return;
+}
+string json = context.ToJson(true);
+var restored = PcgExplorationContext.FromJson(json);
+
+// 探险画板x/z转换为接口Vector2(x,z)。false=该处无快照事实，不是雪原。
+if (restored.TrySample(new Vector2(paperX, paperZ), out var cell)) {
+    string terrain = cell.Terrain;
+    bool water = cell.HasWater;
+    string placeId = cell.PlaceId;
+    // 将事实交给已有地形/节点规划步骤；不要在这里随机重掷水陆。
+}
+int persistentLayoutSeed = restored.DeriveContentSeed("micro-layout", false);
+int encounterSeed = restored.DeriveContentSeed("encounters", true);
+```
+
+`MapEntrySuitable`仅表示地图查询没拒绝该位置；列车停稳、下车操作权限、玩家选择与探险成本由上层负责。水面/桥梁/建筑占地/陡坡等可被拒绝；被拒绝的点仍可读取快照供预览。周边候选使用既有`Locations.NearbyAvailable`，需调用方明确选择；查询不移动列车。
+
+## 3. 字段与语义
+
+| 数据 | 字段/读取项 | 消费约束 |
+| --- | --- | --- |
+| 身份与修订 | `areaId`, `terrainRevision`, `surfaceRevision`, `placeRevision`, `routeRevision`, `stopRevision` | 存档时带齐；源版本变化需要明确迁移/重建，不沿用旧节点位置 |
+| 地理随机 | `geographySeed` | 稳定地理种子，不混日期/访问时刻/迷雾/相机。已有地形仍以cells为事实，不能只拿seed重掷一张世界 |
+| 内容随机 | `contentRevision`, `visitSeed`, `DeriveContentSeed(channel,varyByVisit)` | 街区/房间用固定通道且false；遭遇/浮动装饰可true。不能用访问种子重排山湖和永久建筑 |
+| 请求与适宜性 | `requestedWorld`, `groundWorld`, `rejection` | 保留原请求；`None`之外不代表允许下车；不是“这格没有可采资源” |
+| 采样范围 | `centerCell`, `radiusCells`, `missingCellCount`, `cellWidth` | 0–32圈；完整数量`1+3r(r+1)`，最大3169格；边界缺格不补造 |
+| 地形格 | `cellId,q,r,mapLocalCenter,surfaceKnown,terrain,baseTerrainCode` | Y为地图表现地表高度；surfaceKnown=false时高度不能当真；邻格中心可估计起伏但不是精确坡面/碰撞 |
+| 生态、水陆 | `biomeName,baseForestWeight,hasWater,isLake,isRiver,climateIceClass` | biomeName当前是显示名，不是永不变化的枚举；baseForestWeight是基础倾向；climateIceClass不是最终可行走冰面 |
+| 区域/地点 | `region,placeId`及`places[]` | 不只看单格Region来决定城市事件；必须同时检查地点关联和占地。事件路由由事件系统负责 |
+| 地点信息 | `placeId,kind,scale,designStatus,proposedLivelihood,centerCell,mapLocalCenter` | ID尾数不等于中心格；设计提案不等于真实住户、资源或运营能力 |
+| 范围关系 | `footprintCellsInArea,associatedCellsInArea` | 前者是预留净空占地（不等于建筑基底），后者是站台/入镇等关联格（不等于聚落建筑）；地点中心可在快照外，不能把整座城塞进本图 |
+| 邻接 | `neighbours` | 真实沙盘邻格；ID可在快照外，不代表可步行通过 |
+| 资源 | `resources[].id,initialAbundanceKnown,initialAbundance` | 初始生成丰度，不是剩余数量或奖励额度；unknown不能当0；不支持资源种类应显式报告/不实现 |
+| 核污染 | `radiationRevision,radiationScope,radiationBand,radiationSourceId` | 当前仅人为指定弹坑局部范围；OutsideLocalZone只表示不在该局部圈，不能推断安全或水源可用 |
+| 信息可见性 | `explored` | 给生成器的内部事实，不可直接变成玩家已知情报；不要自动揭露桃花源或未发现地点 |
+| 能力缺口 | `unsupported[]` | 明确未知；与“没有”“安全”“资源有效”不同。不得静默省略这些边界 |
+
+## 4. 地图到二维纸面的映射
+
+原点是快照中心格的局部XZ中心，投影到`paperOrigin`；它**不是自动把真实下车点移到该中心**。准确请求/地面世界位置仍保存在area里。`MapLocalToPaper`只做统一比例和旋转，不镜像、不分别拉伸X/Z；输出Vector2.y对应探险场景Z。高度作为独立事实保留，纸面图可用坡/山插画表现。
+
+`mapLocalForward=(0,1)`表示上北下南、左西右东；如果采用行进方向构图，先由调用方提供“沙盘局部XZ”的方向。全图一起旋转；不要为迁就节点朝向单独移动湖和镇。
+
+TrySample按实际轴向六边坐标查找，格内返回同一个事实格；不会在边界外找最近一格来铺满画板。圆形六边邻域外的纸边可以留白或遮罩；若可玩节点落在无数据处，需要扩大明确请求范围或缩小可玩域，而不是补造地形。纸边装饰与真实雪地分开。
+
+25.46×16.26是组员的画板表现尺寸，不是沙盘覆盖米数。**首版范围继续由调用方显式选择**，未擅自替双方敲定探索半径。8圈样例217格、12圈469格；大城市可能只展开一个边缘街区。若确需整城超过32圈，应另行扩展请求契约，不偷偷放大当前图。
+
+AreaId含中心格和半径；同一次探险存档必须固定范围、投影、内容版本及布局种子。改变范围可能改变局部布局种子；重叠区域的大地貌仍来自同一cellId事实。读取旧JSON不会自动核验现役世界修订，进入前由调用方比较版本；不支持版本报错，不能降级成随机雪原。
+
+## 5. 对现有探险生成器的接入约定
+
+已重新核对GitHub当前默认分支，规则文件及四份生成源码的blob与11月13日参考副本一致。入口仍是`ExpeditionMapPlanner.Build(int seed, ExpeditionTerrainRules rules, out report)`，不会自动读取本接口。
+
+接线时保留现有节点→地形→道具→校验的总体流程：
+
+1. 先接收并Validate上下文、检查版本/下车适宜性；缓存一份，不每帧读全图。
+2. 节点可以先排，但候选位置用TrySample约束到已知适合地形；节点biome从该位置事实取得。不得先随机biome，再强制改写周围地形。
+3. `ExpeditionTerrainField`在有效范围采样沙盘；林缘表现可以细化，主要水陆、山地高低关系及已有聚落位置保留。节点/装饰清场不改写水体。
+4. `ExpeditionFeatureField`依据实际山水范围摆图，取消本区不存在的大山湖硬配额；铁路/矿洞/温泉等语义不足时不能凭名字臆造路线与设施功能。
+5. `ExpeditionPoiField`结合地点种类、规模、生计与区域选主题；自创小POI不冒充沙盘已有大城市或稀有粮食盆地。玩法奖励与资源事实另行核对。
+6. `ExpeditionTerrainValidator`新增地理一致性检查：地点身份、水陆方位、范围外节点、未知能力误用。冲突时调整节点或返回明确失败；不能沿用“返回违规最少图”把地理冲突悄悄交给玩家。原seed-only入口只作为独立随机预览。
+
+建议探险侧最终增加`Build(PcgExplorationContext context, ExpeditionTerrainRules rules, out report)`，上面是接线约定，**该重载本轮未代组员实现**。数据结构已经能直接读；生成算法如何使用它仍需消费方接线。
+
+## 6. v1明确没承诺的部分
+
+尚未导出最终双层森林覆盖、温泉最终融冰形状、完整铁路/桥隧线段、全部地标轮廓和设施目录；也没有徒步路径可达性、实时资源消耗、污染风/水传播与定居点供给有效性。已有mine等登记地点会出现在places，但一个可见温泉/军用模型不保证已经是独立语义记录。
+
+因此本版能锁定“地形/水陆/聚落/相对方位的基础”，不能保证每个可见地物一一复刻。消费方缺少必需事实时应报告不支持，不能把它随机补成不同地理。未修改`Assets/Scripts/Core`，仅读取现有`HexCoord`；接口在地图模块，不改事件enum、列车、场景切换或探险生成代码。
+
+## 7. 真实样例与本轮验证
+
+`Docs/Examples/ExplorationContextV1/`包含从当前主工程实际捕获的林材镇接近点、水岸、地图边界、桃花源四份JSON及passed.txt。样例用于读取/调试，不是所有种子都固定读取这四处。
+
+Unity已验证：JSON往返、重复捕获一致；四种旋转下每个格子映射回来仍是原cellId；水陆和地点关联不变；访问种子不改变地理/固定布局；水面拒绝保留；地图边界缺格不补造；非法版本/空JSON/零朝向/零比例拒绝；查询不修改探索记录。四份JSON同时通过Draft2020-12结构校验。菜单：`Snowrail → 地图交接 → 导出探险上下文并检查`。
+
+该菜单短暂进入已保存主沙盘读取事实，然后回到编辑模式。未进行全图重生成、整段性能测试或重新打包。

@@ -2,8 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
-using UnityEditor;
-using UnityEditor.EditorTools;
 using UnityEngine;
 using Kilosoft.Tools;
 public class HexGrid : MonoBehaviour

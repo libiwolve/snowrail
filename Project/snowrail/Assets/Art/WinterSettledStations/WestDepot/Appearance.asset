@@ -1,0 +1,886 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5f3eb3e8c9f6f343845daa08b4250dc, type: 3}
+  m_Name: Appearance
+  m_EditorClassIdentifier: 
+  centerCell: 76851
+  prefab: {fileID: 4228901913317567423, guid: 95cdbbb29f625b546b6644e539bdec21, type: 3}
+  position: {x: 88.334595, y: 11.293338, z: 96}
+  rotation: {x: 0, y: 0, z: 0}
+  reservedCells: aaf80000abf8000059fd00005afd00005bfd00005cfd00005dfd000008020100090201000a0201000b0201000c0201000d020100b8060100b9060100ba060100bb060100bc060100bd060100670b0100680b0100690b01006a0b01006b0b01006c0b01006d0b01006e0b010018100100191001001a1001001b1001001c1001001d1001001e100100c7140100c8140100c9140100ca140100cb140100cc140100cd140100ce1401007719010078190100791901007a1901007b1901007c1901007d1901007e190100261e0100271e0100281e0100291e01002a1e01002b1e01002c1e01002d1e01002e1e01002f1e0100d3220100d4220100d6220100d7220100d8220100d9220100da220100db220100dc220100dd220100de220100df22010082270100832701008427010085270100862701008727010088270100892701008a2701008b2701008c2701008d2701008e2701008f270100322c0100332c0100342c0100352c0100362c0100372c0100382c0100392c01003a2c01003b2c01003c2c01003d2c01003e2c01003f2c0100402c0100e2300100e3300100e8300100e9300100ea300100eb300100ec300100ed300100ee300100ef300100f03001009f350100a0350100
+  zones:
+  - purpose: Town/platform/access 0
+    bounds:
+      m_Center: {x: 98.643715, y: 12.068598, z: 94.08637}
+      m_Extent: {x: 1.8263375, y: 0.7002, z: 1.1894825}
+  - purpose: Town/platform/access 1
+    bounds:
+      m_Center: {x: 95.20597, y: 12.032605, z: 93.3994}
+      m_Extent: {x: 1.498661, y: 0.7608, z: 1.1781923}
+  - purpose: Town/platform/access 2
+    bounds:
+      m_Center: {x: 98.35199, y: 12.069246, z: 88.995705}
+      m_Extent: {x: 1.2821035, y: 0.9779, z: 1.0343754}
+  - purpose: Town/platform/access 3
+    bounds:
+      m_Center: {x: 106.273544, y: 12.0340805, z: 90.11325}
+      m_Extent: {x: 1.2623198, y: 0.99609995, z: 1.0134203}
+  - purpose: Town/platform/access 4
+    bounds:
+      m_Center: {x: 101.87518, y: 11.821503, z: 81.91848}
+      m_Extent: {x: 1.0026371, y: 0.9401, z: 1.2520072}
+  - purpose: Town/platform/access 5
+    bounds:
+      m_Center: {x: 98.77107, y: 11.959604, z: 86.025116}
+      m_Extent: {x: 1.3366265, y: 0.9499, z: 1.1837258}
+  - purpose: Town/platform/access 6
+    bounds:
+      m_Center: {x: 106.69263, y: 11.96538, z: 87.14267}
+      m_Extent: {x: 1.3186812, y: 1.0437, z: 1.0720155}
+  - purpose: Town/platform/access 7
+    bounds:
+      m_Center: {x: 104.845764, y: 11.798041, z: 82.337555}
+      m_Extent: {x: 1.0343754, y: 0.9779, z: 1.2821035}
+  - purpose: Town/platform/access 8
+    bounds:
+      m_Center: {x: 99.190155, y: 11.950592, z: 83.054535}
+      m_Extent: {x: 1.3186812, y: 1.0437, z: 1.0720156}
+  - purpose: Town/platform/access 9
+    bounds:
+      m_Center: {x: 102.60449, y: 12.324922, z: 94.64515}
+      m_Extent: {x: 1.2056412, y: 1.02145, z: 1.3822901}
+  - purpose: Town/platform/access 10
+    bounds:
+      m_Center: {x: 105.57507, y: 12.078733, z: 95.064224}
+      m_Extent: {x: 1.1479126, y: 0.8374996, z: 1.1904389}
+  - purpose: Town/platform/access 11
+    bounds:
+      m_Center: {x: 108.96474, y: 11.483395, z: 92.512726}
+      m_Extent: {x: 0.8130686, y: 0.44703996, z: 1.0598243}
+  - purpose: Town/platform/access 12
+    bounds:
+      m_Center: {x: 100.81721, y: 11.6499195, z: 91.56528}
+      m_Extent: {x: 0.80544436, y: 0.43499947, z: 0.8267075}
+  - purpose: Town/platform/access 13
+    bounds:
+      m_Center: {x: 98.33555, y: 11.339971, z: 87.68051}
+      m_Extent: {x: 0.68514407, y: 0.3316536, z: 0.78522646}
+  - purpose: Town/platform/access 14
+    bounds:
+      m_Center: {x: 97.01817, y: 11.270448, z: 88.80711}
+      m_Extent: {x: 0.4561554, y: 0.2159996, z: 0.8679749}
+  - purpose: Town/platform/access 15
+    bounds:
+      m_Center: {x: 107.60736, y: 11.216149, z: 90.30185}
+      m_Extent: {x: 0.4561554, y: 0.2159996, z: 0.8679749}
+  - purpose: Town/platform/access 16
+    bounds:
+      m_Center: {x: 103.19037, y: 11.141842, z: 81.90204}
+      m_Extent: {x: 0.78522646, y: 0.3316536, z: 0.68514407}
+  - purpose: Town/platform/access 17
+    bounds:
+      m_Center: {x: 102.06377, y: 11.026188, z: 80.584656}
+      m_Extent: {x: 0.8679749, y: 0.2159996, z: 0.4561554}
+  - purpose: Town/platform/access 18
+    bounds:
+      m_Center: {x: 97.437256, y: 11.151086, z: 85.83653}
+      m_Extent: {x: 0.4561554, y: 0.2159996, z: 0.8679749}
+  - purpose: Town/platform/access 19
+    bounds:
+      m_Center: {x: 106.70906, y: 11.253333, z: 88.45786}
+      m_Extent: {x: 0.68514407, y: 0.3316536, z: 0.7852341}
+  - purpose: Town/platform/access 20
+    bounds:
+      m_Center: {x: 105.03435, y: 10.939011, z: 81.00374}
+      m_Extent: {x: 0.8679749, y: 0.2159996, z: 0.4561554}
+  - purpose: Town/platform/access 21
+    bounds:
+      m_Center: {x: 97.85634, y: 11.0206995, z: 82.86595}
+      m_Extent: {x: 0.4561554, y: 0.2159996, z: 0.8679749}
+  - purpose: Town/platform/access 22
+    bounds:
+      m_Center: {x: 95.64308, y: 11.074924, z: 91.64324}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 23
+    bounds:
+      m_Center: {x: 96.014404, y: 11.074924, z: 91.695625}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 24
+    bounds:
+      m_Center: {x: 96.38573, y: 11.074924, z: 91.74802}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 25
+    bounds:
+      m_Center: {x: 96.75705, y: 11.074924, z: 91.8004}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 26
+    bounds:
+      m_Center: {x: 97.12837, y: 11.10939, z: 91.85278}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 27
+    bounds:
+      m_Center: {x: 97.499695, y: 11.10939, z: 91.90517}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 28
+    bounds:
+      m_Center: {x: 97.87102, y: 11.10939, z: 91.95756}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 29
+    bounds:
+      m_Center: {x: 98.24234, y: 11.10939, z: 92.00994}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 30
+    bounds:
+      m_Center: {x: 98.61366, y: 11.10939, z: 92.062325}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 31
+    bounds:
+      m_Center: {x: 98.984985, y: 11.152545, z: 92.11471}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 32
+    bounds:
+      m_Center: {x: 99.35631, y: 11.152545, z: 92.1671}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 33
+    bounds:
+      m_Center: {x: 99.72763, y: 11.152545, z: 92.21948}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 34
+    bounds:
+      m_Center: {x: 100.09895, y: 11.261588, z: 92.271866}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 35
+    bounds:
+      m_Center: {x: 100.470276, y: 11.261588, z: 92.32425}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 36
+    bounds:
+      m_Center: {x: 100.8416, y: 11.261588, z: 92.37664}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 37
+    bounds:
+      m_Center: {x: 101.21292, y: 11.17992, z: 92.42902}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 38
+    bounds:
+      m_Center: {x: 101.58424, y: 11.1781025, z: 92.48141}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 39
+    bounds:
+      m_Center: {x: 101.95557, y: 11.1781025, z: 92.53379}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 40
+    bounds:
+      m_Center: {x: 102.3269, y: 11.1781025, z: 92.58618}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 41
+    bounds:
+      m_Center: {x: 102.69822, y: 11.1781025, z: 92.638565}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 42
+    bounds:
+      m_Center: {x: 103.06954, y: 11.108412, z: 92.69095}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 43
+    bounds:
+      m_Center: {x: 103.440865, y: 11.108412, z: 92.74333}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 44
+    bounds:
+      m_Center: {x: 103.81219, y: 11.108412, z: 92.79572}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 45
+    bounds:
+      m_Center: {x: 104.18351, y: 11.108412, z: 92.84811}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 46
+    bounds:
+      m_Center: {x: 104.55483, y: 11.108412, z: 92.90049}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 47
+    bounds:
+      m_Center: {x: 104.926155, y: 11.070783, z: 92.95287}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 48
+    bounds:
+      m_Center: {x: 105.29748, y: 11.070783, z: 93.005264}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 49
+    bounds:
+      m_Center: {x: 105.6688, y: 11.070783, z: 93.05765}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 50
+    bounds:
+      m_Center: {x: 106.04012, y: 11.070783, z: 93.11003}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 51
+    bounds:
+      m_Center: {x: 106.411446, y: 11.070783, z: 93.162415}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 52
+    bounds:
+      m_Center: {x: 106.78277, y: 11.039838, z: 93.214806}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 53
+    bounds:
+      m_Center: {x: 107.15409, y: 11.039838, z: 93.26719}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 54
+    bounds:
+      m_Center: {x: 107.52541, y: 11.039838, z: 93.31957}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 55
+    bounds:
+      m_Center: {x: 107.896736, y: 11.039838, z: 93.371956}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 56
+    bounds:
+      m_Center: {x: 108.26806, y: 11.001354, z: 93.42435}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 57
+    bounds:
+      m_Center: {x: 108.63938, y: 11.001354, z: 93.47673}
+      m_Extent: {x: 0.59096396, y: 0.045, z: 0.6994028}
+  - purpose: Town/platform/access 58
+    bounds:
+      m_Center: {x: 99.642426, y: 11.152545, z: 92.018105}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 59
+    bounds:
+      m_Center: {x: 99.69481, y: 11.152545, z: 91.64678}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 60
+    bounds:
+      m_Center: {x: 99.7472, y: 11.152545, z: 91.27546}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 61
+    bounds:
+      m_Center: {x: 99.79958, y: 11.152545, z: 90.90414}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 62
+    bounds:
+      m_Center: {x: 99.85197, y: 11.098228, z: 90.532814}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 63
+    bounds:
+      m_Center: {x: 99.90435, y: 11.098228, z: 90.16149}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 64
+    bounds:
+      m_Center: {x: 99.95674, y: 11.098228, z: 89.79017}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 65
+    bounds:
+      m_Center: {x: 100.009125, y: 11.098228, z: 89.418846}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 66
+    bounds:
+      m_Center: {x: 100.06151, y: 11.012632, z: 89.04752}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 67
+    bounds:
+      m_Center: {x: 100.11389, y: 11.012632, z: 88.6762}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 68
+    bounds:
+      m_Center: {x: 100.16628, y: 11.012632, z: 88.30488}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 69
+    bounds:
+      m_Center: {x: 100.218666, y: 11.012632, z: 87.933556}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 70
+    bounds:
+      m_Center: {x: 100.27105, y: 10.974704, z: 87.56223}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 71
+    bounds:
+      m_Center: {x: 100.32343, y: 10.974704, z: 87.1909}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 72
+    bounds:
+      m_Center: {x: 100.375824, y: 10.974704, z: 86.81958}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 73
+    bounds:
+      m_Center: {x: 100.42821, y: 10.974704, z: 86.44826}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 74
+    bounds:
+      m_Center: {x: 100.48059, y: 10.974704, z: 86.076935}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 75
+    bounds:
+      m_Center: {x: 100.532974, y: 10.940476, z: 85.70561}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 76
+    bounds:
+      m_Center: {x: 100.585365, y: 10.940476, z: 85.33429}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 77
+    bounds:
+      m_Center: {x: 100.63775, y: 10.940476, z: 84.96297}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 78
+    bounds:
+      m_Center: {x: 100.69013, y: 10.871891, z: 84.591644}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 79
+    bounds:
+      m_Center: {x: 100.742516, y: 10.871891, z: 84.22032}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 80
+    bounds:
+      m_Center: {x: 100.79491, y: 10.871891, z: 83.849}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 81
+    bounds:
+      m_Center: {x: 100.84729, y: 10.871891, z: 83.47768}
+      m_Extent: {x: 0.69940287, y: 0.045, z: 0.5909641}
+  - purpose: Town/platform/access 82
+    bounds:
+      m_Center: {x: 104.19733, y: 11.108412, z: 92.6607}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 83
+    bounds:
+      m_Center: {x: 104.24971, y: 11.108412, z: 92.289375}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 84
+    bounds:
+      m_Center: {x: 104.3021, y: 11.033955, z: 91.91805}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 85
+    bounds:
+      m_Center: {x: 104.354485, y: 11.033955, z: 91.54673}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 86
+    bounds:
+      m_Center: {x: 104.40687, y: 11.033955, z: 91.17541}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 87
+    bounds:
+      m_Center: {x: 104.45925, y: 11.033955, z: 90.804085}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 88
+    bounds:
+      m_Center: {x: 104.511635, y: 11.005177, z: 90.43276}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 89
+    bounds:
+      m_Center: {x: 104.564026, y: 11.005177, z: 90.06144}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 90
+    bounds:
+      m_Center: {x: 104.61641, y: 11.005177, z: 89.69012}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 91
+    bounds:
+      m_Center: {x: 104.66879, y: 10.920608, z: 89.318794}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 92
+    bounds:
+      m_Center: {x: 104.721176, y: 10.920608, z: 88.94747}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 93
+    bounds:
+      m_Center: {x: 104.77356, y: 10.920608, z: 88.57615}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 94
+    bounds:
+      m_Center: {x: 104.82595, y: 10.920608, z: 88.20483}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 95
+    bounds:
+      m_Center: {x: 104.878334, y: 10.920608, z: 87.833496}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 96
+    bounds:
+      m_Center: {x: 104.93072, y: 10.842864, z: 87.46217}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 97
+    bounds:
+      m_Center: {x: 104.9831, y: 10.842864, z: 87.09085}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 98
+    bounds:
+      m_Center: {x: 105.035484, y: 10.842864, z: 86.71953}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 99
+    bounds:
+      m_Center: {x: 105.087875, y: 10.842864, z: 86.348206}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 100
+    bounds:
+      m_Center: {x: 105.14026, y: 10.807576, z: 85.97688}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 101
+    bounds:
+      m_Center: {x: 105.19264, y: 10.807576, z: 85.60556}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 102
+    bounds:
+      m_Center: {x: 105.245026, y: 10.807576, z: 85.23424}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 103
+    bounds:
+      m_Center: {x: 105.29741, y: 10.807576, z: 84.862915}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 104
+    bounds:
+      m_Center: {x: 105.3498, y: 10.731874, z: 84.49159}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 105
+    bounds:
+      m_Center: {x: 105.40218, y: 10.731874, z: 84.12027}
+      m_Extent: {x: 0.6994028, y: 0.045, z: 0.5909638}
+  - purpose: Town/platform/access 106
+    bounds:
+      m_Center: {x: 101.02073, y: 10.871891, z: 83.51476}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 107
+    bounds:
+      m_Center: {x: 101.37111, y: 10.870129, z: 83.56419}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 108
+    bounds:
+      m_Center: {x: 101.72148, y: 10.870129, z: 83.613625}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 109
+    bounds:
+      m_Center: {x: 102.07186, y: 10.870129, z: 83.663055}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 110
+    bounds:
+      m_Center: {x: 102.42223, y: 10.870129, z: 83.71249}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 111
+    bounds:
+      m_Center: {x: 102.77261, y: 10.870129, z: 83.76192}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 112
+    bounds:
+      m_Center: {x: 103.122986, y: 10.785141, z: 83.81135}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 113
+    bounds:
+      m_Center: {x: 103.473366, y: 10.785141, z: 83.86078}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 114
+    bounds:
+      m_Center: {x: 103.823746, y: 10.785141, z: 83.91021}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 115
+    bounds:
+      m_Center: {x: 104.17412, y: 10.785141, z: 83.95964}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 116
+    bounds:
+      m_Center: {x: 104.5245, y: 10.785141, z: 84.00907}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 117
+    bounds:
+      m_Center: {x: 104.87487, y: 10.731874, z: 84.0585}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 118
+    bounds:
+      m_Center: {x: 105.22525, y: 10.731874, z: 84.10793}
+      m_Extent: {x: 0.5804907, y: 0.045, z: 0.6979253}
+  - purpose: Town/platform/access 119
+    bounds:
+      m_Center: {x: 99.42797, y: 11.144345, z: 89.15666}
+      m_Extent: {x: 0.47166353, y: 0.045, z: 0.5141886}
+  - purpose: Town/platform/access 120
+    bounds:
+      m_Center: {x: 99.61611, y: 11.144345, z: 89.183205}
+      m_Extent: {x: 0.44963774, y: 0.045, z: 0.50153816}
+  - purpose: Town/platform/access 121
+    bounds:
+      m_Center: {x: 99.747116, y: 11.128973, z: 89.26175}
+      m_Extent: {x: 0.44963774, y: 0.045, z: 0.50153816}
+  - purpose: Town/platform/access 122
+    bounds:
+      m_Center: {x: 99.87812, y: 11.113601, z: 89.3403}
+      m_Extent: {x: 0.44963774, y: 0.045, z: 0.50153816}
+  - purpose: Town/platform/access 123
+    bounds:
+      m_Center: {x: 100.009125, y: 11.098228, z: 89.418846}
+      m_Extent: {x: 0.44963774, y: 0.045, z: 0.50153816}
+  - purpose: Town/platform/access 124
+    bounds:
+      m_Center: {x: 105.233116, y: 11.09098, z: 89.96439}
+      m_Extent: {x: 0.4716635, y: 0.045, z: 0.5141885}
+  - purpose: Town/platform/access 125
+    bounds:
+      m_Center: {x: 105.044975, y: 11.09098, z: 89.93785}
+      m_Extent: {x: 0.40199655, y: 0.045, z: 0.5061573}
+  - purpose: Town/platform/access 126
+    bounds:
+      m_Center: {x: 104.88466, y: 11.062379, z: 89.97905}
+      m_Extent: {x: 0.40199655, y: 0.045, z: 0.5061573}
+  - purpose: Town/platform/access 127
+    bounds:
+      m_Center: {x: 104.72434, y: 11.033777, z: 90.02024}
+      m_Extent: {x: 0.40199655, y: 0.045, z: 0.5061573}
+  - purpose: Town/platform/access 128
+    bounds:
+      m_Center: {x: 104.564026, y: 11.005177, z: 90.06144}
+      m_Extent: {x: 0.40199655, y: 0.045, z: 0.5061573}
+  - purpose: Town/platform/access 129
+    bounds:
+      m_Center: {x: 101.71818, y: 10.9344015, z: 82.965065}
+      m_Extent: {x: 0.51418865, y: 0.045, z: 0.47166356}
+  - purpose: Town/platform/access 130
+    bounds:
+      m_Center: {x: 101.691635, y: 10.9344015, z: 83.153206}
+      m_Extent: {x: 0.4952803, y: 0.045, z: 0.35473546}
+  - purpose: Town/platform/access 131
+    bounds:
+      m_Center: {x: 101.701584, y: 10.912977, z: 83.30668}
+      m_Extent: {x: 0.4952803, y: 0.045, z: 0.35473546}
+  - purpose: Town/platform/access 132
+    bounds:
+      m_Center: {x: 101.71153, y: 10.891553, z: 83.46015}
+      m_Extent: {x: 0.4952803, y: 0.045, z: 0.35473546}
+  - purpose: Town/platform/access 133
+    bounds:
+      m_Center: {x: 101.72148, y: 10.870129, z: 83.613625}
+      m_Extent: {x: 0.4952803, y: 0.045, z: 0.35473546}
+  - purpose: Town/platform/access 134
+    bounds:
+      m_Center: {x: 99.78973, y: 11.062703, z: 86.16318}
+      m_Extent: {x: 0.47166356, y: 0.045, z: 0.5141886}
+  - purpose: Town/platform/access 135
+    bounds:
+      m_Center: {x: 99.97787, y: 11.062703, z: 86.18972}
+      m_Extent: {x: 0.4553885, y: 0.045, z: 0.5074521}
+  - purpose: Town/platform/access 136
+    bounds:
+      m_Center: {x: 100.12798, y: 11.03337, z: 86.2759}
+      m_Extent: {x: 0.4553885, y: 0.045, z: 0.5074521}
+  - purpose: Town/platform/access 137
+    bounds:
+      m_Center: {x: 100.27809, y: 11.004037, z: 86.362076}
+      m_Extent: {x: 0.4553885, y: 0.045, z: 0.5074521}
+  - purpose: Town/platform/access 138
+    bounds:
+      m_Center: {x: 100.42821, y: 10.974704, z: 86.44826}
+      m_Extent: {x: 0.4553885, y: 0.045, z: 0.5074521}
+  - purpose: Town/platform/access 139
+    bounds:
+      m_Center: {x: 105.59096, y: 10.974679, z: 86.98174}
+      m_Extent: {x: 0.47166353, y: 0.045, z: 0.5141885}
+  - purpose: Town/platform/access 140
+    bounds:
+      m_Center: {x: 105.40282, y: 10.974679, z: 86.9552}
+      m_Extent: {x: 0.40565488, y: 0.045, z: 0.50482154}
+  - purpose: Town/platform/access 141
+    bounds:
+      m_Center: {x: 105.26291, y: 10.93074, z: 87.00042}
+      m_Extent: {x: 0.40565488, y: 0.045, z: 0.50482154}
+  - purpose: Town/platform/access 142
+    bounds:
+      m_Center: {x: 105.12301, y: 10.886803, z: 87.04563}
+      m_Extent: {x: 0.40565488, y: 0.045, z: 0.50482154}
+  - purpose: Town/platform/access 143
+    bounds:
+      m_Center: {x: 104.9831, y: 10.842864, z: 87.09085}
+      m_Extent: {x: 0.40565488, y: 0.045, z: 0.50482154}
+  - purpose: Town/platform/access 144
+    bounds:
+      m_Center: {x: 104.68481, y: 10.87314, z: 83.413536}
+      m_Extent: {x: 0.51418865, y: 0.045, z: 0.47166356}
+  - purpose: Town/platform/access 145
+    bounds:
+      m_Center: {x: 104.658264, y: 10.87314, z: 83.60168}
+      m_Extent: {x: 0.51536393, y: 0.045, z: 0.43859512}
+  - purpose: Town/platform/access 146
+    bounds:
+      m_Center: {x: 104.591385, y: 10.829141, z: 83.805374}
+      m_Extent: {x: 0.51536393, y: 0.045, z: 0.43859512}
+  - purpose: Town/platform/access 147
+    bounds:
+      m_Center: {x: 104.5245, y: 10.785141, z: 84.00907}
+      m_Extent: {x: 0.51536393, y: 0.045, z: 0.43859512}
+  - purpose: Town/platform/access 148
+    bounds:
+      m_Center: {x: 100.291824, y: 10.959891, z: 83.21546}
+      m_Extent: {x: 0.47166356, y: 0.045, z: 0.5141886}
+  - purpose: Town/platform/access 149
+    bounds:
+      m_Center: {x: 100.479965, y: 10.959891, z: 83.242004}
+      m_Extent: {x: 0.48195267, y: 0.045, z: 0.5176672}
+  - purpose: Town/platform/access 150
+    bounds:
+      m_Center: {x: 100.66363, y: 10.915892, z: 83.35984}
+      m_Extent: {x: 0.48195267, y: 0.045, z: 0.5176672}
+  - purpose: Town/platform/access 151
+    bounds:
+      m_Center: {x: 100.84729, y: 10.871891, z: 83.47768}
+      m_Extent: {x: 0.48195267, y: 0.045, z: 0.5176672}
+  - purpose: Town/platform/access 152
+    bounds:
+      m_Center: {x: 102.52231, y: 11.293338, z: 88.06918}
+      m_Extent: {x: 2.0820758, y: 0.5, z: 2.7199512}
+  - purpose: Town/platform/access 153
+    bounds:
+      m_Center: {x: 89.04881, y: 12.177899, z: 94.6805}
+      m_Extent: {x: 0.59592897, y: 0.16, z: 0.86917955}
+  - purpose: Town/platform/access 154
+    bounds:
+      m_Center: {x: 89.548065, y: 12.177899, z: 94.722984}
+      m_Extent: {x: 0.5965622, y: 0.16, z: 0.8693436}
+  - purpose: Town/platform/access 155
+    bounds:
+      m_Center: {x: 90.04784, y: 12.177899, z: 94.76596}
+      m_Extent: {x: 0.5974243, y: 0.16, z: 0.8695839}
+  - purpose: Town/platform/access 156
+    bounds:
+      m_Center: {x: 90.54811, y: 12.177899, z: 94.80962}
+      m_Extent: {x: 0.59849244, y: 0.16, z: 0.86990815}
+  - purpose: Town/platform/access 157
+    bounds:
+      m_Center: {x: 91.048935, y: 12.177899, z: 94.85422}
+      m_Extent: {x: 0.5998505, y: 0.16, z: 0.8703545}
+  - purpose: Town/platform/access 158
+    bounds:
+      m_Center: {x: 91.54999, y: 12.181366, z: 94.89991}
+      m_Extent: {x: 0.60111696, y: 0.16346565, z: 0.8708008}
+  - purpose: Town/platform/access 159
+    bounds:
+      m_Center: {x: 92.05147, y: 12.187751, z: 94.94685}
+      m_Extent: {x: 0.6028412, y: 0.1629192, z: 0.8713539}
+  - purpose: Town/platform/access 160
+    bounds:
+      m_Center: {x: 92.553085, y: 12.198282, z: 94.99524}
+      m_Extent: {x: 0.6043976, y: 0.16761222, z: 0.8719414}
+  - purpose: Town/platform/access 161
+    bounds:
+      m_Center: {x: 93.05464, y: 12.215887, z: 95.045166}
+      m_Extent: {x: 0.60612184, y: 0.1699926, z: 0.8725746}
+  - purpose: Town/platform/access 162
+    bounds:
+      m_Center: {x: 93.55646, y: 12.228889, z: 95.096756}
+      m_Extent: {x: 0.60819703, y: 0.16301027, z: 0.87325746}
+  - purpose: Town/platform/access 163
+    bounds:
+      m_Center: {x: 94.05851, y: 12.238359, z: 95.15018}
+      m_Extent: {x: 0.61020356, y: 0.16646019, z: 0.87398607}
+  - purpose: Town/platform/access 164
+    bounds:
+      m_Center: {x: 94.56027, y: 12.254587, z: 95.205444}
+      m_Extent: {x: 0.612027, y: 0.16976753, z: 0.8746689}
+  - purpose: Town/platform/access 165
+    bounds:
+      m_Center: {x: 95.062, y: 12.274345, z: 95.26261}
+      m_Extent: {x: 0.614209, y: 0.1699926, z: 0.87543184}
+  - purpose: Town/platform/access 166
+    bounds:
+      m_Center: {x: 95.563614, y: 12.287369, z: 95.32178}
+      m_Extent: {x: 0.6162842, y: 0.16303077, z: 0.8761528}
+  - purpose: Town/platform/access 167
+    bounds:
+      m_Center: {x: 96.065315, y: 12.2904, z: 95.38292}
+      m_Extent: {x: 0.6184891, y: 0.16, z: 0.87691575}
+  - purpose: Town/platform/access 168
+    bounds:
+      m_Center: {x: 96.56683, y: 12.2904, z: 95.446106}
+      m_Extent: {x: 0.6205109, y: 0.16, z: 0.87764055}
+  - purpose: Town/platform/access 169
+    bounds:
+      m_Center: {x: 97.0677, y: 12.2904, z: 95.511215}
+      m_Extent: {x: 0.62218934, y: 0.16, z: 0.8782852}
+  - purpose: Town/platform/access 170
+    bounds:
+      m_Center: {x: 97.56804, y: 12.2904, z: 95.57808}
+      m_Extent: {x: 0.6238678, y: 0.16, z: 0.87888795}
+  - purpose: Town/platform/access 171
+    bounds:
+      m_Center: {x: 98.06796, y: 12.2904, z: 95.646645}
+      m_Extent: {x: 0.62551576, y: 0.16, z: 0.8794754}
+  - purpose: Town/platform/access 172
+    bounds:
+      m_Center: {x: 98.56709, y: 12.2904, z: 95.71678}
+      m_Extent: {x: 0.6266907, y: 0.16, z: 0.87995225}
+  - purpose: Town/platform/access 173
+    bounds:
+      m_Center: {x: 99.06541, y: 12.2904, z: 95.7882}
+      m_Extent: {x: 0.627713, y: 0.16, z: 0.88034517}
+  - purpose: Town/platform/access 174
+    bounds:
+      m_Center: {x: 99.56317, y: 12.2904, z: 95.86076}
+      m_Extent: {x: 0.6286896, y: 0.16, z: 0.8807152}
+  - purpose: Town/platform/access 175
+    bounds:
+      m_Center: {x: 100.06015, y: 12.2904, z: 95.934265}
+      m_Extent: {x: 0.62925416, y: 0.16, z: 0.8809517}
+  - purpose: Town/platform/access 176
+    bounds:
+      m_Center: {x: 100.556496, y: 12.2904, z: 96.008484}
+      m_Extent: {x: 0.62976533, y: 0.16, z: 0.8811806}
+  - purpose: Town/platform/access 177
+    bounds:
+      m_Center: {x: 101.05179, y: 12.283432, z: 96.08319}
+      m_Extent: {x: 0.6295746, y: 0.16696754, z: 0.88121873}
+  - purpose: Town/platform/access 178
+    bounds:
+      m_Center: {x: 101.546234, y: 12.271204, z: 96.15803}
+      m_Extent: {x: 0.62948304, y: 0.16526142, z: 0.8812302}
+  - purpose: Town/platform/access 179
+    bounds:
+      m_Center: {x: 102.040115, y: 12.264971, z: 96.23281}
+      m_Extent: {x: 0.6291016, y: 0.16097084, z: 0.8811539}
+  - purpose: Town/platform/access 180
+    bounds:
+      m_Center: {x: 102.5334, y: 12.260832, z: 96.30728}
+      m_Extent: {x: 0.62836915, y: 0.16316858, z: 0.88098985}
+  - purpose: Town/platform/access 181
+    bounds:
+      m_Center: {x: 103.02603, y: 12.256281, z: 96.381165}
+      m_Extent: {x: 0.6274231, y: 0.16138092, z: 0.88073426}
+  - purpose: Town/platform/access 182
+    bounds:
+      m_Center: {x: 103.51803, y: 12.24794, z: 96.45422}
+      m_Extent: {x: 0.6261185, y: 0.16695991, z: 0.88039476}
+  - purpose: Town/platform/access 183
+    bounds:
+      m_Center: {x: 104.00926, y: 12.230989, z: 96.52618}
+      m_Extent: {x: 0.6245697, y: 0.1699926, z: 0.87994844}
+  - purpose: Town/platform/access 184
+    bounds:
+      m_Center: {x: 104.50015, y: 12.211004, z: 96.59685}
+      m_Extent: {x: 0.6230667, y: 0.1699926, z: 0.8794983}
+  - purpose: Town/platform/access 185
+    bounds:
+      m_Center: {x: 104.99065, y: 12.191019, z: 96.66608}
+      m_Extent: {x: 0.6211975, y: 0.16999307, z: 0.87893754}
+  - purpose: Town/platform/access 186
+    bounds:
+      m_Center: {x: 105.48105, y: 12.171033, z: 96.7337}
+      m_Extent: {x: 0.61944276, y: 0.1699926, z: 0.8783768}
+  - purpose: Town/platform/access 187
+    bounds:
+      m_Center: {x: 105.97118, y: 12.151049, z: 96.79961}
+      m_Extent: {x: 0.61728364, y: 0.1699926, z: 0.8777092}
+  - purpose: Town/platform/access 188
+    bounds:
+      m_Center: {x: 106.46132, y: 12.131858, z: 96.8636}
+      m_Extent: {x: 0.6152771, y: 0.16919819, z: 0.8770378}
+  - purpose: Town/platform/access 189
+    bounds:
+      m_Center: {x: 106.95137, y: 12.113021, z: 96.92564}
+      m_Extent: {x: 0.6129425, y: 0.16963878, z: 0.87627107}
+  - purpose: Town/platform/access 190
+    bounds:
+      m_Center: {x: 107.44162, y: 12.097874, z: 96.98559}
+      m_Extent: {x: 0.6108597, y: 0.16550842, z: 0.87553865}
+  - purpose: Town/platform/access 191
+    bounds:
+      m_Center: {x: 107.93227, y: 12.091282, z: 97.04349}
+      m_Extent: {x: 0.6087006, y: 0.16108337, z: 0.87478715}
+  - purpose: Town/platform/access 192
+    bounds:
+      m_Center: {x: 108.422935, y: 12.090199, z: 97.09924}
+      m_Extent: {x: 0.606221, y: 0.16, z: 0.87392884}
+  - purpose: Town/platform/access 193
+    bounds:
+      m_Center: {x: 108.91403, y: 12.095171, z: 97.1528}
+      m_Extent: {x: 0.60412294, y: 0.1649715, z: 0.87314683}
+  - purpose: Town/platform/access 194
+    bounds:
+      m_Center: {x: 109.40541, y: 12.10927, z: 97.20431}
+      m_Extent: {x: 0.6019257, y: 0.16912666, z: 0.87237245}
+  - purpose: Town/platform/access 195
+    bounds:
+      m_Center: {x: 109.896774, y: 12.128388, z: 97.253746}
+      m_Extent: {x: 0.59960634, y: 0.16999164, z: 0.8715332}
+  - purpose: Town/platform/access 196
+    bounds:
+      m_Center: {x: 110.3889, y: 12.145966, z: 97.30119}
+      m_Extent: {x: 0.5980347, y: 0.16758552, z: 0.87084275}
+  - purpose: Town/platform/access 197
+    bounds:
+      m_Center: {x: 100.3894, y: 12.2904, z: 95.42731}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 198
+    bounds:
+      m_Center: {x: 100.430504, y: 12.200962, z: 95.14997}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 199
+    bounds:
+      m_Center: {x: 100.47162, y: 12.111525, z: 94.87264}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 200
+    bounds:
+      m_Center: {x: 100.512726, y: 12.022087, z: 94.59531}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 201
+    bounds:
+      m_Center: {x: 100.55383, y: 11.93265, z: 94.31797}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 202
+    bounds:
+      m_Center: {x: 100.59494, y: 11.843212, z: 94.04064}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 203
+    bounds:
+      m_Center: {x: 100.636055, y: 11.753776, z: 93.763306}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 204
+    bounds:
+      m_Center: {x: 100.67716, y: 11.664338, z: 93.48598}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 205
+    bounds:
+      m_Center: {x: 100.71827, y: 11.574901, z: 93.20864}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 206
+    bounds:
+      m_Center: {x: 100.75938, y: 11.485463, z: 92.931305}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 207
+    bounds:
+      m_Center: {x: 100.80049, y: 11.396026, z: 92.65398}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: Town/platform/access 208
+    bounds:
+      m_Center: {x: 100.8416, y: 11.306588, z: 92.37664}
+      m_Extent: {x: 0.7184265, y: 0.09, z: 0.5121582}
+  - purpose: "Town/yard/\u8D27\u7BB1\u7EC4"
+    bounds:
+      m_Center: {x: 95.255974, y: 11.381175, z: 90.2994}
+      m_Extent: {x: 0.69999695, y: 0.29124928, z: 0.40000153}
+  - purpose: "Town/yard/\u8D27\u7BB1\u7EC4"
+    bounds:
+      m_Center: {x: 94.40597, y: 11.444269, z: 91.8994}
+      m_Extent: {x: 0.55000305, y: 0.29125023, z: 0.375}
+  - purpose: "Town/yard/\u7164\u4ED3"
+    bounds:
+      m_Center: {x: 102.654495, y: 11.510345, z: 91.20265}
+      m_Extent: {x: 0.80000305, y: 0.37207556, z: 0.5074997}
+  - purpose: "Town/yard/\u67F4\u579B"
+    bounds:
+      m_Center: {x: 98.45199, y: 11.44314, z: 90.495705}
+      m_Extent: {x: 0.44999695, y: 0.3187499, z: 0.34999847}
+  - purpose: "Town/yard/\u67F4\u579B"
+    bounds:
+      m_Center: {x: 97.47107, y: 11.196768, z: 84.375114}
+      m_Extent: {x: 0.44999695, y: 0.3187499, z: 0.34999847}
+  - purpose: "Town/yard/\u67F4\u579B"
+    bounds:
+      m_Center: {x: 99.29015, y: 11.234543, z: 84.554535}
+      m_Extent: {x: 0.44999695, y: 0.3187499, z: 0.34999847}
+  - purpose: "Town/yard/\u67F4\u579B"
+    bounds:
+      m_Center: {x: 106.37354, y: 11.336731, z: 91.61325}
+      m_Extent: {x: 0.44999695, y: 0.3187499, z: 0.34999847}
+  treeTransitionWidth: 0
+  treeEdgeDensity: 0.15
