@@ -47,6 +47,11 @@ namespace Snowrail.ArtTools.Regions
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.reports)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.forest)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementArt)).ToString();
+            // Saved combination references must participate immediately, even before the dependency cache refreshes.
+            foreach(var rule in p.settlementArt.rules)foreach(var variant in rule.variants){
+                inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(variant));
+                foreach(var module in variant.modules)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(module.prefab));
+            }
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.settlementEdges)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.traces));
             foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
@@ -94,6 +99,7 @@ namespace Snowrail.ArtTools.Regions
             if(ForestSceneCapture.OnlyForest){ForestSceneCapture.Capture(world,plan,camera);return;}
             if(SettlementArtCapture.OnlySettlements){SettlementArtCapture.Capture(world,plan,camera);return;}
             if(SettlementEdgeCapture.OnlyEdges){SettlementEdgeCapture.Capture(world,plan,camera);return;}
+            if(BuildingWearCapture.OnlyWear){BuildingWearCapture.Capture(world,plan,camera);return;}
             if(ImpactSceneCapture.OnlyImpact){ImpactSceneCapture.Capture(world,plan,camera);return;}
             if(SanctuarySceneCapture.OnlySanctuary){SanctuarySceneCapture.Capture(world,plan,camera);return;}
             if(SpringSceneCapture.OnlySpring){SpringSceneCapture.Capture(world,plan,camera);return;}
