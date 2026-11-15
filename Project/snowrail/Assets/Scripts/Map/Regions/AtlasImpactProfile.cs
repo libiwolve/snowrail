@@ -12,10 +12,12 @@ namespace Snowrail.Map.Regions
         [Min(1)] public float maximumRelief=7;
         public Vector2 spurExtension=new Vector2(45,100);
         public Material ash,concrete,rust;
+        [Tooltip("破损围网外观；旧配置为空时沿用原三股直线铁丝。")]
+        public AtlasRuinFenceProfile ruinFence;
         [Tooltip("井口外观模板；旧配置为空时保留原简易残迹。")]
         public GameObject siloExterior;
         [Min(1)] public float siloFoundationRadius=2.6f;
-        public void Validate(){if(enabledLayer&&(!ash||!concrete||!rust||radius<8||depth<2||maximumRelief<1||spurExtension.x<radius+22||spurExtension.y<spurExtension.x))throw new InvalidOperationException("弹坑配置/材质或支线长度无效。");}
+        public void Validate(){if(enabledLayer&&(!ash||!concrete||!rust||radius<8||depth<2||maximumRelief<1||spurExtension.x<radius+22||spurExtension.y<spurExtension.x))throw new InvalidOperationException("弹坑配置/材质或支线长度无效。");if(ruinFence)ruinFence.Validate();}
     }
     [Serializable] public sealed class AtlasImpact
     {

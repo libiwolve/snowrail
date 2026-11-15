@@ -37,6 +37,8 @@ namespace Snowrail.Map.Regions
                 concrete.Box(wall+q*new Vector3(1.5f,.55f,1.7f),new Vector3(3,.95f,.4f),q);
                 }
                 // Sparse broken wire around the crater: deliberate missing sections, collapsed posts, no force field.
+                if(profile.impact.ruinFence)AtlasRuinFenceView.Build(iron,s,field,profile.impact.ruinFence);
+                else{
                 int count=24;float radius=s.radius+3;
                 Vector3 FencePoint(int k){float a=k*Mathf.PI*2/count;var p=s.position+new Vector3(Mathf.Sin(a),0,Mathf.Cos(a))*radius;p.y=field.HeightAt(p);return p;}
                 for(int k=0;k<count;k++){
@@ -44,6 +46,7 @@ namespace Snowrail.Map.Regions
                     bool fallen=k%7==2;var top=a+(fallen?new Vector3(1.1f,.35f,.4f):Vector3.up*1.5f);Beam(iron,a,top,.07f);
                     if(k%5==1||k%7==2)continue;var b=FencePoint((k+1)%count);if(field.RailDistance(b)<3)continue;
                     for(int wire=0;wire<3;wire++)Beam(iron,a+Vector3.up*(.3f+wire*.4f),b+Vector3.up*(.25f+wire*.4f),.025f);
+                }
                 }
                 concrete.Build("旧军事井口与断墙",root,profile.impact.concrete);iron.Build("开裂井盖与破铁丝网",root,profile.impact.rust);snow.Build("军用残迹积雪",root,profile.landscape.snow);
             }
