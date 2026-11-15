@@ -43,6 +43,9 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.nature))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.climate))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.biome))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.resources))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.settlement));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.spring)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.sanctuary)).ToString();
+            // Saved farm references must participate immediately, just like settlement combinations below.
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.sanctuary.farm));
+            foreach(var module in p.sanctuary.farm.modules)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(module.prefab));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.impact)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.reports)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeDamage));
@@ -113,6 +116,7 @@ namespace Snowrail.ArtTools.Regions
             if(MiningHeadframeArt.Capturing){MiningHeadframeCapture.Capture(world,plan,camera);return;}
             if(ForestryYardArt.Capturing){ForestryYardCapture.Capture(world,plan,camera);return;}
             if(FisheryYardArt.Capturing){FisheryYardCapture.Capture(world,plan,camera);return;}
+            if(SanctuaryCropArt.Capturing){SanctuaryCropCapture.Capture(world,plan,camera);return;}
             if(LinePoleCapture.OnlyPoles){LinePoleCapture.After(world,plan,camera);return;}
             if(FalloutCapture.OnlyFallout){FalloutCapture.Capture(world,plan,camera);return;}
             if(SuspendedFisheryArt.OnlySupply){SuspendedFisheryArt.Capture(world,plan,camera);return;}
