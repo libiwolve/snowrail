@@ -128,6 +128,7 @@ namespace Snowrail.ArtTools.Regions
             if(MaintenanceShelterArt.Capturing){MaintenanceShelterCapture.Capture(world,plan,camera);return;}
             if(StationHeadingCapture.Capturing){StationHeadingCapture.Capture(world,plan,camera);return;}
             if(SnowRescueArt.Capturing){SnowRescueCapture.Capture(world,plan,camera);return;}
+            if(ForestLookoutArt.Capturing){ForestLookoutCapture.Capture(world,plan,camera);return;}
             if(OverpassCapture.Capturing){OverpassCapture.Capture(world,plan,camera);return;}
             if(FishTradeArt.Capturing){SettlementExpansionCapture.Capture(world,plan,camera,true);return;}
             if(MineSidingCapture.Capturing){MineSidingCapture.Capture(world,plan,camera);return;}

@@ -185,6 +185,7 @@ namespace Snowrail.Map.Regions
                 plan.windEdge=JsonUtility.FromJson<AtlasWindEdgeRule>(JsonUtility.ToJson(p.forest.windEdge.rule));
             }
             plan.iceFishing=AtlasIceFishPlanner.Select(plan,p);
+            AtlasTracePlanner.PopulateAfterSettlements(plan,p);
             return plan;
         }
     }

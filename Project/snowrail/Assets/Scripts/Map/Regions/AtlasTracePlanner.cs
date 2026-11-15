@@ -10,7 +10,9 @@ namespace Snowrail.Map.Regions
             =>Populate(plan,profile,false);
         public static void PopulateAfterFixedPlaces(RegionAtlasPlan plan,RegionAtlasProfile profile)
             =>Populate(plan,profile,true);
-        static void Populate(RegionAtlasPlan plan,RegionAtlasProfile profile,bool afterFixedPlaces)
+        public static void PopulateAfterSettlements(RegionAtlasPlan plan,RegionAtlasProfile profile)
+            =>Populate(plan,profile,true,true);
+        static void Populate(RegionAtlasPlan plan,RegionAtlasProfile profile,bool afterFixedPlaces,bool afterSettlements=false)
         {
             var settings=profile.traces;if(!settings.enabled){plan.traces=Array.Empty<AtlasTrace>();return;}
             var field=new RegionAtlasField(plan,profile);var result=afterFixedPlaces?plan.traces.ToList():new List<AtlasTrace>();
@@ -18,7 +20,7 @@ namespace Snowrail.Map.Regions
             foreach(var region in plan.regions)
             {
                 int placed=result.Count(t=>t.regionIndex==region.index);
-                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.afterFixedPlaces==afterFixedPlaces&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
+                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.afterFixedPlaces==afterFixedPlaces&&r.afterSettlements==afterSettlements&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
                 foreach(var rule in rules)
                 {
                     int taken=0;int salt=Salt(rule.id);
@@ -34,7 +36,8 @@ namespace Snowrail.Map.Regions
                         float siteDistance=Horizontal(settlement.position,c.position);
                         if(plan.sites.Any(s=>Horizontal(s.position,c.position)<s.radius+rule.radius+8))continue;
                         if(siteDistance<rule.settlementDistance.x||siteDistance>rule.settlementDistance.y)continue;
-                        float rail=field.RailDistance(c.position);
+                        if(afterSettlements&&!AtlasLateTraceSpace.Available(plan,c.position,rule.radius))continue;
+                        float rail=afterSettlements?AtlasLateTraceSpace.RailDistance(plan,c.position):field.RailDistance(c.position);
                         if(rail<rule.railDistance.x||rail>rule.railDistance.y||plan.InRailGap(c.position))continue;
                         int upslope=Uphill(plan.nature,c.id,rule.uphillSearchRings);float high=plan.nature.cells[upslope].bed-c.bed;
                         if(rule.condition==AtlasTraceCondition.SnowRunout&&(high<rule.minimumUphillRelief||c.precipitation<.3f))continue;
@@ -56,11 +59,13 @@ namespace Snowrail.Map.Regions
                             if(waterSource<0)continue;
                             tributaries=plan.nature.cells[waterSource].neighbours.Where(i=>plan.nature.cells[i].river&&!plan.nature.cells[i].lake&&plan.nature.cells[i].downstream==waterSource).OrderBy(i=>i).ToArray();
                         }
-                        if(rule.condition==AtlasTraceCondition.ForestWorksite){
+                        if(rule.condition==AtlasTraceCondition.ForestWorksite||rule.condition==AtlasTraceCondition.ForestLookout){
                             int wood=Array.IndexOf(plan.nature.resourceIds,"wood");
                             if(wood<0||c.forest<rule.minimumForest||settlement.livelihood!="forestry")continue;
                             resourceSource=c.neighbours.Concat(new[]{c.id}).Where(i=>(plan.nature.cells[i].resources&(1<<wood))!=0).DefaultIfEmpty(-1).First();
                             if(resourceSource<0)continue;
+                            if(rule.condition==AtlasTraceCondition.ForestLookout&&(c.bed<rule.minimumAltitude||
+                                c.neighbours.Count(i=>plan.nature.cells[i].bed<c.bed)<3))continue;
                         }
                         if(rule.condition==AtlasTraceCondition.WaterIntake){
                             waterSource=settlement.waterSource;

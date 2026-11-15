@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
-    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence, CoalProspect, FreightTerminus }
+    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence, CoalProspect, FreightTerminus, ForestLookout }
     [CreateAssetMenu(menuName="Snowrail/地区远征/人为痕迹条件")]
     public sealed class AtlasTraceRule : ScriptableObject
     {
@@ -16,6 +16,7 @@ namespace Snowrail.Map.Regions
         [Tooltip("稀少条件可优先选址，仍须满足全部条件和间距。")] public int priority;
         [Tooltip("各区常规遗迹选完后，仅使用余下的间距与数量预算。")] public bool useRemainingSpace;
         [Tooltip("地标、军事线路和尽头货场定址后再填剩余空间，不挤掉既有地点。")] public bool afterFixedPlaces;
+        [Tooltip("所有新增聚落、支线和小型作业点确定后才选址；需同时开启 afterFixedPlaces。")] public bool afterSettlements;
         public GameObject[] variants=Array.Empty<GameObject>();
         [Min(1)] public float radius=4;
         public Vector2 railDistance=new Vector2(8,55), settlementDistance=new Vector2(25,150);
@@ -32,6 +33,7 @@ namespace Snowrail.Map.Regions
                 railDistance.x<3||railDistance.y<railDistance.x||settlementDistance.x<0||settlementDistance.y<settlementDistance.x||
                 uphillSearchRings<1||maximumSlope<0||maximumFootprintRelief<0||maximumPerRegion<0||probability<0||probability>1||condition==AtlasTraceCondition.RiverConfluence&&minimumRiverRadius<=0||condition==AtlasTraceCondition.FreightTerminus&&(maximumTerminalDistance<4||maximumTerminalHeightDifference<0))
                 throw new InvalidOperationException("痕迹条件不完整："+name);
+            if(afterSettlements&&!afterFixedPlaces)throw new InvalidOperationException("聚落之后的遗迹必须启用 afterFixedPlaces："+name);
             foreach(var prefab in variants)if(!prefab)throw new InvalidOperationException("痕迹缺少模型："+name);
         }
     }

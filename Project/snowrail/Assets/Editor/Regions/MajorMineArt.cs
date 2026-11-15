@@ -103,7 +103,7 @@ namespace Snowrail.ArtTools.Regions
                 timber.Box(new Vector3(3.95f,.65f,0),new Vector3(3.2f,1.3f,.16f),Quaternion.identity);
                 for(int row=0;row<3;row++)for(int i=0;i<3;i++)Mound(coal,new Vector3(2.95f+i*.85f,.08f,-2.4f+row*.85f),.62f,.55f+(i+row)%2*.23f);
                 snow.Box(new Vector3(5.5f,1.34f,-1.4f),new Vector3(.2f,.08f,2.6f),Quaternion.identity);
-                foreach(var spill in new[]{new Vector3(3,.05f,-3.25f),new Vector3(3.5f,.05f,-3.5f),new Vector3(4.4f,.05f,-3.15f)})
+                foreach(var spill in new[]{new Vector3(3,.05f,-3.05f),new Vector3(3.5f,.05f,-3.1f),new Vector3(4.4f,.05f,-3.05f)})
                     Mound(coal,spill,.12f,.10f);
                 // A loading canopy and empty weighing platform; stock quantities are deliberately not encoded by meshes.
                 foreach(float x in new[]{-5.8f,-4.6f})foreach(float z in new[]{-2.1f,-.7f})Beam(timber,new Vector3(x,0,z),new Vector3(x,2.2f,z),.12f);
