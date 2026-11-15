@@ -26,11 +26,18 @@ namespace Snowrail.ArtTools.Regions
                 mine.modules=modules.ToArray();AssetDatabase.CreateAsset(mine,Folder+"/MajorMine.asset");cfg.mine=mine;
                 AssetDatabase.CreateAsset(cfg,Folder+"/Settings.asset");
             }
-            else if(cfg.artRevision<4){cfg.mine.modules[3].prefab=Portal(p);EditorUtility.SetDirty(cfg.mine);}
-            cfg.artRevision=4;
+            else if(cfg.artRevision<5){cfg.mine.modules[3].prefab=Portal(p);EditorUtility.SetDirty(cfg.mine);}
+            cfg.artRevision=5;
             cfg.settlementSpacing=75;EditorUtility.SetDirty(cfg);
             p.expansion=cfg;EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();
             Capturing=true;try{RegionAtlasScene.Build();}finally{Capturing=false;}
+        }
+        // Source-only refresh: existing saved scenes reference these meshes directly.
+        public static void RefreshExterior(){
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(RegionAtlasScene.ProfilePath);
+            if(!p||!p.expansion||!p.expansion.mine)throw new InvalidDataException("缺少已接入的大矿场配置。");
+            p.expansion.mine.modules[3].prefab=Portal(p);p.expansion.artRevision=5;
+            EditorUtility.SetDirty(p.expansion.mine);EditorUtility.SetDirty(p.expansion);AssetDatabase.SaveAssets();
         }
         static GameObject Portal(RegionAtlasProfile p){
             var root=new GameObject("六边大矿洞与装煤场");
@@ -72,11 +79,32 @@ namespace Snowrail.ArtTools.Regions
                     Beam(steel,new Vector3(x,.08f,1.15f),new Vector3(x,1.6f+x*.18f,1.15f),.11f);
                 }
                 foreach(float z in new[]{.18f,1.22f})Beam(steel,new Vector3(.1f,1.64f,z),new Vector3(4.1f,2.55f,z),.09f);
-                steel.Box(new Vector3(4.1f,1.9f,.7f),new Vector3(.75f,.25f,1),Quaternion.Euler(0,0,-45));
+                // A visible belt and braced frame carry coal above the rear wall, then a
+                // downward chute turns into the bunker. These are exterior shapes only.
+                var beltStart=new Vector3(.15f,1.72f,.7f);var beltEnd=new Vector3(4.1f,2.62f,.7f);
+                Tray(coal,beltStart,beltEnd,.72f,.10f);
+                for(int i=0;i<7;i++){
+                    var at=Vector3.Lerp(beltStart,beltEnd,i/6f);
+                    Beam(steel,at+new Vector3(0,-.12f,-.44f),at+new Vector3(0,-.12f,.44f),.10f);
+                    if(i%2==1)Mound(coal,at+Vector3.up*.06f,.16f,.16f);
+                }
+                foreach(float z in new[]{.25f,1.15f}){
+                    Beam(steel,new Vector3(.4f,.15f,z),new Vector3(2.6f,1.85f,z),.075f);
+                    Beam(steel,new Vector3(2.6f,.15f,z),new Vector3(3.8f,2.12f,z),.075f);
+                }
+                var chuteStart=new Vector3(4.1f,2.57f,.68f);var chuteEnd=new Vector3(4.1f,1.18f,-1.25f);
+                Tray(steel,chuteStart,chuteEnd,.80f,.10f);
+                foreach(float side in new[]{-.42f,.42f})
+                    Tray(steel,chuteStart+new Vector3(side,.14f,0),chuteEnd+new Vector3(side,.14f,0),.08f,.28f);
+                Tray(coal,chuteStart+Vector3.up*.065f,chuteEnd+Vector3.up*.065f,.62f,.025f);
+                steel.Box(new Vector3(3.8f,2.49f,1.46f),new Vector3(.48f,.36f,.38f),Quaternion.identity);
+                snow.Box(new Vector3(3.8f,2.69f,1.46f),new Vector3(.44f,.045f,.34f),Quaternion.identity);
                 foreach(float x in new[]{2.4f,5.5f})timber.Box(new Vector3(x,.65f,-1.5f),new Vector3(.16f,1.3f,3),Quaternion.identity);
                 timber.Box(new Vector3(3.95f,.65f,0),new Vector3(3.2f,1.3f,.16f),Quaternion.identity);
                 for(int row=0;row<3;row++)for(int i=0;i<3;i++)Mound(coal,new Vector3(2.95f+i*.85f,.08f,-2.4f+row*.85f),.62f,.55f+(i+row)%2*.23f);
                 snow.Box(new Vector3(5.5f,1.34f,-1.4f),new Vector3(.2f,.08f,2.6f),Quaternion.identity);
+                foreach(var spill in new[]{new Vector3(3,.05f,-3.25f),new Vector3(3.5f,.05f,-3.5f),new Vector3(4.4f,.05f,-3.15f)})
+                    Mound(coal,spill,.12f,.10f);
                 // A loading canopy and empty weighing platform; stock quantities are deliberately not encoded by meshes.
                 foreach(float x in new[]{-5.8f,-4.6f})foreach(float z in new[]{-2.1f,-.7f})Beam(timber,new Vector3(x,0,z),new Vector3(x,2.2f,z),.12f);
                 timber.Box(new Vector3(-5.2f,2.23f,-1.4f),new Vector3(1.65f,.12f,1.9f),Quaternion.Euler(0,0,7));
@@ -107,6 +135,7 @@ namespace Snowrail.ArtTools.Regions
                 }
             }finally{Object.DestroyImmediate(root);}
         }
+        static void Tray(AtlasMesh m,Vector3 a,Vector3 b,float width,float thickness)=>m.Box((a+b)*.5f,new Vector3(width,thickness,(a-b).magnitude),Quaternion.LookRotation(b-a));
         static void Beam(AtlasMesh m,Vector3 a,Vector3 b,float w)=>m.Box((a+b)*.5f,new Vector3(w,w,(a-b).magnitude),Quaternion.LookRotation(b-a));
         static void Mound(AtlasMesh m,Vector3 p,float r,float h){for(int i=0;i<6;i++){float a=i*Mathf.PI/3,b=(i+1)*Mathf.PI/3;m.Triangle(p+Vector3.up*h,p+new Vector3(Mathf.Cos(b)*r,0,Mathf.Sin(b)*r),p+new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r));}}
     }
