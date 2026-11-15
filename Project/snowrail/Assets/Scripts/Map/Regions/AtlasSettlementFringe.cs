@@ -12,7 +12,7 @@ namespace Snowrail.Map.Regions
         public AtlasSettlementFringe(RegionAtlasPlan plan,RegionAtlasProfile profile){
             this.plan=plan;cfg=plan.settlementFringe;
             foreach(var s in plan.sites){
-                if(s.scale!="Town"&&s.scale!="City")continue;
+                if(s.scale!="Town"&&s.scale!="City"&&(!cfg.includeSmallSettlements||(s.scale!="Village"&&s.scale!="Dwelling")))continue;
                 var bounds=profile.Modules(s).Select(AtlasSettlementEdges.ModuleBounds).ToList();
                 foreach(var e in plan.settlementEdges)if(e.siteId==s.id)bounds.Add(new Bounds(e.position-s.position,Vector3.one*profile.settlementEdges.footprintRadius*2));
                 foreach(var t in plan.turnouts)bounds.Add(new Bounds(t.position-s.position,Vector3.one*3));
