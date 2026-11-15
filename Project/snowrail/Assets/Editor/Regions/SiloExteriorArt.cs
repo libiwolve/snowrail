@@ -14,10 +14,15 @@ namespace Snowrail.ArtTools.Regions
             p.impact.siloExterior=Make(p);EditorUtility.SetDirty(p.impact);AssetDatabase.SaveAssets();
             ImpactSceneCapture.InstallAndBuild();
         }
-        static GameObject Make(RegionAtlasProfile p){
-            string path=Folder+"/BrokenSilo.prefab";var saved=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(saved)return saved;
+        public static void RefreshExterior(){
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(RegionAtlasScene.ProfilePath);
+            if(!p||!p.impact||!p.impact.siloExterior)throw new InvalidDataException("缺少已接入的军事井口配置。");
+            Make(p,true);AssetDatabase.SaveAssets();
+        }
+        static GameObject Make(RegionAtlasProfile p,bool refresh=false){
+            string path=Folder+"/BrokenSilo.prefab";var saved=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(saved&&!refresh)return saved;
             var root=new GameObject("六边井口与塌落检修架");
-            var concrete=new AtlasMesh();var steel=new AtlasMesh();var dark=new AtlasMesh();var snow=new AtlasMesh();
+            var concrete=new AtlasMesh();var steel=new AtlasMesh();var dark=new AtlasMesh();var snow=new AtlasMesh();var paint=new AtlasMesh();
             try{
                 // Dark sealed surface suggests a ruined shaft without making an explorable interior.
                 Hex(dark,new Vector3(0,.10f,0),1.98f,.06f);
@@ -31,6 +36,23 @@ namespace Snowrail.ArtTools.Regions
                 var lid=new Vector3(1.75f,.82f,1.85f);var tilt=Quaternion.Euler(9,15,-12);
                 Hex(concrete,lid,1.84f,.32f,tilt);Hex(steel,lid+tilt*Vector3.up*.325f,1.46f,.035f,tilt);
                 Hex(snow,lid+tilt*new Vector3(.23f,.365f,.18f),.87f,.035f,tilt);
+                // Broken ochre paint follows the six lid edges. Snow hides the center;
+                // missing sections suggest wear rather than an active warning beacon.
+                for(int edge=0;edge<6;edge++){
+                    var a=Point(edge,1.42f);var b=Point(edge+1,1.42f);
+                    for(int segment=0;segment<4;segment++){
+                        if((edge*3+segment)%5==0)continue;
+                        float start=(segment+.12f)/4f,end=(segment+.72f)/4f;
+                        var outerA=Vector3.Lerp(a,b,start);var outerB=Vector3.Lerp(a,b,end);
+                        var innerA=outerA*.80f;var innerB=outerB*.80f;
+                        Vector3 Surface(Vector3 v)=>lid+tilt*(v+Vector3.up*.365f);
+                        paint.Quad(Surface(outerA),Surface(innerA),Surface(innerB),Surface(outerB));
+                    }
+                }
+                // Exposed lid runners explain the displaced cover within the existing apron.
+                foreach(float x in new[]{-.95f,.95f}){
+                    Beam(steel,new Vector3(x,.15f,-1.8f),new Vector3(x+1.15f,.15f,2.65f),.15f,.16f);
+                }
                 foreach(float x in new[]{-.65f,.65f}){
                     var e=lid+tilt*new Vector3(x,.37f,0);
                     Beam(steel,e,e+tilt*Vector3.up*.24f,.09f,.09f);
@@ -49,11 +71,18 @@ namespace Snowrail.ArtTools.Regions
                 concrete.Box(new Vector3(-2.35f,.15f,1.95f),new Vector3(.65f,.3f,1.05f),Quaternion.Euler(0,-24,-9));
                 Build(concrete,"破井圈与错位井盖",p.impact.concrete);Build(steel,"旧检修架与井盖钢面",p.impact.rust);
                 Build(dark,"封闭井底暗面",p.impact.ash);Build(snow,"井缘残雪",p.landscape.snow);
+                string paintPath=Folder+"/褪色警戒漆.mat";
+                var paintMaterial=AssetDatabase.LoadAssetAtPath<Material>(paintPath);
+                if(!paintMaterial){paintMaterial=new Material(p.impact.rust);paintMaterial.SetColor("_BaseColor",new Color(.48f,.35f,.12f));AssetDatabase.CreateAsset(paintMaterial,paintPath);}
+                Build(paint,"井盖残余警戒漆",paintMaterial);
                 foreach(var mf in root.GetComponentsInChildren<MeshFilter>())foreach(var vtx in mf.sharedMesh.vertices)
                     if(new Vector2(vtx.x,vtx.z).magnitude>4.8f)throw new InvalidDataException("井口外观超出原弹坑占地边界");
                 return PrefabUtility.SaveAsPrefabAsset(root,path);
                 void Build(AtlasMesh m,string name,Material mat){var go=m.Build(name,root.transform,mat);if(!go)return;
-                    AssetDatabase.CreateAsset(go.GetComponent<MeshFilter>().sharedMesh,Folder+"/"+name+".asset");
+                    var filter=go.GetComponent<MeshFilter>();var mesh=filter.sharedMesh;string meshPath=Folder+"/"+name+".asset";
+                    var old=AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+                    if(old){EditorUtility.CopySerialized(mesh,old);EditorUtility.SetDirty(old);filter.sharedMesh=old;Object.DestroyImmediate(mesh);}
+                    else AssetDatabase.CreateAsset(mesh,meshPath);
                     var owner=go.GetComponent<AtlasGeneratedMeshOwner>();owner.transient=false;Object.DestroyImmediate(owner);}
             }finally{Object.DestroyImmediate(root);}
         }
