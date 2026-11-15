@@ -18,7 +18,9 @@ namespace Snowrail.Map.Regions
                 leg.north=Join(Path(plan,rules,leg.fork,north.railPosition,null),Path(plan,rules,north.railPosition,leg.merge,null));
                 // Secondary routes pay a cost for reusing the same corridor, rather than being drawn as a fixed oval.
                 var avoided=new HashSet<int>(leg.north.Select(v=>nature.IndexAt(v)));
-                leg.south=Join(Path(plan,rules,leg.fork,south.railPosition,avoided),Path(plan,rules,south.railPosition,leg.merge,avoided));
+                var corridor=rules.alternateCorridorRings>0?AlternateCorridor(nature,avoided,rules,leg.fork,leg.merge,south.railPosition):avoided;
+                float penalty=rules.alternateCorridorRings>0?rules.alternateCorridorCost:3;
+                leg.south=Join(Path(plan,rules,leg.fork,south.railPosition,corridor,avoidanceCost:penalty),Path(plan,rules,south.railPosition,leg.merge,corridor,avoidanceCost:penalty));
                 leg.spur=Path(plan,rules,leg.fork,spur.railPosition,avoided);
                 leg.departure=AtlasRailGeometry.Round(leg.merge,end.railPosition,leg.exit);leg.connector=Array.Empty<Vector3>();
                 leg.gapLength=profile.routeRules.gapLength;leg.stopBeforeGap=profile.routeRules.stopBeforeGap;
@@ -47,6 +49,16 @@ namespace Snowrail.Map.Regions
                 if(Array.IndexOf(profile.routeRules.blockedNorthBlocks,leg.order)>=0)PlaceBreak(plan,leg,0,profile.routeRules.breakFraction);
                 if(Array.IndexOf(profile.routeRules.blockedSouthBlocks,leg.order)>=0)PlaceBreak(plan,leg,1,profile.routeRules.breakFraction);
             }
+        }
+        static HashSet<int> AlternateCorridor(AtlasNature nature,HashSet<int> center,RegionRouteRules rules,params Vector3[] junctions){
+            var area=new HashSet<int>(center);var edge=new HashSet<int>(center);
+            for(int ring=0;ring<rules.alternateCorridorRings;ring++){
+                var next=new HashSet<int>();foreach(int id in edge)foreach(int neighbour in nature.cells[id].neighbours)
+                    if(area.Add(neighbour))next.Add(neighbour);
+                edge=next;
+            }
+            area.RemoveWhere(id=>junctions.Any(p=>AtlasTracePlanner.Horizontal(nature.cells[id].position,p)<rules.corridorJunctionRadius));
+            return area;
         }
         // Inter-district lines should prefer going around potential coal work yards.
         // Use the same natural ore sources and town-distance rule as the later yard placement.

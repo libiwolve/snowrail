@@ -16,7 +16,7 @@ namespace Snowrail.Map.Regions
                 if(!plan.Coordinates(p,out int ri,out int col,out int row))continue;
                 if(col<cfg.outerRings+2||row<cfg.outerRings+2||col>plan.cellColumns-cfg.outerRings-3||row>plan.cellRows-cfg.outerRings-3)continue;
                 if(plan.sites.Any(s=>Distance(p,s.position)<s.radius+30)||plan.traces.Any(t=>Distance(p,t.position)<t.radius+28))continue;
-                float rail=NearestRail(plan,p);if(rail<cfg.minimumRailDistance||rail>160)continue;
+                float rail=NearestRail(plan,p);if(rail<cfg.minimumRailDistance||rail>cfg.maximumRailDistance)continue;
                 var ring=Enumerable.Range(0,12).Select(_=>float.NegativeInfinity).ToArray();
                 foreach(var n in plan.nature.cells){float d=Distance(n.position,p);if(d<18||d>32)continue;
                     float a=Mathf.Repeat(Mathf.Atan2(n.position.z-p.z,n.position.x-p.x)*Mathf.Rad2Deg,360);

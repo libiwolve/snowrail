@@ -10,6 +10,13 @@ namespace Snowrail.Map.Regions
         public bool westToEastExpedition=false;
         [Tooltip("东西向远征的地区连接线穿过潜在煤矿作业区时的附加寻路代价，避免抢占矿镇装车空间。")]
         [Min(0)] public float industrialAvoidanceCost=20;
+        [Header("备选铁路走廊")]
+        [Tooltip("备选线避让已有北线的自然粗格圈数；0沿用原规则。仅改变通过备选线，不改变资源支线。")]
+        [Range(0,12)] public int alternateCorridorRings=0;
+        [Tooltip("穿过既有走廊的附加代价，仍允许地形限制下共用狭窄地段。")]
+        [Range(0,30)] public float alternateCorridorCost=4;
+        [Tooltip("岔口、汇合口与目标车站附近放宽走廊避让，保留自然接线。")]
+        [Min(0)] public float corridorJunctionRadius=24;
         [Tooltip("需要断轨的宏区编号，从0开始；两条远征线不能同时阻断。")]
         public int[] blockedNorthBlocks={2},blockedSouthBlocks={0};
         [Range(.65f,.95f)] public float breakFraction=.85f;
@@ -27,7 +34,7 @@ namespace Snowrail.Map.Regions
         [Range(16,60)] public float localRejoinDistance=28;
         [Tooltip("局部掉头接头改线时的最小平面弯曲半径，保留三节车的转向空间。")]
         [Range(3,12)] public float minimumStationRadius=5.5f;
-        public void Validate(){if(industrialAvoidanceCost<0||float.IsNaN(industrialAvoidanceCost)||float.IsInfinity(industrialAvoidanceCost)||blockedNorthBlocks==null||blockedSouthBlocks==null||breakFraction<.65f||breakFraction>.95f||gapLength<6||stopBeforeGap<4||retreatClearance<16||stationLeadLength<2||stationLeadLength>8||minimumHeadingDot<0||minimumHeadingDot>.8f||reversalAngle<100||reversalAngle>175||localRejoinDistance<16||localRejoinDistance>60||minimumStationRadius<3||minimumStationRadius>12)
+        public void Validate(){if(alternateCorridorRings<0||alternateCorridorRings>12||alternateCorridorCost<0||alternateCorridorCost>30||float.IsNaN(alternateCorridorCost)||corridorJunctionRadius<0||float.IsNaN(corridorJunctionRadius)||float.IsInfinity(corridorJunctionRadius)||industrialAvoidanceCost<0||float.IsNaN(industrialAvoidanceCost)||float.IsInfinity(industrialAvoidanceCost)||blockedNorthBlocks==null||blockedSouthBlocks==null||breakFraction<.65f||breakFraction>.95f||gapLength<6||stopBeforeGap<4||retreatClearance<16||stationLeadLength<2||stationLeadLength>8||minimumHeadingDot<0||minimumHeadingDot>.8f||reversalAngle<100||reversalAngle>175||localRejoinDistance<16||localRejoinDistance>60||minimumStationRadius<3||minimumStationRadius>12)
             throw new InvalidOperationException("线路阻断配置缺失或越界。");
             foreach(int i in blockedNorthBlocks)if(Array.IndexOf(blockedSouthBlocks,i)>=0)throw new InvalidOperationException("同一宏区必须至少保留一条远征通路。");}
     }

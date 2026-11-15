@@ -8,6 +8,8 @@ namespace Snowrail.Map.Regions
         public bool enabledLayer=true;
         [Header("选址：真实山势、水源与隔离距离")]
         [Min(1)] public float minimumRailDistance=65,maximumWaterDistance=55;
+        [Tooltip("偏僻盆地到最近铁路的允许上限；不要求贴近铁路，不改变水源、围山和日照条件。")]
+        [Min(30)] public float maximumRailDistance=160;
         [Range(4,12)] public int minimumEnclosedSectors=7;
         [Min(1)] public float naturalRidgeRise=3;
         [Header("局部六边形整地；不改已有水域和铁路")]
@@ -29,7 +31,7 @@ namespace Snowrail.Map.Regions
         public Material path,soil;
         public void Validate(){
             if(!enabledLayer)return;
-            if(outerSlopeRise<0||outerSlopeRise>6||outerSlopeRings<2||outerSlopeRings>10||basinFloorInset<0||maximumInteriorRelief<1||!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
+            if(float.IsNaN(maximumRailDistance)||float.IsInfinity(maximumRailDistance)||maximumRailDistance<minimumRailDistance||outerSlopeRise<0||outerSlopeRise>6||outerSlopeRings<2||outerSlopeRings>10||basinFloorInset<0||maximumInteriorRelief<1||!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
                 throw new InvalidOperationException("桃花源缺少农区/地表配置，或盆地参数无效。");farm.Validate();
         }
     }
