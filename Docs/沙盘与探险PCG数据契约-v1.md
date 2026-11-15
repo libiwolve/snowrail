@@ -203,3 +203,26 @@ if (AtlasExplorationBundle.TryCapture(world, requested, 8, Vector2.zero,
 本轮真实样例与检查证据见 [AtlasExplorationBundleV2](Examples/AtlasExplorationBundleV2/README.md)：世界 `atlas-v6-75A5DDA2D001` 的粮谷内部、窄口单格、山道外端单格、无关聚落。Unity 已通过道路关联/占地区分、完整同源记录、JSON往返、身份/版本/遗漏/重复/无关记录拒绝、四份真实旧v1读取、嵌套副本隔离及探索记录不变检查。入口检查保留实际下车拒绝，不将测试成功当成允许下车。
 
 运行入口为 `Snowrail.ArtTools.Regions.SanctuaryBundleCheck.Run`，只读取已保存场景；本轮没有地图重生成、照片变化或全程行车。旧四份v1样例保留在原目录。
+
+## 贸易设施并入统一组合包（v3）
+
+`AtlasExplorationBundle.TryCapture` 当前输出 **schemaVersion=3**，新增 `trade`，包含原 `AtlasTradeContext` v1。此前的 `context`、`forest`、`fallout`、`traces`、`routeDamage`、`sanctuary` 全部保留；主快照版本和独立附加包版本没有变化。仅地图侧聚合入口升级，未修改共享 Core 或探险生成器。
+
+新调用方只需读取 `bundle.trade.places`，不用另查贸易接口。独立的 `AtlasTradeContext.Capture(world, bundle.context)` 仍可用，结果与统一入口一致。
+
+| 字段 | 含义与边界 |
+|---|---|
+| `siteId` / `placeId` | 原聚落身份 / 带世界前缀的身份，必须属于本次主快照地点 |
+| `commodity` / `role` | 资源种类及收购、集散等地图侧角色 |
+| `sourceCells` | 全图粗格资源来源编号；不是探险细格编号，也不表示可领取产量 |
+| `haulCells` | 全图细格短驳路径，完整记录可超出本次局部快照 |
+| `potentialPartnerId` | 潜在伙伴的聚落身份，可能位于快照外；不包含对方完整地点信息 |
+| `inventoryStatus` | 当前固定为 `Unknown`；不把缺少库存当作库存为零 |
+| `partnerRouteStatus` | 当前固定为 `NotVerified`；短驳存在不等于两个镇之间商路已验证 |
+| `supplySuspended` | 与原局部污染供给关闭记录同源，不代表实现了实际交易结算 |
+
+新v3包必须带有效 `trade` 头和 `places` 数组。没有本地贸易点时数组为空；旧v1/v2经 `FromJson` 读取时 `trade=null`，表示当时没有捕获这一类信息，不能解释成附近没有贸易。旧v1同时保持 `sanctuary=null`。旧JSON样例继续保留。
+
+贸易记录不得冒充玩家已知情报。来源粗格与潜在伙伴引用可以用于生成一致的背景，但不会自动揭开迷雾、标出远方伙伴或授予可用物资。下车是否合法仍读取 `context.MapEntrySuitable`。
+
+v3实际样例与当前检查结果见 [AtlasExplorationBundleV3](Examples/AtlasExplorationBundleV3/README.md)。检查入口为 `Snowrail.ArtTools.Regions.TradeBundleCheck.Run`；它只读保存世界、输出样例，不重生成地图或运行列车。探险消费方仍未接线。

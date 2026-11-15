@@ -9,7 +9,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasExplorationBundle
     {
         public string format="snowrail.atlas-exploration-bundle";
-        public int schemaVersion=2;
+        public int schemaVersion=3;
         public string worldId,areaId;
         public PcgExplorationContext context;
         public AtlasForestContext forest;
@@ -18,6 +18,8 @@ namespace Snowrail.Map.Regions
         public AtlasRouteDamageContext routeDamage;
         // Null in legacy v1 means not captured, not that no sanctuary exists nearby.
         public AtlasSanctuaryContext sanctuary;
+        // Null in v1/v2 means not captured. Empty v3 places means queried with no local trade site.
+        public AtlasTradeContext trade;
 
         // A successful capture can still describe an unsuitable disembarkation point. Read context.MapEntrySuitable.
         public static bool TryCapture(RegionAtlasWorld world,Vector3 requested,int radius,Vector2 paperOrigin,
@@ -29,7 +31,7 @@ namespace Snowrail.Map.Regions
             var result=new AtlasExplorationBundle{worldId=world.Plan.worldId,areaId=area.Area.AreaId,context=area,
                 forest=AtlasForestContext.Capture(world,area),fallout=AtlasFalloutContext.Capture(world,area),
                 traces=AtlasTraceContext.Capture(world,area),routeDamage=AtlasRouteDamageContext.Capture(world,area),
-                sanctuary=AtlasSanctuaryContext.Capture(world,area)};
+                sanctuary=AtlasSanctuaryContext.Capture(world,area),trade=AtlasTradeContext.Capture(world,area)};
             result.Validate();bundle=result;return true;
         }
 
@@ -42,17 +44,20 @@ namespace Snowrail.Map.Regions
             // Unity creates an empty inline object even when an older JSON has no field.
             // Version 1 never captured sanctuary data; do not turn that absence into a query result.
             if(result.schemaVersion==1)result.sanctuary=null;
+            if(result.schemaVersion<3)result.trade=null;
             result.Validate();return result;
         }
 
         public void Validate()
         {
-            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion!=1&&schemaVersion!=2))
+            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion<1||schemaVersion>3))
                 throw new ArgumentException("不支持的探险组合包格式/版本。");
             if(context==null||forest==null||fallout==null||traces==null||routeDamage==null)
                 throw new ArgumentException("探险组合包缺少必需上下文。");
             if(schemaVersion>=2&&sanctuary==null)throw new ArgumentException("v2探险组合包缺少桃花源上下文。");
             if(schemaVersion==1&&sanctuary!=null)throw new ArgumentException("包含桃花源的组合包必须使用v2。");
+            if(schemaVersion>=3&&trade==null)throw new ArgumentException("v3探险组合包缺少贸易上下文。");
+            if(schemaVersion<3&&trade!=null)throw new ArgumentException("包含贸易的组合包必须使用v3。");
             context.Validate();
             if(worldId!=context.Area.TerrainRevision||areaId!=context.Area.AreaId)
                 throw new ArgumentException("探险组合包与主快照身份不一致。");
@@ -63,6 +68,17 @@ namespace Snowrail.Map.Regions
             CheckCells(forest.cells,c=>c.cellId);
             CheckCells(fallout.cells,c=>c.cellId);
             var places=context.Area.Places.Select(p=>p.PlaceId).ToHashSet();
+            if(trade!=null){
+                CheckHeader(trade.format,"snowrail.trade-context",trade.schemaVersion,trade.worldId,trade.areaId);
+                CheckRecords(trade.places,t=>t.siteId,t=>t.placeId==worldId+"/"+t.siteId&&places.Contains(t.placeId));
+                foreach(var t in trade.places){
+                    if(string.IsNullOrEmpty(t.commodity)||string.IsNullOrEmpty(t.role)||
+                        t.sourceCells==null||t.haulCells==null||t.sourceCells.Any(i=>i<0)||t.haulCells.Any(i=>i<0)||
+                        t.sourceCells.Distinct().Count()!=t.sourceCells.Length||
+                        t.inventoryStatus!="Unknown"||t.partnerRouteStatus!="NotVerified")
+                        throw new ArgumentException("贸易记录缺少来源、短驳或明确的未知能力边界。");
+                }
+            }
             CheckRecords(traces.traces,t=>t.id,t=>places.Contains(worldId+"/"+t.id));
             CheckRecords(fallout.supplyClosures,s=>s.siteId,s=>places.Contains(worldId+"/"+s.siteId));
             var cells=context.Area.Cells.Select(c=>c.CellId).ToHashSet();

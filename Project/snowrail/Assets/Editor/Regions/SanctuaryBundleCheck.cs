@@ -17,7 +17,7 @@ namespace Snowrail.ArtTools.Regions
             string folder="../../美术/探险粮谷交接/"+plan.worldId;Directory.CreateDirectory(folder);
             var interior=Capture(s.position,4);var entrance=Capture(s.entrance,0);var approach=Capture(s.approach,0);
             foreach(var b in new[]{interior,entrance,approach}){
-                Require(b.schemaVersion==2&&b.sanctuary.sanctuaries.Length==1,"统一包缺少粮谷");
+                Require(b.schemaVersion>=2&&b.sanctuary.sanctuaries.Length==1,"统一包缺少粮谷");
                 Require(JsonUtility.ToJson(b.sanctuary.sanctuaries[0])==JsonUtility.ToJson(s),"粮谷事实发生变化");
                 Require(b.sanctuary.unsupported.Contains("cropYield")&&b.sanctuary.unsupported.Contains("footpathNavigation"),"能力边界遗漏");
                 Require(b.ToJson()==AtlasExplorationBundle.FromJson(b.ToJson()).ToJson(),"v2 JSON往返改变事实");

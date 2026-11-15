@@ -3,7 +3,7 @@ using System.Linq;
 using Snowrail.Map.PCG;
 namespace Snowrail.Map.Regions
 {
-    // Optional local companion to the existing exploration bundle. References describe map facts,
+    // Included in exploration bundle v3; also callable independently. References describe map facts,
     // not player knowledge, actual inventories or a verified route to the potential partner.
     [Serializable] public sealed class AtlasTradeContext
     {
