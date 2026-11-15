@@ -13,6 +13,7 @@ namespace Snowrail.Map.Regions
                 metal.Box(new Vector3(0,.13f,.15f),new Vector3(.65f,.26f,.58f),Quaternion.identity);
                 metal.Box(new Vector3(0,.54f,.15f),new Vector3(.14f,.7f,.14f),Quaternion.identity);
                 metal.Box(new Vector3(0,.81f,.31f),new Vector3(.16f,.14f,.44f),Quaternion.identity);
+                if(profile.fallout.detailedIntake)AtlasSealedPump.Add(metal,wood,paint,snow);
                 wood.Box(new Vector3(-.52f,.57f,-.16f),new Vector3(.11f,1.14f,.11f),Quaternion.identity);
                 paint.Box(new Vector3(-.52f,.99f,-.14f),new Vector3(.58f,.42f,.06f),Quaternion.identity);
                 foreach(float sign in new[]{-1f,1f})metal.Box(new Vector3(-.52f,.99f,-.18f),new Vector3(.055f,.43f,.025f),Quaternion.Euler(0,0,sign*45));

@@ -11,6 +11,8 @@ namespace Snowrail.Map.Regions
         [Range(0,24)] public int downstreamSteps=6;
         [Tooltip("受污染时不能作为补给的资源种类；保留地质与生态潜力。")] public string[] sensitiveResources={"fish","game","lichen"};
         public Material warningPaint;
+        [Tooltip("在已有封闭取水口显示手摇泵、阀轮和封闭卡扣，不改变取水状态。")]
+        public bool detailedIntake=true;
         public void Validate(){
             if(enabledLayer&&(!warningPaint||depositionDirection.sqrMagnitude<.001f||downwindReach<1||crosswindRadius<1||downstreamSteps<0||downstreamSteps>24||
                 sensitiveResources==null||Array.Exists(sensitiveResources,string.IsNullOrWhiteSpace)))throw new InvalidOperationException("核污染配置的风向、范围、材质或资源种类无效");
