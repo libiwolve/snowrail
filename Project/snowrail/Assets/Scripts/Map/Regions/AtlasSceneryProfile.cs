@@ -22,6 +22,10 @@ namespace Snowrail.Map.Regions
         [Header("冻河水位台阶的冰层断面，不改变河床或水位")]
         public bool riverIceFaces=true;
         public Material riverIceFace,riverIceLip;
+        [Header("冻河表面：断续岸霜与浅色冰纹，不代表承重或危险")]
+        public bool riverSurfaceFrost=true;
+        [Range(0,.5f)] public float riverBankFrostWidth=.28f;
+        [Range(0,.3f)] public float riverCrackChance=.085f;
         [Header("已有碎石坡群落上的覆雪岩屑，不改变地形/资源")]
         public bool screePatches=true;
         public int[] screeBiomes={2};
@@ -34,6 +38,7 @@ namespace Snowrail.Map.Regions
                 lakeChance<0||lakeChance>1||bankChance<0||bankChance>1||ridgeChance<0||ridgeChance>1||ridgeSlope<0||
                 lakeSnowBands&&(snowBandLength<1||snowBandWidth<1||snowThreshold<.2f||snowThreshold>.8f)||
                 riverIceFaces&&(!riverIceFace||!riverIceLip)||
+                riverSurfaceFrost&&(!riverIceLip||riverBankFrostWidth<0||riverBankFrostWidth>.5f||riverCrackChance<0||riverCrackChance>.3f)||
                 screePatches&&(!exposedRock||screeBiomes==null||Array.Exists(screeBiomes,i=>i<0||i>=biomes)||screePatchLength<4||screeThreshold<.2f||screeThreshold>.8f||screeDensity<0||screeDensity>1)||
                 showAccents&&(!iceEdge||!exposedRock))throw new InvalidOperationException("地区地貌阈值、群落编号或小景材质无效。");
         }

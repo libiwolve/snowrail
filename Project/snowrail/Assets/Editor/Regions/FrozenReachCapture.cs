@@ -37,6 +37,42 @@ namespace Snowrail.ArtTools.Regions
                     if(m.name.StartsWith("冻河冰层断面 "))edges+=m.sharedMesh.triangles.Length/6;
             if(OnlyReach&&edges==0)throw new InvalidDataException("初始四区没有生成冻河冰层断面");
             File.WriteAllText(Path.Combine(folder,"result.txt"),plan.worldId+" region="+ri+" col="+c+" row="+r+" source="+cell.natureCell+" position="+focus+" iceEdges="+edges);
+            if(world.profile.scenery.riverSurfaceFrost)CaptureSurface(world,plan,camera,focus);
+        }
+        static void CaptureSurface(RegionAtlasWorld world,RegionAtlasPlan plan,Camera camera,Vector3 bridge){
+            string folder="../../美术/地区远征-冻河表面/"+plan.worldId;Directory.CreateDirectory(folder);
+            var surfaces=world.initialRegions.SelectMany(b=>b.visual.GetComponentsInChildren<MeshFilter>())
+                .Where(m=>m.name.StartsWith("冻河岸霜与冰纹 ")).ToArray();
+            if(surfaces.Length==0)throw new InvalidDataException("实际冻河没有表面霜纹");
+            var facts=world.initialRegions.ToDictionary(b=>b.index,b=>JsonUtility.FromJson<AtlasRegionData>(b.document.text));
+            int triangles=0;
+            foreach(var m in surfaces){
+                var vertices=m.sharedMesh.vertices;var indices=m.sharedMesh.triangles;
+                for(int i=0;i<indices.Length;i+=3){
+                    var p=m.transform.TransformPoint((vertices[indices[i]]+vertices[indices[i+1]]+vertices[indices[i+2]])/3);
+                    if(!plan.Coordinates(p,out int region,out int c,out int r)||!facts.TryGetValue(region,out var d)||
+                        !AtlasRiverFrost.Applies(d.cells[r*plan.cellColumns+c]))throw new InvalidDataException("霜纹越出冻河："+p);
+                    triangles++;
+                }
+            }
+            var field=new RegionAtlasField(plan,world.profile);
+            var wide=facts.SelectMany(k=>k.Value.cells.Where(c=>AtlasRiverFrost.Applies(c))
+                .Select(c=>new{cell=c,position=plan.CellPosition(k.Key,c.column,c.row,c.height)}))
+                .Where(x=>x.position.x>55&&x.position.x<2*plan.Width-55&&x.position.z>55&&x.position.z<2*plan.Depth-55&&field.RailDistance(x.position)<25)
+                .OrderByDescending(x=>plan.nature.cells[x.cell.natureCell].channelWidth).First();
+            try{
+                Shot("桥下近景",bridge,7);Shot("宽河旅途",wide.position,23);
+                void Shot(string name,Vector3 focus,float size){
+                    RegionSceneCapture.Frame(camera,focus,size);
+                    foreach(var m in surfaces)m.gameObject.SetActive(false);
+                    RegionSceneCapture.Capture(camera,folder+"/"+name+"-之前.png");
+                    foreach(var m in surfaces)m.gameObject.SetActive(true);
+                    RegionSceneCapture.Capture(camera,folder+"/"+name+"-之后.png");
+                }
+            }finally{foreach(var m in surfaces)m.gameObject.SetActive(true);}
+            File.WriteAllText(folder+"/result.txt",plan.worldId+"\nFrozen river surface triangles="+triangles+
+                "\nAll triangle centres lie on actual frozen river cells; lakes, open water and land excluded.\nbridge="+bridge+
+                "\nwide="+wide.position+"\nStatic camera comparison with the surface layer hidden/shown; no journey replay.");
         }
     }
 }
