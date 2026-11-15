@@ -27,11 +27,21 @@ namespace Snowrail.Map.Regions
                 }
                 // Four splayed rail ends attach to the retained alignment, not a decorative parallel track.
                 var leg=plan.legs[d.legIndex];var line=leg.Branch(d.choice);float arc=leg.BreakArc(d.choice);
-                foreach(float sign in new[]{-1f,1f})foreach(float side in new[]{-.38f,.38f}){
-                    var edge=AtlasRailGeometry.At(line,arc+sign*(d.radius+.3f))+rotation*Vector3.right*side;
-                    var loose=AtlasRailGeometry.At(line,arc+sign*(d.radius-2.1f))+rotation*Vector3.right*(side+(blast?side*3:side));
-                    loose.y=Mathf.Max(field.HeightAt(loose)+.2f,edge.y-(blast?1.3f:1.8f));
-                    Beam(iron,edge+Vector3.up*.06f,loose,.14f);
+                foreach(float sign in new[]{-1f,1f}){
+                    float edgeArc=arc+sign*(d.radius+.3f);
+                    var tangent=AtlasRailGeometry.At(line,edgeArc+.2f)-AtlasRailGeometry.At(line,edgeArc-.2f);
+                    tangent.y=0;var right=Vector3.Cross(Vector3.up,tangent.normalized);
+                    foreach(float side in new[]{-.38f,.38f}){
+                        var edge=AtlasRailGeometry.At(line,edgeArc)+right*side+Vector3.up*.06f;
+                        var loose=AtlasRailGeometry.At(line,arc+sign*(d.radius-2.1f))+right*(side+(blast?side*3:side));
+                        loose.y=Mathf.Max(field.HeightAt(loose)+.2f,edge.y-(blast?1.3f:1.8f));
+                        var kink=Vector3.Lerp(edge,loose,.53f)+Vector3.up*.3f;
+                        Beam(iron,edge,kink,.14f);Beam(iron,kink,loose,.14f);
+                        // A broken half-sleeper remains attached to each rail; the missing middle stays open.
+                        var fastener=Vector3.Lerp(edge,kink,.8f)-Vector3.up*.15f;
+                        var tip=fastener+right*Mathf.Sign(side)*.48f-Vector3.up*(blast?.42f:.26f);
+                        Beam(wood,fastener-right*Mathf.Sign(side)*.16f,tip,.19f);
+                    }
                 }
                 if(!blast){
                     if(settings.showRetainingPanels)

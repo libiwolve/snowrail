@@ -11,6 +11,34 @@ namespace Snowrail.ArtTools.Regions
     public static class RouteDamageCapture
     {
         public static bool OnlyDamage{get;private set;}
+        public static void RefreshWatershed(){
+            var scene=File.ReadAllText(RegionAtlasScene.Local+"/WatershedStudy/latest.txt").Trim();
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scene);
+            var world=UnityEngine.Object.FindObjectOfType<RegionAtlasWorld>();bool persist=world.persist;
+            world.persist=false;world.Initialize();var plan=world.Plan;
+            if(!File.Exists(scene+".before-rail-remains"))File.Copy(scene,scene+".before-rail-remains");
+            string folder=Path.GetDirectoryName(scene)+"/RailRemains-"+DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            Directory.CreateDirectory(folder);AssetDatabase.Refresh();
+            foreach(var block in world.initialRegions){
+                var ids=plan.routeDamage.Where(d=>d.regionIndex==block.index).Select(d=>"["+d.id+"]").ToArray();
+                foreach(var root in block.visual.GetComponentsInChildren<Transform>().Where(t=>ids.Any(id=>t.name.EndsWith(id))).ToArray())
+                    UnityEngine.Object.DestroyImmediate(root.gameObject);
+                var temp=new GameObject("断轨外观刷新");AtlasRouteDamageView.Build(plan,world.profile,block.index,world.Field,temp.transform);
+                int n=0;foreach(var owner in temp.GetComponentsInChildren<AtlasGeneratedMeshOwner>()){
+                    AssetDatabase.CreateAsset(owner.GetComponent<MeshFilter>().sharedMesh,folder+"/"+block.index+"-"+n+++".asset");owner.transient=false;
+                }
+                while(temp.transform.childCount>0)temp.transform.GetChild(0).SetParent(block.visual.transform,false);
+                UnityEngine.Object.DestroyImmediate(temp);
+            }
+            world.persist=persist;AssetDatabase.SaveAssets();
+            if(!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene()))throw new IOException("断轨外观保存失败。");
+            Capture(world,plan,Camera.main);
+        }
+        public static void CaptureWatershed(){
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/WatershedStudy/latest.txt").Trim());
+            var world=UnityEngine.Object.FindObjectOfType<RegionAtlasWorld>();
+            Capture(world,JsonUtility.FromJson<RegionAtlasPlan>(world.document.text),Camera.main);
+        }
         public static void CaptureCurrent(){
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt").Trim());
             var world=UnityEngine.Object.FindObjectOfType<RegionAtlasWorld>();
