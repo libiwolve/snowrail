@@ -19,14 +19,21 @@ MonoBehaviour:
   - water-maintenance-log
   - supply-interruption
   condition: 7
+  loadingEnd: {x: 0.6, y: 0.26, z: -5}
+  faceUphillSource: 0
   minimumForest: 0.2
   priority: 3
+  useRemainingSpace: 0
+  afterFixedPlaces: 0
+  afterSettlements: 0
   variants:
-  - {fileID: 9169904162582452256, guid: 6179fa8733b008b4083dfe1a9acdd7c4, type: 3}
-  - {fileID: 1997209405327494879, guid: ae3b69f86b8fa514d864a2e0e431b7b4, type: 3}
+  - {fileID: 5739507697580365222, guid: c3a21d505763d7c41b71c09933f3f26c, type: 3}
+  - {fileID: 8755930914849296135, guid: af7b8ded44f2e1d4f9c2038d0efe3740, type: 3}
   radius: 4.6
   railDistance: {x: 8, y: 160}
   settlementDistance: {x: 25, y: 110}
+  maximumTerminalDistance: 22
+  maximumTerminalHeightDifference: 1.8
   maximumSlope: 0.45
   maximumFootprintRelief: 1.4
   minimumUphillRelief: 5
@@ -35,3 +42,4 @@ MonoBehaviour:
   maximumWaterDistance: 3
   maximumPerRegion: 1
   probability: 0.9
+  minimumRiverRadius: 2
