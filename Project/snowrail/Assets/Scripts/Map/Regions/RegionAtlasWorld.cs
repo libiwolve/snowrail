@@ -19,6 +19,9 @@ namespace Snowrail.Map.Regions
         public MineVisitPhase mineVisit;
         public List<string> knownRoutes=new List<string>();
         public List<AtlasPlaceChange> placeChanges=new List<AtlasPlaceChange>();
+        public List<AtlasNetworkChoice> networkChoices=new List<AtlasNetworkChoice>();
+        public List<string> knownNetworkEdges=new List<string>();
+        public int networkRetreatDecision=-1;
     }
     public sealed class RegionAtlasWorld : MonoBehaviour
     {
@@ -55,6 +58,12 @@ namespace Snowrail.Map.Regions
                 if(!Enum.IsDefined(typeof(MineVisitPhase),m.mineVisit)||(m.mineVisit!=MineVisitPhase.Main&&
                     (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Length==1))))
                     throw new InvalidDataException("矿区行程与当前线路不匹配。");Memory=m;}
+            if(Plan.UsesRailNetwork){
+                if(Memory.networkChoices==null||Memory.knownNetworkEdges==null||Memory.networkRetreatDecision< -1||Memory.networkRetreatDecision>=Memory.networkChoices.Count)
+                    throw new InvalidDataException("网络行程存档缺少选择或折返位置。");
+                if(Memory.mineVisit!=MineVisitPhase.Main||Memory.retreatLeg!=-1)throw new InvalidDataException("旧分段行程不能直接套到网络地图。");
+                AtlasNetworkNavigation.Build(Plan.railNetwork,Memory.networkChoices,profile.routeRules.stopBeforeGap);
+            }
             foreach(var entry in initialRegions){var d=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);Check(d,entry.index);data[entry.index]=d;visuals[entry.index]=entry.visual;
                 // These geography facts are immutable. Persist the same initial facts used by the baked visuals.
                 if(persist){string path=Path.Combine(SaveDirectory,Plan.regions[entry.index].id+".json");

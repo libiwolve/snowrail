@@ -43,6 +43,7 @@ namespace Snowrail.Map.Regions
     {
         public int version=1;
         public string sourceWorldId,startSiteId,endSiteId,westHubId,eastHubId;
+        public Vector3[] entryLead;
         public AtlasRailNode[] nodes;
         public AtlasRailEdge[] edges;
         public AtlasRailDemand[] demands;

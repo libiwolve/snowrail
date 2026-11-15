@@ -112,8 +112,30 @@ namespace Snowrail.Map.Regions
             network.unservedSiteIds=plan.sites.Where(s=>!served.Contains(s)).Select(s=>s.id).OrderBy(s=>s,StringComparer.Ordinal).ToArray();
             foreach(var v in values.Values)v.selected=served.Any(s=>s.id==v.siteId);
             network.siteValues=values.Values.OrderBy(v=>v.siteId,StringComparer.Ordinal).ToArray();
+            SetEntry(plan,network,terrain);
             network.hazards=AtlasRailNetworkDamage.NuclearGaps(plan,network);
             return network;
+        }
+        public static void SetEntry(RegionAtlasPlan plan,AtlasRailNetwork network,RegionRouteRules rules){
+            var start=network.nodes.Single(n=>n.siteId==network.startSiteId);
+            var first=network.edges.Where(e=>e.fromNodeId==start.id||e.toNodeId==start.id).OrderBy(e=>e.role==AtlasRailRole.Trunk?0:1).ThenBy(e=>e.id,StringComparer.Ordinal).First();
+            var line=AtlasNetworkNavigation.Orient(first,start.id);var heading=line[1]-line[0];heading.y=0;heading.Normalize();
+            for(float length=rules.retreatClearance;length>=rules.stopBeforeGap+6;length-=1){
+                var from=start.position-heading*length;
+                if(!plan.Coordinates(from,out _,out _,out _)||!AtlasTransportPlanner.ClearsSettlements(plan,from,start.position))continue;
+                network.entryLead=AtlasRailGeometry.RoundLimited(0,from,start.position);return;
+            }
+            // A station's radial platform offset may put the straight backward tangent inside town.
+            // Reuse its established station-side entry and approach the new outgoing heading around it.
+            var original=plan.legs[0].approach;
+            var oldHeading=(original[1]-original[0]).normalized;
+            for(float extension=rules.retreatClearance*.5f;extension>=0;extension-=1){
+                var from=original[0]-oldHeading*extension;
+                if(!plan.Coordinates(from,out _,out _,out _))continue;
+                var curved=AtlasTransportPlanner.NetworkEntry(plan,rules,from,start.position,heading);
+                if(RegionAtlasPlan.Length(curved)>=rules.stopBeforeGap+6&&curved.All(p=>plan.Coordinates(p,out _,out _,out _))){network.entryLead=curved;return;}
+            }
+            throw new InvalidOperationException("出发站缺少地图范围内完整编组的选路停车引线。");
         }
         static float Horizontal(Vector3 a,Vector3 b){a.y=b.y=0;return Vector3.Distance(a,b);}
         static string Pair(string a,string b)=>StringComparer.Ordinal.Compare(a,b)<0?a+"~"+b:b+"~"+a;

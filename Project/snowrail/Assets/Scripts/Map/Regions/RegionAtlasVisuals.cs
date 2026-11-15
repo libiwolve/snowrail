@@ -126,6 +126,7 @@ namespace Snowrail.Map.Regions
         }
         static void RouteRemains(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root)
         {
+            if(plan.UsesRailNetwork){AtlasNetworkRemains.Build(plan,profile,index,new RegionAtlasField(plan,profile),root);return;}
             var wood=new AtlasMesh();var iron=new AtlasMesh();
             foreach(var leg in plan.legs){var end=leg.spur[leg.spur.Length-1];
                 if(leg.End(2)==AtlasRouteEnd.Terminus&&Owner(plan,index,end))AtlasTerminusView.Build(leg,profile,root);

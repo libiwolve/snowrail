@@ -6,6 +6,23 @@ namespace Snowrail.Map.Regions
     // Preserve the complete pre-war edge. A gap is an interval, never a truncated destination.
     public static class AtlasRailNetworkDamage
     {
+        public static bool Contains(AtlasRailNetwork network,Vector3 p){
+            foreach(var hazard in network.hazards){
+                var edge=System.Array.Find(network.edges,e=>e.id==hazard.edgeId);float arc=HorizontalArc(edge.points,p);
+                if(arc>=hazard.fromArc&&arc<=hazard.toArc&&AtlasTracePlanner.Horizontal(AtlasRailGeometry.At(edge.points,arc),p)<3)return true;
+            }
+            return false;
+        }
+        static float HorizontalArc(Vector3[] line,Vector3 point){
+            float best=float.PositiveInfinity,arc=0,prefix=0;
+            for(int i=1;i<line.Length;i++){
+                var a=new Vector2(line[i-1].x,line[i-1].z);var d=new Vector2(line[i].x,line[i].z)-a;
+                var delta=new Vector2(point.x,point.z)-a;float t=Mathf.Clamp01(Vector2.Dot(delta,d)/Mathf.Max(.000001f,d.sqrMagnitude));
+                float distance=(delta-t*d).sqrMagnitude,length=Vector3.Distance(line[i-1],line[i]);
+                if(distance<best){best=distance;arc=prefix+t*length;}prefix+=length;
+            }
+            return arc;
+        }
         public static AtlasNetworkHazard[] NuclearGaps(RegionAtlasPlan plan,AtlasRailNetwork network)
         {
             var result=new List<AtlasNetworkHazard>();

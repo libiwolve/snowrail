@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using Snowrail.Train;
 
@@ -18,6 +19,9 @@ namespace Snowrail.Map.Regions
         float saveAt;
         const float ChoiceLockDistance=8;
         float[] decisionArcs;
+        public AtlasNetworkRoute NetworkRoute{get;private set;}
+        public bool NetworkMode=>world&&world.Plan!=null&&world.Plan.UsesRailNetwork;
+        public int RetreatDecision=>NetworkMode?world.Memory.networkRetreatDecision:world.Memory.retreatLeg;
         AtlasMineVisit mine;
         float CarSpan=>spacing*(cars.Length-1);
         public MineVisitPhase MinePhase=>world.Memory.mineVisit;
@@ -29,6 +33,10 @@ namespace Snowrail.Map.Regions
         public int NextDecision=>FindDecision(out _);
         public int FindDecision(out float distanceBeforeLock)
         {
+            if(NetworkMode){
+                distanceBeforeLock=0;if(!Convoy||Returning||NetworkRoute==null)return -1;
+                foreach(var d in NetworkRoute.decisions){float left=d.arc-3-Convoy.Progress;if(left<0)continue;distanceBeforeLock=left;return d.index;}return -1;
+            }
             distanceBeforeLock=0;if(!Convoy||Returning||MinePhase!=MineVisitPhase.Main||decisionArcs==null)return -1;
             for(int i=0;i<decisionArcs.Length;i++){
                 float left=decisionArcs[i]-ChoiceLockDistance-Convoy.Progress;
@@ -39,7 +47,7 @@ namespace Snowrail.Map.Regions
         }
         void Start()
         {
-            world.Initialize();var m=world.Memory;mine=AtlasMineVisit.From(world.Plan,m.choices,CarSpan,bogieHalf,ChoiceLockDistance);
+            world.Initialize();var m=world.Memory;mine=NetworkMode?null:AtlasMineVisit.From(world.Plan,m.choices,CarSpan,bogieHalf,ChoiceLockDistance);
             if(m.mineVisit!=MineVisitPhase.Main&&(mine==null||m.progress>mine.Stop(m.mineVisit)+.1f))
                 throw new InvalidDataException("此矿区行程不能按当前编组恢复。");
             if(m.returning||m.mineVisit==MineVisitPhase.IntoMine)Array.Reverse(cars);
@@ -49,9 +57,10 @@ namespace Snowrail.Map.Regions
         void Install(float progress)
         {
             bool local=MinePhase!=MineVisitPhase.Main;
-            if(!local)mine=AtlasMineVisit.From(world.Plan,world.Memory.choices,CarSpan,bogieHalf,ChoiceLockDistance);
-            decisionArcs=local?null:world.Plan.DecisionArcs(world.Memory.choices);
-            var points=local?mine.Line(MinePhase):world.Plan.Route(world.Memory.choices);if(Returning)Array.Reverse(points);
+            if(!local&&!NetworkMode)mine=AtlasMineVisit.From(world.Plan,world.Memory.choices,CarSpan,bogieHalf,ChoiceLockDistance);
+            if(NetworkMode)NetworkRoute=AtlasNetworkNavigation.Build(world.Plan.railNetwork,world.Memory.networkChoices,world.profile.routeRules.stopBeforeGap);
+            decisionArcs=local||NetworkMode?null:world.Plan.DecisionArcs(world.Memory.choices);
+            var points=NetworkMode?(Vector3[])NetworkRoute.points.Clone():local?mine.Line(MinePhase):world.Plan.Route(world.Memory.choices);if(Returning)Array.Reverse(points);
             var prepared=new TrainRailSpline(points,1,1,0,0,0);var flat=new float[points.Length*3];var tangents=new float[points.Length*2];
             for(int i=0;i<points.Length;i++){flat[i*3]=points[i].x;flat[i*3+1]=points[i].y;flat[i*3+2]=points[i].z;
                 var t=(points[Mathf.Min(points.Length-1,i+1)]-points[Mathf.Max(0,i-1)]).normalized;tangents[2*i]=t.x;tangents[2*i+1]=t.z;}
@@ -63,12 +72,16 @@ namespace Snowrail.Map.Regions
             var track=go.AddComponent<TrainRailTrack>();track.showLine=false;track.debugCurve=false;track.strictSignature=false;track.curveFileName=path;track.curvePathId=curve.pathId;track.Rebuild();
             if(track.Spline.Points.Length!=points.Length)throw new InvalidOperationException("远征列车轨道被重新采样。");
             var station=new GameObject("远征终点停车").AddComponent<TrainStation>();station.transform.SetParent(go.transform,false);station.terminal=true;station.dwell=0;
-            float stopArc=local?mine.Stop(MinePhase):track.Length-2;
+            float stopArc=NetworkMode&&!Returning?NetworkRoute.stopArc:local?mine.Stop(MinePhase):track.Length-2;
+            if(NetworkMode&&Returning&&world.Memory.networkRetreatDecision>=0){
+                float fork=NetworkRoute.decisions[world.Memory.networkRetreatDecision].arc;
+                stopArc=track.Length-Mathf.Max(CarSpan+bogieHalf+1,fork-world.profile.routeRules.retreatClearance);
+            }
             if(Returning&&world.Memory.retreatLeg>=0){float fork=world.Plan.DecisionArcs(world.Memory.choices)[world.Memory.retreatLeg];
                 float forwardClearance=Mathf.Max(spacing*(cars.Length-1)+bogieHalf+1,fork-world.profile.routeRules.retreatClearance);
                 stopArc=track.Length-forwardClearance;}
             station.transform.position=track.Spline.PositionAt(stopArc);
-            if(local)station.stopAhead=stopArc-track.Spline.Project(station.transform.position);
+            if(local||NetworkMode)station.stopAhead=stopArc-track.Spline.Project(station.transform.position);
             Convoy=go.AddComponent<TrainConvoy>();Convoy.track=track;Convoy.cars=cars;Convoy.stations=new[]{station};Convoy.carSpacing=spacing;Convoy.bogieHalf=bogieHalf;
             Convoy.startOffset=Mathf.Clamp(progress,spacing*(cars.Length-1)+bogieHalf,track.Length-2);Convoy.speed=Speed();Convoy.accel=1;Convoy.decel=1;go.SetActive(true);Convoy.enabled=false;Convoy.Place();Remember();
         }
@@ -82,6 +95,12 @@ namespace Snowrail.Map.Regions
             =>Choose(leg,north?0:1);
         public bool Choose(int leg,int choice)
         {
+            if(NetworkMode){
+                if(!Convoy||Returning||NetworkRoute==null||leg<0||leg>=NetworkRoute.decisions.Length)return false;
+                var d=NetworkRoute.decisions[leg];if(choice<0||choice>=d.options.Length||Convoy.Progress>d.arc-3)return false;
+                if(d.selectedEdgeId==d.options[choice])return true;
+                float at=Convoy.Progress;world.Memory.networkChoices=AtlasNetworkNavigation.Choose(world.Memory.networkChoices,d,d.options[choice]);Install(at);world.Save();return true;
+            }
             if(!Convoy||Returning||MinePhase!=MineVisitPhase.Main||choice<0||choice>2||leg<0||leg>=world.Plan.legs.Length)return false;
             float fork=decisionArcs[leg];if(float.IsInfinity(fork)||Convoy.Progress>=fork-ChoiceLockDistance)return false;
             if(world.Memory.choices[leg]==choice)return true;float progress=Convoy.Progress;world.Memory.choices[leg]=choice;Install(progress);world.Save();return true;
@@ -97,16 +116,34 @@ namespace Snowrail.Map.Regions
         public void ReverseAtTerminal()
         {
             if(!Convoy||!Convoy.Stopped||MinePhase!=MineVisitPhase.Main)return;float progress=RouteLength-Convoy.Progress+spacing*(cars.Length-1);
+            if(NetworkMode){
+                if(!Returning)world.Memory.networkRetreatDecision=NetworkRoute.decisions.Where(d=>!string.IsNullOrEmpty(d.selectedEdgeId)&&d.arc<Convoy.Progress-3).Select(d=>d.index).DefaultIfEmpty(-1).Last();
+                else{
+                    int target=world.Memory.networkRetreatDecision;
+                    if(target>=0)world.Memory.networkChoices=world.Memory.networkChoices.Take(target).ToList();
+                    else world.Memory.networkChoices.Clear();
+                    world.Memory.networkRetreatDecision=-1;
+                }
+                world.Memory.returning=!Returning;Array.Reverse(cars);Paused=true;Install(progress);world.Save();return;
+            }
             if(!Returning)world.Memory.retreatLeg=world.Plan.TerminatedLeg(world.Memory.choices);
             else world.Memory.retreatLeg=-1;
             world.Memory.returning=!Returning;Array.Reverse(cars);Paused=true;Install(progress);world.Save();
         }
         public string TerminalMessage
         {
-            get{if(Returning)return world.Memory.retreatLeg>=0?"已退回岔口，可重新选路":"已返回出发地";
+            get{if(Returning)return RetreatDecision>=0?"已退回岔口，可重新选路":"已返回出发地";
+                if(NetworkMode)return NetworkRoute.end==AtlasNetworkEnd.Decision?"前方道岔，请选择去向":NetworkRoute.end==AtlasNetworkEnd.Destination?"抵达远征终点":NetworkRoute.end==AtlasNetworkEnd.Obstruction?"前方线路中断，可沿原轨退回":"此处为线路尽头，可停车探索或原路返回";
                 int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
         }
-        public AtlasReport VisibleRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.InReach(world,cars[0].position,Returning):null;
+        public AtlasReport VisibleRouteRecord=>!NetworkMode&&world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.InReach(world,cars[0].position,Returning):null;
+        public int ChoiceCount(int index)=>NetworkMode?NetworkRoute.decisions[index].options.Length:3;
+        public bool ChoiceSelected(int index,int choice)=>NetworkMode?NetworkRoute.decisions[index].selectedEdgeId==NetworkRoute.decisions[index].options[choice]:world.Memory.choices[index]==choice;
+        public string ChoiceName(int index,int choice)=>NetworkMode?AtlasNetworkNavigation.Direction(world.Plan,NetworkRoute.decisions[index],NetworkRoute.decisions[index].options[choice]):AtlasRouteWayfinding.ChoiceName(world.Plan,index,choice);
+        public string ChoiceStatus(int index,int choice){
+            if(!NetworkMode)return world.KnowsRoute(index,choice)?AtlasRouteNotes.Status(world.Plan.legs[index].End(choice)):"通行未核实";
+            string edge=NetworkRoute.decisions[index].options[choice];return world.Memory.knownNetworkEdges.Contains(edge)?"已发现前方阻断":"通行未核实";
+        }
         public AtlasReport NearbyRouteRecord=>Paused?VisibleRouteRecord:null;
         public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;
         public string LastRouteRecord{get;private set;}="";
@@ -123,7 +160,10 @@ namespace Snowrail.Map.Regions
                 if(MinePhase==MineVisitPhase.IntoMine){if(!Paused){Paused=true;Remember();world.Save();}}
                 else if(!Paused&&MinePhase==MineVisitPhase.ClearSwitch)SetMinePhase(MineVisitPhase.IntoMine,mine.StartInbound(Convoy.Progress,CarSpan),true);
                 else if(!Paused&&MinePhase==MineVisitPhase.BackToMain)SetMinePhase(MineVisitPhase.Main,mine.Rejoin(Convoy.Progress),false);
-            }else if(MinePhase==MineVisitPhase.Main&&Convoy.Stopped&&!Returning){int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
+            }else if(MinePhase==MineVisitPhase.Main&&Convoy.Stopped&&!Returning){
+                if(NetworkMode){if(NetworkRoute.end==AtlasNetworkEnd.Obstruction&&!world.Memory.knownNetworkEdges.Contains(NetworkRoute.blockedEdgeId)){world.Memory.knownNetworkEdges.Add(NetworkRoute.blockedEdgeId);world.Save();}}
+                else{int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
+            }
             world.Observe(cars[0].position);var ahead=Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Convoy.speed*2)));
             WaitingForRegion=!world.ReadyAt(ahead)||!world.ReadyAt(cars[0].position)||world.Failure!=null;
             Convoy.enabled=!Paused&&!WaitingForRegion;Remember();

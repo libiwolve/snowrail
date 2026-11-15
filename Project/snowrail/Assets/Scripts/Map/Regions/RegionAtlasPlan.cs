@@ -50,6 +50,10 @@ namespace Snowrail.Map.Regions
         public float ForestPatchFactor(Vector3 position,int biome)=>forestPatchRevision>0&&forestPatches!=null?forestPatches.Factor(seed,position,biome):1;
         public float railCutClearance,railBedHalfWidth;
         public int railRibbonRevision;
+        // Revision gates old JSON: Unity may instantiate an absent nested object.
+        public int railNetworkRevision;
+        public AtlasRailNetwork railNetwork;
+        public bool UsesRailNetwork=>railNetworkRevision>0;
         public AtlasOverpass[] overpasses=Array.Empty<AtlasOverpass>();
         public AtlasRailTunnel[] tunnels=Array.Empty<AtlasRailTunnel>();
         public AtlasMineSiding[] mineSidings=Array.Empty<AtlasMineSiding>();
@@ -85,6 +89,7 @@ namespace Snowrail.Map.Regions
         public string CellIdentity(int region,int col,int row)=>worldId+"/"+regions[region].id+"/"+col+","+row;
         public IEnumerable<Vector3[]> RailLines()
         {
+            if(UsesRailNetwork){yield return railNetwork.entryLead;foreach(var edge in railNetwork.edges)yield return edge.points;yield break;}
             foreach(var l in legs){yield return l.approach;yield return l.north;yield return l.south;yield return l.spur;yield return l.departure;if(l.connector.Length>1)yield return l.connector;}
             if(mineSidings!=null)foreach(var s in mineSidings)yield return s.points;
         }
@@ -110,7 +115,8 @@ namespace Snowrail.Map.Regions
         }
         public int TerminatedLeg(int[] choices){for(int i=0;i<legs.Length;i++)if(legs[i].End(choices[i])!=AtlasRouteEnd.Through)return i;return -1;}
         public bool InRailGap(Vector3 p)
-        {foreach(var leg in legs)for(int choice=0;choice<3;choice++)if(leg.BreakArc(choice)>0){var center=choice==0?leg.northBreakPosition:choice==1?leg.southBreakPosition:leg.spurBreakPosition;
+        {if(UsesRailNetwork)return AtlasRailNetworkDamage.Contains(railNetwork,p);
+            foreach(var leg in legs)for(int choice=0;choice<3;choice++)if(leg.BreakArc(choice)>0){var center=choice==0?leg.northBreakPosition:choice==1?leg.southBreakPosition:leg.spurBreakPosition;
             if(Vector2.Distance(new Vector2(p.x,p.z),new Vector2(center.x,center.z))<leg.gapLength*.5f)return true;}return false;}
         public static float Length(Vector3[] p){float s=0;for(int i=1;i<p.Length;i++)s+=Vector3.Distance(p[i-1],p[i]);return s;}
         public float ReferenceTravelDistance=>Length(legs[0].approach)-ClosestArc(legs[0].approach,sites.First(s=>s.id==legs[0].startSiteId).railPosition)+ClosestArc(legs[0].north,sites.First(s=>s.id==legs[0].northSiteId).railPosition);

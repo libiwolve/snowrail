@@ -146,6 +146,8 @@ namespace Snowrail.Map.Regions
         // Unrounded controls let the network explicitly merge shared tracks before drawing curves.
         public static Vector3[] NetworkConnection(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to)
             =>Path(plan,rules,from,to,null,round:false);
+        public static Vector3[] NetworkEntry(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,Vector3 heading)
+            =>Path(plan,rules,from,to,null,toHeading:heading);
 
         static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default,float avoidanceCost=3,HashSet<int> industrialArea=null,Rect? district=null,bool round=true)
         {

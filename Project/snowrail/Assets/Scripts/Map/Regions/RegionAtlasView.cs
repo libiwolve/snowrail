@@ -78,11 +78,11 @@ namespace Snowrail.Map.Regions
             if(manualLeg!=decision)manualLeg=-1;
             bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
             if(decision>=0&&!approaching&&GUILayout.Button(manualLeg==decision?"收起路线表":"查看下一枢纽路线表",button))manualLeg=manualLeg==decision?-1:decision;
-            if(decision>=0&&(approaching||manualLeg==decision)){GUILayout.Label((approaching?"前方岔口":"下一枢纽")+" · 第 "+(decision+1)+" 段",small);
-                for(int choice=0;choice<3;choice++){
-                    string report=world.KnowsRoute(decision,choice)?AtlasRouteNotes.Status(world.Plan.legs[decision].End(choice)):"通行未核实";
-                    if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+AtlasRouteWayfinding.ChoiceName(world.Plan,decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
-                if(world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
+            if(decision>=0&&(approaching||manualLeg==decision||journey.Convoy&&journey.Convoy.Stopped)){GUILayout.Label((approaching?"前方岔口":"下一枢纽")+(journey.NetworkMode?"":" · 第 "+(decision+1)+" 段"),small);
+                for(int choice=0;choice<journey.ChoiceCount(decision);choice++){
+                    string report=journey.ChoiceStatus(decision,choice);
+                    if(GUILayout.Button((journey.ChoiceSelected(decision,choice)?"✓ ":"")+journey.ChoiceName(decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
+                if(!journey.NetworkMode&&world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
             else if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
             GUILayout.BeginHorizontal();
             if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
@@ -96,7 +96,7 @@ namespace Snowrail.Map.Regions
             if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
             if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.LastRouteRecordLeg==(nearby!=null?nearby.legIndex:decision))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
-                if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
+                if(GUILayout.Button(journey.Returning&&journey.RetreatDecision>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图 · N 路况笔记",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
@@ -111,6 +111,15 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginHorizontal();GUILayout.Label("路况笔记",label);
             if(GUILayout.Button("收起",button,GUILayout.Width(66)))routeNotesOpen=false;GUILayout.EndHorizontal();
             GUILayout.Label("只收录已获得的路况；其他方向仍待核实。",small);
+            if(journey.NetworkMode){
+                notesScroll=GUILayout.BeginScrollView(notesScroll);
+                if(world.Memory.knownNetworkEdges.Count==0)GUILayout.Label("尚未核实任何线路。",small);
+                foreach(string id in world.Memory.knownNetworkEdges){var edge=System.Array.Find(world.Plan.railNetwork.edges,e=>e.id==id);if(edge==null)continue;
+                    var node=System.Array.Find(world.Plan.railNetwork.nodes,n=>n.id==edge.fromNodeId);world.Plan.Coordinates(node.position,out int region,out _,out _);
+                    GUILayout.Label(world.Plan.regions[region].name+" · 已亲眼发现一处线路阻断",small);
+                }
+                GUILayout.EndScrollView();GUILayout.EndArea();return;
+            }
             var notes=AtlasRouteNotes.Read(world.Plan,world.Memory);
             notesScroll=GUILayout.BeginScrollView(notesScroll);
             if(notes.Count==0)GUILayout.Label("还没有路况记录。沿途发现交接牌、记录亭或电话箱时，可暂停查阅。",small);
