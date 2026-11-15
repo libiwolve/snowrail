@@ -15,15 +15,23 @@ namespace Snowrail.Map.Regions
             if(!cfg.enabledLayer||mine==null||AtlasFalloutRules.Closure(plan,mine.id)!=null)return;
             var lines=plan.RailLines().ToArray();int index=mine.supplementalRailLine;
             if(index<0||index>=lines.Length)return;
-            var main=lines[index];var field=new RegionAtlasField(plan,profile);
+            var field=new RegionAtlasField(plan,profile);
             var end=mine.position+cfg.loadingEnd;
             var heading=new Vector3(cfg.arrivalHeading.x,0,cfg.arrivalHeading.y).normalized;
             var obstacles=profile.Modules(mine).Select(AtlasSettlementEdges.ModuleBounds).ToArray();
+            var chosen=Find(plan,profile,field,lines[index],index,mine.railPosition,end,heading,mine.position,mine.radius,obstacles,mine.id,true,lines[index].Length);
+            if(chosen==null)return;
+            plan.mineSidings=new[]{chosen};mine.supplementalRailLine=lines.Length;
+            mine.railPosition=chosen.points.OrderBy(p=>Mathf.Abs(Flat(p,mine.position)-mine.radius-2)).First();
+        }
+        internal static AtlasMineSiding Find(RegionAtlasPlan plan,RegionAtlasProfile profile,RegionAtlasField field,Vector3[] main,int index,Vector3 access,
+            Vector3 end,Vector3 heading,Vector3 center,float radius,Bounds[] obstacles,string owner,bool withinSite,int limit){
+            var cfg=profile.mineSiding;
             float best=float.PositiveInfinity;AtlasMineSiding chosen=null;
             // Try actual interior vertices, with room for the continuing track on both sides.
-            for(int i=1;i<main.Length-1;i+=3){
+            for(int i=1;i<Mathf.Min(limit,main.Length-1);i+=3){
                 var start=main[i];
-                if(Flat(start,main[0])<6||Flat(start,main.Last())<6||Flat(start,mine.railPosition)>20||plan.InRailGap(start))continue;
+                if(Flat(start,main[0])<6||Flat(start,main.Last())<6||Flat(start,access)>20||plan.InRailGap(start))continue;
                 var chord=end-start;chord.y=0;float span=chord.magnitude;if(span<20||span>cfg.maxLength)continue;
                 var tangent=main[i+1]-main[i-1];tangent.y=0;tangent.Normalize();
                 if(Vector3.Dot(tangent,chord)<0)tangent=-tangent;
@@ -39,13 +47,13 @@ namespace Snowrail.Map.Regions
                         if(!plan.Coordinates(p,out int ri,out int c,out int r)||plan.InRailGap(p)){valid=false;break;}
                         var cell=field.Sample(ri,c,r);float cut=cell.height+.18f-p.y;
                         if(cut>cfg.maxCut||-cut>cfg.maxFill||cell.water&&cut>-.22f||
-                            (!string.IsNullOrEmpty(cell.siteId)&&cell.siteId!=mine.id)||!string.IsNullOrEmpty(cell.traceId)||
+                            (!string.IsNullOrEmpty(cell.siteId)&&(!withinSite||cell.siteId!=owner))||!string.IsNullOrEmpty(cell.traceId)||
                             !string.IsNullOrEmpty(cell.sanctuaryId)||cell.sanctuaryRidge||cell.sanctuaryRoad||!string.IsNullOrEmpty(cell.routeDamageId)||
                             !string.IsNullOrEmpty(cell.impactId)||!string.IsNullOrEmpty(cell.reportId)){valid=false;break;}
-                        if(Flat(p,mine.position)<mine.radius+2){
-                            var local=p-mine.position;
+                        if(Flat(p,center)<radius+2){
+                            var local=p-center;
                             if(obstacles.Any(b=>Mathf.Abs(local.x-b.center.x)<b.extents.x+.78f&&Mathf.Abs(local.z-b.center.z)<b.extents.z+.78f)||
-                                plan.settlementEdges.Any(e=>e.siteId==mine.id&&Flat(e.position,p)<profile.settlementEdges.footprintRadius+1)){valid=false;break;}
+                                plan.settlementEdges.Any(e=>e.siteId==owner&&Flat(e.position,p)<profile.settlementEdges.footprintRadius+1)){valid=false;break;}
                         }
                         if(plan.linePoles.Any(v=>Flat(p,v.foot)<1.0f||v.fallen&&SegmentDistance(p,v.foot,v.fallenTip)<.85f)||
                             plan.turnouts.Any(v=>Flat(p,v.position)<1f)){valid=false;break;}
@@ -62,12 +70,10 @@ namespace Snowrail.Map.Regions
                     if(!plan.Coordinates(stand,out int sr,out int sc,out int sz))continue;
                     var f=field.Sample(sr,sc,sz);stand.y=f.height;
                     if(f.water||Mathf.Abs(stand.y-start.y)>1.7f||plan.linePoles.Any(v=>Flat(v.foot,stand)<1.7f))continue;
-                    chosen=new AtlasMineSiding{siteId=mine.id,sourceLine=index,sourceVertex=i,points=path,switchStand=stand,standYaw=Quaternion.LookRotation(tangent).eulerAngles.y};best=cost;
+                    chosen=new AtlasMineSiding{siteId=owner,sourceLine=index,sourceVertex=i,points=path,switchStand=stand,standYaw=Quaternion.LookRotation(tangent).eulerAngles.y};best=cost;
                 }
             }
-            if(chosen==null)return;
-            plan.mineSidings=new[]{chosen};mine.supplementalRailLine=lines.Length;
-            mine.railPosition=chosen.points.OrderBy(p=>Mathf.Abs(Flat(p,mine.position)-mine.radius-2)).First();
+            return chosen;
         }
         static float Flat(Vector3 a,Vector3 b)=>AtlasTracePlanner.Horizontal(a,b);
         static float SegmentDistance(Vector3 p,Vector3 a,Vector3 b){p.y=a.y=b.y=0;var d=b-a;return Vector3.Distance(p,a+d*Mathf.Clamp01(Vector3.Dot(p-a,d)/Mathf.Max(.0001f,d.sqrMagnitude)));}

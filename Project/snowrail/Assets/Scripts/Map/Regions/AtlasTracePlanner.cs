@@ -20,7 +20,7 @@ namespace Snowrail.Map.Regions
             foreach(var region in plan.regions)
             {
                 int placed=result.Count(t=>t.regionIndex==region.index);
-                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.afterFixedPlaces==afterFixedPlaces&&r.afterSettlements==afterSettlements&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
+                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.condition!=AtlasTraceCondition.CoalTownYard&&r.afterFixedPlaces==afterFixedPlaces&&r.afterSettlements==afterSettlements&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
                 foreach(var rule in rules)
                 {
                     int taken=0;int salt=Salt(rule.id);

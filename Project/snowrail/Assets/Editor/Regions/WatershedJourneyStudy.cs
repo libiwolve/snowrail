@@ -51,6 +51,20 @@ namespace Snowrail.ArtTools.Regions
                     File.WriteAllText(folder+"/"+site.id+".json",bundle.ToJson(true));
                 }
                 File.WriteAllLines(folder+"/result.txt",notes);Debug.Log("WATERSHED_JOURNEY_STUDY "+string.Join("; ",notes));
+                foreach(var yard in plan.traces.Where(t=>t.ruleId=="coal-town-yard")){
+                    var owner=plan.sites.Single(s=>s.id==yard.relatedSiteId);var spur=plan.mineSidings.Single(s=>s.siteId==owner.id);
+                    var main=plan.RailLines().ElementAt(spur.sourceLine);
+                    if(Vector3.Distance(main[spur.sourceVertex],spur.points[0])>.001f)throw new InvalidDataException("矿镇装车线未接轨。");
+                    if(!AtlasExplorationBundle.TryCapture(world,yard.position,7,Vector2.zero,Vector2.up,1,"coal-yard",0,out var handoff,out var err))throw new InvalidDataException(err);
+                    if(!handoff.traces.traces.Any(t=>t.id==yard.id&&t.relatedSiteId==owner.id&&t.resourceSourceCell==yard.resourceSourceCell))throw new InvalidDataException("探险交接缺少矿镇采装场。");
+                    File.WriteAllText(folder+"/coal-yard-bundle.json",handoff.ToJson(true));
+                    var focus=yard.position+Vector3.up;camera.orthographic=true;camera.orthographicSize=8;
+                    camera.transform.position=focus+Quaternion.Euler(0,yard.yaw,0)*new Vector3(-6,10,-17);camera.transform.LookAt(focus);
+                    RegionSceneCapture.Capture(camera,folder+"/矿镇采装场.png");
+                    var center=(owner.position+yard.position+spur.points[0])/3;float reach=spur.points.Max(v=>AtlasTracePlanner.Horizontal(center,v));
+                    RegionSceneCapture.Frame(camera,center,Mathf.Max(35,reach+12));RegionSceneCapture.Capture(camera,folder+"/矿镇与支线.png");
+                    File.WriteAllText(folder+"/coal-yard.txt",$"{plan.worldId} owner={owner.id} yard={yard.id} region={yard.regionIndex} coalSource={yard.resourceSourceCell} distanceToTown={yard.settlementDistance:F1} line={spur.sourceLine} vertex={spur.sourceVertex} length={RegionAtlasPlan.Length(spur.points):F1} footprint={yard.footprintCells.Length}");
+                }
             }finally{foreach(var root in loaded){foreach(var owner in root.GetComponentsInChildren<AtlasGeneratedMeshOwner>()){owner.transient=false;Object.DestroyImmediate(owner.GetComponent<MeshFilter>().sharedMesh);}Object.DestroyImmediate(root);}}
         }
     }

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
-    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence, CoalProspect, FreightTerminus, ForestLookout }
+    public enum AtlasTraceCondition { Transport, SnowRunout, SettlementFringe, FishingShore, ExposedRidge, Memorial, ForestWorksite, WaterIntake, RailShelter, RiverConfluence, CoalProspect, FreightTerminus, ForestLookout, CoalTownYard }
     [CreateAssetMenu(menuName="Snowrail/地区远征/人为痕迹条件")]
     public sealed class AtlasTraceRule : ScriptableObject
     {
@@ -11,6 +11,7 @@ namespace Snowrail.Map.Regions
         [Tooltip("给探险地图的候选主题，不承诺物资、敌人、幸存者或任务。")]
         public string[] explorationHooks=Array.Empty<string>();
         public AtlasTraceCondition condition;
+        [Tooltip("矿镇作业区：模型局部坐标下的装车线终点。")] public Vector3 loadingEnd=new Vector3(.6f,.26f,-5);
         [Tooltip("模型正前方朝向记录的上坡来源，仅用于需要指向山坡的现场。")] public bool faceUphillSource;
         [Range(0,1)] public float minimumForest=.2f;
         [Tooltip("稀少条件可优先选址，仍须满足全部条件和间距。")] public int priority;

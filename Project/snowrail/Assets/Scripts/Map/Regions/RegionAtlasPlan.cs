@@ -181,6 +181,7 @@ namespace Snowrail.Map.Regions
             AtlasFishTrade.Populate(plan,p);
             AtlasSettlementExpansion.Populate(plan,p,true);
             AtlasMineSidings.Populate(plan,p);
+            AtlasCoalTownYard.Populate(plan,p);
             if(p.forest.enabledLayer&&p.forest.windEdge.enabledLayer){
                 plan.windEdgeRevision=1;plan.windEdgeBearing=p.scenery.snowBearing;
                 plan.windEdge=JsonUtility.FromJson<AtlasWindEdgeRule>(JsonUtility.ToJson(p.forest.windEdge.rule));
