@@ -26,6 +26,7 @@ namespace Snowrail.ArtTools.Regions
                 var view=Object.FindObjectOfType<RegionAtlasView>();var plan=j.world.Plan;
                 string folder="../../美术/地区远征-岔口提示/"+plan.worldId;Directory.CreateDirectory(folder);
                 if(step==1){
+                    CheckRecordHints(j.world);
                     int leg=j.FindDecision(out var left);if(leg!=0||!view.ShowApproach(leg,left,j.Convoy.speed)||j.world.KnowsRoute(0,1))throw new InvalidDataException("首岔口未展开或提前泄露路况");
                     Photo(folder+"/出发时的近岔口.png");
                     if(!j.ReadLocalReport()||j.LastRouteRecordLeg!=0||!j.world.KnowsRoute(0,1)||j.world.KnowsRoute(0,2))throw new InvalidDataException("主动查阅与单线记录不一致");
@@ -48,6 +49,20 @@ namespace Snowrail.ArtTools.Regions
             }catch(Exception e){Debug.LogException(e);Finish(1);}
         }
         static void Finish(int status){SessionState.SetInt(Key,0);EditorApplication.ExitPlaymode();EditorApplication.delayCall+=()=>EditorApplication.Exit(status);}
+        static void CheckRecordHints(RegionAtlasWorld world){
+            int known=world.Memory.knownRoutes.Count;
+            foreach(var r in world.Plan.reports){
+                if(AtlasRouteIntel.InReach(world,r.railPosition,false)?.id!=r.id||
+                    AtlasRouteIntel.Nearby(world,r.railPosition,true,false)?.id!=r.id||
+                    AtlasRouteIntel.Nearby(world,r.railPosition,false,false)!=null||
+                    AtlasRouteIntel.Read(world,r.id,r.railPosition,false,false)||
+                    AtlasRouteIntel.InReach(world,r.railPosition,true)!=null||
+                    AtlasRouteIntel.InReach(world,r.railPosition+Vector3.up*100,false)!=null)
+                    throw new InvalidDataException("路旁记录提示的距离、行车或折返边界不符："+r.id);
+            }
+            if(world.Memory.knownRoutes.Count!=known)throw new InvalidDataException("仅靠近记录就泄露路况");
+            Debug.Log("Route record hints: "+world.Plan.reports.Length+" locations checked; contents stay unread while moving.");
+        }
         static void Photo(string path){
             var view=Object.FindObjectOfType<RegionAtlasView>();
             view.FrameSandbox(view.journey.world.Plan,view.journey.world.Field,view.journey.cars[0].position,view.nearSize,true);

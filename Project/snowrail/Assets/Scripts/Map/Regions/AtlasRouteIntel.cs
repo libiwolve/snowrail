@@ -6,7 +6,11 @@ namespace Snowrail.Map.Regions
     public static class AtlasRouteIntel
     {
         public static AtlasReport Nearby(RegionAtlasWorld world,Vector3 observer,bool paused,bool returning){
-            if(!paused||returning||!world.profile.reports.enabledLayer)return null;
+            return paused?InReach(world,observer,returning):null;
+        }
+        // Seeing a record point does not reveal its contents or grant route knowledge.
+        public static AtlasReport InReach(RegionAtlasWorld world,Vector3 observer,bool returning){
+            if(returning||!world.profile.reports.enabledLayer)return null;
             return (world.Plan.reports??Array.Empty<AtlasReport>()).Where(r=>Vector3.Distance(observer,r.position)<=world.profile.reports.readDistance)
                 .OrderBy(r=>Vector3.Distance(observer,r.position)).FirstOrDefault();
         }

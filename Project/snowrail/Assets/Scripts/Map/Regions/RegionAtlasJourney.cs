@@ -86,7 +86,8 @@ namespace Snowrail.Map.Regions
             get{if(Returning)return world.Memory.retreatLeg>=0?"已退回岔口，可重新选路":"已返回出发地";
                 int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
         }
-        public AtlasReport NearbyRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.Nearby(world,cars[0].position,Paused,Returning):null;
+        public AtlasReport VisibleRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.InReach(world,cars[0].position,Returning):null;
+        public AtlasReport NearbyRouteRecord=>Paused?VisibleRouteRecord:null;
         public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;
         public string LastRouteRecord{get;private set;}="";
         public int LastRouteRecordLeg{get;private set;}=-1;

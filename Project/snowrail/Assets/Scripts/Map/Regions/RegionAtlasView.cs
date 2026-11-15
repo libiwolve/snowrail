@@ -16,6 +16,8 @@ namespace Snowrail.Map.Regions
         [Header("沿途选路提示")]
         [Tooltip("按当前运行车速，在不能再改线前多少秒自动打开路线表；设为零则只手动打开。")]
         [Min(0)] public float routeNoticeSeconds=18;
+        [Tooltip("行驶至路况记录的可读范围内时，轻提示可以停车查阅；不揭示线路通断。")]
+        public bool showNearbyRecordHint=true;
         int manualLeg=-1;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
@@ -79,7 +81,9 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
-            var nearby=journey.NearbyRouteRecord;
+            var visible=journey.VisibleRouteRecord;
+            var nearby=journey.Paused?visible:null;
+            if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
             if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
             if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.LastRouteRecordLeg==(nearby!=null?nearby.legIndex:decision))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
