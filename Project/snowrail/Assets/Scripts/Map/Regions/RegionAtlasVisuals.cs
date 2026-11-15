@@ -9,7 +9,7 @@ namespace Snowrail.Map.Regions
 {
     public static class RegionAtlasVisuals
     {
-        public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
+        public static IEnumerator BuildTerrain(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var region=plan.regions[data.index];var art=profile.landscape;
             for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var riverBed=new AtlasMesh();
@@ -45,6 +45,10 @@ namespace Snowrail.Map.Regions
                 riverFrost.Build("冻河岸霜与冰纹 "+first,root,profile.scenery.riverIceLip);
                 riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
+        }
+        public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
+        {
+            var terrain=BuildTerrain(plan,profile,data,field,root);while(terrain.MoveNext())yield return terrain.Current;
             if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
             AtlasFrozenCascade.Build(plan,profile.scenery,data,field,root);
             AtlasGlacierView.Build(plan,profile,data,field,root);

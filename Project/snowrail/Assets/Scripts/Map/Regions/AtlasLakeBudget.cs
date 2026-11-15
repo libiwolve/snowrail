@@ -48,7 +48,7 @@ namespace Snowrail.Map.Regions
         static List<int> Trace(AtlasNaturalCell[] cells,AtlasNatureProfile rules,int[] owner,out Dictionary<int,float> sinkSpill)
         {
             sinkSpill = new Dictionary<int,float>();
-            Drain(cells, sinkSpill, owner);
+            Drain(cells, sinkSpill, owner,rules.followTerrainSlope);
             var visited = new bool[cells.Length];
             var basin = new List<int>();
             foreach (var start in cells)
@@ -72,7 +72,7 @@ namespace Snowrail.Map.Regions
             }
 
             // Assign each source exactly one route and one outlet (edge or closed basin).
-            var order=Drain(cells,sinkSpill,owner);
+            var order=Drain(cells,sinkSpill,owner,rules.followTerrainSlope);
             foreach(var c in cells) c.flow=c.rainRunoff+c.glacierMelt;
             for(int k=order.Count-1;k>=0;k--)
             {
@@ -82,7 +82,7 @@ namespace Snowrail.Map.Regions
             return order;
         }
 
-        static List<int> Drain(AtlasNaturalCell[] cells, Dictionary<int,float> sinks,int[] owner)
+        static List<int> Drain(AtlasNaturalCell[] cells, Dictionary<int,float> sinks,int[] owner,bool followTerrainSlope)
         {
             // On equal spill plateaus, prefer shorter routes through low ground, not row-major cell IDs.
             var cost=new float[cells.Length]; var settled=new bool[cells.Length];
@@ -106,6 +106,15 @@ namespace Snowrail.Map.Regions
                     n.downstream=c.id;owner[j]=owner[c.id];cost[j]=distance;
                     n.waterLevel=level;open.Add((level,distance,j));
                 }
+            }
+            if(followTerrainSlope)foreach(int i in order){
+                var c=cells[i];if(c.neighbours.Length<6||sinks.ContainsKey(i))continue;
+                // Priority flood supplies a terminating route across flats. On a real slope,
+                // use its steepest descent instead of the shortest path to a distant outlet.
+                int next=c.downstream;float drop=0;
+                foreach(int j in c.neighbours){float candidate=c.waterLevel-cells[j].waterLevel;
+                    if(candidate>drop){drop=candidate;next=j;}}
+                if(next>=0){c.downstream=next;owner[i]=owner[next];}
             }
             return order;
         }

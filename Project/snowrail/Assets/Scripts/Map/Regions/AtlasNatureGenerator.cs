@@ -15,11 +15,14 @@ namespace Snowrail.Map.Regions
             var result=new AtlasNature{columns=p.regionColumns*p.landscape.columns/config.cellStride,rows=p.regionRows*p.landscape.rows/config.cellStride,
                 stride=config.cellStride,radius=p.landscape.hexRadius*config.cellStride};
             int n=result.columns*result.rows;var cells=new AtlasNaturalCell[n];result.cells=cells;
+            var watershed=config.terrainMode==AtlasTerrainMode.WatershedRanges?
+                new AtlasWatershedTerrain(config.watershed,p.seed,result.columns*Mathf.Sqrt(3)*result.radius,result.rows*1.5f*result.radius):null;
             float Noise(Vector3 pos,float scale,int channel)=>Mathf.PerlinNoise(pos.x*scale+p.seed%997+channel,pos.z*scale+p.seed%1009+channel);
             for(int r=0;r<result.rows;r++)for(int c=0;c<result.columns;c++){
                 int i=r*result.columns+c;var pos=new Vector3((c+.5f*(r&1))*Mathf.Sqrt(3)*result.radius,0,r*1.5f*result.radius);
                 float terrain=Noise(pos,config.terrainScale,12)*.7f+Noise(pos,config.terrainScale*.43f,43)*.3f;
                 float h=2+Mathf.Pow(terrain,2)*config.relief+Mathf.Pow(Mathf.Abs(Noise(pos,config.terrainScale*2.2f,123)*2-1),3)*config.relief*.7f;
+                if(watershed!=null)h=watershed.Height(pos);
                 int q=c-(r-(r&1))/2;var neighbours=new List<int>();foreach(var d in Directions){int nr=r+d.y,nq=q+d.x,nc=nq+(nr-(nr&1))/2;
                     if(nr>=0&&nr<result.rows&&nc>=0&&nc<result.columns)neighbours.Add(nr*result.columns+nc);}
                 float precipitation=Noise(pos,.009f,77);

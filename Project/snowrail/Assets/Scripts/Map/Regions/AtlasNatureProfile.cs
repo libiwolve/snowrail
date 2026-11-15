@@ -8,6 +8,11 @@ namespace Snowrail.Map.Regions
     {
         [Tooltip("全图先生成粗六边格事实；每个粗格随后展开为局部细格。须整除地区宽高。")]
         public int cellStride=4;
+        [Tooltip("旧世界保留原噪声；连续山系模式必须指定独立地形配置。")]
+        public AtlasTerrainMode terrainMode=AtlasTerrainMode.LegacyNoise;
+        public AtlasWatershedProfile watershed;
+        [Tooltip("在已解决封闭洼地的排水框架上，优先选择相邻最大坡降；旧世界可保留原路径规则。")]
+        public bool followTerrainSlope;
         public float relief=42,terrainScale=.014f,basinDepth=.65f,riverCatchment=3;
         [Tooltip("局部降水超过有效径流阈值的部分进入水系；其余留在雪地。")]
         public float runoffSupply=1.5f, precipitationThreshold=.42f;
@@ -36,7 +41,9 @@ namespace Snowrail.Map.Regions
         public float citySupport=.65f,townSupport=.56f,villageSupport=.55f;
         public void Validate(RegionAtlasProfile p)
         {if(cellStride<2||p.landscape.columns%cellStride!=0||p.landscape.rows%cellStride!=0||!climate||!biome||!resources||!settlement||!resources.applyOnLoad||resources.resources.Length==0||supportRadius<1||sitesPerDistrict<3||relief<=0||runoffSupply<0||glacierMeltSupply<0||riverCatchment<=0||lakeBasinDepth<=basinDepth||lakeBasinCells<minimumLakeCells||precipitationThreshold<0||precipitationThreshold>=1||lakeLoss<=0||maximumIncision<0||headwaterRadius<=0||mainRiverRadius<headwaterRadius||bankReach<=0||minimumLakeCells<1)
-            throw new InvalidOperationException("自然框架配置缺失，或粗格尺度不能整除地区。需要明确配置气候、群落、资源和宜居规则。");}
+            throw new InvalidOperationException("自然框架配置缺失，或粗格尺度不能整除地区。需要明确配置气候、群落、资源和宜居规则。");
+            if(!Enum.IsDefined(typeof(AtlasTerrainMode),terrainMode))throw new InvalidOperationException("未知自然地形生成模式。");
+            if(terrainMode==AtlasTerrainMode.WatershedRanges){if(!watershed)throw new InvalidOperationException("连续山系模式缺少流域地形配置。");watershed.Validate();}}
     }
     [Serializable] public sealed class AtlasNaturalCell
     {

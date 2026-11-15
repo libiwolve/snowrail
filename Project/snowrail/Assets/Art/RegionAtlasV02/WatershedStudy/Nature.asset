@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d019a25d15943849b82ba71f0ab343a, type: 3}
+  m_Name: Nature
+  m_EditorClassIdentifier: 
+  cellStride: 4
+  terrainMode: 1
+  followTerrainSlope: 1
+  watershed: {fileID: 11400000, guid: 95d7d1ef5398b614db3dba1f6aa81867, type: 2}
+  relief: 42
+  terrainScale: 0.014
+  basinDepth: 0.65
+  riverCatchment: 12
+  runoffSupply: 1.5
+  precipitationThreshold: 0.42
+  glacierSnowline: 30
+  glacierMeltSupply: 0.55
+  lakeBasinDepth: 3
+  lakeBasinCells: 12
+  lakeLoss: 4
+  minimumLakeCells: 6
+  maximumIncision: 3.6
+  headwaterRadius: 0.6
+  mainRiverRadius: 3.6
+  bankReach: 4
+  climate: {fileID: 11400000, guid: 03a1759488a22d245956899bed2fe1ce, type: 2}
+  biome: {fileID: 11400000, guid: f470006debb7532479db180f6bb298bd, type: 2}
+  resources: {fileID: 11400000, guid: 6924cb4b3a99f9647bd4b614448ddfe1, type: 2}
+  settlement: {fileID: 11400000, guid: ce6c60521d3cae94385995783db1b31f, type: 2}
+  supportRadius: 3
+  resourceWeight: 0.2
+  minimumSuitability: 0.33
+  maximumSiteSlope: 0.65
+  settlementSpacing: 48
+  stationShoulderRelief: 1.25
+  sitesPerDistrict: 5
+  citySupport: 0.65
+  townSupport: 0.56
+  villageSupport: 0.55
