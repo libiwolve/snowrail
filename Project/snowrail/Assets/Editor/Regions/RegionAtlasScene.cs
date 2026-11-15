@@ -16,16 +16,14 @@ namespace Snowrail.ArtTools.Regions
         public const string Art="Assets/Art/RegionAtlasV02",Local="Assets/LocalRegionAtlasV02";
         public const string Output="../../美术/地区远征-人为痕迹第二批-2026-11-14";
         public const string ProfilePath=Art+"/Atlas.asset";
-        [MenuItem("Snowrail/沙盘/打开当前沙盘")]
+        [MenuItem("Snowrail/沙盘/历史版本/打开原地区沙盘")]
         public static void Open()
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
             if(File.Exists(Local+"/latest.txt"))EditorSceneManager.OpenScene(File.ReadAllText(Local+"/latest.txt"));else Build();
         }
-        [MenuItem("Snowrail/沙盘/配置")]
         public static void SelectProfile(){Selection.activeObject=CreateProfile();}
-        [MenuItem("Snowrail/沙盘/重新生成")]
         public static void Build()
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
