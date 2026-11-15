@@ -30,14 +30,15 @@ namespace Snowrail.ArtTools.Regions
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            var p=CreateProfile();using(var lease=new PcgGenerationAssetLease(p))BuildRetained(p);
+            var p=CreateProfile();using(var lease=new PcgGenerationAssetLease(p))BuildRetained(p,Local,Output,Capture);
         }
-        static void BuildRetained(RegionAtlasProfile p)
+        internal static void BuildRetained(RegionAtlasProfile p,string local,string output,Action captured)
         {
             p.Validate();var plan=RegionAtlasPlanner.Build(p);
             if(ImpactSceneCapture.OnlyImpact&&plan.impacts.Length==0)throw new InvalidOperationException("当前种子无军事遗址连接落点，保留上版场景。");
             if(SanctuarySceneCapture.OnlySanctuary&&plan.sanctuaries.Length==0)throw new InvalidOperationException("本种子无符合桃花源条件的干燥盆地，未生成替代场景。");
-            string inputs=JsonUtility.ToJson(plan)+File.ReadAllText(ProfilePath)+File.ReadAllText(AssetDatabase.GetAssetPath(p.landscape));
+            string inputs=JsonUtility.ToJson(plan)+File.ReadAllText(AssetDatabase.GetAssetPath(p))+File.ReadAllText(AssetDatabase.GetAssetPath(p.landscape));
+            if(p.nature.terrainMode==AtlasTerrainMode.WatershedRanges)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.watershed));
             foreach(var s in new[]{p.city,p.town,p.village,p.dwelling,p.miningVillage})inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(s));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeRules))+File.ReadAllText(AssetDatabase.GetAssetPath(p.lakeIce));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.nature))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.climate))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.biome))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.resources))+File.ReadAllText(AssetDatabase.GetAssetPath(p.nature.settlement));
@@ -79,9 +80,9 @@ namespace Snowrail.ArtTools.Regions
             foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
             foreach(var resource in p.nature.resources.resources)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(resource));
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputs))).Replace("-","").Substring(0,12);
-            string folder=Local+"/"+plan.worldId;
-            Directory.CreateDirectory(Output);
-            if(File.Exists(folder+"/Expedition.unity")){EditorSceneManager.OpenScene(folder+"/Expedition.unity");File.WriteAllText(Local+"/latest.txt",folder+"/Expedition.unity");Capture();return;}
+            string folder=local+"/"+plan.worldId;
+            Directory.CreateDirectory(output);
+            if(File.Exists(folder+"/Expedition.unity")){EditorSceneManager.OpenScene(folder+"/Expedition.unity");File.WriteAllText(local+"/latest.txt",folder+"/Expedition.unity");captured();return;}
             if(Directory.Exists(folder))folder+="-"+DateTime.Now.ToString("HHmmss");
             Directory.CreateDirectory(folder+"/Meshes");AssetDatabase.Refresh();
             File.WriteAllText(folder+"/Atlas.json",JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(folder+"/Atlas.json");
@@ -108,9 +109,11 @@ namespace Snowrail.ArtTools.Regions
             var startLine=plan.legs[0].approach;var startDir=(startLine[1]-startLine[0]).normalized;
             for(int i=0;i<journey.cars.Length;i++){var position=AtlasRailGeometry.At(startLine,7-i*journey.spacing);position.y+=.06f;journey.cars[i].SetPositionAndRotation(position,Quaternion.LookRotation(startDir));}
             Frame(map,p);window.transform.SetPositionAndRotation(journey.cars[0].position+Vector3.up*.85f,journey.cars[0].rotation);
-            AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),folder+"/Expedition.unity");File.WriteAllText(Local+"/latest.txt",folder+"/Expedition.unity");
-            File.WriteAllText(Path.Combine(Output,"build.txt"),$"scene={folder}/Expedition.unity\nworld={plan.worldId}\nregions={plan.regions.Length}\ninitialRegions=0,1,{p.regionColumns},{p.regionColumns+1}\ninitialCells={4*plan.cellColumns*plan.cellRows}\nplanSites={plan.sites.Length}\n");
-            Capture();
+            AssetDatabase.SaveAssets();
+            if(!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),folder+"/Expedition.unity"))throw new IOException("无法保存地区场景："+folder);
+            File.WriteAllText(local+"/latest.txt",folder+"/Expedition.unity");
+            File.WriteAllText(Path.Combine(output,"build.txt"),$"scene={folder}/Expedition.unity\nworld={plan.worldId}\nregions={plan.regions.Length}\ninitialRegions=0,1,{p.regionColumns},{p.regionColumns+1}\ninitialCells={4*plan.cellColumns*plan.cellRows}\nplanSites={plan.sites.Length}\n");
+            captured();
         }
         static void Frame(Camera camera,RegionAtlasProfile p)=>RegionSceneCapture.Frame(camera,new Vector3(p.Width,4,p.Depth),Mathf.Max(p.Width/(16f/9),p.Depth*.87f)*1.08f);
         public static void Capture()
