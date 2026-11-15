@@ -13,6 +13,18 @@ namespace Snowrail.ArtTools.Regions
     {
         const string Folder=AtlasTraceAssets.Folder+"/FreightTerminus",Id="freight-terminus";
         public static bool Capturing{get;private set;}
+        public static void RefreshHoistsAndCapture(){
+            EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt").Trim());
+            var world=Object.FindObjectOfType<RegionAtlasWorld>();var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
+            string folder="../../美术/地区远征-旧货场尽头/"+plan.worldId;
+            Capture(world,plan,Camera.main);
+            foreach(string file in Directory.GetFiles(folder,"*-近处.png"))File.Copy(file,file.Replace("-近处.png","-改前.png"),true);
+            var rule=world.profile.traces.rules.Single(r=>r.id==Id);
+            for(int i=0;i<rule.variants.Length;i++)rule.variants[i]=Make(world.profile,i);
+            EditorUtility.SetDirty(rule);AssetDatabase.SaveAssets();
+            Capture(world,plan,Camera.main);
+            Debug.Log("FREIGHT_HOIST_PASS world="+plan.worldId+" places="+plan.traces.Count(t=>t.ruleId==Id)+" sourceVariants="+rule.variants.Length);
+        }
         public static void CaptureLatest(){
             EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();Capture(world,JsonUtility.FromJson<RegionAtlasPlan>(world.document.text),Camera.main);
@@ -58,9 +70,7 @@ namespace Snowrail.ArtTools.Regions
                     Beam(timber,new Vector3(x,3.1f,-1.6f),new Vector3(x,2.85f,.6f),.09f);
                     if(i<2){Box(iron,new Vector3(x,3.12f,-.95f),new Vector3(.4f,.07f,1.15f));Box(snow,new Vector3(x,3.17f,-1),new Vector3(.36f,.045f,1.02f));}
                 }
-                Beam(iron,new Vector3(.65f,3.08f,-1.4f),new Vector3(.65f,1.8f,-1.4f),.036f);
-                Beam(iron,new Vector3(.65f,1.8f,-1.4f),new Vector3(.78f,1.65f,-1.4f),.045f);
-                Beam(iron,new Vector3(.78f,1.65f,-1.4f),new Vector3(.88f,1.78f,-1.4f),.045f);
+                FreightHoistGeometry.Add(iron,timber,snow,variant);
                 // Old platform scale and a fallen trolley frame; neither carries cargo.
                 Box(iron,new Vector3(1.75f,.1f,1.15f),new Vector3(.85f,.2f,1.15f));
                 Beam(iron,new Vector3(1.85f,.2f,1.45f),new Vector3(1.85f,1.13f,1.45f),.07f);
@@ -76,7 +86,12 @@ namespace Snowrail.ArtTools.Regions
                 void Save(AtlasMesh m,string name,Material material){
                     var go=m.Build(name,root.transform,material);var mesh=go.GetComponent<MeshFilter>().sharedMesh;
                     if(mesh.vertices.Any(v=>new Vector2(v.x,v.z).magnitude>3.4f||v.y<-.001f))throw new InvalidDataException("装卸台超出占地："+name);
-                    AssetDatabase.CreateAsset(mesh,Folder+"/"+variant+"-"+name+".asset");
+                    string path=Folder+"/"+variant+"-"+name+".asset";var saved=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                    if(saved){
+                        saved.Clear();saved.indexFormat=mesh.indexFormat;saved.vertices=mesh.vertices;saved.triangles=mesh.triangles;
+                        saved.normals=mesh.normals;saved.bounds=mesh.bounds;Object.DestroyImmediate(mesh);
+                        go.GetComponent<MeshFilter>().sharedMesh=saved;EditorUtility.SetDirty(saved);
+                    }else AssetDatabase.CreateAsset(mesh,path);
                     var owner=go.GetComponent<AtlasGeneratedMeshOwner>();owner.transient=false;Object.DestroyImmediate(owner);
                 }
             }finally{Object.DestroyImmediate(root);}
