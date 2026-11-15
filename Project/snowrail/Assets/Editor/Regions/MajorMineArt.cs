@@ -39,6 +39,7 @@ namespace Snowrail.ArtTools.Regions
             p.expansion.mine.modules[3].prefab=Portal(p);p.expansion.artRevision=5;
             EditorUtility.SetDirty(p.expansion.mine);EditorUtility.SetDirty(p.expansion);AssetDatabase.SaveAssets();
         }
+        internal static void RefreshCoalYard(RegionAtlasProfile profile){Portal(profile);AssetDatabase.SaveAssets();}
         static GameObject Portal(RegionAtlasProfile p){
             var root=new GameObject("六边大矿洞与装煤场");
             var rock=new AtlasMesh();var timber=new AtlasMesh();var steel=new AtlasMesh();var coal=new AtlasMesh();var snow=new AtlasMesh();var dark=new AtlasMesh();
@@ -71,7 +72,7 @@ namespace Snowrail.ArtTools.Regions
                 // Mine tram rails stop at the visible mouth; no playable interior.
                 foreach(float x in new[]{-2.22f,-1.38f})Beam(steel,new Vector3(x,.18f,-3.25f),new Vector3(x,.18f,1.2f),.075f);
                 for(int i=0;i<9;i++)timber.Box(new Vector3(-1.8f,.13f,-3.1f+i*.5f),new Vector3(1.4f,.12f,.14f),Quaternion.identity);
-                Cart(new Vector3(-1.8f,.35f,-1.5f));
+                CoalYardGeometry.Cart(steel,coal,new Vector3(-1.8f,.62f,-1.5f));
                 // Elevated sorting chute connects the mouth to an open coal bunker.
                 Beam(steel,new Vector3(.15f,1.5f,.7f),new Vector3(3.8f,2.35f,.7f),.24f);
                 foreach(float x in new[]{.4f,2.6f,3.8f}){
@@ -111,14 +112,8 @@ namespace Snowrail.ArtTools.Regions
                 snow.Box(new Vector3(-5.2f,2.31f,-1.4f),new Vector3(1.6f,.06f,1.8f),Quaternion.Euler(0,0,7));
                 steel.Box(new Vector3(-5.2f,.15f,-1.4f),new Vector3(1.25f,.3f,1.5f),Quaternion.identity);
                 Save(rock,"六边矿口与岩壁",p.landscape.rock);Save(timber,"矿口支护与煤仓",p.landscape.timber);
-                Save(steel,"运煤栈桥与矿车",p.bridges.steel);Save(coal,"煤堆",p.impact.ash);Save(dark,"封闭的暗矿口",p.impact.ash);Save(snow,"矿场覆雪",p.landscape.snow);
+                Save(steel,"运煤栈桥与矿车",p.bridges.steel);Save(coal,"煤堆",CoalMaterial());Save(dark,"封闭的暗矿口",p.impact.ash);Save(snow,"矿场覆雪",p.landscape.snow);
                 return PrefabUtility.SaveAsPrefabAsset(root,Folder+"/MajorMineExterior.prefab");
-                void Cart(Vector3 pos){
-                    steel.Box(pos,new Vector3(1.1f,.12f,1.35f),Quaternion.identity);
-                    foreach(float x in new[]{-.53f,.53f})steel.Box(pos+new Vector3(x,.42f,0),new Vector3(.08f,.75f,1.35f),Quaternion.identity);
-                    foreach(float z in new[]{-.64f,.64f})steel.Box(pos+new Vector3(0,.42f,z),new Vector3(1.1f,.75f,.08f),Quaternion.identity);
-                    Mound(coal,pos+Vector3.up*.43f,.49f,.4f);
-                }
                 void Save(AtlasMesh m,string name,Material mat){
                     var go=m.Build(name,root.transform,mat);var mesh=go.GetComponent<MeshFilter>().sharedMesh;
                     if(mesh.vertices.Any(v=>v.y<-.1f||new Vector2(v.x,v.z-5).magnitude>13.5f))throw new InvalidDataException("大矿场外观越出占地："+name);
@@ -137,6 +132,12 @@ namespace Snowrail.ArtTools.Regions
         }
         static void Tray(AtlasMesh m,Vector3 a,Vector3 b,float width,float thickness)=>m.Box((a+b)*.5f,new Vector3(width,thickness,(a-b).magnitude),Quaternion.LookRotation(b-a));
         static void Beam(AtlasMesh m,Vector3 a,Vector3 b,float w)=>m.Box((a+b)*.5f,new Vector3(w,w,(a-b).magnitude),Quaternion.LookRotation(b-a));
-        static void Mound(AtlasMesh m,Vector3 p,float r,float h){for(int i=0;i<6;i++){float a=i*Mathf.PI/3,b=(i+1)*Mathf.PI/3;m.Triangle(p+Vector3.up*h,p+new Vector3(Mathf.Cos(b)*r,0,Mathf.Sin(b)*r),p+new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r));}}
+        static void Mound(AtlasMesh m,Vector3 p,float r,float h)=>CoalYardGeometry.Heap(m,p,r,h);
+        static Material CoalMaterial(){
+            string path=Folder+"/Anthracite.mat";var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!mat){var shader=Shader.Find("Universal Render Pipeline/Lit");if(!shader)throw new InvalidOperationException("缺少沙盘URP材质。");
+                mat=new Material(shader){name="Anthracite"};mat.SetColor("_BaseColor",new Color(.075f,.085f,.095f));mat.SetFloat("_Smoothness",.12f);AssetDatabase.CreateAsset(mat,path);}
+            return mat;
+        }
     }
 }
