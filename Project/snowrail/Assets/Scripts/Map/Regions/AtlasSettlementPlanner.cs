@@ -48,6 +48,7 @@ namespace Snowrail.Map.Regions
                 s.railPosition=StationPort(nature,s);
             }
             plan.sites=sites.ToArray();plan.legs=legs.ToArray();
+            if(profile.routeRules.westToEastExpedition)AtlasExpeditionOrder.WestToEast(plan);
         }
         static Vector3 StationPort(AtlasNature nature,AtlasSite site)
         {

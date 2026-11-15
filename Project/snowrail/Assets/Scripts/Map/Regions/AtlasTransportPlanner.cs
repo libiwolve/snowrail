@@ -24,7 +24,8 @@ namespace Snowrail.Map.Regions
                 leg.gapLength=profile.routeRules.gapLength;leg.stopBeforeGap=profile.routeRules.stopBeforeGap;
                 leg.northLabel=north.name+"方向";leg.southLabel=south.name+"方向";leg.spurLabel=spur.name+"支线";
             }
-            for(int i=0;i<plan.legs.Length-1;i++)plan.legs[i].connector=Path(plan,rules,plan.legs[i].exit,plan.legs[i+1].entry,null);
+            var industry=rules.westToEastExpedition?CoalWorkAreas(plan,profile):null;
+            for(int i=0;i<plan.legs.Length-1;i++)plan.legs[i].connector=Path(plan,rules,plan.legs[i].exit,plan.legs[i+1].entry,industry,avoidanceCost:rules.industrialAvoidanceCost);
             // Change only the local approach to a through station or adjoining leg that doubles back.
             // Other transport corridors remain the same inputs to later water, ruin and trace placement.
             for(int i=0;i<plan.legs.Length;i++){
@@ -46,6 +47,21 @@ namespace Snowrail.Map.Regions
                 if(Array.IndexOf(profile.routeRules.blockedNorthBlocks,leg.order)>=0)PlaceBreak(plan,leg,0,profile.routeRules.breakFraction);
                 if(Array.IndexOf(profile.routeRules.blockedSouthBlocks,leg.order)>=0)PlaceBreak(plan,leg,1,profile.routeRules.breakFraction);
             }
+        }
+        // Inter-district lines should prefer going around potential coal work yards.
+        // Use the same natural ore sources and town-distance rule as the later yard placement.
+        static HashSet<int> CoalWorkAreas(RegionAtlasPlan plan,RegionAtlasProfile profile){
+            var reserved=new HashSet<int>();
+            if(!profile.mineSiding.enabledLayer||!profile.traces.enabled)return reserved;
+            var rule=profile.traces.rules.FirstOrDefault(r=>r.condition==AtlasTraceCondition.CoalTownYard);
+            int coal=Array.IndexOf(plan.nature.resourceIds,"coal");if(!rule||coal<0)return reserved;
+            var towns=plan.sites.Where(s=>s.livelihood=="coal"&&(s.scale=="Town"||s.scale=="City")).ToArray();
+            foreach(var c in plan.nature.cells){
+                if(c.Wet||c.slope>rule.maximumSlope||!new[]{c.id}.Concat(c.neighbours).Any(id=>!plan.nature.cells[id].Wet&&(plan.nature.cells[id].resources&(1<<coal))!=0))continue;
+                if(!towns.Any(s=>{float d=AtlasTracePlanner.Horizontal(s.position,c.position);return d>=rule.settlementDistance.x&&d<=rule.settlementDistance.y;}))continue;
+                reserved.Add(c.id);foreach(int id in c.neighbours)reserved.Add(id);
+            }
+            return reserved;
         }
         static float Turn(Vector3 a,Vector3 b){a.y=b.y=0;return Vector3.Angle(a,b);}
         static Vector3[] RepairStop(RegionAtlasPlan p,RegionRouteRules cfg,Vector3[] line,AtlasSite site,Vector3 direction){
@@ -91,7 +107,7 @@ namespace Snowrail.Map.Regions
             }
             return true;
         }
-        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default)
+        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default,float avoidanceCost=3)
         {
             // Station and junction headings belong to the route, not just the rendered track.
             // Reserve short tangent leads so two independent searches cannot turn back at a through stop.
@@ -112,7 +128,7 @@ namespace Snowrail.Map.Regions
                     if(i==start&&fromHeading.sqrMagnitude>.5f&&Vector3.Dot(horizontal,fromHeading)<rules.minimumHeadingDot)continue;
                     if(j==goal&&toHeading.sqrMagnitude>.5f&&Vector3.Dot(horizontal,toHeading)<rules.minimumHeadingDot)continue;
                     float distance=Vector3.Distance(a,b);float grade=Mathf.Abs(a.y-b.y)/Mathf.Max(.01f,distance);
-                    float next=cost[i]+distance*(1+grade*12+(cell.Wet?8:0)+(avoided!=null&&avoided.Contains(j)?3:0));
+                    float next=cost[i]+distance*(1+grade*12+(cell.Wet?8:0)+(avoided!=null&&avoided.Contains(j)?avoidanceCost:0));
                     if(next>=cost[j])continue;cost[j]=next;parent[j]=i;open.Add((next+Vector3.Distance(cell.position,nature.cells[goal].position),j));}}
             if(start!=goal&&parent[goal]<0)throw new InvalidOperationException("无法连接自然选址的交通需求。");
             var points=new List<Vector3>();for(int at=goal;at>=0;at=parent[at]){points.Add(Position(at));if(at==start)break;}
