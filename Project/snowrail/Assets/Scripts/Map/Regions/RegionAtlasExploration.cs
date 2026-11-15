@@ -118,7 +118,10 @@ namespace Snowrail.Map.Regions
             }
             if(plan.sanctuaries!=null)foreach(var s in plan.sanctuaries){
                 string id=plan.worldId+"/"+s.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
-                if(footprint.Length>0)places.Add(new PlaceWire{placeId=id,kind="food-sanctuary",scale="Village",designStatus="LocalGeothermalFoodBasin",
+                // A narrow-pass capture can intersect the road without seeing the courtyard.
+                // Keep that road as wilderness; an association is not a building footprint.
+                bool onRoad=cells.Any(c=>Array.BinarySearch(s.roadCells,c.cellId)>=0);
+                if(footprint.Length>0||onRoad)places.Add(new PlaceWire{placeId=id,kind="food-sanctuary",scale="Village",designStatus="LocalGeothermalFoodBasin",
                     proposedLivelihood="food-export",centerCell=s.centerCell,mapLocalCenter=s.position,routeConnected=false,footprintCellsInArea=footprint,
                     associatedCellsInArea=cells.Where(c=>Array.BinarySearch(s.modifiedCells,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
             }
@@ -139,7 +142,7 @@ namespace Snowrail.Map.Regions
                     proposedLivelihood="",centerCell=d.centerCell,mapLocalCenter=d.position,routeConnected=true,footprintCellsInArea=footprint,
                     associatedCellsInArea=cells.Where(c=>Array.BinarySearch(d.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
             }
-            var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v2",
+            var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v3",
                 routeRevision=plan.worldId+"/rails-v1",stopRevision="unavailable",centerCell=centerId,radiusCells=radius,missingCellCount=1+3*radius*(radius+1)-cells.Count,
                 geographySeed=StableSeed(areaId),cellWidth=Mathf.Sqrt(3)*plan.hexRadius,requestedWorld=requested,groundWorld=new Vector3(requested.x,origin.mapLocalCenter.y,requested.z),
                 rejection=rejection.ToString(),cells=cells.OrderBy(c=>c.cellId).ToArray(),places=places.ToArray()};

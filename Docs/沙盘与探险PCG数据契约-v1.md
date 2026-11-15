@@ -146,7 +146,7 @@ Unity已验证：JSON往返、重复捕获一致；四种旋转下每个格子�
 
 ## 地区版：一次读取同一地点的上下文
 
-新增 `AtlasExplorationBundle.TryCapture`，参数与 `RegionAtlasExploration.TryCapture` 相同，输出改为组合包。`snowrail.atlas-exploration-bundle` v1 包含原样的 `context` 主包，以及 `forest`、`fallout`、`traces`、`routeDamage` 四份附加包。原主包与单独读取接口继续可用；没有修改共享 Core 或探险生成器。
+最初的组合包 v1 新增 `AtlasExplorationBundle.TryCapture`，参数与 `RegionAtlasExploration.TryCapture` 相同，输出改为组合包。`snowrail.atlas-exploration-bundle` v1 包含原样的 `context` 主包，以及 `forest`、`fallout`、`traces`、`routeDamage` 四份附加包。原主包与单独读取接口继续可用；没有修改共享 Core 或探险生成器。
 
 ```csharp
 if (AtlasExplorationBundle.TryCapture(world, requested, 8, Vector2.zero,
@@ -166,3 +166,40 @@ if (AtlasExplorationBundle.TryCapture(world, requested, 8, Vector2.zero,
 此入口聚合已有事实，不补造奖励、敌人、NPC、实时污染或完整铁路曲线。探险消费方仍未接线。
 
 当前保存世界 `atlas-v6-8BC2EFE48BFD` 的四份样例在 [AtlasExplorationBundleV1](Examples/AtlasExplorationBundleV1/)：树林、货场中心单格、污染水源周边、断轨中心单格。Unity 已检查 JSON 往返、完整占地跨出局部范围、水面拒绝保留、身份/版本/格子/地点错配拒绝、副本修改不影响权威世界及查询不改变探索知识。可通过 `Snowrail.ArtTools.Regions.ExplorationBundleCheck.Run` 在已有场景执行局部数据检查；未做重生成或全程行车。
+
+
+## 地区组合包 v2：粮谷与窄口道路（2026-11-15）
+
+`AtlasExplorationBundle.TryCapture` 现在输出组合包 **schemaVersion=2**，新增 `sanctuary`，聚合已有 `AtlasSanctuaryContext` v1。主 `PcgExplorationContext` 和各附加包的格式版本保持原样；组合包版本与主快照版本是两回事。现有四个附加包继续保留。没有修改共享 Core，也没有实现探险生成消费方。
+
+`FromJson` 继续读取旧组合包 v1；旧组合包 v1 的 `sanctuary` 始终返回 null（v1 不声明该字段），意思是“当时未捕获”，不能解读成“此处没有粮谷”。新 v2 必须有该上下文：成功查询且附近没有相关粮谷时，`sanctuary.sanctuaries` 是空数组。读取旧文件不补查当前世界、不悄悄升级事实。
+
+### 粮谷内与山口外的区别
+
+局部快照包含原粮谷内部，或者与保存的运粮山道格相交时，返回 `food-sanctuary` 地点和同身份的粮谷记录。只读取窄口/山道单格也能获得关联：`places[].associatedCellsInArea` 包含该格，但 `footprintCellsInArea` 为空，格子的 `region` 仍为 `Wilderness`，不把道路改为建筑或农区。消费方可通过关联格找到道路对应的粮谷，不应仅凭地点列表就在脚下生成房屋。
+
+单独接触周围山脊、远处其他聚落，不会因为靠近就返回粮谷；不会改写玩家已探索状态。当前地点数据修订为 `<worldId>/sites-v3`，旧存档快照保持原修订，调用方不可把两次修订视为同一份地点内容。
+
+### 读取同源事实
+
+| 字段 | 含义和使用边界 |
+| --- | --- |
+| `id` | 与主包的 `worldId + "/" + id` 地点身份对应 |
+| `waterSource` / `natureCell` | 全图**粗自然格**编号，不能当成本地细格 `cellId`；不把源格编号直接当作取水位置或可饮用判定 |
+| `heatSource` | 当前指定的局部天然地热设定；不是热扩散模拟结果 |
+| `supplyStatus` | `AuthoredFoodExporter` 表示设计上的粮食输出地，不能当作实际产量、库存或交易可用性 |
+| `position` / `entrance` / `approach` | 保存的沙盘坐标；可通过主包 `MapLocalToPaper` 按相同尺度和朝向投影 |
+| `road` | 按行进顺序保存的山道坐标，可细化表现；不保证探险地图导航可达 |
+| `roadCells` | 排序后的道路细格 ID 集合，**不是道路行进顺序** |
+| `interiorCells` / `modifiedCells` / `heights` | 粮谷内部、地形改动格及一一对应高度；属于完整地点记录，可能超出本次局部快照 |
+| `sunlightDirection` | 选址检查使用的预设日照方向，不是季节太阳轨迹或当前灯光 |
+| `unsupported` | 产量、贸易、幸存者、热模拟、季节光照、徒步导航等仍未实现 |
+
+完整粮谷记录可含范围外的道路、入口与地形改动。**探险可玩范围仍由 `context.Area.Cells` 限定**：只能在已捕获格子内展开内容，范围外坐标不等于已查询地形，更不等于玩家已知。该交接不移动列车、不解除水面或陡坡的下车拒绝、不自动揭露隐蔽粮谷。
+
+`Validate` 除既有检查外，要求粮谷附加包世界/区域/版本一致，与主包 `food-sanctuary` 地点一一对应；缺包、缺记录、重复记录及无关记录明确拒绝。所有嵌套数组为独立副本，消费方修改不会回写沙盘。
+
+
+本轮真实样例与检查证据见 [AtlasExplorationBundleV2](Examples/AtlasExplorationBundleV2/README.md)：世界 `atlas-v6-75A5DDA2D001` 的粮谷内部、窄口单格、山道外端单格、无关聚落。Unity 已通过道路关联/占地区分、完整同源记录、JSON往返、身份/版本/遗漏/重复/无关记录拒绝、四份真实旧v1读取、嵌套副本隔离及探索记录不变检查。入口检查保留实际下车拒绝，不将测试成功当成允许下车。
+
+运行入口为 `Snowrail.ArtTools.Regions.SanctuaryBundleCheck.Run`，只读取已保存场景；本轮没有地图重生成、照片变化或全程行车。旧四份v1样例保留在原目录。

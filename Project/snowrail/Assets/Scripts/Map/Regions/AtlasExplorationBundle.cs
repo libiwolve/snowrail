@@ -9,13 +9,15 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasExplorationBundle
     {
         public string format="snowrail.atlas-exploration-bundle";
-        public int schemaVersion=1;
+        public int schemaVersion=2;
         public string worldId,areaId;
         public PcgExplorationContext context;
         public AtlasForestContext forest;
         public AtlasFalloutContext fallout;
         public AtlasTraceContext traces;
         public AtlasRouteDamageContext routeDamage;
+        // Null in legacy v1 means not captured, not that no sanctuary exists nearby.
+        public AtlasSanctuaryContext sanctuary;
 
         // A successful capture can still describe an unsuitable disembarkation point. Read context.MapEntrySuitable.
         public static bool TryCapture(RegionAtlasWorld world,Vector3 requested,int radius,Vector2 paperOrigin,
@@ -26,7 +28,8 @@ namespace Snowrail.Map.Regions
                 contentRevision,visitSeed,out var area,out error))return false;
             var result=new AtlasExplorationBundle{worldId=world.Plan.worldId,areaId=area.Area.AreaId,context=area,
                 forest=AtlasForestContext.Capture(world,area),fallout=AtlasFalloutContext.Capture(world,area),
-                traces=AtlasTraceContext.Capture(world,area),routeDamage=AtlasRouteDamageContext.Capture(world,area)};
+                traces=AtlasTraceContext.Capture(world,area),routeDamage=AtlasRouteDamageContext.Capture(world,area),
+                sanctuary=AtlasSanctuaryContext.Capture(world,area)};
             result.Validate();bundle=result;return true;
         }
 
@@ -36,15 +39,20 @@ namespace Snowrail.Map.Regions
             if(string.IsNullOrWhiteSpace(json))throw new ArgumentException("探险组合包JSON为空。");
             var result=JsonUtility.FromJson<AtlasExplorationBundle>(json);
             if(result==null)throw new ArgumentException("探险组合包JSON无对象。");
+            // Unity creates an empty inline object even when an older JSON has no field.
+            // Version 1 never captured sanctuary data; do not turn that absence into a query result.
+            if(result.schemaVersion==1)result.sanctuary=null;
             result.Validate();return result;
         }
 
         public void Validate()
         {
-            if(format!="snowrail.atlas-exploration-bundle"||schemaVersion!=1)
+            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion!=1&&schemaVersion!=2))
                 throw new ArgumentException("不支持的探险组合包格式/版本。");
             if(context==null||forest==null||fallout==null||traces==null||routeDamage==null)
                 throw new ArgumentException("探险组合包缺少必需上下文。");
+            if(schemaVersion>=2&&sanctuary==null)throw new ArgumentException("v2探险组合包缺少桃花源上下文。");
+            if(schemaVersion==1&&sanctuary!=null)throw new ArgumentException("包含桃花源的组合包必须使用v2。");
             context.Validate();
             if(worldId!=context.Area.TerrainRevision||areaId!=context.Area.AreaId)
                 throw new ArgumentException("探险组合包与主快照身份不一致。");
@@ -60,6 +68,13 @@ namespace Snowrail.Map.Regions
             var cells=context.Area.Cells.Select(c=>c.CellId).ToHashSet();
             // Footprints remain complete records and may extend beyond this local capture.
             CheckRecords(routeDamage.damage,d=>d.id,d=>d.footprint!=null&&d.footprint.Any(cells.Contains));
+            if(sanctuary!=null){
+                CheckHeader(sanctuary.format,"snowrail.sanctuary-context",sanctuary.schemaVersion,sanctuary.worldId,sanctuary.areaId);
+                var foodPlaces=context.Area.Places.Where(p=>p.Kind=="food-sanctuary").Select(p=>p.PlaceId).ToHashSet();
+                CheckRecords(sanctuary.sanctuaries,s=>s.id,s=>foodPlaces.Contains(worldId+"/"+s.id));
+                if(!foodPlaces.SetEquals(sanctuary.sanctuaries.Select(s=>worldId+"/"+s.id)))
+                    throw new ArgumentException("桃花源上下文遗漏了主快照的粮谷地点。");
+            }
         }
 
         void CheckHeader(string actual,string expected,int version,string world,string area)
