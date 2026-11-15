@@ -65,9 +65,12 @@ namespace Snowrail.Map.Regions
                         throw new InvalidOperationException("保存的路口/入线/出线与当前网络不匹配。");
                     decision.selectedEdgeId=choice.edgeId;used++;selected=edges[choice.edgeId];
                 }else selected=options[0];
-                var line=Orient(selected,current);float length=RegionAtlasPlan.Length(line);bool reverse=selected.toNodeId==current;
+                if(incoming!=null){var turn=AtlasNetworkJunctions.Turn(network,current,incoming,selected.id);if(turn!=null)Append(turn);}
+                var physical=AtlasNetworkJunctions.Edge(network,selected);
+                var line=selected.fromNodeId==current?physical:physical.Reverse().ToArray();
+                float length=RegionAtlasPlan.Length(selected.points),trim=AtlasNetworkJunctions.Cut(network,current);bool reverse=selected.toNodeId==current;
                 var damage=(network.hazards??Array.Empty<AtlasNetworkHazard>()).Where(h=>h.edgeId==selected.id)
-                    .Select(h=>new{h,from=reverse?length-h.toArc:h.fromArc}).OrderBy(h=>h.from).FirstOrDefault();
+                    .Select(h=>new{h,from=(reverse?length-h.toArc:h.fromArc)-trim}).OrderBy(h=>h.from).FirstOrDefault();
                 if(damage!=null){
                     float keep=damage.from-stopClearance+2;
                     if(keep<=2)throw new InvalidOperationException("危险区太靠近路口，缺少停车余量。");

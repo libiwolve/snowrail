@@ -41,6 +41,17 @@ namespace Snowrail.Map.Regions
         public string[] demandIds;
         public Vector3[] points;
     }
+    [Serializable] public sealed class AtlasRailTurn
+    {
+        public string firstEdgeId,secondEdgeId;
+        public Vector3[] points;
+    }
+    [Serializable] public sealed class AtlasRailJunction
+    {
+        public string nodeId;
+        public float cut;
+        public AtlasRailTurn[] turns;
+    }
     // This is the pre-war transport graph. Destruction and journey choices are a later layer.
     [Serializable] public sealed class AtlasRailNetwork
     {
@@ -53,5 +64,6 @@ namespace Snowrail.Map.Regions
         public AtlasRailSiteValue[] siteValues;
         public string[] unservedSiteIds;
         public AtlasNetworkHazard[] hazards=Array.Empty<AtlasNetworkHazard>();
+        public AtlasRailJunction[] junctions=Array.Empty<AtlasRailJunction>();
     }
 }

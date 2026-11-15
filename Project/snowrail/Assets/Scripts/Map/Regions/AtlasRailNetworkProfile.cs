@@ -34,6 +34,8 @@ namespace Snowrail.Map.Regions
         [Range(0,.3f)] public float complementaryLivelihoodBenefit=.12f;
         [Tooltip("共享线路拆成真实节点后，折角圆滑的最大切角长度。")]
         [Range(0,16)] public float maximumCurveCut=6;
+        [Tooltip("岔口各入线预留的连接曲线长度；短边最多使用四分之一，避免相邻岔口相互覆盖。")]
+        [Range(2,12)] public float junctionCurveCut=8;
 
         public void Validate()
         {
@@ -43,7 +45,7 @@ namespace Snowrail.Map.Regions
                 nearbyCandidates<1||nearbyCandidates>6||maximumLinks<0||maximumLinks>4||
                 !Finite(minimumDetourRatio)||minimumDetourRatio<1.2f||minimumDetourRatio>5||!Finite(minimumDistanceSaved)||minimumDistanceSaved<10||
                 !Finite(minimumLinkLength)||minimumLinkLength<10||!Finite(complementaryLivelihoodBenefit)||complementaryLivelihoodBenefit<0||complementaryLivelihoodBenefit>.3f||
-                !Finite(maximumCurveCut)||maximumCurveCut<0||maximumCurveCut>16)
+                !Finite(maximumCurveCut)||maximumCurveCut<0||maximumCurveCut>16||!Finite(junctionCurveCut)||junctionCurveCut<2||junctionCurveCut>12)
                 throw new InvalidOperationException("全图运输网络配置缺失或越界。");
         }
         static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);

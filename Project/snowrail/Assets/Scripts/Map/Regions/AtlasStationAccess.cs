@@ -12,7 +12,10 @@ namespace Snowrail.Map.Regions
         {
             if(plan.UsesRailNetwork){
                 var node=plan.railNetwork.nodes.FirstOrDefault(n=>n.siteId==id);if(node==null)return null;
-                var edge=plan.railNetwork.edges.FirstOrDefault(e=>e.fromNodeId==node.id||e.toNodeId==node.id);return edge?.points;
+                var junction=(plan.railNetwork.junctions??Array.Empty<AtlasRailJunction>()).FirstOrDefault(j=>j.nodeId==node.id);
+                if(junction!=null){var station=plan.sites.Single(s=>s.id==id);
+                    return junction.turns.OrderBy(t=>Vector3.Distance(AtlasRailGeometry.At(t.points,RegionAtlasPlan.ClosestArc(t.points,station.railPosition)),station.railPosition)).First().points;}
+                var edge=plan.railNetwork.edges.FirstOrDefault(e=>e.fromNodeId==node.id||e.toNodeId==node.id);return edge==null?null:AtlasNetworkJunctions.Edge(plan.railNetwork,edge);
             }
             var site=plan.sites.FirstOrDefault(s=>s.id==id);
             if(site!=null&&site.supplemental&&site.supplementalRailLine>=0)

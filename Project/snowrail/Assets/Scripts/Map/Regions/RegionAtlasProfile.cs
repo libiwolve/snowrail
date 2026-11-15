@@ -15,6 +15,7 @@ namespace Snowrail.Map.Regions
         public RegionRouteRules routeRules;
         [Tooltip("运输网络的灾后断桥/塌方选址配置；旧分段世界不读取此项。")]
         public AtlasNetworkHazardProfile networkHazards;
+        public AtlasRailNetworkProfile networkLayout;
         public AtlasRouteDamageProfile routeDamage;
         [Tooltip("普通尽头支线的车挡模板；局部原点为保存的轨道终点，沿+Z朝外。")]
         public GameObject terminusStop;
@@ -72,6 +73,7 @@ namespace Snowrail.Map.Regions
         public void Validate()
         {
             if(networkHazards)networkHazards.Validate();
+            if(networkLayout)networkLayout.Validate();
             if(enableTunnels){if(!tunnels)throw new InvalidOperationException("已启用铁路隧道，但缺少独立配置。");tunnels.Validate();}
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
             if(!routeDamage)throw new InvalidOperationException("缺少断路现场外观配置。");routeDamage.Validate();

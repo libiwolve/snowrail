@@ -89,7 +89,7 @@ namespace Snowrail.Map.Regions
         public string CellIdentity(int region,int col,int row)=>worldId+"/"+regions[region].id+"/"+col+","+row;
         public IEnumerable<Vector3[]> RailLines()
         {
-            if(UsesRailNetwork){yield return railNetwork.entryLead;foreach(var edge in railNetwork.edges)yield return edge.points;yield break;}
+            if(UsesRailNetwork){foreach(var line in AtlasNetworkJunctions.Lines(railNetwork))yield return line;yield break;}
             foreach(var l in legs){yield return l.approach;yield return l.north;yield return l.south;yield return l.spur;yield return l.departure;if(l.connector.Length>1)yield return l.connector;}
             if(mineSidings!=null)foreach(var s in mineSidings)yield return s.points;
         }

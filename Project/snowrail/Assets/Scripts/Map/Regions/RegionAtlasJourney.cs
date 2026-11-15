@@ -35,7 +35,8 @@ namespace Snowrail.Map.Regions
         {
             if(NetworkMode){
                 distanceBeforeLock=0;if(!Convoy||Returning||NetworkRoute==null)return -1;
-                foreach(var d in NetworkRoute.decisions){float left=d.arc-3-Convoy.Progress;if(left<0)continue;distanceBeforeLock=left;return d.index;}return -1;
+                var d=AtlasNetworkJunctions.Upcoming(NetworkRoute,Convoy.Progress);if(d==null)return -1;
+                distanceBeforeLock=d.arc-3-Convoy.Progress;return d.index;
             }
             distanceBeforeLock=0;if(!Convoy||Returning||MinePhase!=MineVisitPhase.Main||decisionArcs==null)return -1;
             for(int i=0;i<decisionArcs.Length;i++){
