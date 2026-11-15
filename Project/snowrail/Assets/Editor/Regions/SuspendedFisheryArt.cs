@@ -49,7 +49,8 @@ namespace Snowrail.ArtTools.Regions
                 Box(snow,-.6f,2.24f,0,2.5f,.04f,.16f);
                 Save(wood,"停用作业木架",p.landscape.timber);Save(iron,"封炉铁件",p.impact.rust);Save(net,"垂网与收网",p.landscape.railSteel);Save(snow,"作业积雪",p.landscape.snow);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(root,Folder+"/ClosedFishery.prefab");
-                cfg.replacements=new[]{new AtlasSupplyArtEntry{operating=original,suspended=prefab}};
+                cfg.replacements=(cfg.replacements??Array.Empty<AtlasSupplyArtEntry>()).Where(e=>e.operating!=original)
+                    .Concat(new[]{new AtlasSupplyArtEntry{operating=original,suspended=prefab}}).ToArray();
                 void Save(AtlasMesh mesh,string name,Material material){
                     var go=mesh.Build(name,root.transform,material);var generated=go.GetComponent<MeshFilter>().sharedMesh;string path=Folder+"/"+name+".asset";
                     var saved=AssetDatabase.LoadAssetAtPath<Mesh>(path);
