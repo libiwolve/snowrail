@@ -69,6 +69,10 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginArea(new Rect(12,12,Mathf.Min(435,Screen.width-24),Screen.height-24));
             GUILayout.BeginVertical(GUI.skin.box);
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
+            if(journey.MayVisitMine&&GUILayout.Button("先去煤脉大矿场",button))journey.VisitMine();
+            if(journey.MinePhase!=MineVisitPhase.Main)
+                GUILayout.Label(journey.AtMineLoader?"煤脉大矿场 · 装车台":journey.MinePhase==MineVisitPhase.ClearSwitch?"矿场支线 · 正在越过道岔":
+                    journey.MinePhase==MineVisitPhase.IntoMine?"矿场支线 · 前往煤仓":"矿场支线 · 返回站场",small);
             int decision=journey.FindDecision(out float left);
             if(manualLeg!=decision)manualLeg=-1;
             bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
@@ -79,7 +83,9 @@ namespace Snowrail.Map.Regions
                     if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+AtlasRouteWayfinding.ChoiceName(world.Plan,decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
                 if(world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
             else if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
-            GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
+            GUILayout.BeginHorizontal();
+            if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
+            else if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))ToggleAtlas();
             if(GUILayout.Button("路况笔记",button))ToggleNotes();GUILayout.EndHorizontal();
@@ -88,7 +94,7 @@ namespace Snowrail.Map.Regions
             if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
             if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
             if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.LastRouteRecordLeg==(nearby!=null?nearby.legIndex:decision))GUILayout.Label(journey.LastRouteRecord,small);
-            if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
+            if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图 · N 路况笔记",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);

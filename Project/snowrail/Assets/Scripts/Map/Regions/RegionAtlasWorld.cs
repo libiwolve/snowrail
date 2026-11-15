@@ -16,6 +16,7 @@ namespace Snowrail.Map.Regions
         public string worldId;public int version;public bool[] visited;public int[] choices;
         public bool returning,hasJourney;public float progress;
         public int retreatLeg=-1;
+        public MineVisitPhase mineVisit;
         public List<string> knownRoutes=new List<string>();
         public List<AtlasPlaceChange> placeChanges=new List<AtlasPlaceChange>();
     }
@@ -50,7 +51,10 @@ namespace Snowrail.Map.Regions
             Memory=new AtlasJourneyMemory{worldId=Plan.worldId,version=Plan.version,visited=new bool[Plan.regions.Length],choices=new int[Plan.legs.Length]};
             if(persist&&File.Exists(Path.Combine(SaveDirectory,"journey.json"))){var m=JsonUtility.FromJson<AtlasJourneyMemory>(File.ReadAllText(Path.Combine(SaveDirectory,"journey.json")));
                 if(m==null||m.worldId!=Plan.worldId||m.version!=Plan.version||m.visited==null||m.choices==null||m.knownRoutes==null||m.choices.Any(c=>c<0||c>2)||m.retreatLeg>=Plan.legs.Length||m.placeChanges==null||float.IsNaN(m.progress)||float.IsInfinity(m.progress)||m.progress<0||m.visited.Length!=Plan.regions.Length||m.choices.Length!=Plan.legs.Length)
-                    throw new InvalidDataException("远征存档不匹配，保留原文件。");Memory=m;}
+                    throw new InvalidDataException("远征存档不匹配，保留原文件。");
+                if(!Enum.IsDefined(typeof(MineVisitPhase),m.mineVisit)||(m.mineVisit!=MineVisitPhase.Main&&
+                    (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Any(s=>s.sourceLine==0)??false))))
+                    throw new InvalidDataException("矿区行程与当前出发站不匹配。");Memory=m;}
             foreach(var entry in initialRegions){var d=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);Check(d,entry.index);data[entry.index]=d;visuals[entry.index]=entry.visual;
                 // These geography facts are immutable. Persist the same initial facts used by the baked visuals.
                 if(persist){string path=Path.Combine(SaveDirectory,Plan.regions[entry.index].id+".json");
