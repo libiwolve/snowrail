@@ -38,7 +38,7 @@ namespace Snowrail.ArtTools.Regions
             if(hits==0)throw new InvalidDataException("现有地图没有符合条件的瞭望塔位置，保留当前场景。");
             Capturing=true;try{RegionAtlasScene.Build();}finally{Capturing=false;}
         }
-        static GameObject Make(RegionAtlasProfile p,int variant)
+        internal static GameObject Make(RegionAtlasProfile p,int variant)
         {
             string stem="旧瞭望塔-"+variant;var root=new GameObject(stem);
             var wood=new AtlasMesh();var metal=new AtlasMesh();var snow=new AtlasMesh();var board=new AtlasMesh();
@@ -49,9 +49,8 @@ namespace Snowrail.ArtTools.Regions
                     int j=(i+1)%6;var foot=Ring(i,1.55f,.08f);var top=Ring(i,1.08f,3.65f);
                     Beam(wood,foot,top,.16f);
                     if(i!=4){Beam(wood,Ring(i,1.48f,.55f),Ring(j,1.15f,3.05f),.09f);Beam(wood,Ring(j,1.48f,.55f),Ring(i,1.15f,3.05f),.09f);}
-                    wood.Triangle(new Vector3(0,3.65f,0),Ring(j,1.35f,3.65f),Ring(i,1.35f,3.65f));
                     Beam(wood,Ring(i,1.35f,3.60f),Ring(j,1.35f,3.60f),.12f);
-                    Beam(wood,Ring(i,1.25f,3.65f),Ring(i,1.25f,4.55f),.10f);
+                    Beam(wood,Ring(i,1.25f,3.65f),Ring(i,1.25f,i==(variant==0?1:2)?4.16f:4.55f),.10f);
                     if(i!=(variant==0?1:2)&&i!=4){
                         Beam(wood,Ring(i,1.25f,4.5f),Ring(j,1.25f,4.5f),.085f);
                         Beam(wood,Ring(i,1.25f,4.05f),Ring(j,1.25f,4.05f),.065f);
@@ -63,9 +62,13 @@ namespace Snowrail.ArtTools.Regions
                         metal.Triangle(new Vector3(0,5.68f,0),Ring(i,1.5f,5.22f),Ring(j,1.5f,5.22f));
                         snow.Triangle(new Vector3(0,5.73f,0),Ring(j,1.44f,5.29f),Ring(i,1.44f,5.29f));
                     }
+                    // Exposed rafters retain the hexagonal roof outline where the sheet metal has gone.
+                    if(i!=4)Beam(wood,Ring(i,1.1f,5.22f),new Vector3(0,5.68f,0),.075f);
+                    metal.Box(Ring(i,1.53f,.25f),new Vector3(.22f,.17f,.22f),Quaternion.Euler(0,-i*60,0));
                 }
+                LookoutWeatheringGeometry.Add(wood,metal,snow,variant);
                 foreach(float x in new[]{-.33f,.33f})Beam(wood,new Vector3(x,.08f,-2.1f),new Vector3(x,3.8f,-1.08f),.09f);
-                for(int i=0;i<10;i++)if(i!=(variant==0?3:6)){
+                for(int i=0;i<10;i++)if(i!=(variant==0?3:6)&&i!=(variant==0?7:2)){
                     float t=(i+.4f)/10;Beam(wood,new Vector3(-.33f,.08f+3.72f*t,-2.1f+1.02f*t),new Vector3(.33f,.08f+3.72f*t,-2.1f+1.02f*t),.07f);
                 }
                 // A faded index board hints at former patrol work, without granting information automatically.
@@ -76,12 +79,18 @@ namespace Snowrail.ArtTools.Regions
                 snow.Box(new Vector3(-1.9f,.16f,.22f),new Vector3(.11f,.035f,.7f),Quaternion.Euler(0,22,0));
                 Save(wood,"塔架与断梯",p.landscape.timber);Save(metal,"残顶与旧标记",p.landscape.railSteel);
                 Save(snow,"塔顶残雪",p.landscape.snow);Save(board,"褪色索引板",AssetDatabase.LoadAssetAtPath<Material>(AtlasTraceAssets.Folder+"/FadedCanvas.mat"));
-                return PrefabUtility.SaveAsPrefabAsset(root,Folder+"/"+stem+".prefab");
+                var existing=AssetDatabase.LoadAssetAtPath<GameObject>(Folder+"/"+stem+".prefab");
+                return existing?existing:PrefabUtility.SaveAsPrefabAsset(root,Folder+"/"+stem+".prefab");
                 void Save(AtlasMesh m,string name,Material material){
                     if(!material)throw new InvalidDataException("瞭望塔材质缺失："+name);
                     var go=m.Build(name,root.transform,material);var mesh=go.GetComponent<MeshFilter>().sharedMesh;
                     if(mesh.vertices.Any(v=>new Vector2(v.x,v.z).magnitude>3.2f||v.y<-.01f))throw new InvalidDataException("瞭望塔外观超出占地。");
-                    AssetDatabase.CreateAsset(mesh,Folder+"/"+stem+"-"+name+".asset");var owner=go.GetComponent<AtlasGeneratedMeshOwner>();owner.transient=false;Object.DestroyImmediate(owner);
+                    string path=Folder+"/"+stem+"-"+name+".asset";var existingMesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                    if(existingMesh){existingMesh.Clear();existingMesh.indexFormat=mesh.indexFormat;existingMesh.vertices=mesh.vertices;
+                        existingMesh.triangles=mesh.triangles;existingMesh.normals=mesh.normals;existingMesh.RecalculateBounds();
+                        EditorUtility.SetDirty(existingMesh);go.GetComponent<MeshFilter>().sharedMesh=existingMesh;Object.DestroyImmediate(mesh);}
+                    else AssetDatabase.CreateAsset(mesh,path);
+                    var owner=go.GetComponent<AtlasGeneratedMeshOwner>();owner.transient=false;Object.DestroyImmediate(owner);
                 }
             }finally{Object.DestroyImmediate(root);}
         }
