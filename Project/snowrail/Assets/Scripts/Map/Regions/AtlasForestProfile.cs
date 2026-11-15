@@ -20,6 +20,7 @@ namespace Snowrail.Map.Regions
         [Header("林地内部的林团与空隙，随世界保存，不随地区边界重置")]
         public bool groupedWoodland=true;
         public AtlasForestPatchSettings patches=new AtlasForestPatchSettings();
+        public AtlasWindEdgeProfile windEdge;
 
         public AtlasForestPatchSettings PatchSnapshot()=>enabledLayer&&groupedWoodland?JsonUtility.FromJson<AtlasForestPatchSettings>(JsonUtility.ToJson(patches)):null;
 
@@ -39,6 +40,7 @@ namespace Snowrail.Map.Regions
             if(!source||templates==null||!unclassified||heightRange.x<=0||heightRange.y<heightRange.x)
                 throw new InvalidOperationException("地区群落林相缺少配置或高度范围无效。");
             if(groupedWoodland){if(patches==null)throw new InvalidOperationException("缺少林团配置。");patches.Validate(source.Count);}
+            if(!windEdge)throw new InvalidOperationException("缺少迎风林缘配置。");windEdge.Validate(source.Count);
             var assigned=new bool[source.Count];
             foreach(var template in templates){
                 if(!template)throw new InvalidOperationException("地区群落树模板引用为空。");

@@ -26,11 +26,14 @@ namespace Snowrail.Map.Regions
                 float size=RegionExpeditionGenerator.Random01(plan.seed,x,z,9);
                 float turn=RegionExpeditionGenerator.Random01(plan.seed,x,z,10);
                 var prefab=Choose(profile,cell.biome,shape);
+                int windForm=AtlasWindEdge.Form(plan,data.index,cell,out float bearing);
+                if(windForm!=0)prefab=windForm==1?profile.forest.windEdge.flagCedar:profile.forest.windEdge.brokenCrown;
                 var filters=prefab.GetComponentsInChildren<MeshFilter>();Bounds bounds=default;bool has=false;
                 foreach(var filter in filters){var b=filter.GetComponent<Renderer>().bounds;if(has)bounds.Encapsulate(b);else{bounds=b;has=true;}}
                 float height=profile.forest.enabledLayer?profile.forest.Template(cell.biome).referenceHeight*Mathf.Lerp(profile.forest.heightRange.x,profile.forest.heightRange.y,size):3.2f+size*2;
+                if(windForm!=0)height*=plan.windEdge.heightScale;
                 float scale=height/Mathf.Max(.1f,bounds.size.y);var position=plan.CellPosition(data.index,col,row,cell.height);
-                var matrix=Matrix4x4.TRS(position,Quaternion.Euler(0,turn*360,0),Vector3.one*scale)*Matrix4x4.Translate(new Vector3(0,-bounds.min.y,0));
+                var matrix=Matrix4x4.TRS(position,Quaternion.Euler(0,windForm==0?turn*360:bearing,0),Vector3.one*scale)*Matrix4x4.Translate(new Vector3(0,-bounds.min.y,0));
                 foreach(var filter in filters){var materials=filter.GetComponent<Renderer>().sharedMaterials;
                     for(int sub=0;sub<filter.sharedMesh.subMeshCount;sub++){
                         var mat=materials[Mathf.Min(sub,materials.Length-1)];if(!batches.TryGetValue(mat,out var list)){list=new List<CombineInstance>();batches[mat]=list;}

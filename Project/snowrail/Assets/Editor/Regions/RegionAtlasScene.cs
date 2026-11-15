@@ -130,6 +130,7 @@ namespace Snowrail.ArtTools.Regions
             if(OverpassCapture.Capturing){OverpassCapture.Capture(world,plan,camera);return;}
             if(FishTradeArt.Capturing){SettlementExpansionCapture.Capture(world,plan,camera,true);return;}
             if(MineSidingCapture.Capturing){MineSidingCapture.Capture(world,plan,camera);return;}
+            if(WindCedarArt.Capturing){WindCedarCapture.Capture(world,plan,camera);return;}
             if(MajorMineArt.Capturing){SettlementExpansionCapture.Capture(world,plan,camera);return;}
             if(LinePoleCapture.OnlyPoles){LinePoleCapture.After(world,plan,camera);return;}
             if(FalloutCapture.OnlyFallout){FalloutCapture.Capture(world,plan,camera);return;}

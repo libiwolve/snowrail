@@ -44,6 +44,7 @@ namespace Snowrail.Map.Regions
         public AtlasSettlementFringeSettings settlementFringe;
         public AtlasForestPatchSettings forestPatches;
         public int forestPatchRevision;
+        public int windEdgeRevision;public float windEdgeBearing;public AtlasWindEdgeRule windEdge;
         // Unity may construct missing nested records on old JSON; the explicit revision preserves old worlds.
         public float ForestPatchFactor(Vector3 position,int biome)=>forestPatchRevision>0&&forestPatches!=null?forestPatches.Factor(seed,position,biome):1;
         public float railCutClearance,railBedHalfWidth;
@@ -178,6 +179,10 @@ namespace Snowrail.Map.Regions
             AtlasFishTrade.Populate(plan,p);
             AtlasSettlementExpansion.Populate(plan,p,true);
             AtlasMineSidings.Populate(plan,p);
+            if(p.forest.enabledLayer&&p.forest.windEdge.enabledLayer){
+                plan.windEdgeRevision=1;plan.windEdgeBearing=p.scenery.snowBearing;
+                plan.windEdge=JsonUtility.FromJson<AtlasWindEdgeRule>(JsonUtility.ToJson(p.forest.windEdge.rule));
+            }
             return plan;
         }
     }
