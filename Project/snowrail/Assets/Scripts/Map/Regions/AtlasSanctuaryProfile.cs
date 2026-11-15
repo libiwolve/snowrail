@@ -11,6 +11,10 @@ namespace Snowrail.Map.Regions
         [Range(4,12)] public int minimumEnclosedSectors=7;
         [Min(1)] public float naturalRidgeRise=3;
         [Header("局部六边形整地；不改已有水域和铁路")]
+        [Tooltip("农区整地前允许的总高差；实际逐格改地仍受 maximumEarthwork 限制。")]
+        [Min(1)] public float maximumInteriorRelief=5;
+        [Tooltip("粮谷底面相对原农区平均高度的下沉量；用浅盆地融入山坡。")]
+        [Min(0)] public float basinFloorInset=0;
         [Range(4,8)] public int terraceRings=6;
         [Range(9,16)] public int outerRings=12;
         [Min(3)] public float ridgeRise=8,maximumEarthwork=10;
@@ -22,7 +26,7 @@ namespace Snowrail.Map.Regions
         public Material path,soil;
         public void Validate(){
             if(!enabledLayer)return;
-            if(!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
+            if(basinFloorInset<0||maximumInteriorRelief<1||!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
                 throw new InvalidOperationException("桃花源缺少农区/地表配置，或盆地参数无效。");farm.Validate();
         }
     }

@@ -51,6 +51,7 @@ namespace Snowrail.ArtTools.Regions
                     File.WriteAllText(folder+"/"+site.id+".json",bundle.ToJson(true));
                 }
                 WatershedSpringStudy.Capture(world,folder,camera);
+                if(plan.sanctuaries.Length>0)SanctuarySceneCapture.Capture(world,plan,camera);
                 File.WriteAllLines(folder+"/result.txt",notes);Debug.Log("WATERSHED_JOURNEY_STUDY "+string.Join("; ",notes));
                 foreach(var yard in plan.traces.Where(t=>t.ruleId=="coal-town-yard")){
                     var owner=plan.sites.Single(s=>s.id==yard.relatedSiteId);var spur=plan.mineSidings.Single(s=>s.siteId==owner.id);

@@ -7,7 +7,7 @@ namespace Snowrail.Map.Regions
     public static class AtlasSanctuaryPlanner
     {
         static readonly Vector2Int[] Directions={new Vector2Int(1,0),new Vector2Int(1,-1),new Vector2Int(0,-1),new Vector2Int(-1,0),new Vector2Int(-1,1),new Vector2Int(0,1)};
-        public static AtlasSanctuary[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile){
+        public static AtlasSanctuary[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile,Action<string> diagnostics=null){
             var cfg=profile.sanctuary;if(!cfg.enabledLayer)return Array.Empty<AtlasSanctuary>();
             var field=new RegionAtlasField(plan,profile);var ranked=new List<(AtlasNaturalCell cell,int group,int enclosed,float score)>();
             foreach(var c in plan.nature.cells){
@@ -26,25 +26,27 @@ namespace Snowrail.Map.Regions
                 ranked.Add((c,group,enclosed,enclosed+ring.OrderBy(y=>y).Skip(3).Average(y=>y-c.bed)*.25f-rail*.008f));
             }
             foreach(var c in ranked.OrderBy(c=>c.group).ThenByDescending(c=>c.score).ThenBy(c=>c.cell.id)){
-                var result=Fit(plan,profile,field,c.cell,c.enclosed);if(result!=null)return new[]{result};
+                var result=Fit(plan,profile,field,c.cell,c.enclosed,diagnostics);if(result!=null)return new[]{result};
             }
             return Array.Empty<AtlasSanctuary>();
         }
-        static AtlasSanctuary Fit(RegionAtlasPlan plan,RegionAtlasProfile profile,RegionAtlasField field,AtlasNaturalCell source,int enclosed){
+        static AtlasSanctuary Fit(RegionAtlasPlan plan,RegionAtlasProfile profile,RegionAtlasField field,AtlasNaturalCell source,int enclosed,Action<string> diagnostics){
+            AtlasSanctuary Reject(string reason){diagnostics?.Invoke(source.id+": "+reason);return null;}
             var cfg=profile.sanctuary;plan.Coordinates(source.position,out int ri,out int col,out int row);
             int cq=col-(row-(row&1))/2,width=plan.cellColumns*plan.regionColumns;
             var patch=new SortedDictionary<int,(Vector2Int hex,Vector3 p,float old)>();
             int Id(int c,int r)=>(plan.regions[ri].z*plan.cellRows+r)*width+plan.regions[ri].x*plan.cellColumns+c;
             for(int dr=-cfg.outerRings;dr<=cfg.outerRings;dr++)for(int dq=Mathf.Max(-cfg.outerRings,-dr-cfg.outerRings);dq<=Mathf.Min(cfg.outerRings,-dr+cfg.outerRings);dq++){
                 int r=row+dr,c=cq+dq+(r-(r&1))/2;var fact=field.Sample(ri,c,r);var p=plan.CellPosition(ri,c,r,fact.height);
-                if(fact.water||!string.IsNullOrEmpty(fact.siteId)||!string.IsNullOrEmpty(fact.traceId)||field.RailDistance(p)<8||plan.InRailGap(p))return null;
+                if(fact.water||!string.IsNullOrEmpty(fact.siteId)||!string.IsNullOrEmpty(fact.traceId)||field.RailDistance(p)<8||plan.InRailGap(p))return Reject("footprint obstruction/water");
                 patch.Add(Id(c,r),(new Vector2Int(dq,dr),p,fact.height));
             }
             var interior=patch.Where(k=>Radius(k.Value.hex)<=cfg.terraceRings).ToArray();
-            if(interior.Max(k=>k.Value.old)-interior.Min(k=>k.Value.old)>5)return null;
-            float floor=interior.Average(k=>k.Value.old);var center=plan.CellPosition(ri,col,row,floor);
+            float interiorRelief=interior.Max(k=>k.Value.old)-interior.Min(k=>k.Value.old);
+            if(interiorRelief>cfg.maximumInteriorRelief)return Reject("interior relief="+interiorRelief);
+            float floor=interior.Average(k=>k.Value.old)-cfg.basinFloorInset;var center=plan.CellPosition(ri,col,row,floor);
             var water=plan.nature.cells.Where(c=>c.Wet&&Distance(c.position,center)<=cfg.maximumWaterDistance).OrderBy(c=>Distance(c.position,center)).FirstOrDefault();
-            if(water==null)return null;
+            if(water==null)return Reject("water out of reach");
             foreach(int direction in Enumerable.Range(0,6).OrderBy(d=>{
                 var hex=Rotate(new Vector2Int(cfg.outerRings,-2),d);return patch.First(k=>k.Value.hex==hex).Value.old;
             })){
@@ -67,12 +69,16 @@ namespace Snowrail.Map.Regions
                     if(roadSet.Contains(k.Value.hex))y=Mathf.Lerp(floor,endHeight,Mathf.Clamp01((radius-cfg.terraceRings)/(float)(cfg.outerRings-cfg.terraceRings)));
                     heights[k.Key]=y;maxEdit=Mathf.Max(maxEdit,Mathf.Abs(y-original));
                 }
-                if(maxEdit>cfg.maximumEarthwork)continue;
+                if(maxEdit>cfg.maximumEarthwork){diagnostics?.Invoke(source.id+": earthwork="+maxEdit);continue;}
+                var pathIds=road.Select(v=>patch.Single(k=>k.Value.hex==v).Key).ToArray();
+                if(Enumerable.Range(1,pathIds.Length-1).Any(i=>Mathf.Abs(heights[pathIds[i]]-heights[pathIds[i-1]])>1.5f)){
+                    diagnostics?.Invoke(source.id+": path steps too high");continue;
+                }
                 var sun=cfg.sunlightDirection.normalized;bool lit=true;
                 for(float t=2;t<90;t+=2){var p=center+Vector3.up*.6f+sun*t;float h=field.HeightAt(p);
                     if(plan.Coordinates(p,out int i,out int c,out int r)&&i==ri&&heights.TryGetValue(Id(c,r),out float changed))h=changed;
                     if(h>p.y){lit=false;break;}}
-                if(!lit)continue;
+                if(!lit){diagnostics?.Invoke(source.id+": sunlight blocked");continue;}
                 var roadIds=road.Select(v=>patch.Single(k=>k.Value.hex==v).Key).ToArray();
                 Vector3 Position(int id){var p=patch[id].p;p.y=heights[id];return p;}
                 int entrance=roadIds.First(id=>Radius(patch[id].hex)==cfg.terraceRings+3);
