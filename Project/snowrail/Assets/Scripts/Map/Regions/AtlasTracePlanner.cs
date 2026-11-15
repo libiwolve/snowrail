@@ -14,7 +14,7 @@ namespace Snowrail.Map.Regions
             foreach(var region in plan.regions)
             {
                 int placed=result.Count(t=>t.regionIndex==region.index);
-                var rules=settings.rules.Where(r=>r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
+                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
                 foreach(var rule in rules)
                 {
                     int taken=0;int salt=Salt(rule.id);
@@ -88,7 +88,7 @@ namespace Snowrail.Map.Regions
             }
             return highest;
         }
-        static bool Footprint(RegionAtlasPlan p,RegionAtlasField field,Vector3 center,float radius,float relief,out int[] ids,out float height)
+        internal static bool Footprint(RegionAtlasPlan p,RegionAtlasField field,Vector3 center,float radius,float relief,out int[] ids,out float height)
         {
             var list=new List<int>();float lo=float.PositiveInfinity,hi=float.NegativeInfinity;int owner=-1;
             p.Coordinates(center,out int region,out int col,out int row);
@@ -97,7 +97,9 @@ namespace Snowrail.Map.Regions
                 var point=p.CellPosition(region,col+dc,row+dr,0);if(Horizontal(center,point)>radius+p.hexRadius)continue;
                 if(!p.Coordinates(point,out int ri,out int cc,out int rr)||ri!=region){ids=null;height=0;return false;}
                 var cell=field.Sample(ri,cc,rr);
-                if(cell.water||!string.IsNullOrEmpty(cell.siteId)||p.InRailGap(point)||field.RailDistance(point)<3){ids=null;height=0;return false;}
+                if(cell.water||!string.IsNullOrEmpty(cell.siteId)||!string.IsNullOrEmpty(cell.traceId)||!string.IsNullOrEmpty(cell.reportId)||
+                    !string.IsNullOrEmpty(cell.impactId)||!string.IsNullOrEmpty(cell.sanctuaryId)||cell.sanctuaryRoad||cell.sanctuaryRidge||
+                    !string.IsNullOrEmpty(cell.routeDamageId)||p.InRailGap(point)||field.RailDistance(point)<3){ids=null;height=0;return false;}
                 lo=Mathf.Min(lo,cell.height);hi=Mathf.Max(hi,cell.height);
                 var r=p.regions[ri];list.Add((r.z*p.cellRows+rr)*p.regionColumns*p.cellColumns+r.x*p.cellColumns+cc);owner=ri;
             }

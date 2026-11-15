@@ -21,6 +21,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasTrace
     {
         public string id,ruleId,name,scenario,relatedSiteId;
+        public string relatedLegId;
         public string[] explorationHooks;
         public int regionIndex,natureCell,variant,contentSeed,uphillSourceCell;
         public Vector3 position;
