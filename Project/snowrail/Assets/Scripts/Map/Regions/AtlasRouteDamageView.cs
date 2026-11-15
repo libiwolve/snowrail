@@ -34,6 +34,8 @@ namespace Snowrail.Map.Regions
                     Beam(iron,edge+Vector3.up*.06f,loose,.14f);
                 }
                 if(!blast){
+                    if(settings.showRetainingPanels)
+                        AtlasFailedRetainingWall.Build(d,settings,Ground,rotation,rock,iron,snow);
                     // Disconnected retaining blocks remain low inside the failed railbed.
                     foreach(float side in new[]{-1f,1f})for(int i=0;i<3;i++){
                         float z=side*(d.radius-1.5f-i*.9f);var p=Ground(side*1.55f,z);
