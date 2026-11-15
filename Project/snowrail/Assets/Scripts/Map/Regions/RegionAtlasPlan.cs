@@ -51,6 +51,7 @@ namespace Snowrail.Map.Regions
         public float railCutClearance,railBedHalfWidth;
         public int railRibbonRevision;
         public AtlasOverpass[] overpasses=Array.Empty<AtlasOverpass>();
+        public AtlasRailTunnel[] tunnels=Array.Empty<AtlasRailTunnel>();
         public AtlasMineSiding[] mineSidings=Array.Empty<AtlasMineSiding>();
         public AtlasIceFish[] iceFishing=Array.Empty<AtlasIceFish>();
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
@@ -189,6 +190,7 @@ namespace Snowrail.Map.Regions
             plan.iceFishing=AtlasIceFishPlanner.Select(plan,p);
             AtlasCommodityTradePlanner.Populate(plan,p);
             AtlasTracePlanner.PopulateAfterSettlements(plan,p);
+            AtlasTunnelPlanner.Populate(plan,p);
             return plan;
         }
     }

@@ -9,7 +9,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasExplorationBundle
     {
         public string format="snowrail.atlas-exploration-bundle";
-        public int schemaVersion=3;
+        public int schemaVersion=4;
         public string worldId,areaId;
         public PcgExplorationContext context;
         public AtlasForestContext forest;
@@ -20,6 +20,8 @@ namespace Snowrail.Map.Regions
         public AtlasSanctuaryContext sanctuary;
         // Null in v1/v2 means not captured. Empty v3 places means queried with no local trade site.
         public AtlasTradeContext trade;
+        // Null before v4 means not captured. Contains roof, floor and bore separately.
+        public AtlasTunnelContext tunnels;
 
         // A successful capture can still describe an unsuitable disembarkation point. Read context.MapEntrySuitable.
         public static bool TryCapture(RegionAtlasWorld world,Vector3 requested,int radius,Vector2 paperOrigin,
@@ -31,7 +33,7 @@ namespace Snowrail.Map.Regions
             var result=new AtlasExplorationBundle{worldId=world.Plan.worldId,areaId=area.Area.AreaId,context=area,
                 forest=AtlasForestContext.Capture(world,area),fallout=AtlasFalloutContext.Capture(world,area),
                 traces=AtlasTraceContext.Capture(world,area),routeDamage=AtlasRouteDamageContext.Capture(world,area),
-                sanctuary=AtlasSanctuaryContext.Capture(world,area),trade=AtlasTradeContext.Capture(world,area)};
+                sanctuary=AtlasSanctuaryContext.Capture(world,area),trade=AtlasTradeContext.Capture(world,area),tunnels=AtlasTunnelContext.Capture(world,area)};
             result.Validate();bundle=result;return true;
         }
 
@@ -45,12 +47,13 @@ namespace Snowrail.Map.Regions
             // Version 1 never captured sanctuary data; do not turn that absence into a query result.
             if(result.schemaVersion==1)result.sanctuary=null;
             if(result.schemaVersion<3)result.trade=null;
+            if(result.schemaVersion<4)result.tunnels=null;
             result.Validate();return result;
         }
 
         public void Validate()
         {
-            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion<1||schemaVersion>3))
+            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion<1||schemaVersion>4))
                 throw new ArgumentException("不支持的探险组合包格式/版本。");
             if(context==null||forest==null||fallout==null||traces==null||routeDamage==null)
                 throw new ArgumentException("探险组合包缺少必需上下文。");
@@ -58,6 +61,8 @@ namespace Snowrail.Map.Regions
             if(schemaVersion==1&&sanctuary!=null)throw new ArgumentException("包含桃花源的组合包必须使用v2。");
             if(schemaVersion>=3&&trade==null)throw new ArgumentException("v3探险组合包缺少贸易上下文。");
             if(schemaVersion<3&&trade!=null)throw new ArgumentException("包含贸易的组合包必须使用v3。");
+            if(schemaVersion>=4&&tunnels==null)throw new ArgumentException("v4探险组合包缺少隧道上下文。");
+            if(schemaVersion<4&&tunnels!=null)throw new ArgumentException("包含隧道上下文的组合包必须使用v4。");
             context.Validate();
             if(worldId!=context.Area.TerrainRevision||areaId!=context.Area.AreaId)
                 throw new ArgumentException("探险组合包与主快照身份不一致。");
@@ -68,6 +73,11 @@ namespace Snowrail.Map.Regions
             CheckCells(forest.cells,c=>c.cellId);
             CheckCells(fallout.cells,c=>c.cellId);
             var places=context.Area.Places.Select(p=>p.PlaceId).ToHashSet();
+            if(tunnels!=null){
+                CheckHeader(tunnels.format,"snowrail.tunnel-context",tunnels.schemaVersion,tunnels.worldId,tunnels.areaId);
+                CheckRecords(tunnels.tunnels,t=>t.id,t=>places.Contains(worldId+"/"+t.id));
+                foreach(var t in tunnels.tunnels)if(t.path==null||t.path.Length<2||t.caps==null||t.footprint==null||t.caps.Length!=t.footprint.Length||!t.caps.Select(c=>c.cellId).SequenceEqual(t.footprint)||t.caps.Any(c=>c.outline==null||c.outline.Length<3||c.surface<c.underside||c.floor>c.surface))throw new ArgumentException("隧道上下文缺少一致的洞顶/地面与净空记录。");
+            }
             if(trade!=null){
                 CheckHeader(trade.format,"snowrail.trade-context",trade.schemaVersion,trade.worldId,trade.areaId);
                 CheckRecords(trade.places,t=>t.siteId,t=>t.placeId==worldId+"/"+t.siteId&&places.Contains(t.placeId));

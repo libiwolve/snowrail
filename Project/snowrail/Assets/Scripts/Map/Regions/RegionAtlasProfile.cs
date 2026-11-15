@@ -27,6 +27,9 @@ namespace Snowrail.Map.Regions
         public AtlasGlacierProfile glacier;
         public AtlasBridgeProfile bridges;
         public AtlasOverpassProfile overpasses;
+        [Tooltip("启用短山口隧道选址；历史配方默认关闭。启用时必须指定独立配置。")]
+        public bool enableTunnels;
+        public AtlasTunnelProfile tunnels;
         public AtlasSettlementExpansionProfile expansion;
         public AtlasFishTradeProfile fishTrade;
         public AtlasCommodityTradeProfile commodityTrade;
@@ -66,6 +69,7 @@ namespace Snowrail.Map.Regions
         }
         public void Validate()
         {
+            if(enableTunnels){if(!tunnels)throw new InvalidOperationException("已启用铁路隧道，但缺少独立配置。");tunnels.Validate();}
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
             if(!routeDamage)throw new InvalidOperationException("缺少断路现场外观配置。");routeDamage.Validate();
             if(!terminusStop)throw new InvalidOperationException("缺少尽头支线车挡模板。");

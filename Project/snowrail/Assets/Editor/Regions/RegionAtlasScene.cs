@@ -55,6 +55,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.scenery))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.scenery)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.bridges))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.bridges)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.overpasses))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.overpasses));
+            if(p.enableTunnels)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.tunnels)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.expansion))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.expansion));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.fishTrade)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.commodityTrade)).ToString();

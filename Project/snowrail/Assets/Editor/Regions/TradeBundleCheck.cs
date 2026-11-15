@@ -22,8 +22,8 @@ namespace Snowrail.ArtTools.Regions
             var notes=new List<string>{plan.worldId};AtlasExplorationBundle wood=null;
             foreach(var site in sites){
                 var bundle=Capture(site.position,6);var entry=bundle.trade.places.Single(p=>p.siteId==site.id);
-                Require(bundle.schemaVersion==3,"新入口没有返回v3。");
-                Require(bundle.ToJson()==AtlasExplorationBundle.FromJson(bundle.ToJson()).ToJson(),"v3 JSON往返改变事实。");
+                Require(bundle.schemaVersion==4,"新入口没有返回v4。");
+                Require(bundle.ToJson()==AtlasExplorationBundle.FromJson(bundle.ToJson()).ToJson(),"当前JSON往返改变事实。");
                 Require(JsonUtility.ToJson(bundle.trade)==JsonUtility.ToJson(AtlasTradeContext.Capture(world,bundle.context)),"统一包与独立查询不一致。");
                 Require(entry.supplySuspended==(AtlasFalloutRules.Closure(plan,site.id)!=null),"供给状态不是同一来源。");
                 Require(bundle.trade.places.All(p=>bundle.context.Area.Places.Any(a=>a.PlaceId==p.placeId)),"泄漏快照外地点。");
@@ -53,7 +53,7 @@ namespace Snowrail.ArtTools.Regions
             var sample=wood.trade.places[0];if(sample.sourceCells.Length>0)sample.sourceCells[0]=-1;
             if(sample.haulCells.Length>0)sample.haulCells[0]=-1;sample.potentialPartnerId="edited";
             Require(JsonUtility.ToJson(plan)==original&&JsonUtility.ToJson(world.Memory)==memory,"局部查询或副本修改影响权威世界/探索知识。");
-            notes.Add("PASS: all current wood/fish trade sites; v3 roundtrip; standalone parity; local place scope; invalid headers, missing/duplicate/foreign records and invented availability rejected; real v1/v2 read with trade=null; clone isolation; unchanged world and memory. Consumer not connected; no economy implementation.");
+            notes.Add("PASS: all current wood/fish trade sites; v4 roundtrip; standalone parity; local place scope; invalid headers, missing/duplicate/foreign records and invented availability rejected; real v1/v2 read with trade=null; clone isolation; unchanged world and memory. Consumer not connected; no economy implementation.");
             File.WriteAllLines(folder+"/passed.txt",notes);Debug.Log("TRADE_BUNDLE_PASS "+string.Join("; ",notes));
             AtlasExplorationBundle Capture(Vector3 point,int radius){
                 if(!AtlasExplorationBundle.TryCapture(world,point,radius,Vector2.zero,Vector2.up,1,"trade-bundle-v3",0,out var b,out string error))throw new InvalidDataException(error);

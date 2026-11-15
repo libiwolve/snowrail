@@ -226,3 +226,9 @@ if (AtlasExplorationBundle.TryCapture(world, requested, 8, Vector2.zero,
 贸易记录不得冒充玩家已知情报。来源粗格与潜在伙伴引用可以用于生成一致的背景，但不会自动揭开迷雾、标出远方伙伴或授予可用物资。下车是否合法仍读取 `context.MapEntrySuitable`。
 
 v3实际样例与当前检查结果见 [AtlasExplorationBundleV3](Examples/AtlasExplorationBundleV3/README.md)。检查入口为 `Snowrail.ArtTools.Regions.TradeBundleCheck.Run`；它只读保存世界、输出样例，不重生成地图或运行列车。探险消费方仍未接线。
+
+## v4追加铁路隧道（2026-11-16）
+
+当前统一组合包输出v4，新增`tunnels`（格式`snowrail.tunnel-context`，schemaVersion=1）。基础地图接口不变。隧道记录分别保存轨道路径、洞口、净空和完整洞顶占地；caps中的surface为山顶、floor为下方地面、underside为覆土下沿，outline为世界坐标水平多边形。不能将上下两层合并；主快照的格子高度采用surface，地下线路由附加记录解释。
+
+洞内下车请求返回既有Tunnel拒绝；山顶不误判为洞内，但仍需遵守其他地形拒绝条件。v1–v3读取`tunnels=null`代表未查询，v4空数组表示本次范围内无隧道。完整占地可超出局部范围，消费方应裁切。示例为[当前隧道组合包](地区远征第二版照片集-2026-11-14/铁路隧道接入/exploration.json)，实现及检查见[铁路隧道接入](地区远征-铁路隧道接入.md)。探险消费方仍未接入。

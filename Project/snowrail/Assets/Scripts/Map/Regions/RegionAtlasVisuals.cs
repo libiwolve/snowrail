@@ -15,7 +15,8 @@ namespace Snowrail.Map.Regions
             for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var lakeSurface=new AtlasMesh();var riverBed=new AtlasMesh();
                 var iceFace=new AtlasMesh();var iceLip=new AtlasMesh();var riverFrost=new AtlasMesh();var fishWater=new AtlasMesh();var fishIceWall=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
-                    var cell=data.cells[row*plan.cellColumns+col];var center=plan.CellPosition(data.index,col,row,cell.height);var corners=new Vector3[6];
+                    var cell=data.cells[row*plan.cellColumns+col];float meshGround=AtlasTunnels.GroundForMesh(plan,data.index,col,row,cell.groundHeight);
+                    var center=plan.CellPosition(data.index,col,row,cell.water?cell.height:meshGround);var corners=new Vector3[6];
                     bool frost=profile.scenery.riverSurfaceFrost&&AtlasRiverFrost.Applies(cell);
                     for(int k=0;k<6;k++){float angle=(30+k*60)*Mathf.Deg2Rad;corners[k]=center+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*plan.hexRadius;}
                     var fishHole=AtlasIceFishView.At(plan,data.index,col,row);
@@ -24,7 +25,7 @@ namespace Snowrail.Map.Regions
                         var sample=center+((corners[k]+corners[n])*.5f-center).normalized*(Mathf.Sqrt(3)*plan.hexRadius);
                         float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr)){
                             var neighbor=ni==data.index?data.cells[nr*plan.cellColumns+nc]:field.Sample(ni,nc,nr);
-                            height=neighbor.groundHeight;
+                            height=AtlasTunnels.GroundForMesh(plan,ni,nc,nr,neighbor.groundHeight);
                             if(fishHole==null&&cell.water&&cell.frozen&&!cell.river&&!neighbor.water&&profile.scenery.lakeShoreSnowWidth>0)
                                 AtlasRiverFrost.Bank(lakeSnow,center,corners[k],corners[n],profile.scenery.lakeShoreSnowWidth*plan.hexRadius,plan.seed);
                             if(frost&&!neighbor.water)AtlasRiverFrost.Bank(riverFrost,center,corners[k],corners[n],profile.scenery.riverBankFrostWidth*plan.hexRadius,plan.seed);
@@ -32,7 +33,7 @@ namespace Snowrail.Map.Regions
                                 RiverIceEdge(iceFace,iceLip,corners[k],corners[n],Mathf.Max(neighbor.height,cell.groundHeight));
                         }
                         if(cell.water){var offset=Vector3.up*(cell.groundHeight-cell.height);riverBed.Triangle(center+offset,corners[n]+offset,corners[k]+offset);}
-                        if(height<cell.groundHeight-.001f){var a=corners[k];var b=corners[n];a.y=b.y=cell.groundHeight;var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
+                        if(height<meshGround-.001f){var a=corners[k];var b=corners[n];a.y=b.y=meshGround;var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
                     if(fishHole==null&&cell.water&&cell.frozen&&!cell.river&&profile.scenery.lakeSnowBands)
                         AtlasLakeSnow.Add(lakeSnow,center,corners,profile.scenery,plan.seed);
@@ -51,6 +52,7 @@ namespace Snowrail.Map.Regions
         public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var terrain=BuildTerrain(plan,profile,data,field,root);while(terrain.MoveNext())yield return terrain.Current;
+            AtlasTunnelView.Build(plan,profile,data.index,root);
             if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
             AtlasFrozenCascade.Build(plan,profile.scenery,data,field,root);
             AtlasGlacierView.Build(plan,profile,data,field,root);

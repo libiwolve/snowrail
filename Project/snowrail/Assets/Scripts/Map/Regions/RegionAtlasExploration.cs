@@ -53,7 +53,7 @@ namespace Snowrail.Map.Regions
                     var fact=world.LoadFacts(ri).cells[r*plan.cellColumns+c];var center=plan.CellPosition(ri,c,r,fact.height);
                     var neighbours=new List<int>();foreach(var direction in Directions)
                         if(TryAddress(plan,q+dq+direction.x,gr+dr+direction.y,out _,out _,out _,out int ni))neighbours.Add(ni);
-                    bool rail=world.Field.RailDistance(center)<1;
+                    bool rail=world.Field.RailDistance(center)<1&&AtlasTunnels.Cap(plan,ri,c,r)==null;
                     var radiation=AtlasFalloutRules.Read(plan,center,fact.natureCell,fact.water,out var radiationSource,out _);
                     var resources=new List<PcgAreaResource>();for(int resource=0;resource<plan.nature.resourceIds.Length;resource++)if((fact.resources&(1<<resource))!=0)
                         resources.Add(new PcgAreaResource(plan.nature.resourceIds[resource],false,0));
@@ -74,6 +74,7 @@ namespace Snowrail.Map.Regions
             }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
+            if(plan.tunnels!=null&&plan.tunnels.Any(t=>AtlasTunnels.InBore(t,requested)))rejection|=PcgLocationRejection.Tunnel;
             if(plan.overpasses!=null&&plan.overpasses.Any(b=>AtlasOverpassPlanner.OnDeck(b,requested)))rejection|=PcgLocationRejection.Bridge;
             if(origin.hasWater)rejection|=PcgLocationRejection.Water;
             if(!string.IsNullOrEmpty(origin.placeId))rejection|=PcgLocationRejection.Occupied;
@@ -81,6 +82,11 @@ namespace Snowrail.Map.Regions
             foreach(var direction in Directions)if(TryAddress(plan,q+direction.x,gr+direction.y,out int ri,out int c,out int r,out _))
                 if(Mathf.Abs(world.LoadFacts(ri).cells[r*plan.cellColumns+c].height-origin.mapLocalCenter.y)>plan.hexRadius)rejection|=PcgLocationRejection.GroundDiscontinuity;
             var places=new List<PlaceWire>();
+            foreach(var tunnel in plan.tunnels??Array.Empty<AtlasRailTunnel>()){
+                var ids=cells.Where(c=>Array.BinarySearch(tunnel.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray();if(ids.Length==0)continue;
+                int center=tunnel.footprint[tunnel.footprint.Length/2];
+                places.Add(new PlaceWire{placeId=plan.worldId+"/"+tunnel.id,kind="rail-tunnel",scale="Micro",designStatus="RailBoreBelowHexSurface",proposedLivelihood="",centerCell=center,mapLocalCenter=(tunnel.start+tunnel.end)*.5f,routeConnected=true,footprintCellsInArea=ids,associatedCellsInArea=ids});
+            }
             foreach(var turnout in plan.turnouts??Array.Empty<AtlasTurnout>()){
                 var occupied=cells.FirstOrDefault(c=>c.cellId==turnout.centerCell);
                 if(occupied==null)continue;
