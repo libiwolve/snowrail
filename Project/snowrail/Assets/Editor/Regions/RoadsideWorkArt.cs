@@ -9,7 +9,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class RoadsideWorkArt
     {
-        const string Folder=RegionAtlasScene.Art+"/HumanTraces/RoadsideWork";
+        internal const string Folder=RegionAtlasScene.Art+"/HumanTraces/RoadsideWork";
         public static bool OnlyWork{get;private set;}
         public static void InstallAndBuild(){
             Directory.CreateDirectory(Folder);AssetDatabase.Refresh();
@@ -21,9 +21,9 @@ namespace Snowrail.ArtTools.Regions
             }
             AssetDatabase.SaveAssets();OnlyWork=true;try{RegionAtlasScene.Build();}finally{OnlyWork=false;}
         }
-        static GameObject Make(RegionAtlasProfile p,AtlasTraceRule rule,int variant){
+        internal static GameObject Make(RegionAtlasProfile p,AtlasTraceRule rule,int variant,bool refresh=false){
             string stem=rule.id+"-"+variant,path=Folder+"/"+stem+".prefab";
-            var found=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(found)return found;
+            var found=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(found&&!refresh)return found;
             var root=new GameObject(rule.displayName+" · "+variant);
             var wood=new AtlasMesh();var iron=new AtlasMesh();var ends=new AtlasMesh();var snow=new AtlasMesh();var paint=new AtlasMesh();
             try{
@@ -37,7 +37,11 @@ namespace Snowrail.ArtTools.Regions
                     if(new Vector2(v.x,v.z).magnitude>rule.radius)throw new InvalidDataException(stem+" 超出原占地");
                 return PrefabUtility.SaveAsPrefabAsset(root,path);
                 void Build(AtlasMesh m,string name,Material mat){var go=m.Build(name,root.transform,mat);if(!go)return;
-                    AssetDatabase.CreateAsset(go.GetComponent<MeshFilter>().sharedMesh,Folder+"/"+stem+"-"+name+".asset");
+                    var mesh=go.GetComponent<MeshFilter>().sharedMesh;string meshPath=Folder+"/"+stem+"-"+name+".asset";
+                    var saved=AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+                    if(saved){saved.Clear();saved.indexFormat=mesh.indexFormat;saved.vertices=mesh.vertices;saved.triangles=mesh.triangles;
+                        saved.normals=mesh.normals;saved.bounds=mesh.bounds;Object.DestroyImmediate(mesh);go.GetComponent<MeshFilter>().sharedMesh=saved;EditorUtility.SetDirty(saved);}
+                    else AssetDatabase.CreateAsset(mesh,meshPath);
                     var owner=go.GetComponent<AtlasGeneratedMeshOwner>();owner.transient=false;Object.DestroyImmediate(owner);}
             }finally{Object.DestroyImmediate(root);}
         }
@@ -50,12 +54,26 @@ namespace Snowrail.ArtTools.Regions
             for(int k=0;k<5;k++)wood.Box(new Vector3(0,.34f,-1.35f+k*.66f),new Vector3(2.05f,.14f,.22f),Quaternion.identity);
             foreach(float z in new[]{-1.1f,1.15f})foreach(float x in new[]{-1.02f,1.02f})
                 Beam(wood,new Vector3(x,.3f,z),new Vector3(x+(.08f*x),x<0?1.05f:.64f,z),.13f);
-            Log(new Vector3(-.38f,.71f,0),.30f,3.25f,Quaternion.Euler(0,-3,0));
-            Log(new Vector3(.29f,.69f,.08f),.28f,3.05f,Quaternion.Euler(0,4,0));
-            if(variant==0)Log(new Vector3(-.05f,1.20f,.15f),.29f,2.8f,Quaternion.Euler(0,3,0));
-            else Log(new Vector3(-1.83f,.3f,.35f),.3f,3.0f,Quaternion.Euler(0,-22,0));
-            snow.Box(new Vector3(-.35f,1.015f,.2f),new Vector3(.23f,.065f,2.15f),Quaternion.Euler(0,-3,0));
-            if(variant==0)snow.Box(new Vector3(-.05f,1.49f,.15f),new Vector3(.22f,.05f,2.1f),Quaternion.Euler(0,3,0));
+            if(variant==0){
+                Log(new Vector3(-.38f,.71f,0),.30f,3.25f,Quaternion.Euler(0,-3,0));
+                Log(new Vector3(.29f,.69f,.08f),.28f,3.05f,Quaternion.Euler(0,4,0));
+                Log(new Vector3(-.05f,1.20f,.15f),.29f,2.8f,Quaternion.Euler(0,3,0));
+                snow.Box(new Vector3(-.35f,1.015f,.2f),new Vector3(.23f,.065f,2.15f),Quaternion.Euler(0,-3,0));
+                snow.Box(new Vector3(-.05f,1.49f,.15f),new Vector3(.22f,.05f,2.1f),Quaternion.Euler(0,3,0));
+            }else{
+                // Empty transport sled beside interrupted crosscut work, within the old worksite footprint.
+                for(int z=0;z<2;z++){
+                    float at=-.60f+z*1.45f;
+                    Beam(wood,new Vector3(-2.4f,.06f,at),new Vector3(-1.32f,1.05f,at),.11f);
+                    Beam(wood,new Vector3(-1.28f,.06f,at),new Vector3(-2.36f,1.05f,at),.11f);
+                }
+                Beam(wood,new Vector3(-1.84f,.44f,-.60f),new Vector3(-1.84f,.44f,.85f),.09f);
+                Log(new Vector3(-1.84f,.91f,-.05f),.26f,1.85f,Quaternion.identity);
+                Log(new Vector3(-1.84f,.26f,1.47f),.26f,.63f,Quaternion.Euler(0,-12,0));
+                snow.Box(new Vector3(-1.84f,1.175f,-.34f),new Vector3(.21f,.045f,.75f),Quaternion.identity);
+                snow.Box(new Vector3(.2f,.43f,.58f),new Vector3(.54f,.04f,.28f),Quaternion.identity);
+                LoggingSawGeometry.Add(wood,iron,new Vector3(-1.84f,.89f,.90f));
+            }
             // Hand winch with flanged drum, spokes, crank and a severed cable on the snow.
             var winch=new Vector3(2.2f,.64f,.2f);var axis=Quaternion.Euler(0,90,0);
             Cylinder(iron,winch,.25f,1.0f,axis);Cylinder(iron,winch+Vector3.left*.54f,.48f,.10f,axis);Cylinder(iron,winch+Vector3.right*.54f,.48f,.10f,axis);
