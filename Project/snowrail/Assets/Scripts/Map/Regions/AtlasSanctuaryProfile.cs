@@ -19,6 +19,9 @@ namespace Snowrail.Map.Regions
         [Range(9,16)] public int outerRings=12;
         [Min(3)] public float ridgeRise=8,maximumEarthwork=10;
         [Range(0,3)] public float ridgeVariation=2;
+        [Header("外山坡：将围山接入原地形，不改变农区与窄口")]
+        [Range(0,6)] public float outerSlopeRise=0;
+        [Range(2,10)] public int outerSlopeRings=6;
         [Tooltip("未来允许日照的方向；现阶段只检查地形射线，不修改全局灯光。")]
         public Vector3 sunlightDirection=new Vector3(0,1,-.5f);
         [Header("微缩农区与道路")]
@@ -26,7 +29,7 @@ namespace Snowrail.Map.Regions
         public Material path,soil;
         public void Validate(){
             if(!enabledLayer)return;
-            if(basinFloorInset<0||maximumInteriorRelief<1||!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
+            if(outerSlopeRise<0||outerSlopeRise>6||outerSlopeRings<2||outerSlopeRings>10||basinFloorInset<0||maximumInteriorRelief<1||!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
                 throw new InvalidOperationException("桃花源缺少农区/地表配置，或盆地参数无效。");farm.Validate();
         }
     }

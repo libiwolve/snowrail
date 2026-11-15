@@ -82,12 +82,14 @@ namespace Snowrail.Map.Regions
                 var roadIds=road.Select(v=>patch.Single(k=>k.Value.hex==v).Key).ToArray();
                 Vector3 Position(int id){var p=patch[id].p;p.y=heights[id];return p;}
                 int entrance=roadIds.First(id=>Radius(patch[id].hex)==cfg.terraceRings+3);
-                return new AtlasSanctuary{id="food-sanctuary-"+source.id,regionIndex=ri,natureCell=source.id,waterSource=water.id,position=center,
+                var sanctuary=new AtlasSanctuary{id="food-sanctuary-"+source.id,regionIndex=ri,natureCell=source.id,waterSource=water.id,position=center,
                     farmYaw=-Mathf.Atan2((Position(roadIds[1])-center).z,(Position(roadIds[1])-center).x)*Mathf.Rad2Deg,
                     centerCell=Id(col,row),entranceCell=entrance,entrance=Position(entrance),approach=Position(roadIds.Last()),
                     sunlightDirection=sun,naturalEnclosedSectors=enclosed,maximumEarthwork=maxEdit,
                     modifiedCells=patch.Keys.ToArray(),heights=patch.Keys.Select(id=>heights[id]).ToArray(),
                     interiorCells=interior.Select(k=>k.Key).OrderBy(id=>id).ToArray(),roadCells=roadIds.OrderBy(id=>id).ToArray(),road=roadIds.Select(Position).ToArray()};
+                AtlasSanctuaryOuterSlope.Apply(plan,profile,field,sanctuary);
+                return sanctuary;
             }
             return null;
         }
