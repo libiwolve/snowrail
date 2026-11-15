@@ -26,8 +26,8 @@ namespace Snowrail.ArtTools.Regions
                 mine.modules=modules.ToArray();AssetDatabase.CreateAsset(mine,Folder+"/MajorMine.asset");cfg.mine=mine;
                 AssetDatabase.CreateAsset(cfg,Folder+"/Settings.asset");
             }
-            else if(cfg.artRevision<2){cfg.mine.modules[3].prefab=Portal(p);EditorUtility.SetDirty(cfg.mine);}
-            cfg.artRevision=2;
+            else if(cfg.artRevision<4){cfg.mine.modules[3].prefab=Portal(p);EditorUtility.SetDirty(cfg.mine);}
+            cfg.artRevision=4;
             cfg.settlementSpacing=75;EditorUtility.SetDirty(cfg);
             p.expansion=cfg;EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();
             Capturing=true;try{RegionAtlasScene.Build();}finally{Capturing=false;}
@@ -36,22 +36,34 @@ namespace Snowrail.ArtTools.Regions
             var root=new GameObject("六边大矿洞与装煤场");
             var rock=new AtlasMesh();var timber=new AtlasMesh();var steel=new AtlasMesh();var coal=new AtlasMesh();var snow=new AtlasMesh();var dark=new AtlasMesh();
             try{
-                // A six-sided mouth embedded in its own compact rock apron; a shallow dark backing closes the exterior.
-                var center=new Vector3(-1.8f,2.75f,.2f);
+                // A broad, low six-sided adit in a rock shoulder, not a freestanding vertical gate.
+                var mouth=new[]{new Vector2(-1.8f,.12f),new Vector2(1.8f,.12f),new Vector2(2.2f,1.25f),
+                    new Vector2(1.25f,2.35f),new Vector2(-1.25f,2.35f),new Vector2(-2.2f,1.25f)};
+                var rim=new[]{new Vector2(-3.6f,0),new Vector2(3,0),new Vector2(3.5f,1.7f),
+                    new Vector2(1.5f,3.45f),new Vector2(-1.9f,3.65f),new Vector2(-3.5f,1.6f)};
+                var rear=new[]{new Vector2(-3.6f,0),new Vector2(3,0),new Vector2(3.3f,.65f),
+                    new Vector2(1.5f,1.5f),new Vector2(-1.9f,1.6f),new Vector2(-3.3f,.65f)};
+                Vector3 Front(Vector2 v,float z)=>new Vector3(-1.8f+v.x,v.y,z);
+                Vector3 Inner(int i)=>Front(mouth[i],-.3f);
+                Vector3 Back(int i)=>Front(new Vector2(mouth[i].x*.78f,.12f+(mouth[i].y-.12f)*.84f),1.35f);
                 for(int i=0;i<6;i++){
-                    float a=(i*60+30)*Mathf.Deg2Rad,b=((i+1)*60+30)*Mathf.Deg2Rad;
-                    Vector3 V(float angle,float radius,float z)=>center+new Vector3(Mathf.Cos(angle)*radius,Mathf.Sin(angle)*radius*(radius<2?1.5f:1),z);
-                    rock.Quad(V(a,2.5f,0),V(a,1.65f,-.05f),V(b,1.65f,-.05f),V(b,2.5f,0));
-                    rock.Quad(V(b,2.5f,0),V(a,2.5f,0),V(a,2.65f,1.9f),V(b,2.65f,1.9f));
-                    rock.Quad(V(a,1.65f,-.05f),V(b,1.65f,-.05f),V(b,1.65f,.8f),V(a,1.65f,.8f));
-                    dark.Triangle(center+Vector3.forward*.85f,V(b,1.65f,.85f),V(a,1.65f,.85f));
-                    Beam(timber,V(a,1.72f,-.15f),V(b,1.72f,-.15f),.16f);
+                    int j=(i+1)%6;
+                    var a=Front(rim[i],0);var b=Front(rim[j],0);var c=Front(rear[j],2.5f);var d=Front(rear[i],2.5f);
+                    rock.Quad(a,Inner(i),Inner(j),b);
+                    rock.Quad(a,b,c,d);
+                    rock.Quad(Inner(i),Back(i),Back(j),Inner(j));
+                    dark.Triangle(new Vector3(-1.8f,1,1.36f),Back(j),Back(i));
+                    if(i!=0)Beam(timber,Inner(i)-Vector3.forward*.07f,Inner(j)-Vector3.forward*.07f,.15f);
+                    if(i>=2&&i<=4){
+                        // Broken snow cap sits on the actual sloping outcrop instead of a rectangular roof.
+                        var sa=Vector3.Lerp(a,d,.12f)+Vector3.up*.055f;
+                        var sb=Vector3.Lerp(b,c,.12f)+Vector3.up*.055f;
+                        snow.Quad(sa,sb,c+Vector3.up*.055f,d+Vector3.up*.055f);
+                    }
                 }
-                // Low polygon snow cap follows the upper rock faces, keeping the portal readable.
-                snow.Box(new Vector3(-1.8f,5.12f,1.1f),new Vector3(2.5f,.14f,1.6f),Quaternion.identity);
                 // Mine tram rails stop at the visible mouth; no playable interior.
-                foreach(float x in new[]{-2.22f,-1.38f})Beam(steel,new Vector3(x,.12f,-3.25f),new Vector3(x,.12f,.5f),.075f);
-                for(int i=0;i<7;i++)timber.Box(new Vector3(-1.8f,.08f,-3.1f+i*.5f),new Vector3(1.4f,.12f,.14f),Quaternion.identity);
+                foreach(float x in new[]{-2.22f,-1.38f})Beam(steel,new Vector3(x,.18f,-3.25f),new Vector3(x,.18f,1.2f),.075f);
+                for(int i=0;i<9;i++)timber.Box(new Vector3(-1.8f,.13f,-3.1f+i*.5f),new Vector3(1.4f,.12f,.14f),Quaternion.identity);
                 Cart(new Vector3(-1.8f,.35f,-1.5f));
                 // Elevated sorting chute connects the mouth to an open coal bunker.
                 Beam(steel,new Vector3(.15f,1.5f,.7f),new Vector3(3.8f,2.35f,.7f),.24f);
@@ -83,7 +95,13 @@ namespace Snowrail.ArtTools.Regions
                     var go=m.Build(name,root.transform,mat);var mesh=go.GetComponent<MeshFilter>().sharedMesh;
                     if(mesh.vertices.Any(v=>v.y<-.1f||new Vector2(v.x,v.z-5).magnitude>13.5f))throw new InvalidDataException("大矿场外观越出占地："+name);
                     string path=Folder+"/"+name+".asset";var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                    if(existing){EditorUtility.CopySerialized(mesh,existing);Object.DestroyImmediate(mesh);go.GetComponent<MeshFilter>().sharedMesh=existing;EditorUtility.SetDirty(existing);}
+                    if(existing){
+                        // Upload changed geometry as well as serializing it; CopySerialized can leave the
+                        // loaded mesh's render buffers showing the previous shape during this capture.
+                        existing.Clear();existing.indexFormat=mesh.indexFormat;existing.vertices=mesh.vertices;
+                        existing.triangles=mesh.triangles;existing.normals=mesh.normals;existing.bounds=mesh.bounds;
+                        Object.DestroyImmediate(mesh);go.GetComponent<MeshFilter>().sharedMesh=existing;EditorUtility.SetDirty(existing);
+                    }
                     else AssetDatabase.CreateAsset(mesh,path);
                     var owner=go.GetComponent<AtlasGeneratedMeshOwner>();owner.transient=false;Object.DestroyImmediate(owner);
                 }
