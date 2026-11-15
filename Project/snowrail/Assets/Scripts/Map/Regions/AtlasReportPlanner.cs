@@ -8,6 +8,7 @@ namespace Snowrail.Map.Regions
     {
         public static AtlasReport[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile){
             var cfg=profile.reports;if(!cfg.enabledLayer)return Array.Empty<AtlasReport>();
+            if(plan.UsesRailNetwork)return AtlasNetworkReports.Select(plan,profile);
             var field=new RegionAtlasField(plan,profile);var result=new List<AtlasReport>();
             for(int li=0;li<plan.legs.Length;li++){
                 var leg=plan.legs[li];int branch=2;
@@ -73,7 +74,7 @@ namespace Snowrail.Map.Regions
         static AtlasReport SmallRecord(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int legIndex,int branch,float arc,bool military){
             return FindOnBank(plan,field,cfg,leg,legIndex,branch,AtlasRailGeometry.At(leg.approach,arc),military,false);
         }
-        static AtlasReport FindOnBank(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int legIndex,int branch,Vector3 at,bool military,bool shelter){
+        internal static AtlasReport FindOnBank(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int legIndex,int branch,Vector3 at,bool military,bool shelter){
             float radius=shelter?cfg.footprintRadius:cfg.boardRadius;
             if(!plan.Coordinates(at,out int ri,out int cc,out int rr))return null;
             var candidates=new List<(AtlasReport report,float score)>();
@@ -88,14 +89,14 @@ namespace Snowrail.Map.Regions
                     var q=plan.CellPosition(ri,col+dx,row+dz,0);if(AtlasTracePlanner.Horizontal(p,q)>radius+plan.hexRadius)continue;
                     if(!plan.Coordinates(q,out int qi,out int qc,out int qr)||qi!=ri||field.RailDistance(q)<2.8f||plan.InRailGap(q)){ok=false;break;}
                     var c=field.Sample(qi,qc,qr);
-                    if(c.water||!string.IsNullOrEmpty(c.siteId)||!string.IsNullOrEmpty(c.traceId)||!string.IsNullOrEmpty(c.impactId)||!string.IsNullOrEmpty(c.sanctuaryId)){ok=false;break;}
+                    if(c.water||c.sanctuaryRoad||c.sanctuaryRidge||!string.IsNullOrEmpty(c.reportId)||!string.IsNullOrEmpty(c.siteId)||!string.IsNullOrEmpty(c.traceId)||!string.IsNullOrEmpty(c.impactId)||!string.IsNullOrEmpty(c.sanctuaryId)){ok=false;break;}
                     lo=Mathf.Min(lo,c.height);hi=Mathf.Max(hi,c.height);
                     ids.Add(CellId(qc,qr));
                 }
                 if(!ok||ids.Count==0||hi-lo>1.1f)continue;
                 p.y=(lo+hi)*.5f;if(Vector3.Distance(at,p)>cfg.readDistance)continue;
                 var look=at-p;look.y=0;
-                candidates.Add((new AtlasReport{id=(shelter?"route-report-":military?"dispatch-copy-":"departure-board-")+leg.id,siteId=leg.startSiteId,source=shelter?"旧养路班记录":military?"旧铁路电话箱 · 末班车退行抄件":"出发站 · 巡道班交接簿",
+                candidates.Add((new AtlasReport{id=(shelter?"route-report-":military?"dispatch-copy-":"departure-board-")+leg?.id,siteId=leg?.startSiteId,source=shelter?"旧养路班记录":military?"旧铁路电话箱 · 末班车退行抄件":"出发站 · 巡道班交接簿",
                     departureBoard=!military&&!shelter,dispatchCabinet=military,legIndex=legIndex,choice=branch,regionIndex=ri,centerCell=CellId(col,row),position=p,railPosition=at,
                     yaw=Quaternion.LookRotation(look).eulerAngles.y,footprint=ids.OrderBy(i=>i).ToArray()},dist+2*(hi-lo)));
             }

@@ -136,22 +136,27 @@ namespace Snowrail.Map.Regions
                 if(NetworkMode)return NetworkRoute.end==AtlasNetworkEnd.Decision?"前方道岔，请选择去向":NetworkRoute.end==AtlasNetworkEnd.Destination?"抵达远征终点":NetworkRoute.end==AtlasNetworkEnd.Obstruction?"前方线路中断，可沿原轨退回":"此处为线路尽头，可停车探索或原路返回";
                 int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
         }
-        public AtlasReport VisibleRouteRecord=>!NetworkMode&&world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.InReach(world,cars[0].position,Returning):null;
+        public AtlasReport VisibleRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.InReach(world,cars[0].position,Returning):null;
         public int ChoiceCount(int index)=>NetworkMode?NetworkRoute.decisions[index].options.Length:3;
         public bool ChoiceSelected(int index,int choice)=>NetworkMode?NetworkRoute.decisions[index].selectedEdgeId==NetworkRoute.decisions[index].options[choice]:world.Memory.choices[index]==choice;
         public string ChoiceName(int index,int choice)=>NetworkMode?AtlasNetworkNavigation.Direction(world.Plan,NetworkRoute.decisions[index],NetworkRoute.decisions[index].options[choice]):AtlasRouteWayfinding.ChoiceName(world.Plan,index,choice);
         public string ChoiceStatus(int index,int choice){
             if(!NetworkMode)return world.KnowsRoute(index,choice)?AtlasRouteNotes.Status(world.Plan.legs[index].End(choice)):"通行未核实";
-            string edge=NetworkRoute.decisions[index].options[choice];return world.Memory.knownNetworkEdges.Contains(edge)?"已发现前方阻断":"通行未核实";
+            var d=NetworkRoute.decisions[index];var hazard=AtlasNetworkReports.CorridorHazard(world.Plan.railNetwork,d.nodeId,d.options[choice]);
+            return hazard!=null&&world.Memory.knownNetworkEdges.Contains(hazard.edgeId)?"已知前方阻断":"通行未核实";
         }
         public AtlasReport NearbyRouteRecord=>Paused?VisibleRouteRecord:null;
         public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;
         public string LastRouteRecord{get;private set;}="";
         public int LastRouteRecordLeg{get;private set;}=-1;
+        public string LastRouteRecordNodeId{get;private set;}
+        public bool RecordMatchesDecision(int index,AtlasReport nearby)=>NetworkMode?
+            LastRouteRecordNodeId==(nearby!=null?nearby.junctionNodeId:index>=0&&index<NetworkRoute.decisions.Length?NetworkRoute.decisions[index].nodeId:null):
+            LastRouteRecordLeg==(nearby!=null?nearby.legIndex:index);
         public bool ReadLocalReport(){
             var report=NearbyRouteRecord;if(report==null)return false;
             if(!AtlasRouteIntel.Read(world,report.id,cars[0].position,Paused,Returning))return false;
-            LastRouteRecord=AtlasRouteIntel.Text(world.Plan,report);LastRouteRecordLeg=report.legIndex;return true;
+            LastRouteRecord=AtlasRouteIntel.Text(world.Plan,report);LastRouteRecordLeg=report.legIndex;LastRouteRecordNodeId=report.junctionNodeId;return true;
         }
         void Update()
         {

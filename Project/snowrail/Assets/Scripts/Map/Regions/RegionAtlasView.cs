@@ -94,7 +94,7 @@ namespace Snowrail.Map.Regions
             var nearby=journey.Paused?visible:null;
             if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
             if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
-            if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.LastRouteRecordLeg==(nearby!=null?nearby.legIndex:decision))GUILayout.Label(journey.LastRouteRecord,small);
+            if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.RecordMatchesDecision(decision,nearby))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&journey.RetreatDecision>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图 · N 路况笔记",small);
@@ -115,6 +115,8 @@ namespace Snowrail.Map.Regions
                 notesScroll=GUILayout.BeginScrollView(notesScroll);
                 if(world.Memory.knownNetworkEdges.Count==0)GUILayout.Label("尚未核实任何线路。",small);
                 foreach(string id in world.Memory.knownNetworkEdges){var edge=System.Array.Find(world.Plan.railNetwork.edges,e=>e.id==id);if(edge==null)continue;
+                    var report=System.Array.Find(world.Plan.reports,r=>r.hazardEdgeId==id&&world.Memory.readNetworkReports.Contains(r.id));
+                    if(report!=null){GUILayout.Label(AtlasNetworkReports.Text(world.Plan,report),small);GUILayout.Space(5);continue;}
                     var node=System.Array.Find(world.Plan.railNetwork.nodes,n=>n.id==edge.fromNodeId);world.Plan.Coordinates(node.position,out int region,out _,out _);
                     GUILayout.Label(world.Plan.regions[region].name+" · 已亲眼发现一处线路阻断",small);
                 }

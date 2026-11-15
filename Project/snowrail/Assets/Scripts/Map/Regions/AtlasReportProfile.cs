@@ -24,6 +24,8 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasReport
     {
         public string id,siteId,source="旧养路班记录";
+        // Stable graph identities; old leg reports leave these empty.
+        public string junctionNodeId,approachEdgeId,outgoingEdgeId,hazardEdgeId;
         public int legIndex,choice,regionIndex,centerCell;
         public Vector3 position,railPosition;
         public float yaw;

@@ -17,9 +17,11 @@ namespace Snowrail.Map.Regions
         public static bool Read(RegionAtlasWorld world,string reportId,Vector3 observer,bool paused,bool returning){
             var nearby=Nearby(world,observer,paused,returning);
             if(nearby==null||nearby.id!=reportId)return false;
+            if(world.Plan.UsesRailNetwork)return AtlasNetworkReports.Read(world,nearby);
             world.RecordRouteObservation(nearby.legIndex,nearby.choice);return true;
         }
         public static string Text(RegionAtlasPlan plan,AtlasReport report){
+            if(plan.UsesRailNetwork)return AtlasNetworkReports.Text(plan,report);
             var leg=plan.legs[report.legIndex];string name=AtlasRouteWayfinding.ChoiceName(plan,report.legIndex,report.choice);
             var damage=AtlasRouteDamagePlanner.Find(plan,report.legIndex,report.choice);
             if(report.dispatchCabinet&&damage?.kind==AtlasRouteDamageKind.MilitaryBlast)
