@@ -16,15 +16,17 @@ namespace Snowrail.Map.Regions
                 for(int i=1;i<line.Length;i++){
                     var a=line[i-1];var b=line[i];var mid=(a+b)*.5f;
                     if(!Owner(mid)||!WaterAt(plan,field,mid,out _))continue;
-                    var right=Vector3.Cross(Vector3.up,(b-a).normalized).normalized*cfg.halfWidth;
+                    var rightA=Side(i-1)*cfg.halfWidth;var rightB=Side(i)*cfg.halfWidth;
                     foreach(float side in new[]{-1f,1f}){
-                        Beam(steel,a+right*side+Vector3.up*.08f,b+right*side+Vector3.up*.08f,cfg.memberWidth);
-                        Beam(steel,a+right*side+Vector3.up*cfg.sideHeight,b+right*side+Vector3.up*cfg.sideHeight,cfg.memberWidth);
+                        Beam(steel,a+rightA*side+Vector3.up*.08f,b+rightB*side+Vector3.up*.08f,cfg.memberWidth);
+                        Beam(steel,a+rightA*side+Vector3.up*cfg.sideHeight,b+rightB*side+Vector3.up*cfg.sideHeight,cfg.memberWidth);
                         // Dark under-deck edge visually ties the sleepers to the supports.
-                        Beam(steel,a+right*side-Vector3.up*.3f,b+right*side-Vector3.up*.3f,cfg.memberWidth*1.5f);
+                        Beam(steel,a+rightA*side-Vector3.up*.3f,b+rightB*side-Vector3.up*.3f,cfg.memberWidth*1.5f);
                     }
                 }
                 var spline=new TrainRailSpline(line,1,1,0,0,0);
+                var spans=cfg.longSpanTrusses?AtlasLongBridgeView.FindSpans(plan,field,spline,cfg.longSpanMinimum):null;
+                if(spans!=null)AtlasLongBridgeView.Build(plan,cfg,index,spline,spans,steel);
                 for(float arc=0;arc<spline.Length;arc+=cfg.bayLength){
                     float end=Mathf.Min(spline.Length,arc+cfg.bayLength);
                     spline.Sample(arc,out var a,out var da);spline.Sample(end,out var b,out var db);
@@ -43,8 +45,16 @@ namespace Snowrail.Map.Regions
                     if(!Owner(p)||!WaterAt(plan,field,p,out var cell))continue;
                     float bottom=cell.groundHeight-.4f,top=p.y-.18f;
                     if(top<=bottom)continue;var right=Vector3.Cross(Vector3.up,tangent).normalized;
-                    concrete.Box(new Vector3(p.x,(top+bottom)*.5f,p.z),new Vector3(.55f,top-bottom,.55f),Quaternion.identity);
+                    if(spans!=null&&spans.Exists(s=>arc>=s.start&&arc<=s.end))
+                        AtlasLongBridgeView.Pier(concrete,p,tangent,bottom,top,cfg.halfWidth);
+                    else concrete.Box(new Vector3(p.x,(top+bottom)*.5f,p.z),new Vector3(.55f,top-bottom,.55f),Quaternion.identity);
                     Beam(steel,p-right*cfg.halfWidth-Vector3.up*.23f,p+right*cfg.halfWidth-Vector3.up*.23f,.24f);
+                }
+                Vector3 Side(int at){
+                    var before=line[at]-line[Mathf.Max(0,at-1)];var after=line[Mathf.Min(line.Length-1,at+1)]-line[at];
+                    before.y=after.y=0;if(before.sqrMagnitude<.000001f)before=after;if(after.sqrMagnitude<.000001f)after=before;
+                    var previous=Vector3.Cross(Vector3.up,before.normalized);var next=Vector3.Cross(Vector3.up,after.normalized);
+                    var joined=(previous+next).normalized;return joined/Mathf.Max(.87f,Vector3.Dot(joined,next));
                 }
             }
             steel.Build("跨河桁架与横撑",root,cfg.steel);concrete.Build("河床承台桥墩",root,cfg.concrete);
