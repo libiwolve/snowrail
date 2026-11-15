@@ -43,6 +43,7 @@ namespace Snowrail.Map.Regions
         public float ForestPatchFactor(Vector3 position,int biome)=>forestPatchRevision>0&&forestPatches!=null?forestPatches.Factor(seed,position,biome):1;
         public float railCutClearance,railBedHalfWidth;
         public int railRibbonRevision;
+        public AtlasOverpass[] overpasses=Array.Empty<AtlasOverpass>();
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
         public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
@@ -165,6 +166,7 @@ namespace Snowrail.Map.Regions
             plan.forestPatchRevision=plan.forestPatches==null?0:1;
             plan.linePoles=AtlasLinePoles.Select(plan,p);
             plan.fallout=AtlasFalloutRules.Build(plan,p);
+            plan.overpasses=AtlasOverpassPlanner.Select(plan,p.overpasses);
             return plan;
         }
     }

@@ -70,6 +70,7 @@ namespace Snowrail.Map.Regions
             }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
+            if(plan.overpasses!=null&&plan.overpasses.Any(b=>AtlasOverpassPlanner.OnDeck(b,requested)))rejection|=PcgLocationRejection.Bridge;
             if(origin.hasWater)rejection|=PcgLocationRejection.Water;
             if(!string.IsNullOrEmpty(origin.placeId))rejection|=PcgLocationRejection.Occupied;
             if(Mathf.Abs(requested.y-origin.mapLocalCenter.y)>4)rejection|=PcgLocationRejection.AboveOrBelowGround;

@@ -24,6 +24,7 @@ namespace Snowrail.Map.Regions
         public AtlasSceneryProfile scenery;
         public AtlasGlacierProfile glacier;
         public AtlasBridgeProfile bridges;
+        public AtlasOverpassProfile overpasses;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
         public AtlasFalloutProfile fallout;
@@ -61,6 +62,7 @@ namespace Snowrail.Map.Regions
             if(!scenery)throw new InvalidOperationException("缺少地区地貌配置。");scenery.Validate(nature.biome.Count);
             if(!glacier)throw new InvalidOperationException("缺少山地冰川露面配置。");glacier.Validate();
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
+            if(!overpasses)throw new InvalidOperationException("缺少高低铁路跨线桥配置。");overpasses.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
             if(!linePoles)throw new InvalidOperationException("缺少沿轨通信杆配置。");linePoles.Validate();
             if(!fallout)throw new InvalidOperationException("缺少战后污染配置。");fallout.Validate();

@@ -53,6 +53,7 @@ namespace Snowrail.Map.Regions
             AtlasSceneryView.Build(plan,profile,data,field,root);
             AtlasScreeView.Build(plan,profile,data,field,root);
             AtlasBridgeView.Build(plan,profile,data.index,field,root);
+            AtlasOverpassView.Build(plan,profile.overpasses,data.index,field,root);
             AtlasTurnouts.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
@@ -81,8 +82,10 @@ namespace Snowrail.Map.Regions
                         ra=RailSide(points,i-1);rb=RailSide(points,i);
                     }
                     bed.Quad(a-ra*.64f,b-rb*.64f,b+rb*.64f,a+ra*.64f);
-                    bed.Quad(a-ra*.64f,a-ra*.64f-Vector3.up*.7f,b-rb*.64f-Vector3.up*.7f,b-rb*.64f);
-                    bed.Quad(b+rb*.64f,b+rb*.64f-Vector3.up*.7f,a+ra*.64f-Vector3.up*.7f,a+ra*.64f);
+                    float depth=AtlasOverpassView.BedDepth(plan,(a+b)*.5f);
+                    bed.Quad(a-ra*.64f,a-ra*.64f-Vector3.up*depth,b-rb*.64f-Vector3.up*depth,b-rb*.64f);
+                    bed.Quad(b+rb*.64f,b+rb*.64f-Vector3.up*depth,a+ra*.64f-Vector3.up*depth,a+ra*.64f);
+                    if(depth<.7f)bed.Quad(a-ra*.64f-Vector3.up*depth,a+ra*.64f-Vector3.up*depth,b+rb*.64f-Vector3.up*depth,b-rb*.64f-Vector3.up*depth);
                     foreach(float offset in new[]{-.38f,.38f}){var x=a+ra*offset+Vector3.up*.045f;var y=b+rb*offset+Vector3.up*.045f;steel.Quad(x-ra*.045f,y-rb*.045f,y+rb*.045f,x+ra*.045f);}
                 }
                 var spline=new TrainRailSpline(points,1,1,0,0,0);
