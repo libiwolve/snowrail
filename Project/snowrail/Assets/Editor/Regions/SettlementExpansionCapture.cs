@@ -14,20 +14,22 @@ namespace Snowrail.ArtTools.Regions
             EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
             var world=Object.FindObjectOfType<RegionAtlasWorld>();Capture(world,JsonUtility.FromJson<RegionAtlasPlan>(world.document.text),Camera.main);
         }
-        internal static void Capture(RegionAtlasWorld world,RegionAtlasPlan plan,Camera camera){
+        internal static void Capture(RegionAtlasWorld world,RegionAtlasPlan plan,Camera camera,bool tradeOnly=false){
             world.persist=false;world.Initialize();camera.cullingMask&=~(1<<31);
-            string folder="../../美术/地区远征-新增村镇与大矿场/"+plan.worldId;Directory.CreateDirectory(folder);
-            var sites=plan.sites.Where(s=>s.supplemental).ToArray();var notes=new List<string>{plan.worldId,"added="+sites.Length};
+            string folder="../../美术/地区远征-新增村镇与大矿场/"+plan.worldId+(tradeOnly?"/trade":"");Directory.CreateDirectory(folder);
+            var sites=plan.sites.Where(s=>s.supplemental&&(!tradeOnly||!string.IsNullOrEmpty(s.fishTradeRole))).ToArray();var notes=new List<string>{plan.worldId,"added="+sites.Length};
             var roots=new Dictionary<int,GameObject>();
             try{foreach(var site in sites){
-                var combo=world.profile.Template(site);
-                foreach(var module in combo.modules){
+                foreach(var module in world.profile.Modules(site)){
                     var b=AtlasSettlementEdges.ModuleBounds(module);
                     float x=Mathf.Max(Mathf.Abs(b.min.x),Mathf.Abs(b.max.x)),z=Mathf.Max(Mathf.Abs(b.min.z),Mathf.Abs(b.max.z));
                     if(new Vector2(x,z).magnitude>site.radius||b.min.y<-.1f)throw new InvalidDataException("新增聚落模型越出统一占地："+site.id);
                 }
                 if(!RegionAtlasExploration.TryCapture(world,site.position,9,Vector2.zero,Vector2.up,1,"additional-sites",0,out var context,out string error)||
                     !context.Area.Places.Any(p=>p.PlaceId==plan.worldId+"/"+site.id))throw new InvalidDataException("新增聚落探险身份缺失："+error);
+                if(tradeOnly&&(site.fishHaulCells==null||site.fishHaulCells.Length<2||
+                    !context.Area.Places.Any(p=>p.PlaceId==plan.worldId+"/"+site.id&&p.DesignStatus==site.fishTradeRole+"InventoryUnknown")))
+                    throw new InvalidDataException("鱼货集散地点的短驳地格或探险状态不一致："+site.id);
                 File.WriteAllText(folder+"/"+site.id+"-site.json",JsonUtility.ToJson(site,true));
                 foreach(var region in plan.regions){
                     if(roots.ContainsKey(region.index)||world.initialRegions.Any(b=>b.index==region.index)||site.position.x+55<region.origin.x||site.position.x-55>region.origin.x+plan.Width||
@@ -41,6 +43,12 @@ namespace Snowrail.ArtTools.Regions
                 camera.orthographic=true;camera.orthographicSize=site.majorFuelDepot?8:7;
                 camera.transform.position=focus+new Vector3(9,10,-16);camera.transform.LookAt(focus);
                 RegionSceneCapture.Capture(camera,folder+"/"+site.id+"-近处.png");
+                if(tradeOnly){
+                    var dock=site.position+site.tradeOffset;
+                    var sight=Quaternion.Euler(0,site.tradeYaw,0)*new Vector3(4.4f,4.2f,-7);
+                    camera.orthographicSize=3.4f;camera.transform.position=dock+sight;camera.transform.LookAt(dock+Vector3.up*.65f);
+                    RegionSceneCapture.Capture(camera,folder+"/"+site.id+"-trade.png");
+                }
                 notes.Add(site.id+" "+site.scale+" "+site.livelihood+" region="+site.regionIndex+" coalSources="+site.coalSourceCount+" major="+site.majorFuelDepot);
             }}finally{foreach(var root in roots.Values){foreach(var owner in root.GetComponentsInChildren<AtlasGeneratedMeshOwner>()){
                 owner.transient=false;Object.DestroyImmediate(owner.GetComponent<MeshFilter>().sharedMesh);

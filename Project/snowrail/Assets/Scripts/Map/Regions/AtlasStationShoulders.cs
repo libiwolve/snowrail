@@ -22,7 +22,7 @@ namespace Snowrail.Map.Regions
                 if(s.scale!="City"&&s.scale!="Town")continue;
                 var axis=new Vector2(s.railPosition.x-s.position.x,s.railPosition.z-s.position.z);
                 if(axis.magnitude<hex)continue;
-                var supports=profile.Template(s).modules.Select(AtlasSettlementEdges.ModuleBounds).ToList();
+                var supports=profile.Modules(s).Select(AtlasSettlementEdges.ModuleBounds).ToList();
                 foreach(var edge in plan.settlementEdges)if(edge.siteId==s.id){
                     var extent=profile.settlementEdges.footprintRadius;
                     supports.Add(new Bounds(edge.position-s.position,new Vector3(2*extent,0,2*extent)));

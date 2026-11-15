@@ -6,13 +6,14 @@ namespace Snowrail.Map.Regions
 {
     public static class AtlasSettlementEdges
     {
-        public static AtlasSettlementEdge[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile)
+        public static AtlasSettlementEdge[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasSite only=null)
         {
             var cfg=profile.settlementEdges;if(!cfg.enabledLayer)return Array.Empty<AtlasSettlementEdge>();
             var field=new RegionAtlasField(plan,profile);var result=new List<AtlasSettlementEdge>();
             foreach(var site in plan.sites){
-                var template=profile.Template(site);int placed=0;
-                var bounds=template.modules.Select(m=>ModuleBounds(m)).ToArray();
+                if(only!=null&&only!=site)continue;
+                int placed=0;
+                var bounds=profile.Modules(site).Select(ModuleBounds).ToArray();
                 float phase=RegionExpeditionGenerator.Random01(plan.seed,site.natureCell,0,204)*60;
                 var towardStation=(site.railPosition-site.position).normalized;
                 for(int k=0;k<18&&placed<cfg.Count(site.scale);k++){

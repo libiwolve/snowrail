@@ -26,6 +26,7 @@ namespace Snowrail.Map.Regions
         public AtlasBridgeProfile bridges;
         public AtlasOverpassProfile overpasses;
         public AtlasSettlementExpansionProfile expansion;
+        public AtlasFishTradeProfile fishTrade;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
         public AtlasFalloutProfile fallout;
@@ -47,6 +48,13 @@ namespace Snowrail.Map.Regions
         {switch(scale){case "City":return city;case "Town":return town;case "Village":return village;case "Dwelling":return dwelling;default:throw new ArgumentException("Unknown settlement scale "+scale);}}
         public CompactSiteProfile Template(string scale,string livelihood,int identity)=>settlementArt.enabledLayer?settlementArt.Resolve(scale,livelihood,identity):scale=="Village"&&livelihood=="coal"?miningVillage:Template(scale);
         public CompactSiteProfile Template(AtlasSite site)=>site.majorFuelDepot?expansion.mine:Template(site.scale,site.livelihood,site.natureCell);
+        public System.Collections.Generic.IEnumerable<CompactSiteModule> Modules(AtlasSite site){
+            foreach(var module in Template(site).modules)yield return module;
+            if(!string.IsNullOrEmpty(site.fishTradeRole)){
+                if(!fishTrade)throw new InvalidOperationException("Saved fish trade site is missing its visual profile.");
+                yield return fishTrade.Module(site);
+            }
+        }
         public void Validate()
         {
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
@@ -66,6 +74,7 @@ namespace Snowrail.Map.Regions
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
             if(!overpasses)throw new InvalidOperationException("缺少高低铁路跨线桥配置。");overpasses.Validate();
             if(!expansion)throw new InvalidOperationException("缺少新增村镇与大矿场配置。");expansion.Validate();
+            if(!fishTrade)throw new InvalidOperationException("Missing fish trade profile.");fishTrade.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
             if(!linePoles)throw new InvalidOperationException("缺少沿轨通信杆配置。");linePoles.Validate();
             if(!fallout)throw new InvalidOperationException("缺少战后污染配置。");fallout.Validate();

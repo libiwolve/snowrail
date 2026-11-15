@@ -17,7 +17,7 @@ namespace Snowrail.Map.Regions
         {
             this.plan = plan; this.field = field; this.profile = profile;
             foreach (var site in plan.sites)
-                foreach (var m in profile.Template(site).modules) {
+                foreach (var m in profile.Modules(site)) {
                     var box = AtlasSettlementEdges.ModuleBounds(m);
                     box.center += site.position;
                     buildings.Add(box);

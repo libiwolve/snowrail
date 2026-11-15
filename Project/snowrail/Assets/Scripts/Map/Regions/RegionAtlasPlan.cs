@@ -18,6 +18,8 @@ namespace Snowrail.Map.Regions
         public float suitability,supplyPotential;
         public bool supplemental,majorFuelDepot;
         public int coalSourceCount;
+        public string fishTradeRole,tradePartnerId;public Vector3 tradeOffset;public float tradeYaw;
+        public int[] fishHaulCells;
         public int supplementalRailLine=-1;
     }
     [Serializable] public sealed class AtlasLeg
@@ -171,6 +173,8 @@ namespace Snowrail.Map.Regions
             plan.linePoles=AtlasLinePoles.Select(plan,p);
             plan.fallout=AtlasFalloutRules.Build(plan,p);
             plan.overpasses=AtlasOverpassPlanner.Select(plan,p.overpasses);
+            AtlasFishTrade.Populate(plan,p);
+            AtlasSettlementExpansion.Populate(plan,p,true);
             return plan;
         }
     }

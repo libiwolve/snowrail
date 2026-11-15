@@ -131,9 +131,9 @@ namespace Snowrail.Map.Regions
         }
         static void Sites(RegionAtlasPlan plan,RegionAtlasProfile p,int index,Transform root)
         {
-            foreach(var site in plan.sites){if(site.regionIndex!=index)continue;var template=p.Template(site);
+            foreach(var site in plan.sites){if(site.regionIndex!=index)continue;
                 var holder=new GameObject(site.name+" · "+site.scale+" ["+site.id+"]").transform;holder.SetParent(root,false);holder.position=site.position;
-                foreach(var m in template.modules){var go=UnityEngine.Object.Instantiate(p.supplyArt.Resolve(plan,site,m.prefab),holder);go.transform.localPosition=m.offset;go.transform.localRotation=Quaternion.Euler(0,m.yaw,0);go.transform.localScale=Vector3.one*m.scale;}
+                foreach(var m in p.Modules(site)){var go=UnityEngine.Object.Instantiate(p.supplyArt.Resolve(plan,site,m.prefab),holder);go.transform.localPosition=m.offset;go.transform.localRotation=Quaternion.Euler(0,m.yaw,0);go.transform.localScale=Vector3.one*m.scale;}
             }
         }
     }
