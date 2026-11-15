@@ -119,9 +119,7 @@ namespace Snowrail.Map.Regions
         {
             var wood=new AtlasMesh();var iron=new AtlasMesh();
             foreach(var leg in plan.legs){var end=leg.spur[leg.spur.Length-1];
-                if(leg.End(2)==AtlasRouteEnd.Terminus&&Owner(plan,index,end)){var rotation=Quaternion.LookRotation(end-leg.spur[leg.spur.Length-2]);
-                    wood.Box(end+Vector3.up*.4f,new Vector3(1.7f,.2f,.2f),rotation);
-                    foreach(float x in new[]{-.6f,.6f})wood.Box(end+rotation*new Vector3(x,.3f,0),new Vector3(.16f,.6f,.2f),rotation);}
+                if(leg.End(2)==AtlasRouteEnd.Terminus&&Owner(plan,index,end))AtlasTerminusView.Build(leg,profile,root);
                 for(int choice=0;choice<3;choice++){float arc=leg.BreakArc(choice);if(arc<0)continue;var line=leg.Branch(choice);
                     if(Array.Exists(plan.routeDamage??Array.Empty<AtlasRouteDamage>(),d=>plan.legs[d.legIndex]==leg&&d.choice==choice))continue;
                     var center=AtlasRailGeometry.At(line,arc);if(!Owner(plan,index,center))continue;
