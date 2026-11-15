@@ -55,16 +55,16 @@ namespace Snowrail.Map.Regions
                 if(!nature.At(point).Wet){point.y=site.position.y;return point;}}
             throw new InvalidOperationException("聚落没有干地站口："+site.id);
         }
-        static string Livelihood(AtlasNature nature,int[] sources,AtlasNaturalCell center)
+        internal static string Livelihood(AtlasNature nature,int[] sources,AtlasNaturalCell center)
         {int coal=Array.IndexOf(nature.resourceIds,"coal"),fish=Array.IndexOf(nature.resourceIds,"fish");
             if(coal>=0&&sources.Any(i=>(nature.cells[i].resources&(1<<coal))!=0))return "coal";
             int wood=Array.IndexOf(nature.resourceIds,"wood");int woodCount=wood>=0?sources.Count(i=>(nature.cells[i].resources&(1<<wood))!=0):0;
             int fishCount=fish>=0?sources.Count(i=>(nature.cells[i].resources&(1<<fish))!=0):0;
             if(fishCount>0&&fishCount*2>woodCount)return "fishing";
             return woodCount>0?"forestry":"shelter";}
-        static int FindWater(AtlasNature nature,int start)
+        internal static int FindWater(AtlasNature nature,int start)
         {int i=start;while(!nature.cells[i].Wet){int next=nature.cells[i].neighbours.OrderBy(n=>nature.cells[n].waterDistance).First();if(nature.cells[next].waterDistance>=nature.cells[i].waterDistance)return -1;i=next;}return i;}
-        static int[] NearbySources(AtlasNature nature,int start,int radius)
+        internal static int[] NearbySources(AtlasNature nature,int start,int radius)
         {var visited=new HashSet<int>{start};var queue=new Queue<(int,int)>();queue.Enqueue((start,0));while(queue.Count>0){var item=queue.Dequeue();
             if(item.Item2<radius)foreach(int n in nature.cells[item.Item1].neighbours)if(visited.Add(n))queue.Enqueue((n,item.Item2+1));}return visited.Where(i=>nature.cells[i].resources!=0).OrderBy(i=>i).ToArray();}
     }

@@ -101,8 +101,8 @@ namespace Snowrail.Map.Regions
                 var associated=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).OrderBy(c=>c).ToArray();
                 if(associated.Length==0)continue;
                 plan.Coordinates(site.position,out int ri,out int c,out int r);int globalRow=plan.regions[ri].z*plan.cellRows+r,globalCol=plan.regions[ri].x*plan.cellColumns+c;
-                places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,designStatus=AtlasFalloutRules.Closure(plan,site.id)!=null?"SupplySuspendedByLocalFallout":"RegionalPrototype",centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
-                    mapLocalCenter=site.position,routeConnected=line!=null,footprintCellsInArea=footprint,associatedCellsInArea=associated});
+                places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,designStatus=AtlasFalloutRules.Closure(plan,site.id)!=null?"SupplySuspendedByLocalFallout":site.majorFuelDepot?"MajorCoalSourcePotentialInventoryUnknown":"RegionalPrototype",centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
+                    mapLocalCenter=site.position,routeConnected=line!=null&&(!site.supplemental||associated.Length>footprint.Length),footprintCellsInArea=footprint,associatedCellsInArea=associated});
             }
             foreach(var trace in plan.traces){
                 string id=plan.worldId+"/"+trace.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();

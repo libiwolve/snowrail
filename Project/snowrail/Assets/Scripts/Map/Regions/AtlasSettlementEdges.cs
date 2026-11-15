@@ -11,7 +11,7 @@ namespace Snowrail.Map.Regions
             var cfg=profile.settlementEdges;if(!cfg.enabledLayer)return Array.Empty<AtlasSettlementEdge>();
             var field=new RegionAtlasField(plan,profile);var result=new List<AtlasSettlementEdge>();
             foreach(var site in plan.sites){
-                var template=profile.Template(site.scale,site.livelihood,site.natureCell);int placed=0;
+                var template=profile.Template(site);int placed=0;
                 var bounds=template.modules.Select(m=>ModuleBounds(m)).ToArray();
                 float phase=RegionExpeditionGenerator.Random01(plan.seed,site.natureCell,0,204)*60;
                 var towardStation=(site.railPosition-site.position).normalized;

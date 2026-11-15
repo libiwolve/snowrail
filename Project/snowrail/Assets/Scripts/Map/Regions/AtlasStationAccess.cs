@@ -10,6 +10,9 @@ namespace Snowrail.Map.Regions
     {
         public static Vector3[] ServingLine(RegionAtlasPlan plan, string id)
         {
+            var site=plan.sites.FirstOrDefault(s=>s.id==id);
+            if(site!=null&&site.supplemental&&site.supplementalRailLine>=0)
+                return plan.RailLines().ElementAtOrDefault(site.supplementalRailLine);
             foreach (var leg in plan.legs)
             {
                 if (leg.startSiteId == id) return leg.approach;

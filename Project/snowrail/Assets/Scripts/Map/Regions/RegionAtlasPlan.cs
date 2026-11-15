@@ -16,6 +16,9 @@ namespace Snowrail.Map.Regions
         public string id,name,scale,livelihood;public int regionIndex;public Vector3 position;public float radius;
         public Vector3 railPosition;public int natureCell,waterSource;public int[] resourceSources;
         public float suitability,supplyPotential;
+        public bool supplemental,majorFuelDepot;
+        public int coalSourceCount;
+        public int supplementalRailLine=-1;
     }
     [Serializable] public sealed class AtlasLeg
     {
@@ -155,6 +158,7 @@ namespace Snowrail.Map.Regions
             plan.reports=AtlasReportPlanner.Select(plan,p);
             AtlasFreightRemainsPlanner.Populate(plan,p);
             AtlasTracePlanner.PopulateAfterFixedPlaces(plan,p);
+            AtlasSettlementExpansion.Populate(plan,p);
             plan.settlementEdges=AtlasSettlementEdges.Select(plan,p);
             // Grade unoccupied station margins after all fixed supports have been chosen.
             plan.stationShoulderRelief=p.nature.stationShoulderRelief;

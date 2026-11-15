@@ -25,6 +25,7 @@ namespace Snowrail.Map.Regions
         public AtlasGlacierProfile glacier;
         public AtlasBridgeProfile bridges;
         public AtlasOverpassProfile overpasses;
+        public AtlasSettlementExpansionProfile expansion;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
         public AtlasFalloutProfile fallout;
@@ -45,6 +46,7 @@ namespace Snowrail.Map.Regions
         public CompactSiteProfile Template(string scale)
         {switch(scale){case "City":return city;case "Town":return town;case "Village":return village;case "Dwelling":return dwelling;default:throw new ArgumentException("Unknown settlement scale "+scale);}}
         public CompactSiteProfile Template(string scale,string livelihood,int identity)=>settlementArt.enabledLayer?settlementArt.Resolve(scale,livelihood,identity):scale=="Village"&&livelihood=="coal"?miningVillage:Template(scale);
+        public CompactSiteProfile Template(AtlasSite site)=>site.majorFuelDepot?expansion.mine:Template(site.scale,site.livelihood,site.natureCell);
         public void Validate()
         {
             if(!routeRules||!lakeIce)throw new InvalidOperationException("缺少线路阻断规则或冰湖材质，请更新地区远征配置。");routeRules.Validate();
@@ -63,6 +65,7 @@ namespace Snowrail.Map.Regions
             if(!glacier)throw new InvalidOperationException("缺少山地冰川露面配置。");glacier.Validate();
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
             if(!overpasses)throw new InvalidOperationException("缺少高低铁路跨线桥配置。");overpasses.Validate();
+            if(!expansion)throw new InvalidOperationException("缺少新增村镇与大矿场配置。");expansion.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
             if(!linePoles)throw new InvalidOperationException("缺少沿轨通信杆配置。");linePoles.Validate();
             if(!fallout)throw new InvalidOperationException("缺少战后污染配置。");fallout.Validate();
