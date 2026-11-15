@@ -12,6 +12,18 @@ namespace Snowrail.Map.Regions
             return (choice+1)+"号 · "+name;
         }
         public static Arm[] Arms(RegionAtlasPlan plan,AtlasTurnout turnout){
+            // Graph exits depend on the incoming line. Unnumbered arrows indicate geometry only.
+            if(!string.IsNullOrEmpty(turnout.nodeId)){
+                var network=plan.railNetwork;
+                return network.edges.Where(e=>e.fromNodeId==turnout.nodeId||e.toNodeId==turnout.nodeId)
+                    .OrderBy(e=>e.id,StringComparer.Ordinal).Select(e=>{
+                        bool forward=e.fromNodeId==turnout.nodeId;float length=RegionAtlasPlan.Length(e.points);
+                        float distance=Mathf.Min(length*.5f,AtlasNetworkJunctions.Cut(network,turnout.nodeId)+4);
+                        var target=AtlasRailGeometry.At(e.points,forward?distance:length-distance);
+                        var direction=target-turnout.split;direction.y=0;
+                        return new Arm{choices=Array.Empty<int>(),direction=direction.normalized};
+                    }).Where(a=>a.direction.sqrMagnitude>.1f).ToArray();
+            }
             var leg=plan.legs[turnout.legIndex];var groups=new List<(Vector3 target,List<int> choices)>();
             for(int choice=0;choice<3;choice++){
                 var line=leg.Branch(choice);var start=AtlasRailGeometry.At(line,turnout.sharedApproach);

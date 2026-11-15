@@ -27,7 +27,7 @@ namespace Snowrail.Map.Regions
             bool Ground(Vector3 pos,out Vector3 ground,out int region,out RegionCell cell){
                 ground=pos;cell=null;if(!plan.Coordinates(pos,out region,out int c,out int r)||plan.InRailGap(pos)||!ClearRail(pos))return false;
                 int id=(plan.regions[region].z*plan.cellRows+r)*plan.cellColumns*plan.regionColumns+plan.regions[region].x*plan.cellColumns+c;
-                if(reserved.Contains(id))return false;
+                if(reserved.Contains(id)||plan.turnouts.Any(t=>Flat(t.position,pos)<1.5f)||AtlasTunnels.Cap(plan,region,c,r)!=null)return false;
                 cell=field.Sample(region,c,r);ground.y=cell.groundHeight;
                 return !cell.water&&!cell.tree&&!cell.sanctuaryRoad&&!cell.sanctuaryRidge&&string.IsNullOrEmpty(cell.siteId)&&string.IsNullOrEmpty(cell.traceId)&&
                     string.IsNullOrEmpty(cell.impactId)&&string.IsNullOrEmpty(cell.reportId)&&string.IsNullOrEmpty(cell.sanctuaryId)&&string.IsNullOrEmpty(cell.routeDamageId);

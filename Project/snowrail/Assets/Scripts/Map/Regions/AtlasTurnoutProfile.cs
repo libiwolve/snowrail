@@ -25,7 +25,7 @@ namespace Snowrail.Map.Regions
     }
     [Serializable] public sealed class AtlasTurnout
     {
-        public string id;public int legIndex,regionIndex,centerCell;
+        public string id,nodeId;public int legIndex,regionIndex,centerCell;
         public Vector3 split,position;public float yaw,sharedApproach;
     }
 }

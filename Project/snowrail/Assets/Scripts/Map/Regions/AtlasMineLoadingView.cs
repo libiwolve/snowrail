@@ -1,12 +1,15 @@
 using UnityEngine;
+using System.Linq;
 namespace Snowrail.Map.Regions
 {
     public static class AtlasMineLoadingView
     {
+        public static bool HasNetworkStand(RegionAtlasPlan plan,AtlasMineSiding siding)=>
+            plan.UsesRailNetwork&&plan.turnouts.Any(t=>!string.IsNullOrEmpty(t.nodeId)&&Vector3.Distance(t.split,siding.points[0])<.05f);
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root){
             if(plan.mineSidings==null)return;
             foreach(var s in plan.mineSidings){
-                if(plan.Coordinates(s.switchStand,out int ri,out _,out _)&&ri==index&&profile.turnouts.enabledLayer){
+                if(plan.Coordinates(s.switchStand,out int ri,out _,out _)&&ri==index&&profile.turnouts.enabledLayer&&!HasNetworkStand(plan,s)){
                     var stand=Object.Instantiate(profile.turnouts.stand,root);stand.name="矿场支线 · 手扳道岔";
                     stand.transform.SetPositionAndRotation(s.switchStand,Quaternion.Euler(0,s.standYaw,0));
                 }
