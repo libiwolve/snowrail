@@ -18,6 +18,9 @@ namespace Snowrail.Map.Regions
         public float fromArc,toArc;
         // World truth, not player knowledge. A separate observation system must reveal this.
         public bool potentiallyFatal;
+        // Non-nuclear hazards store local origin; nuclear placement remains owned by sourceId's impact.
+        public Vector3 position,uphillSource;
+        public int regionIndex,natureCell;
     }
     [Serializable] public sealed class AtlasRailDemand
     {

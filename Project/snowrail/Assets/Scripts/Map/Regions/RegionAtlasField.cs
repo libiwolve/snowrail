@@ -55,7 +55,7 @@ namespace Snowrail.Map.Regions
                     height=Mathf.Lerp(Mathf.Min(height,section.surface+.12f),height,t);
                 }
             }else height=source.lake?source.lakeSurface:section.surface;
-            bool gap=plan.InRailGap(p);if(gap){height-=4;water=false;}
+            bool gap=plan.InRailGap(p);if(gap&&!plan.UsesRailNetwork){height-=4;water=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
             int globalCell=gr*plan.regionColumns*plan.cellColumns+gc;string traceId="";
             string routeDamageId="";
