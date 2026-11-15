@@ -7,14 +7,18 @@ namespace Snowrail.Map.Regions
     public static class AtlasTracePlanner
     {
         public static void Populate(RegionAtlasPlan plan,RegionAtlasProfile profile)
+            =>Populate(plan,profile,false);
+        public static void PopulateAfterFixedPlaces(RegionAtlasPlan plan,RegionAtlasProfile profile)
+            =>Populate(plan,profile,true);
+        static void Populate(RegionAtlasPlan plan,RegionAtlasProfile profile,bool afterFixedPlaces)
         {
             var settings=profile.traces;if(!settings.enabled){plan.traces=Array.Empty<AtlasTrace>();return;}
-            var field=new RegionAtlasField(plan,profile);var result=new List<AtlasTrace>();
+            var field=new RegionAtlasField(plan,profile);var result=afterFixedPlaces?plan.traces.ToList():new List<AtlasTrace>();
             foreach(bool remaining in new[]{false,true})
             foreach(var region in plan.regions)
             {
                 int placed=result.Count(t=>t.regionIndex==region.index);
-                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
+                var rules=settings.rules.Where(r=>r.condition!=AtlasTraceCondition.FreightTerminus&&r.afterFixedPlaces==afterFixedPlaces&&r.useRemainingSpace==remaining).OrderByDescending(r=>r.priority).ThenBy(r=>Random(plan.seed,region.index,Salt(r.id))).ToArray();
                 foreach(var rule in rules)
                 {
                     int taken=0;int salt=Salt(rule.id);
@@ -68,7 +72,8 @@ namespace Snowrail.Map.Regions
                         result.Add(new AtlasTrace{id="trace-"+rule.id+"-"+c.id,ruleId=rule.id,name=rule.displayName,scenario=rule.scenario,
                             explorationHooks=(string[])rule.explorationHooks.Clone(),relatedSiteId=settlement.id,regionIndex=region.index,natureCell=c.id,
                             position=new Vector3(c.position.x,y,c.position.z),radius=rule.radius,variant=seed%rule.variants.Length,contentSeed=seed,
-                            yaw=rule.condition==AtlasTraceCondition.RiverConfluence?Quaternion.LookRotation(plan.nature.cells[waterSource].position-c.position).eulerAngles.y:Random(plan.seed,c.id,salt+27)*360,
+                            yaw=rule.faceUphillSource&&upslope!=c.id?Quaternion.LookRotation(plan.nature.cells[upslope].position-c.position).eulerAngles.y:
+                                rule.condition==AtlasTraceCondition.RiverConfluence?Quaternion.LookRotation(plan.nature.cells[waterSource].position-c.position).eulerAngles.y:Random(plan.seed,c.id,salt+27)*360,
                             tributarySourceCells=tributaries,railDistance=rail,settlementDistance=siteDistance,uphillRelief=high,
                             altitude=c.bed,slope=c.slope,waterDistance=c.waterDistance,resourceSourceCell=resourceSource,waterSourceCell=waterSource,uphillSourceCell=upslope,footprintCells=footprint});
                         placed++;taken++;

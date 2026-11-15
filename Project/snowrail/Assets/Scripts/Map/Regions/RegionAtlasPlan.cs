@@ -153,6 +153,7 @@ namespace Snowrail.Map.Regions
             plan.routeDamage=AtlasRouteDamagePlanner.Select(plan);
             plan.reports=AtlasReportPlanner.Select(plan,p);
             AtlasFreightRemainsPlanner.Populate(plan,p);
+            AtlasTracePlanner.PopulateAfterFixedPlaces(plan,p);
             plan.settlementEdges=AtlasSettlementEdges.Select(plan,p);
             // Grade unoccupied station margins after all fixed supports have been chosen.
             plan.stationShoulderRelief=p.nature.stationShoulderRelief;

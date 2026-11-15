@@ -11,9 +11,11 @@ namespace Snowrail.Map.Regions
         [Tooltip("给探险地图的候选主题，不承诺物资、敌人、幸存者或任务。")]
         public string[] explorationHooks=Array.Empty<string>();
         public AtlasTraceCondition condition;
+        [Tooltip("模型正前方朝向记录的上坡来源，仅用于需要指向山坡的现场。")] public bool faceUphillSource;
         [Range(0,1)] public float minimumForest=.2f;
         [Tooltip("稀少条件可优先选址，仍须满足全部条件和间距。")] public int priority;
         [Tooltip("各区常规遗迹选完后，仅使用余下的间距与数量预算。")] public bool useRemainingSpace;
+        [Tooltip("地标、军事线路和尽头货场定址后再填剩余空间，不挤掉既有地点。")] public bool afterFixedPlaces;
         public GameObject[] variants=Array.Empty<GameObject>();
         [Min(1)] public float radius=4;
         public Vector2 railDistance=new Vector2(8,55), settlementDistance=new Vector2(25,150);
