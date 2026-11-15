@@ -48,6 +48,7 @@ namespace Snowrail.ArtTools.Regions
             foreach(var module in p.sanctuary.farm.modules)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(module.prefab));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.impact)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.reports)).ToString();
+            inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.reports));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.routeDamage));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.routeDamage)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.forest)).ToString();
@@ -118,6 +119,7 @@ namespace Snowrail.ArtTools.Regions
             if(FisheryYardArt.Capturing){FisheryYardCapture.Capture(world,plan,camera);return;}
             if(SanctuaryCropArt.Capturing){SanctuaryCropCapture.Capture(world,plan,camera);return;}
             if(GaugeStationArt.Capturing){GaugeStationCapture.Capture(world,plan,camera);return;}
+            if(MaintenanceShelterArt.Capturing){MaintenanceShelterCapture.Capture(world,plan,camera);return;}
             if(LinePoleCapture.OnlyPoles){LinePoleCapture.After(world,plan,camera);return;}
             if(FalloutCapture.OnlyFallout){FalloutCapture.Capture(world,plan,camera);return;}
             if(SuspendedFisheryArt.OnlySupply){SuspendedFisheryArt.Capture(world,plan,camera);return;}
