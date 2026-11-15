@@ -27,6 +27,7 @@ namespace Snowrail.Map.Regions
         public AtlasOverpassProfile overpasses;
         public AtlasSettlementExpansionProfile expansion;
         public AtlasFishTradeProfile fishTrade;
+        public AtlasCommodityTradeProfile commodityTrade;
         public AtlasMineSidingProfile mineSiding;
         public AtlasIceFishProfile iceFish;
         public AtlasTurnoutProfile turnouts;
@@ -56,6 +57,10 @@ namespace Snowrail.Map.Regions
                 if(!fishTrade)throw new InvalidOperationException("Saved fish trade site is missing its visual profile.");
                 yield return fishTrade.Module(site);
             }
+            if(site.commodityTrade!=null&&!string.IsNullOrEmpty(site.commodityTrade.commodity)){
+                if(!commodityTrade)throw new InvalidOperationException("保存的资源收购点缺少外观配置。");
+                yield return commodityTrade.Module(site.commodityTrade);
+            }
         }
         public void Validate()
         {
@@ -77,6 +82,7 @@ namespace Snowrail.Map.Regions
             if(!overpasses)throw new InvalidOperationException("缺少高低铁路跨线桥配置。");overpasses.Validate();
             if(!expansion)throw new InvalidOperationException("缺少新增村镇与大矿场配置。");expansion.Validate();
             if(!fishTrade)throw new InvalidOperationException("Missing fish trade profile.");fishTrade.Validate();
+            if(!commodityTrade)throw new InvalidOperationException("缺少资源收购点配置。");commodityTrade.Validate();
             if(!mineSiding)throw new InvalidOperationException("缺少矿场运输支线配置。");mineSiding.Validate();
             if(!iceFish)throw new InvalidOperationException("缺少冰岸捕鱼配置。");iceFish.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();

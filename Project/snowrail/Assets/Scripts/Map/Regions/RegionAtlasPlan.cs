@@ -20,6 +20,7 @@ namespace Snowrail.Map.Regions
         public int coalSourceCount;
         public string fishTradeRole,tradePartnerId;public Vector3 tradeOffset;public float tradeYaw;
         public int[] fishHaulCells;
+        public AtlasCommodityTrade commodityTrade;
         public int supplementalRailLine=-1;
     }
     [Serializable] public sealed class AtlasLeg
@@ -185,6 +186,7 @@ namespace Snowrail.Map.Regions
                 plan.windEdge=JsonUtility.FromJson<AtlasWindEdgeRule>(JsonUtility.ToJson(p.forest.windEdge.rule));
             }
             plan.iceFishing=AtlasIceFishPlanner.Select(plan,p);
+            AtlasCommodityTradePlanner.Populate(plan,p);
             AtlasTracePlanner.PopulateAfterSettlements(plan,p);
             return plan;
         }
