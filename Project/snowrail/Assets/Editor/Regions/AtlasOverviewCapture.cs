@@ -8,15 +8,25 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class AtlasOverviewCapture
     {
+        [UnityEditor.MenuItem("Snowrail/沙盘/制作工具/拍摄当前全图")]
+        public static void CaptureCurrent(){
+            if(Application.isPlaying)throw new System.InvalidOperationException("请先退出运行。");
+            if(!Application.isBatchMode&&!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim());
+            var world=Object.FindObjectOfType<RegionAtlasWorld>();Capture(world,JsonUtility.FromJson<RegionAtlasPlan>(world.document.text),Camera.main);
+        }
         public static void CaptureLatest(){
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt").Trim());
             var world=Object.FindObjectOfType<RegionAtlasWorld>();Capture(world,JsonUtility.FromJson<RegionAtlasPlan>(world.document.text),Camera.main);
         }
         internal static void Capture(RegionAtlasWorld world,RegionAtlasPlan plan,Camera camera){
-            world.persist=false;world.Initialize();camera.cullingMask&=~(1<<31);
+            bool persist=world.persist;world.persist=false;
+            var position=camera.transform.position;var rotation=camera.transform.rotation;
+            bool ortho=camera.orthographic;float size=camera.orthographicSize,aspect=camera.aspect,near=camera.nearClipPlane,far=camera.farClipPlane;int mask=camera.cullingMask;
             string folder="../../美术/地区远征-当前全图/"+plan.worldId;Directory.CreateDirectory(folder);
             var temp=new List<GameObject>();
             try{
+                world.Initialize();camera.cullingMask&=~(1<<31);
                 foreach(var r in plan.regions){
                     if(world.initialRegions.Any(v=>v.index==r.index))continue;
                     var root=new GameObject("全图临时取景 "+r.id);temp.Add(root);
@@ -38,10 +48,18 @@ namespace Snowrail.ArtTools.Regions
                 camera.orthographicSize=Mathf.Max((maxZ-minZ)*.5f*.866f+30,(maxX-minX)*.5f/camera.aspect)*1.04f;
                 camera.transform.position=center+new Vector3(0,900,-520);camera.transform.LookAt(center);
                 Shot(camera,folder+"/03-开局四区俯视.png");
+                foreach(var landmark in plan.impacts){RegionSceneCapture.Frame(camera,landmark.position,45);Shot(camera,folder+"/04-军事遗址区域.png");}
+                foreach(var spring in plan.springs){
+                    foreach(var steam in Object.FindObjectsOfType<ParticleSystem>().Where(s=>s.name.StartsWith("大温泉"))){steam.Simulate(3.5f,false,true);steam.Pause();}
+                    RegionSceneCapture.Frame(camera,spring.position,45);Shot(camera,folder+"/05-温泉区域.png");
+                }
                 File.WriteAllText(folder+"/result.txt",plan.worldId+"\n16 actual regions, static editor capture; fog hidden, no enlarged icons or labels. No saved scene/camera/journey changes.\nSites="+plan.sites.Length+" Traces="+plan.traces.Length+" ResidentLimitUnchanged=true");
                 Debug.Log("ATLAS_OVERVIEW_PASS "+folder);
             }finally{foreach(var root in temp){foreach(var owner in root.GetComponentsInChildren<AtlasGeneratedMeshOwner>()){
-                owner.transient=false;Object.DestroyImmediate(owner.GetComponent<MeshFilter>().sharedMesh);}Object.DestroyImmediate(root);}}
+                owner.transient=false;Object.DestroyImmediate(owner.GetComponent<MeshFilter>().sharedMesh);}Object.DestroyImmediate(root);}
+                camera.cullingMask=mask;camera.orthographic=ortho;camera.orthographicSize=size;camera.aspect=aspect;camera.nearClipPlane=near;camera.farClipPlane=far;
+                camera.transform.SetPositionAndRotation(position,rotation);world.persist=persist;
+            }
         }
         static void Shot(Camera camera,string path){
             var rt=RenderTexture.GetTemporary(3840,2160,24,RenderTextureFormat.ARGB32);var previous=camera.targetTexture;var active=RenderTexture.active;var rect=camera.rect;
