@@ -19,6 +19,7 @@ namespace Snowrail.Map.Regions
                 AtlasSpring winner=null;float best=float.NegativeInfinity;
                 foreach(var cell in plan.nature.cells){
                     if(!cell.lake||cell.ice<2)continue;
+                    if(!config.requireWindowView&&!cell.neighbours.Any(n=>!plan.nature.cells[n].Wet))continue;
                     var focus=cell.position;focus.y=cell.lakeSurface;
                     if(!plan.Coordinates(focus,out int ri,out int col,out int row))continue;
                     if(col<config.thawRadius/plan.hexRadius||row<config.thawRadius/plan.hexRadius||
@@ -28,7 +29,7 @@ namespace Snowrail.Map.Regions
                         var point=line[step];var forward=(line[step+1]-line[step-1]).normalized;
                         float dist=Vector3.Distance(point,focus);if(dist<config.thawRadius||dist>config.windowRange)continue;
                         RegionAtlasView.WindowPose(point,Quaternion.LookRotation(forward),out var eye,out var look);
-                        var ray=focus-eye;float facing=Vector3.Dot(look,ray.normalized);if(facing<.88f||ray.y>-.6f)continue;
+                        var ray=focus-eye;float facing=Vector3.Dot(look,ray.normalized);if(config.requireWindowView&&(facing<.88f||ray.y>-.6f))continue;
                         if(footprint==null)footprint=FrozenPatch();
                         if(footprint.Length<12)continue;
                         if(probes==null){
@@ -38,7 +39,7 @@ namespace Snowrail.Map.Regions
                                 return plan.CellPosition(ri,id%width%plan.cellColumns,id/width%plan.cellRows,focus.y);
                             }).ToArray();
                         }
-                        float score=sight.Score(line,step,probes)*Mathf.Min(footprint.Length,65);
+                        float score=(config.requireWindowView?sight.Score(line,step,probes):1f/(8+dist))*Mathf.Min(footprint.Length,65);
                         if(score<=0||score<=best)continue;
                         best=score;winner=new AtlasSpring{id="great-spring-"+cell.id,sourceCell=cell.id,regionIndex=ri,
                             centerCell=Global(col,row),position=focus,railPoint=point,railForward=forward,waterCells=footprint};
@@ -63,7 +64,7 @@ namespace Snowrail.Map.Regions
                 }
                 if(winner!=null)return new[]{winner};
             }
-            // Some seeds legitimately have no track-visible frozen lake.
+            // Some seeds legitimately have no lake satisfying the selected placement policy.
             return Array.Empty<AtlasSpring>();
         }
     }

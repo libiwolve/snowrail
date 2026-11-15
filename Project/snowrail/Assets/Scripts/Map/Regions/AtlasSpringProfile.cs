@@ -8,6 +8,8 @@ namespace Snowrail.Map.Regions
     {
         [Tooltip("在已有冰湖上指定一处局部地热；不改变水源、流量或铁路。")]
         public bool enabledLayer=true;
+        [Tooltip("开启时要求正向车窗连续看见水面；关闭时按沿途湖岸选址，允许作为离轨发现地标。")]
+        public bool requireWindowView=true;
         [Min(3)] public float thawRadius=8;
         [Min(12)] public float windowRange=48;
         [Range(0.03f,.8f)] public float steamOpacity=.32f;

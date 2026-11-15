@@ -50,6 +50,7 @@ namespace Snowrail.ArtTools.Regions
                     notes.Add($"{site.name} {site.id} region={site.regionIndex} water={site.waterSource} waterDistance={AtlasTracePlanner.Horizontal(site.position,plan.nature.cells[site.waterSource].position):F1} sources={site.resourceSources.Length}");
                     File.WriteAllText(folder+"/"+site.id+".json",bundle.ToJson(true));
                 }
+                WatershedSpringStudy.Capture(world,folder,camera);
                 File.WriteAllLines(folder+"/result.txt",notes);Debug.Log("WATERSHED_JOURNEY_STUDY "+string.Join("; ",notes));
                 foreach(var yard in plan.traces.Where(t=>t.ruleId=="coal-town-yard")){
                     var owner=plan.sites.Single(s=>s.id==yard.relatedSiteId);var spur=plan.mineSidings.Single(s=>s.siteId==owner.id);
