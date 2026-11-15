@@ -58,14 +58,7 @@ namespace Snowrail.Map.Regions
                 float endHeight=patch.First(k=>k.Value.hex==road.Last()).Value.old;
                 var heights=new Dictionary<int,float>();float maxEdit=0;
                 foreach(var k in patch){int radius=Radius(k.Value.hex);float original=k.Value.old,y=original;
-                    float crest=cfg.terraceRings+3;
-                    // Inherited mountain relief and broad deterministic variation break the artificial concentric terraces.
-                    float variation=(Mathf.PerlinNoise(k.Value.p.x*.13f+plan.seed%97,k.Value.p.z*.13f)-.5f)*2*cfg.ridgeVariation;
-                    float peak=Mathf.Min(floor+cfg.ridgeRise+variation+Mathf.Max(0,original-floor)*.2f,original+cfg.maximumEarthwork);
-                    peak=Mathf.Max(floor+cfg.ridgeRise-2,peak);
-                    if(radius<=cfg.terraceRings)y=floor;
-                    else if(radius<=crest)y=Mathf.Max(original,Mathf.Lerp(floor,peak,(radius-cfg.terraceRings)/(crest-cfg.terraceRings)));
-                    else y=Mathf.Lerp(Mathf.Max(original,peak),original,(radius-crest)/(cfg.outerRings-crest));
+                    y=AtlasSanctuaryRidge.Height(plan,cfg,center,k.Value.p,radius,floor,original);
                     if(roadSet.Contains(k.Value.hex))y=Mathf.Lerp(floor,endHeight,Mathf.Clamp01((radius-cfg.terraceRings)/(float)(cfg.outerRings-cfg.terraceRings)));
                     heights[k.Key]=y;maxEdit=Mathf.Max(maxEdit,Mathf.Abs(y-original));
                 }

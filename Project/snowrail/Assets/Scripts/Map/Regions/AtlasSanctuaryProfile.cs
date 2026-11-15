@@ -21,6 +21,8 @@ namespace Snowrail.Map.Regions
         [Range(9,16)] public int outerRings=12;
         [Min(3)] public float ridgeRise=8,maximumEarthwork=10;
         [Range(0,3)] public float ridgeVariation=2;
+        [Tooltip("沿不同方位向外延伸山肩，保留内侧陡坡、六边台地与原窄口；0保留旧等距围山。")]
+        [Range(0,1)] public float ridgeStagger=0;
         [Header("外山坡：将围山接入原地形，不改变农区与窄口")]
         [Range(0,6)] public float outerSlopeRise=0;
         [Range(2,10)] public int outerSlopeRings=6;
@@ -31,6 +33,7 @@ namespace Snowrail.Map.Regions
         public Material path,soil;
         public void Validate(){
             if(!enabledLayer)return;
+            if(float.IsNaN(ridgeStagger)||ridgeStagger<0||ridgeStagger>1)throw new InvalidOperationException("桃花源山脊错位量无效。");
             if(float.IsNaN(maximumRailDistance)||float.IsInfinity(maximumRailDistance)||maximumRailDistance<minimumRailDistance||outerSlopeRise<0||outerSlopeRise>6||outerSlopeRings<2||outerSlopeRings>10||basinFloorInset<0||maximumInteriorRelief<1||!farm||!path||!soil||outerRings<terraceRings+4||minimumRailDistance<30||maximumWaterDistance<10||ridgeRise<3||maximumEarthwork<ridgeRise||sunlightDirection.y<=0)
                 throw new InvalidOperationException("桃花源缺少农区/地表配置，或盆地参数无效。");farm.Validate();
         }
