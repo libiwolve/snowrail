@@ -14,6 +14,10 @@ namespace Snowrail.ArtTools.Regions
         static bool edgeReview;
         public static void Edges(){edgeReview=true;try{Latest();}finally{edgeReview=false;}}
         public static void Build(){OnlyLater=true;try{RegionAtlasScene.Build();}finally{OnlyLater=false;}}
+        public static void Watershed(){
+            EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/WatershedStudy/latest.txt").Trim());
+            Capture(Object.FindObjectOfType<RegionAtlasWorld>(),Camera.main);
+        }
         public static void Latest(){
             EditorSceneManager.OpenScene(File.ReadAllText(RegionAtlasScene.Local+"/latest.txt"));
             Capture(Object.FindObjectOfType<RegionAtlasWorld>(),Camera.main);
@@ -77,6 +81,7 @@ namespace Snowrail.ArtTools.Regions
                     Prepare(source.position);
                     plan.Coordinates(source.position,out int ri,out _,out _);
                     var accents=fields[ri].cells.Where(c=>AtlasScreeView.At(plan,world.profile,fields[ri],field,c)).ToArray();
+                    if(accents.Length==0){notes.Add("scree candidate has no eligible fine cells; no scree closeup");File.WriteAllLines(folder+"/result.txt",notes);return;}
                     var selected=accents.OrderBy(c=>(plan.CellPosition(ri,c.column,c.row,c.height)-source.position).sqrMagnitude).First();
                     var focus=plan.CellPosition(ri,selected.column,selected.row,selected.height);
                     var parts=roots.Values.Concat(world.initialRegions.Select(b=>b.visual)).SelectMany(r=>r.GetComponentsInChildren<Transform>()).Where(t=>t.name.StartsWith("碎石坡")).ToArray();

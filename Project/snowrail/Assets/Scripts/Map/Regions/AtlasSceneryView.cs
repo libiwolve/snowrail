@@ -27,7 +27,10 @@ namespace Snowrail.Map.Regions
                     if(next.water&&next.river&&Mathf.Abs(next.height-cell.height)<=plan.hexRadius*1.2f)return AtlasAccent.RiverGravel;
                 }
             }
-            return draw<s.ridgeChance&&source.slope>=s.ridgeSlope?AtlasAccent.RidgeStone:AtlasAccent.None;
+            if(draw>=s.ridgeChance||source.slope<s.ridgeSlope)return AtlasAccent.None;
+            if(s.ridgeClusters&&(Mathf.PerlinNoise(p.x/s.ridgeClusterSize+plan.seed%997+53,p.z/s.ridgeClusterSize+79)<s.ridgeClusterThreshold||
+                AtlasGlacierView.At(plan,profile,data,field,cell)))return AtlasAccent.None;
+            return AtlasAccent.RidgeStone;
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root){
             if(!profile.scenery.showAccents||plan.regions[data.index].landscapeFacts==null)return;

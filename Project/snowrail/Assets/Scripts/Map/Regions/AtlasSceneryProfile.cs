@@ -13,6 +13,10 @@ namespace Snowrail.Map.Regions
         public bool showAccents=true;
         [Range(0,1)] public float lakeChance=.018f,bankChance=.055f,ridgeChance=.006f;
         [Min(0)] public float ridgeSlope=.55f;
+        [Header("坡地露岩按斑块聚集；只影响可选装饰")]
+        public bool ridgeClusters=false;
+        [Min(4)] public float ridgeClusterSize=24;
+        [Range(.2f,.8f)] public float ridgeClusterThreshold=.55f;
         public Material iceEdge,exposedRock;
         [Header("冻结湖面上的静态风积雪（世界距离，不影响冰况）")]
         public bool lakeSnowBands=true;
@@ -41,6 +45,7 @@ namespace Snowrail.Map.Regions
         public void Validate(int biomes){
             if(lakeShare<=0||lakeShare>1||wideReachShare<=0||wideReachShare>1||woodlandShare<=0||woodlandShare>1||
                 highRelief<=0||wideRiverRadius<=0||woodlandBiomes==null||Array.Exists(woodlandBiomes,i=>i<0||i>=biomes)||
+                ridgeClusters&&(ridgeClusterSize<4||ridgeClusterThreshold<.2f||ridgeClusterThreshold>.8f)||
                 lakeChance<0||lakeChance>1||bankChance<0||bankChance>1||ridgeChance<0||ridgeChance>1||ridgeSlope<0||
                 lakeShoreSnowWidth<0||lakeShoreSnowWidth>1||
                 lakeSnowBands&&(snowBandLength<1||snowBandWidth<1||snowThreshold<.2f||snowThreshold>.8f)||
