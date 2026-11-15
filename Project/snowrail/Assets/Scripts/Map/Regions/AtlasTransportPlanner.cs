@@ -142,7 +142,12 @@ namespace Snowrail.Map.Regions
             }
             return true;
         }
-        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default,float avoidanceCost=3,HashSet<int> industrialArea=null,Rect? district=null)
+        // Network planning uses the same terrain costs and settlement clearance as existing routes.
+        // Unrounded controls let the network explicitly merge shared tracks before drawing curves.
+        public static Vector3[] NetworkConnection(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to)
+            =>Path(plan,rules,from,to,null,round:false);
+
+        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default,float avoidanceCost=3,HashSet<int> industrialArea=null,Rect? district=null,bool round=true)
         {
             // Station and junction headings belong to the route, not just the rendered track.
             // Reserve short tangent leads so two independent searches cannot turn back at a through stop.
@@ -171,6 +176,7 @@ namespace Snowrail.Map.Regions
             points.Reverse();points[0]=from;if(points.Count==1)points.Add(to);else points[points.Count-1]=to;
             if(fromHeading.sqrMagnitude>.5f)points.Insert(0,originalFrom);
             if(toHeading.sqrMagnitude>.5f)points.Add(originalTo);
+            if(!round)return points.ToArray();
             foreach(float cut in new[]{16f,2f,.5f,0f}){
                 var rounded=AtlasRailGeometry.RoundLimited(cut,points.ToArray());
                 if(Enumerable.Range(1,rounded.Length-1).All(i=>ClearsSettlements(plan,rounded[i-1],rounded[i])))return rounded;
