@@ -50,13 +50,31 @@ namespace Snowrail.Map.Regions
                     }if(found!=null)break;}
                     if(found!=null)break;
                 }
+                // If the normal lateral offsets are taken by the line or station, search real dry hexes
+                // within reading distance, first on the approach and then on its incoming connector.
+                if(found==null){
+                    foreach(float before in new[]{12f,18f,24f}){
+                        found=FindOnBank(plan,field,cfg,leg,li,branch,AtlasRailGeometry.At(leg.approach,Mathf.Max(0,length-before)),false,true);
+                        if(found!=null)break;
+                    }
+                    if(found==null&&li>0){
+                        var line=plan.legs[li-1].connector;float total=RegionAtlasPlan.Length(line);
+                        for(float back=cfg.readDistance*.5f;back<=Mathf.Min(total,4*cfg.readDistance);back+=cfg.readDistance*.5f){
+                            found=FindOnBank(plan,field,cfg,leg,li,branch,AtlasRailGeometry.At(line,total-back),false,true);
+                            if(found!=null)break;
+                        }
+                    }
+                }
                 if(found!=null)result.Add(found);
             }
             return result.ToArray();
         }
         // Search original hexes alongside the departure track, without claiming the city's footprint.
         static AtlasReport SmallRecord(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int legIndex,int branch,float arc,bool military){
-            var at=AtlasRailGeometry.At(leg.approach,arc);
+            return FindOnBank(plan,field,cfg,leg,legIndex,branch,AtlasRailGeometry.At(leg.approach,arc),military,false);
+        }
+        static AtlasReport FindOnBank(RegionAtlasPlan plan,RegionAtlasField field,AtlasReportProfile cfg,AtlasLeg leg,int legIndex,int branch,Vector3 at,bool military,bool shelter){
+            float radius=shelter?cfg.footprintRadius:cfg.boardRadius;
             if(!plan.Coordinates(at,out int ri,out int cc,out int rr))return null;
             var candidates=new List<(AtlasReport report,float score)>();
             int span=Mathf.CeilToInt(cfg.readDistance/plan.hexRadius)+1;
@@ -65,9 +83,9 @@ namespace Snowrail.Map.Regions
                 if(!plan.Coordinates(p,out int owner,out int col,out int row)||owner!=ri)continue;
                 float dist=AtlasTracePlanner.Horizontal(at,p);if(dist>cfg.readDistance||dist<3)continue;
                 var ids=new List<int>();float lo=float.PositiveInfinity,hi=float.NegativeInfinity;bool ok=true;
-                int reach=Mathf.CeilToInt(cfg.boardRadius/plan.hexRadius)+2;
+                int reach=Mathf.CeilToInt(radius/plan.hexRadius)+2;
                 for(int dz=-reach;dz<=reach&&ok;dz++)for(int dx=-reach;dx<=reach;dx++){
-                    var q=plan.CellPosition(ri,col+dx,row+dz,0);if(AtlasTracePlanner.Horizontal(p,q)>cfg.boardRadius+plan.hexRadius)continue;
+                    var q=plan.CellPosition(ri,col+dx,row+dz,0);if(AtlasTracePlanner.Horizontal(p,q)>radius+plan.hexRadius)continue;
                     if(!plan.Coordinates(q,out int qi,out int qc,out int qr)||qi!=ri||field.RailDistance(q)<2.8f||plan.InRailGap(q)){ok=false;break;}
                     var c=field.Sample(qi,qc,qr);
                     if(c.water||!string.IsNullOrEmpty(c.siteId)||!string.IsNullOrEmpty(c.traceId)||!string.IsNullOrEmpty(c.impactId)||!string.IsNullOrEmpty(c.sanctuaryId)){ok=false;break;}
@@ -77,8 +95,8 @@ namespace Snowrail.Map.Regions
                 if(!ok||ids.Count==0||hi-lo>1.1f)continue;
                 p.y=(lo+hi)*.5f;if(Vector3.Distance(at,p)>cfg.readDistance)continue;
                 var look=at-p;look.y=0;
-                candidates.Add((new AtlasReport{id=(military?"dispatch-copy-":"departure-board-")+leg.id,siteId=leg.startSiteId,source=military?"旧铁路电话箱 · 末班车退行抄件":"出发站 · 巡道班交接簿",
-                    departureBoard=!military,dispatchCabinet=military,legIndex=legIndex,choice=branch,regionIndex=ri,centerCell=CellId(col,row),position=p,railPosition=at,
+                candidates.Add((new AtlasReport{id=(shelter?"route-report-":military?"dispatch-copy-":"departure-board-")+leg.id,siteId=leg.startSiteId,source=shelter?"旧养路班记录":military?"旧铁路电话箱 · 末班车退行抄件":"出发站 · 巡道班交接簿",
+                    departureBoard=!military&&!shelter,dispatchCabinet=military,legIndex=legIndex,choice=branch,regionIndex=ri,centerCell=CellId(col,row),position=p,railPosition=at,
                     yaw=Quaternion.LookRotation(look).eulerAngles.y,footprint=ids.OrderBy(i=>i).ToArray()},dist+2*(hi-lo)));
             }
             return candidates.OrderBy(c=>c.score).ThenBy(c=>c.report.centerCell).Select(c=>c.report).FirstOrDefault();

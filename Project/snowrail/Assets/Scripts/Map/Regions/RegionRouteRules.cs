@@ -11,7 +11,16 @@ namespace Snowrail.Map.Regions
         [Min(6)] public float gapLength=14;
         [Min(4)] public float stopBeforeGap=8;
         [Min(16)] public float retreatClearance=24;
-        public void Validate(){if(blockedNorthBlocks==null||blockedSouthBlocks==null||breakFraction<.65f||breakFraction>.95f||gapLength<6||stopBeforeGap<4||retreatClearance<16)
+        [Header("铁路进出站方向")]
+        [Tooltip("站口与枢纽保留的切向引线长度，避免独立寻路在通过站口原路掉头。")]
+        [Range(2,8)] public float stationLeadLength=4;
+        [Tooltip("寻路接近引线时的最小方向点积；越大越要求顺向进出。")]
+        [Range(0,.8f)] public float minimumHeadingDot=.25f;
+        [Tooltip("通过站口或连接线接头的平面折角超过此阈值时，局部重新进站。")]
+        [Range(100,175)] public float reversalAngle=145;
+        [Tooltip("沿原线路行进约此距离后接回原走廊。")]
+        [Range(16,60)] public float localRejoinDistance=28;
+        public void Validate(){if(blockedNorthBlocks==null||blockedSouthBlocks==null||breakFraction<.65f||breakFraction>.95f||gapLength<6||stopBeforeGap<4||retreatClearance<16||stationLeadLength<2||stationLeadLength>8||minimumHeadingDot<0||minimumHeadingDot>.8f||reversalAngle<100||reversalAngle>175||localRejoinDistance<16||localRejoinDistance>60)
             throw new InvalidOperationException("线路阻断配置缺失或越界。");
             foreach(int i in blockedNorthBlocks)if(Array.IndexOf(blockedSouthBlocks,i)>=0)throw new InvalidOperationException("同一宏区必须至少保留一条远征通路。");}
     }

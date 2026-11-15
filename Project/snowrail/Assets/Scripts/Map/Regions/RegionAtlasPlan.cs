@@ -42,6 +42,7 @@ namespace Snowrail.Map.Regions
         // Unity may construct missing nested records on old JSON; the explicit revision preserves old worlds.
         public float ForestPatchFactor(Vector3 position,int biome)=>forestPatchRevision>0&&forestPatches!=null?forestPatches.Factor(seed,position,biome):1;
         public float railCutClearance,railBedHalfWidth;
+        public int railRibbonRevision;
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
         public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
@@ -156,6 +157,7 @@ namespace Snowrail.Map.Regions
             // Grade unoccupied station margins after all fixed supports have been chosen.
             plan.stationShoulderRelief=p.nature.stationShoulderRelief;
             if(p.railEarthworks.enabledLayer){plan.railCutClearance=p.railEarthworks.clearance;plan.railBedHalfWidth=p.railEarthworks.bedHalfWidth;}
+            plan.railRibbonRevision=1;
             plan.turnouts=AtlasTurnouts.Select(plan,p);
             plan.settlementFringe=p.settlementFringe.Snapshot();
             plan.forestPatches=p.forest.PatchSnapshot();

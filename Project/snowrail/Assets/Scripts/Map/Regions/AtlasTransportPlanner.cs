@@ -8,28 +8,58 @@ namespace Snowrail.Map.Regions
     {
         public static void Connect(RegionAtlasPlan plan,RegionAtlasProfile profile)
         {
-            var sites=plan.sites.ToDictionary(s=>s.id);var nature=plan.nature;
+            var sites=plan.sites.ToDictionary(s=>s.id);var nature=plan.nature;var rules=profile.routeRules;
             foreach(var leg in plan.legs){var start=sites[leg.startSiteId];var end=sites[leg.endSiteId];var north=sites[leg.northSiteId];var south=sites[leg.southSiteId];var spur=sites[leg.spurSiteId];
                 var direction=end.railPosition-start.railPosition;direction.y=0;direction.Normalize();
                 var startTangent=StationTangent(start,direction);var endTangent=StationTangent(end,direction);
                 leg.entry=start.railPosition-startTangent*12;leg.fork=start.railPosition+startTangent*12;
                 leg.merge=end.railPosition-endTangent*12;leg.exit=end.railPosition+endTangent*12;
                 leg.approach=AtlasRailGeometry.Round(leg.entry,start.railPosition,leg.fork);
-                leg.north=Join(Path(plan,leg.fork,north.railPosition,null),Path(plan,north.railPosition,leg.merge,null));
+                leg.north=Join(Path(plan,rules,leg.fork,north.railPosition,null),Path(plan,rules,north.railPosition,leg.merge,null));
                 // Secondary routes pay a cost for reusing the same corridor, rather than being drawn as a fixed oval.
                 var avoided=new HashSet<int>(leg.north.Select(v=>nature.IndexAt(v)));
-                leg.south=Join(Path(plan,leg.fork,south.railPosition,avoided),Path(plan,south.railPosition,leg.merge,avoided));
-                leg.spur=Path(plan,leg.fork,spur.railPosition,avoided);
+                leg.south=Join(Path(plan,rules,leg.fork,south.railPosition,avoided),Path(plan,rules,south.railPosition,leg.merge,avoided));
+                leg.spur=Path(plan,rules,leg.fork,spur.railPosition,avoided);
                 leg.departure=AtlasRailGeometry.Round(leg.merge,end.railPosition,leg.exit);leg.connector=Array.Empty<Vector3>();
                 leg.gapLength=profile.routeRules.gapLength;leg.stopBeforeGap=profile.routeRules.stopBeforeGap;
                 leg.northLabel=north.name+"方向";leg.southLabel=south.name+"方向";leg.spurLabel=spur.name+"支线";
             }
-            for(int i=0;i<plan.legs.Length-1;i++)plan.legs[i].connector=Path(plan,plan.legs[i].exit,plan.legs[i+1].entry,null);
+            for(int i=0;i<plan.legs.Length-1;i++)plan.legs[i].connector=Path(plan,rules,plan.legs[i].exit,plan.legs[i+1].entry,null);
+            // Change only the local approach to a through station or adjoining leg that doubles back.
+            // Other transport corridors remain the same inputs to later water, ruin and trace placement.
+            for(int i=0;i<plan.legs.Length;i++){
+                var leg=plan.legs[i];var direction=leg.exit-leg.entry;
+                leg.north=RepairStop(plan,rules,leg.north,sites[leg.northSiteId],direction);
+                leg.south=RepairStop(plan,rules,leg.south,sites[leg.southSiteId],direction);
+                if(leg.connector.Length>1){
+                    var next=plan.legs[i+1];var connector=leg.connector;
+                    if(Turn(connector[1]-connector[0],leg.exit-leg.merge)>=rules.reversalAngle)
+                        connector=RepairDeparture(plan,rules,connector,leg.exit-leg.merge);
+                    if(Turn(connector.Last()-connector[connector.Length-2],next.fork-next.entry)>=rules.reversalAngle){
+                        Array.Reverse(connector);connector=RepairDeparture(plan,rules,connector,next.entry-next.fork);Array.Reverse(connector);
+                    }
+                    leg.connector=connector;
+                }
+            }
             // Destruction is a later overlay. It never generates resources or justifies the original settlement.
             foreach(var leg in plan.legs){
                 if(Array.IndexOf(profile.routeRules.blockedNorthBlocks,leg.order)>=0)PlaceBreak(plan,leg,0,profile.routeRules.breakFraction);
                 if(Array.IndexOf(profile.routeRules.blockedSouthBlocks,leg.order)>=0)PlaceBreak(plan,leg,1,profile.routeRules.breakFraction);
             }
+        }
+        static float Turn(Vector3 a,Vector3 b){a.y=b.y=0;return Vector3.Angle(a,b);}
+        static Vector3[] RepairStop(RegionAtlasPlan p,RegionRouteRules cfg,Vector3[] line,AtlasSite site,Vector3 direction){
+            int at=Array.IndexOf(line,site.railPosition);
+            if(at<=0||at>=line.Length-1||Turn(line[at]-line[at-1],line[at+1]-line[at])<cfg.reversalAngle)return line;
+            var heading=StationTangent(site,direction);
+            var back=line.Take(at+1).Reverse().ToArray();var forward=line.Skip(at).ToArray();
+            back=RepairDeparture(p,cfg,back,-heading);Array.Reverse(back);
+            return Join(back,RepairDeparture(p,cfg,forward,heading));
+        }
+        static Vector3[] RepairDeparture(RegionAtlasPlan p,RegionRouteRules cfg,Vector3[] line,Vector3 heading){
+            float arc=0;int j=1;while(j<line.Length-2&&arc<cfg.localRejoinDistance){arc+=Vector3.Distance(line[j-1],line[j]);j++;}
+            var lead=Path(p,cfg,line[0],line[j],null,heading,(line[j+1]-line[j]).normalized);
+            return lead.Concat(line.Skip(j+1)).ToArray();
         }
         static void PlaceBreak(RegionAtlasPlan plan,AtlasLeg leg,int choice,float fraction)
         {
@@ -60,8 +90,16 @@ namespace Snowrail.Map.Regions
             }
             return true;
         }
-        static Vector3[] Path(RegionAtlasPlan plan,Vector3 from,Vector3 to,HashSet<int> avoided)
+        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default)
         {
+            // Station and junction headings belong to the route, not just the rendered track.
+            // Reserve short tangent leads so two independent searches cannot turn back at a through stop.
+            var originalFrom=from;var originalTo=to;
+            float lead=rules.stationLeadLength;
+            fromHeading.y=toHeading.y=0;fromHeading.Normalize();toHeading.Normalize();
+            from+=fromHeading*lead;to-=toHeading*lead;
+            if((fromHeading.sqrMagnitude>.5f&&!ClearsSettlements(plan,originalFrom,from))||(toHeading.sqrMagnitude>.5f&&!ClearsSettlements(plan,to,originalTo)))
+                throw new InvalidOperationException("站口进出方向无法满足聚落净空。");
             var nature=plan.nature;int start=nature.IndexAt(from),goal=nature.IndexAt(to),count=nature.cells.Length;
             var cost=Enumerable.Repeat(float.PositiveInfinity,count).ToArray();var parent=Enumerable.Repeat(-1,count).ToArray();var open=new SortedSet<(float,int)>();var closed=new bool[count];
             Vector3 Position(int i)=>i==start?from:i==goal?to:nature.cells[i].position+Vector3.up*(nature.cells[i].Wet?1.4f:0);
@@ -69,12 +107,17 @@ namespace Snowrail.Map.Regions
             while(open.Count>0){var item=open.Min;open.Remove(item);int i=item.Item2;if(closed[i])continue;closed[i]=true;if(i==goal)break;
                 foreach(int j in nature.cells[i].neighbours){if(closed[j])continue;var cell=nature.cells[j];var a=Position(i);var b=Position(j);
                     if(!ClearsSettlements(plan,a,b))continue;
+                    var horizontal=b-a;horizontal.y=0;horizontal.Normalize();
+                    if(i==start&&fromHeading.sqrMagnitude>.5f&&Vector3.Dot(horizontal,fromHeading)<rules.minimumHeadingDot)continue;
+                    if(j==goal&&toHeading.sqrMagnitude>.5f&&Vector3.Dot(horizontal,toHeading)<rules.minimumHeadingDot)continue;
                     float distance=Vector3.Distance(a,b);float grade=Mathf.Abs(a.y-b.y)/Mathf.Max(.01f,distance);
                     float next=cost[i]+distance*(1+grade*12+(cell.Wet?8:0)+(avoided!=null&&avoided.Contains(j)?3:0));
                     if(next>=cost[j])continue;cost[j]=next;parent[j]=i;open.Add((next+Vector3.Distance(cell.position,nature.cells[goal].position),j));}}
             if(start!=goal&&parent[goal]<0)throw new InvalidOperationException("无法连接自然选址的交通需求。");
             var points=new List<Vector3>();for(int at=goal;at>=0;at=parent[at]){points.Add(Position(at));if(at==start)break;}
             points.Reverse();points[0]=from;if(points.Count==1)points.Add(to);else points[points.Count-1]=to;
+            if(fromHeading.sqrMagnitude>.5f)points.Insert(0,originalFrom);
+            if(toHeading.sqrMagnitude>.5f)points.Add(originalTo);
             foreach(float cut in new[]{16f,2f,.5f,0f}){
                 var rounded=AtlasRailGeometry.RoundLimited(cut,points.ToArray());
                 if(Enumerable.Range(1,rounded.Length-1).All(i=>ClearsSettlements(plan,rounded[i-1],rounded[i])))return rounded;

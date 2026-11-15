@@ -70,23 +70,42 @@ namespace Snowrail.Map.Regions
         static void Rails(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root,RegionAtlasField fieldForPiers)
         {
             var bed=new AtlasMesh();var steel=new AtlasMesh();var ties=new AtlasMesh();var piers=new AtlasMesh();
+            var shared=new HashSet<(Vector3Int,Vector3Int)>();var tieCenters=new HashSet<Vector3Int>();
             foreach(var points in plan.RailLines()){
                 for(int i=1;i<points.Length;i++){
                     var a=points[i-1];var b=points[i];if(!Owner(plan,index,(a+b)*.5f)||plan.InRailGap((a+b)*.5f))continue;
                     var right=Vector3.Cross(Vector3.up,(b-a).normalized);a.y+=.015f;b.y+=.015f;
-                    bed.Quad(a-right*.64f,b-right*.64f,b+right*.64f,a+right*.64f);
-                    bed.Quad(a-right*.64f,a-right*.64f-Vector3.up*.7f,b-right*.64f-Vector3.up*.7f,b-right*.64f);
-                    bed.Quad(b+right*.64f,b+right*.64f-Vector3.up*.7f,a+right*.64f-Vector3.up*.7f,a+right*.64f);
-                    foreach(float offset in new[]{-.38f,.38f}){var x=a+right*offset+Vector3.up*.045f;var y=b+right*offset+Vector3.up*.045f;steel.Quad(x-right*.045f,y-right*.045f,y+right*.045f,x+right*.045f);}
+                    Vector3 ra=right,rb=right;
+                    if(plan.railRibbonRevision>=1){
+                        if(!shared.Add(EdgeKey(points[i-1],points[i])))continue;
+                        ra=RailSide(points,i-1);rb=RailSide(points,i);
+                    }
+                    bed.Quad(a-ra*.64f,b-rb*.64f,b+rb*.64f,a+ra*.64f);
+                    bed.Quad(a-ra*.64f,a-ra*.64f-Vector3.up*.7f,b-rb*.64f-Vector3.up*.7f,b-rb*.64f);
+                    bed.Quad(b+rb*.64f,b+rb*.64f-Vector3.up*.7f,a+ra*.64f-Vector3.up*.7f,a+ra*.64f);
+                    foreach(float offset in new[]{-.38f,.38f}){var x=a+ra*offset+Vector3.up*.045f;var y=b+rb*offset+Vector3.up*.045f;steel.Quad(x-ra*.045f,y-rb*.045f,y+rb*.045f,x+ra*.045f);}
                 }
                 var spline=new TrainRailSpline(points,1,1,0,0,0);
                 for(float arc=0;arc<spline.Length;arc+=5){spline.Sample(arc,out var p,out var tangent);if(!Owner(plan,index,p)||plan.InRailGap(p))continue;
                     var source=plan.nature.At(p);if(!profile.bridges.enabledLayer&&source.Wet){float bottom=source.bed-.4f;if(plan.Coordinates(p,out var ri,out var col,out var row))bottom=fieldForPiers.Sample(ri,col,row).groundHeight-.4f;float height=Mathf.Max(.3f,p.y-bottom);piers.Box(new Vector3(p.x,bottom+height*.5f,p.z),new Vector3(.4f,height,.4f),Quaternion.identity);}}
-                for(float arc=0;arc<spline.Length;arc+=1.1f){spline.Sample(arc,out var p,out var tangent);if(Owner(plan,index,p)&&!plan.InRailGap(p))ties.Box(p+Vector3.up*.025f,new Vector3(1.12f,.04f,.16f),Quaternion.LookRotation(tangent));}
+                for(float arc=0;arc<spline.Length;arc+=1.1f){spline.Sample(arc,out var p,out var tangent);if(Owner(plan,index,p)&&!plan.InRailGap(p)&&(plan.railRibbonRevision<1||tieCenters.Add(Vector3Int.RoundToInt(p*1000))))ties.Box(p+Vector3.up*.025f,new Vector3(1.12f,.04f,.16f),Quaternion.LookRotation(tangent));}
             }
             bed.Build("路基",root,profile.landscape.railBed);steel.Build("钢轨",root,profile.landscape.railSteel);ties.Build("枕木",root,profile.landscape.sleepers);
             if(plan.linePoles!=null)AtlasLinePoles.Build(plan,profile,index,root);
             piers.Build("跨水桥墩",root,profile.landscape.rock);
+        }
+        // Share the offset at either end of a segment so bends do not leave triangular seams.
+        static Vector3 RailSide(Vector3[] line,int i){
+            Vector3 Side(Vector3 d)=>Vector3.Cross(Vector3.up,d).normalized;
+            if(i==0)return Side(line[1]-line[0]);if(i==line.Length-1)return Side(line[i]-line[i-1]);
+            var before=Side(line[i]-line[i-1]);var after=Side(line[i+1]-line[i]);
+            var mid=(before+after).normalized;if(mid.sqrMagnitude<.01f)return after;
+            return mid/Mathf.Max(.5f,Vector3.Dot(mid,after));
+        }
+        static (Vector3Int,Vector3Int) EdgeKey(Vector3 a,Vector3 b){
+            var p=Vector3Int.RoundToInt(a*1000);var q=Vector3Int.RoundToInt(b*1000);
+            bool forward=p.x!=q.x?p.x<q.x:p.z!=q.z?p.z<q.z:p.y<=q.y;
+            return forward?(p,q):(q,p);
         }
         static void RouteRemains(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root)
         {
