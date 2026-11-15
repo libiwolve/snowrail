@@ -19,6 +19,8 @@ namespace Snowrail.Map.Regions
         [Range(0,180)] public float snowBearing=28;
         [Min(1)] public float snowBandLength=26,snowBandWidth=5;
         [Range(.2f,.8f)] public float snowThreshold=.52f;
+        [Tooltip("可选的整片湖冰材质；为空时沿用原冰面。只改变湖面，不改变冻河或冰况。")] public Material lakeSurface;
+        [Range(0,1)] public float lakeShoreSnowWidth=0;
         [Header("冻河水位台阶的冰层断面，不改变河床或水位")]
         public bool riverIceFaces=true;
         public Material riverIceFace,riverIceLip;
@@ -40,6 +42,7 @@ namespace Snowrail.Map.Regions
             if(lakeShare<=0||lakeShare>1||wideReachShare<=0||wideReachShare>1||woodlandShare<=0||woodlandShare>1||
                 highRelief<=0||wideRiverRadius<=0||woodlandBiomes==null||Array.Exists(woodlandBiomes,i=>i<0||i>=biomes)||
                 lakeChance<0||lakeChance>1||bankChance<0||bankChance>1||ridgeChance<0||ridgeChance>1||ridgeSlope<0||
+                lakeShoreSnowWidth<0||lakeShoreSnowWidth>1||
                 lakeSnowBands&&(snowBandLength<1||snowBandWidth<1||snowThreshold<.2f||snowThreshold>.8f)||
                 riverIceFaces&&(!riverIceFace||!riverIceLip)||
                 frozenCascades&&(!riverIceFace||!riverIceLip||cascadeMinimumDrop<.5f||cascadeMinimumDrop>4||cascadeProjection<.05f||cascadeProjection>.35f)||

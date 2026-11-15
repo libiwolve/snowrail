@@ -12,7 +12,7 @@ namespace Snowrail.Map.Regions
         public static IEnumerator BuildTerrain(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var region=plan.regions[data.index];var art=profile.landscape;
-            for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var riverBed=new AtlasMesh();
+            for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var lakeSurface=new AtlasMesh();var riverBed=new AtlasMesh();
                 var iceFace=new AtlasMesh();var iceLip=new AtlasMesh();var riverFrost=new AtlasMesh();var fishWater=new AtlasMesh();var fishIceWall=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
                     var cell=data.cells[row*plan.cellColumns+col];var center=plan.CellPosition(data.index,col,row,cell.height);var corners=new Vector3[6];
@@ -20,11 +20,13 @@ namespace Snowrail.Map.Regions
                     for(int k=0;k<6;k++){float angle=(30+k*60)*Mathf.Deg2Rad;corners[k]=center+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*plan.hexRadius;}
                     var fishHole=AtlasIceFishView.At(plan,data.index,col,row);
                     if(fishHole!=null)AtlasIceFishView.Cut(water,fishIceWall,fishWater,fishHole,corners);
-                    for(int k=0;k<6;k++){int n=(k+1)%6;if(fishHole==null)(cell.water?(cell.frozen?water:!string.IsNullOrEmpty(cell.springId)?warm:openWater):cell.impactFloor?ash:cell.sanctuaryRoad?path:top).Triangle(center,corners[n],corners[k]);
+                    for(int k=0;k<6;k++){int n=(k+1)%6;if(fishHole==null)(cell.water?(cell.frozen?(!cell.river&&profile.scenery.lakeSurface?lakeSurface:water):!string.IsNullOrEmpty(cell.springId)?warm:openWater):cell.impactFloor?ash:cell.sanctuaryRoad?path:top).Triangle(center,corners[n],corners[k]);
                         var sample=center+((corners[k]+corners[n])*.5f-center).normalized*(Mathf.Sqrt(3)*plan.hexRadius);
                         float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr)){
                             var neighbor=ni==data.index?data.cells[nr*plan.cellColumns+nc]:field.Sample(ni,nc,nr);
                             height=neighbor.groundHeight;
+                            if(fishHole==null&&cell.water&&cell.frozen&&!cell.river&&!neighbor.water&&profile.scenery.lakeShoreSnowWidth>0)
+                                AtlasRiverFrost.Bank(lakeSnow,center,corners[k],corners[n],profile.scenery.lakeShoreSnowWidth*plan.hexRadius,plan.seed);
                             if(frost&&!neighbor.water)AtlasRiverFrost.Bank(riverFrost,center,corners[k],corners[n],profile.scenery.riverBankFrostWidth*plan.hexRadius,plan.seed);
                             if(profile.scenery.riverIceFaces&&cell.water&&cell.river&&cell.frozen&&neighbor.water&&neighbor.river&&neighbor.frozen)
                                 RiverIceEdge(iceFace,iceLip,corners[k],corners[n],Mathf.Max(neighbor.height,cell.groundHeight));
@@ -43,7 +45,7 @@ namespace Snowrail.Map.Regions
                 path.Build("旧运粮山道",root,profile.sanctuary.path);
                 iceFace.Build("冻河冰层断面 "+first,root,profile.scenery.riverIceFace);iceLip.Build("冻河霜白上沿 "+first,root,profile.scenery.riverIceLip);
                 riverFrost.Build("冻河岸霜与冰纹 "+first,root,profile.scenery.riverIceLip);
-                riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
+                riverBed.Build("水下河床 "+first,root,art.rock);top.Build("雪地 "+first,root,art.snow);side.Build("山体 "+first,root,art.rock);water.Build("冻结水面 "+first,root,profile.lakeIce);openWater.Build("未冻水面 "+first,root,art.water);lakeSurface.Build("连片湖冰 "+first,root,profile.scenery.lakeSurface);lakeSnow.Build("冰上风积雪 "+first,root,art.snow);yield return null;
             }
         }
         public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
