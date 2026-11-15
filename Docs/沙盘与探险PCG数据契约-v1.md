@@ -143,3 +143,26 @@ Unity已验证：JSON往返、重复捕获一致；四种旋转下每个格子�
 从 `area.centerCell` 找停车所在格，再用该格的 `placeId` 查同包的 `places`。如果地点是聚落，且中心格只在 `associatedCellsInArea`、不在 `footprintCellsInArea`，它就是入镇的站口或短引道。此时可以用聚落规模和生计作为探险背景，仍保留脚下的铁路或雪地；不能凭聚落身份就生成房屋或强制城市事件。只选择“出现在周边列表里的第一座城”会把附近荒野也算进城。
 
 地区数据修订为 `<worldId>/sites-v2`。站口必须属于该地的实际运输线，并在窄带内经相邻干地接上聚落占地；不跨水、断轨、过大的相邻高差或其他地点。普通聚落的 `routeConnected` 表示原有铁路服务关系，不保证当前支线完好、可以步行抵达或仍有补给。读取下车适宜性仍用 `area.rejection`。此变更不重建地形、线路或存档；地图侧已导出，探险和事件消费方尚未接入。
+
+## 地区版：一次读取同一地点的上下文
+
+新增 `AtlasExplorationBundle.TryCapture`，参数与 `RegionAtlasExploration.TryCapture` 相同，输出改为组合包。`snowrail.atlas-exploration-bundle` v1 包含原样的 `context` 主包，以及 `forest`、`fallout`、`traces`、`routeDamage` 四份附加包。原主包与单独读取接口继续可用；没有修改共享 Core 或探险生成器。
+
+```csharp
+if (AtlasExplorationBundle.TryCapture(world, requested, 8, Vector2.zero,
+    Vector2.up, 1, "expedition-v1", visitSeed, out var bundle, out var error))
+{
+    // Capture success does not grant permission to disembark.
+    bool suitable = bundle.context.MapEntrySuitable;
+    string saved = bundle.ToJson();
+    var restored = AtlasExplorationBundle.FromJson(saved);
+}
+```
+
+`Validate` 检查包版本、世界/区域身份、森林和污染格子与主包一一对应，痕迹/供给失效所属地点，以及断路占地与局部范围相交。完整痕迹或断路占地可以伸出本次范围，不应把外侧格子当作已读取的地形。`relatedLegId` 保留货场的实际运输支线关联。各包的 `unsupported` 保留原能力边界。
+
+所有输出记录为独立副本，消费方修改不回写沙盘。读取不揭雾、不授予路况知识；数据包不是玩家界面可直接展示的情报清单。水面等不适宜下车的位置仍可获得预览上下文，调用方须继续检查 `MapEntrySuitable`、停车状态及玩法条件；不自动移动列车。世界范围外/无效坐标返回失败；非法参数或不匹配的包明确报错。
+
+此入口聚合已有事实，不补造奖励、敌人、NPC、实时污染或完整铁路曲线。探险消费方仍未接线。
+
+当前保存世界 `atlas-v6-8BC2EFE48BFD` 的四份样例在 [AtlasExplorationBundleV1](Examples/AtlasExplorationBundleV1/)：树林、货场中心单格、污染水源周边、断轨中心单格。Unity 已检查 JSON 往返、完整占地跨出局部范围、水面拒绝保留、身份/版本/格子/地点错配拒绝、副本修改不影响权威世界及查询不改变探索知识。可通过 `Snowrail.ArtTools.Regions.ExplorationBundleCheck.Run` 在已有场景执行局部数据检查；未做重生成或全程行车。

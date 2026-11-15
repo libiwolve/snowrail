@@ -27,7 +27,8 @@ namespace Snowrail.Map.Regions
                     unusableResourceIds=plan.nature.resourceIds.Where((id,i)=>(mask&(1<<i))!=0).ToArray()};
             }).ToArray();
             context.supplyClosures=(plan.fallout?.closures??Array.Empty<AtlasSupplyClosure>()).Where(s=>area.Area.Places.Any(p=>p.PlaceId==plan.worldId+"/"+s.siteId)).ToArray();
-            return context;
+            // Consumers may edit their copy without changing the saved world's supply records.
+            return JsonUtility.FromJson<AtlasFalloutContext>(JsonUtility.ToJson(context));
         }
         public string ToJson()=>JsonUtility.ToJson(this,true);
     }

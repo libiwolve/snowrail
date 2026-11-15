@@ -1,0 +1,84 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using Snowrail.Map.PCG;
+
+namespace Snowrail.Map.Regions
+{
+    /// <summary>One local handoff of existing map facts, not player knowledge or generated exploration gameplay.</summary>
+    [Serializable] public sealed class AtlasExplorationBundle
+    {
+        public string format="snowrail.atlas-exploration-bundle";
+        public int schemaVersion=1;
+        public string worldId,areaId;
+        public PcgExplorationContext context;
+        public AtlasForestContext forest;
+        public AtlasFalloutContext fallout;
+        public AtlasTraceContext traces;
+        public AtlasRouteDamageContext routeDamage;
+
+        // A successful capture can still describe an unsuitable disembarkation point. Read context.MapEntrySuitable.
+        public static bool TryCapture(RegionAtlasWorld world,Vector3 requested,int radius,Vector2 paperOrigin,
+            Vector2 forward,float paperUnits,string contentRevision,int visitSeed,out AtlasExplorationBundle bundle,out string error)
+        {
+            bundle=null;
+            if(!RegionAtlasExploration.TryCapture(world,requested,radius,paperOrigin,forward,paperUnits,
+                contentRevision,visitSeed,out var area,out error))return false;
+            var result=new AtlasExplorationBundle{worldId=world.Plan.worldId,areaId=area.Area.AreaId,context=area,
+                forest=AtlasForestContext.Capture(world,area),fallout=AtlasFalloutContext.Capture(world,area),
+                traces=AtlasTraceContext.Capture(world,area),routeDamage=AtlasRouteDamageContext.Capture(world,area)};
+            result.Validate();bundle=result;return true;
+        }
+
+        public string ToJson(bool pretty=false){Validate();return JsonUtility.ToJson(this,pretty);}
+        public static AtlasExplorationBundle FromJson(string json)
+        {
+            if(string.IsNullOrWhiteSpace(json))throw new ArgumentException("探险组合包JSON为空。");
+            var result=JsonUtility.FromJson<AtlasExplorationBundle>(json);
+            if(result==null)throw new ArgumentException("探险组合包JSON无对象。");
+            result.Validate();return result;
+        }
+
+        public void Validate()
+        {
+            if(format!="snowrail.atlas-exploration-bundle"||schemaVersion!=1)
+                throw new ArgumentException("不支持的探险组合包格式/版本。");
+            if(context==null||forest==null||fallout==null||traces==null||routeDamage==null)
+                throw new ArgumentException("探险组合包缺少必需上下文。");
+            context.Validate();
+            if(worldId!=context.Area.TerrainRevision||areaId!=context.Area.AreaId)
+                throw new ArgumentException("探险组合包与主快照身份不一致。");
+            CheckHeader(forest.format,"snowrail.forest-context",forest.schemaVersion,forest.worldId,forest.areaId);
+            CheckHeader(fallout.format,"snowrail.fallout-context",fallout.schemaVersion,fallout.worldId,fallout.areaId);
+            CheckHeader(traces.format,"snowrail.trace-context",traces.schemaVersion,traces.worldId,traces.areaId);
+            CheckHeader(routeDamage.format,"snowrail.route-damage-context",routeDamage.schemaVersion,routeDamage.worldId,routeDamage.areaId);
+            CheckCells(forest.cells,c=>c.cellId);
+            CheckCells(fallout.cells,c=>c.cellId);
+            var places=context.Area.Places.Select(p=>p.PlaceId).ToHashSet();
+            CheckRecords(traces.traces,t=>t.id,t=>places.Contains(worldId+"/"+t.id));
+            CheckRecords(fallout.supplyClosures,s=>s.siteId,s=>places.Contains(worldId+"/"+s.siteId));
+            var cells=context.Area.Cells.Select(c=>c.CellId).ToHashSet();
+            // Footprints remain complete records and may extend beyond this local capture.
+            CheckRecords(routeDamage.damage,d=>d.id,d=>d.footprint!=null&&d.footprint.Any(cells.Contains));
+        }
+
+        void CheckHeader(string actual,string expected,int version,string world,string area)
+        {
+            if(actual!=expected||version!=1||world!=worldId||area!=areaId)
+                throw new ArgumentException("附加上下文版本或世界/区域身份不一致："+expected);
+        }
+        void CheckCells<T>(T[] values,Func<T,int> id) where T:class
+        {
+            if(values==null||values.Any(v=>v==null))throw new ArgumentException("附加上下文缺少格子记录。");
+            var ids=values.Select(id).ToHashSet();
+            if(ids.Count!=values.Length||!ids.SetEquals(context.Area.Cells.Select(c=>c.CellId)))
+                throw new ArgumentException("附加上下文格子必须与主快照一一对应。");
+        }
+        static void CheckRecords<T>(T[] values,Func<T,string> id,Func<T,bool> belongs) where T:class
+        {
+            if(values==null||values.Any(v=>v==null||string.IsNullOrEmpty(id(v))||!belongs(v))||
+                values.Select(id).Distinct(StringComparer.Ordinal).Count()!=values.Length)
+                throw new ArgumentException("附加上下文存在重复、缺失或不属于局部快照的地点记录。");
+        }
+    }
+}
