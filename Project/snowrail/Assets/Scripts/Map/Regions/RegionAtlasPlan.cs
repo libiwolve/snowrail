@@ -49,6 +49,7 @@ namespace Snowrail.Map.Regions
         public float railCutClearance,railBedHalfWidth;
         public int railRibbonRevision;
         public AtlasOverpass[] overpasses=Array.Empty<AtlasOverpass>();
+        public AtlasMineSiding[] mineSidings=Array.Empty<AtlasMineSiding>();
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
         public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
@@ -81,6 +82,7 @@ namespace Snowrail.Map.Regions
         public IEnumerable<Vector3[]> RailLines()
         {
             foreach(var l in legs){yield return l.approach;yield return l.north;yield return l.south;yield return l.spur;yield return l.departure;if(l.connector.Length>1)yield return l.connector;}
+            if(mineSidings!=null)foreach(var s in mineSidings)yield return s.points;
         }
         public Vector3[] Route(bool[] choices)
             =>Route(choices.Select(n=>n?0:1).ToArray());
@@ -175,6 +177,7 @@ namespace Snowrail.Map.Regions
             plan.overpasses=AtlasOverpassPlanner.Select(plan,p.overpasses);
             AtlasFishTrade.Populate(plan,p);
             AtlasSettlementExpansion.Populate(plan,p,true);
+            AtlasMineSidings.Populate(plan,p);
             return plan;
         }
     }

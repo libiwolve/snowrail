@@ -55,6 +55,7 @@ namespace Snowrail.Map.Regions
             AtlasBridgeView.Build(plan,profile,data.index,field,root);
             AtlasOverpassView.Build(plan,profile.overpasses,data.index,field,root);
             AtlasTurnouts.Build(plan,profile,data.index,root);
+            AtlasMineLoadingView.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
         }
