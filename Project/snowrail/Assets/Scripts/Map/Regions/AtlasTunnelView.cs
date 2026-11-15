@@ -22,6 +22,16 @@ namespace Snowrail.Map.Regions
                             int count=Mathf.CeilToInt(Vector3.Distance(inner[k],inner[k+1])/.5f);
                             for(int n=0;n<count;n++){var a=Vector3.Lerp(inner[k],inner[k+1],(n+.03f)/count);var b=Vector3.Lerp(inner[k],inner[k+1],(n+.97f)/count);var outward=(a+b)*.5f-(rail+Vector3.up*.9f);outward-=dir*Vector3.Dot(outward,dir);outward.Normalize();Beam(trim,a+outward*.12f,b+outward*.12f,.22f);}
                         }
+                        // Close the space between the masonry frame and clipped hex shoulders.
+                        // These cheeks stay wholly outside the bore and do not change clearance.
+                        foreach(float side in new[]{-1f,1f}){
+                            float innerSide=t.halfWidth+.55f;
+                            var near=rail+right*(side*innerSide);var far=rail+right*(side*cfg.shoulderWidth);
+                            var floors=t.caps.Where(c=>Mathf.Abs(Vector3.Dot(c.center-rail,dir))<plan.hexRadius*2).Select(c=>c.floor);
+                            float bottom=Mathf.Min(rail.y-.7f,floors.DefaultIfEmpty(rail.y-.7f).Min()),top=rail.y+t.clearance+.3f;
+                            var a=near;var b=far;var c=far;var d=near;a.y=b.y=bottom;c.y=d.y=top;
+                            stone.Quad(a,b,c,d);stone.Quad(d,c,b,a);
+                        }
                     }last=inner;
                 }
                 foreach(var cap in t.caps){var polygon=cap.outline;var center=polygon.Aggregate(Vector3.zero,(a,b)=>a+b)/polygon.Length;center.y=cap.surface;

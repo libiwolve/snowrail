@@ -6,17 +6,25 @@ namespace Snowrail.Map.Regions
 {
     public static class AtlasTunnelPlanner
     {
+        // Graph RailLines() returns trimmed display copies; edit the authoritative edge instead.
+        static Vector3[][] SourceLines(RegionAtlasPlan plan)=>plan.UsesRailNetwork?plan.railNetwork.edges.Select(e=>e.points).ToArray():plan.RailLines().ToArray();
         public static void Populate(RegionAtlasPlan plan,RegionAtlasProfile profile){
             if(!profile.enableTunnels)return;var cfg=profile.tunnels;cfg.Validate();if(!cfg.enabledLayer)return;
             if(plan.tunnels!=null&&plan.tunnels.Length>0)throw new InvalidOperationException("不能重复降低已接入隧道的线路。");
             var original=JsonUtility.FromJson<RegionAtlasPlan>(JsonUtility.ToJson(plan));var oldField=new RegionAtlasField(original,profile);
-            var lines=plan.RailLines().ToArray();var candidates=new List<(float score,int line,float arc,int region)>();
+            var lines=SourceLines(plan);var candidates=new List<(float score,int line,float arc,int region)>();
             float reach=cfg.halfLength+cfg.rampLength;
             // Branches only: do not alter departure stations, connectors, blocked routes or mine sidings.
             for(int l=0;l<lines.Length;l++){
-                if(!plan.legs.Any(leg=>(ReferenceEquals(leg.north,lines[l])&&leg.northBreak<0)||(ReferenceEquals(leg.south,lines[l])&&leg.southBreak<0)))continue;
+                float startMargin=0,endMargin=0;
+                if(plan.UsesRailNetwork){
+                    var edge=plan.railNetwork.edges[l];
+                    if(edge.role==AtlasRailRole.Industrial||plan.railNetwork.hazards.Any(h=>h.edgeId==edge.id))continue;
+                    startMargin=AtlasNetworkJunctions.Cut(plan.railNetwork,edge.fromNodeId);
+                    endMargin=AtlasNetworkJunctions.Cut(plan.railNetwork,edge.toNodeId);
+                }else if(!plan.legs.Any(leg=>(ReferenceEquals(leg.north,lines[l])&&leg.northBreak<0)||(ReferenceEquals(leg.south,lines[l])&&leg.southBreak<0)))continue;
                 var line=lines[l];float length=RegionAtlasPlan.Length(line);
-                for(float arc=reach+5;arc<length-reach-5;arc+=6){
+                for(float arc=reach+5+startMargin;arc<length-reach-5-endMargin;arc+=6){
                     var p=AtlasRailGeometry.At(line,arc);if(p.y<cfg.minimumElevation||!plan.Coordinates(p,out int ri,out _,out _))continue;
                     var a=AtlasRailGeometry.At(line,arc-reach);var b=AtlasRailGeometry.At(line,arc+reach);
                     var beforeDirection=p-a;var afterDirection=b-p;beforeDirection.y=afterDirection.y=0;
@@ -36,13 +44,13 @@ namespace Snowrail.Map.Regions
             }
             Debug.Log("TUNNEL_CANDIDATES "+candidates.Count);int gradeRejected=0,coverRejected=0;
             foreach(var c in candidates.OrderByDescending(c=>c.score).ThenBy(c=>c.line).ThenBy(c=>c.arc)){
-                var src=original.RailLines().ElementAt(c.line);var dst=lines[c.line];float prefix=0;var adjusted=new Vector3[src.Length];
+                var src=SourceLines(original)[c.line];var dst=lines[c.line];float prefix=0;var adjusted=new Vector3[src.Length];
                 for(int i=0;i<src.Length;i++){if(i>0)prefix+=Vector3.Distance(src[i-1],src[i]);float weight=1-Mathf.SmoothStep(0,1,(Mathf.Abs(prefix-c.arc)-cfg.halfLength)/cfg.rampLength);adjusted[i]=src[i]-Vector3.up*cfg.lowering*weight;}
                 float gradeLimit=cfg.maximumGrade;if(cfg.preserveExistingGradeLimit)for(int i=1;i<src.Length;i++){if(adjusted[i]==src[i]&&adjusted[i-1]==src[i-1])continue;var d=src[i]-src[i-1];gradeLimit=Mathf.Max(gradeLimit,Mathf.Abs(d.y)/Mathf.Max(.0001f,new Vector2(d.x,d.z).magnitude));}
                 bool grade=true;for(int i=1;i<adjusted.Length;i++){if(adjusted[i]==src[i]&&adjusted[i-1]==src[i-1])continue;var d=adjusted[i]-adjusted[i-1];if(Mathf.Abs(d.y)>new Vector2(d.x,d.z).magnitude*gradeLimit+.0001f){grade=false;break;}}if(!grade){gradeRejected++;Debug.Log("TUNNEL_GRADE "+c);continue;}
                 Array.Copy(adjusted,dst,dst.Length);var floorField=new RegionAtlasField(plan,profile);var center=AtlasRailGeometry.At(src,c.arc);var axis=AtlasRailGeometry.At(src,c.arc+1)-AtlasRailGeometry.At(src,c.arc-1);axis.y=0;axis.Normalize();var right=Vector3.Cross(Vector3.up,axis);
                 var path=new List<Vector3>();for(float s=-cfg.halfLength;s<=cfg.halfLength;s+=.5f)path.Add(AtlasRailGeometry.At(src,c.arc+s)-Vector3.up*cfg.lowering);
-                var t=new AtlasRailTunnel{id="rail-tunnel-"+c.line+"-"+Mathf.RoundToInt(c.arc),lineIndex=c.line,regionIndex=c.region,path=path.ToArray(),start=path[0],end=path[path.Count-1],halfWidth=cfg.halfWidth,clearance=cfg.clearance,wallSpring=cfg.clearance*.6f};
+                var t=new AtlasRailTunnel{id="rail-tunnel-"+c.line+"-"+Mathf.RoundToInt(c.arc),edgeId=plan.UsesRailNetwork?plan.railNetwork.edges[c.line].id:null,lineIndex=plan.UsesRailNetwork?-1:c.line,regionIndex=c.region,path=path.ToArray(),start=path[0],end=path[path.Count-1],halfWidth=cfg.halfWidth,clearance=cfg.clearance,wallSpring=cfg.clearance*.6f};
                 var caps=new List<AtlasTunnelCap>();bool valid=true;
                 for(int row=0;row<plan.cellRows;row++)for(int col=0;col<plan.cellColumns;col++){
                     var pos=plan.CellPosition(c.region,col,row,0);float along=Vector3.Dot(pos-center,axis),across=Vector3.Dot(pos-center,right);

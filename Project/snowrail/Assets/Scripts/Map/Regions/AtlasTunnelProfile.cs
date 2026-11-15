@@ -32,7 +32,7 @@ namespace Snowrail.Map.Regions
     }
     [Serializable] public sealed class AtlasRailTunnel
     {
-        public string id;public int regionIndex,lineIndex;public Vector3[] path;
+        public string id,edgeId;public int regionIndex,lineIndex;public Vector3[] path;
         public float halfWidth,clearance,wallSpring;public AtlasTunnelCap[] caps;
         public Vector3 start,end;public int[] footprint;
     }
