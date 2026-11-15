@@ -27,13 +27,16 @@ namespace Snowrail.ArtTools.Regions
                 string folder="../../美术/地区远征-岔口提示/"+plan.worldId;Directory.CreateDirectory(folder);
                 if(step==1){
                     CheckRecordHints(j.world);
+                    if(AtlasRouteNotes.Read(plan,j.world.Memory).Count!=0)throw new InvalidDataException("笔记提前出现未知路线");
                     int leg=j.FindDecision(out var left);if(leg!=0||!view.ShowApproach(leg,left,j.Convoy.speed)||j.world.KnowsRoute(0,1))throw new InvalidDataException("首岔口未展开或提前泄露路况");
                     Photo(folder+"/出发时的近岔口.png");
                     if(!j.ReadLocalReport()||j.LastRouteRecordLeg!=0||!j.world.KnowsRoute(0,1)||j.world.KnowsRoute(0,2))throw new InvalidDataException("主动查阅与单线记录不一致");
+                    CheckNotes(j.world);
                     File.WriteAllText(folder+"/result.txt",plan.worldId+"\nfirst fork: "+left+" distance before lock; unknown until read.\n");
                     var arcs=plan.DecisionArcs(j.world.Memory.choices);j.Convoy.SetProgress(arcs[0]+60);SessionState.SetInt(Key,2);return;
                 }
                 int next=j.FindDecision(out var far);if(next!=1||view.ShowApproach(next,far,j.Convoy.speed))throw new InvalidDataException("途中误展开下一段路线表");
+                if(AtlasRouteNotes.Read(plan,j.world.Memory).Count!=1)throw new InvalidDataException("离开记录点后笔记丢失");
                 Photo(folder+"/远离岔口的行车.png");
                 var locks=plan.DecisionArcs(j.world.Memory.choices);foreach(bool fast in new[]{false,true}){
                     j.SetClassroom(fast);float window=j.Convoy.speed*view.routeNoticeSeconds;
@@ -49,6 +52,17 @@ namespace Snowrail.ArtTools.Regions
             }catch(Exception e){Debug.LogException(e);Finish(1);}
         }
         static void Finish(int status){SessionState.SetInt(Key,0);EditorApplication.ExitPlaymode();EditorApplication.delayCall+=()=>EditorApplication.Exit(status);}
+        static void CheckNotes(RegionAtlasWorld world){
+            var saved=JsonUtility.ToJson(world.Memory);
+            var notes=AtlasRouteNotes.Read(world.Plan,JsonUtility.FromJson<AtlasJourneyMemory>(saved));
+            if(notes.Count!=1||notes[0].leg!=0||notes[0].choice!=1||notes[0].status!="断轨，不能穿越")throw new InvalidDataException("读取后或存档还原后的笔记不符");
+            var memory=JsonUtility.FromJson<AtlasJourneyMemory>(saved);
+            memory.knownRoutes.Add(world.Plan.legs[1].id+":2");memory.knownRoutes.Add(world.Plan.legs[1].id+":2");
+            var expanded=AtlasRouteNotes.Read(world.Plan,memory);
+            if(expanded.Count!=2||expanded[1].status!="尽头支线，需原路返回"||JsonUtility.ToJson(world.Memory)!=saved)
+                throw new InvalidDataException("笔记重复、推断未知路线或改写了玩家知识");
+            Debug.Log("Route notebook: empty until read; one known branch only, survives memory JSON, duplicate keys deduplicated, read-only.");
+        }
         static void CheckRecordHints(RegionAtlasWorld world){
             int known=world.Memory.knownRoutes.Count;
             foreach(var r in world.Plan.reports){

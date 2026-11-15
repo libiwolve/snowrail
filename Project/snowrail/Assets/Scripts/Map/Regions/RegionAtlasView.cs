@@ -19,6 +19,8 @@ namespace Snowrail.Map.Regions
         [Tooltip("行驶至路况记录的可读范围内时，轻提示可以停车查阅；不揭示线路通断。")]
         public bool showNearbyRecordHint=true;
         int manualLeg=-1;
+        bool routeNotesOpen;
+        Vector2 notesScroll;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
         Vector3 focus;GUIStyle label,button,small;
@@ -27,8 +29,8 @@ namespace Snowrail.Map.Regions
         {
             if(!journey||journey.world.Plan==null)return;
 #if ENABLE_INPUT_SYSTEM
-            if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f){overview=false;nearSize=Mathf.Clamp(nearSize-Mouse.current.scroll.ReadValue().y*.03f,9,120);}
-            if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+            if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverNotes(Mouse.current.position.ReadValue())){overview=false;nearSize=Mathf.Clamp(nearSize-Mouse.current.scroll.ReadValue().y*.03f,9,120);}
+            if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
                 if(k.homeKey.wasPressedThisFrame){overview=false;follow=true;}
                 var move=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
                 if(move.sqrMagnitude>0){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
@@ -73,14 +75,14 @@ namespace Snowrail.Map.Regions
             if(decision>=0&&!approaching&&GUILayout.Button(manualLeg==decision?"收起路线表":"查看下一枢纽路线表",button))manualLeg=manualLeg==decision?-1:decision;
             if(decision>=0&&(approaching||manualLeg==decision)){GUILayout.Label((approaching?"前方岔口":"下一枢纽")+" · 第 "+(decision+1)+" 段",small);
                 for(int choice=0;choice<3;choice++){
-                    string report="通行未核实";if(world.KnowsRoute(decision,choice)){var end=world.Plan.legs[decision].End(choice);
-                        report=end==AtlasRouteEnd.Through?"可通往下一地区":end==AtlasRouteEnd.BrokenTrack?"断轨，不能穿越":"尽头支线，需原路返回";}
+                    string report=world.KnowsRoute(decision,choice)?AtlasRouteNotes.Status(world.Plan.legs[decision].End(choice)):"通行未核实";
                     if(GUILayout.Button((world.Memory.choices[decision]==choice?"✓ ":"")+AtlasRouteWayfinding.ChoiceName(world.Plan,decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
                 if(world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
             else if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
             GUILayout.BeginHorizontal();if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
-            if(GUILayout.Button("远征图",button))atlasOpen=!atlasOpen;GUILayout.EndHorizontal();
+            if(GUILayout.Button("远征图",button))ToggleAtlas();
+            if(GUILayout.Button("路况笔记",button))ToggleNotes();GUILayout.EndHorizontal();
             var visible=journey.VisibleRouteRecord;
             var nearby=journey.Paused?visible:null;
             if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
@@ -88,10 +90,28 @@ namespace Snowrail.Map.Regions
             if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.LastRouteRecordLeg==(nearby!=null?nearby.legIndex:decision))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&world.Memory.retreatLeg>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
-            GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图",small);
+            GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图 · N 路况笔记",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
-            GUILayout.EndVertical();GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);
+            GUILayout.EndVertical();GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
+        }
+        void ToggleAtlas(){atlasOpen=!atlasOpen;if(atlasOpen)routeNotesOpen=false;}
+        void ToggleNotes(){routeNotesOpen=!routeNotesOpen;if(routeNotesOpen)atlasOpen=false;}
+        Rect NotesRect(){float width=Mathf.Min(390,Screen.width-24);return new Rect(Screen.width-width-12,24,width,Mathf.Min(460,Screen.height-48));}
+        bool OverNotes(Vector2 position)=>routeNotesOpen&&NotesRect().Contains(new Vector2(position.x,Screen.height-position.y));
+        void DrawNotes(RegionAtlasWorld world){
+            GUILayout.BeginArea(NotesRect(),GUI.skin.box);
+            GUILayout.BeginHorizontal();GUILayout.Label("路况笔记",label);
+            if(GUILayout.Button("收起",button,GUILayout.Width(66)))routeNotesOpen=false;GUILayout.EndHorizontal();
+            GUILayout.Label("只收录已获得的路况；其他方向仍待核实。",small);
+            var notes=AtlasRouteNotes.Read(world.Plan,world.Memory);
+            notesScroll=GUILayout.BeginScrollView(notesScroll);
+            if(notes.Count==0)GUILayout.Label("还没有路况记录。沿途发现交接牌、记录亭或电话箱时，可暂停查阅。",small);
+            int last=-1;foreach(var note in notes){
+                if(note.leg!=last){GUILayout.Space(10);GUILayout.Label("第 "+(note.leg+1)+" 段",label);last=note.leg;}
+                GUILayout.Label(note.title,small);GUILayout.Label(note.status,small);GUILayout.Space(5);
+            }
+            GUILayout.EndScrollView();GUILayout.EndArea();
         }
         public bool ShowApproach(int decision,float remaining,float speed)=>decision>=0&&remaining>0&&speed>0&&routeNoticeSeconds>0&&remaining<=speed*routeNoticeSeconds;
         void DrawAtlas(RegionAtlasWorld world)
