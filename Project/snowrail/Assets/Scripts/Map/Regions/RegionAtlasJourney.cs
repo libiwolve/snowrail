@@ -23,8 +23,9 @@ namespace Snowrail.Map.Regions
         public MineVisitPhase MinePhase=>world.Memory.mineVisit;
         public bool AtMineLoader=>Convoy&&MinePhase==MineVisitPhase.IntoMine&&AtMineStop;
         bool AtMineStop=>Convoy.Stopped||Mathf.Abs(Convoy.Progress-mine.Stop(MinePhase))<.001f;
-        public bool MayVisitMine=>Convoy&&mine!=null&&MinePhase==MineVisitPhase.Main&&Paused&&!Returning&&
-            Convoy.Progress<mine.splitAt&&!Convoy.Stopped;
+        public bool MayVisitMine=>Paused&&NearMineTurnout;
+        public bool NearMineTurnout=>Convoy&&mine!=null&&MinePhase==MineVisitPhase.Main&&!Returning&&
+            Convoy.Progress>=mine.availableFrom&&Convoy.Progress<mine.splitAt&&!Convoy.Stopped;
         public int NextDecision=>FindDecision(out _);
         public int FindDecision(out float distanceBeforeLock)
         {
@@ -38,7 +39,7 @@ namespace Snowrail.Map.Regions
         }
         void Start()
         {
-            world.Initialize();var m=world.Memory;mine=AtlasMineVisit.From(world.Plan,CarSpan,bogieHalf,ChoiceLockDistance);
+            world.Initialize();var m=world.Memory;mine=AtlasMineVisit.From(world.Plan,m.choices,CarSpan,bogieHalf,ChoiceLockDistance);
             if(m.mineVisit!=MineVisitPhase.Main&&(mine==null||m.progress>mine.Stop(m.mineVisit)+.1f))
                 throw new InvalidDataException("此矿区行程不能按当前编组恢复。");
             if(m.returning||m.mineVisit==MineVisitPhase.IntoMine)Array.Reverse(cars);
@@ -48,6 +49,7 @@ namespace Snowrail.Map.Regions
         void Install(float progress)
         {
             bool local=MinePhase!=MineVisitPhase.Main;
+            if(!local)mine=AtlasMineVisit.From(world.Plan,world.Memory.choices,CarSpan,bogieHalf,ChoiceLockDistance);
             decisionArcs=local?null:world.Plan.DecisionArcs(world.Memory.choices);
             var points=local?mine.Line(MinePhase):world.Plan.Route(world.Memory.choices);if(Returning)Array.Reverse(points);
             var prepared=new TrainRailSpline(points,1,1,0,0,0);var flat=new float[points.Length*3];var tangents=new float[points.Length*2];

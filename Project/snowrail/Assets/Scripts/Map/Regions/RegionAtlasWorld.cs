@@ -53,8 +53,8 @@ namespace Snowrail.Map.Regions
                 if(m==null||m.worldId!=Plan.worldId||m.version!=Plan.version||m.visited==null||m.choices==null||m.knownRoutes==null||m.choices.Any(c=>c<0||c>2)||m.retreatLeg>=Plan.legs.Length||m.placeChanges==null||float.IsNaN(m.progress)||float.IsInfinity(m.progress)||m.progress<0||m.visited.Length!=Plan.regions.Length||m.choices.Length!=Plan.legs.Length)
                     throw new InvalidDataException("远征存档不匹配，保留原文件。");
                 if(!Enum.IsDefined(typeof(MineVisitPhase),m.mineVisit)||(m.mineVisit!=MineVisitPhase.Main&&
-                    (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Any(s=>s.sourceLine==0)??false))))
-                    throw new InvalidDataException("矿区行程与当前出发站不匹配。");Memory=m;}
+                    (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Length==1))))
+                    throw new InvalidDataException("矿区行程与当前线路不匹配。");Memory=m;}
             foreach(var entry in initialRegions){var d=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);Check(d,entry.index);data[entry.index]=d;visuals[entry.index]=entry.visual;
                 // These geography facts are immutable. Persist the same initial facts used by the baked visuals.
                 if(persist){string path=Path.Combine(SaveDirectory,Plan.regions[entry.index].id+".json");

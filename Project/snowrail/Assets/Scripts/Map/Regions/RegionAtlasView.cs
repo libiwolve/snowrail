@@ -69,10 +69,11 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginArea(new Rect(12,12,Mathf.Min(435,Screen.width-24),Screen.height-24));
             GUILayout.BeginVertical(GUI.skin.box);
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
-            if(journey.MayVisitMine&&GUILayout.Button("先去煤脉大矿场",button))journey.VisitMine();
+            if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
+            if(journey.MayVisitMine&&GUILayout.Button("驶入矿场装车线",button))journey.VisitMine();
             if(journey.MinePhase!=MineVisitPhase.Main)
-                GUILayout.Label(journey.AtMineLoader?"煤脉大矿场 · 装车台":journey.MinePhase==MineVisitPhase.ClearSwitch?"矿场支线 · 正在越过道岔":
-                    journey.MinePhase==MineVisitPhase.IntoMine?"矿场支线 · 前往煤仓":"矿场支线 · 返回站场",small);
+                GUILayout.Label(journey.AtMineLoader?"矿场 · 装车台":journey.MinePhase==MineVisitPhase.ClearSwitch?"矿场支线 · 正在越过道岔":
+                    journey.MinePhase==MineVisitPhase.IntoMine?"矿场支线 · 前往煤仓":"矿场支线 · 返回原线路",small);
             int decision=journey.FindDecision(out float left);
             if(manualLeg!=decision)manualLeg=-1;
             bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
