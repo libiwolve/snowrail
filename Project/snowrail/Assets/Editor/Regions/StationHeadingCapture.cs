@@ -18,6 +18,9 @@ namespace Snowrail.ArtTools.Regions
             var world=Object.FindObjectOfType<RegionAtlasWorld>();
             var old=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             Take(world,old,Camera.main,Folder+"/之前");
+            BuildCurrent();
+        }
+        public static void BuildCurrent(){
             Capturing=true;try{RegionAtlasScene.Build();}finally{Capturing=false;}
         }
         internal static void Capture(RegionAtlasWorld world,RegionAtlasPlan plan,Camera camera){

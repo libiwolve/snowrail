@@ -20,7 +20,9 @@ namespace Snowrail.Map.Regions
         [Range(100,175)] public float reversalAngle=145;
         [Tooltip("沿原线路行进约此距离后接回原走廊。")]
         [Range(16,60)] public float localRejoinDistance=28;
-        public void Validate(){if(blockedNorthBlocks==null||blockedSouthBlocks==null||breakFraction<.65f||breakFraction>.95f||gapLength<6||stopBeforeGap<4||retreatClearance<16||stationLeadLength<2||stationLeadLength>8||minimumHeadingDot<0||minimumHeadingDot>.8f||reversalAngle<100||reversalAngle>175||localRejoinDistance<16||localRejoinDistance>60)
+        [Tooltip("局部掉头接头改线时的最小平面弯曲半径，保留三节车的转向空间。")]
+        [Range(3,12)] public float minimumStationRadius=5.5f;
+        public void Validate(){if(blockedNorthBlocks==null||blockedSouthBlocks==null||breakFraction<.65f||breakFraction>.95f||gapLength<6||stopBeforeGap<4||retreatClearance<16||stationLeadLength<2||stationLeadLength>8||minimumHeadingDot<0||minimumHeadingDot>.8f||reversalAngle<100||reversalAngle>175||localRejoinDistance<16||localRejoinDistance>60||minimumStationRadius<3||minimumStationRadius>12)
             throw new InvalidOperationException("线路阻断配置缺失或越界。");
             foreach(int i in blockedNorthBlocks)if(Array.IndexOf(blockedSouthBlocks,i)>=0)throw new InvalidOperationException("同一宏区必须至少保留一条远征通路。");}
     }

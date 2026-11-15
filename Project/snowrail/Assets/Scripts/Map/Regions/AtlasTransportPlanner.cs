@@ -57,9 +57,10 @@ namespace Snowrail.Map.Regions
             return Join(back,RepairDeparture(p,cfg,forward,heading));
         }
         static Vector3[] RepairDeparture(RegionAtlasPlan p,RegionRouteRules cfg,Vector3[] line,Vector3 heading){
+            if(line.Length<3)throw new InvalidOperationException("原站口线路太短，无法接入通过曲线。");
             float arc=0;int j=1;while(j<line.Length-2&&arc<cfg.localRejoinDistance){arc+=Vector3.Distance(line[j-1],line[j]);j++;}
             var lead=Path(p,cfg,line[0],line[j],null,heading,(line[j+1]-line[j]).normalized);
-            return lead.Concat(line.Skip(j+1)).ToArray();
+            return AtlasStationArc.Fit(p,cfg,lead,heading,line[j+1]-line[j]).Concat(line.Skip(j+1)).ToArray();
         }
         static void PlaceBreak(RegionAtlasPlan plan,AtlasLeg leg,int choice,float fraction)
         {
