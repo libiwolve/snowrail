@@ -51,6 +51,7 @@ namespace Snowrail.Map.Regions
         public int railRibbonRevision;
         public AtlasOverpass[] overpasses=Array.Empty<AtlasOverpass>();
         public AtlasMineSiding[] mineSidings=Array.Empty<AtlasMineSiding>();
+        public AtlasIceFish[] iceFishing=Array.Empty<AtlasIceFish>();
         public AtlasRegion[] regions;public AtlasSite[] sites;public AtlasLeg[] legs;
         public AtlasNature nature;
         public AtlasSpring[] springs=Array.Empty<AtlasSpring>();
@@ -183,6 +184,7 @@ namespace Snowrail.Map.Regions
                 plan.windEdgeRevision=1;plan.windEdgeBearing=p.scenery.snowBearing;
                 plan.windEdge=JsonUtility.FromJson<AtlasWindEdgeRule>(JsonUtility.ToJson(p.forest.windEdge.rule));
             }
+            plan.iceFishing=AtlasIceFishPlanner.Select(plan,p);
             return plan;
         }
     }

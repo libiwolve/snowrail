@@ -13,12 +13,14 @@ namespace Snowrail.Map.Regions
         {
             var region=plan.regions[data.index];var art=profile.landscape;
             for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var riverBed=new AtlasMesh();
-                var iceFace=new AtlasMesh();var iceLip=new AtlasMesh();var riverFrost=new AtlasMesh();
+                var iceFace=new AtlasMesh();var iceLip=new AtlasMesh();var riverFrost=new AtlasMesh();var fishWater=new AtlasMesh();var fishIceWall=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
                     var cell=data.cells[row*plan.cellColumns+col];var center=plan.CellPosition(data.index,col,row,cell.height);var corners=new Vector3[6];
                     bool frost=profile.scenery.riverSurfaceFrost&&AtlasRiverFrost.Applies(cell);
                     for(int k=0;k<6;k++){float angle=(30+k*60)*Mathf.Deg2Rad;corners[k]=center+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*plan.hexRadius;}
-                    for(int k=0;k<6;k++){int n=(k+1)%6;(cell.water?(cell.frozen?water:!string.IsNullOrEmpty(cell.springId)?warm:openWater):cell.impactFloor?ash:cell.sanctuaryRoad?path:top).Triangle(center,corners[n],corners[k]);
+                    var fishHole=AtlasIceFishView.At(plan,data.index,col,row);
+                    if(fishHole!=null)AtlasIceFishView.Cut(water,fishIceWall,fishWater,fishHole,corners);
+                    for(int k=0;k<6;k++){int n=(k+1)%6;if(fishHole==null)(cell.water?(cell.frozen?water:!string.IsNullOrEmpty(cell.springId)?warm:openWater):cell.impactFloor?ash:cell.sanctuaryRoad?path:top).Triangle(center,corners[n],corners[k]);
                         var sample=center+((corners[k]+corners[n])*.5f-center).normalized*(Mathf.Sqrt(3)*plan.hexRadius);
                         float height=-1;if(plan.Coordinates(sample,out var ni,out var nc,out var nr)){
                             var neighbor=ni==data.index?data.cells[nr*plan.cellColumns+nc]:field.Sample(ni,nc,nr);
@@ -30,12 +32,13 @@ namespace Snowrail.Map.Regions
                         if(cell.water){var offset=Vector3.up*(cell.groundHeight-cell.height);riverBed.Triangle(center+offset,corners[n]+offset,corners[k]+offset);}
                         if(height<cell.groundHeight-.001f){var a=corners[k];var b=corners[n];a.y=b.y=cell.groundHeight;var c=b;var d=a;c.y=d.y=height;side.Quad(a,b,c,d);}
                     }
-                    if(cell.water&&cell.frozen&&!cell.river&&profile.scenery.lakeSnowBands)
+                    if(fishHole==null&&cell.water&&cell.frozen&&!cell.river&&profile.scenery.lakeSnowBands)
                         AtlasLakeSnow.Add(lakeSnow,center,corners,profile.scenery,plan.seed);
                     if(frost)AtlasRiverFrost.Cracks(riverFrost,plan,region,cell,center,profile.scenery.riverCrackChance);
                 }
                 var pool=warm.Build("大温泉 · 活水",root,profile.spring.current);
                 if(pool){var m=pool.GetComponent<MeshFilter>().sharedMesh;var colors=new Color32[m.vertexCount];for(int i=0;i<colors.Length;i++)colors[i]=new Color32(255,255,255,255);m.colors32=colors;}
+                fishWater.Build("凿冰孔内暗水",root,profile.iceFish.darkWater);fishIceWall.Build("六边凿冰断面",root,profile.iceFish.iceWall);
                 ash.Build("核爆坑底",root,profile.impact.ash);
                 path.Build("旧运粮山道",root,profile.sanctuary.path);
                 iceFace.Build("冻河冰层断面 "+first,root,profile.scenery.riverIceFace);iceLip.Build("冻河霜白上沿 "+first,root,profile.scenery.riverIceLip);
@@ -56,6 +59,7 @@ namespace Snowrail.Map.Regions
             AtlasOverpassView.Build(plan,profile.overpasses,data.index,field,root);
             AtlasTurnouts.Build(plan,profile,data.index,root);
             AtlasMineLoadingView.Build(plan,profile,data.index,root);
+            AtlasIceFishView.Build(plan,profile,data.index,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
         }

@@ -58,6 +58,7 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.expansion))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.expansion));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.fishTrade)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.mineSiding));
+            inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.iceFish)).ToString();
             if(p.expansion.mine)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.expansion.mine));
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.turnouts))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.turnouts)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.railEarthworks));
@@ -130,6 +131,7 @@ namespace Snowrail.ArtTools.Regions
             if(OverpassCapture.Capturing){OverpassCapture.Capture(world,plan,camera);return;}
             if(FishTradeArt.Capturing){SettlementExpansionCapture.Capture(world,plan,camera,true);return;}
             if(MineSidingCapture.Capturing){MineSidingCapture.Capture(world,plan,camera);return;}
+            if(IceFishArt.Capturing){IceFishCapture.Capture(world,plan,camera);return;}
             if(WindCedarArt.Capturing){WindCedarCapture.Capture(world,plan,camera);return;}
             if(MajorMineArt.Capturing){SettlementExpansionCapture.Capture(world,plan,camera);return;}
             if(LinePoleCapture.OnlyPoles){LinePoleCapture.After(world,plan,camera);return;}

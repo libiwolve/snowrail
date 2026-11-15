@@ -16,7 +16,7 @@ namespace Snowrail.Map.Regions
             if(!cell.water&&draw>=Mathf.Max(s.bankChance,s.ridgeChance))return AtlasAccent.None;
             var p=plan.CellPosition(data.index,cell.column,cell.row,cell.height);
             if(field.RailDistance(p)<3.8f||plan.InRailGap(p))return AtlasAccent.None;
-            if(cell.water)return AtlasAccent.LakeIce;
+            if(cell.water)return AtlasIceFishView.At(plan,data.index,cell.column,cell.row)==null?AtlasAccent.LakeIce:AtlasAccent.None;
             if(draw<s.bankChance){
                 // Inspect six actual fine neighbours, including the cell across a region seam.
                 for(int k=0;k<6;k++){

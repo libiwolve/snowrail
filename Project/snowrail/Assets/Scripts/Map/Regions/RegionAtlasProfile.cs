@@ -28,6 +28,7 @@ namespace Snowrail.Map.Regions
         public AtlasSettlementExpansionProfile expansion;
         public AtlasFishTradeProfile fishTrade;
         public AtlasMineSidingProfile mineSiding;
+        public AtlasIceFishProfile iceFish;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
         public AtlasFalloutProfile fallout;
@@ -77,6 +78,7 @@ namespace Snowrail.Map.Regions
             if(!expansion)throw new InvalidOperationException("缺少新增村镇与大矿场配置。");expansion.Validate();
             if(!fishTrade)throw new InvalidOperationException("Missing fish trade profile.");fishTrade.Validate();
             if(!mineSiding)throw new InvalidOperationException("缺少矿场运输支线配置。");mineSiding.Validate();
+            if(!iceFish)throw new InvalidOperationException("缺少冰岸捕鱼配置。");iceFish.Validate();
             if(!turnouts)throw new InvalidOperationException("缺少道岔机械配置。");turnouts.Validate();
             if(!linePoles)throw new InvalidOperationException("缺少沿轨通信杆配置。");linePoles.Validate();
             if(!fallout)throw new InvalidOperationException("缺少战后污染配置。");fallout.Validate();

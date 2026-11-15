@@ -68,6 +68,10 @@ namespace Snowrail.Map.Regions
                 var occupied=cells.FirstOrDefault(c=>c.cellId==turnout.centerCell);
                 if(occupied!=null&&string.IsNullOrEmpty(occupied.placeId))occupied.placeId=plan.worldId+"/"+turnout.id;
             }
+            foreach(var fish in plan.iceFishing??Array.Empty<AtlasIceFish>()){
+                var cell=cells.FirstOrDefault(c=>c.cellId==fish.centerCell);
+                if(cell!=null&&string.IsNullOrEmpty(cell.placeId))cell.placeId=plan.worldId+"/"+fish.id;
+            }
             int centerId=gr*plan.regionColumns*plan.cellColumns+gc;var origin=cells.First(c=>c.cellId==centerId);
             var rejection=PcgLocationRejection.None;
             if(plan.overpasses!=null&&plan.overpasses.Any(b=>AtlasOverpassPlanner.OnDeck(b,requested)))rejection|=PcgLocationRejection.Bridge;
@@ -84,6 +88,13 @@ namespace Snowrail.Map.Regions
                 places.Add(new PlaceWire{placeId=plan.worldId+"/"+turnout.id,kind="rail-switch-stand",scale="Micro",
                     designStatus="VisualRailEquipment",centerCell=turnout.centerCell,mapLocalCenter=turnout.position,
                     routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint,proposedLivelihood=""});
+            }
+            foreach(var fish in plan.iceFishing??Array.Empty<AtlasIceFish>()){
+                if(!cells.Any(c=>c.placeId==plan.worldId+"/"+fish.id))continue;
+                var ids=new[]{fish.centerCell};
+                places.Add(new PlaceWire{placeId=plan.worldId+"/"+fish.id,kind="ice-fishing-work",scale="Micro",
+                    designStatus="CutIceOpeningYieldAndLoadBearingUnknown",proposedLivelihood="fishing",centerCell=fish.centerCell,
+                    mapLocalCenter=fish.position,routeConnected=false,footprintCellsInArea=ids,associatedCellsInArea=ids});
             }
             // Assign station associations after the occupancy decision. Open ground at a station
             // can name its town without becoming a reserved building site.
