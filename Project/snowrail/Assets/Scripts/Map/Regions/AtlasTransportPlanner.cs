@@ -148,8 +148,13 @@ namespace Snowrail.Map.Regions
             =>Path(plan,rules,from,to,null,round:false);
         public static Vector3[] NetworkEntry(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,Vector3 heading)
             =>Path(plan,rules,from,to,null,toHeading:heading);
+        public static Vector3[] NetworkAvoidingPlace(RegionAtlasPlan plan,RegionRouteRules rules,Vector3[] line,Vector3 center,float radius){
+            bool Clear(Vector3 a,Vector3 b){a.y=b.y=center.y=0;var d=b-a;
+                return Vector3.Distance(center,a+d*Mathf.Clamp01(Vector3.Dot(center-a,d)/Mathf.Max(.00001f,d.sqrMagnitude)))>=radius;}
+            return Path(plan,rules,line[0],line[line.Length-1],null,extraClearance:Clear);
+        }
 
-        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default,float avoidanceCost=3,HashSet<int> industrialArea=null,Rect? district=null,bool round=true)
+        static Vector3[] Path(RegionAtlasPlan plan,RegionRouteRules rules,Vector3 from,Vector3 to,HashSet<int> avoided,Vector3 fromHeading=default,Vector3 toHeading=default,float avoidanceCost=3,HashSet<int> industrialArea=null,Rect? district=null,bool round=true,Func<Vector3,Vector3,bool> extraClearance=null)
         {
             // Station and junction headings belong to the route, not just the rendered track.
             // Reserve short tangent leads so two independent searches cannot turn back at a through stop.
@@ -167,6 +172,7 @@ namespace Snowrail.Map.Regions
                 foreach(int j in nature.cells[i].neighbours){if(closed[j])continue;var cell=nature.cells[j];var a=Position(i);var b=Position(j);
                     if(district.HasValue&&!district.Value.Contains(new Vector2(b.x,b.z)))continue;
                     if(!ClearsSettlements(plan,a,b))continue;
+                    if(extraClearance!=null&&!extraClearance(a,b))continue;
                     var horizontal=b-a;horizontal.y=0;horizontal.Normalize();
                     if(i==start&&fromHeading.sqrMagnitude>.5f&&Vector3.Dot(horizontal,fromHeading)<rules.minimumHeadingDot)continue;
                     if(j==goal&&toHeading.sqrMagnitude>.5f&&Vector3.Dot(horizontal,toHeading)<rules.minimumHeadingDot)continue;
@@ -181,7 +187,7 @@ namespace Snowrail.Map.Regions
             if(!round)return points.ToArray();
             foreach(float cut in new[]{16f,2f,.5f,0f}){
                 var rounded=AtlasRailGeometry.RoundLimited(cut,points.ToArray());
-                if(Enumerable.Range(1,rounded.Length-1).All(i=>ClearsSettlements(plan,rounded[i-1],rounded[i])))return rounded;
+                if(Enumerable.Range(1,rounded.Length-1).All(i=>ClearsSettlements(plan,rounded[i-1],rounded[i])&&(extraClearance==null||extraClearance(rounded[i-1],rounded[i]))))return rounded;
             }
             throw new InvalidOperationException("铁路连接不能满足聚落统一净空，请检查站口位置。");
         }

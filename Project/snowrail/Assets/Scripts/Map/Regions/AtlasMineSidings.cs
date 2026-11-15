@@ -25,13 +25,13 @@ namespace Snowrail.Map.Regions
             mine.railPosition=chosen.points.OrderBy(p=>Mathf.Abs(Flat(p,mine.position)-mine.radius-2)).First();
         }
         internal static AtlasMineSiding Find(RegionAtlasPlan plan,RegionAtlasProfile profile,RegionAtlasField field,Vector3[] main,int index,Vector3 access,
-            Vector3 end,Vector3 heading,Vector3 center,float radius,Bounds[] obstacles,string owner,bool withinSite,int limit){
+            Vector3 end,Vector3 heading,Vector3 center,float radius,Bounds[] obstacles,string owner,bool withinSite,int limit,string allowedTraceId=null,Action<string> rejected=null){
             var cfg=profile.mineSiding;
             float best=float.PositiveInfinity;AtlasMineSiding chosen=null;
             // Try actual interior vertices, with room for the continuing track on both sides.
             for(int i=1;i<Mathf.Min(limit,main.Length-1);i+=3){
                 var start=main[i];
-                if(Flat(start,main[0])<6||Flat(start,main.Last())<6||Flat(start,access)>20||plan.InRailGap(start))continue;
+                if(Flat(start,main[0])<6||Flat(start,main.Last())<6||Flat(start,access)>cfg.joinSearchRadius||plan.InRailGap(start))continue;
                 var chord=end-start;chord.y=0;float span=chord.magnitude;if(span<20||span>cfg.maxLength)continue;
                 var tangent=main[i+1]-main[i-1];tangent.y=0;tangent.Normalize();
                 if(Vector3.Dot(tangent,chord)<0)tangent=-tangent;
@@ -47,20 +47,21 @@ namespace Snowrail.Map.Regions
                         if(!plan.Coordinates(p,out int ri,out int c,out int r)||plan.InRailGap(p)){valid=false;break;}
                         var cell=field.Sample(ri,c,r);float cut=cell.height+.18f-p.y;
                         if(cut>cfg.maxCut||-cut>cfg.maxFill||cell.water&&cut>-.22f||
-                            (!string.IsNullOrEmpty(cell.siteId)&&(!withinSite||cell.siteId!=owner))||!string.IsNullOrEmpty(cell.traceId)||
+                            (!string.IsNullOrEmpty(cell.siteId)&&(!withinSite||cell.siteId!=owner))||(!string.IsNullOrEmpty(cell.traceId)&&cell.traceId!=allowedTraceId)||
                             !string.IsNullOrEmpty(cell.sanctuaryId)||cell.sanctuaryRidge||cell.sanctuaryRoad||!string.IsNullOrEmpty(cell.routeDamageId)||
-                            !string.IsNullOrEmpty(cell.impactId)||!string.IsNullOrEmpty(cell.reportId)){valid=false;break;}
+                            !string.IsNullOrEmpty(cell.impactId)||!string.IsNullOrEmpty(cell.reportId)){
+                            rejected?.Invoke(cut>cfg.maxCut?"cut":-cut>cfg.maxFill?"fill":cell.water&&cut>-.22f?"water":!string.IsNullOrEmpty(cell.siteId)?"site":!string.IsNullOrEmpty(cell.traceId)&&cell.traceId!=allowedTraceId?"trace":"landmark");valid=false;break;}
                         if(Flat(p,center)<radius+2){
                             var local=p-center;
                             if(obstacles.Any(b=>Mathf.Abs(local.x-b.center.x)<b.extents.x+.78f&&Mathf.Abs(local.z-b.center.z)<b.extents.z+.78f)||
-                                plan.settlementEdges.Any(e=>e.siteId==owner&&Flat(e.position,p)<profile.settlementEdges.footprintRadius+1)){valid=false;break;}
+                                plan.settlementEdges.Any(e=>e.siteId==owner&&Flat(e.position,p)<profile.settlementEdges.footprintRadius+1)){rejected?.Invoke("building");valid=false;break;}
                         }
                         if(plan.linePoles.Any(v=>Flat(p,v.foot)<1.0f||v.fallen&&SegmentDistance(p,v.foot,v.fallenTip)<.85f)||
                             plan.turnouts.Any(v=>Flat(p,v.position)<1f)){valid=false;break;}
                         if(k==0)continue;
                         float delta=Flat(p,path[k-1]);length+=delta;
                         if(delta<.001f||Mathf.Abs(p.y-path[k-1].y)>delta*cfg.maxGrade||length>cfg.maxLength||
-                            (Flat(p,start)>14&&field.RailDistance(p)<1.8f)){valid=false;break;}
+                            (Flat(p,start)>14&&field.RailDistance(p)<1.8f)){rejected?.Invoke(Mathf.Abs(p.y-path[k-1].y)>delta*cfg.maxGrade?"grade":length>cfg.maxLength?"length":"rail");valid=false;break;}
                         cost+=delta*(1+Mathf.Max(0,cut)*.8f+Mathf.Max(0,-cut)*.42f+(cell.water?.8f:0));
                     }
                     if(!valid||cost>=best)continue;

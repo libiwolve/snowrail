@@ -24,14 +24,14 @@ namespace Snowrail.Map.Regions
     }
     [Serializable] public sealed class AtlasRailDemand
     {
-        public string id,fromSiteId,toSiteId,reason;
+        public string id,fromSiteId,toSiteId,toPlaceId,reason;
         public AtlasRailRole role;
         public float length,constructionCost;
         public string[] edgeIds;
     }
     [Serializable] public sealed class AtlasRailNode
     {
-        public string id,siteId;
+        public string id,siteId,placeId;
         public Vector3 position;
     }
     [Serializable] public sealed class AtlasRailEdge

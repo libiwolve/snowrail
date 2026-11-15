@@ -134,6 +134,10 @@ namespace Snowrail.Map.Regions
         public string TerminalMessage
         {
             get{if(Returning)return RetreatDecision>=0?"已退回岔口，可重新选路":"已返回出发地";
+                if(NetworkMode&&NetworkRoute.end==AtlasNetworkEnd.Terminus){
+                    var node=world.Plan.railNetwork.nodes.First(n=>n.id==NetworkRoute.endNodeId);
+                    if(world.Plan.traces.Any(t=>t.id==node.placeId&&t.ruleId=="coal-town-yard"))return "抵达煤仓装车台，可沿原轨返回岔口";
+                }
                 if(NetworkMode)return NetworkRoute.end==AtlasNetworkEnd.Decision?"前方道岔，请选择去向":NetworkRoute.end==AtlasNetworkEnd.Destination?"抵达远征终点":NetworkRoute.end==AtlasNetworkEnd.Obstruction?"前方线路中断，可沿原轨退回":"此处为线路尽头，可停车探索或原路返回";
                 int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
         }

@@ -97,6 +97,8 @@ namespace Snowrail.Map.Regions
             // Adjacent settlement names are geographical hints; do not expose distant goals or hidden damage.
             var other=network.nodes.Single(n=>n.id==(edge.fromNodeId==decision.nodeId?edge.toNodeId:edge.fromNodeId));
             var site=plan.sites.FirstOrDefault(s=>s.id==other.siteId);
+            var place=plan.traces.FirstOrDefault(t=>t.id==other.placeId);
+            if(place!=null)return direction+" · "+place.name;
             return site==null?direction+"的铁路":direction+" · "+site.name+"方向";
         }
     }
