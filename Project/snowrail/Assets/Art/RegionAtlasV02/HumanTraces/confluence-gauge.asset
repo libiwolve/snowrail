@@ -22,12 +22,15 @@ MonoBehaviour:
   condition: 9
   minimumForest: 0.2
   priority: -1
+  useRemainingSpace: 0
   variants:
-  - {fileID: 5982066990164876336, guid: 5ee6d375c7b1d8341907af990b173cd3, type: 3}
-  - {fileID: 890193518167636020, guid: 74235101b54ff4c41867009b2de46e2f, type: 3}
+  - {fileID: 6946688035647943772, guid: 6e6cd4e8e0c99d24584172df59939498, type: 3}
+  - {fileID: 5283355995488164556, guid: 02a4d54b0d56eea41a8b6f1731df2796, type: 3}
   radius: 2.7
   railDistance: {x: 8, y: 150}
   settlementDistance: {x: 28, y: 220}
+  maximumTerminalDistance: 22
+  maximumTerminalHeightDifference: 1.8
   maximumSlope: 0.5
   maximumFootprintRelief: 1.4
   minimumUphillRelief: 5

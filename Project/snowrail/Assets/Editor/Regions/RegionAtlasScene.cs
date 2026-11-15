@@ -117,6 +117,7 @@ namespace Snowrail.ArtTools.Regions
             if(ForestryYardArt.Capturing){ForestryYardCapture.Capture(world,plan,camera);return;}
             if(FisheryYardArt.Capturing){FisheryYardCapture.Capture(world,plan,camera);return;}
             if(SanctuaryCropArt.Capturing){SanctuaryCropCapture.Capture(world,plan,camera);return;}
+            if(GaugeStationArt.Capturing){GaugeStationCapture.Capture(world,plan,camera);return;}
             if(LinePoleCapture.OnlyPoles){LinePoleCapture.After(world,plan,camera);return;}
             if(FalloutCapture.OnlyFallout){FalloutCapture.Capture(world,plan,camera);return;}
             if(SuspendedFisheryArt.OnlySupply){SuspendedFisheryArt.Capture(world,plan,camera);return;}
