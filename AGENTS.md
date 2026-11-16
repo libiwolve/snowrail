@@ -440,3 +440,8 @@
 ## 折落断桥表现（2026-11-16）
 - 当前D9002204C0AF不变。AtlasBrokenBridgeView接AtlasNetworkRemains；LongRiverSettings.collapsedSpanFrames启用两端下折桁架、残板/雪与承台，复用现有尺寸材质。edge-9原6单位缺口不变，仍保留两岸线路及自动停车，无坠落/制动玩法。
 - 后续r1-2实际地区已取景、源生成接线；当前保存场景、Atlas/初始地区JSON及指针字节相同。Unity退出0，Docs/地区远征-折落断桥.md与照片为证据。没有全图重生成、行车/性能检查或发布。
+
+
+## 山坡落石表现（2026-11-16）
+- 当前D9002204C0AF不变。AtlasRockfallView接网络Landslide表现，以原uphillSource/position和确定性种子布置大小不一的六边折面岩块/局部积雪及两端短残轨。RouteDamage/Settings.irregularRockfall启用，rockfallPieces=38可调。
+- 后续r3-2真实地区近景/俯视通过；原10单位阻断、相邻铁路、所有地图JSON及日常场景/指针不变。不输出单颗装饰碎石资源，不实现清障或失败机制。Docs/地区远征-山坡落石.md。没有全图生成、行车/性能复测或发布。

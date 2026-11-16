@@ -12,6 +12,7 @@ namespace Snowrail.Map.Regions
                 var edge=plan.railNetwork.edges.Single(e=>e.id==hazard.edgeId);
                 if(hazard.kind==AtlasNetworkHazardKind.Landslide){
                     if(hazard.regionIndex!=region)continue;
+                    if(profile.routeDamage.irregularRockfall){AtlasRockfallView.Build(plan,profile.routeDamage,hazard,field,rock,snow,iron,wood);continue;}
                     var downhill=hazard.position-hazard.uphillSource;downhill.y=0;var right=Vector3.Cross(Vector3.up,downhill.normalized);
                     for(int i=0;i<27;i++){
                         float t=(i%9)/8f;var p=Vector3.Lerp(hazard.uphillSource,hazard.position+downhill.normalized*2,t)+right*((i/9-1)*(1.1f+t*1.3f));

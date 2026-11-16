@@ -14,8 +14,11 @@ namespace Snowrail.Map.Regions
         public bool showRetainingPanels=true;
         [Range(.8f,2f)] public float retainingPanelHeight=1.35f;
         public Material concrete,rust,charredWood;
+        [Header("网络山坡落石")]
+        public bool irregularRockfall;
+        [Range(20,60)] public int rockfallPieces=38;
         public void Validate(){
-            if(!concrete||!rust||!charredWood||rubbleCount<4||rubbleCount>32||rubbleSize<.2f||rubbleSize>1.2f||retainingPanelHeight<.8f||retainingPanelHeight>2f)
+            if((irregularRockfall&&(rockfallPieces<20||rockfallPieces>60))||!concrete||!rust||!charredWood||rubbleCount<4||rubbleCount>32||rubbleSize<.2f||rubbleSize>1.2f||retainingPanelHeight<.8f||retainingPanelHeight>2f)
                 throw new InvalidOperationException("断路现场缺少材质或参数越界。");
         }
     }
