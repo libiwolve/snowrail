@@ -65,6 +65,7 @@ namespace Snowrail.Map.Regions
             AtlasSettlementEdges.Build(plan,profile,data.index,root);
             AtlasSceneryView.Build(plan,profile,data,field,root);
             AtlasTundraScrub.Build(plan,profile,data,field,root);
+            AtlasCliffCribView.Build(plan,profile,data.index,field,root);
             AtlasScreeView.Build(plan,profile,data,field,root);
             AtlasBridgeView.Build(plan,profile,data.index,field,root);
             AtlasOverpassView.Build(plan,profile.overpasses,data.index,field,root);

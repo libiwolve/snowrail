@@ -17,7 +17,12 @@ namespace Snowrail.Map.Regions
         [Header("网络山坡落石")]
         public bool irregularRockfall;
         [Range(20,60)] public int rockfallPieces=38;
+        [Header("崖口两端的原木护坡，仅外观")]
+        public bool cliffCribs;
+        [Range(3,10)] public float cliffCribLength=6.4f;
+        [Range(1,6)] public float cliffCribMaximumHeight=4;
         public void Validate(){
+            if(cliffCribs&&(cliffCribLength<3||cliffCribLength>10||cliffCribMaximumHeight<1||cliffCribMaximumHeight>6))throw new InvalidOperationException("崖口木护坡范围无效。");
             if((irregularRockfall&&(rockfallPieces<20||rockfallPieces>60))||!concrete||!rust||!charredWood||rubbleCount<4||rubbleCount>32||rubbleSize<.2f||rubbleSize>1.2f||retainingPanelHeight<.8f||retainingPanelHeight>2f)
                 throw new InvalidOperationException("断路现场缺少材质或参数越界。");
         }
