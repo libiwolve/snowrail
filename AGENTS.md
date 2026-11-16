@@ -467,3 +467,9 @@
 - D900保持。SettlementArt/CityRooflines包含三份紧凑组合与三款主楼prefab，Settings的City/forestry改接三变体，原自然格hash选款。5424六角塔楼、8691阶梯公寓、8742坡顶街楼。每城仅替换主楼，原模块范围/高度/半径及其余模块保持，旧源组合保留。
 - 三城位于后续地区，源生成接线、实际三地区近景/沙盘取景与包围范围比较通过；未保存初始实例。Unity退出0，场景/Atlas/初始JSON/指针字节保持。Docs/地区远征-林业城市轮廓.md；上批全图照片是这次局部美术前的取景，不重复重拍。
 - 无Train/Core、人口/资源/事件、铁路或存档改动，不自动发布，持续goal有效。
+
+
+## 无人候车亭（2026-11-16）
+- D900保持。HumanTraces/WaitingShelter新prefab替换rail-shelter的variant0，共7处；variant1的5处保留。折面雪顶/空长凳/残玻璃/空行李橇，无居民、路况知识或奖励语义。原规则与地图事实保持。
+- 初始3317、3784两实例已在当前本地场景保存并取景，后续五处源生成接线。Unity退出0、模型半径与两处实景完成，无全图/行车/性能复测。Docs/地区远征-无人候车亭.md。
+- 本地场景这次有预期更新；旧bridge-before.json的场景哈希不再是当前基线。新完整哈希基线在E:/Desktop/my-project/snowrail/waiting-shelter-after.json，其他Atlas/初始JSON及指针与旧基线仍相同。场景备份在美术/地区远征-无人候车亭/scene-before-20261116-111800.unity。不自动发布，持续goal有效。
