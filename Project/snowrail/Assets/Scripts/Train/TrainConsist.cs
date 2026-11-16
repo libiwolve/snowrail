@@ -55,5 +55,14 @@ namespace Snowrail.Train
 
         [Tooltip("過道兩端各插進車廂多少（米），用來蓋住接縫。")]
         public float gangwayTuck = 0.12f;
+
+        [Tooltip("一條縫的兩個半截在中间重疊多少（米）。彎道越急、車越長要越大；0.3~0.5 對沙盤尺度夠用。")]
+        public float gangwayOverlap = 0.3f;
+
+        [Tooltip("兩端「橡膠套」各讓出多少長度（米）。這是程序生成的梯形皮，專門吃掉彎道的角度差。")]
+        public float gangwaySleeveLength = 0.12f;
+
+        [Tooltip("橡膠套的材質（可留空 → 自動生一個深色材質）。")]
+        public Material gangwaySleeveMaterial;
     }
 }

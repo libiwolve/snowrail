@@ -895,6 +895,39 @@ namespace Snowrail.Map.EditorTools
             }
         }
 
+        /// <summary>做一個過道「半截」：有 prefab 就實例化，沒有就生占位長方體（占位體不吃碰撞）。</summary>
+        static Transform MakeGangwayPart(TrainConvoy convoy, TrainConsist kit, string name)
+        {
+            GameObject go;
+            if (kit.gangwayPrefab != null)
+            {
+                go = PrefabUtility.InstantiatePrefab(kit.gangwayPrefab, convoy.transform) as GameObject;
+                if (go == null) return null;
+            }
+            else
+            {
+                go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.transform.SetParent(convoy.transform, false);
+                go.transform.localScale = new Vector3(kit.gangwayWidth, kit.gangwayHeight, 1f);
+                // 占位體不吃碰撞：現在只是看的，真正走動的碰撞由車內那套系統決定
+                Collider col = go.GetComponent<Collider>();
+                if (col != null) Object.DestroyImmediate(col);
+            }
+
+            go.name = name;
+            return go.transform;
+        }
+
+        /// <summary>做一個「橡膠套」空物件：只有 MeshFilter + MeshRenderer，頂點由 TrainGangways 每幀算。</summary>
+        static Transform MakeSleevePart(TrainConvoy convoy, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(convoy.transform, false);
+            go.AddComponent<MeshFilter>();
+            go.AddComponent<MeshRenderer>();
+            return go.transform;
+        }
+
         /// <summary>
         /// 在車廂之間鋪過道（風擋）。冪等：已有的先拆掉再建。
         /// 過道本體由 <see cref="TrainGangways"/> 每幀擺到兩節車之間並沿 Z 伸縮；
@@ -912,38 +945,37 @@ namespace Snowrail.Map.EditorTools
                         if (old.links[i] != null && old.links[i].gameObject != convoy.gameObject)
                             Object.DestroyImmediate(old.links[i].gameObject);
                 }
+                if (old.collars != null)
+                {
+                    for (int i = 0; i < old.collars.Length; i++)
+                        if (old.collars[i] != null && old.collars[i].gameObject != convoy.gameObject)
+                            Object.DestroyImmediate(old.collars[i].gameObject);
+                }
                 Object.DestroyImmediate(old);
             }
 
             int seams = convoy.cars.Length - 1;
             if (seams <= 0) return;
 
+            // 一條縫：一根主體（你的 prefab／占位長方體）+ 兩個程序生成的橡膠套
             var links = new Transform[seams];
+            var collars = new Transform[seams * 2];
             for (int i = 0; i < seams; i++)
             {
-                GameObject go;
-                if (kit.gangwayPrefab != null)
-                {
-                    go = PrefabUtility.InstantiatePrefab(kit.gangwayPrefab, convoy.transform) as GameObject;
-                    if (go == null) continue;
-                }
-                else
-                {
-                    go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    go.transform.SetParent(convoy.transform, false);
-                    go.transform.localScale = new Vector3(kit.gangwayWidth, kit.gangwayHeight, 1f);
-                    // 占位體不吃碰撞：現在只是看的，真正走動的碰撞由車內那套系統決定
-                    Collider col = go.GetComponent<Collider>();
-                    if (col != null) Object.DestroyImmediate(col);
-                }
-
-                go.name = "Gangway_" + i;
-                links[i] = go.transform;
+                links[i] = MakeGangwayPart(convoy, kit, "Gangway_" + i);
+                collars[i * 2] = MakeSleevePart(convoy, "Gangway_" + i + "_sleeveA");
+                collars[i * 2 + 1] = MakeSleevePart(convoy, "Gangway_" + i + "_sleeveB");
             }
 
             TrainGangways sys = convoy.gameObject.AddComponent<TrainGangways>();
             sys.Bind(convoy, links, MedianCarLength(convoy.cars));
+            sys.collars = collars;
+            sys.collarSleeves = true;
+            sys.sleeveLength = kit.gangwaySleeveLength;
+            sys.sleeveMaterial = kit.gangwaySleeveMaterial;
             sys.tuck = kit.gangwayTuck;
+            sys.halvesOverlap = kit.gangwayOverlap;
+            sys.splitHalves = true;
             // 占位長方體 → 寬高照每節車的實測斷面自動定；有造型的 prefab → 只拉長度，截面照 prefab。
             sys.autoCrossSection = kit.gangwayPrefab == null;
             sys.crossShrink = kit.gangwayCrossShrink;
@@ -951,12 +983,14 @@ namespace Snowrail.Map.EditorTools
             sys.LogExtents();
 
             Debug.Log(string.Format(
-                "[列车] 已生成 {0} 条过道，按每节车的实测端面接（{1}）。截面{2}。",
+                "[列车] 已生成 {0} 段过道：每缝 1 根主体（{1}）+ 2 个程序橡胶套（各让出 {2:F2} 米），"
+                + "按每节车的实测端面接。截面{3}。",
                 seams,
                 kit.gangwayPrefab != null ? kit.gangwayPrefab.name : "占位长方体",
+                kit.gangwaySleeveLength,
                 kit.gangwayPrefab != null
                     ? "照 prefab 自己的造型，只拉长度"
-                    : string.Format("照车体实测重叠区自动定宽高（占 {0:P0}）", Mathf.Clamp(kit.gangwayCrossShrink, 0.2f, 1f))));
+                    : string.Format("照车体实测自动定宽高（占 {0:P0}）", Mathf.Clamp(kit.gangwayCrossShrink, 0.2f, 1f))));
         }
 
         /// <summary>占位長方體：默认五节，每节下面 Body（换视觉的地方）+ 前后转向架空节点。</summary>
