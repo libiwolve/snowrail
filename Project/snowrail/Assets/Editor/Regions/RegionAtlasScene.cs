@@ -112,7 +112,9 @@ namespace Snowrail.ArtTools.Regions
             for(int i=0;i<journey.cars.Length;i++){float arc=head-i*journey.spacing;var position=AtlasRailGeometry.At(startLine,arc);
                 var heading=AtlasRailGeometry.At(startLine,arc+.1f)-AtlasRailGeometry.At(startLine,arc-.1f);
                 position.y+=.06f;journey.cars[i].SetPositionAndRotation(position,Quaternion.LookRotation(heading));}
-            Frame(map,p);window.transform.SetPositionAndRotation(journey.cars[0].position+Vector3.up*.85f,journey.cars[0].rotation);
+            if(p.enableRailNetwork)view.FrameSandbox(plan,field,journey.cars[0].position,view.nearSize,true);
+            else Frame(map,p);
+            window.transform.SetPositionAndRotation(journey.cars[0].position+Vector3.up*.85f,journey.cars[0].rotation);
             AssetDatabase.SaveAssets();
             if(!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),folder+"/Expedition.unity"))throw new IOException("无法保存地区场景："+folder);
             File.WriteAllText(local+"/latest.txt",folder+"/Expedition.unity");

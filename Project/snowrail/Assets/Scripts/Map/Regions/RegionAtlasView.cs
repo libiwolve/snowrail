@@ -98,7 +98,7 @@ namespace Snowrail.Map.Regions
             if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&journey.RetreatDecision>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
             GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 远征图 · N 路况笔记",small);
-            bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（首段约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
+            bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（参考站间约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
             GUILayout.EndVertical();GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
         }

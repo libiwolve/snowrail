@@ -413,3 +413,4 @@
 - 新源码配方NetworkExpedition.asset启用enableRailNetwork，RegionAtlasPlanner末段调用AtlasNetworkAssembly。网络矿场搜索用networkMineSiding，不改变前半段mineSiding选址。没有缺配置时悄悄回退；旧配方关闭该层。
 - 统一场景6402D8EACFA7已从种子生成并保存四区。全部事实与3E77候选一致，只有世界身份和历史sourceWorldId不同；26聚落54痕迹、26节点29边、4处危险。制作工具菜单“打开统一网络沙盘/生成统一网络沙盘”，本地UnifiedNetwork目录忽略上传。原日常和候选指针均保留。
 - 初始列车摆放改用网络引线；Train/Core未修改。尚未提升日常入口，网络站间节奏仍需按原用户2–3分钟目标处理，旧分段骨架仍作早期选址/时间标尺，不称完全脱离旧结构。详见Docs/地区远征-统一生成配方.md。
+- 后续站间标尺已切至AtlasNetworkPacing：出发站到最近可达非散居/非明确停供聚落，采用实际轨段/岔口曲线/到站方向。2019→6485为215.915单位，NormalSpeed=1.439433，对应150秒；课堂同段90秒。是几何巡航校准，不含等待和停靠，未重新全程试车。旧分段仅保留早期选址用途。保存和截图开局接FrameSandbox边缘取景，世界事实不变。

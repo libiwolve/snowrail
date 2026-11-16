@@ -15,7 +15,15 @@ namespace Snowrail.Map.Regions
         public bool WaitingForRegion{get;private set;}
         public bool Returning=>world.Memory.returning;
         public float RouteLength=>Convoy?Convoy.track.Length:0;
-        public float NormalSpeed=>world.Plan.ReferenceTravelDistance/world.profile.typicalStopSeconds;
+        AtlasPacingSegment pacing;RegionAtlasPlan pacingPlan;
+        public float ReferenceDistance{
+            get{
+                if(!world.Plan.UsesRailNetwork)return world.Plan.ReferenceTravelDistance;
+                if(pacing==null||pacingPlan!=world.Plan){pacing=AtlasNetworkPacing.Reference(world.Plan);pacingPlan=world.Plan;}
+                return pacing.distance;
+            }
+        }
+        public float NormalSpeed=>ReferenceDistance/world.profile.typicalStopSeconds;
         float saveAt;
         const float ChoiceLockDistance=8;
         float[] decisionArcs;
@@ -89,6 +97,7 @@ namespace Snowrail.Map.Regions
         float Speed()
         {
             if(!classroom)return NormalSpeed;
+            if(NetworkMode)return ReferenceDistance/world.profile.landscape.classroomSeconds;
             var leg=world.Plan.legs[0];
             return (RegionAtlasPlan.Length(leg.approach)+RegionAtlasPlan.Length(leg.north)+RegionAtlasPlan.Length(leg.departure))/world.profile.landscape.classroomSeconds;
         }
