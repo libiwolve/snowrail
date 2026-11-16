@@ -60,6 +60,8 @@ namespace Snowrail.Map.Regions
         [Min(0)] public float entryDistance=18;
         [Range(120,180)] public float typicalStopSeconds=150;
         public bool discoveryFog=true;
+        [Tooltip("当前沙盘按真实画面深度遮挡未发现地区；空值仅保留历史高空平面方案。")]
+        public AtlasDiscoveryProfile discoveryOverlay;
         public float Width=>landscape.Width;
         public float Depth=>landscape.Depth;
         public CompactSiteProfile Template(string scale)
@@ -79,6 +81,7 @@ namespace Snowrail.Map.Regions
         }
         public void Validate()
         {
+            if(discoveryOverlay)discoveryOverlay.Validate();
             if(shoreAccess)shoreAccess.Validate();
             if(enableRailNetwork){
                 if(!networkLayout||!networkHazards||!networkMineSiding||!wildHouseholds)

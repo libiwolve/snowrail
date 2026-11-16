@@ -118,7 +118,7 @@ namespace Snowrail.Map.Regions
         }
         void CreateFog()
         {
-            if(!profile.discoveryFog||!fogMaterial)return;
+            if(!profile.discoveryFog||profile.discoveryOverlay||!fogMaterial)return;
             foreach(var r in Plan.regions){var m=new AtlasMesh();float w=Plan.Width,d=Plan.Depth;var origin=r.origin+Vector3.up*45;
                 m.Quad(origin+new Vector3(-1,0,-1),origin+new Vector3(-1,0,d+1),origin+new Vector3(w+1,0,d+1),origin+new Vector3(w+1,0,-1));
                 var go=m.Build("未探明地区 "+r.id,transform,fogMaterial);go.layer=31;go.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;fog[r.index]=go;go.SetActive(!Memory.visited[r.index]);}

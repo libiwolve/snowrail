@@ -543,3 +543,10 @@
 ## 沿轨湖面显示核对（2026-11-16）
 - 7E40A9F17DCE保持。LakeSurfaceObservation对保存r1-1的3047湖格/54846顶点检查，六三角中心误差0、向上法线、材质启用/支持/编译正常；目标范围735格与实际lakeSurface吻合。换紫背景图逐像素一致，隐藏冰面1053923像素改变且露出河床。灰色为现有云纹冰面，非缺失地区，不再修这个非故障。
 - Docs/地区远征-湖面显示核对.md及实际对照已保存，Unity退出0；没有保存场景、改材质或生成地区，七项哈希与白桦基线相同。下一批检查既有未知地区遮挡/发现状态连接，非最终雪幕/光影；持续goal有效，不Train/Core、不全图重生、不推送。
+
+
+## 未知地区遮挡恢复（2026-11-16）
+- 7E40A9F17DCE保持。保存主相机排除31层；仅恢复层在size9仍从旧高45平面下看穿。NetworkExpedition.discoveryOverlay接独立DiscoveryOverlay.asset/AtlasDiscoveryProfile；AtlasDiscoveryOverlay复用旧ExplorationVeil，RegionAtlasView正常LateUpdate注册主相机，OnDisable释放；新配置不生成旧平面。
+- 原Memory.visited整区发现/存档规则不变；未知遮罩按细格所属地区更新，空背景用保存自然高程估计，非未驻留细格生成。车窗不接遮挡。Docs/地区远征-未知地区遮挡.md；size9/23/80实图通过，隔离Play的61格查询/视图重启/车窗及发现后图片核对通过，未授予路况知识。
+- 当前scene/Atlas/四区JSON/指针七项哈希与白桦基线一致；只写源配置和代码，无Train/Core、旧shader、用户存档或全图/性能复测，无推送。后续运行制作图不能只靠剔除31层绕过新遮挡，需注明玩家视图与全知制作视图。
+- 下一批在真实遮挡下核对关键岔口的短接近与主动路况查阅/选路提示；最终雪幕光影仍留后，持续goal有效。

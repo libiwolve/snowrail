@@ -23,11 +23,18 @@ namespace Snowrail.Map.Regions
         Vector2 notesScroll;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
+        AtlasDiscoveryOverlay discovery;
         Vector3 focus;GUIStyle label,button,small;
         void Awake(){overview=startInOverview;}
+        public void PrepareDiscoveryOverlay(){
+            if(discovery==null&&journey&&journey.world.Plan!=null&&journey.world.profile.discoveryFog&&journey.world.profile.discoveryOverlay)
+                discovery=new AtlasDiscoveryOverlay(journey.world,mapCamera,journey.world.profile.discoveryOverlay);
+        }
+        void OnDisable(){discovery?.Dispose();discovery=null;}
         void LateUpdate()
         {
             if(!journey||journey.world.Plan==null)return;
+            PrepareDiscoveryOverlay();
 #if ENABLE_INPUT_SYSTEM
             if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverNotes(Mouse.current.position.ReadValue())){overview=false;nearSize=Mathf.Clamp(nearSize-Mouse.current.scroll.ReadValue().y*.03f,9,120);}
             if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
