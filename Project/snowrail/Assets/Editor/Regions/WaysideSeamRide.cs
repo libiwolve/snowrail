@@ -10,14 +10,19 @@ namespace Snowrail.ArtTools.Regions
 {
     [InitializeOnLoad] public static class WaysideSeamRide
     {
-        const string Key="Snowrail.WaysideSeam",Output="../../美术/地区远征-跨区沿途读取";
+        const string Key="Snowrail.WaysideSeam";
+        static bool LongApproach=>SessionState.GetBool(Key+".long",false);
+        static string Output=>LongApproach?"../../美术/地区远征-连续驶近区界":"../../美术/地区远征-跨区沿途读取";
+        static RegionApproachObservation observation;
         const int Radius=4;
         static RegionAtlasJourney journey;static AtlasWaysideCursor cursor;
         static float begin,seam,end,previous;static int origin,destination,lastCell=-1,stage,advances,same,transitions,priorRegion=-1,settled,lastFrame=-1;
         static double heartbeat;static string knowledge;static bool started;
         static readonly List<string> cells=new List<string>();static readonly List<string> notes=new List<string>();
         static WaysideSeamRide(){EditorApplication.update+=Tick;}
-        public static void Run(){
+        public static void Run(){SessionState.SetBool(Key+".long",false);Start();}
+        public static void RunLongApproach(){SessionState.SetBool(Key+".long",true);Start();}
+        static void Start(){
             if(!Application.isBatchMode)throw new InvalidOperationException("仅供隔离局部行车。");
             CurrentSandbox.Open();var world=Object.FindObjectOfType<RegionAtlasWorld>();world.persist=false;
             world.saveNamespace="-wayside-seam-"+Guid.NewGuid().ToString("N");Directory.CreateDirectory(Output);
@@ -42,15 +47,18 @@ namespace Snowrail.ArtTools.Regions
             if(seam<0)throw new InvalidDataException("没有初始区进入后续区且留足停车距离的样段。");
             if(!journey.Paused)journey.TogglePause();journey.Convoy.SetProgress(6);
             for(int i=0;i<choices.Count;i++){var d=journey.NetworkRoute.decisions[i];if(!journey.Choose(i,Array.IndexOf(d.options,choices[i].edgeId)))throw new InvalidDataException("选路失败。");}
-            begin=seam-20;end=seam+20;journey.SetClassroom(false);journey.Convoy.SetProgress(begin);world.Observe(journey.cars[0].position);
+            begin=seam-(LongApproach?70:20);end=seam+20;journey.SetClassroom(false);journey.Convoy.SetProgress(begin);world.Observe(journey.cars[0].position);
             previous=begin;cursor=new AtlasWaysideCursor(Radius);knowledge=Knowledge();heartbeat=EditorApplication.timeSinceStartup;
             Time.captureDeltaTime=1f/20;Application.runInBackground=true;notes.Clear();cells.Clear();
             notes.Add(plan.worldId);notes.Add("radius="+Radius+" start="+begin+" seam="+seam+" end="+end+" regions="+origin+"->"+destination);
             // Facts may be read before their rendered region is ready, without revealing fog or route knowledge.
+            if(LongApproach){observation=new RegionApproachObservation(journey,seam,Output);notes.Add("No ahead fact query during setup; observe ordinary region preparation while approaching from 70 units away.");}
+            else{
             var ahead=AtlasRailGeometry.At(route.points,seam+4);bool ready=world.ReadyAt(ahead);var visited=(bool[])world.Memory.visited.Clone();
             if(!AtlasWaysideReading.TryRead(world,ahead,Radius,out var read,out var error))throw new InvalidDataException(error);
             Validate(read);if(!visited.SequenceEqual(world.Memory.visited)||knowledge!=Knowledge())throw new InvalidDataException("只读查询改变了发现状态。");
             notes.Add("ahead read before ride: visualReady="+ready+" cells="+read.area.Cells.Count+" fog/knowledge unchanged");
+            }
             Debug.Log("WAYSIDE_SEAM_SETUP "+notes[1]);
         }
         static string Knowledge(){var m=journey.world.Memory;return string.Join("|",m.knownNetworkEdges)+";"+string.Join("|",m.readNetworkReports);}
@@ -66,6 +74,7 @@ namespace Snowrail.ArtTools.Regions
                 if(journey.world.Failure!=null)throw new InvalidDataException(journey.world.Failure);
                 if(EditorApplication.timeSinceStartup-heartbeat>240)throw new TimeoutException("跨区样段长时间未前进。");
                 float arc=journey.Convoy.Progress;
+                observation?.Tick(started);
                 if(!started){
                     if(!journey.world.ReadyAt(journey.cars[0].position)||journey.WaitingForRegion)return;
                     if(Time.frameCount!=lastFrame){lastFrame=Time.frameCount;settled++;}
@@ -89,6 +98,7 @@ namespace Snowrail.ArtTools.Regions
                 else if(stage==3&&!journey.Convoy.enabled){
                     Compare("03-继续驶入后");
                     if(transitions!=1||priorRegion!=destination||advances<100||cells.Count<15||knowledge!=Knowledge())throw new InvalidDataException("跨区行驶或知识状态不符。");
+                    observation?.Save();
                     notes.Add("movingFrames="+advances+" freshReads="+cells.Count+" sameCellPolls="+same+" regionTransitions="+transitions);
                     notes.Add("All 61-cell samples unique and complete; exact wayside/exploration agree at three actual positions; no route knowledge changed.");
                     File.WriteAllLines(Output+"/ride.txt",notes);File.WriteAllLines(Output+"/cells.tsv",new[]{"cell\tarc\tcenterRegion\tcoveredRegions\tcount"}.Concat(cells));
