@@ -44,6 +44,7 @@ namespace Snowrail.Map.Regions
         public AtlasMineSidingProfile mineSiding;
         public AtlasIceFishProfile iceFish;
         public AtlasShoreAccessProfile shoreAccess;
+        public AtlasBankGrassProfile bankGrass;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
         public AtlasFalloutProfile fallout;
@@ -102,6 +103,7 @@ namespace Snowrail.Map.Regions
             if(!nature||!miningVillage)throw new InvalidOperationException("自然框架或矿业模板没有接线。");nature.Validate(this);
             if(!forest)throw new InvalidOperationException("缺少地区群落林相配置。");forest.Validate(nature.biome);
             if(!scenery)throw new InvalidOperationException("缺少地区地貌配置。");scenery.Validate(nature.biome.Count);
+            if(bankGrass)bankGrass.Validate(nature.biome.Count);
             if(!glacier)throw new InvalidOperationException("缺少山地冰川露面配置。");glacier.Validate();
             if(!bridges)throw new InvalidOperationException("缺少跨河桥架配置。");bridges.Validate();
             if(!overpasses)throw new InvalidOperationException("缺少高低铁路跨线桥配置。");overpasses.Validate();
