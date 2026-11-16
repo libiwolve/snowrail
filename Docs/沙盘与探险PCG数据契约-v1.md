@@ -1,5 +1,7 @@
 # 沙盘 → 探险PCG数据契约 v1
 
+当前日常版本接入样例：[附近事实与玩家路况分开读取](Examples/AtlasWaysideKnowledge/README.md)。探险/事件生成器可读真实断桥，玩家提示仍只读已获知识；不把未知当成畅通。
+
 2026-11-16 地区远征补充：[列车沿途与探险现场](地区远征-列车沿途与探险现场.md)。地区世界使用 `RegionAtlasExploration` / `AtlasExplorationBundle`，车头按需查询使用 `RegionAtlasJourney.TryReadWayside`。下文 bootstrap 入口用于原大沙盘，不应拿它初始化地区候选。
 
 最新组合包为 **v5**：[网络断路交接](地区远征-网络断路交接.md)新增 `networkDamage`，包含局部断口对应的真实线路、损坏前轨心、两端外向和来源。下文 v1–v3 段落保留为演进记录，不能当作当前组合包版本。共享 Core 的探索上下文仍为 v1。

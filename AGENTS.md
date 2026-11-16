@@ -569,3 +569,9 @@
 - 当前场景只替换八个MeshFilter.m_Mesh；对象/相机/材质/变换保持，新网格另存本地。保存重开八网格顶点/三角形/法线与源一致，四张复拍逐像素一致；湖冰/河砾网格保持。Docs/地区远征-林外露岩.md。Unity预览/安装/重开均退出0，无全图或行车/性能复测。
 - Atlas/四区JSON/指针六项哈希保持；新场景基线为原工程美术/地区远征-林外露岩/after-hashes.json，写前备份scene-before.unity。之前白桦场景哈希已旧。无Train/Core、资源或探险地理语义变化，无推送。
 - 下一批回到第三目标的交接，先核对现有沿途样例能否清楚区分“地图事实”与“玩家已知路况”，再针对实际缺口补充，不实现消费方事件/NPC/室内。持续goal有效。
+
+
+## 当前附近事实与玩家路况样例（2026-11-16）
+- 7E40A9F17DCE保持。Docs/Examples/AtlasWaysideKnowledge六份JSON来自当前断桥与其记录亭；四份v5现场包查阅前后逐字节相同，两份知识示例从全未知变为edge-2已知阻断、edge-3仍未知。实际断桥edge-9，强调使用KnownObstruction跨无抉择段映射，不能直接按出口ID查Memory。
+- WaysideKnowledgeExamples.Export隔离persist=false，核对查询不改Memory、移动不可读、停车主动读一条、沿途适配器=停车包；真实静态记录亭图已保存。wayside-knowledge-examples.log通过并退出0；七项场景/Atlas/初始JSON/指针哈希与露岩基线相同，无运行接口/玩法/Train/Core变更，无推送。
+- 主数据契约、沿途说明、网络损坏交接都链接到新样例；旧候选四类JSON保留作历史类型示例。knowledge的英文状态仅样例标签，不是新增协议或enum。没有消费方接线、事件、奖励或NPC实现。下一批回到可见内容，关注既有路况记录点自身的外观辨认，而非增加更多提示或记录。持续goal有效。
