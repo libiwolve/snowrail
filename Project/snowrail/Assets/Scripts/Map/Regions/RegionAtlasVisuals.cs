@@ -52,6 +52,7 @@ namespace Snowrail.Map.Regions
         public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var terrain=BuildTerrain(plan,profile,data,field,root);while(terrain.MoveNext())yield return terrain.Current;
+            foreach(var home in plan.sites)if(home.regionIndex==data.index&&home.inhabitedHousehold)AtlasWornYard.Build(plan,profile,data,home,root);
             AtlasTunnelView.Build(plan,profile,data.index,root);
             if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
             AtlasFrozenCascade.Build(plan,profile.scenery,data,field,root);

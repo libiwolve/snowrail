@@ -13,7 +13,7 @@ namespace Snowrail.Map.Regions
         [Tooltip("从实际线路步行可发现的住处距离。另一半住处允许在更深的荒野。")]
         public Vector2 nearRail=new Vector2(20,42),backcountry=new Vector2(52,140);
         [Min(.1f)]public float maximumRelief=1.8f;
-        public Material dryingCloth;
+        public Material dryingCloth,packedYardSnow;
         [Header("有人住户的炉烟，仅表现，不推断燃料库存")]
         public bool showHearthSmoke;
         public Material hearthSmoke;
