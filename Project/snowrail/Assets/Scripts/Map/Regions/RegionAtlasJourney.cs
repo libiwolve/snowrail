@@ -142,13 +142,18 @@ namespace Snowrail.Map.Regions
                 int leg=world.Plan.TerminatedLeg(world.Memory.choices);return leg<0?"抵达远征终点":world.Plan.legs[leg].End(world.Memory.choices[leg])==AtlasRouteEnd.BrokenTrack?"前方断轨，必须退回岔口":"已到旧货场尽头，此线不通往下一地区";}
         }
         public AtlasReport VisibleRouteRecord=>world&&world.Plan!=null&&cars!=null&&cars.Length>0?AtlasRouteIntel.InReach(world,cars[0].position,Returning):null;
+        // Call when the event system needs a new sample, including while moving. Uses the current leading car after reversal.
+        public bool TryReadWayside(int radius,out AtlasWaysideReading reading,out string error){
+            if(!world||cars==null||cars.Length==0||!cars[0]){reading=null;error="TrainPositionUnavailable";return false;}
+            return AtlasWaysideReading.TryRead(world,cars[0].position,radius,out reading,out error);
+        }
         public int ChoiceCount(int index)=>NetworkMode?NetworkRoute.decisions[index].options.Length:3;
         public bool ChoiceSelected(int index,int choice)=>NetworkMode?NetworkRoute.decisions[index].selectedEdgeId==NetworkRoute.decisions[index].options[choice]:world.Memory.choices[index]==choice;
         public string ChoiceName(int index,int choice)=>NetworkMode?AtlasNetworkNavigation.Direction(world.Plan,NetworkRoute.decisions[index],NetworkRoute.decisions[index].options[choice]):AtlasRouteWayfinding.ChoiceName(world.Plan,index,choice);
         public string ChoiceStatus(int index,int choice){
             if(!NetworkMode)return world.KnowsRoute(index,choice)?AtlasRouteNotes.Status(world.Plan.legs[index].End(choice)):"通行未核实";
-            var d=NetworkRoute.decisions[index];var hazard=AtlasNetworkReports.CorridorHazard(world.Plan.railNetwork,d.nodeId,d.options[choice]);
-            return hazard!=null&&world.Memory.knownNetworkEdges.Contains(hazard.edgeId)?"已知前方阻断":"通行未核实";
+            var d=NetworkRoute.decisions[index];
+            return AtlasNetworkReports.KnownObstruction(world,d.nodeId,d.options[choice])?"已知前方阻断":"通行未核实";
         }
         public AtlasReport NearbyRouteRecord=>Paused?VisibleRouteRecord:null;
         public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;

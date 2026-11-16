@@ -42,12 +42,21 @@ namespace Snowrail.Map.Regions
         public static bool TryCapture(RegionAtlasWorld world,Vector3 requested,int radius,Vector2 paperOrigin,
             Vector2 forward,float paperUnits,string contentRevision,int visitSeed,out PcgExplorationContext context,out string error)
         {
-            context=null;error=null;world.Initialize();var plan=world.Plan;
+            context=null;
+            if(!TryReadArea(world,requested,radius,out var area,out error))return false;
+            context=PcgExplorationContext.Create(area,paperOrigin,forward,paperUnits,contentRevision,visitSeed);return true;
+        }
+
+        // Geography has no dependency on an exploration visit, paper projection or train stop.
+        public static bool TryReadArea(RegionAtlasWorld world,Vector3 requested,int radius,out PcgLocalAreaSnapshot area,out string error)
+        {
+            area=null;error=null;world.Initialize();var plan=world.Plan;
             if(!Finite(requested)){error="InvalidPosition";return false;}
             if(radius<0||radius>PcgLocalAreaQuery.MaximumRadiusCells)throw new ArgumentOutOfRangeException(nameof(radius));
             if(!plan.Coordinates(requested,out int centerRegion,out int col,out int row)){error="OutsideMap";return false;}
             int gr=plan.regions[centerRegion].z*plan.cellRows+row,gc=plan.regions[centerRegion].x*plan.cellColumns+col;
             int q=gc-(gr-(gr&1))/2;var cells=new List<CellWire>();
+            var damagedCells=new Dictionary<string,List<int>>(StringComparer.Ordinal);
             for(int dr=-radius;dr<=radius;dr++)for(int dq=Mathf.Max(-radius,-dr-radius);dq<=Mathf.Min(radius,-dr+radius);dq++)
                 if(TryAddress(plan,q+dq,gr+dr,out int ri,out int c,out int r,out int id)){
                     var fact=world.LoadFacts(ri).cells[r*plan.cellColumns+c];var center=plan.CellPosition(ri,c,r,fact.height);
@@ -57,12 +66,18 @@ namespace Snowrail.Map.Regions
                     var radiation=AtlasFalloutRules.Read(plan,center,fact.natureCell,fact.water,out var radiationSource,out _);
                     var resources=new List<PcgAreaResource>();for(int resource=0;resource<plan.nature.resourceIds.Length;resource++)if((fact.resources&(1<<resource))!=0)
                         resources.Add(new PcgAreaResource(plan.nature.resourceIds[resource],false,0));
+                    var gap=plan.UsesRailNetwork?AtlasRailNetworkDamage.At(plan.railNetwork,center):null;
+                    var scar=gap?.id??fact.routeDamageId;
+                    if(plan.UsesRailNetwork&&!string.IsNullOrEmpty(scar)){
+                        if(!damagedCells.TryGetValue(scar,out var ids))damagedCells[scar]=ids=new List<int>();
+                        ids.Add(id);
+                    }
                     cells.Add(new CellWire{cellId=id,q=q+dq,r=gr+dr,mapLocalCenter=center,hasWater=fact.water,isLake=fact.water&&!fact.river,isRiver=fact.river,
                         radiationBand=radiation.ToString(),radiationSourceId=radiationSource,
                         baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
-                        explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!plan.InRailGap(center)?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
+                        explored=world.Memory.visited[ri],terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!(plan.UsesRailNetwork?gap!=null:plan.InRailGap(center))?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
                         region=string.IsNullOrEmpty(fact.siteId)&&string.IsNullOrEmpty(fact.sanctuaryId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
-                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:!string.IsNullOrEmpty(fact.impactId)?plan.worldId+"/"+fact.impactId:!string.IsNullOrEmpty(fact.reportId)?plan.worldId+"/"+fact.reportId:!string.IsNullOrEmpty(fact.routeDamageId)?plan.worldId+"/"+fact.routeDamageId:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
+                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:!string.IsNullOrEmpty(fact.impactId)?plan.worldId+"/"+fact.impactId:!string.IsNullOrEmpty(fact.reportId)?plan.worldId+"/"+fact.reportId:!string.IsNullOrEmpty(scar)?plan.worldId+"/"+scar:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
             foreach(var turnout in plan.turnouts??Array.Empty<AtlasTurnout>()){
                 var occupied=cells.FirstOrDefault(c=>c.cellId==turnout.centerCell);
@@ -119,7 +134,7 @@ namespace Snowrail.Map.Regions
                 if(associated.Length==0)continue;
                 plan.Coordinates(site.position,out int ri,out int c,out int r);int globalRow=plan.regions[ri].z*plan.cellRows+r,globalCol=plan.regions[ri].x*plan.cellColumns+c;
                 places.Add(new PlaceWire{placeId=id,scale=site.scale,proposedLivelihood=site.livelihood,designStatus=AtlasFalloutRules.Closure(plan,site.id)!=null?"SupplySuspendedByLocalFallout":site.inhabitedHousehold?"InhabitedHouseholdInventoryUnknown":site.majorFuelDepot?"MajorCoalSourcePotentialInventoryUnknown":!string.IsNullOrEmpty(site.fishTradeRole)?site.fishTradeRole+"InventoryUnknown":site.commodityTrade!=null&&!string.IsNullOrEmpty(site.commodityTrade.commodity)?site.commodityTrade.commodity+"CollectionInventoryUnknown":"RegionalPrototype",centerCell=globalRow*plan.cellColumns*plan.regionColumns+globalCol,
-                    mapLocalCenter=site.position,routeConnected=line!=null&&(!site.supplemental||associated.Length>footprint.Length||(plan.mineSidings?.Any(s=>s.siteId==site.id)??false)),footprintCellsInArea=footprint,associatedCellsInArea=associated});
+                    mapLocalCenter=site.position,routeConnected=line!=null&&(plan.UsesRailNetwork||!site.supplemental||associated.Length>footprint.Length||(plan.mineSidings?.Any(s=>s.siteId==site.id)??false)),footprintCellsInArea=footprint,associatedCellsInArea=associated});
             }
             foreach(var trace in plan.traces){
                 string id=plan.worldId+"/"+trace.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
@@ -127,7 +142,7 @@ namespace Snowrail.Map.Regions
                 plan.Coordinates(trace.position,out int ri,out int cc,out int rr);
                 int center=(plan.regions[ri].z*plan.cellRows+rr)*plan.regionColumns*plan.cellColumns+plan.regions[ri].x*plan.cellColumns+cc;
                 places.Add(new PlaceWire{placeId=id,kind="human-trace",scale="Micro",designStatus="AuthoredScenario",proposedLivelihood="",
-                    centerCell=center,mapLocalCenter=trace.position,routeConnected=false,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
+                    centerCell=center,mapLocalCenter=trace.position,routeConnected=plan.UsesRailNetwork&&plan.railNetwork.nodes.Any(n=>n.placeId==trace.id&&plan.railNetwork.edges.Any(e=>e.toNodeId==n.id||e.fromNodeId==n.id)),footprintCellsInArea=footprint,associatedCellsInArea=footprint});
             }
             if(plan.springs!=null)foreach(var s in plan.springs){
                 string id=plan.worldId+"/"+s.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();
@@ -160,22 +175,23 @@ namespace Snowrail.Map.Regions
                     proposedLivelihood="",centerCell=d.centerCell,mapLocalCenter=d.position,routeConnected=true,footprintCellsInArea=footprint,
                     associatedCellsInArea=cells.Where(c=>Array.BinarySearch(d.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
             }
-            if(plan.UsesRailNetwork)foreach(var h in plan.railNetwork.hazards.Where(h=>h.kind==AtlasNetworkHazardKind.Cliff)){
-                string id=plan.worldId+"/"+h.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();if(footprint.Length==0)continue;
-                plan.Coordinates(h.position,out int ri,out int cc,out int rr);int center=(plan.regions[ri].z*plan.cellRows+rr)*plan.regionColumns*plan.cellColumns+plan.regions[ri].x*plan.cellColumns+cc;
-                places.Add(new PlaceWire{placeId=id,kind="rail-damage",scale="Micro",designStatus="CliffEmbankmentLost",proposedLivelihood="",centerCell=center,mapLocalCenter=h.position,routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
+            if(plan.UsesRailNetwork)foreach(var h in plan.railNetwork.hazards){
+                if(!damagedCells.TryGetValue(h.id,out var ids))continue;
+                var edge=plan.railNetwork.edges.Single(e=>e.id==h.edgeId);
+                var point=AtlasRailGeometry.At(edge.points,(h.fromArc+h.toArc)*.5f);
+                plan.Coordinates(point,out int ri,out int cc,out int rr);int center=(plan.regions[ri].z*plan.cellRows+rr)*plan.regionColumns*plan.cellColumns+plan.regions[ri].x*plan.cellColumns+cc;
+                var footprint=ids.OrderBy(i=>i).ToArray();
+                places.Add(new PlaceWire{placeId=plan.worldId+"/"+h.id,kind="rail-damage",scale="Micro",designStatus=h.kind==AtlasNetworkHazardKind.Cliff?"CliffEmbankmentLost":h.kind.ToString(),proposedLivelihood="",centerCell=center,mapLocalCenter=point,routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
             }
-            var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v3",
-                routeRevision=plan.worldId+"/rails-v1",stopRevision="unavailable",centerCell=centerId,radiusCells=radius,missingCellCount=1+3*radius*(radius+1)-cells.Count,
+            var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+(plan.UsesRailNetwork?"/sites-v4":"/sites-v3"),
+                routeRevision=plan.worldId+(plan.UsesRailNetwork?"/rails-v2":"/rails-v1"),stopRevision="unavailable",centerCell=centerId,radiusCells=radius,missingCellCount=1+3*radius*(radius+1)-cells.Count,
                 geographySeed=StableSeed(areaId),cellWidth=Mathf.Sqrt(3)*plan.hexRadius,requestedWorld=requested,groundWorld=new Vector3(requested.x,origin.mapLocalCenter.y,requested.z),
                 rejection=rejection.ToString(),cells=cells.OrderBy(c=>c.cellId).ToArray(),places=places.ToArray()};
-            var area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));
             if(plan.fallout!=null){
                 wire.radiationRevision=plan.worldId+"/fallout-v1";wire.radiationScope="static-local-fallout-and-water";
                 wire.unsupported=wire.unsupported.Where(s=>s!="radiation").Concat(new[]{"dynamicRadiationTransport","radiationDose","waterAndSupplyRequireAtlasFalloutContext"}).ToArray();
-                area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));
             }
-            context=PcgExplorationContext.Create(area,paperOrigin,forward,paperUnits,contentRevision,visitSeed);return true;
+            area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));return true;
         }
         static int StableSeed(string text){unchecked{uint h=2166136261;foreach(char c in text)h=(h^c)*16777619;return (int)(h&0x7fffffff);}}
         static bool Finite(Vector3 p)=>!float.IsNaN(p.x)&&!float.IsNaN(p.y)&&!float.IsNaN(p.z)&&!float.IsInfinity(p.x)&&!float.IsInfinity(p.y)&&!float.IsInfinity(p.z);

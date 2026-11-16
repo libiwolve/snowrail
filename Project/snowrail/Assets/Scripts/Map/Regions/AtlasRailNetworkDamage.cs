@@ -6,12 +6,13 @@ namespace Snowrail.Map.Regions
     // Preserve the complete pre-war edge. A gap is an interval, never a truncated destination.
     public static class AtlasRailNetworkDamage
     {
-        public static bool Contains(AtlasRailNetwork network,Vector3 p){
+        public static bool Contains(AtlasRailNetwork network,Vector3 p)=>At(network,p)!=null;
+        public static AtlasNetworkHazard At(AtlasRailNetwork network,Vector3 p){
             foreach(var hazard in network.hazards){
                 var edge=System.Array.Find(network.edges,e=>e.id==hazard.edgeId);float arc=HorizontalArc(edge.points,p);
-                if(arc>=hazard.fromArc&&arc<=hazard.toArc&&AtlasTracePlanner.Horizontal(AtlasRailGeometry.At(edge.points,arc),p)<3)return true;
+                if(arc>=hazard.fromArc&&arc<=hazard.toArc&&AtlasTracePlanner.Horizontal(AtlasRailGeometry.At(edge.points,arc),p)<3)return hazard;
             }
-            return false;
+            return null;
         }
         static float HorizontalArc(Vector3[] line,Vector3 point){
             float best=float.PositiveInfinity,arc=0,prefix=0;

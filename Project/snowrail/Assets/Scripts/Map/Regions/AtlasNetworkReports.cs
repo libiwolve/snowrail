@@ -8,6 +8,11 @@ namespace Snowrail.Map.Regions
     // Knowledge is deliberately separate from the network's physical hazards.
     public static class AtlasNetworkReports
     {
+        // Player-facing consumers get only confirmed knowledge; false means unverified, never clear.
+        public static bool KnownObstruction(RegionAtlasWorld world,string nodeId,string outgoingEdgeId){
+            var h=CorridorHazard(world.Plan.railNetwork,nodeId,outgoingEdgeId);
+            return h!=null&&world.Memory.knownNetworkEdges.Contains(h.edgeId);
+        }
         public static AtlasNetworkHazard CorridorHazard(AtlasRailNetwork network,string nodeId,string edgeId){
             var visited=new HashSet<string>();
             while(visited.Add(edgeId)){
