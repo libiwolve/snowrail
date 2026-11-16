@@ -420,3 +420,8 @@
 - CurrentSandbox打开/配置/重新生成统一指向NetworkExpedition.asset和WatershedStudy/UnifiedNetwork，当前已保存6402D8EACFA7。日常无需先找制作工具。未改世界事实、相机、列车或存档；旧6F8F及旧指针保留，可从历史版本菜单打开。
 - 历史逐阶段制作工具改用WatershedBaseline常量，不能随新日常Local/ProfilePath切换，否则会找错候选输出或覆盖当前源。NetworkExpeditionSource.Open/Generate作为脚本兼容入口转至CurrentSandbox，重复菜单收拢。全图取景AtlasOverviewCapture仍跟随当前入口。
 - 本批仅编译及保存入口/配方/初始地区/列车视图连接核对，不重复生成、完整行驶或性能检查。26聚落54痕迹、26节点29边、四类阻断与v5交接保持。持续goal有效，不自动发布。
+
+
+## 六边山口外沿（2026-11-16 最新）
+- 日常保存世界改为atlas-v6-D9002204C0AF，同一NetworkExpedition配方/入口。AtlasTunnelRoof共用源生成与局部更新，外围洞顶恢复完整六边形，洞口中央保留裁切。只改56/103个outline及worldId；铁路/高度/占地/内衬/其他事实不变。
+- 旧6402场景保留，新场景只重建隧道网格，其余初始模型复用；四区数据仅worldId变化。Unity编译/实际画面/局部差异检查完成，无全图生成、行车或性能复测。Docs/地区远征-六边山口.md与照片集为证据。新身份不自动迁移旧行程存档。

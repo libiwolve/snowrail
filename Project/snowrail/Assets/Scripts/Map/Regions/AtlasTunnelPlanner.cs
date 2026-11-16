@@ -69,6 +69,7 @@ namespace Snowrail.Map.Regions
                 }
                 if(!valid||caps.Count==0){coverRejected++;Array.Copy(src,dst,dst.Length);continue;}
                 t.caps=caps.OrderBy(v=>v.cellId).ToArray();t.footprint=t.caps.Select(v=>v.cellId).ToArray();plan.tunnels=new[]{t};
+                AtlasTunnelRoof.RestoreHexEdges(t,plan.hexRadius);
                 // Keep poles outside the changed earthwork corridor; other poles retain their saved identity and position.
                 plan.linePoles=plan.linePoles.Where(v=>AtlasTracePlanner.Horizontal(v.foot,center)>reach+cfg.shoulderWidth).ToArray();return;
             }
