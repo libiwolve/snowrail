@@ -24,6 +24,10 @@ namespace Snowrail.Map.Regions
         public AtlasRouteDamageProfile routeDamage;
         [Tooltip("普通尽头支线的车挡模板；局部原点为保存的轨道终点，沿+Z朝外。")]
         public GameObject terminusStop;
+        [Tooltip("在统一路网的普通聚落尽头摆放车挡，不含起终点、损坏线路或专用工业设施。")]
+        public bool showNetworkStationBuffers;
+        [Min(0), Tooltip("车挡模板原点从轨端向轨道内侧退入的距离。")]
+        public float networkBufferInset = 1.2f;
         public AtlasNatureProfile nature;
         public AtlasTraceProfile traces;
         public AtlasSpringProfile spring;
