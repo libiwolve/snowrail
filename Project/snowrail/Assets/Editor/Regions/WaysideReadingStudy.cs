@@ -10,6 +10,64 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class WaysideReadingStudy
     {
+        public static void Damage(){
+            if(!Application.isBatchMode)throw new InvalidOperationException("仅供后台局部核验。");
+            string output=RailNetworkCandidate.Output()+"/network-handoff";Directory.CreateDirectory(output);
+            EditorSceneManager.OpenScene(File.ReadAllText(RailNetworkCandidate.Output()+"/candidate.txt").Trim());
+            var world=UnityEngine.Object.FindObjectOfType<RegionAtlasWorld>();world.persist=false;world.Initialize();
+            var plan=world.Plan;var notes=new List<string>{plan.worldId};
+            foreach(var h in plan.railNetwork.hazards){
+                var edge=plan.railNetwork.edges.Single(e=>e.id==h.edgeId);
+                var point=AtlasRailGeometry.At(edge.points,(h.fromArc+h.toArc)*.5f);
+                var bundle=Read(point);
+                string json=bundle.ToJson(true);var copy=AtlasExplorationBundle.FromJson(json);
+                Require(copy.schemaVersion==5,"组合包不是v5。");
+                var record=copy.networkDamage.damage.Single(d=>d.id==h.id);
+                Require(record.edgeId==h.edgeId&&record.sourceId==h.sourceId&&record.kind==h.kind.ToString()&&
+                    record.fromArc==h.fromArc&&record.toArc==h.toArc,"断口身份、来源或弧段丢失。");
+                Require(Vector3.Distance(record.missingRailPath.First(),AtlasRailGeometry.At(edge.points,h.fromArc))<.001f&&
+                    Vector3.Distance(record.missingRailPath.Last(),AtlasRailGeometry.At(edge.points,h.toArc))<.001f,"断口端点不对应原轨。");
+                foreach(bool end in new[]{false,true}){
+                    float arc=end?h.toArc:h.fromArc;var outward=end?record.toOutward:record.fromOutward;
+                    var expected=AtlasRailGeometry.At(edge.points,arc+(end?.1f:-.1f))-AtlasRailGeometry.At(edge.points,arc);
+                    Require(Vector3.Dot(outward,expected.normalized)>.999f,"断口外向指错侧。");
+                }
+                copy.networkDamage.damage=Array.Empty<AtlasNetworkDamageRecord>();
+                bool rejected=false;try{copy.Validate();}catch(ArgumentException){rejected=true;}
+                Require(rejected,"丢失网络详情未被拒绝。");
+                var before=JsonUtility.ToJson(plan.railNetwork);
+                record.missingRailPath[0]+=Vector3.one*100;
+                Require(JsonUtility.ToJson(plan.railNetwork)==before,"导出数据反写了权威路网。");
+                File.WriteAllText(output+"/"+h.kind+".json",json);notes.Add(h.kind+" endpoint, direction, detached data, roundtrip and missing record checks passed");
+            }
+            var home=plan.sites.First(s=>s.inhabitedHousehold&&s.supplemental);
+            Require(Read(home.position).networkDamage.damage.Length==0,"远方断口泄漏到住户查询。");
+            File.WriteAllLines(output+"/local-result.txt",notes);
+            CompleteExports();
+            AtlasExplorationBundle Read(Vector3 point){
+                if(!AtlasExplorationBundle.TryCapture(world,point,3,Vector2.zero,Vector2.up,1,"network-handoff",0,out var b,out var error))throw new InvalidDataException(error);
+                return b;
+            }
+        }
+        // Can finish file compatibility checks without reopening or generating any region.
+        public static void CompleteExports(){
+            if(!Application.isBatchMode)throw new InvalidOperationException("仅供后台局部核验。");
+            string output=RailNetworkCandidate.Output()+"/network-handoff";
+            var notes=new List<string>();
+            foreach(var kind in Enum.GetValues(typeof(AtlasNetworkHazardKind))){
+                var bundle=AtlasExplorationBundle.FromJson(File.ReadAllText(output+"/"+kind+".json"));
+                Require(bundle.schemaVersion==5&&bundle.networkDamage.damage.Any(d=>d.kind==kind.ToString()),"缺少实际断口导出。");
+                notes.Add(bundle.worldId+" "+kind+" v5 export read");
+            }
+            // Historical files are real prior exports, not fabricated downgrade tests.
+            string docs=Path.GetFullPath(Application.dataPath+"/../../../Docs");
+            foreach(string relative in new[]{"Examples/AtlasExplorationBundleV1/damage.json","Examples/AtlasExplorationBundleV2/interior.json",
+                "Examples/AtlasExplorationBundleV3/site-n1487.json","地区远征第二版照片集-2026-11-14/铁路隧道接入/exploration.json"}){
+                var old=AtlasExplorationBundle.FromJson(File.ReadAllText(Path.Combine(docs,relative)));
+                Require(old.networkDamage==null,"旧版本被误认为已查询网络。");notes.Add("legacy v"+old.schemaVersion+" read");
+            }
+            File.WriteAllLines(output+"/result.txt",notes);Debug.Log("NETWORK_HANDOFF_EXPORTS_PASS");
+        }
         // Read the saved candidate in a temporary editor session. Never change or resave the scene.
         public static void Run(){
             if(!Application.isBatchMode)throw new InvalidOperationException("仅供后台局部核验。");

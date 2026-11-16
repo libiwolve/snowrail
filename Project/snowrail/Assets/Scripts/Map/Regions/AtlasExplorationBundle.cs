@@ -9,7 +9,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasExplorationBundle
     {
         public string format="snowrail.atlas-exploration-bundle";
-        public int schemaVersion=4;
+        public int schemaVersion=5;
         public string worldId,areaId;
         public PcgExplorationContext context;
         public AtlasForestContext forest;
@@ -22,6 +22,8 @@ namespace Snowrail.Map.Regions
         public AtlasTradeContext trade;
         // Null before v4 means not captured. Contains roof, floor and bore separately.
         public AtlasTunnelContext tunnels;
+        // Null before v5 means not captured, not that the network is intact.
+        public AtlasNetworkDamageContext networkDamage;
 
         // A successful capture can still describe an unsuitable disembarkation point. Read context.MapEntrySuitable.
         public static bool TryCapture(RegionAtlasWorld world,Vector3 requested,int radius,Vector2 paperOrigin,
@@ -33,7 +35,8 @@ namespace Snowrail.Map.Regions
             var result=new AtlasExplorationBundle{worldId=world.Plan.worldId,areaId=area.Area.AreaId,context=area,
                 forest=AtlasForestContext.Capture(world,area),fallout=AtlasFalloutContext.Capture(world,area),
                 traces=AtlasTraceContext.Capture(world,area),routeDamage=AtlasRouteDamageContext.Capture(world,area),
-                sanctuary=AtlasSanctuaryContext.Capture(world,area),trade=AtlasTradeContext.Capture(world,area),tunnels=AtlasTunnelContext.Capture(world,area)};
+                sanctuary=AtlasSanctuaryContext.Capture(world,area),trade=AtlasTradeContext.Capture(world,area),tunnels=AtlasTunnelContext.Capture(world,area),
+                networkDamage=AtlasNetworkDamageContext.Capture(world,area)};
             result.Validate();bundle=result;return true;
         }
 
@@ -48,12 +51,13 @@ namespace Snowrail.Map.Regions
             if(result.schemaVersion==1)result.sanctuary=null;
             if(result.schemaVersion<3)result.trade=null;
             if(result.schemaVersion<4)result.tunnels=null;
+            if(result.schemaVersion<5)result.networkDamage=null;
             result.Validate();return result;
         }
 
         public void Validate()
         {
-            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion<1||schemaVersion>4))
+            if(format!="snowrail.atlas-exploration-bundle"||(schemaVersion<1||schemaVersion>5))
                 throw new ArgumentException("不支持的探险组合包格式/版本。");
             if(context==null||forest==null||fallout==null||traces==null||routeDamage==null)
                 throw new ArgumentException("探险组合包缺少必需上下文。");
@@ -63,7 +67,10 @@ namespace Snowrail.Map.Regions
             if(schemaVersion<3&&trade!=null)throw new ArgumentException("包含贸易的组合包必须使用v3。");
             if(schemaVersion>=4&&tunnels==null)throw new ArgumentException("v4探险组合包缺少隧道上下文。");
             if(schemaVersion<4&&tunnels!=null)throw new ArgumentException("包含隧道上下文的组合包必须使用v4。");
+            if(schemaVersion>=5&&networkDamage==null)throw new ArgumentException("v5探险组合包缺少网络断路上下文。");
+            if(schemaVersion<5&&networkDamage!=null)throw new ArgumentException("包含网络断路的组合包必须使用v5。");
             context.Validate();
+            networkDamage?.Validate(context.Area);
             if(worldId!=context.Area.TerrainRevision||areaId!=context.Area.AreaId)
                 throw new ArgumentException("探险组合包与主快照身份不一致。");
             CheckHeader(forest.format,"snowrail.forest-context",forest.schemaVersion,forest.worldId,forest.areaId);

@@ -406,3 +406,4 @@
 - 网络候选3E77FE7A3C62新增2户，现4城7镇11村4户，另54处人为痕迹。依据水源/资源和地形选址，离轨且有人生活；原自然/路网未改变。配置与制作入口已接，日常仍6F8F1C0C4C1D。
 - RegionAtlasExploration.TryReadArea是行车和探险共用的局部事实入口；RegionAtlasJourney.TryReadWayside按车头坐标读取，停靠可从bundle.context.Area创建同样读数。网络地点查询修正煤仓接轨，包含核坑/断桥/塌方/崖口；原routeDamage附加数组仍表示旧式损坏记录，网络地点查area.Places的rail-damage，不假定两者一一对应。
 - Docs/地区远征-列车沿途与探险现场.md为接入说明。地图真相不等于玩家知识；未证实不能当作通行。无事件抽奖/奖励/NPC、无Train/Core修改，不重复整包复现或性能测量。
+- 组合包最新为v5，新增AtlasNetworkDamageContext v1。网络断路从area.Places关联到对应边/来源/损坏前轨心/两端外向，四类实际现场已导出；旧routeDamage数组保持。旧v1–v4读取时networkDamage为null，不能当成无危险。详见Docs/地区远征-网络断路交接.md。

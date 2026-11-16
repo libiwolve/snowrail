@@ -22,7 +22,7 @@ namespace Snowrail.ArtTools.Regions
             var notes=new List<string>{plan.worldId};AtlasExplorationBundle wood=null;
             foreach(var site in sites){
                 var bundle=Capture(site.position,6);var entry=bundle.trade.places.Single(p=>p.siteId==site.id);
-                Require(bundle.schemaVersion==4,"新入口没有返回v4。");
+                Require(bundle.schemaVersion==5,"新入口没有返回v5。");
                 Require(bundle.ToJson()==AtlasExplorationBundle.FromJson(bundle.ToJson()).ToJson(),"当前JSON往返改变事实。");
                 Require(JsonUtility.ToJson(bundle.trade)==JsonUtility.ToJson(AtlasTradeContext.Capture(world,bundle.context)),"统一包与独立查询不一致。");
                 Require(entry.supplySuspended==(AtlasFalloutRules.Closure(plan,site.id)!=null),"供给状态不是同一来源。");
