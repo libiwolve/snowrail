@@ -36,6 +36,11 @@ namespace Snowrail.Map.Regions
         [Range(0,16)] public float maximumCurveCut=6;
         [Tooltip("岔口各入线预留的连接曲线长度；短边最多使用四分之一，避免相邻岔口相互覆盖。")]
         [Range(2,12)] public float junctionCurveCut=8;
+        [Header("两线通过站")]
+        [Tooltip("正式生成时圆滑两线通过站；不新增选路，不自动改写已保存世界。")]
+        public bool roundThroughStations;
+        [Range(2,12)] public float throughStationCut=8;
+        [Range(1,90)] public float throughStationMinimumAngle=15;
 
         public void Validate()
         {
@@ -45,7 +50,9 @@ namespace Snowrail.Map.Regions
                 nearbyCandidates<1||nearbyCandidates>6||maximumLinks<0||maximumLinks>4||
                 !Finite(minimumDetourRatio)||minimumDetourRatio<1.2f||minimumDetourRatio>5||!Finite(minimumDistanceSaved)||minimumDistanceSaved<10||
                 !Finite(minimumLinkLength)||minimumLinkLength<10||!Finite(complementaryLivelihoodBenefit)||complementaryLivelihoodBenefit<0||complementaryLivelihoodBenefit>.3f||
-                !Finite(maximumCurveCut)||maximumCurveCut<0||maximumCurveCut>16||!Finite(junctionCurveCut)||junctionCurveCut<2||junctionCurveCut>12)
+                !Finite(maximumCurveCut)||maximumCurveCut<0||maximumCurveCut>16||!Finite(junctionCurveCut)||junctionCurveCut<2||junctionCurveCut>12||
+                (roundThroughStations&&(!Finite(throughStationCut)||throughStationCut<2||throughStationCut>12||
+                !Finite(throughStationMinimumAngle)||throughStationMinimumAngle<1||throughStationMinimumAngle>90)))
                 throw new InvalidOperationException("全图运输网络配置缺失或越界。");
         }
         static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);

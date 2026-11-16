@@ -42,6 +42,10 @@ namespace Snowrail.Map.Regions
                     if(selected!=null)plan=selected;
                     else Debug.LogWarning("本地形没有兼顾提前路况和可达性的崖口货运线，未伪造断崖。");
                 }
+                // Run after mine/cliff connections, which can rebuild junctions, and after
+                // tunnels/furniture so the final bends respect their retained positions.
+                int stationBends=AtlasNetworkJunctions.RoundThroughStations(plan,p.networkLayout);
+                Debug.Log("NETWORK_ASSEMBLY through-station-bends="+stationBends);
                 Debug.Log("NETWORK_ASSEMBLY households");
                 AtlasWildHouseholds.Populate(plan,p);
                 if(!Reachable(plan,p))throw new InvalidOperationException("装配后的铁路缺少可达终点、已建矿场或危险分支。");
