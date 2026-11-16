@@ -24,6 +24,7 @@ namespace Snowrail.Map.Regions
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
         AtlasDiscoveryOverlay discovery;
+        GUIStyle panel;Texture2D panelBackground;
         Vector3 focus;GUIStyle label,button,small;
         void Awake(){overview=startInOverview;}
         public void PrepareDiscoveryOverlay(){
@@ -31,6 +32,7 @@ namespace Snowrail.Map.Regions
                 discovery=new AtlasDiscoveryOverlay(journey.world,mapCamera,journey.world.profile.discoveryOverlay);
         }
         void OnDisable(){discovery?.Dispose();discovery=null;}
+        void OnDestroy(){if(panelBackground)Destroy(panelBackground);}
         void LateUpdate()
         {
             if(!journey||journey.world.Plan==null)return;
@@ -72,9 +74,13 @@ namespace Snowrail.Map.Regions
         {
             if(!journey||journey.world.Memory==null)return;
             if(label==null){var f=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);label=new GUIStyle(GUI.skin.label){font=f,fontSize=18,wordWrap=true};button=new GUIStyle(GUI.skin.button){font=f,fontSize=18};small=new GUIStyle(label){fontSize=15};}
+            if(panel==null){
+                panelBackground=new Texture2D(1,1){name="路线面板背景"};panelBackground.SetPixel(0,0,new Color(.12f,.16f,.18f,.96f));panelBackground.Apply();
+                panel=new GUIStyle(GUI.skin.box);panel.normal.background=panelBackground;
+            }
             var world=journey.world;
             GUILayout.BeginArea(new Rect(12,12,Mathf.Min(435,Screen.width-24),Screen.height-24));
-            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.BeginVertical(panel);
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
             if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
             if(journey.MayVisitMine&&GUILayout.Button("驶入矿场装车线",button))journey.VisitMine();
@@ -114,7 +120,7 @@ namespace Snowrail.Map.Regions
         Rect NotesRect(){float width=Mathf.Min(390,Screen.width-24);return new Rect(Screen.width-width-12,24,width,Mathf.Min(460,Screen.height-48));}
         bool OverNotes(Vector2 position)=>routeNotesOpen&&NotesRect().Contains(new Vector2(position.x,Screen.height-position.y));
         void DrawNotes(RegionAtlasWorld world){
-            GUILayout.BeginArea(NotesRect(),GUI.skin.box);
+            GUILayout.BeginArea(NotesRect(),panel);
             GUILayout.BeginHorizontal();GUILayout.Label("路况笔记",label);
             if(GUILayout.Button("收起",button,GUILayout.Width(66)))routeNotesOpen=false;GUILayout.EndHorizontal();
             GUILayout.Label("只收录已获得的路况；其他方向仍待核实。",small);

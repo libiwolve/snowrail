@@ -84,7 +84,7 @@ namespace Snowrail.Map.Regions
             var junction=plan.railNetwork.nodes.Single(n=>n.id==report.junctionNodeId);
             if(!plan.Coordinates(junction.position,out int region,out _,out _))throw new InvalidOperationException("路况记录对应岔口不在地图内。");
             return plan.regions[region].name+" · "+report.source+"\n岔口"+AtlasNetworkNavigation.Direction(plan,decision,report.outgoingEdgeId)+
-                "\n记录注明："+Description(hazard.kind)+"。其余方向没有记录。";
+                "\n记录注明："+Description(hazard.kind)+"。\n其余方向没有记录。";
         }
         public static bool Read(RegionAtlasWorld world,AtlasReport report){
             var hazard=CorridorHazard(world.Plan.railNetwork,report.junctionNodeId,report.outgoingEdgeId);
