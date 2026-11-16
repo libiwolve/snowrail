@@ -18,6 +18,8 @@ namespace Snowrail.Map.Regions
         [Min(4)] public float ridgeClusterSize=24;
         [Range(.2f,.8f)] public float ridgeClusterThreshold=.55f;
         public Material iceEdge,exposedRock;
+        [Tooltip("可选坡地露岩造型；未指定时保留旧六边石块。不改变分布。")]
+        public AtlasRidgeRockProfile ridgeRockArt;
         [Header("冻结湖面上的静态风积雪（世界距离，不影响冰况）")]
         public bool lakeSnowBands=true;
         [Range(0,180)] public float snowBearing=28;
@@ -48,6 +50,7 @@ namespace Snowrail.Map.Regions
         [Range(0,1)] public float scrubMoisture=.32f,scrubSlope=.28f,scrubDensity=.19f;
         [Min(4)] public float scrubPatchLength=12;
         public void Validate(int biomes){
+            if(ridgeRockArt)ridgeRockArt.Validate();
             if(tundraScrub&&(tundraBiome<0||tundraBiome>=biomes||scrubMoisture<0||scrubMoisture>1||scrubSlope<0||scrubSlope>1||scrubDensity<0||scrubDensity>1||scrubPatchLength<4))throw new InvalidOperationException("林缘苔原低枝配置无效。");
             if(lakeShare<=0||lakeShare>1||wideReachShare<=0||wideReachShare>1||woodlandShare<=0||woodlandShare>1||
                 highRelief<=0||wideRiverRadius<=0||woodlandBiomes==null||Array.Exists(woodlandBiomes,i=>i<0||i>=biomes)||

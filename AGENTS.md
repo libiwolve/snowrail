@@ -562,3 +562,10 @@
 - 7E40A9F17DCE保持。SettlementArt/NetMendingShelters两份prefab/八网格接Dwelling-fishing-0/1生产模块；SuspendedSupply追加对应原停供替换。原模块变换/包围盒/两户晾架锚点保持，其他规模与房屋不改。
 - r2-1 site-n7588及r3-1 household-n7628均正常RegionAtlasVisuals.Build源生成取景，近景/size23/低角棚下已查看。Docs/地区远征-住户补网棚.md；net-mending-final.log成功退出0。照片仅加载目标地区且为全知编辑取景，不称玩家连续行驶或迷雾验收。
 - 当前scene/Atlas/四区JSON/指针七项哈希与白桦基线相同，无库存、地点、事件或Train/Core修改，无全图/性能复测和推送。下一批转回旅途可见的地区风貌，先看既有林带与开阔地在普通距离的真实差异，不继续给四户堆小物件。持续goal有效。
+
+
+## 林外坡地露岩（2026-11-16）
+- 7E40A9F17DCE保持。独立RidgeRocks.asset经LakeScenery.ridgeRockArt接AtlasSceneryView，AtlasRidgeRockGeometry替换原坡地石墩为斜面/错层/双片裂石及偏肩残雪。At选址规则不变，开局505原落点，分区128/119/158/100；不增种树或扩大露岩范围。
+- 当前场景只替换八个MeshFilter.m_Mesh；对象/相机/材质/变换保持，新网格另存本地。保存重开八网格顶点/三角形/法线与源一致，四张复拍逐像素一致；湖冰/河砾网格保持。Docs/地区远征-林外露岩.md。Unity预览/安装/重开均退出0，无全图或行车/性能复测。
+- Atlas/四区JSON/指针六项哈希保持；新场景基线为原工程美术/地区远征-林外露岩/after-hashes.json，写前备份scene-before.unity。之前白桦场景哈希已旧。无Train/Core、资源或探险地理语义变化，无推送。
+- 下一批回到第三目标的交接，先核对现有沿途样例能否清楚区分“地图事实”与“玩家已知路况”，再针对实际缺口补充，不实现消费方事件/NPC/室内。持续goal有效。

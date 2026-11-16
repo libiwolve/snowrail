@@ -53,8 +53,17 @@ namespace Snowrail.Map.Regions
                         Lens(gravel,a,rotation,r*(.19f+.04f*i),r*.16f,r*(.13f+.025f*i),.67f);
                     }
                 }else{
-                    Lens(crags,p,rotation,r*.71f,r*.43f,r*(.55f+.25f*u),.7f);
-                    Lens(snow,p+Vector3.up*r*(.55f+.25f*u),rotation,r*.49f,r*.295f,r*.065f,.82f);
+                    var art=profile.scenery.ridgeRockArt;
+                    if(art&&art.enabledLayer){
+                        var source=plan.nature.cells[cell.natureCell];
+                        var direction=source.downstream>=0?plan.nature.cells[source.downstream].position-source.position:Vector3.forward;
+                        direction.y=0;
+                        if(direction.sqrMagnitude>.001f)rotation=Quaternion.Euler(0,Mathf.Round(Mathf.Atan2(direction.x,direction.z)*Mathf.Rad2Deg/60)*60,0);
+                        AtlasRidgeRockGeometry.Add(crags,snow,p,r,u,rotation,art);
+                    }else{
+                        Lens(crags,p,rotation,r*.71f,r*.43f,r*(.55f+.25f*u),.7f);
+                        Lens(snow,p+Vector3.up*r*(.55f+.25f*u),rotation,r*.49f,r*.295f,r*.065f,.82f);
+                    }
                 }
             }
             ice.Build("湖冰挤压脊",root,profile.scenery.iceEdge);gravel.Build("冷河岸砾",root,profile.scenery.exposedRock);
