@@ -56,6 +56,8 @@ namespace Snowrail.ArtTools.Regions
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.bridges))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.bridges)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.overpasses))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.overpasses));
             if(p.enableTunnels)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.tunnels)).ToString();
+            if(p.enableRailNetwork)foreach(var settings in new Object[]{p.networkLayout,p.networkHazards,p.networkMineSiding,p.wildHouseholds})
+                inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(settings)).ToString();
             inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(p.expansion))+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.expansion));
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.fishTrade)).ToString();
             inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(p.commodityTrade)).ToString();
@@ -105,8 +107,11 @@ namespace Snowrail.ArtTools.Regions
             var view=map.gameObject.AddComponent<RegionAtlasView>();view.journey=journey;view.mapCamera=map;view.windowCamera=window;
             var sun=new GameObject("工作日光").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.05f;sun.shadows=LightShadows.Soft;sun.transform.rotation=Quaternion.Euler(48,-35,0);
             RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.63f,.70f,.76f);RenderSettings.fog=false;
-            var startLine=plan.legs[0].approach;var startDir=(startLine[1]-startLine[0]).normalized;
-            for(int i=0;i<journey.cars.Length;i++){var position=AtlasRailGeometry.At(startLine,7-i*journey.spacing);position.y+=.06f;journey.cars[i].SetPositionAndRotation(position,Quaternion.LookRotation(startDir));}
+            var startLine=plan.UsesRailNetwork?AtlasNetworkNavigation.Build(plan.railNetwork,Array.Empty<AtlasNetworkChoice>(),p.routeRules.stopBeforeGap).points:plan.legs[0].approach;
+            float head=plan.UsesRailNetwork?journey.spacing*(journey.cars.Length-1)+journey.bogieHalf+1:7;
+            for(int i=0;i<journey.cars.Length;i++){float arc=head-i*journey.spacing;var position=AtlasRailGeometry.At(startLine,arc);
+                var heading=AtlasRailGeometry.At(startLine,arc+.1f)-AtlasRailGeometry.At(startLine,arc-.1f);
+                position.y+=.06f;journey.cars[i].SetPositionAndRotation(position,Quaternion.LookRotation(heading));}
             Frame(map,p);window.transform.SetPositionAndRotation(journey.cars[0].position+Vector3.up*.85f,journey.cars[0].rotation);
             AssetDatabase.SaveAssets();
             if(!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),folder+"/Expedition.unity"))throw new IOException("无法保存地区场景："+folder);

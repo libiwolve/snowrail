@@ -408,3 +408,8 @@
 - Docs/地区远征-列车沿途与探险现场.md为接入说明。地图真相不等于玩家知识；未证实不能当作通行。无事件抽奖/奖励/NPC、无Train/Core修改，不重复整包复现或性能测量。
 - 组合包最新为v5，新增AtlasNetworkDamageContext v1。网络断路从area.Places关联到对应边/来源/损坏前轨心/两端外向，四类实际现场已导出；旧routeDamage数组保持。旧v1–v4读取时networkDamage为null，不能当成无危险。详见Docs/地区远征-网络断路交接.md。
 - 货运方向牌美术已追加：Turnouts/Settings.showFreightSymbols控制木料/煤块图案，按相邻工业目的地推导，不显示通断/库存。候选初始区实例已更新，新运材线及矿场入口实际取景，日常未重生成。详见Docs/地区远征-货运旧路牌.md。
+
+## 统一网络配方（2026-11-16）
+- 新源码配方NetworkExpedition.asset启用enableRailNetwork，RegionAtlasPlanner末段调用AtlasNetworkAssembly。网络矿场搜索用networkMineSiding，不改变前半段mineSiding选址。没有缺配置时悄悄回退；旧配方关闭该层。
+- 统一场景6402D8EACFA7已从种子生成并保存四区。全部事实与3E77候选一致，只有世界身份和历史sourceWorldId不同；26聚落54痕迹、26节点29边、4处危险。制作工具菜单“打开统一网络沙盘/生成统一网络沙盘”，本地UnifiedNetwork目录忽略上传。原日常和候选指针均保留。
+- 初始列车摆放改用网络引线；Train/Core未修改。尚未提升日常入口，网络站间节奏仍需按原用户2–3分钟目标处理，旧分段骨架仍作早期选址/时间标尺，不称完全脱离旧结构。详见Docs/地区远征-统一生成配方.md。

@@ -199,7 +199,7 @@ namespace Snowrail.Map.Regions
             AtlasCommodityTradePlanner.Populate(plan,p);
             AtlasTracePlanner.PopulateAfterSettlements(plan,p);
             AtlasTunnelPlanner.Populate(plan,p);
-            return plan;
+            return p.enableRailNetwork?AtlasNetworkAssembly.Build(plan,p):plan;
         }
     }
 }

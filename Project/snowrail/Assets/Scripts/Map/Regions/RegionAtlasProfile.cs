@@ -16,6 +16,10 @@ namespace Snowrail.Map.Regions
         [Tooltip("运输网络的灾后断桥/塌方选址配置；旧分段世界不读取此项。")]
         public AtlasNetworkHazardProfile networkHazards;
         public AtlasRailNetworkProfile networkLayout;
+        [Tooltip("完成自然与聚落事实后，生成全图运输网、灾后分支和散居点。旧配方保持关闭。")]
+        public bool enableRailNetwork;
+        [Tooltip("网络矿场接轨专用配置；不改早期聚落/采装场选址所用的mineSiding。")]
+        public AtlasMineSidingProfile networkMineSiding;
         public AtlasHouseholdProfile wildHouseholds;
         public AtlasRouteDamageProfile routeDamage;
         [Tooltip("普通尽头支线的车挡模板；局部原点为保存的轨道终点，沿+Z朝外。")]
@@ -73,6 +77,11 @@ namespace Snowrail.Map.Regions
         }
         public void Validate()
         {
+            if(enableRailNetwork){
+                if(!networkLayout||!networkHazards||!networkMineSiding||!wildHouseholds)
+                    throw new InvalidOperationException("已启用运输网络，但网络布局、灾害、矿场接轨或住户配置缺失。");
+                networkMineSiding.Validate();
+            }
             if(networkHazards)networkHazards.Validate();
             if(networkLayout)networkLayout.Validate();
             if(wildHouseholds)wildHouseholds.Validate();
