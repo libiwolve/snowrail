@@ -68,6 +68,30 @@ namespace Snowrail.Map.Regions
             point=AtlasRailGeometry.At(edge.points,arc);
             outward=(AtlasRailGeometry.At(edge.points,arc+.05f)-AtlasRailGeometry.At(edge.points,arc-.05f)).normalized*(forward?1:-1);
         }
+        // A degree-two station is a route boundary too, even though it asks for no route choice.
+        // Candidate authoring calls this explicitly; do not silently mutate a loaded saved world.
+        public static bool RoundThroughStation(RegionAtlasPlan plan,AtlasRailNetworkProfile config,string nodeId){
+            var n=plan.railNetwork;var node=n.nodes.Single(v=>v.id==nodeId);
+            var edges=n.edges.Where(e=>e.fromNodeId==nodeId||e.toNodeId==nodeId).OrderBy(e=>e.id,StringComparer.Ordinal).ToArray();
+            if(edges.Length!=2||string.IsNullOrEmpty(node.siteId)||node.siteId==n.startSiteId||node.siteId==n.endSiteId||n.junctions.Any(j=>j.nodeId==nodeId))return false;
+            Port(edges[0],nodeId,.1f,out _,out var outwardA);Port(edges[1],nodeId,.1f,out _,out var outwardB);
+            if(Vector3.Angle(-outwardA,outwardB)<15)return false;
+            float maximum=Mathf.Min(config.junctionCurveCut,edges.Min(e=>RegionAtlasPlan.Length(e.points))*.25f);
+            foreach(float factor in new[]{1f,.75f,.5f,.25f}){
+                float cut=maximum*factor;
+                if(edges.Any(e=>n.hazards.Any(h=>h.edgeId==e.id&&(e.fromNodeId==nodeId?h.fromArc<cut+3:h.toArc>RegionAtlasPlan.Length(e.points)-cut-3))))continue;
+                Port(edges[0],nodeId,cut,out var a,out var ta);Port(edges[1],nodeId,cut,out var d,out var td);
+                var b=a-ta*cut*.7f;var c=d-td*cut*.7f;
+                int count=Mathf.Max(16,Mathf.CeilToInt(cut*8));var curve=new Vector3[count+1];
+                for(int i=0;i<=count;i++){float t=i/(float)count,u=1-t;curve[i]=u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;}
+                if(curve.Any(v=>!plan.Coordinates(v,out _,out _,out _))||Enumerable.Range(1,count).Any(i=>!AtlasTransportPlanner.ClearsSettlements(plan,curve[i-1],curve[i])))continue;
+                var turn=new AtlasRailTurn{firstEdgeId=edges[0].id,secondEdgeId=edges[1].id,points=curve};
+                n.junctions=n.junctions.Append(new AtlasRailJunction{nodeId=nodeId,cut=cut,turns=new[]{turn}}).ToArray();
+                var site=plan.sites.Single(s=>s.id==node.siteId);
+                site.railPosition=AtlasRailGeometry.At(curve,RegionAtlasPlan.ClosestArc(curve,site.railPosition));return true;
+            }
+            return false;
+        }
         // A second nearby decision can stop the train before the first selected switch.
         // Expose that unresolved choice now, rather than trapping the UI on the earlier choice.
         public static AtlasNetworkDecision Upcoming(AtlasNetworkRoute route,float progress){

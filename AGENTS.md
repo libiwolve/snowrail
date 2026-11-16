@@ -473,3 +473,9 @@
 - D900保持。HumanTraces/WaitingShelter新prefab替换rail-shelter的variant0，共7处；variant1的5处保留。折面雪顶/空长凳/残玻璃/空行李橇，无居民、路况知识或奖励语义。原规则与地图事实保持。
 - 初始3317、3784两实例已在当前本地场景保存并取景，后续五处源生成接线。Unity退出0、模型半径与两处实景完成，无全图/行车/性能复测。Docs/地区远征-无人候车亭.md。
 - 本地场景这次有预期更新；旧bridge-before.json的场景哈希不再是当前基线。新完整哈希基线在E:/Desktop/my-project/snowrail/waiting-shelter-after.json，其他Atlas/初始JSON及指针与旧基线仍相同。场景备份在美术/地区远征-无人候车亭/scene-before-20261116-111800.unity。不自动发布，持续goal有效。
+
+
+## 村站连接弯道候选（2026-11-16，未提升）
+- 当前D900不变。原三岔曲线遗漏degree=2通过站。AtlasNetworkJunctions.RoundThroughStation新增单站共享连接曲线；RailBendStudy对304071,6572,143200/site-extra-n3360连接edge7/edge10，cut8，候选E64625E0F4AC。
+- 实际r1-0临时显示/拍照，两条导航展开路径使用同一曲线，路线结果与阻断不变、无新增决策；日常scene/JSON/指针与waiting-shelter-after快照相同。Docs/地区远征-村站连接弯道.md。候选JSON在美术/地区远征-村站连接弯道，尚无保存可玩场景。
+- 下一步接入生成配置/流程并处理其余degree2站，迁移当前世界和必要局部车厢通过检查。方法暂仅由样段工具调用，不得称日常已修复。不重复全图或性能。最初AtlasRailBendGeometry单边放缓方案已丢弃，旧美术/地区远征-舒展弯道样段仅作诊断，不应用。
