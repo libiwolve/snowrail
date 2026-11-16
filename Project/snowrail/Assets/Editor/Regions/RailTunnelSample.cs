@@ -15,7 +15,7 @@ namespace Snowrail.ArtTools.Regions
         public static void Run()
         {
             if(!Application.isBatchMode)throw new InvalidOperationException("此隧道样段仅供后台取景，不在用户编辑器里改写场景。");
-            EditorSceneManager.OpenScene(File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim());
+            EditorSceneManager.OpenScene(File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim());
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var prior=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var oldField=new RegionAtlasField(prior,p);
             const int lineId=8;const float centerArc=180,halfLength=9,depth=3.2f,ramp=22;

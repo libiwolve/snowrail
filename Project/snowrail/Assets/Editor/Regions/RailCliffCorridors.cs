@@ -40,7 +40,7 @@ namespace Snowrail.ArtTools.Regions
             }
             File.WriteAllLines(art+"/selection.txt",notes);if(cliff==null)throw new InvalidDataException("支线尚未满足选路和事前路况条件。");
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)+"cliff-v1"))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/NetworkStudy/"+plan.worldId;if(Directory.Exists(folder))throw new IOException("候选已存在，不覆盖。");
+            string folder=WatershedBaseline.Local+"/NetworkStudy/"+plan.worldId;if(Directory.Exists(folder))throw new IOException("候选已存在，不覆盖。");
             Directory.CreateDirectory(folder);AssetDatabase.Refresh();var candidate=UnityEngine.Object.Instantiate(profile);AssetDatabase.CreateAsset(candidate,folder+"/Presentation.asset");world.profile=candidate;
             string doc=folder+"/Atlas.json";File.WriteAllText(doc,JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(doc);world.document=AssetDatabase.LoadAssetAtPath<TextAsset>(doc);var field=new RegionAtlasField(plan,candidate);
             foreach(var entry in world.initialRegions){

@@ -17,7 +17,7 @@ namespace Snowrail.ArtTools.Regions
             r.alternateCorridorRings=6;r.alternateCorridorCost=4;r.corridorJunctionRadius=24;
             EditorUtility.SetDirty(r);AssetDatabase.SaveAssets();return r;
         }
-        static RegionAtlasPlan Saved()=>JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(Path.GetDirectoryName(File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim())+"/Atlas.json"));
+        static RegionAtlasPlan Saved()=>JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(Path.GetDirectoryName(File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim())+"/Atlas.json"));
         static AtlasSanctuaryProfile Sanctuary(RegionAtlasProfile p){
             string path=RegionAtlasScene.Art+"/WatershedStudy/CorridorSanctuary.asset";
             var cfg=AssetDatabase.LoadAssetAtPath<AtlasSanctuaryProfile>(path);
@@ -25,7 +25,7 @@ namespace Snowrail.ArtTools.Regions
             cfg.maximumRailDistance=200;EditorUtility.SetDirty(cfg);AssetDatabase.SaveAssets();return cfg;
         }
         public static void Probe(){
-            var original=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);
+            var original=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);
             var p=Object.Instantiate(original);p.routeRules=Rules(original);p.Validate();
             var before=Saved();var plan=Saved();AtlasSettlementPlanner.Populate(plan,p);AtlasTransportPlanner.Connect(plan,p);
             Directory.CreateDirectory(Output);File.WriteAllText(Output+"/route-probe.json",JsonUtility.ToJson(plan));
@@ -47,10 +47,10 @@ namespace Snowrail.ArtTools.Regions
         }
         public static void Build(){
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
-            string oldScene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();var before=Saved();
-            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);var previous=p.routeRules;var previousSanctuary=p.sanctuary;bool promoted=false;
+            string oldScene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();var before=Saved();
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);var previous=p.routeRules;var previousSanctuary=p.sanctuary;bool promoted=false;
             p.routeRules=Rules(p);p.sanctuary=Sanctuary(p);EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();
-            try{using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,CurrentSandbox.Local+"/CorridorStudy",Output,()=>{
+            try{using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,WatershedBaseline.Local+"/CorridorStudy",Output,()=>{
                 var world=Object.FindObjectOfType<RegionAtlasWorld>();world.persist=false;world.Initialize();var plan=world.Plan;
                 if(JsonUtility.ToJson(before.nature)!=JsonUtility.ToJson(plan.nature))throw new InvalidDataException("走廊不得修改自然框架。");
                 if(plan.legs.First().startSiteId!=before.legs.First().startSiteId||plan.legs.Last().endSiteId!=before.legs.Last().endSiteId)throw new InvalidDataException("走廊改变远征起终点。");
@@ -64,8 +64,8 @@ namespace Snowrail.ArtTools.Regions
                 Touch(plan.Route(choices).Last(),plan.legs.Last().exit);
                 string folder=Output+"/"+plan.worldId;Directory.CreateDirectory(folder);File.WriteAllText(folder+"/result.txt",plan.worldId+"\nbaseline="+before.worldId+"\n"+Describe(before,plan));
                 AtlasOverviewCapture.Capture(world,plan,Camera.main);
-                File.WriteAllText(CurrentSandbox.Local+"/CorridorStudy/previous-daily.txt",oldScene);
-                File.WriteAllText(CurrentSandbox.Local+"/latest.txt",UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path);promoted=true;
+                File.WriteAllText(WatershedBaseline.Local+"/CorridorStudy/previous-daily.txt",oldScene);
+                File.WriteAllText(WatershedBaseline.Local+"/latest.txt",UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path);promoted=true;
                 Debug.Log("CORRIDOR_SAVED "+plan.worldId);
             });}finally{if(!promoted){p.routeRules=previous;p.sanctuary=previousSanctuary;EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();}}
         }

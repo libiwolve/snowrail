@@ -15,12 +15,12 @@ namespace Snowrail.ArtTools.Regions
         const string Output="../../美术/地区远征-桃花源外山坡";
         static string baseline;
         public static void Build(){
-            baseline=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            baseline=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             EditorSceneManager.OpenScene(baseline);var world=Object.FindObjectOfType<RegionAtlasWorld>();
             world.persist=false;world.Initialize();Photos(world,"before-"+world.Plan.worldId);
-            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);
             p.sanctuary.outerSlopeRise=5.5f;p.sanctuary.outerSlopeRings=8;EditorUtility.SetDirty(p.sanctuary);AssetDatabase.SaveAssets();
-            using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,CurrentSandbox.Local,Output,()=>{
+            using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,WatershedBaseline.Local,Output,()=>{
                 var current=Object.FindObjectOfType<RegionAtlasWorld>();current.persist=false;current.Initialize();
                 Check(current);Photos(current,current.Plan.worldId);
             });

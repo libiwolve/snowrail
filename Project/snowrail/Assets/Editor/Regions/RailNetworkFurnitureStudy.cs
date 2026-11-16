@@ -31,7 +31,7 @@ namespace Snowrail.ArtTools.Regions
                 if(cell.water||cell.tree||Mathf.Abs(cell.groundHeight-pole.foot.y)>.001f||plan.InRailGap(pole.rail))throw new InvalidDataException("线杆落在水树或断路中。");
             }
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)+"network-furniture-v1"))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/NetworkStudy/"+plan.worldId,photos=output+"/furniture";
+            string folder=WatershedBaseline.Local+"/NetworkStudy/"+plan.worldId,photos=output+"/furniture";
             if(Directory.Exists(folder))throw new IOException("候选已存在，不覆盖。");
             Directory.CreateDirectory(folder+"/Meshes");Directory.CreateDirectory(photos);AssetDatabase.Refresh();
             var candidate=Object.Instantiate(profile);AssetDatabase.CreateAsset(candidate,folder+"/Presentation.asset");world.profile=candidate;

@@ -91,7 +91,7 @@ namespace Snowrail.ArtTools.Regions
         public static void Install(){
             Directory.CreateDirectory(Folder);AssetDatabase.Refresh();
             Mat("ColdBrick",new Color(.34f,.35f,.34f));Mat("TroughIce",new Color(.37f,.52f,.58f));Mat("DeadGauge",new Color(.12f,.16f,.17f));
-            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);
             var rule=p.traces.rules.Single(r=>r.id=="water-intake");rule.variants=new[]{Make(p,0,rule.radius),Make(p,1,rule.radius)};
             EditorUtility.SetDirty(rule);AssetDatabase.SaveAssets();PumpRuinCapture.Run();
         }

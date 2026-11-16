@@ -16,7 +16,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            string originalScene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(originalScene);
+            string originalScene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(originalScene);
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var profile=world.profile;
             var prior=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var site=plan.sanctuaries.Single();
@@ -38,7 +38,7 @@ namespace Snowrail.ArtTools.Regions
             // Save a new fact identity while reusing all unchanged initial visuals and the user's camera/train objects.
             string inputs=JsonUtility.ToJson(plan)+"sanctuary-ridge-v1";
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputs))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/RidgeStudy/"+plan.worldId;Directory.CreateDirectory(folder);AssetDatabase.Refresh();
+            string folder=WatershedBaseline.Local+"/RidgeStudy/"+plan.worldId;Directory.CreateDirectory(folder);AssetDatabase.Refresh();
             string atlas=folder+"/Atlas.json";File.WriteAllText(atlas,JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(atlas);world.document=AssetDatabase.LoadAssetAtPath<TextAsset>(atlas);
             foreach(var entry in world.initialRegions){
                 var data=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);data.worldId=plan.worldId;
@@ -51,7 +51,7 @@ namespace Snowrail.ArtTools.Regions
             world.persist=false;world.Initialize();
             if(!AtlasExplorationBundle.TryCapture(world,site.position,18,Vector2.zero,Vector2.up,1,"staggered-ridge",0,out var bundle,out var error))throw new InvalidDataException(error);
             File.WriteAllText(output+"/exploration.json",bundle.ToJson(true));
-            File.WriteAllText(CurrentSandbox.Local+"/latest.txt",scene);
+            File.WriteAllText(WatershedBaseline.Local+"/latest.txt",scene);
             File.WriteAllText(output+"/result.txt",plan.worldId+"\nbaseline="+prior.worldId+"\nchangedHeights="+changed+" region="+site.regionIndex+
                 "\nFarm, road, entrance, water and heat identities retained; other plan facts unchanged. Open pass reaches exterior; blocking entrance isolates basin; sunlight preserved; earthwork within original limit. Exploration bundle reads new same-source heights. Initial region facts changed identity only; visuals, train and camera reused. No full generation, journey or performance test.\nscene="+scene);
             Debug.Log("SANCTUARY_RIDGE_SAVED "+plan.worldId+" changed="+changed);

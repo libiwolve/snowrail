@@ -14,7 +14,7 @@ namespace Snowrail.ArtTools.Regions
         public static void Run()
         {
             if(!Application.isBatchMode)throw new InvalidOperationException("此选址工具仅用于后台局部研究，不在已打开的编辑器里切换场景。");
-            EditorSceneManager.OpenScene(File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim());
+            EditorSceneManager.OpenScene(File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim());
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             var field=new RegionAtlasField(plan,p);var lines=plan.RailLines().ToArray();var results=new List<(float score,int line,float arc,Vector3 point,float left,float right,float cover)>();
             for(int l=0;l<lines.Length;l++){

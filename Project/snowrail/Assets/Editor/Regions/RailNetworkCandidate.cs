@@ -12,7 +12,7 @@ namespace Snowrail.ArtTools.Regions
     public static class RailNetworkCandidate
     {
         public static string Output(){
-            var scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            var scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             var p=JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(Path.GetDirectoryName(scene)+"/Atlas.json"));
             return RailNetworkStudy.Output+"/"+p.worldId;
         }
@@ -25,7 +25,7 @@ namespace Snowrail.ArtTools.Regions
         public static void Build(){
             if(!Application.isBatchMode)throw new InvalidOperationException("当前候选迁移工具仅供后台制作。");
             RailNetworkNavigationCheck.Run();
-            string oldScene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim(),output=Output();
+            string oldScene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim(),output=Output();
             EditorSceneManager.OpenScene(oldScene);var world=Object.FindObjectOfType<RegionAtlasWorld>();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);string previous=plan.worldId;var profile=world.profile;
             var network=JsonUtility.FromJson<AtlasRailNetwork>(File.ReadAllText(output+"/network.json"));
@@ -38,7 +38,7 @@ namespace Snowrail.ArtTools.Regions
             foreach(var s in plan.sites)s.supplementalRailLine=-1;
             plan.overpasses=AtlasOverpassPlanner.Select(plan,profile.overpasses);
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)+"network-drive-v1"))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/NetworkStudy/"+plan.worldId;
+            string folder=WatershedBaseline.Local+"/NetworkStudy/"+plan.worldId;
             if(Directory.Exists(folder))throw new IOException("网络候选已存在，不覆盖已有场景："+folder);
             Directory.CreateDirectory(folder+"/Meshes");AssetDatabase.Refresh();
             string document=folder+"/Atlas.json";File.WriteAllText(document,JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(document);

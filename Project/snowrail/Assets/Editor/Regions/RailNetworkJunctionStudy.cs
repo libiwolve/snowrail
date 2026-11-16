@@ -36,7 +36,7 @@ namespace Snowrail.ArtTools.Regions
             Directory.CreateDirectory(output+"/junctions");File.WriteAllText(output+"/junctions/probe.json",JsonUtility.ToJson(plan,true));
             Check(plan,profile,output);
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)+"network-junctions-v1"))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/NetworkStudy/"+plan.worldId;
+            string folder=WatershedBaseline.Local+"/NetworkStudy/"+plan.worldId;
             if(Directory.Exists(folder))throw new IOException("候选已存在，不覆盖。");
             Directory.CreateDirectory(folder+"/Meshes");AssetDatabase.Refresh();
             var candidate=Object.Instantiate(profile);candidate.networkLayout=config;AssetDatabase.CreateAsset(candidate,folder+"/Presentation.asset");world.profile=candidate;

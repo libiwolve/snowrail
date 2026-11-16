@@ -11,11 +11,11 @@ namespace Snowrail.ArtTools.Regions
     public static class RailNetworkNavigationCheck
     {
         public static void Run(){
-            string scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            string scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(Path.GetDirectoryName(scene)+"/Atlas.json"));
             string folder=RailNetworkStudy.Output+"/"+plan.worldId;
             var network=JsonUtility.FromJson<AtlasRailNetwork>(File.ReadAllText(folder+"/network.json"));
-            var source=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);
+            var source=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);
             float lead=source.routeRules.retreatClearance,clearance=source.routeRules.stopBeforeGap;
             AtlasRailNetworkPlanner.SetEntry(plan,network,source.routeRules);
             plan.railNetworkRevision=1;plan.railNetwork=network;

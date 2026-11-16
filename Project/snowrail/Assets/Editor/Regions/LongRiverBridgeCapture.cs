@@ -17,7 +17,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            string scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            string scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             string output="../../美术/地区远征-宽河钢桥";Directory.CreateDirectory(output);
             File.Copy(scene,output+"/before-bridge-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".unity",false);
             EditorSceneManager.OpenScene(scene);

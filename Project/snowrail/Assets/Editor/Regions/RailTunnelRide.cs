@@ -15,7 +15,7 @@ namespace Snowrail.ArtTools.Regions
         static float end,last,minClearance;static int frames;static double lastAdvance;static bool started,photo;static string output;
         static RailTunnelRide(){EditorApplication.update+=Tick;}
         public static string CandidateOutput(){
-            string current=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            string current=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             var json=Path.Combine(Path.GetDirectoryName(current),"Atlas.json");var plan=JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(json));
             return "../../美术/地区远征-隧道接入/"+plan.worldId;
         }

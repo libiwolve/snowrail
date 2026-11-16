@@ -16,7 +16,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            string scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(scene);
+            string scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(scene);
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;
             string facts=world.document.text;var plan=JsonUtility.FromJson<RegionAtlasPlan>(facts);
             var rule=p.settlementArt.rules.Single(r=>r.scale=="City"&&r.livelihood=="fishing");

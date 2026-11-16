@@ -18,7 +18,7 @@ namespace Snowrail.ArtTools.Regions
         public static void Run(){
             if(Application.isPlaying)throw new InvalidOperationException("请退出运行再生成运输网络草案。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            EditorSceneManager.OpenScene(File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim());
+            EditorSceneManager.OpenScene(File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim());
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             var cfg=AssetDatabase.LoadAssetAtPath<AtlasRailNetworkProfile>(Settings);
             if(!cfg){cfg=ScriptableObject.CreateInstance<AtlasRailNetworkProfile>();AssetDatabase.CreateAsset(cfg,Settings);}
@@ -33,7 +33,7 @@ namespace Snowrail.ArtTools.Regions
         }
         public static void CaptureSaved(){
             if(!Application.isBatchMode)throw new InvalidOperationException("保存的网络草案取景仅供后台制作。");
-            string scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            string scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(Path.GetDirectoryName(scene)+"/Atlas.json"));
             var cfg=AssetDatabase.LoadAssetAtPath<AtlasRailNetworkProfile>(Settings);cfg.Validate();EditorUtility.SetDirty(cfg);AssetDatabase.SaveAssets();
             string folder=Output+"/"+plan.worldId;var network=JsonUtility.FromJson<AtlasRailNetwork>(File.ReadAllText(folder+"/network.json"));

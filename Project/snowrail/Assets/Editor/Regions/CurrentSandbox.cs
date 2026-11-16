@@ -8,13 +8,19 @@ using Object=UnityEngine.Object;
 
 namespace Snowrail.ArtTools.Regions
 {
-    // Daily entry, configuration and regeneration share one explicit source recipe.
-    // Historical authoring tools retain their original RegionAtlasScene entry points.
-    public static class CurrentSandbox
+    // Frozen source location for the historical, staged authoring tools.
+    public static class WatershedBaseline
     {
         public const string ProfilePath=RegionAtlasScene.Art+"/WatershedStudy/AtlasCandidate.asset";
         public const string Local=RegionAtlasScene.Local+"/WatershedStudy";
-        const string Output="../../美术/地区远征-当前沙盘";
+    }
+
+    // Daily entry, configuration and regeneration share one explicit source recipe.
+    public static class CurrentSandbox
+    {
+        public const string ProfilePath=NetworkExpeditionSource.ProfilePath;
+        public const string Local=NetworkExpeditionSource.Local;
+        const string Output="../../美术/地区远征-统一网络";
         [MenuItem("Snowrail/沙盘/打开当前沙盘")]
         public static void Open(){
             if(!MayChangeScene())return;
@@ -28,6 +34,15 @@ namespace Snowrail.ArtTools.Regions
         }
         [MenuItem("Snowrail/沙盘/配置")]
         public static void Configure(){Selection.activeObject=Profile();}
+        [MenuItem("Snowrail/沙盘/历史版本/打开旧分段铁路沙盘")]
+        public static void OpenPrevious(){
+            if(!MayChangeScene())return;
+            string pointer=WatershedBaseline.Local+"/latest.txt";
+            if(!File.Exists(pointer))throw new FileNotFoundException("本机没有保留旧分段沙盘，请使用打开当前沙盘。",pointer);
+            string scene=File.ReadAllText(pointer).Trim();
+            if(!File.Exists(scene))throw new FileNotFoundException("旧分段沙盘文件缺失，请检查本地文件。",scene);
+            EditorSceneManager.OpenScene(scene);
+        }
         [MenuItem("Snowrail/沙盘/重新生成")]
         public static void Build(){if(MayChangeScene())Generate(Profile());}
         static bool MayChangeScene(){
@@ -36,8 +51,8 @@ namespace Snowrail.ArtTools.Regions
         }
         static RegionAtlasProfile Profile(){
             var profile=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(ProfilePath);
-            if(!profile||!profile.nature||profile.nature.terrainMode!=AtlasTerrainMode.WatershedRanges)
-                throw new InvalidOperationException("缺少当前连续山系沙盘配方，请同步完整源码资产。");
+            if(!profile||!profile.enableRailNetwork||!profile.nature||profile.nature.terrainMode!=AtlasTerrainMode.WatershedRanges)
+                throw new InvalidOperationException("缺少当前统一网络沙盘配方，请同步完整源码资产。");
             profile.Validate();return profile;
         }
         static void Generate(RegionAtlasProfile profile){
@@ -47,17 +62,24 @@ namespace Snowrail.ArtTools.Regions
             });
         }
         public static void CheckEntry(){
-            var result=JsonUtility.FromJson<WatershedFirstLegRide.Result>(File.ReadAllText(WatershedFirstLegRide.Report));
+            // Check only the already saved daily entry; never generate during this check.
+            if(!File.Exists(Local+"/latest.txt"))throw new FileNotFoundException("尚无当前沙盘，无法检查入口。");
             Open();var world=Object.FindObjectOfType<RegionAtlasWorld>();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
-            if(result.worldId!=plan.worldId||result.scene!=EditorSceneManager.GetActiveScene().path||
-                result.seconds-result.waitingSeconds<120||result.seconds-result.waitingSeconds>180)
-                throw new InvalidDataException("当前入口不是首段试车通过的世界。");
+            if(!plan.UsesRailNetwork||plan.seed!=world.profile.seed||plan.version!=RegionAtlasProfile.Version)
+                throw new InvalidDataException("当前入口的保存事实与网络配方不一致。");
             Configure();if(Selection.activeObject!=world.profile)throw new InvalidDataException("配置入口错配。");
-            if(plan.springs.Length==0||plan.sanctuaries.Length==0||plan.impacts.Length==0||plan.mineSidings.Length==0)
-                throw new InvalidDataException("当前交付缺少已接入的主要地标。");
-            File.WriteAllText(Local+"/daily-entry.txt",plan.worldId+"\n"+result.scene+"\n"+ProfilePath);
-            Debug.Log("CURRENT_SANDBOX_ENTRY_PASS "+plan.worldId+" firstLeg="+result.seconds);
+            var journey=Object.FindObjectOfType<RegionAtlasJourney>();
+            var view=Object.FindObjectOfType<RegionAtlasView>();
+            if(!journey||journey.world!=world||!view||view.journey!=journey)
+                throw new InvalidDataException("当前场景的列车或主视图未连接到同一世界。");
+            foreach(var entry in world.initialRegions){
+                var data=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);
+                if(data.worldId!=plan.worldId||!entry.visual)throw new InvalidDataException("保存地区不属于当前世界或缺少表现。");
+            }
+            string scene=EditorSceneManager.GetActiveScene().path;
+            File.WriteAllText(Local+"/daily-entry.txt",plan.worldId+"\n"+scene+"\n"+ProfilePath+"\nSaved entry/configuration/bindings only; no regeneration or journey replay.");
+            Debug.Log("CURRENT_SANDBOX_ENTRY_PASS "+plan.worldId+" scene="+scene);
         }
     }
 }

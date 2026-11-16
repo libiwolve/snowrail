@@ -14,7 +14,7 @@ namespace Snowrail.ArtTools.Regions
         public static void Run(){
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            string scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            string scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             string folder="../../美术/地区远征-停摆泵房";Directory.CreateDirectory(folder);
             File.Copy(scene,folder+"/before-pump-art-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".unity",false);
             EditorSceneManager.OpenScene(scene);var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;

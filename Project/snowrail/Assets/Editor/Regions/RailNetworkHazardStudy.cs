@@ -40,7 +40,7 @@ namespace Snowrail.ArtTools.Regions
                 throw new InvalidDataException("当前地形未同时找到可保留主线的断桥与塌方，已保存选址草案。");
             Check(plan,profile,added);
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)+"network-hazards-v1"))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/NetworkStudy/"+plan.worldId;if(Directory.Exists(folder))throw new IOException("候选已存在，不覆盖。");Directory.CreateDirectory(folder+"/Meshes");AssetDatabase.Refresh();
+            string folder=WatershedBaseline.Local+"/NetworkStudy/"+plan.worldId;if(Directory.Exists(folder))throw new IOException("候选已存在，不覆盖。");Directory.CreateDirectory(folder+"/Meshes");AssetDatabase.Refresh();
             var candidate=Object.Instantiate(profile);candidate.networkHazards=cfg;AssetDatabase.CreateAsset(candidate,folder+"/Presentation.asset");world.profile=candidate;
             string document=folder+"/Atlas.json";File.WriteAllText(document,JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(document);world.document=AssetDatabase.LoadAssetAtPath<TextAsset>(document);
             var field=new RegionAtlasField(plan,candidate);

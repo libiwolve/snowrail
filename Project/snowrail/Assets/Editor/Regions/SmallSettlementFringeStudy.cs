@@ -16,15 +16,15 @@ namespace Snowrail.ArtTools.Regions
         static string baseline;
         public static void Build(){
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
-            baseline=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            baseline=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             EditorSceneManager.OpenScene(baseline);var world=Object.FindObjectOfType<RegionAtlasWorld>();
             world.persist=false;world.Initialize();Capture(world,"before-"+world.Plan.worldId);
-            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);
             string path=RegionAtlasScene.Art+"/WatershedStudy/SettlementFringe.asset";
             var cfg=AssetDatabase.LoadAssetAtPath<AtlasSettlementFringeProfile>(path);
             if(!cfg){cfg=Object.Instantiate(p.settlementFringe);cfg.name="WatershedSettlementFringe";AssetDatabase.CreateAsset(cfg,path);}
             cfg.includeSmallSettlements=true;p.settlementFringe=cfg;EditorUtility.SetDirty(cfg);EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();
-            using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,CurrentSandbox.Local,Output,()=>{
+            using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,WatershedBaseline.Local,Output,()=>{
                 var current=Object.FindObjectOfType<RegionAtlasWorld>();current.persist=false;current.Initialize();
                 Check(current);Capture(current,current.Plan.worldId);
             });

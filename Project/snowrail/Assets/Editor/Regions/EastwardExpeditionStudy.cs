@@ -15,19 +15,19 @@ namespace Snowrail.ArtTools.Regions
         static string baseline;
         public static void Build(){
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
-            baseline=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
-            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(CurrentSandbox.ProfilePath);
+            baseline=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
+            var p=AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>(WatershedBaseline.ProfilePath);
             string path=Art+"/EastwardRoutes.asset";
             var rules=AssetDatabase.LoadAssetAtPath<RegionRouteRules>(path);
             if(!rules){rules=Object.Instantiate(p.routeRules);rules.name="EastwardRoutes";AssetDatabase.CreateAsset(rules,path);}
             rules.westToEastExpedition=true;p.routeRules=rules;EditorUtility.SetDirty(rules);EditorUtility.SetDirty(p);AssetDatabase.SaveAssets();
-            string trial=CurrentSandbox.Local+"/EastwardStudy";
+            string trial=WatershedBaseline.Local+"/EastwardStudy";
             using(var lease=new PcgGenerationAssetLease(p))RegionAtlasScene.BuildRetained(p,trial,Output,()=>{
                 var world=Object.FindObjectOfType<RegionAtlasWorld>();world.persist=false;world.Initialize();
                 Check(world);AtlasOverviewCapture.Capture(world,world.Plan,Camera.main);
                 File.WriteAllText(trial+"/previous-daily.txt",baseline);
                 // Promote only after the left/right endpoints and saved rail graph are verified.
-                File.WriteAllText(CurrentSandbox.Local+"/latest.txt",UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path);
+                File.WriteAllText(WatershedBaseline.Local+"/latest.txt",UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path);
             });
         }
         static void Check(RegionAtlasWorld world){

@@ -15,7 +15,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            EditorSceneManager.OpenScene(File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim());
+            EditorSceneManager.OpenScene(File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim());
             var world=Object.FindObjectOfType<RegionAtlasWorld>();string facts=world.document.text;
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(facts);var rule=world.profile.traces.rules.Single(r=>r.id=="logging-sled");
             var hits=plan.traces.Where(t=>t.ruleId==rule.id).ToArray();

@@ -16,7 +16,7 @@ namespace Snowrail.ArtTools.Regions
         {
             if(Application.isPlaying)throw new InvalidOperationException("请退出运行。");
             if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-            string scene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(scene);
+            string scene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(scene);
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;string facts=world.document.text;
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(facts);var sites=plan.sites.Where(s=>s.scale=="Town").ToArray();
             string output="../../美术/地区远征-城镇供暖炉/"+plan.worldId;Directory.CreateDirectory(output);

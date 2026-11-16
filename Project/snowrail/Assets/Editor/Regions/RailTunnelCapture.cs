@@ -13,7 +13,7 @@ namespace Snowrail.ArtTools.Regions
     {
         public const string Folder="Assets/Art/RegionAtlasV02/Tunnels";
         public static void Promote(){
-            string output=RailTunnelRide.CandidateOutput();string oldScene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();
+            string output=RailTunnelRide.CandidateOutput();string oldScene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             EditorSceneManager.OpenScene(oldScene);string sourcePath=AssetDatabase.GetAssetPath(Object.FindObjectOfType<RegionAtlasWorld>().profile);
             string scene=File.ReadAllText(output+"/candidate.txt").Trim();EditorSceneManager.OpenScene(scene);var world=Object.FindObjectOfType<RegionAtlasWorld>();var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             string ride=File.ReadAllText(output+"/ride.txt"),handoff=File.ReadAllText(output+"/handoff.txt");
@@ -22,12 +22,12 @@ namespace Snowrail.ArtTools.Regions
             string backup=output+"/profile-before-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".asset";File.Copy(sourcePath,backup);
             source.enableTunnels=true;source.tunnels=world.profile.tunnels;source.Validate();EditorUtility.SetDirty(source);EditorUtility.SetDirty(source.tunnels);AssetDatabase.SaveAssets();
             world.profile=source;if(!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),scene))throw new IOException("日常隧道场景保存失败。");
-            File.WriteAllText(CurrentSandbox.Local+"/latest.txt",scene);
+            File.WriteAllText(WatershedBaseline.Local+"/latest.txt",scene);
             File.WriteAllText(output+"/published.txt",plan.worldId+"\noldScene="+oldScene+"\nscene="+scene+"\nSource profile wired; one later-region tunnel. Original initial visual meshes/cameras/train objects retained; old scene and save identity preserved. No full-world rebuild or full journey.\n");Debug.Log("TUNNEL_DAILY_SAVED "+plan.worldId);
         }
         public static void CheckSaved(){
             string output=RailTunnelRide.CandidateOutput();Directory.CreateDirectory(output);
-            string pointer=File.Exists(output+"/candidate.txt")?output+"/candidate.txt":CurrentSandbox.Local+"/latest.txt";
+            string pointer=File.Exists(output+"/candidate.txt")?output+"/candidate.txt":WatershedBaseline.Local+"/latest.txt";
             EditorSceneManager.OpenScene(File.ReadAllText(pointer).Trim());
             var world=Object.FindObjectOfType<RegionAtlasWorld>();world.persist=false;world.Initialize();var t=world.Plan.tunnels.Single();
             if(!AtlasExplorationBundle.TryCapture(world,t.path[t.path.Length/2],10,Vector2.zero,Vector2.up,1,"tunnel-v1",0,out var b,out var error))throw new InvalidDataException(error);
@@ -42,7 +42,7 @@ namespace Snowrail.ArtTools.Regions
         }
         public static void Run(){
             if(!Application.isBatchMode)throw new InvalidOperationException("请用后台局部接入工具。");
-            string originalScene=File.ReadAllText(CurrentSandbox.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(originalScene);
+            string originalScene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();EditorSceneManager.OpenScene(originalScene);
             var world=Object.FindObjectOfType<RegionAtlasWorld>();var profile=world.profile;var old=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
             Directory.CreateDirectory(Folder);AssetDatabase.Refresh();var cfg=AssetDatabase.LoadAssetAtPath<AtlasTunnelProfile>(Folder+"/ShortMountainTunnel.asset");
             if(!cfg){cfg=ScriptableObject.CreateInstance<AtlasTunnelProfile>();cfg.rock=profile.landscape.rock;cfg.snow=profile.landscape.snow;cfg.lining=profile.landscape.railSteel;cfg.portal=profile.scenery.exposedRock;AssetDatabase.CreateAsset(cfg,Folder+"/ShortMountainTunnel.asset");}
@@ -70,7 +70,7 @@ namespace Snowrail.ArtTools.Regions
                 cam.transform.SetPositionAndRotation(pos,rot);cam.orthographic=ortho;cam.orthographicSize=size;cam.aspect=aspect;cam.cullingMask=mask;
             }
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)+"tunnel-v1"))).Replace("-","").Substring(0,12);
-            string folder=CurrentSandbox.Local+"/TunnelStudy/"+plan.worldId;Directory.CreateDirectory(folder);AssetDatabase.Refresh();
+            string folder=WatershedBaseline.Local+"/TunnelStudy/"+plan.worldId;Directory.CreateDirectory(folder);AssetDatabase.Refresh();
             string atlas=folder+"/Atlas.json";File.WriteAllText(atlas,JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(atlas);world.document=AssetDatabase.LoadAssetAtPath<TextAsset>(atlas);
             foreach(var entry in world.initialRegions){var data=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);data.worldId=plan.worldId;string path=folder+"/"+data.regionId+".json";File.WriteAllText(path,JsonUtility.ToJson(data));AssetDatabase.ImportAsset(path);entry.document=AssetDatabase.LoadAssetAtPath<TextAsset>(path);}
             // Persist a candidate profile and scene for local play; publish the daily pointer only after the short ride.
