@@ -575,3 +575,9 @@
 - 7E40A9F17DCE保持。Docs/Examples/AtlasWaysideKnowledge六份JSON来自当前断桥与其记录亭；四份v5现场包查阅前后逐字节相同，两份知识示例从全未知变为edge-2已知阻断、edge-3仍未知。实际断桥edge-9，强调使用KnownObstruction跨无抉择段映射，不能直接按出口ID查Memory。
 - WaysideKnowledgeExamples.Export隔离persist=false，核对查询不改Memory、移动不可读、停车主动读一条、沿途适配器=停车包；真实静态记录亭图已保存。wayside-knowledge-examples.log通过并退出0；七项场景/Atlas/初始JSON/指针哈希与露岩基线相同，无运行接口/玩法/Train/Core变更，无推送。
 - 主数据契约、沿途说明、网络损坏交接都链接到新样例；旧候选四类JSON保留作历史类型示例。knowledge的英文状态仅样例标签，不是新增协议或enum。没有消费方接线、事件、奖励或NPC实现。下一批回到可见内容，关注既有路况记录点自身的外观辨认，而非增加更多提示或记录。持续goal有效。
+
+
+## 记录亭切角雪檐（2026-11-16）
+- 7E40A9F17DCE保持。RouteReports/CutRoof独立prefab和三网格接原Settings.shelter，切角六边铁皮檐/偏后残雪替换旧长方檐。亭下三材质共240三角面完整保留，木架/纸面原网格复用，footprintRadius2.1/readDistance16不改。
+- 断桥报告r0-1实例仅改三个MeshFilter引用；r2-2落石/崖口记录正常源生成实拍。Docs/地区远征-记录亭切角雪檐.md；初次残留40旧屋面三角形已清除并修正工具阈值。CopySerialized后同会话绘制异常，独立重开三处图正常；最终record-shelter-roof-reopen.log匹配源并退出0。
+- 本地场景对象/相机/变换保持，Atlas/四区JSON/指针六项哈希相同；新场景基线原工程美术/地区远征-记录亭切角雪檐/after-hashes.json，写前scene-before.unity，露岩场景哈希已旧。无Train/Core、路况或玩法改动，不全图重生、不推送。下一批看整段旅途的聚落—荒野衔接，不继续只修小道具。持续goal有效。
