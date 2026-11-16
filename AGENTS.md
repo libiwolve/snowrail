@@ -445,3 +445,8 @@
 ## 山坡落石表现（2026-11-16）
 - 当前D9002204C0AF不变。AtlasRockfallView接网络Landslide表现，以原uphillSource/position和确定性种子布置大小不一的六边折面岩块/局部积雪及两端短残轨。RouteDamage/Settings.irregularRockfall启用，rockfallPieces=38可调。
 - 后续r3-2真实地区近景/俯视通过；原10单位阻断、相邻铁路、所有地图JSON及日常场景/指针不变。不输出单颗装饰碎石资源，不实现清障或失败机制。Docs/地区远征-山坡落石.md。没有全图生成、行车/性能复测或发布。
+
+
+## 岔口方向文字统一（2026-11-16）
+- 当前D9002204C0AF不变。旧按钮按30单位后弯道判断、实体牌按切角后4单位判断，导致4处主方向不一致。AtlasNetworkNavigation.ExitDirection改为共享原路牌采样，Arms/Direction/报告一致，八方位文字；只用相邻名称，不查隐藏危险。
+- 11路牌35出口/4份报告局部检查通过，当前各牌岔口无重复名、移除hazards名称不变。17显示文字调整含斜向细化。未UI实跑/全图生成；场景/JSON/指针保持，旧存档按边身份仍有效。Docs/地区远征-岔口方向统一.md；network-direction-shared.log退出0。

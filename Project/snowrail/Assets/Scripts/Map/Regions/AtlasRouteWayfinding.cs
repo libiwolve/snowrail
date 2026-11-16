@@ -17,10 +17,8 @@ namespace Snowrail.Map.Regions
                 var network=plan.railNetwork;
                 return network.edges.Where(e=>e.fromNodeId==turnout.nodeId||e.toNodeId==turnout.nodeId)
                     .OrderBy(e=>e.id,StringComparer.Ordinal).Select(e=>{
-                        bool forward=e.fromNodeId==turnout.nodeId;float length=RegionAtlasPlan.Length(e.points);
-                        float distance=Mathf.Min(length*.5f,AtlasNetworkJunctions.Cut(network,turnout.nodeId)+4);
-                        var target=AtlasRailGeometry.At(e.points,forward?distance:length-distance);
-                        var direction=target-turnout.split;direction.y=0;
+                        bool forward=e.fromNodeId==turnout.nodeId;
+                        var direction=AtlasNetworkNavigation.ExitDirection(network,turnout.nodeId,e.id);
                         var destination=network.nodes.Single(n=>n.id==(forward?e.toNodeId:e.fromNodeId));
                         var site=plan.sites.FirstOrDefault(s=>s.id==destination.siteId);
                         var trace=plan.traces.FirstOrDefault(t=>t.id==destination.placeId);

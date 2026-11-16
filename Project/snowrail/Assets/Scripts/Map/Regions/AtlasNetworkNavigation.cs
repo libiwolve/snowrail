@@ -90,10 +90,20 @@ namespace Snowrail.Map.Regions
             var result=old.Take(decision.index).Select(c=>new AtlasNetworkChoice{nodeId=c.nodeId,incomingEdgeId=c.incomingEdgeId,edgeId=c.edgeId}).ToList();
             result.Add(new AtlasNetworkChoice{nodeId=decision.nodeId,incomingEdgeId=decision.incomingEdgeId,edgeId=edgeId});return result;
         }
+        public static Vector3 ExitDirection(AtlasRailNetwork network,string nodeId,string edgeId){
+            var edge=network.edges.Single(e=>e.id==edgeId);
+            if(edge.fromNodeId!=nodeId&&edge.toNodeId!=nodeId)throw new ArgumentException("线路不属于此岔口。");
+            bool forward=edge.fromNodeId==nodeId;float length=RegionAtlasPlan.Length(edge.points);
+            float distance=Mathf.Min(length*.5f,AtlasNetworkJunctions.Cut(network,nodeId)+4);
+            var origin=network.nodes.Single(n=>n.id==nodeId).position;
+            var direction=AtlasRailGeometry.At(edge.points,forward?distance:length-distance)-origin;direction.y=0;
+            return direction.normalized;
+        }
         public static string Direction(RegionAtlasPlan plan,AtlasNetworkDecision decision,string edgeId){
-            var network=plan.railNetwork;var edge=network.edges.Single(e=>e.id==edgeId);var line=Orient(edge,decision.nodeId);
-            var far=AtlasRailGeometry.At(line,Mathf.Min(30,RegionAtlasPlan.Length(line)))-line[0];
-            string direction=Mathf.Abs(far.x)>Mathf.Abs(far.z)?far.x>0?"向东":"向西":far.z>0?"向北":"向南";
+            var network=plan.railNetwork;var edge=network.edges.Single(e=>e.id==edgeId);
+            var exit=ExitDirection(network,decision.nodeId,edgeId);
+            int bearing=(Mathf.RoundToInt(Mathf.Atan2(exit.x,exit.z)*Mathf.Rad2Deg/45)+8)%8;
+            string direction=new[]{"向北","向东北","向东","向东南","向南","向西南","向西","向西北"}[bearing];
             // Adjacent settlement names are geographical hints; do not expose distant goals or hidden damage.
             var other=network.nodes.Single(n=>n.id==(edge.fromNodeId==decision.nodeId?edge.toNodeId:edge.fromNodeId));
             var site=plan.sites.FirstOrDefault(s=>s.id==other.siteId);
