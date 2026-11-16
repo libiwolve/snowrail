@@ -42,7 +42,13 @@ namespace Snowrail.Map.Regions
         [Min(4)] public float screePatchLength=18;
         [Range(.2f,.8f)] public float screeThreshold=.42f;
         [Range(0,1)] public float screeDensity=.5f;
+        [Header("林缘苔原的低矮冬枝，仅外观")]
+        public bool tundraScrub;
+        public int tundraBiome=9;
+        [Range(0,1)] public float scrubMoisture=.32f,scrubSlope=.28f,scrubDensity=.19f;
+        [Min(4)] public float scrubPatchLength=12;
         public void Validate(int biomes){
+            if(tundraScrub&&(tundraBiome<0||tundraBiome>=biomes||scrubMoisture<0||scrubMoisture>1||scrubSlope<0||scrubSlope>1||scrubDensity<0||scrubDensity>1||scrubPatchLength<4))throw new InvalidOperationException("林缘苔原低枝配置无效。");
             if(lakeShare<=0||lakeShare>1||wideReachShare<=0||wideReachShare>1||woodlandShare<=0||woodlandShare>1||
                 highRelief<=0||wideRiverRadius<=0||woodlandBiomes==null||Array.Exists(woodlandBiomes,i=>i<0||i>=biomes)||
                 ridgeClusters&&(ridgeClusterSize<4||ridgeClusterThreshold<.2f||ridgeClusterThreshold>.8f)||

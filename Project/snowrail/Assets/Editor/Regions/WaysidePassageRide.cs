@@ -31,22 +31,27 @@ namespace Snowrail.ArtTools.Regions
             var world=journey.world;var plan=world.Plan;
             if(world.persist||!plan.UsesRailNetwork||journey.cars.Length!=3)throw new InvalidDataException("没有隔离的三节车行程。");
             home=plan.sites.Single(s=>s.id==Home&&s.inhabitedHousehold);
-            var queue=new Queue<List<AtlasNetworkChoice>>();queue.Enqueue(new List<AtlasNetworkChoice>());
-            var visited=new HashSet<string>();List<AtlasNetworkChoice> selected=null;
-            while(queue.Count>0){
-                var path=queue.Dequeue();var route=AtlasNetworkNavigation.Build(plan.railNetwork,path,world.profile.routeRules.stopBeforeGap);
-                float arc=RegionAtlasPlan.ClosestArc(route.points,home.position);
-                if(path.Any(c=>c.edgeId=="edge-8")&&Vector3.Distance(AtlasRailGeometry.At(route.points,arc),home.position)<14&&arc>42&&route.stopArc>arc+38){selected=path;break;}
-                if(route.end!=AtlasNetworkEnd.Decision)continue;var d=route.decisions.Last();
-                if(visited.Add(d.nodeId+"/"+d.incomingEdgeId))foreach(var e in d.options)queue.Enqueue(AtlasNetworkNavigation.Choose(path,d,e));
-            }
-            if(selected==null)throw new InvalidDataException("没有可实际驶过林业住户的路线。");
+            var selected=ForestryPass(plan,world.profile);
             if(!journey.Paused)journey.TogglePause();journey.Convoy.SetProgress(6);
             for(int i=0;i<selected.Count;i++){var d=journey.NetworkRoute.decisions[i];if(!journey.Choose(i,Array.IndexOf(d.options,selected[i].edgeId)))throw new InvalidDataException("前置选路失败。");}
             closest=RegionAtlasPlan.ClosestArc(journey.NetworkRoute.points,home.position);begin=closest-34;end=closest+34;
             journey.SetClassroom(false);journey.Convoy.SetProgress(begin);world.Observe(journey.cars[0].position);
             cursor=new AtlasWaysideCursor(Radius);previous=begin;heartbeat=EditorApplication.timeSinceStartup;lastCell=-1;
             known=Knowledge();samples.Clear();Time.captureDeltaTime=1f/20;Application.runInBackground=true;
+        }
+        internal static List<AtlasNetworkChoice> ForestryPass(RegionAtlasPlan plan,RegionAtlasProfile profile){
+            var home=plan.sites.Single(s=>s.id==Home&&s.inhabitedHousehold);
+            var queue=new Queue<List<AtlasNetworkChoice>>();queue.Enqueue(new List<AtlasNetworkChoice>());
+            var visited=new HashSet<string>();List<AtlasNetworkChoice> selected=null;
+            while(queue.Count>0){
+                var path=queue.Dequeue();var route=AtlasNetworkNavigation.Build(plan.railNetwork,path,profile.routeRules.stopBeforeGap);
+                float arc=RegionAtlasPlan.ClosestArc(route.points,home.position);
+                if(path.Any(c=>c.edgeId=="edge-8")&&Vector3.Distance(AtlasRailGeometry.At(route.points,arc),home.position)<14&&arc>42&&route.stopArc>arc+38){selected=path;break;}
+                if(route.end!=AtlasNetworkEnd.Decision)continue;var d=route.decisions.Last();
+                if(visited.Add(d.nodeId+"/"+d.incomingEdgeId))foreach(var e in d.options)queue.Enqueue(AtlasNetworkNavigation.Choose(path,d,e));
+            }
+            if(selected==null)throw new InvalidDataException("没有可实际驶过林业住户的路线。");
+            return selected;
         }
         static string Knowledge(){var m=journey.world.Memory;return string.Join("|",m.knownNetworkEdges)+";"+string.Join("|",m.readNetworkReports);}
         static void Tick(){
