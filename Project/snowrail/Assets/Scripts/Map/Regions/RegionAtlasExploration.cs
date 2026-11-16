@@ -160,6 +160,11 @@ namespace Snowrail.Map.Regions
                     proposedLivelihood="",centerCell=d.centerCell,mapLocalCenter=d.position,routeConnected=true,footprintCellsInArea=footprint,
                     associatedCellsInArea=cells.Where(c=>Array.BinarySearch(d.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray()});
             }
+            if(plan.UsesRailNetwork)foreach(var h in plan.railNetwork.hazards.Where(h=>h.kind==AtlasNetworkHazardKind.Cliff)){
+                string id=plan.worldId+"/"+h.id;var footprint=cells.Where(c=>c.placeId==id).Select(c=>c.cellId).ToArray();if(footprint.Length==0)continue;
+                plan.Coordinates(h.position,out int ri,out int cc,out int rr);int center=(plan.regions[ri].z*plan.cellRows+rr)*plan.regionColumns*plan.cellColumns+plan.regions[ri].x*plan.cellColumns+cc;
+                places.Add(new PlaceWire{placeId=id,kind="rail-damage",scale="Micro",designStatus="CliffEmbankmentLost",proposedLivelihood="",centerCell=center,mapLocalCenter=h.position,routeConnected=true,footprintCellsInArea=footprint,associatedCellsInArea=footprint});
+            }
             var wire=new AreaWire{areaId=areaId,terrainRevision=plan.worldId,surfaceRevision=plan.worldId+"/surface-v1",placeRevision=plan.worldId+"/sites-v3",
                 routeRevision=plan.worldId+"/rails-v1",stopRevision="unavailable",centerCell=centerId,radiusCells=radius,missingCellCount=1+3*radius*(radius+1)-cells.Count,
                 geographySeed=StableSeed(areaId),cellWidth=Mathf.Sqrt(3)*plan.hexRadius,requestedWorld=requested,groundWorld=new Vector3(requested.x,origin.mapLocalCenter.y,requested.z),

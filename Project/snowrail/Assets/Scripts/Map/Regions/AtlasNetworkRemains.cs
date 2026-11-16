@@ -25,6 +25,17 @@ namespace Snowrail.Map.Regions
                     if(!plan.Coordinates(center,out int owner,out _,out _)||owner!=region)continue;
                     var along=(AtlasRailGeometry.At(edge.points,arc+.25f)-AtlasRailGeometry.At(edge.points,arc-.25f)).normalized;
                     var right=Vector3.Cross(Vector3.up,along).normalized;var into=along*(end?-1:1);
+                    if(hazard.kind==AtlasNetworkHazardKind.Cliff){
+                        // A broken retaining crib marks the former ledge; sleepers slumped down the real slope.
+                        var down=hazard.cliffToe-hazard.position;down.y=0;down.Normalize();
+                        var shoulder=center+down*1.35f-into*1.1f;var lower=shoulder+down*1.6f+into*.65f;
+                        lower.y=field.HeightAt(lower);Beam(wood,shoulder-Vector3.up*.18f,lower-Vector3.up*.2f,.22f);
+                        for(int j=0;j<3;j++){
+                            var p=Vector3.Lerp(hazard.position,hazard.cliffToe,.28f+j*.23f)+along*(end?2:-2);p.y=field.HeightAt(p);
+                            wood.Box(p+Vector3.up*.13f,new Vector3(1.4f,.18f,.24f),Quaternion.LookRotation(down)*Quaternion.Euler(0,19+j*31,0));
+                            Chunk(rock,p+along*.9f,.62f+j*.12f,.64f,j*22);
+                        }
+                    }
                     if(hazard.kind==AtlasNetworkHazardKind.CollapsedBridge){
                         var lower=center+into*1.7f;lower.y=field.HeightAt(lower)+.3f;
                         foreach(float side in new[]{-1f,1f}){

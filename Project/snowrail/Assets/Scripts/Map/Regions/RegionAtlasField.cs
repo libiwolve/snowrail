@@ -100,6 +100,9 @@ namespace Snowrail.Map.Regions
             if(earthworks!=null&&!water&&!gap&&site==null&&traceId.Length==0&&reportId.Length==0&&
                 sanctuaryId.Length==0&&!sanctuaryRoad&&!sanctuaryRidge&&impactId.Length==0)
                 height=earthworks.Lower(globalCell,height);
+            if(plan.UsesRailNetwork&&!water&&site==null&&traceId.Length==0&&impactId.Length==0&&reportId.Length==0){
+                foreach(var h in plan.railNetwork.hazards)if(h.kind==AtlasNetworkHazardKind.Cliff&&h.regionIndex==index&&AtlasCliffFreight.TryGrade(h,p,ref height)){clear=true;routeDamageId=h.id;break;}
+            }
             var tunnelCap=AtlasTunnels.Cap(plan,index,col,row);
             if(tunnelCap!=null){height=tunnelCap.surface;clear=true;}
             return new RegionCell{column=col,row=row,routeDamageId=routeDamageId,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
