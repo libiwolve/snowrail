@@ -1,0 +1,290 @@
+{
+  "storyId": "EVS-tunnelcave",
+  "displayName": "隧道塌方",
+  "entryModuleId": "NOD-tunnelcave",
+  "rollingWeight": {
+    "base": 0.9,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.1
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 0.9,
+      "Blizzard": 1.2
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-tunnelcave",
+      "kind": "node",
+      "label": "发现塌方",
+      "card": "EVT-tunnelcave",
+      "exits": [
+        {
+          "to": "DMD-tunnelcave-clear"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelcave-clear",
+      "kind": "demand",
+      "label": "挖、钻还是绕",
+      "tempCards": [
+        "ACT-dig",
+        "ACT-squeeze",
+        "ACT-detour",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "工具包",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-tunnelcave-through",
+          "label": "用工具挖",
+          "when": "slot0 == \"ACT-dig\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-tunnelcave-through",
+          "label": "徒手挖",
+          "when": "slot0 == \"ACT-dig\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "NOD-tunnelcave-through",
+          "label": "钻缝 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-squeeze\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-tunnelcave-stuck",
+          "label": "钻缝 · 卡住",
+          "weight": 1,
+          "when": "slot0 == \"ACT-squeeze\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "绕行",
+          "when": "slot0 == \"ACT-detour\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-tunnelcave-through",
+      "kind": "node",
+      "label": "隧道另一侧",
+      "exits": [
+        {
+          "to": "DMD-tunnelcave-room"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelcave-room",
+      "kind": "demand",
+      "label": "维护间里拿什么",
+      "tempCards": [
+        "ACT-take",
+        "ACT-pry",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-tunnelcave-cache",
+          "label": "拿架上的",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "STL-tunnelcave-locker",
+          "label": "撬工具柜 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\""
+        },
+        {
+          "to": "STL-tunnelcave-cache",
+          "label": "撬工具柜 · 划伤",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelcave-cache",
+      "kind": "settlement",
+      "label": "架上的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-lantern",
+            "ITM-fuel",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelcave-locker",
+      "kind": "settlement",
+      "label": "工具柜",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-medkit",
+            "ITM-fuel",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelcave-stuck",
+      "kind": "settlement",
+      "label": "卡住 / 划伤",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

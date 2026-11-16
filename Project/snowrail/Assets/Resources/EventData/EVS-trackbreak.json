@@ -1,0 +1,138 @@
+{
+  "storyId": "EVS-trackbreak",
+  "displayName": "断轨",
+  "entryModuleId": "NOD-trackbreak",
+  "rollingWeight": {
+    "base": 1.2,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.6
+    },
+    "weathers": {
+      "Clear": 0.9,
+      "Snowstorm": 1.4,
+      "Blizzard": 1.7
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-trackbreak",
+      "kind": "node",
+      "label": "发现断轨",
+      "card": "EVT-trackbreak",
+      "exits": [
+        {
+          "to": "DMD-trackbreak-investigate"
+        }
+      ]
+    },
+    {
+      "id": "DMD-trackbreak-investigate",
+      "kind": "demand",
+      "label": "查还是追",
+      "tempCards": [
+        "ACT-check",
+        "ACT-follow",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-trackbreak-spike",
+          "label": "检查断口",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "to": "STL-trackbreak-cache",
+          "label": "沿轨搜寻",
+          "when": "slot0 == \"ACT-follow\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -5
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-trackbreak-spike",
+      "kind": "settlement",
+      "label": "断口处的道钉",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-spike"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-trackbreak-cache",
+      "kind": "settlement",
+      "label": "沿轨的藏匿点",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-toolkit",
+            "ITM-spike"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

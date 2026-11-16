@@ -28,6 +28,9 @@ namespace Snowrail.Events
         /// <summary>现在能不能走（本模块尚未完成 / 条件不成立时为 false）。</summary>
         public bool Available;
 
+        /// <summary>兜底出口：只在没有普通出口时引擎内部使用，UI 不应把它当成玩家选项。</summary>
+        public bool IsFallback;
+
         /// <summary>走不了的原因（人话，可直接当 tooltip）。能走时为 null。</summary>
         public string BlockedReason;
     }

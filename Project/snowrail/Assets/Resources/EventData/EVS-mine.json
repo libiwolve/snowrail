@@ -1,0 +1,489 @@
+{
+  "storyId": "EVS-mine",
+  "displayName": "矿井口",
+  "entryModuleId": "NOD-mine",
+  "rollingWeight": {
+    "base": 0.4,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 0.5
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "lit": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-mine",
+      "kind": "node",
+      "label": "发现井口",
+      "card": "EVT-mine",
+      "exits": [
+        {
+          "to": "DMD-mine-enter"
+        }
+      ]
+    },
+    {
+      "id": "DMD-mine-enter",
+      "kind": "demand",
+      "label": "进不进",
+      "tempCards": [
+        "ACT-enter",
+        "ACT-search",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "提灯",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-lantern"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-mine-level1",
+          "label": "提灯进入",
+          "when": "slot0 == \"ACT-enter\" && slot1 == \"ITM-lantern\"",
+          "onTake": [
+            {
+              "set": "story.lit",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "NOD-mine-level1",
+          "label": "摸黑进入",
+          "when": "slot0 == \"ACT-enter\" && slot1 != \"ITM-lantern\"",
+          "onTake": [
+            {
+              "set": "story.lit",
+              "value": 0
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-mine-surface",
+          "label": "洞口翻找",
+          "when": "slot0 == \"ACT-search\""
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-mine-level1",
+      "kind": "node",
+      "label": "第一层巷道",
+      "exits": [
+        {
+          "to": "DMD-mine-level1"
+        }
+      ]
+    },
+    {
+      "id": "DMD-mine-level1",
+      "kind": "demand",
+      "label": "挖浅层还是深入",
+      "tempCards": [
+        "ACT-dig",
+        "ACT-enter",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-mine-coal",
+          "label": "挖浅层",
+          "when": "slot0 == \"ACT-dig\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "NOD-mine-level2",
+          "label": "继续深入",
+          "when": "slot0 == \"ACT-enter\""
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-mine-level2",
+      "kind": "node",
+      "label": "旧工作面",
+      "exits": [
+        {
+          "to": "DMD-mine-level2"
+        }
+      ]
+    },
+    {
+      "id": "DMD-mine-level2",
+      "kind": "demand",
+      "label": "矿脉还是支架后",
+      "tempCards": [
+        "ACT-dig",
+        "ACT-check",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-mine-vein",
+          "label": "挖矿脉 · 有灯",
+          "when": "slot0 == \"ACT-dig\" && story.lit == 1"
+        },
+        {
+          "to": "STL-mine-coal",
+          "label": "挖矿脉 · 没灯",
+          "weight": 1,
+          "when": "slot0 == \"ACT-dig\" && story.lit == 0"
+        },
+        {
+          "to": "STL-mine-collapse",
+          "label": "挖矿脉 · 没灯 · 塌方",
+          "weight": 1,
+          "when": "slot0 == \"ACT-dig\" && story.lit == 0",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -25
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-mine-flood",
+          "label": "检查支架",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-mine-flood",
+      "kind": "node",
+      "label": "积水层",
+      "exits": [
+        {
+          "to": "DMD-mine-flood"
+        }
+      ]
+    },
+    {
+      "id": "DMD-mine-flood",
+      "kind": "demand",
+      "label": "怎么下积水层",
+      "tempCards": [
+        "ACT-descend",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索 / 工具",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-rope",
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-mine-flood-cache",
+          "label": "架绳下去",
+          "when": "slot0 == \"ACT-descend\" && slot1 == \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-mine-flood-cache",
+          "label": "用工具挖开",
+          "when": "slot0 == \"ACT-descend\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -8
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "STL-mine-flood-cache",
+          "label": "硬下 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-descend\" && slot1 != \"ITM-rope\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-mine-collapse",
+          "label": "硬下 · 失败",
+          "weight": 1,
+          "when": "slot0 == \"ACT-descend\" && slot1 != \"ITM-rope\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -20
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-mine-surface",
+      "kind": "settlement",
+      "label": "洞口翻找",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-coal"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-mine-coal",
+      "kind": "settlement",
+      "label": "挖到煤",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-coal",
+            "ITM-coal",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-mine-vein",
+      "kind": "settlement",
+      "label": "矿脉",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-coal",
+            "ITM-coal",
+            "ITM-toolkit",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-mine-collapse",
+      "kind": "settlement",
+      "label": "塌方",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-mine-flood-cache",
+      "kind": "settlement",
+      "label": "水下的密封箱",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-medkit",
+            "ITM-coal",
+            "ITM-coal"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

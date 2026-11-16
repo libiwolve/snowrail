@@ -1,0 +1,400 @@
+{
+  "storyId": "EVS-icecave",
+  "displayName": "天然冰洞",
+  "entryModuleId": "NOD-icecave",
+  "rollingWeight": {
+    "base": 0.7,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.1,
+      "Snowstorm": 1.0,
+      "Blizzard": 0.5
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "chipped": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-icecave",
+      "kind": "node",
+      "label": "发现冰洞",
+      "card": "EVT-icecave",
+      "exits": [
+        {
+          "to": "DMD-icecave-enter"
+        }
+      ]
+    },
+    {
+      "id": "DMD-icecave-enter",
+      "kind": "demand",
+      "label": "凿冰还是进去",
+      "tempCards": [
+        "ACT-chip",
+        "ACT-enter",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-icecave-ice",
+          "label": "凿冰",
+          "when": "slot0 == \"ACT-chip\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-icecave-hall",
+          "label": "进去",
+          "when": "slot0 == \"ACT-enter\""
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-icecave-hall",
+      "kind": "node",
+      "label": "冰洞大厅",
+      "exits": [
+        {
+          "to": "DMD-icecave-hall"
+        }
+      ]
+    },
+    {
+      "id": "DMD-icecave-hall",
+      "kind": "demand",
+      "label": "凿墙、深入还是退",
+      "tempCards": [
+        "ACT-chip",
+        "ACT-enter",
+        "ACT-carve",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-icecave-frozen",
+          "label": "凿墙上的蓝冰",
+          "when": "slot0 == \"ACT-chip\"",
+          "onTake": [
+            {
+              "set": "story.chipped",
+              "value": 1
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "NOD-icecave-frozen",
+          "label": "继续深入 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-enter\""
+        },
+        {
+          "to": "STL-icecave-fall",
+          "label": "继续深入 · 冰面裂开",
+          "weight": 1,
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "STL-icecave-ice",
+          "label": "凿冰块",
+          "when": "slot0 == \"ACT-carve\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-icecave-frozen",
+      "kind": "node",
+      "label": "冻住的背包",
+      "exits": [
+        {
+          "to": "DMD-icecave-frozen"
+        }
+      ]
+    },
+    {
+      "id": "DMD-icecave-frozen",
+      "kind": "demand",
+      "label": "凿开还是只拿表面",
+      "tempCards": [
+        "ACT-chip",
+        "ACT-take",
+        "ACT-enter",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-icecave-frozen-loot",
+          "label": "凿开背包 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-chip\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-icecave-fall",
+          "label": "凿开背包 · 裂开",
+          "weight": 1,
+          "when": "slot0 == \"ACT-chip\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-icecave-cache",
+          "label": "只拿露出来的",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "STL-icecave-blue",
+          "label": "钻进蓝光缝",
+          "when": "slot0 == \"ACT-enter\" && story.chipped == 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "when": "slot0 == \"ACT-enter\" && story.chipped != 1"
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-icecave-ice",
+      "kind": "settlement",
+      "label": "冰块",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-ice",
+            "ITM-ice"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-icecave-cache",
+      "kind": "settlement",
+      "label": "冻住的行李表面",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-cloth",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-icecave-frozen-loot",
+      "kind": "settlement",
+      "label": "冰里的背包",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-medkit",
+            "ITM-map-fragment",
+            "ITM-scrap",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-icecave-blue",
+      "kind": "settlement",
+      "label": "蓝光缝后面",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-ice",
+            "ITM-ice",
+            "ITM-medkit",
+            "ITM-map-fragment"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-icecave-fall",
+      "kind": "settlement",
+      "label": "冰面裂开",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

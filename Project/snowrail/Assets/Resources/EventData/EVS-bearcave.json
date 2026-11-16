@@ -1,0 +1,372 @@
+{
+  "storyId": "EVS-bearcave",
+  "displayName": "熊的冬眠洞",
+  "entryModuleId": "NOD-bearcave",
+  "rollingWeight": {
+    "base": 0.5,
+    "times": {
+      "Day": 0.7,
+      "Night": 1.2
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 0.9,
+      "Blizzard": 0.4
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "trap": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-bearcave",
+      "kind": "node",
+      "label": "发现熊洞",
+      "card": "EVT-bearcave",
+      "exits": [
+        {
+          "to": "DMD-bearcave-approach"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bearcave-approach",
+      "kind": "demand",
+      "label": "观察、设陷阱还是摸进去",
+      "tempCards": [
+        "ACT-check",
+        "ACT-trap",
+        "ACT-enter",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-rope"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-bearcave-side",
+          "label": "观察洞口",
+          "when": "slot0 == \"ACT-check\""
+        },
+        {
+          "to": "NOD-bearcave-wait",
+          "label": "设陷阱 · 有绳",
+          "when": "slot0 == \"ACT-trap\" && slot1 == \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "story.trap",
+              "value": 1
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "NOD-bearcave-wait",
+          "label": "设陷阱 · 没绳",
+          "when": "slot0 == \"ACT-trap\" && slot1 != \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "story.trap",
+              "value": 0
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-bearcave-meat",
+          "label": "直接摸进去 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-bearcave-mauled",
+          "label": "直接摸进去 · 惊醒",
+          "weight": 1,
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -30
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "悄悄退开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bearcave-side",
+      "kind": "node",
+      "label": "侧面的旧道",
+      "exits": [
+        {
+          "to": "DMD-bearcave-side"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bearcave-side",
+      "kind": "demand",
+      "label": "从侧面拿什么",
+      "tempCards": [
+        "ACT-sneak",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-bearcave-meat",
+          "label": "从侧洞偷肉 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-sneak\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-bearcave-mauled",
+          "label": "从侧洞偷肉 · 惊醒",
+          "weight": 1,
+          "when": "slot0 == \"ACT-sneak\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -30
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-bearcave-hide",
+          "label": "只拿洞口的旧皮",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "END-end",
+          "label": "退开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bearcave-wait",
+      "kind": "node",
+      "label": "在洞口等",
+      "exits": [
+        {
+          "to": "DMD-bearcave-wait"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bearcave-wait",
+      "kind": "demand",
+      "label": "陷阱、诱饵还是干等",
+      "tempCards": [
+        "ACT-check",
+        "ACT-bait",
+        "ACT-wait",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-bearcave-meat",
+          "label": "检查陷阱",
+          "when": "slot0 == \"ACT-check\" && story.trap == 1"
+        },
+        {
+          "to": "STL-bearcave-meat",
+          "label": "用食物引它",
+          "when": "slot0 == \"ACT-bait\" && \"ITM-canned-food\" in g.hand",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-bearcave-meat",
+          "label": "干等 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-wait\""
+        },
+        {
+          "to": "STL-bearcave-mauled",
+          "label": "干等 · 惊动",
+          "weight": 1,
+          "when": "slot0 == \"ACT-wait\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -30
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-bearcave-meat",
+      "kind": "settlement",
+      "label": "熊肉和熊皮",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-bearmeat",
+            "ITM-bearmeat",
+            "ITM-bearhide"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bearcave-mauled",
+      "kind": "settlement",
+      "label": "被熊扑倒",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bearcave-hide",
+      "kind": "settlement",
+      "label": "洞口的旧皮",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-bearhide"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

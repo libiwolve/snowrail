@@ -1,0 +1,206 @@
+{
+  "storyId": "EVS-monument",
+  "displayName": "信号塔石碑",
+  "entryModuleId": "NOD-monument",
+  "rollingWeight": {
+    "base": 0.3,
+    "times": {
+      "Day": 1.0,
+      "Night": 0.8
+    },
+    "weathers": {
+      "Clear": 1.2,
+      "Snowstorm": 0.8,
+      "Blizzard": 0.3
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-monument",
+      "kind": "node",
+      "label": "发现石碑",
+      "card": "EVT-monument",
+      "exits": [
+        {
+          "to": "DMD-monument-respond"
+        }
+      ]
+    },
+    {
+      "id": "DMD-monument-respond",
+      "kind": "demand",
+      "label": "读、拓还是登塔",
+      "tempCards": [
+        "ACT-read",
+        "ACT-rub",
+        "ACT-climb",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-monument-names",
+          "label": "读碑",
+          "when": "slot0 == \"ACT-read\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "to": "STL-monument-rubbing",
+          "label": "拓印",
+          "when": "slot0 == \"ACT-rub\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "to": "STL-monument-signal",
+          "label": "登塔 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-climb\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "to": "STL-monument-fall",
+          "label": "登塔 · 失足",
+          "weight": 1,
+          "when": "slot0 == \"ACT-climb\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -20
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-monument-names",
+      "kind": "node",
+      "label": "读名字",
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-monument-rubbing",
+      "kind": "settlement",
+      "label": "拓片",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-rubbing"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-monument-signal",
+      "kind": "settlement",
+      "label": "塔顶的视野",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-map-fragment",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-monument-fall",
+      "kind": "settlement",
+      "label": "摔下塔架",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

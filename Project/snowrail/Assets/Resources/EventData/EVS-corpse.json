@@ -1,0 +1,128 @@
+{
+  "storyId": "EVS-corpse",
+  "displayName": "冻死的旅人",
+  "entryModuleId": "NOD-corpse",
+  "rollingWeight": {
+    "base": 0.7,
+    "times": {
+      "Day": 0.5,
+      "Night": 1.4
+    },
+    "weathers": {
+      "Clear": 1.2,
+      "Snowstorm": 0.9,
+      "Blizzard": 0.4
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-corpse",
+      "kind": "node",
+      "label": "发现旅人",
+      "card": "EVT-corpse",
+      "exits": [
+        {
+          "to": "DMD-corpse-respond"
+        }
+      ]
+    },
+    {
+      "id": "DMD-corpse-respond",
+      "kind": "demand",
+      "label": "怎么回应",
+      "tempCards": [
+        "ACT-search",
+        "ACT-bury",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-corpse-take",
+          "label": "搜身",
+          "when": "slot0 == \"ACT-search\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "NOD-corpse-bury",
+          "label": "掩埋",
+          "when": "slot0 == \"ACT-bury\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-corpse-take",
+      "kind": "settlement",
+      "label": "拿走遗物",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-warmcoat",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "NOD-corpse-bury",
+      "kind": "node",
+      "label": "堆个记号",
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

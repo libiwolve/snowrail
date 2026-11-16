@@ -1,0 +1,304 @@
+{
+  "storyId": "EVS-avalanche",
+  "displayName": "雪崩坡",
+  "entryModuleId": "NOD-avalanche",
+  "rollingWeight": {
+    "base": 0.9,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.2
+    },
+    "weathers": {
+      "Clear": 0.7,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.4
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-avalanche",
+      "kind": "node",
+      "label": "发现雪坡",
+      "card": "EVT-avalanche",
+      "exits": [
+        {
+          "to": "DMD-avalanche-cross"
+        }
+      ]
+    },
+    {
+      "id": "DMD-avalanche-cross",
+      "kind": "demand",
+      "label": "怎么过坡",
+      "tempCards": [
+        "ACT-sneak",
+        "ACT-run",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-rope"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-avalanche-far",
+          "label": "冲刺 + 绳索 · 架绳",
+          "when": "slot0 == \"ACT-run\" && slot1 == \"ITM-rope\""
+        },
+        {
+          "to": "NOD-avalanche-far",
+          "label": "屏息慢过",
+          "when": "slot0 == \"ACT-sneak\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-avalanche-far",
+          "label": "冲刺 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-run\" && slot1 != \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "STL-avalanche-buried",
+          "label": "冲刺 · 引发雪崩",
+          "weight": 1,
+          "when": "slot0 == \"ACT-run\" && slot1 != \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -25
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-avalanche-far",
+      "kind": "node",
+      "label": "到了坡那边",
+      "exits": [
+        {
+          "to": "DMD-avalanche-survivor"
+        }
+      ]
+    },
+    {
+      "id": "DMD-avalanche-survivor",
+      "kind": "demand",
+      "label": "救不救",
+      "tempCards": [
+        "ACT-dig",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsKinds": [
+            "Action"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "工具",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-avalanche-thanks",
+          "label": "徒手挖",
+          "when": "slot0 == \"ACT-dig\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -8
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "to": "NOD-avalanche-thanks",
+          "label": "用工具挖",
+          "when": "slot0 == \"ACT-dig\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "to": "STL-avalanche-pack",
+          "label": "拿走他的包",
+          "when": "slot0 == \"ACT-take\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-avalanche-thanks",
+      "kind": "node",
+      "label": "雪里的人是活的",
+      "exits": [
+        {
+          "to": "STL-avalanche-survivor"
+        }
+      ]
+    },
+    {
+      "id": "STL-avalanche-survivor",
+      "kind": "settlement",
+      "label": "他留下的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-medkit",
+            "ITM-map-fragment",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-avalanche-pack",
+      "kind": "settlement",
+      "label": "他的背包",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-canned-food",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-avalanche-buried",
+      "kind": "settlement",
+      "label": "被雪埋住",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}
