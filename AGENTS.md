@@ -556,3 +556,9 @@
 - 7E40A9F17DCE保持。ReportApproachRide在edge-4断桥消息前390.7627→437.3528，658前进帧，靠近提示/移动不可读/停车重复读仅一边/改选edge-3不跳车/下个近岔口两向未知通过。实际Game视图五阶段1920×1080，非鼠标命中验收。Docs/地区远征-岔口查阅实跑.md。
 - 主面板及笔记背景加深，AtlasNetworkReports最后句独立行。局部CaptureReading复拍通过，无导航/知识/Train/Core改动。原七项scene/Atlas/四区/指针哈希保持，用户存档保持；无推送。run日志report-approach-interface.log；局部复拍report-reading-panel.log。第一次后台试跑在工具固定12单位余量假设失败，已按真实近岔口终点修正。
 - 下一批回到可见内容，后续荒野住户正常距离的生活轮廓优先，保留原四户位置/身份与自然条件，避免继续堆验证工具。持续goal有效。
+
+
+## 两户渔业补网棚（2026-11-16）
+- 7E40A9F17DCE保持。SettlementArt/NetMendingShelters两份prefab/八网格接Dwelling-fishing-0/1生产模块；SuspendedSupply追加对应原停供替换。原模块变换/包围盒/两户晾架锚点保持，其他规模与房屋不改。
+- r2-1 site-n7588及r3-1 household-n7628均正常RegionAtlasVisuals.Build源生成取景，近景/size23/低角棚下已查看。Docs/地区远征-住户补网棚.md；net-mending-final.log成功退出0。照片仅加载目标地区且为全知编辑取景，不称玩家连续行驶或迷雾验收。
+- 当前scene/Atlas/四区JSON/指针七项哈希与白桦基线相同，无库存、地点、事件或Train/Core修改，无全图/性能复测和推送。下一批转回旅途可见的地区风貌，先看既有林带与开阔地在普通距离的真实差异，不继续给四户堆小物件。持续goal有效。
