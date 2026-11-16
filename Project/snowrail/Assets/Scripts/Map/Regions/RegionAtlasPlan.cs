@@ -17,6 +17,8 @@ namespace Snowrail.Map.Regions
         public Vector3 railPosition;public int natureCell,waterSource;public int[] resourceSources;
         public float suitability,supplyPotential;
         public bool supplemental,majorFuelDepot;
+        // Explicit positive evidence only; missing/false does not establish abandonment.
+        public bool inhabitedHousehold;
         public int coalSourceCount;
         public string fishTradeRole,tradePartnerId;public Vector3 tradeOffset;public float tradeYaw;
         public int[] fishHaulCells;
