@@ -9,9 +9,17 @@ namespace Snowrail.Map.Regions
     {
         static float Flat(Vector3 p,Vector3 q)=>new Vector2(p.x-q.x,p.z-q.z).magnitude;
         public static AtlasLinePole[] Select(RegionAtlasPlan plan,RegionAtlasProfile profile){
+            var lines=plan.RailLines().ToArray();return SelectOn(plan,profile,lines,lines,new List<AtlasLinePole>());
+        }
+        public static AtlasLinePole[] RefreshFreightEdge(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRailEdge edge,Vector3[] oldPoints){
+            var current=AtlasNetworkJunctions.Edge(plan.railNetwork,edge);
+            float Distance(Vector3[] line,Vector3 p)=>Vector3.Distance(p,AtlasRailGeometry.At(line,RegionAtlasPlan.ClosestArc(line,p)));
+            var retained=plan.linePoles.Where(p=>Distance(oldPoints,p.rail)>.05f||Distance(current,p.rail)<=.05f).ToList();
+            return SelectOn(plan,profile,plan.RailLines().ToArray(),new[]{current},retained);
+        }
+        static AtlasLinePole[] SelectOn(RegionAtlasPlan plan,RegionAtlasProfile profile,Vector3[][] lines,Vector3[][] placedLines,List<AtlasLinePole> result){
             var cfg=profile.linePoles;if(!cfg.enabledLayer)return Array.Empty<AtlasLinePole>();
-            var result=new List<AtlasLinePole>();var field=new RegionAtlasField(plan,profile);
-            var lines=plan.RailLines().ToArray();var reserved=new HashSet<int>();
+            var field=new RegionAtlasField(plan,profile);var reserved=new HashSet<int>();
             foreach(var e in plan.settlementEdges)foreach(int i in e.footprint)reserved.Add(i);
             foreach(var t in plan.turnouts)reserved.Add(t.centerCell);
             // Use the actual rail segments even at crossings, not only the line contributing this pole.
@@ -32,7 +40,7 @@ namespace Snowrail.Map.Regions
                 return !cell.water&&!cell.tree&&!cell.sanctuaryRoad&&!cell.sanctuaryRidge&&string.IsNullOrEmpty(cell.siteId)&&string.IsNullOrEmpty(cell.traceId)&&
                     string.IsNullOrEmpty(cell.impactId)&&string.IsNullOrEmpty(cell.reportId)&&string.IsNullOrEmpty(cell.sanctuaryId)&&string.IsNullOrEmpty(cell.routeDamageId);
             }
-            foreach(var line in lines){
+            foreach(var line in placedLines){
                 var spline=new TrainRailSpline(line,1,1,0,0,0);
                 for(float arc=14;arc<spline.Length;arc+=cfg.spacing){
                     spline.Sample(arc,out var rail,out var dir);dir.y=0;dir.Normalize();

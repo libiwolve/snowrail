@@ -48,6 +48,8 @@ namespace Snowrail.Map.Regions
                 Debug.Log("NETWORK_ASSEMBLY through-station-bends="+stationBends);
                 Debug.Log("NETWORK_ASSEMBLY households");
                 AtlasWildHouseholds.Populate(plan,p);
+                if(p.networkLayout.timberCorridor&&p.networkLayout.timberCorridor.enabledLayer)
+                    foreach(var cliff in plan.railNetwork.hazards.Where(h=>h.kind==AtlasNetworkHazardKind.Cliff))AtlasTimberCorridor.Apply(plan,p,cliff);
                 if(!Reachable(plan,p))throw new InvalidOperationException("装配后的铁路缺少可达终点、已建矿场或危险分支。");
                 Debug.Log("NETWORK_ASSEMBLY_COMPLETE");return plan;
             }finally{

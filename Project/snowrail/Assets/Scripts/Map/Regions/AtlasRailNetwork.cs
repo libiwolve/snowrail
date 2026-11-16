@@ -28,6 +28,8 @@ namespace Snowrail.Map.Regions
         public AtlasRailRole role;
         public float length,constructionCost;
         public string[] edgeIds;
+        // Natural resource cells actually served en route; no inventory or collection semantics.
+        public int[] resourceCells;
     }
     [Serializable] public sealed class AtlasRailNode
     {

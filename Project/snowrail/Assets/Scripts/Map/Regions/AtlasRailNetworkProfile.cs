@@ -41,6 +41,8 @@ namespace Snowrail.Map.Regions
         public bool roundThroughStations;
         [Range(2,12)] public float throughStationCut=8;
         [Range(1,90)] public float throughStationMinimumAngle=15;
+        [Tooltip("可选：战前林材线可经过真实木材产地，以避免与邻线长期并行。")]
+        public AtlasTimberCorridorProfile timberCorridor;
 
         public void Validate()
         {
