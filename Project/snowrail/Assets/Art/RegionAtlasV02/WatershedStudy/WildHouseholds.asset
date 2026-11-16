@@ -19,3 +19,16 @@ MonoBehaviour:
   backcountry: {x: 52, y: 140}
   maximumRelief: 1.8
   dryingCloth: {fileID: 2100000, guid: 32b7555ac34bd3d41b6e27cb6b3cf599, type: 2}
+  showHearthSmoke: 1
+  hearthSmoke: {fileID: 2100000, guid: 42822f7c4834459468d7dd9963d0f9d3, type: 2}
+  hearthOutlets:
+  - prefab: {fileID: 506252179109057683, guid: 566a43b7e3819a44a8f1c34be53c3683, type: 3}
+    localPosition: {x: 0.521585, y: 3.4175, z: 0.6106262}
+  - prefab: {fileID: 3442230354185036065, guid: 1edba2fdc86eee24eb87cdf211d492e9,
+      type: 3}
+    localPosition: {x: 0.42872047, y: 3.7525, z: 0.7728255}
+  smokeRate: 2
+  smokeLifetime: 5
+  smokeSize: 0.28
+  smokeOpacity: 0.32
+  smokeDrift: {x: 0.11, y: 0.28, z: 0.025}

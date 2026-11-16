@@ -25,6 +25,7 @@ namespace Snowrail.Map.Regions
             foreach(float x in new[]{.29f,.49f}){Box(cloth,x,.98f,.03f,.12f,.24f,.10f,7);Box(cloth,x-.06f,1.00f,.045f,.07f,.11f,.08f,-20);}
             for(int i=0;i<5;i++)Box(wood,(i%3-1)*.18f+(i>=3?.09f:0),.09f+i/3*.14f,.40f,.16f,.15f,.49f+(i%2)*.07f);
             wood.Build("修整过的木架与码齐的柴",yard,profile.landscape.timber);iron.Build("晾杆",yard,profile.landscape.railSteel);cloth.Build("门前晾晒的毯子与手套",yard,profile.wildHouseholds.dryingCloth);
+            AtlasHouseholdHearthView.Build(profile,site,yard);
         }
     }
 }
