@@ -28,6 +28,7 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
+using Snowrail.Map.Regions;
 using UnityEngine;
 
 // ★ 过渡期别名：Snowrail.Events 里还有一个旧的 EventNode（.asset 时代），
@@ -79,6 +80,7 @@ namespace Snowrail.Events
         private EventDeckConfig _deck;
         private CardCatalog _cards;
         private StoryLibrary _library;
+        private AtlasEventRules _sandboxRules;
         private StoryEngine _engine;
 
         private readonly List<StoryRuntime> _instances = new List<StoryRuntime>();
@@ -366,6 +368,12 @@ namespace Snowrail.Events
         /// <param name="timeToLive">无操作存活秒数；&lt;= 0 表示不过期。</param>
         public string Publish(string storyId, string sourceNodeId = null, float timeToLive = DefaultTimeToLiveSeconds)
         {
+            return PublishInternal(storyId, sourceNodeId, timeToLive, null, null);
+        }
+
+        private string PublishInternal(string storyId, string sourceNodeId, float timeToLive,
+                                       AtlasEventEvidence eventPlace, string eventWorldId)
+        {
             SyncClock();
             if (!EnsureReady()) return null;
 
@@ -390,6 +398,19 @@ namespace Snowrail.Events
             }
 
             var runtime = new StoryRuntime(NewInstanceId(), story, sourceNodeId, timeToLive);
+            if (eventPlace != null)
+            {
+                runtime.SetEventPlace(
+                    eventWorldId,
+                    eventPlace.placeId,
+                    eventPlace.sourceKind,
+                    eventPlace.sourceKey,
+                    eventPlace.knowledge,
+                    eventPlace.position.x,
+                    eventPlace.position.y,
+                    eventPlace.position.z);
+            }
+
             if (!_engine.Start(runtime, CurrentHourOfDay(), out string error))
             {
                 Debug.LogWarning($"[Events] 发布被拒绝：{error}");
@@ -403,7 +424,6 @@ namespace Snowrail.Events
                       $"：入口模块 {runtime.CurrentModuleId}，来源 {(string.IsNullOrEmpty(sourceNodeId) ? "-" : sourceNodeId)}，" +
                       (timeToLive > 0f ? $"{timeToLive:0.#}s 内没人接取就自动清理" : "不过期") + "。");
 
-            // ★ 入口就是 Node（“看到了什么”而已）⇒ 不等玩家按继续，直接自动往下走
             AutoAdvanceNodes(runtime);
 
             EnsureTable(runtime);
@@ -421,18 +441,133 @@ namespace Snowrail.Events
         {
             SyncClock();
             if (!EnsureReady()) return null;
+            if (!CanRollAnother()) return null;
 
-            int pending = CountPending();
-            if (_maxConcurrentEvents > 0 && pending >= _maxConcurrentEvents)
+            EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
+            if (!stateReady) return null;
+
+            return RollStories(sourceNodeId, snapshot, _library.Stories);
+        }
+
+        /// <summary>
+        /// 沙盘抽取：调用方只传当前 journey 和查询半径；资格、权重、发布都在这里完成。
+        /// 旧 RollEvent(string) 完全不动。
+        /// </summary>
+        public string RollEvent(string sourceNodeId, RegionAtlasJourney journey, int radius)
+        {
+            SyncClock();
+            if (!EnsureReady()) return null;
+            if (!CanRollAnother()) return null;
+
+            if (journey == null || journey.world == null || journey.cars == null ||
+                journey.cars.Length == 0 || journey.cars[0] == null)
             {
-                Debug.LogWarning($"[Events] 摇取被拒绝：同时存在的事件已达上限 {_maxConcurrentEvents} 条（当前 {pending} 条）。");
+                Debug.LogWarning("[Events] 沙盘摇取被拒绝：journey/世界/头车不可用。");
+                return null;
+            }
+
+            if (radius < 0 || radius > 32)
+            {
+                Debug.LogWarning($"[Events] 沙盘摇取被拒绝：radius={radius} 超出 0–32。");
                 return null;
             }
 
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) return null;
 
-            EventRollResult roll = EventRoller.Roll(_library.Stories, snapshot, () => UnityEngine.Random.value);
+            AtlasEventRules rules;
+            try
+            {
+                if (_sandboxRules == null) _sandboxRules = AtlasEventRules.Load();
+                rules = _sandboxRules;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Events] 沙盘摇取被拒绝：AtlasEventRules 加载失败 —— {ex.Message}");
+                return null;
+            }
+
+            var loadedIds = new HashSet<string>();
+            for (int i = 0; i < _library.Stories.Count; i++)
+                loadedIds.Add(_library.Stories[i].StoryId);
+
+            AtlasEventCandidateSnapshot mapSnapshot;
+            string error;
+            try
+            {
+                if (!AtlasEventCandidates.TryRead(
+                        journey,
+                        radius,
+                        rules,
+                        new HashSet<string>(),
+                        loadedIds,
+                        out mapSnapshot,
+                        out error))
+                {
+                    Debug.LogWarning($"[Events] 沙盘摇取被拒绝：地图候选查询失败 —— {error}");
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Events] 沙盘摇取被拒绝：地图候选查询异常 —— {ex.Message}");
+                return null;
+            }
+
+            var eligibleIds = new HashSet<string>();
+            var statuses = new List<string>();
+            for (int i = 0; i < mapSnapshot.decisions.Length; i++)
+            {
+                AtlasEventDecision decision = mapSnapshot.decisions[i];
+                if (decision == null) continue;
+                if (decision.status == "GeographyEligible") eligibleIds.Add(decision.storyId);
+                else statuses.Add($"{decision.storyId}={decision.status}");
+            }
+
+            var eligibleStories = new List<EventStory>();
+            for (int i = 0; i < _library.Stories.Count; i++)
+            {
+                EventStory story = _library.Stories[i];
+                if (story != null && eligibleIds.Contains(story.StoryId)) eligibleStories.Add(story);
+            }
+
+            if (eligibleStories.Count == 0)
+            {
+                Debug.LogWarning($"[Events] 沙盘摇取被拒绝：没有 GeographyEligible 故事。{string.Join(", ", statuses)}");
+                return null;
+            }
+
+            var evidenceByStory = new Dictionary<string, AtlasEventEvidence>();
+            for (int i = 0; i < mapSnapshot.decisions.Length; i++)
+            {
+                AtlasEventDecision decision = mapSnapshot.decisions[i];
+                if (decision == null || decision.status != "GeographyEligible") continue;
+                if (decision.evidence == null || decision.evidence.Length == 0) continue;
+                evidenceByStory[decision.storyId] = decision.evidence[0];
+            }
+
+            return RollStories(sourceNodeId, snapshot, eligibleStories,
+                story => evidenceByStory.TryGetValue(story.StoryId, out AtlasEventEvidence place) ? place : null,
+                mapSnapshot.worldId);
+        }
+
+        private bool CanRollAnother()
+        {
+            int pending = CountPending();
+            if (_maxConcurrentEvents > 0 && pending >= _maxConcurrentEvents)
+            {
+                Debug.LogWarning($"[Events] 摇取被拒绝：同时存在的事件已达上限 {_maxConcurrentEvents} 条（当前 {pending} 条）。");
+                return false;
+            }
+            return true;
+        }
+
+        private string RollStories(string sourceNodeId, EventWorldSnapshot snapshot,
+                                   IReadOnlyList<EventStory> stories,
+                                   Func<EventStory, AtlasEventEvidence> placeSelector = null,
+                                   string eventWorldId = null)
+        {
+            EventRollResult roll = EventRoller.Roll(stories, snapshot, () => UnityEngine.Random.value);
 
             if (!roll.HasHit)
             {
@@ -440,11 +575,18 @@ namespace Snowrail.Events
                 return null;
             }
 
+            AtlasEventEvidence place = placeSelector != null ? placeSelector(roll.Story) : null;
+            if (placeSelector != null && place == null)
+            {
+                Debug.LogWarning($"[Events] 摇取失败：选中「{roll.Story.StoryId}」但没有可绑定的地点 evidence。");
+                return null;
+            }
+
             Debug.Log($"[Events] 摇取：{snapshot} → 候选 {roll.IncludedCount}/{roll.Candidates.Count}，" +
                       $"总权重 {roll.TotalWeight:0.##}，选中「{roll.Story.DisplayNameOrId}」" +
                       $"（w={HitWeight(roll):0.##} = {EventWeightCalculator.Describe(roll.Story.RollingWeight, snapshot)}）");
 
-            return Publish(roll.Story.StoryId, sourceNodeId);
+            return PublishInternal(roll.Story.StoryId, sourceNodeId, DefaultTimeToLiveSeconds, place, eventWorldId);
         }
 
         /// <summary>只算不发：给调试菜单 / 事件预览用。</summary>

@@ -644,6 +644,15 @@ namespace Snowrail.Events
                 IsTerminal = module == null || !module.HasExits,
                 History = runtime.Steps,
                 StepCount = runtime.StepCount,
+                HasEventPlace = runtime.HasEventPlace,
+                EventWorldId = runtime.EventWorldId,
+                EventPlaceId = runtime.EventPlaceId,
+                EventSourceKind = runtime.EventSourceKind,
+                EventSourceKey = runtime.EventSourceKey,
+                EventKnowledge = runtime.EventKnowledge,
+                EventPlaceX = runtime.EventPlaceX,
+                EventPlaceY = runtime.EventPlaceY,
+                EventPlaceZ = runtime.EventPlaceZ,
             };
 
             if (module == null) return view;
