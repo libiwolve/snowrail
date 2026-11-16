@@ -43,6 +43,7 @@ namespace Snowrail.Map.Regions
         public AtlasCommodityTradeProfile commodityTrade;
         public AtlasMineSidingProfile mineSiding;
         public AtlasIceFishProfile iceFish;
+        public AtlasShoreAccessProfile shoreAccess;
         public AtlasTurnoutProfile turnouts;
         public AtlasLinePoleProfile linePoles;
         public AtlasFalloutProfile fallout;
@@ -77,6 +78,7 @@ namespace Snowrail.Map.Regions
         }
         public void Validate()
         {
+            if(shoreAccess)shoreAccess.Validate();
             if(enableRailNetwork){
                 if(!networkLayout||!networkHazards||!networkMineSiding||!wildHouseholds)
                     throw new InvalidOperationException("已启用运输网络，但网络布局、灾害、矿场接轨或住户配置缺失。");
