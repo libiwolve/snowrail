@@ -113,13 +113,9 @@ namespace Snowrail.Map.Regions
             GUILayout.Label("只收录已获得的路况；其他方向仍待核实。",small);
             if(journey.NetworkMode){
                 notesScroll=GUILayout.BeginScrollView(notesScroll);
-                if(world.Memory.knownNetworkEdges.Count==0)GUILayout.Label("尚未核实任何线路。",small);
-                foreach(string id in world.Memory.knownNetworkEdges){var edge=System.Array.Find(world.Plan.railNetwork.edges,e=>e.id==id);if(edge==null)continue;
-                    var report=System.Array.Find(world.Plan.reports,r=>r.hazardEdgeId==id&&world.Memory.readNetworkReports.Contains(r.id));
-                    if(report!=null){GUILayout.Label(AtlasNetworkReports.Text(world.Plan,report),small);GUILayout.Space(5);continue;}
-                    var node=System.Array.Find(world.Plan.railNetwork.nodes,n=>n.id==edge.fromNodeId);world.Plan.Coordinates(node.position,out int region,out _,out _);
-                    GUILayout.Label(world.Plan.regions[region].name+" · 已亲眼发现一处线路阻断",small);
-                }
+                var networkNotes=AtlasNetworkNotes.Read(world.Plan,world.Memory);
+                if(networkNotes.Count==0)GUILayout.Label("尚未核实任何线路。",small);
+                foreach(string note in networkNotes){GUILayout.Label(note,small);GUILayout.Space(5);}
                 GUILayout.EndScrollView();GUILayout.EndArea();return;
             }
             var notes=AtlasRouteNotes.Read(world.Plan,world.Memory);
