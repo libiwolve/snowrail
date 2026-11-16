@@ -14,6 +14,8 @@ namespace Snowrail.Map.Regions
         public GameObject stand;
         [Tooltip("原扳道器上加旧方向牌，只表示线路编号与去向，不显示通断。")]
         public bool showWaymarkers;
+        [Tooltip("货运支线用褪色木料/煤块图案表示相邻目的地的旧用途，不表示通行或库存。")]
+        public bool showFreightSymbols;
         [Range(.4f,.65f)] public float markerLength=.64f;
         public Material markerBoard,markerPaint;
         public void Validate(){

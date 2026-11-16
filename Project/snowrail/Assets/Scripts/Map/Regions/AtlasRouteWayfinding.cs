@@ -6,7 +6,7 @@ namespace Snowrail.Map.Regions
 {
     public static class AtlasRouteWayfinding
     {
-        public sealed class Arm {public int[] choices;public Vector3 direction;}
+        public sealed class Arm {public int[] choices;public Vector3 direction;public string cargo;}
         public static string ChoiceName(RegionAtlasPlan plan,int leg,int choice){
             var route=plan.legs[leg];string name=choice==0?route.northLabel:choice==1?route.southLabel:choice==2?route.spurLabel:throw new ArgumentOutOfRangeException(nameof(choice));
             return (choice+1)+"号 · "+name;
@@ -21,7 +21,12 @@ namespace Snowrail.Map.Regions
                         float distance=Mathf.Min(length*.5f,AtlasNetworkJunctions.Cut(network,turnout.nodeId)+4);
                         var target=AtlasRailGeometry.At(e.points,forward?distance:length-distance);
                         var direction=target-turnout.split;direction.y=0;
-                        return new Arm{choices=Array.Empty<int>(),direction=direction.normalized};
+                        var destination=network.nodes.Single(n=>n.id==(forward?e.toNodeId:e.fromNodeId));
+                        var site=plan.sites.FirstOrDefault(s=>s.id==destination.siteId);
+                        var trace=plan.traces.FirstOrDefault(t=>t.id==destination.placeId);
+                        string cargo=trace?.ruleId=="coal-town-yard"?"coal":
+                            e.role==AtlasRailRole.Industrial&&(site?.livelihood=="forestry"||site?.livelihood=="coal")?site.livelihood:null;
+                        return new Arm{choices=Array.Empty<int>(),direction=direction.normalized,cargo=cargo};
                     }).Where(a=>a.direction.sqrMagnitude>.1f).ToArray();
             }
             var leg=plan.legs[turnout.legIndex];var groups=new List<(Vector3 target,List<int> choices)>();
@@ -61,9 +66,25 @@ namespace Snowrail.Map.Regions
                             marks.Box(p+q*new Vector3(x,.062f,z),new Vector3(.027f,.012f,.085f),q);
                         }
                     }
+                    if(cfg.showFreightSymbols)FreightMark(marks,p,q,length,arm.cargo);
                 }
                 var holder=new GameObject("岔路方向牌 ["+t.id+"]").transform;holder.SetParent(root,false);
                 steel.Build("旧牌立柱",holder,profile.bridges.steel);boards.Build("沿轨箭头",holder,cfg.markerBoard);marks.Build("方向短划",holder,cfg.markerPaint);
+            }
+        }
+        static void FreightMark(AtlasMesh marks,Vector3 p,Quaternion q,float length,string cargo){
+            // Small broken strokes use existing paint; the arrowhead remains unobscured.
+            void Stroke(float x,float z,float w,float d,float angle=0){
+                marks.Box(p+q*new Vector3(x,.062f,z),new Vector3(w,.012f,d),q*Quaternion.Euler(0,angle,0));
+            }
+            if(cargo=="forestry"){
+                for(int i=0;i<3;i++){
+                    float x=(i-1)*.065f;Stroke(x,length*.68f,.025f,.13f);
+                    Stroke(x,length*.51f,.035f,.03f);
+                }
+            }else if(cargo=="coal"){
+                Stroke(-.045f,length*.60f,.065f,.065f,35);Stroke(.045f,length*.60f,.06f,.07f,42);
+                Stroke(0,length*.75f,.065f,.075f,25);
             }
         }
         static float Flat(Vector3 a,Vector3 b)=>new Vector2(a.x-b.x,a.z-b.z).magnitude;

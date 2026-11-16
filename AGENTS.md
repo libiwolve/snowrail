@@ -407,3 +407,4 @@
 - RegionAtlasExploration.TryReadArea是行车和探险共用的局部事实入口；RegionAtlasJourney.TryReadWayside按车头坐标读取，停靠可从bundle.context.Area创建同样读数。网络地点查询修正煤仓接轨，包含核坑/断桥/塌方/崖口；原routeDamage附加数组仍表示旧式损坏记录，网络地点查area.Places的rail-damage，不假定两者一一对应。
 - Docs/地区远征-列车沿途与探险现场.md为接入说明。地图真相不等于玩家知识；未证实不能当作通行。无事件抽奖/奖励/NPC、无Train/Core修改，不重复整包复现或性能测量。
 - 组合包最新为v5，新增AtlasNetworkDamageContext v1。网络断路从area.Places关联到对应边/来源/损坏前轨心/两端外向，四类实际现场已导出；旧routeDamage数组保持。旧v1–v4读取时networkDamage为null，不能当成无危险。详见Docs/地区远征-网络断路交接.md。
+- 货运方向牌美术已追加：Turnouts/Settings.showFreightSymbols控制木料/煤块图案，按相邻工业目的地推导，不显示通断/库存。候选初始区实例已更新，新运材线及矿场入口实际取景，日常未重生成。详见Docs/地区远征-货运旧路牌.md。
