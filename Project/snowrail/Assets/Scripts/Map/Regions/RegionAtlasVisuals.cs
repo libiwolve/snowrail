@@ -147,7 +147,7 @@ namespace Snowrail.Map.Regions
             foreach(var site in plan.sites){if(site.regionIndex!=index)continue;
                 var holder=new GameObject(site.name+" · "+site.scale+" ["+site.id+"]").transform;holder.SetParent(root,false);holder.position=site.position;
                 foreach(var m in p.Modules(site)){var go=UnityEngine.Object.Instantiate(p.supplyArt.Resolve(plan,site,m.prefab),holder);go.transform.localPosition=m.offset;go.transform.localRotation=Quaternion.Euler(0,m.yaw,0);go.transform.localScale=Vector3.one*m.scale;}
-                AtlasHouseholdView.Build(p,site,holder);
+                AtlasHouseholdView.Build(plan,p,site,holder);
             }
         }
     }

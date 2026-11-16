@@ -5,17 +5,10 @@ namespace Snowrail.Map.Regions
 {
     public static class AtlasHouseholdView
     {
-        public static void Build(RegionAtlasProfile profile,AtlasSite site,Transform yard){
+        public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasSite site,Transform yard){
             if(!site.inhabitedHousehold)return;
             if(!profile.wildHouseholds)throw new InvalidOperationException("保存的住户缺少生活陈设配置。");
-            var buildings=profile.Modules(site).Select(AtlasSettlementEdges.ModuleBounds).ToArray();
-            Vector3 anchor=Vector3.zero;float clearance=-1;
-            for(int i=0;i<12;i++){
-                float angle=i*Mathf.PI/6;var p=new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle))*(site.radius-1.25f);
-                float dist=buildings.Min(b=>{var probe=p;probe.y=b.center.y;return Vector3.Distance(b.ClosestPoint(probe),probe);});
-                if(dist<=clearance)continue;clearance=dist;anchor=p;
-            }
-            if(clearance<1)throw new InvalidOperationException("住户院内没有可放晾架的空地："+site.id);
+            var anchor=AtlasHouseholdLayout.Anchor(plan,profile,site);
             var wood=new AtlasMesh();var cloth=new AtlasMesh();var iron=new AtlasMesh();var rot=Quaternion.LookRotation(-anchor.normalized);
             void Box(AtlasMesh m,float x,float y,float z,float w,float h,float d,float tilt=0){m.Box(anchor+rot*new Vector3(x,y,z),new Vector3(w,h,d),rot*Quaternion.Euler(0,0,tilt));}
             foreach(float x in new[]{-.74f,.74f})Box(wood,x,.55f,0,.10f,1.25f,.10f);
