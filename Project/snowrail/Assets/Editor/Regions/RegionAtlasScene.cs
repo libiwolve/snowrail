@@ -105,6 +105,7 @@ namespace Snowrail.ArtTools.Regions
             var map=new GameObject("沙盘主相机").AddComponent<Camera>();map.tag="MainCamera";map.orthographic=true;map.farClipPlane=4000;map.clearFlags=CameraClearFlags.SolidColor;map.backgroundColor=new Color(.64f,.72f,.77f);
             var window=new GameObject("实时车窗预览").AddComponent<Camera>();window.rect=new Rect(.73f,.02f,.26f,.27f);window.depth=1;window.nearClipPlane=.03f;window.farClipPlane=500;window.fieldOfView=65;window.cullingMask=~(1<<31);window.clearFlags=CameraClearFlags.SolidColor;window.backgroundColor=map.backgroundColor;
             var view=map.gameObject.AddComponent<RegionAtlasView>();view.journey=journey;view.mapCamera=map;view.windowCamera=window;
+            if(p.enableRailNetwork)SandboxPlayTools.Attach(journey);
             var sun=new GameObject("工作日光").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.05f;sun.shadows=LightShadows.Soft;sun.transform.rotation=Quaternion.Euler(48,-35,0);
             RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.63f,.70f,.76f);RenderSettings.fog=false;
             var startLine=plan.UsesRailNetwork?AtlasNetworkNavigation.Build(plan.railNetwork,Array.Empty<AtlasNetworkChoice>(),p.routeRules.stopBeforeGap).points:plan.legs[0].approach;

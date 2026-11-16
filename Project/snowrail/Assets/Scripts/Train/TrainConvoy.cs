@@ -71,6 +71,7 @@ namespace Snowrail.Train
         public TrainRailSpline Spline { get { return track != null ? track.Spline : null; } }
         public float Progress { get { return headS; } }
         public bool Stopped { get { return stopped; } }
+        public float CurrentSpeed { get { return currentSpeed; } }
 
         /// <summary>
         /// 显式继续行驶（终点站停稳之后用）。**不要**用超大 dwell 或禁用组件来"继续"——

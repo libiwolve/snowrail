@@ -23,12 +23,12 @@ namespace Snowrail.ArtTools
         static void BeforePlay(PlayModeStateChange state)
         {
             if (Application.isBatchMode || state != PlayModeStateChange.ExitingEditMode ||
-                SceneManager.GetActiveScene().path != TemplatePath) return;
+                (SceneManager.GetActiveScene().path != TemplatePath && SceneManager.GetActiveScene().path != LocalPath)) return;
             // Generate in edit mode so Unity's Play rollback cannot remove the local map.
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () =>
             {
-                try { OpenOrCreate(); EditorApplication.isPlaying = true; }
+                try { Regions.CurrentSandbox.Open(); if(UnityEngine.Object.FindObjectOfType<Snowrail.Map.Regions.RegionAtlasJourney>())EditorApplication.isPlaying = true; }
                 catch (Exception e) { Debug.LogException(e); }
             };
         }

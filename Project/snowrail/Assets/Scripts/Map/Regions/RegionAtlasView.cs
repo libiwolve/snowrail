@@ -23,6 +23,7 @@ namespace Snowrail.Map.Regions
         Vector2 notesScroll;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;
+        readonly SandboxRouteCard routeCard=new SandboxRouteCard();
         AtlasDiscoveryOverlay discovery;
         GUIStyle panel;Texture2D panelBackground;
         Vector3 focus;GUIStyle label,button,small;
@@ -37,6 +38,7 @@ namespace Snowrail.Map.Regions
         {
             if(!journey||journey.world.Plan==null)return;
             PrepareDiscoveryOverlay();
+            if(journey.Convoy)routeCard.Tick(journey,routeNoticeSeconds);
 #if ENABLE_INPUT_SYSTEM
             if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverNotes(Mouse.current.position.ReadValue())){overview=false;nearSize=Mathf.Clamp(nearSize-Mouse.current.scroll.ReadValue().y*.03f,9,120);}
             if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
@@ -79,7 +81,8 @@ namespace Snowrail.Map.Regions
                 panel=new GUIStyle(GUI.skin.box);panel.normal.background=panelBackground;
             }
             var world=journey.world;
-            GUILayout.BeginArea(new Rect(12,12,Mathf.Min(435,Screen.width-24),Screen.height-24));
+            button.wordWrap=true;
+            GUILayout.BeginArea(new Rect(12,12,Mathf.Min(330,Screen.width-24),Mathf.Max(100,Screen.height-200)));
             GUILayout.BeginVertical(panel);
             GUILayout.Label("远征 · "+world.Plan.regions[world.CurrentRegion].name,label);
             if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
@@ -90,21 +93,15 @@ namespace Snowrail.Map.Regions
             int decision=journey.FindDecision(out float left);
             if(manualLeg!=decision)manualLeg=-1;
             bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
-            if(decision>=0&&!approaching&&GUILayout.Button(manualLeg==decision?"收起路线表":"查看下一枢纽路线表",button))manualLeg=manualLeg==decision?-1:decision;
-            if(decision>=0&&(approaching||manualLeg==decision||journey.Convoy&&journey.Convoy.Stopped)){GUILayout.Label((approaching?"前方岔口":"下一枢纽")+(journey.NetworkMode?"":" · 第 "+(decision+1)+" 段"),small);
-                for(int choice=0;choice<journey.ChoiceCount(decision);choice++){
-                    string report=journey.ChoiceStatus(decision,choice);
-                    if(GUILayout.Button((journey.ChoiceSelected(decision,choice)?"✓ ":"")+journey.ChoiceName(decision,choice)+" · "+report,button))journey.Choose(decision,choice);}
-                if(!journey.NetworkMode&&world.profile.turnouts.showWaymarkers)GUILayout.Label("路牌短划对应方向编号；合牌表示先共轨。",small);}
-            else if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
+            if(decision>=0&&GUILayout.Button("查看 / 更改前方去向",button)){manualLeg=decision;routeCard.Open();}
+            if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
             GUILayout.BeginHorizontal();
             if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
-            else if(GUILayout.Button(journey.Paused?"出发 / 继续":"暂停",button))journey.TogglePause();
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
             if(GUILayout.Button("远征图",button))ToggleAtlas();
             if(GUILayout.Button("路况笔记",button))ToggleNotes();GUILayout.EndHorizontal();
             var visible=journey.VisibleRouteRecord;
-            var nearby=journey.Paused?visible:null;
+            var nearby=journey.IsStationary?visible:null;
             if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
             if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
             if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.RecordMatchesDecision(decision,nearby))GUILayout.Label(journey.LastRouteRecord,small);
@@ -114,11 +111,26 @@ namespace Snowrail.Map.Regions
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（参考站间约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
             GUILayout.EndVertical();GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
+            DrawDriving();routeCard.Draw(journey,panel,label,button,small);
+        }
+        void DrawDriving(){
+            GUILayout.BeginArea(new Rect(12,Screen.height-172,Mathf.Min(360,Screen.width-24),160),panel);
+            string state=journey.WaitingForRegion?"等待前方地区":journey.IsStationary?"已停稳":journey.Paused?"正在减速停车":"行驶中";
+            GUILayout.Label(state,label);
+            if(journey.Convoy)GUILayout.Label("速度 "+journey.Convoy.CurrentSpeed.ToString("0.00")+" / "+journey.NormalSpeed.ToString("0.00"),small);
+            GUILayout.BeginHorizontal();
+            GUI.enabled=journey.Convoy&&!journey.AtMineLoader&&!journey.Convoy.Stopped;
+            if(GUILayout.Button("开车",button,GUILayout.Height(48)))journey.SetDriving(true);
+            GUI.enabled=journey.Convoy&&!journey.IsStationary;
+            if(GUILayout.Button("停车",button,GUILayout.Height(48)))journey.SetDriving(false);
+            GUI.enabled=true;GUILayout.EndHorizontal();
+            GUILayout.Label("停车会滑行减速；未选路会在岔口前等候。",small);
+            GUILayout.EndArea();
         }
         void ToggleAtlas(){atlasOpen=!atlasOpen;if(atlasOpen)routeNotesOpen=false;}
         void ToggleNotes(){routeNotesOpen=!routeNotesOpen;if(routeNotesOpen)atlasOpen=false;}
         Rect NotesRect(){float width=Mathf.Min(390,Screen.width-24);return new Rect(Screen.width-width-12,24,width,Mathf.Min(460,Screen.height-48));}
-        bool OverNotes(Vector2 position)=>routeNotesOpen&&NotesRect().Contains(new Vector2(position.x,Screen.height-position.y));
+        bool OverNotes(Vector2 position)=>routeCard.Contains(position)||routeNotesOpen&&NotesRect().Contains(new Vector2(position.x,Screen.height-position.y));
         void DrawNotes(RegionAtlasWorld world){
             GUILayout.BeginArea(NotesRect(),panel);
             GUILayout.BeginHorizontal();GUILayout.Label("路况笔记",label);
