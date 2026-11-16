@@ -44,7 +44,13 @@ namespace Snowrail.Map.Regions
                 var region=plan.regions[data.index];int x=region.x*plan.cellColumns+cell.column,z=region.z*plan.cellRows+cell.row;
                 float u=RegionExpeditionGenerator.Random01(plan.seed,x,z,651);
                 // Snow touches the uphill hex edges, exposing a downslope band rather than six-sided dots.
-                float snowLine=r*(.05f+.35f*u);var cover=new List<Vector3>();
+                float snowLine=r*(.05f+.35f*u);
+                if(profile.glacier.sharedSnowShoulder){
+                    var offset=p-source.position;offset.y=0;var across=Vector3.Cross(Vector3.up,down);
+                    snowLine=plan.nature.radius*profile.glacier.shoulderOffset-Vector3.Dot(offset,down)
+                        +Mathf.Sin(Vector3.Dot(offset,across)/plan.nature.radius*2.2f+source.id*.19f)*plan.nature.radius*profile.glacier.shoulderWave;
+                }
+                var cover=new List<Vector3>();
                 for(int k=0;k<6;k++){
                     var a=Corner(k)*.99f;var b=Corner(k+1)*.99f;
                     float da=Vector3.Dot(a,down)-snowLine,db=Vector3.Dot(b,down)-snowLine;

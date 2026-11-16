@@ -581,3 +581,11 @@
 - 7E40A9F17DCE保持。RouteReports/CutRoof独立prefab和三网格接原Settings.shelter，切角六边铁皮檐/偏后残雪替换旧长方檐。亭下三材质共240三角面完整保留，木架/纸面原网格复用，footprintRadius2.1/readDistance16不改。
 - 断桥报告r0-1实例仅改三个MeshFilter引用；r2-2落石/崖口记录正常源生成实拍。Docs/地区远征-记录亭切角雪檐.md；初次残留40旧屋面三角形已清除并修正工具阈值。CopySerialized后同会话绘制异常，独立重开三处图正常；最终record-shelter-roof-reopen.log匹配源并退出0。
 - 本地场景对象/相机/变换保持，Atlas/四区JSON/指针六项哈希相同；新场景基线原工程美术/地区远征-记录亭切角雪檐/after-hashes.json，写前scene-before.unity，露岩场景哈希已旧。无Train/Core、路况或玩法改动，不全图重生、不推送。下一批看整段旅途的聚落—荒野衔接，不继续只修小道具。持续goal有效。
+
+
+## 当前沿轨冰源雪肩（2026-11-16）
+- 日常仍为7E40A9F17DCE。普通站尽头车挡、木场雪橇印两批已完成，见Docs/沙盘-从这里开始.md；旧记录亭基线已被后续场景取代。
+- GlacierShoulders.asset接当前配方，sharedSnowShoulder按原自然来源下游方向组织残雪，offset=.08/wave=.18。开局露冰149/0/975/978落点保持，冰面/侧面/裂纹源网格不变；只替换三份残雪网格引用。
+- GlacierRailStudy预览/安装重开成功退出0，两个实际轨段普通视距、近景、正反车窗均留图。固定车窗仍受坡面遮挡；近景完全一致，一张车窗远处912像素差异已记录，不称所有图片逐像素相同。Docs/地区远征-沿轨冰源.md。
+- 最新保存基线为原工程美术/地区远征-沿轨冰源/after-hashes.json；scene-before.unity为写前备份。世界/四区JSON/指针保持；无Train/Core/水量/冰川运动或性能专项，不推送。
+- 下一批查看现有高地到低河谷的沿轨景观过渡，优先整体风貌，不重复全图生成或继续堆小道具。持续goal有效。
