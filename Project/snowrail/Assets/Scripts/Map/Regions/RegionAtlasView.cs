@@ -28,6 +28,7 @@ namespace Snowrail.Map.Regions
         public float closeSize=3.2f,zoomPerNotch=.18f;
         public float MaximumSize=>tabletopBounds.size.sqrMagnitude>1?Mathf.Max(tabletopBounds.extents.x/mapCamera.aspect,tabletopBounds.extents.z)*1.15f:120;
         public void Zoom(float notches){overview=false;nearSize=Mathf.Clamp(nearSize*Mathf.Exp(-notches*zoomPerNotch),closeSize,MaximumSize);}
+        public void FollowTrain(){overview=false;follow=true;if(weatherVisibility)nearSize=Mathf.Max(closeSize,7);}
         public void ShowTable(){nearSize=MaximumSize;overview=false;follow=true;}
         readonly SandboxRouteCard routeCard=new SandboxRouteCard();
         AtlasDiscoveryOverlay discovery;
@@ -48,12 +49,12 @@ namespace Snowrail.Map.Regions
 #if ENABLE_INPUT_SYSTEM
             if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverNotes(Mouse.current.position.ReadValue())){Zoom(Mouse.current.scroll.ReadValue().y/120f);}
             if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
-                if(k.homeKey.wasPressedThisFrame){overview=false;follow=true;}
+                if(k.homeKey.wasPressedThisFrame)FollowTrain();
                 var move=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
                 if(move.sqrMagnitude>0){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if(Mathf.Abs(Input.mouseScrollDelta.y)>.01f&&!OverNotes(Input.mousePosition))Zoom(Input.mouseScrollDelta.y);
-            if(Input.GetKeyDown(KeyCode.Home)){overview=false;follow=true;}
+            if(Input.GetKeyDown(KeyCode.Home))FollowTrain();
             if(Input.GetKeyDown(KeyCode.O))overview=!overview;
             if(Input.GetKeyDown(KeyCode.M))ToggleAtlas();if(Input.GetKeyDown(KeyCode.N))ToggleNotes();
             var move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
