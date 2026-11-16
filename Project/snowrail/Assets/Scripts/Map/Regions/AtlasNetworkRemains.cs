@@ -36,7 +36,9 @@ namespace Snowrail.Map.Regions
                             Chunk(rock,p+along*.9f,.62f+j*.12f,.64f,j*22);
                         }
                     }
-                    if(hazard.kind==AtlasNetworkHazardKind.CollapsedBridge){
+                    if(hazard.kind==AtlasNetworkHazardKind.CollapsedBridge&&profile.bridges.collapsedSpanFrames)
+                        AtlasBrokenBridgeView.BuildEnd(profile.bridges,field,center,into,right,hazard.toArc-hazard.fromArc,end,iron,wood,rock,snow);
+                    if(hazard.kind==AtlasNetworkHazardKind.CollapsedBridge&&!profile.bridges.collapsedSpanFrames){
                         var lower=center+into*1.7f;lower.y=field.HeightAt(lower)+.3f;
                         foreach(float side in new[]{-1f,1f}){
                             var a=center+right*side*profile.bridges.halfWidth;

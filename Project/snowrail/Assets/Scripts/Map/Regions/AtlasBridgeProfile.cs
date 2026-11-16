@@ -14,6 +14,7 @@ namespace Snowrail.Map.Regions
         [Tooltip("连续跨水足够长时增加高侧桁架；不开顶梁，不改变列车净空。")] public bool longSpanTrusses;
         [Min(4)] public float longSpanMinimum=6;
         [Range(1.2f,3f)] public float longSpanHeight=1.6f;
+        [Tooltip("网络断桥保留向河面折落的桁架与残板；仅改变表现，不改变阻断区间。")] public bool collapsedSpanFrames;
         public Material steel,concrete;
         public void Validate(){
             if(!enabledLayer)return;
