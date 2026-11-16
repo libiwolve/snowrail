@@ -1,0 +1,140 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace Snowrail.Map.Regions
+{
+    [Serializable] public sealed class AtlasInitialRegion
+    {public int index;public TextAsset document;public GameObject visual;}
+    [Serializable] public sealed class AtlasPlaceChange
+    {public string placeId,state;}
+    [Serializable] public sealed class AtlasJourneyMemory
+    {
+        public string worldId;public int version;public bool[] visited;public int[] choices;
+        public bool returning,hasJourney;public float progress;
+        public int retreatLeg=-1;
+        public MineVisitPhase mineVisit;
+        public List<string> knownRoutes=new List<string>();
+        public List<AtlasPlaceChange> placeChanges=new List<AtlasPlaceChange>();
+        public List<AtlasNetworkChoice> networkChoices=new List<AtlasNetworkChoice>();
+        public List<string> knownNetworkEdges=new List<string>();
+        public List<string> readNetworkReports=new List<string>();
+        public int networkRetreatDecision=-1;
+    }
+    public sealed class RegionAtlasWorld : MonoBehaviour
+    {
+        public RegionAtlasProfile profile;public TextAsset document;
+        public AtlasInitialRegion[] initialRegions;
+        public bool persist=true;
+        [HideInInspector] public string saveNamespace="";
+        public Material fogMaterial;
+        public RegionAtlasPlan Plan{get;private set;}
+        public AtlasJourneyMemory Memory{get;private set;}
+        public RegionAtlasField Field{get;private set;}
+        public string Failure{get;private set;}
+        public int CurrentRegion{get;private set;}
+        public int ResidentCount=>visuals.Count;
+        public bool Preparing=>pending.Count>0||building>=0;
+        readonly Dictionary<int,AtlasRegionData> data=new Dictionary<int,AtlasRegionData>();
+        readonly Dictionary<int,GameObject> visuals=new Dictionary<int,GameObject>();
+        readonly Dictionary<int,GameObject> fog=new Dictionary<int,GameObject>();
+        readonly Queue<int> pending=new Queue<int>();
+        HashSet<int> wanted=new HashSet<int>();int building=-1;bool initialized;
+        public string SaveDirectory=>Path.Combine(Application.persistentDataPath,"RegionAtlas"+saveNamespace,Plan.worldId);
+        public void Initialize()
+        {
+            if(initialized)return;
+            profile.Validate();if(!document)throw new InvalidOperationException("缺少远征骨架。");
+            Plan=JsonUtility.FromJson<RegionAtlasPlan>(document.text);
+            if(Plan==null||Plan.version!=RegionAtlasProfile.Version||Plan.regionColumns!=profile.regionColumns||Plan.regionRows!=profile.regionRows||Plan.seed!=profile.seed)
+                throw new InvalidOperationException("配方与已保存远征不匹配，请主动生成新版本。");
+            Field=new RegionAtlasField(Plan,profile);
+            Memory=new AtlasJourneyMemory{worldId=Plan.worldId,version=Plan.version,visited=new bool[Plan.regions.Length],choices=new int[Plan.legs.Length]};
+            if(persist&&File.Exists(Path.Combine(SaveDirectory,"journey.json"))){var m=JsonUtility.FromJson<AtlasJourneyMemory>(File.ReadAllText(Path.Combine(SaveDirectory,"journey.json")));
+                if(m==null||m.worldId!=Plan.worldId||m.version!=Plan.version||m.visited==null||m.choices==null||m.knownRoutes==null||m.choices.Any(c=>c<0||c>2)||m.retreatLeg>=Plan.legs.Length||m.placeChanges==null||float.IsNaN(m.progress)||float.IsInfinity(m.progress)||m.progress<0||m.visited.Length!=Plan.regions.Length||m.choices.Length!=Plan.legs.Length)
+                    throw new InvalidDataException("远征存档不匹配，保留原文件。");
+                if(!Enum.IsDefined(typeof(MineVisitPhase),m.mineVisit)||(m.mineVisit!=MineVisitPhase.Main&&
+                    (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Length==1))))
+                    throw new InvalidDataException("矿区行程与当前线路不匹配。");Memory=m;}
+            if(Plan.UsesRailNetwork){
+                if(Memory.readNetworkReports==null)Memory.readNetworkReports=new List<string>();
+                if(Memory.networkChoices==null||Memory.knownNetworkEdges==null||Memory.networkRetreatDecision< -1||Memory.networkRetreatDecision>=Memory.networkChoices.Count)
+                    throw new InvalidDataException("网络行程存档缺少选择或折返位置。");
+                if(Memory.mineVisit!=MineVisitPhase.Main||Memory.retreatLeg!=-1)throw new InvalidDataException("旧分段行程不能直接套到网络地图。");
+                AtlasNetworkNavigation.Build(Plan.railNetwork,Memory.networkChoices,profile.routeRules.stopBeforeGap);
+            }
+            foreach(var entry in initialRegions){var d=JsonUtility.FromJson<AtlasRegionData>(entry.document.text);Check(d,entry.index);data[entry.index]=d;visuals[entry.index]=entry.visual;
+                // These geography facts are immutable. Persist the same initial facts used by the baked visuals.
+                if(persist){string path=Path.Combine(SaveDirectory,Plan.regions[entry.index].id+".json");
+                    if(File.Exists(path)){var saved=JsonUtility.FromJson<AtlasRegionData>(File.ReadAllText(path));Check(saved,entry.index);
+                        if(JsonUtility.ToJson(saved)!=JsonUtility.ToJson(d))throw new InvalidDataException("初始地区地理与存档不一致，保留存档并停止加载。");}
+                    else WriteAtomic(path,JsonUtility.ToJson(d));}}
+            Memory.visited[0]=true;initialized=true;CreateFog();
+        }
+        void Awake(){Initialize();}
+        void Start(){StartCoroutine(Prepare());}
+        void Check(AtlasRegionData d,int index)
+        {if(d==null||d.worldId!=Plan.worldId||d.version!=Plan.version||d.index!=index||d.regionId!=Plan.regions[index].id||d.cells==null||d.cells.Length!=Plan.cellColumns*Plan.cellRows||d.cells.Any(c=>c==null||float.IsNaN(c.height)||float.IsInfinity(c.height)))throw new InvalidDataException("地区存档身份不匹配："+index);}
+        public AtlasRegionData LoadFacts(int index)
+        {
+            if(data.TryGetValue(index,out var d))return d;
+            string path=Path.Combine(SaveDirectory,Plan.regions[index].id+".json");
+            if(persist&&File.Exists(path)){d=JsonUtility.FromJson<AtlasRegionData>(File.ReadAllText(path));Check(d,index);}
+            else{d=Field.Generate(index);if(persist)WriteAtomic(path,JsonUtility.ToJson(d));}
+            data[index]=d;return d;
+        }
+        public bool TryCell(Vector3 p,out int index,out RegionCell cell)
+        {cell=null;if(!Plan.Coordinates(p,out index,out int col,out int row))return false;cell=LoadFacts(index).cells[row*Plan.cellColumns+col];return true;}
+        public void Observe(Vector3 position)
+        {
+            if(!Plan.Coordinates(position,out int index,out _,out _))return;
+            bool changed=CurrentRegion!=index||wanted.Count==0;CurrentRegion=index;
+            if(!Memory.visited[index]){Memory.visited[index]=true;if(fog.TryGetValue(index,out var cloud))cloud.SetActive(false);Save();}
+            if(!changed)return;
+            var r=Plan.regions[index];wanted=new HashSet<int>();
+            foreach(var other in Plan.regions)if(Mathf.Abs(other.x-r.x)<=profile.prepareRadius&&Mathf.Abs(other.z-r.z)<=profile.prepareRadius)wanted.Add(other.index);
+            foreach(int n in wanted)if(!visuals.ContainsKey(n)&&building!=n&&!pending.Contains(n))pending.Enqueue(n);
+            foreach(int old in visuals.Keys.ToArray())if(!wanted.Contains(old)){
+                Destroy(visuals[old]);visuals.Remove(old);data.Remove(old);}
+        }
+        public bool ReadyAt(Vector3 p)=>Plan.Coordinates(p,out int i,out _,out _)&&visuals.ContainsKey(i);
+        IEnumerator Prepare()
+        {
+            while(true){if(pending.Count==0){yield return null;continue;}
+                int index=pending.Dequeue();if(!wanted.Contains(index)||visuals.ContainsKey(index))continue;building=index;
+                GameObject go=null;IEnumerator task=null;
+                try{var d=LoadFacts(index);go=new GameObject(Plan.regions[index].name+" ["+Plan.regions[index].id+"]");go.transform.SetParent(transform,false);go.SetActive(false);task=RegionAtlasVisuals.Build(Plan,profile,d,Field,go.transform);}
+                catch(Exception e){Failure=e.Message;Debug.LogException(e);building=-1;yield break;}
+                bool more=true;
+                while(more){try{more=task.MoveNext();}catch(Exception e){Failure=e.Message;Debug.LogException(e);more=false;}
+                    if(more)yield return task.Current;}
+                if(Failure!=null){Destroy(go);building=-1;yield break;}
+                if(wanted.Contains(index)){visuals[index]=go;go.SetActive(true);}else{Destroy(go);data.Remove(index);}
+                building=-1;yield return null;
+            }
+        }
+        void CreateFog()
+        {
+            if(!profile.discoveryFog||profile.discoveryOverlay||!fogMaterial)return;
+            foreach(var r in Plan.regions){var m=new AtlasMesh();float w=Plan.Width,d=Plan.Depth;var origin=r.origin+Vector3.up*45;
+                m.Quad(origin+new Vector3(-1,0,-1),origin+new Vector3(-1,0,d+1),origin+new Vector3(w+1,0,d+1),origin+new Vector3(w+1,0,-1));
+                var go=m.Build("未探明地区 "+r.id,transform,fogMaterial);go.layer=31;go.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;fog[r.index]=go;go.SetActive(!Memory.visited[r.index]);}
+        }
+        public void SetPlaceState(string id,string state)
+        {
+            if(!Plan.sites.Any(s=>s.id==id))throw new ArgumentException("未知地点身份。");
+            var entry=Memory.placeChanges.Find(p=>p.placeId==id);if(entry==null){entry=new AtlasPlaceChange{placeId=id};Memory.placeChanges.Add(entry);}entry.state=state;Save();
+        }
+        public bool KnowsRoute(int leg,int choice)=>Memory.knownRoutes.Contains(Plan.legs[leg].id+":"+choice);
+        public void RecordRouteObservation(int leg,int choice)
+        {if(leg<0||leg>=Plan.legs.Length||choice<0||choice>2)throw new ArgumentOutOfRangeException();string id=Plan.legs[leg].id+":"+choice;
+            if(!Memory.knownRoutes.Contains(id)){Memory.knownRoutes.Add(id);Save();}}
+        public void Save(){if(persist&&Memory!=null)WriteAtomic(Path.Combine(SaveDirectory,"journey.json"),JsonUtility.ToJson(Memory,true));}
+        public static void WriteAtomic(string path,string text)
+        {Directory.CreateDirectory(Path.GetDirectoryName(path));string temporary=path+".tmp";File.WriteAllText(temporary,text);if(File.Exists(path))File.Replace(temporary,path,path+".bak");else File.Move(temporary,path);}
+        void OnApplicationQuit(){Save();}
+    }
+}

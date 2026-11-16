@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 624d9b322d924d27b5cd83e2da24b407, type: 3}
+  m_Name: Sanctuary
+  m_EditorClassIdentifier: 
+  enabledLayer: 1
+  minimumRailDistance: 65
+  maximumWaterDistance: 55
+  minimumEnclosedSectors: 7
+  naturalRidgeRise: 3
+  maximumInteriorRelief: 10
+  basinFloorInset: 2
+  terraceRings: 6
+  outerRings: 12
+  ridgeRise: 8
+  maximumEarthwork: 10
+  ridgeVariation: 2
+  outerSlopeRise: 5.5
+  outerSlopeRings: 8
+  sunlightDirection: {x: 0, y: 1, z: -0.5}
+  farm: {fileID: 11400000, guid: 51652681562669d4bb1f368a69681f8d, type: 2}
+  path: {fileID: 2100000, guid: 51fe098843ed21b4c9d96e461d93323b, type: 2}
+  soil: {fileID: 2100000, guid: a336eeee184834a4d882a3a27e2c37c2, type: 2}

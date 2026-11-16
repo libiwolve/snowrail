@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: water-intake
+  m_EditorClassIdentifier: 
+  id: water-intake
+  displayName: "\u505C\u6446\u7684\u53D6\u6C34\u6CF5\u623F"
+  scenario: "\u805A\u843D\u65E7\u53D6\u6C34\u70B9\u53EA\u5269\u7F3A\u9876\u6CF5\u623F\u3001\u9508\u7BA1\u548C\u51BB\u7ED3\u7684\u63A5\u6C34\u69FD\uFF0C\u4F9B\u6C34\u65E9\u5DF2\u505C\u6B62\u3002"
+  explorationHooks:
+  - water-maintenance-log
+  - supply-interruption
+  condition: 7
+  loadingEnd: {x: 0.6, y: 0.26, z: -5}
+  faceUphillSource: 0
+  minimumForest: 0.2
+  priority: 3
+  useRemainingSpace: 0
+  afterFixedPlaces: 0
+  afterSettlements: 0
+  variants:
+  - {fileID: 5739507697580365222, guid: c3a21d505763d7c41b71c09933f3f26c, type: 3}
+  - {fileID: 8755930914849296135, guid: af7b8ded44f2e1d4f9c2038d0efe3740, type: 3}
+  radius: 4.6
+  railDistance: {x: 8, y: 160}
+  settlementDistance: {x: 25, y: 110}
+  maximumTerminalDistance: 22
+  maximumTerminalHeightDifference: 1.8
+  maximumSlope: 0.45
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 20
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 0.9
+  minimumRiverRadius: 2

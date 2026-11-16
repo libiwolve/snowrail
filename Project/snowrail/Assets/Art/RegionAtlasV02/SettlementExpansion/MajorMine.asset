@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd46e4db31f1b9e4594a88850571e02e, type: 3}
+  m_Name: MajorMine
+  m_EditorClassIdentifier: 
+  identity: "\u7164\u8109\u5927\u77FF\u573A \xB7 \u5730\u533A\u71C3\u6599\u4EA7\u5730"
+  radius: 14
+  modules:
+  - prefab: {fileID: 4740672458802478080, guid: cfa2e1963372d3e458db41b3ee7f5c35,
+      type: 3}
+    offset: {x: -3, y: 0.019950202, z: 3.1905236}
+    yaw: 0
+    scale: 0.39900252
+  - prefab: {fileID: 4283072476586516411, guid: a97c49eb915c4d94f9f50c71d55325ae,
+      type: 3}
+    offset: {x: 2.1826622, y: 0.022085972, z: 4.60546}
+    yaw: 60
+    scale: 0.44171774
+  - prefab: {fileID: 7234714502622378503, guid: 8500e7bb7cb646541aefa617897fecb2,
+      type: 3}
+    offset: {x: 2.8275774, y: 0.02084769, z: -0.20045161}
+    yaw: -60
+    scale: 0.4169562
+  - prefab: {fileID: 297745899109695369, guid: b3989711ed838fa48a8ca76e79c04063, type: 3}
+    offset: {x: 0, y: 0, z: -5}
+    yaw: 0
+    scale: 1
+  - prefab: {fileID: 963517971287358462, guid: 124ff4d7d0d84bb41ae5b35b27696e23, type: 3}
+    offset: {x: -6, y: 0.0086956015, z: 3}
+    yaw: 0
+    scale: 0.17391303

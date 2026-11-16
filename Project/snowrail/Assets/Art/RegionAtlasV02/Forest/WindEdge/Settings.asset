@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a7cc578ecf9423994aaa7db03c3cc07, type: 3}
+  m_Name: Settings
+  m_EditorClassIdentifier: 
+  enabledLayer: 1
+  rule:
+    forestBiome: 4
+    openBiome: 9
+    openNeighbours: 2
+    minimumSlope: 0.2
+    upwindDrop: 1.5
+    fraction: 0.78
+    brokenFraction: 0.32
+    heightScale: 0.77
+    yawVariation: 13
+  flagCedar: {fileID: 8137420168841435975, guid: bf346b1b23a93e345aceafa9dc1795dc,
+    type: 3}
+  brokenCrown: {fileID: 6603487337634808994, guid: 6a33b877cc2e3f3459b8692904610d7e,
+    type: 3}
