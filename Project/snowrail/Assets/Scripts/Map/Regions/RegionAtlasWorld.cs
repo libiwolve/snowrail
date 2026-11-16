@@ -14,6 +14,7 @@ namespace Snowrail.Map.Regions
     [Serializable] public sealed class AtlasJourneyMemory
     {
         public string worldId;public int version;public bool[] visited;public int[] choices;
+        public bool localizedKnowledge;public List<string> knownCells=new List<string>();
         public bool returning,hasJourney;public float progress;
         public int retreatLeg=-1;
         public MineVisitPhase mineVisit;
@@ -29,6 +30,8 @@ namespace Snowrail.Map.Regions
         public RegionAtlasProfile profile;public TextAsset document;
         public AtlasInitialRegion[] initialRegions;
         public bool persist=true;
+        public bool useLocalVisibility;
+        readonly HashSet<string> knownCells=new HashSet<string>();
         [HideInInspector] public string saveNamespace="";
         public Material fogMaterial;
         public RegionAtlasPlan Plan{get;private set;}
@@ -52,13 +55,15 @@ namespace Snowrail.Map.Regions
             if(Plan==null||Plan.version!=RegionAtlasProfile.Version||Plan.regionColumns!=profile.regionColumns||Plan.regionRows!=profile.regionRows||Plan.seed!=profile.seed)
                 throw new InvalidOperationException("配方与已保存远征不匹配，请主动生成新版本。");
             Field=new RegionAtlasField(Plan,profile);
-            Memory=new AtlasJourneyMemory{worldId=Plan.worldId,version=Plan.version,visited=new bool[Plan.regions.Length],choices=new int[Plan.legs.Length]};
+            Memory=new AtlasJourneyMemory{localizedKnowledge=useLocalVisibility,worldId=Plan.worldId,version=Plan.version,visited=new bool[Plan.regions.Length],choices=new int[Plan.legs.Length]};
             if(persist&&File.Exists(Path.Combine(SaveDirectory,"journey.json"))){var m=JsonUtility.FromJson<AtlasJourneyMemory>(File.ReadAllText(Path.Combine(SaveDirectory,"journey.json")));
                 if(m==null||m.worldId!=Plan.worldId||m.version!=Plan.version||m.visited==null||m.choices==null||m.knownRoutes==null||m.choices.Any(c=>c<0||c>2)||m.retreatLeg>=Plan.legs.Length||m.placeChanges==null||float.IsNaN(m.progress)||float.IsInfinity(m.progress)||m.progress<0||m.visited.Length!=Plan.regions.Length||m.choices.Length!=Plan.legs.Length)
                     throw new InvalidDataException("远征存档不匹配，保留原文件。");
                 if(!Enum.IsDefined(typeof(MineVisitPhase),m.mineVisit)||(m.mineVisit!=MineVisitPhase.Main&&
                     (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Length==1))))
                     throw new InvalidDataException("矿区行程与当前线路不匹配。");Memory=m;}
+            if(!persist)Memory=SandboxSessionMemory.Read(Plan.worldId)??Memory;
+            if(Memory.knownCells==null)Memory.knownCells=new List<string>();foreach(var cell in Memory.knownCells)knownCells.Add(cell);
             if(Plan.UsesRailNetwork){
                 if(Memory.readNetworkReports==null)Memory.readNetworkReports=new List<string>();
                 if(Memory.networkChoices==null||Memory.knownNetworkEdges==null||Memory.networkRetreatDecision< -1||Memory.networkRetreatDecision>=Memory.networkChoices.Count)
@@ -144,7 +149,7 @@ namespace Snowrail.Map.Regions
         }
         void CreateFog()
         {
-            if(!profile.discoveryFog||profile.discoveryOverlay||!fogMaterial)return;
+            if(useLocalVisibility||!profile.discoveryFog||profile.discoveryOverlay||!fogMaterial)return;
             foreach(var r in Plan.regions){var m=new AtlasMesh();float w=Plan.Width,d=Plan.Depth;var origin=r.origin+Vector3.up*45;
                 m.Quad(origin+new Vector3(-1,0,-1),origin+new Vector3(-1,0,d+1),origin+new Vector3(w+1,0,d+1),origin+new Vector3(w+1,0,-1));
                 var go=m.Build("未探明地区 "+r.id,transform,fogMaterial);go.layer=31;go.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;fog[r.index]=go;go.SetActive(!Memory.visited[r.index]);}
@@ -158,7 +163,19 @@ namespace Snowrail.Map.Regions
         public void RecordRouteObservation(int leg,int choice)
         {if(leg<0||leg>=Plan.legs.Length||choice<0||choice>2)throw new ArgumentOutOfRangeException();string id=Plan.legs[leg].id+":"+choice;
             if(!Memory.knownRoutes.Contains(id)){Memory.knownRoutes.Add(id);Save();}}
-        public void Save(){if(persist&&Memory!=null)WriteAtomic(Path.Combine(SaveDirectory,"journey.json"),JsonUtility.ToJson(Memory,true));}
+        public bool IsKnown(int region,int col,int row)=>knownCells.Contains(region+":"+col+":"+row)||!Memory.localizedKnowledge&&Memory.visited[region];
+        public void Reveal(Vector3 center,float radius){
+            if(!useLocalVisibility||!Plan.Coordinates(center,out int index,out int col,out int row))return;
+            int reach=Mathf.CeilToInt(radius/(Plan.hexRadius*1.5f))+2;
+            foreach(var r in Plan.regions){if(!data.ContainsKey(r.index)||Vector2.Distance(new Vector2(r.origin.x+Plan.Width*.5f,r.origin.z+Plan.Depth*.5f),new Vector2(center.x,center.z))>Mathf.Max(Plan.Width,Plan.Depth)+radius)continue;
+                int localCol=col+(Plan.regions[index].x-r.x)*Plan.cellColumns,localRow=row+(Plan.regions[index].z-r.z)*Plan.cellRows;
+                for(int z=Mathf.Max(0,localRow-reach);z<=Mathf.Min(Plan.cellRows-1,localRow+reach);z++)for(int x=Mathf.Max(0,localCol-reach);x<=Mathf.Min(Plan.cellColumns-1,localCol+reach);x++){
+                    var p=Plan.CellPosition(r.index,x,z,0);if(new Vector2(p.x-center.x,p.z-center.z).sqrMagnitude>radius*radius)continue;
+                    string key=r.index+":"+x+":"+z;if(knownCells.Add(key))Memory.knownCells.Add(key);
+                }
+            }
+        }
+        public void Save(){SandboxSessionMemory.Save(this);if(persist&&Memory!=null)WriteAtomic(Path.Combine(SaveDirectory,"journey.json"),JsonUtility.ToJson(Memory,true));}
         public static void WriteAtomic(string path,string text)
         {Directory.CreateDirectory(Path.GetDirectoryName(path));string temporary=path+".tmp";File.WriteAllText(temporary,text);if(File.Exists(path))File.Replace(temporary,path,path+".bak");else File.Move(temporary,path);}
         void OnApplicationQuit(){Save();}

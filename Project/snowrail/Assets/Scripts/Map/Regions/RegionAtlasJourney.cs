@@ -205,6 +205,7 @@ namespace Snowrail.Map.Regions
             if(Time.unscaledTime>=saveAt){world.Save();saveAt=Time.unscaledTime+10;}
         }
         public void Remember(){if(!Convoy)return;world.Memory.hasJourney=true;world.Memory.progress=Convoy.Progress;}
+        void OnDisable(){if(world&&world.Memory!=null){Remember();world.Save();}}
         void OnApplicationQuit(){Remember();world.Save();}
     }
 }
