@@ -78,6 +78,7 @@ namespace Snowrail.Map.Regions
                     case "route-report":kind="report";break;
                 }
                 if(kind!=null&&place.FootprintCellsInArea.Count>0)sources.Add(new Source{kind=kind,key=key,id=place.PlaceId,position=place.MapLocalCenter,
+                    reported=kind=="hazard"&&plan.railNetwork.hazards.Any(h=>h.id==local&&world.Memory.knownNetworkEdges.Contains(h.edgeId)),
                     revealed=!world.profile.discoveryFog||place.FootprintCellsInArea.Any(id=>area.Cells.Any(c=>c.CellId==id&&c.Explored))});
             }
             // Reuse the actual visible rock placement rule, not a generic mountain/resource label.
@@ -94,7 +95,7 @@ namespace Snowrail.Map.Regions
                     var hits=sources.Where(s=>rule.sourceKind!="unavailable"&&s.kind==rule.sourceKind&&
                         (string.IsNullOrEmpty(rule.sourceKey)||s.key==rule.sourceKey)).OrderBy(s=>s.id,StringComparer.Ordinal).Select(s=>new AtlasEventEvidence{
                             storyId=rule.storyId,placeId=s.id,sourceKind=s.kind,sourceKey=s.key,position=s.position,
-                            knowledge=confirmedPlaceIds!=null&&confirmedPlaceIds.Contains(s.id)?"ConfirmedPlace":s.revealed?"RevealedArea":"Unrevealed",
+                            knowledge=confirmedPlaceIds!=null&&confirmedPlaceIds.Contains(s.id)?"ConfirmedPlace":s.reported?"KnownRoute":s.revealed?"RevealedArea":"Unrevealed",
                             loadedStory=loadedStoryIds!=null&&loadedStoryIds.Contains(rule.storyId),requiresRevisedStory=rule.requiresRevisedStory}).ToArray();
                     return new AtlasEventDecision{storyId=rule.storyId,evidence=hits,status=rule.sourceKind=="unavailable"?"UnsupportedMapFact":
                         hits.Length==0?"NoLocalEvidence":rule.requiresRevisedStory?"NeedsStoryRevision":
@@ -102,6 +103,6 @@ namespace Snowrail.Map.Regions
                 }).ToArray()};
             return true;
         }
-        sealed class Source{public string kind,key,id;public Vector3 position;public bool revealed;}
+        sealed class Source{public string kind,key,id;public Vector3 position;public bool revealed,reported;}
     }
 }
