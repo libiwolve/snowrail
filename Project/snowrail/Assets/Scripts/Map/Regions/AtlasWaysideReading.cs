@@ -5,6 +5,36 @@ using UnityEngine;
 
 namespace Snowrail.Map.Regions
 {
+    // Keep one per consumer. SameCell has no payload: call TryReadWayside directly
+    // for an exact stop position or after facts change without crossing a boundary.
+    public enum AtlasWaysideChange { Unavailable, SameCell, Sampled }
+    public sealed class AtlasWaysideCursor
+    {
+        readonly int radius;
+        RegionAtlasWorld previous;
+        int region,col,row;
+        public AtlasWaysideCursor(int radiusCells){
+            if(radiusCells<0||radiusCells>PcgLocalAreaQuery.MaximumRadiusCells)throw new ArgumentOutOfRangeException(nameof(radiusCells));
+            radius=radiusCells;
+        }
+        public void Reset(){previous=null;}
+        public AtlasWaysideChange Poll(RegionAtlasJourney journey,out AtlasWaysideReading reading,out string error){
+            reading=null;error=null;
+            if(!journey||!journey.world||journey.cars==null||journey.cars.Length==0||!journey.cars[0]){
+                Reset();error="TrainPositionUnavailable";return AtlasWaysideChange.Unavailable;
+            }
+            var world=journey.world;world.Initialize();var point=journey.cars[0].position;
+            if(!RegionAtlasExploration.TryLocate(world.Plan,point,radius,out int ri,out int c,out int r,out error)){
+                Reset();return AtlasWaysideChange.Unavailable;
+            }
+            if(previous==world&&region==ri&&col==c&&row==r)return AtlasWaysideChange.SameCell;
+            if(!AtlasWaysideReading.TryRead(world,point,radius,out reading,out error)){
+                Reset();return AtlasWaysideChange.Unavailable;
+            }
+            previous=world;region=ri;col=c;row=r;return AtlasWaysideChange.Sampled;
+        }
+    }
+
     // Event and exploration authors read these local facts; they are not player notifications.
     [Serializable] public sealed class AtlasWaysideReading
     {

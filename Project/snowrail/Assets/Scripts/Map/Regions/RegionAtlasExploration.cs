@@ -51,9 +51,7 @@ namespace Snowrail.Map.Regions
         public static bool TryReadArea(RegionAtlasWorld world,Vector3 requested,int radius,out PcgLocalAreaSnapshot area,out string error)
         {
             area=null;error=null;world.Initialize();var plan=world.Plan;
-            if(!Finite(requested)){error="InvalidPosition";return false;}
-            if(radius<0||radius>PcgLocalAreaQuery.MaximumRadiusCells)throw new ArgumentOutOfRangeException(nameof(radius));
-            if(!plan.Coordinates(requested,out int centerRegion,out int col,out int row)){error="OutsideMap";return false;}
+            if(!TryLocate(plan,requested,radius,out int centerRegion,out int col,out int row,out error))return false;
             int gr=plan.regions[centerRegion].z*plan.cellRows+row,gc=plan.regions[centerRegion].x*plan.cellColumns+col;
             int q=gc-(gr-(gr&1))/2;var cells=new List<CellWire>();
             var damagedCells=new Dictionary<string,List<int>>(StringComparer.Ordinal);
@@ -194,6 +192,13 @@ namespace Snowrail.Map.Regions
             area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));return true;
         }
         static int StableSeed(string text){unchecked{uint h=2166136261;foreach(char c in text)h=(h^c)*16777619;return (int)(h&0x7fffffff);}}
+        internal static bool TryLocate(RegionAtlasPlan plan,Vector3 requested,int radius,out int centerRegion,out int col,out int row,out string error){
+            centerRegion=col=row=-1;error=null;
+            if(!Finite(requested)){error="InvalidPosition";return false;}
+            if(radius<0||radius>PcgLocalAreaQuery.MaximumRadiusCells)throw new ArgumentOutOfRangeException(nameof(radius));
+            if(!plan.Coordinates(requested,out centerRegion,out col,out row)){error="OutsideMap";return false;}
+            return true;
+        }
         static bool Finite(Vector3 p)=>!float.IsNaN(p.x)&&!float.IsNaN(p.y)&&!float.IsNaN(p.z)&&!float.IsInfinity(p.x)&&!float.IsInfinity(p.y)&&!float.IsInfinity(p.z);
         static bool TryAddress(RegionAtlasPlan plan,int q,int r,out int region,out int col,out int row,out int id)
         {
