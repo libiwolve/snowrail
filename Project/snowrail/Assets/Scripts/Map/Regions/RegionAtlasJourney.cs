@@ -6,13 +6,17 @@ using Snowrail.Train;
 
 namespace Snowrail.Map.Regions
 {
+    [DefaultExecutionOrder(-100)]
     public sealed class RegionAtlasJourney : MonoBehaviour
     {
         public RegionAtlasWorld world;public Transform[] cars;public bool classroom;
         public float spacing=1.8f,bogieHalf=.6f;
+        [Header("驾驶手感（沙盘单位 / 秒²）")]
+        [Min(.01f)] public float acceleration=.35f,braking=.55f;
         public TrainConvoy Convoy{get;private set;}
         public bool Paused{get;private set;}=true;
         public bool WaitingForRegion{get;private set;}
+        public bool IsStationary=>Convoy&&(Convoy.Stopped||Convoy.CurrentSpeed<=.001f);
         public bool Returning=>world.Memory.returning;
         public float RouteLength=>Convoy?Convoy.track.Length:0;
         AtlasPacingSegment pacing;RegionAtlasPlan pacingPlan;
@@ -35,7 +39,7 @@ namespace Snowrail.Map.Regions
         public MineVisitPhase MinePhase=>world.Memory.mineVisit;
         public bool AtMineLoader=>Convoy&&MinePhase==MineVisitPhase.IntoMine&&AtMineStop;
         bool AtMineStop=>Convoy.Stopped||Mathf.Abs(Convoy.Progress-mine.Stop(MinePhase))<.001f;
-        public bool MayVisitMine=>Paused&&NearMineTurnout;
+        public bool MayVisitMine=>Paused&&IsStationary&&NearMineTurnout;
         public bool NearMineTurnout=>Convoy&&mine!=null&&MinePhase==MineVisitPhase.Main&&!Returning&&
             Convoy.Progress>=mine.availableFrom&&Convoy.Progress<mine.splitAt&&!Convoy.Stopped;
         public int NextDecision=>FindDecision(out _);
@@ -65,6 +69,7 @@ namespace Snowrail.Map.Regions
         }
         void Install(float progress)
         {
+            float initialSpeed=Convoy&&!Convoy.Stopped?Convoy.CurrentSpeed:0;
             bool local=MinePhase!=MineVisitPhase.Main;
             if(!local&&!NetworkMode)mine=AtlasMineVisit.From(world.Plan,world.Memory.choices,CarSpan,bogieHalf,ChoiceLockDistance);
             if(NetworkMode)NetworkRoute=AtlasNetworkNavigation.Build(world.Plan.railNetwork,world.Memory.networkChoices,world.profile.routeRules.stopBeforeGap);
@@ -92,7 +97,9 @@ namespace Snowrail.Map.Regions
             station.transform.position=track.Spline.PositionAt(stopArc);
             if(local||NetworkMode)station.stopAhead=stopArc-track.Spline.Project(station.transform.position);
             Convoy=go.AddComponent<TrainConvoy>();Convoy.track=track;Convoy.cars=cars;Convoy.stations=new[]{station};Convoy.carSpacing=spacing;Convoy.bogieHalf=bogieHalf;
-            Convoy.startOffset=Mathf.Clamp(progress,spacing*(cars.Length-1)+bogieHalf,track.Length-2);Convoy.speed=Speed();Convoy.accel=1;Convoy.decel=1;go.SetActive(true);Convoy.enabled=false;Convoy.Place();Remember();
+            Convoy.startOffset=Mathf.Clamp(progress,spacing*(cars.Length-1)+bogieHalf,track.Length-2);
+            Convoy.speed=initialSpeed;Convoy.accel=acceleration;Convoy.decel=braking;
+            go.SetActive(true);Convoy.enabled=false;Convoy.speed=Paused?0:Speed();Convoy.Place();Remember();
         }
         float Speed()
         {
@@ -121,8 +128,9 @@ namespace Snowrail.Map.Regions
             if(reverse)Array.Reverse(cars);
             world.Memory.mineVisit=phase;Paused=phase==MineVisitPhase.Main;Install(progress);world.Save();
         }
-        public void TogglePause(){if(!AtMineLoader)Paused=!Paused;}
-        public void SetClassroom(bool value){classroom=value;if(Convoy)Convoy.speed=Speed();}
+        public void SetDriving(bool drive){if(!AtMineLoader)Paused=!drive;}
+        public void TogglePause()=>SetDriving(Paused);
+        public void SetClassroom(bool value){classroom=value;if(Convoy)Convoy.speed=Paused?0:Speed();}
         public void ReverseAtTerminal()
         {
             if(!Convoy||!Convoy.Stopped||MinePhase!=MineVisitPhase.Main)return;float progress=RouteLength-Convoy.Progress+spacing*(cars.Length-1);
@@ -164,7 +172,7 @@ namespace Snowrail.Map.Regions
             var d=NetworkRoute.decisions[index];
             return AtlasNetworkReports.KnownObstruction(world,d.nodeId,d.options[choice])?"已知前方阻断":"通行未核实";
         }
-        public AtlasReport NearbyRouteRecord=>Paused?VisibleRouteRecord:null;
+        public AtlasReport NearbyRouteRecord=>IsStationary?VisibleRouteRecord:null;
         public int NearbyReport=>NearbyRouteRecord?.legIndex??-1;
         public string LastRouteRecord{get;private set;}="";
         public int LastRouteRecordLeg{get;private set;}=-1;
@@ -174,7 +182,7 @@ namespace Snowrail.Map.Regions
             LastRouteRecordLeg==(nearby!=null?nearby.legIndex:index);
         public bool ReadLocalReport(){
             var report=NearbyRouteRecord;if(report==null)return false;
-            if(!AtlasRouteIntel.Read(world,report.id,cars[0].position,Paused,Returning))return false;
+            if(!AtlasRouteIntel.Read(world,report.id,cars[0].position,IsStationary,Returning))return false;
             LastRouteRecord=AtlasRouteIntel.Text(world.Plan,report);LastRouteRecordLeg=report.legIndex;LastRouteRecordNodeId=report.junctionNodeId;return true;
         }
         void Update()
@@ -188,9 +196,11 @@ namespace Snowrail.Map.Regions
                 if(NetworkMode){if(NetworkRoute.end==AtlasNetworkEnd.Obstruction&&!world.Memory.knownNetworkEdges.Contains(NetworkRoute.blockedEdgeId)){world.Memory.knownNetworkEdges.Add(NetworkRoute.blockedEdgeId);world.Save();}}
                 else{int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
             }
-            world.Observe(cars[0].position);var ahead=Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Convoy.speed*2)));
+            world.Observe(cars[0].position);var ahead=Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Speed()*2)));
             WaitingForRegion=!world.ReadyAt(ahead)||!world.ReadyAt(cars[0].position)||world.Failure!=null;
-            Convoy.enabled=!Paused&&!WaitingForRegion;Remember();
+            // Keep the existing mover ticking during a manual stop so it can brake to zero.
+            // Missing terrain is a separate safety hold, never a user driving command.
+            Convoy.speed=Paused?0:Speed();Convoy.enabled=!WaitingForRegion;Remember();
             if(Time.unscaledTime>=saveAt){world.Save();saveAt=Time.unscaledTime+10;}
         }
         public void Remember(){if(!Convoy)return;world.Memory.hasJourney=true;world.Memory.progress=Convoy.Progress;}

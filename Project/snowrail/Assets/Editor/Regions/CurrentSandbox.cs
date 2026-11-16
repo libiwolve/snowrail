@@ -31,6 +31,7 @@ namespace Snowrail.ArtTools.Regions
             EditorSceneManager.OpenScene(scene);
             var world=Object.FindObjectOfType<RegionAtlasWorld>();
             if(!world||world.profile!=profile)throw new InvalidDataException("当前沙盘与日常配方不一致，保留场景，请检查配置。");
+            SandboxPlayTools.Attach(Object.FindObjectOfType<RegionAtlasJourney>());
         }
         [MenuItem("Snowrail/沙盘/配置")]
         public static void Configure(){Selection.activeObject=Profile();}
