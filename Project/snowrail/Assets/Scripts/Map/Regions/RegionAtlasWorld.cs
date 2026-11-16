@@ -42,7 +42,7 @@ namespace Snowrail.Map.Regions
         readonly Dictionary<int,GameObject> visuals=new Dictionary<int,GameObject>();
         readonly Dictionary<int,GameObject> fog=new Dictionary<int,GameObject>();
         readonly Queue<int> pending=new Queue<int>();
-        HashSet<int> wanted=new HashSet<int>();int building=-1;bool initialized;
+        HashSet<int> wanted=new HashSet<int>();int building=-1,priority=-1;bool initialized;
         public string SaveDirectory=>Path.Combine(Application.persistentDataPath,"RegionAtlas"+saveNamespace,Plan.worldId);
         public void Initialize()
         {
@@ -101,12 +101,38 @@ namespace Snowrail.Map.Regions
                 Destroy(visuals[old]);visuals.Remove(old);data.Remove(old);}
         }
         public bool ReadyAt(Vector3 p)=>Plan.Coordinates(p,out int i,out _,out _)&&visuals.ContainsKey(i);
+        public void Prioritize(Vector3 position){
+            priority=Plan.Coordinates(position,out int i,out _,out _)?i:-1;
+            if(priority>=0&&!visuals.ContainsKey(priority)){
+                wanted.Add(priority);
+                if(building!=priority&&!pending.Contains(priority))pending.Enqueue(priority);
+            }
+        }
+        IEnumerator BuildRegion(int index,Transform root){
+            if(!data.ContainsKey(index)){
+                string path=Path.Combine(SaveDirectory,Plan.regions[index].id+".json");
+                if(persist&&File.Exists(path))LoadFacts(index);
+                else{
+                    AtlasRegionData facts=null;var generate=Field.GenerateIncremental(index,d=>facts=d);
+                    while(generate.MoveNext())yield return generate.Current;
+                    if(!data.ContainsKey(index))data[index]=facts;
+                    if(persist)WriteAtomic(path,JsonUtility.ToJson(data[index]));
+                }
+                yield return null;
+            }
+            var visual=RegionAtlasVisuals.Build(Plan,profile,data[index],Field,root);
+            while(visual.MoveNext())yield return visual.Current;
+        }
         IEnumerator Prepare()
         {
             while(true){if(pending.Count==0){yield return null;continue;}
-                int index=pending.Dequeue();if(!wanted.Contains(index)||visuals.ContainsKey(index))continue;building=index;
+                int index=pending.Dequeue();
+                if(priority>=0&&index!=priority&&pending.Contains(priority)){
+                    pending.Enqueue(index);var rest=pending.Where(n=>n!=priority).ToArray();pending.Clear();foreach(int n in rest)pending.Enqueue(n);index=priority;
+                }
+                if(!wanted.Contains(index)||visuals.ContainsKey(index))continue;building=index;
                 GameObject go=null;IEnumerator task=null;
-                try{var d=LoadFacts(index);go=new GameObject(Plan.regions[index].name+" ["+Plan.regions[index].id+"]");go.transform.SetParent(transform,false);go.SetActive(false);task=RegionAtlasVisuals.Build(Plan,profile,d,Field,go.transform);}
+                try{go=new GameObject(Plan.regions[index].name+" ["+Plan.regions[index].id+"]");go.transform.SetParent(transform,false);go.SetActive(false);task=BuildRegion(index,go.transform);}
                 catch(Exception e){Failure=e.Message;Debug.LogException(e);building=-1;yield break;}
                 bool more=true;
                 while(more){try{more=task.MoveNext();}catch(Exception e){Failure=e.Message;Debug.LogException(e);more=false;}

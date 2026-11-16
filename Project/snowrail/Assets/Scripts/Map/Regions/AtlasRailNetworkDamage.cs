@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace Snowrail.Map.Regions
@@ -6,10 +7,27 @@ namespace Snowrail.Map.Regions
     // Preserve the complete pre-war edge. A gap is an interval, never a truncated destination.
     public static class AtlasRailNetworkDamage
     {
+        // Saved line arrays are immutable. Rebuild when authoring replaces a line or changes its gap.
+        sealed class GapBounds {
+            public Vector3[] points;public float from,to;public Bounds bounds;
+            public bool MayContain(AtlasRailEdge edge,AtlasNetworkHazard hazard,Vector3 p){
+                if(points!=edge.points||from!=hazard.fromArc||to!=hazard.toArc){
+                    points=edge.points;from=hazard.fromArc;to=hazard.toArc;
+                    bounds=new Bounds(AtlasRailGeometry.At(points,from),Vector3.zero);
+                    bounds.Encapsulate(AtlasRailGeometry.At(points,to));float arc=0;
+                    for(int i=1;i<points.Length;i++){arc+=Vector3.Distance(points[i-1],points[i]);if(arc>=from&&arc<=to)bounds.Encapsulate(points[i]);}
+                    bounds.Expand(6.02f); // Original predicate requires horizontal distance < 3.
+                }
+                return p.x>=bounds.min.x&&p.x<=bounds.max.x&&p.z>=bounds.min.z&&p.z<=bounds.max.z;
+            }
+        }
+        static readonly ConditionalWeakTable<AtlasNetworkHazard,GapBounds> gapBounds=new ConditionalWeakTable<AtlasNetworkHazard,GapBounds>();
         public static bool Contains(AtlasRailNetwork network,Vector3 p)=>At(network,p)!=null;
         public static AtlasNetworkHazard At(AtlasRailNetwork network,Vector3 p){
             foreach(var hazard in network.hazards){
-                var edge=System.Array.Find(network.edges,e=>e.id==hazard.edgeId);float arc=HorizontalArc(edge.points,p);
+                var edge=System.Array.Find(network.edges,e=>e.id==hazard.edgeId);
+                if(!gapBounds.GetOrCreateValue(hazard).MayContain(edge,hazard,p))continue;
+                float arc=HorizontalArc(edge.points,p);
                 if(arc>=hazard.fromArc&&arc<=hazard.toArc&&AtlasTracePlanner.Horizontal(AtlasRailGeometry.At(edge.points,arc),p)<3)return hazard;
             }
             return null;

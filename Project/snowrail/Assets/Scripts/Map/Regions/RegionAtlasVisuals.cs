@@ -11,7 +11,7 @@ namespace Snowrail.Map.Regions
     {
         public static IEnumerator BuildTerrain(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
-            var region=plan.regions[data.index];var art=profile.landscape;
+            var region=plan.regions[data.index];var art=profile.landscape;var timer=System.Diagnostics.Stopwatch.StartNew();
             for(int first=0;first<plan.cellRows;first+=16){var top=new AtlasMesh();var path=new AtlasMesh();var ash=new AtlasMesh();var side=new AtlasMesh();var water=new AtlasMesh();var openWater=new AtlasMesh();var warm=new AtlasMesh();var lakeSnow=new AtlasMesh();var lakeSurface=new AtlasMesh();var riverBed=new AtlasMesh();
                 var iceFace=new AtlasMesh();var iceLip=new AtlasMesh();var riverFrost=new AtlasMesh();var fishWater=new AtlasMesh();var fishIceWall=new AtlasMesh();
                 for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
@@ -38,6 +38,7 @@ namespace Snowrail.Map.Regions
                     if(fishHole==null&&cell.water&&cell.frozen&&!cell.river&&profile.scenery.lakeSnowBands)
                         AtlasLakeSnow.Add(lakeSnow,center,corners,profile.scenery,plan.seed);
                     if(frost)AtlasRiverFrost.Cracks(riverFrost,plan,region,cell,center,profile.scenery.riverCrackChance);
+                    if((col&31)==31&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 }
                 var pool=warm.Build("大温泉 · 活水",root,profile.spring.current);
                 if(pool){var m=pool.GetComponent<MeshFilter>().sharedMesh;var colors=new Color32[m.vertexCount];for(int i=0;i<colors.Length;i++)colors[i]=new Color32(255,255,255,255);m.colors32=colors;}
@@ -52,32 +53,36 @@ namespace Snowrail.Map.Regions
         public static IEnumerator Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root)
         {
             var terrain=BuildTerrain(plan,profile,data,field,root);while(terrain.MoveNext())yield return terrain.Current;
-            foreach(var home in plan.sites)if(home.regionIndex==data.index&&home.inhabitedHousehold)AtlasWornYard.Build(plan,profile,data,home,root);
-            AtlasTunnelView.Build(plan,profile,data.index,root);
-            if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);
-            AtlasFrozenCascade.Build(plan,profile.scenery,data,field,root);
-            AtlasGlacierView.Build(plan,profile,data,field,root);
-            AtlasSanctuaryView.Build(plan,profile,data.index,root);
-            AtlasImpactView.Build(plan,profile,data.index,field,root);
-            AtlasFalloutView.Build(plan,profile,data.index,root);
-            AtlasRouteIntel.Build(plan,profile,data.index,root);
-            AtlasRouteDamageView.Build(plan,profile,data.index,field,root);
-            AtlasSettlementEdges.Build(plan,profile,data.index,root);
-            AtlasSceneryView.Build(plan,profile,data,field,root);
-            AtlasTundraScrub.Build(plan,profile,data,field,root);
-            AtlasBankGrass.Build(plan,profile,data,field,root);
-            AtlasCliffCribView.Build(plan,profile,data.index,field,root);
-            AtlasScreeView.Build(plan,profile,data,field,root);
-            AtlasBridgeView.Build(plan,profile,data.index,field,root);
-            AtlasOverpassView.Build(plan,profile.overpasses,data.index,field,root);
-            AtlasTurnouts.Build(plan,profile,data.index,root);
-            AtlasMineLoadingView.Build(plan,profile,data.index,root);
-            AtlasIceFishView.Build(plan,profile,data.index,root);
-            AtlasRockLayersView.Build(plan,profile,data,field,root);
-            AtlasShoreAccessView.Build(plan,profile,data,field,root);
-            AtlasLogHaulView.BuildRegion(plan,profile,data,root);
-            Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
-            for(int first=0;first<plan.cellRows;first+=16){AtlasForestView.Build(plan,profile,data,first,root);yield return null;}
+            foreach(var home in plan.sites)if(home.regionIndex==data.index&&home.inhabitedHousehold){AtlasWornYard.Build(plan,profile,data,home,root);yield return null;}
+            AtlasTunnelView.Build(plan,profile,data.index,root);yield return null;
+            if(plan.springs!=null)AtlasSpringView.Build(plan,profile.spring,data.index,root);yield return null;
+            AtlasFrozenCascade.Build(plan,profile.scenery,data,field,root);yield return null;
+            AtlasGlacierView.Build(plan,profile,data,field,root);yield return null;
+            AtlasSanctuaryView.Build(plan,profile,data.index,root);yield return null;
+            AtlasImpactView.Build(plan,profile,data.index,field,root);yield return null;
+            AtlasFalloutView.Build(plan,profile,data.index,root);yield return null;
+            AtlasRouteIntel.Build(plan,profile,data.index,root);yield return null;
+            AtlasRouteDamageView.Build(plan,profile,data.index,field,root);yield return null;
+            AtlasSettlementEdges.Build(plan,profile,data.index,root);yield return null;
+            AtlasSceneryView.Build(plan,profile,data,field,root);yield return null;
+            AtlasTundraScrub.Build(plan,profile,data,field,root);yield return null;
+            AtlasBankGrass.Build(plan,profile,data,field,root);yield return null;
+            AtlasCliffCribView.Build(plan,profile,data.index,field,root);yield return null;
+            AtlasScreeView.Build(plan,profile,data,field,root);yield return null;
+            var bridge=AtlasBridgeView.BuildIncremental(plan,profile,data.index,field,root);while(bridge.MoveNext())yield return bridge.Current;
+            AtlasOverpassView.Build(plan,profile.overpasses,data.index,field,root);yield return null;
+            AtlasTurnouts.Build(plan,profile,data.index,root);yield return null;
+            AtlasMineLoadingView.Build(plan,profile,data.index,root);yield return null;
+            AtlasIceFishView.Build(plan,profile,data.index,root);yield return null;
+            var rocks=AtlasRockLayersView.BuildIncremental(plan,profile,data,field,root);while(rocks.MoveNext())yield return rocks.Current;
+            AtlasShoreAccessView.Build(plan,profile,data,field,root);yield return null;
+            AtlasLogHaulView.BuildRegion(plan,profile,data,root);yield return null;
+            Rails(plan,profile,data.index,root,field);yield return null;
+            RouteRemains(plan,profile,data.index,root,field);yield return null;
+            Sites(plan,profile,data.index,root);yield return null;
+            AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
+            // Bound each native CombineMeshes call as well as managed preparation; no tree is omitted.
+            for(int first=0;first<plan.cellRows;first+=4){var forest=AtlasForestView.BuildIncremental(plan,profile,data,first,root,4);while(forest.MoveNext())yield return forest.Current;yield return null;}
         }
         // Only the higher frozen cell owns this face; leave the rock exposed below its bed.
         static void RiverIceEdge(AtlasMesh face,AtlasMesh lip,Vector3 a,Vector3 b,float bottom){
@@ -131,9 +136,9 @@ namespace Snowrail.Map.Regions
             bool forward=p.x!=q.x?p.x<q.x:p.z!=q.z?p.z<q.z:p.y<=q.y;
             return forward?(p,q):(q,p);
         }
-        static void RouteRemains(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root)
+        static void RouteRemains(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,Transform root,RegionAtlasField field)
         {
-            if(plan.UsesRailNetwork){AtlasTerminusView.BuildNetworkStations(plan,profile,index,root);AtlasNetworkRemains.Build(plan,profile,index,new RegionAtlasField(plan,profile),root);return;}
+            if(plan.UsesRailNetwork){AtlasTerminusView.BuildNetworkStations(plan,profile,index,root);AtlasNetworkRemains.Build(plan,profile,index,field,root);return;}
             var wood=new AtlasMesh();var iron=new AtlasMesh();
             foreach(var leg in plan.legs){var end=leg.spur[leg.spur.Length-1];
                 if(leg.End(2)==AtlasRouteEnd.Terminus&&Owner(plan,index,end))AtlasTerminusView.Build(leg,profile,root);
