@@ -4,7 +4,9 @@ namespace Snowrail.Map.Regions
     public static class AtlasLogHaulView
     {
         public static string Name(AtlasSite s)=>"木场至站旁雪橇印 ["+s.id+"]";
-        public static GameObject Build(RegionAtlasProfile p,AtlasSite site,Vector3[] path,Transform root){
+        public static GameObject Build(RegionAtlasProfile p,AtlasSite site,Vector3[] path,Transform root)
+            =>Build(p.logHaul,site,path,root);
+        public static GameObject Build(AtlasLogHaulProfile cfg,AtlasSite site,Vector3[] path,Transform root){
             if(path==null)return null;
             var bed=new AtlasMesh();var runners=new AtlasMesh();int last=path.Length-1;
             for(int i=0;i<=last;i++){
@@ -17,7 +19,7 @@ namespace Snowrail.Map.Regions
                     var tangent=u*(center-a)+t*(b-center);if(tangent.sqrMagnitude<.00001f)tangent=b-a;
                     var side=Vector3.Cross(Vector3.up,tangent).normalized;
                     float along=i+t,fade=Mathf.Clamp01(Mathf.Min(along,last+1-along)*1.5f);
-                    float half=p.logHaul.halfWidth*(.60f+.40f*fade)*(.95f+.05f*Mathf.Cos(2.7f*along+site.natureCell));
+                    float half=cfg.halfWidth*(.60f+.40f*fade)*(.95f+.05f*Mathf.Cos(2.7f*along+site.natureCell));
                     if(j>0){
                         Strip(bed,0,1,.018f);
                         // One runner occasionally disappears under a short tongue of snow.
@@ -32,14 +34,18 @@ namespace Snowrail.Map.Regions
                     previous=q;previousSide=side;lastHalf=half;
                 }
             }
-            var holder=new GameObject(Name(site));holder.transform.SetParent(root,false);
-            bed.Build("木场拖橇压雪",holder.transform,p.logHaul.compressedSnow);
-            runners.Build("断续双橇痕",holder.transform,p.logHaul.runnerSnow);return holder;
+            var holder=new GameObject(cfg.label+" ["+site.id+"]");holder.transform.SetParent(root,false);
+            bed.Build("作业场拖橇压雪",holder.transform,cfg.compressedSnow);
+            runners.Build("断续双橇痕",holder.transform,cfg.runnerSnow);return holder;
         }
         public static void BuildRegion(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,Transform root){
-            if(!p.logHaul||!p.logHaul.enabledLayer)return;
-            foreach(var s in plan.sites)if(s.regionIndex==data.index&&s.scale=="Town"&&s.livelihood=="forestry")
-                Build(p,s,AtlasLogHaulPath.Find(plan,p,data,s),root);
+            foreach(var cfg in new[]{p.logHaul,p.fishHaul,p.cityLogHaul}){
+                if(!cfg||!cfg.enabledLayer)continue;
+                foreach(var s in plan.sites)if(s.regionIndex==data.index&&s.scale==cfg.settlementScale&&s.livelihood==cfg.livelihood){
+                    var path=AtlasLogHaulPath.Find(plan,p,data,s,cfg);var holder=Build(cfg,s,path,root);
+                    if(holder&&cfg.stationSteps)AtlasHaulSteps.Build(plan,p,cfg,data,s,path[path.Length-1],holder.transform);
+                }
+            }
         }
     }
 }

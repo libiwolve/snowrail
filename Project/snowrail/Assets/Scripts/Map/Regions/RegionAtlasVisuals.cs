@@ -73,6 +73,7 @@ namespace Snowrail.Map.Regions
             AtlasTurnouts.Build(plan,profile,data.index,root);
             AtlasMineLoadingView.Build(plan,profile,data.index,root);
             AtlasIceFishView.Build(plan,profile,data.index,root);
+            AtlasRockLayersView.Build(plan,profile,data,field,root);
             AtlasShoreAccessView.Build(plan,profile,data,field,root);
             AtlasLogHaulView.BuildRegion(plan,profile,data,root);
             Rails(plan,profile,data.index,root,field);RouteRemains(plan,profile,data.index,root);Sites(plan,profile,data.index,root);AtlasTraceView.Build(plan,profile,data.index,root);yield return null;

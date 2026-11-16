@@ -4,13 +4,14 @@ using System.Linq;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
-    // Decorative runner marks between an actual wood yard and the existing station entrance.
+    // Decorative runner marks between a configured production yard and its existing station entrance.
     // Nothing here declares new access rights, changes ground or supplies a route to the player.
     public static class AtlasLogHaulPath
     {
-        public static Vector3[] Find(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,AtlasSite site){
-            var cfg=p.logHaul;
-            if(!cfg||!cfg.enabledLayer||!plan.UsesRailNetwork||site.scale!="Town"||site.livelihood!="forestry"||
+        public static Vector3[] Find(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,AtlasSite site)
+            =>Find(plan,p,data,site,p.logHaul);
+        public static Vector3[] Find(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,AtlasSite site,AtlasLogHaulProfile cfg){
+            if(!cfg||!cfg.enabledLayer||!plan.UsesRailNetwork||site.scale!=cfg.settlementScale||site.livelihood!=cfg.livelihood||
                 site.regionIndex!=data.index||AtlasFalloutRules.Closure(plan,site.id)!=null||
                 !string.IsNullOrEmpty(site.commodityTrade?.commodity))return null;
             var modules=p.Modules(site).ToArray();
@@ -51,7 +52,8 @@ namespace Snowrail.Map.Regions
                 if(!entrance.Contains(global)||Vector2.Distance(Flat(pos),Flat(site.railPosition))>5.5f)continue;
                 float arc=RegionAtlasPlan.ClosestArc(line,pos);var loadAt=AtlasRailGeometry.At(line,arc);
                 if(arc>=.85f&&arc<=lineLength-.85f&&Vector2.Distance(Flat(pos),Flat(loadAt))<=2.6f&&
-                    Mathf.Abs(pos.y-loadAt.y)<=.65f)goals.Add(key);
+                    Mathf.Abs(pos.y-loadAt.y)<=cfg.maximumLoadingRise&&(!cfg.stationSteps||
+                    loadAt.y>=pos.y&&Vector2.Distance(Flat(pos),Flat(loadAt))>=1.95f))goals.Add(key);
             }
             var costs=new Dictionary<int,float>();var prev=new Dictionary<int,int>();var open=new HashSet<int>();
             foreach(var pair in nodes){

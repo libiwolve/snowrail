@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "storyId": "EVS-bush",
+      "displayName": "灌木丛事件",
+      "entryModuleId": "NOD-bush-find",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "尚无与独立灌木丛卡面一一对应的沙盘地点；林地或木资源不能替代灌木。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-stones",
+      "displayName": "石堆事件",
+      "entryModuleId": "NOD-stone-find",
+      "sourceKind": "stones",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "只匹配实际坡地露岩/河岸砾石落点；不根据Mountain标签泛发。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-wreck",
+      "displayName": "废弃车厢",
+      "entryModuleId": "wreck01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "现有abandoned-cart是空货车架，不是翻覆铁路货运车厢。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-corpse",
+      "displayName": "冻死的旅人",
+      "entryModuleId": "corpse01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "未放置尸体事实；不可在已知空地宣称已有三具遗体。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-ember",
+      "displayName": "篝火余烬",
+      "entryModuleId": "ember01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "旧营地炉火已灭，不证明仍温热或昨天有人。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-tracks",
+      "displayName": "雪地脚印",
+      "entryModuleId": "tracks01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "雪橇痕不是人的脚印；尚无方向/年代事实。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-grave",
+      "displayName": "墓地",
+      "entryModuleId": "grave01",
+      "sourceKind": "trace",
+      "sourceKey": "unnamed-graves",
+      "description": "",
+      "limitation": "可绑定现有无名墓地；需去掉固定七块/去年日期，改按现场。",
+      "requiresRevisedStory": true
+    },
+    {
+      "storyId": "EVS-sign",
+      "displayName": "旧世界路牌",
+      "entryModuleId": "sign01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "现有货运方向牌不是3km温泉度假区路牌。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-camp",
+      "displayName": "废弃营地",
+      "entryModuleId": "camp01",
+      "sourceKind": "trace",
+      "sourceKey": "evacuation-camp",
+      "description": "",
+      "limitation": "可绑定撤离营地；卡面改为破帐篷/熄灭炉火/遗留行李，不保证锅内冰。",
+      "requiresRevisedStory": true
+    },
+    {
+      "storyId": "EVS-crevasse",
+      "displayName": "冰裂",
+      "entryModuleId": "crevasse01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "露冰纹理不是已验证的可坠落冰川裂隙。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-avalanche",
+      "displayName": "雪崩坡",
+      "entryModuleId": "avalanche01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "已有落石、雪埋旧屋；没有新雪稳定性/30度实时雪崩事实。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-thinice",
+      "displayName": "薄冰",
+      "entryModuleId": "thinice01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "冰色/结冰等级不是承重信息；iceLoadBearing未提供。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-mine",
+      "displayName": "矿井口",
+      "entryModuleId": "mine01",
+      "sourceKind": "trace",
+      "sourceKey": "coal-town-yard",
+      "description": "",
+      "limitation": "煤镇采装场可支持矿口外观；井架倾倒/洞内风味等需改写且不实现内部。",
+      "requiresRevisedStory": true
+    },
+    {
+      "storyId": "EVS-shelter",
+      "displayName": "避难所铁门",
+      "entryModuleId": "shelter01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "核坑井盖不等于仍有人使用、换新锁的避难所。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-springcamp",
+      "displayName": "温泉营地",
+      "entryModuleId": "springcamp01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "大温泉存在，但无环形火塘/宿营事实。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-monument",
+      "displayName": "信号塔石碑",
+      "entryModuleId": "monument01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "中继站没有刻名石碑；另用失联中继站事件。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-bridge",
+      "displayName": "断桥",
+      "entryModuleId": "brg01",
+      "sourceKind": "hazard",
+      "sourceKey": "CollapsedBridge",
+      "description": "",
+      "limitation": "可绑定已保存断桥；现为折落桁架/桥板，不能照抄钢索悬枕木。",
+      "requiresRevisedStory": true
+    },
+    {
+      "storyId": "EVS-trackbreak",
+      "displayName": "断轨",
+      "entryModuleId": "trk01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "现有断轨由核坑、落石、崖口造成，不能宣称人为拆轨。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-tunnelcave",
+      "displayName": "隧道塌方",
+      "entryModuleId": "tnc01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "现有山口隧道完整；不能把露天落石绑定到隧道坍塌。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-tunnelfind",
+      "displayName": "隧道深处",
+      "entryModuleId": "tnf01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "无侧洞与脚手架事实；内部属于独立探险内容。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-icecave",
+      "displayName": "天然冰洞",
+      "entryModuleId": "ice01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "有露冰不代表天然冰洞。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-geocave",
+      "displayName": "地热洞",
+      "entryModuleId": "geo01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "有温泉不代表地热洞。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-bearcave",
+      "displayName": "熊的冬眠洞",
+      "entryModuleId": "ber01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "game资源不代表熊或洞穴；无动物/NPC实体实现。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-bunkerdoor",
+      "displayName": "避难所入口",
+      "entryModuleId": "bnk01",
+      "sourceKind": "unavailable",
+      "sourceKey": "",
+      "description": "",
+      "limitation": "无符合卡面的锈铁门入口；不要复用军事发射井冒充。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-loggingrelic",
+      "displayName": "林缘运材遗址",
+      "entryModuleId": "NOD-loggingrelic-find",
+      "sourceKind": "trace",
+      "sourceKey": "logging-sled",
+      "description": "覆雪的原木旁停着旧运材橇，绞盘已经生锈。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-relay",
+      "displayName": "失联中继站",
+      "entryModuleId": "NOD-relay-find",
+      "sourceKind": "trace",
+      "sourceKey": "silent-relay",
+      "description": "高地上的旧天线折断，站旁留着空电池柜。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-waiting",
+      "displayName": "风雪候车亭",
+      "entryModuleId": "NOD-waiting-find",
+      "sourceKind": "trace",
+      "sourceKey": "rail-shelter",
+      "description": "铁路旁留着无人候车亭，长凳和旧行李仍在。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-pump",
+      "displayName": "停摆取水泵房",
+      "entryModuleId": "NOD-pump-find",
+      "sourceKind": "trace",
+      "sourceKey": "water-intake",
+      "description": "缺顶泵房旁露出锈管，接水槽已经冻结。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-emptycart",
+      "displayName": "被搬空的弃车",
+      "entryModuleId": "NOD-emptycart-find",
+      "sourceKind": "trace",
+      "sourceKey": "abandoned-cart",
+      "description": "雪里留着损坏的货车架和空箱，货物早被搬走。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-shoreboat",
+      "displayName": "岸边废船",
+      "entryModuleId": "NOD-shoreboat-find",
+      "sourceKind": "trace",
+      "sourceKey": "stranded-boat",
+      "description": "岸上搁着旧渔船，破网架与空鱼箱留在一旁。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-buriedroof",
+      "displayName": "雪下的屋顶",
+      "entryModuleId": "NOD-buriedroof-find",
+      "sourceKind": "trace",
+      "sourceKey": "snow-buried-house",
+      "description": "坡脚雪堆里露出旧屋顶、烟囱与一截门框。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-freightend",
+      "displayName": "停用装卸台",
+      "entryModuleId": "NOD-freightend-find",
+      "sourceKind": "trace",
+      "sourceKey": "freight-terminus",
+      "description": "支线尽头的装卸台已经停用，缺顶棚下垂着旧吊链。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-coalyard",
+      "displayName": "煤镇采装场",
+      "entryModuleId": "NOD-coalyard-find",
+      "sourceKind": "trace",
+      "sourceKey": "coal-town-yard",
+      "description": "矿口、输送架和煤仓连着镇外装车线，设施尚在，库存不明。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-lookout",
+      "displayName": "林区旧瞭望塔",
+      "entryModuleId": "NOD-lookout-find",
+      "sourceKind": "trace",
+      "sourceKey": "forest-lookout",
+      "description": "林地高处留着缺顶观察台和断梯，旧索引板立在塔下。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-household",
+      "displayName": "荒野住户",
+      "entryModuleId": "NOD-household-find",
+      "sourceKind": "household",
+      "sourceKey": "",
+      "description": "荒野中的小屋仍有人居住。是否愿意接待、是否有物资，需要另行了解。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-hotspring",
+      "displayName": "未冻的温泉",
+      "entryModuleId": "NOD-hotspring-find",
+      "sourceKind": "spring",
+      "sourceKey": "",
+      "description": "大片冰雪间露出一片未冻的泉水，水面升着薄汽。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-nuclearruin",
+      "displayName": "核坑军址",
+      "entryModuleId": "NOD-nuclearruin-find",
+      "sourceKind": "impact",
+      "sourceKey": "",
+      "description": "旧军事设施与围网的残迹散在弹坑周围。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-rockfall",
+      "displayName": "落石断线",
+      "entryModuleId": "NOD-rockfall-find",
+      "sourceKind": "hazard",
+      "sourceKey": "Landslide",
+      "description": "落石压断了山地支线，断口两侧仍留着旧轨。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-cliffline",
+      "displayName": "崖口断线",
+      "entryModuleId": "NOD-cliffline-find",
+      "sourceKind": "hazard",
+      "sourceKey": "Cliff",
+      "description": "原运材线在崖口失去路基，旧线的去向留在断口两侧。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-nucleargap",
+      "displayName": "核坑断线",
+      "entryModuleId": "NOD-nucleargap-find",
+      "sourceKind": "hazard",
+      "sourceKey": "NuclearGap",
+      "description": "铁路在核坑边中断，远侧仍能辨认原来的线路。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    },
+    {
+      "storyId": "EVS-railrecord",
+      "displayName": "旧路况记录",
+      "entryModuleId": "NOD-railrecord-find",
+      "sourceKind": "report",
+      "sourceKey": "",
+      "description": "路旁留下铁路记录设施，里面的信息尚待核实。",
+      "limitation": "新增内容提案，尚无完整node/demand/settlement与卡面。",
+      "requiresRevisedStory": false
+    }
+  ]
+}

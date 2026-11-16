@@ -10,7 +10,10 @@ namespace Snowrail.ArtTools.Regions
 {
     [InitializeOnLoad] public static class ReportApproachRide
     {
-        const string Key="Snowrail.ReportApproachRide",Output="../../美术/地区远征-岔口查阅实跑";
+        const string Key="Snowrail.ReportApproachRide";
+        static bool Landslide=>SessionState.GetBool(Key+".landslide",false);
+        static bool Dispatch=>SessionState.GetBool(Key+".dispatch",false);
+        static string Output=>Landslide?"../../美术/地区远征-落石支线查阅":Dispatch?"../../美术/地区远征-核坑旧线去向":"../../美术/地区远征-岔口查阅实跑";
         static RegionAtlasJourney journey;static RegionAtlasView view;static AtlasReport report;
         static int stage,frame,decision,advances;static float near,end,previous;static double heartbeat;
         static readonly List<string> notes=new List<string>();
@@ -18,6 +21,8 @@ namespace Snowrail.ArtTools.Regions
         public static void Run()=>Start(false);
         public static void RunWithInterface()=>Start(true);
         public static void CaptureReading(){SessionState.SetBool(Key+".captureOnly",true);Start(true);}
+        public static void CaptureDispatch(){SessionState.SetBool(Key+".dispatch",true);CaptureReading();}
+        public static void CaptureLandslide(){SessionState.SetBool(Key+".landslide",true);CaptureReading();}
         static void Start(bool interfaceCapture){
             if(!Application.isBatchMode&&!interfaceCapture)throw new InvalidOperationException("仅供隔离短程检查。");
             if(interfaceCapture){var game=EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView"));game.Show();game.maximized=true;game.Focus();}
@@ -28,7 +33,7 @@ namespace Snowrail.ArtTools.Regions
         static void Setup(){
             var world=journey.world;var plan=world.Plan;view=Object.FindObjectOfType<RegionAtlasView>();
             if(world.persist)throw new InvalidDataException("不能使用用户存档。");
-            report=plan.reports.Single(r=>r.hazardEdgeId=="edge-9");
+            report=Landslide?plan.reports.Single(r=>r.hazardEdgeId=="edge-25"):Dispatch?plan.reports.Single(r=>r.dispatchCabinet):plan.reports.Single(r=>r.hazardEdgeId=="edge-9");
             var queue=new Queue<List<AtlasNetworkChoice>>();queue.Enqueue(new List<AtlasNetworkChoice>());
             var seen=new HashSet<string>();List<AtlasNetworkChoice> choices=null;
             while(queue.Count>0){var path=queue.Dequeue();var route=AtlasNetworkNavigation.Build(plan.railNetwork,path,world.profile.routeRules.stopBeforeGap);
@@ -50,7 +55,7 @@ namespace Snowrail.ArtTools.Regions
             try{
                 if(!journey){journey=Object.FindObjectOfType<RegionAtlasJourney>();if(!journey||!journey.Convoy){journey=null;return;}Setup();return;}
                 if(journey.world.Failure!=null)throw new InvalidDataException(journey.world.Failure);
-                if(EditorApplication.timeSinceStartup-heartbeat>180)throw new TimeoutException("短程没有继续前进。");
+                if(EditorApplication.timeSinceStartup-heartbeat>(Landslide?600:180))throw new TimeoutException("短程没有继续前进。");
                 float arc=journey.Convoy.Progress;if(arc>previous+.00001f){advances++;previous=arc;heartbeat=EditorApplication.timeSinceStartup;}
                 if(stage==0&&Time.frameCount>frame+12){
                     if(!journey.world.ReadyAt(journey.cars[0].position))return;
@@ -61,6 +66,7 @@ namespace Snowrail.ArtTools.Regions
                     Photo("02-行驶中轻提示");stage=2;
                 }else if(stage==2&&arc>=near){journey.TogglePause();frame=Time.frameCount;stage=3;
                 }else if(stage==3&&Time.frameCount>frame+4){
+                    if(Landslide&&(journey.world.Preparing||!journey.world.ReadyAt(journey.cars[0].position)))return;
                     if(journey.Convoy.enabled||journey.NearbyRouteRecord?.id!=report.id)throw new InvalidDataException("未在记录旁停车。");
                     CheckUnknown();Photo("03-停车可查阅");frame=Time.frameCount;stage=4;
                 }else if(stage==4&&Time.frameCount>frame+4){
@@ -70,6 +76,16 @@ namespace Snowrail.ArtTools.Regions
                     var d=journey.NetworkRoute.decisions[decision];int known=0;
                     for(int i=0;i<d.options.Length;i++)if(journey.ChoiceStatus(decision,i)=="已知前方阻断")known++;
                     if(known!=1||!journey.RecordMatchesDecision(decision,report))throw new InvalidDataException("路线状态或正文归属错误。");
+                    if(!journey.LastRouteRecord.Contains("驶入后需沿原轨退回。"))throw new InvalidDataException("记录缺少返程后果。 ");
+                    if(Landslide&&!journey.LastRouteRecord.Contains("林业镇方向"))throw new InvalidDataException("落石支线目的地方向缺失。");
+                    if(Dispatch){
+                        var text=journey.LastRouteRecord;
+                        if(!text.Contains("旧线站名：矿业镇 — 渔业村")||!AtlasNetworkNotes.Read(journey.world.Plan,memory).SequenceEqual(new[]{text}))
+                            throw new InvalidDataException("抄件站名或保存笔记不符。");
+                        var observed=JsonUtility.FromJson<AtlasJourneyMemory>(JsonUtility.ToJson(memory));
+                        observed.readNetworkReports.Clear();
+                        if(AtlasNetworkNotes.Read(journey.world.Plan,observed).Any(n=>n.Contains("旧线站名")))throw new InvalidDataException("仅观察断口时泄露了抄件。");
+                    }
                     Photo("04-查阅后单线记录");notes.Add(journey.LastRouteRecord);frame=Time.frameCount;stage=5;
                 }else if(stage==5&&Time.frameCount>frame+4){
                     if(SessionState.GetBool(Key+".captureOnly",false)){

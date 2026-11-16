@@ -47,7 +47,10 @@ namespace Snowrail.Map.Regions
         public AtlasCommodityTradeProfile commodityTrade;
         public AtlasMineSidingProfile mineSiding;
         public AtlasIceFishProfile iceFish;
+        public AtlasRockLayersProfile rockLayers;
         public AtlasLogHaulProfile logHaul;
+        public AtlasLogHaulProfile fishHaul;
+        public AtlasLogHaulProfile cityLogHaul;
         public AtlasShoreAccessProfile shoreAccess;
         public AtlasBankGrassProfile bankGrass;
         public AtlasTurnoutProfile turnouts;
@@ -87,7 +90,10 @@ namespace Snowrail.Map.Regions
         public void Validate()
         {
             if(discoveryOverlay)discoveryOverlay.Validate();
+            if(rockLayers)rockLayers.Validate();
             if(logHaul)logHaul.Validate();
+            if(fishHaul)fishHaul.Validate();
+            if(cityLogHaul)cityLogHaul.Validate();
             if(shoreAccess)shoreAccess.Validate();
             if(enableRailNetwork){
                 if(!networkLayout||!networkHazards||!networkMineSiding||!wildHouseholds)

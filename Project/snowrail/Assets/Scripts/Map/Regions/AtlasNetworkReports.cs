@@ -83,8 +83,21 @@ namespace Snowrail.Map.Regions
             var decision=new AtlasNetworkDecision{nodeId=report.junctionNodeId};
             var junction=plan.railNetwork.nodes.Single(n=>n.id==report.junctionNodeId);
             if(!plan.Coordinates(junction.position,out int region,out _,out _))throw new InvalidOperationException("路况记录对应岔口不在地图内。");
-            return plan.regions[region].name+" · "+report.source+"\n岔口"+AtlasNetworkNavigation.Direction(plan,decision,report.outgoingEdgeId)+
-                "\n记录注明："+Description(hazard.kind)+"。\n其余方向没有记录。";
+            string service=report.dispatchCabinet&&hazard.kind==AtlasNetworkHazardKind.NuclearGap?FormerService(plan,report,hazard.edgeId):"";
+            return plan.regions[region].name+" · "+report.source+service+"\n岔口"+AtlasNetworkNavigation.Direction(plan,decision,report.outgoingEdgeId)+
+                "\n记录注明："+Description(hazard.kind)+"。\n驶入后需沿原轨退回。\n其余方向没有记录。";
+        }
+        // The dispatch copy names its own pre-war service. An unknown or shared line has no invented destination.
+        static string FormerService(RegionAtlasPlan plan,AtlasReport report,string edgeId){
+            var net=plan.railNetwork;var edge=net.edges.Single(e=>e.id==edgeId);
+            var matches=(net.demands??Array.Empty<AtlasRailDemand>()).Where(d=>d.role==AtlasRailRole.Industrial&&
+                (d.fromSiteId==report.siteId||d.toSiteId==report.siteId)&&d.edgeIds!=null&&d.edgeIds.Contains(edgeId)&&
+                edge.demandIds!=null&&edge.demandIds.Contains(d.id)).Take(2).ToArray();
+            if(matches.Length!=1)return "";
+            var service=matches[0];var a=plan.sites.FirstOrDefault(s=>s.id==service.fromSiteId);
+            var b=plan.sites.FirstOrDefault(s=>s.id==service.toSiteId);
+            if(a==null||b==null||a==b||string.IsNullOrWhiteSpace(a.name)||string.IsNullOrWhiteSpace(b.name))return "";
+            return "\n旧线站名："+a.name+" — "+b.name;
         }
         public static bool Read(RegionAtlasWorld world,AtlasReport report){
             var hazard=CorridorHazard(world.Plan.railNetwork,report.junctionNodeId,report.outgoingEdgeId);
