@@ -57,6 +57,8 @@ namespace Snowrail.Events
 
         /// <summary>剧情 JSON 所在的 Resources 目录。</summary>
         public const string DefaultStoryFolder = StoryLibrary.DefaultResourceFolder;
+        public const string ExplorationStoryFolder = "EventData/Exploration";
+        public const string SandboxStoryFolder = "EventData/Sandbox";
 
         /// <summary>卡牌索引在 Resources 里的路径。</summary>
         public const string DefaultCardCatalogPath = CardCatalog.DefaultResourcePath;
@@ -172,7 +174,11 @@ namespace Snowrail.Events
             }
 
             // 载入全部剧情（校验有错的会整份丢弃，问题都记在 library.Errors 里）
-            _library = StoryLibrary.LoadFromResources(DefaultStoryFolder, _cards);
+            _library = StoryLibrary.LoadFromResources(DefaultStoryFolder, _cards, EventStorySource.Common, true);
+            _library.Merge(StoryLibrary.LoadFromResources(
+                ExplorationStoryFolder, _cards, EventStorySource.Exploration, false));
+            _library.Merge(StoryLibrary.LoadFromResources(
+                SandboxStoryFolder, _cards, EventStorySource.Sandbox, false));
 
             for (int i = 0; i < _library.Warnings.Count; i++)
                 Debug.LogWarning("[Events][剧情提示] " + _library.Warnings[i]);
@@ -446,7 +452,7 @@ namespace Snowrail.Events
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) return null;
 
-            return RollStories(sourceNodeId, snapshot, _library.Stories);
+            return RollStories(sourceNodeId, snapshot, StoriesFor(false));
         }
 
         /// <summary>
@@ -487,9 +493,10 @@ namespace Snowrail.Events
                 return null;
             }
 
+            var sandboxStories = StoriesFor(true);
             var loadedIds = new HashSet<string>();
-            for (int i = 0; i < _library.Stories.Count; i++)
-                loadedIds.Add(_library.Stories[i].StoryId);
+            for (int i = 0; i < sandboxStories.Count; i++)
+                loadedIds.Add(sandboxStories[i].StoryId);
 
             AtlasEventCandidateSnapshot mapSnapshot;
             string error;
@@ -525,9 +532,9 @@ namespace Snowrail.Events
             }
 
             var eligibleStories = new List<EventStory>();
-            for (int i = 0; i < _library.Stories.Count; i++)
+            for (int i = 0; i < sandboxStories.Count; i++)
             {
-                EventStory story = _library.Stories[i];
+                EventStory story = sandboxStories[i];
                 if (story != null && eligibleIds.Contains(story.StoryId)) eligibleStories.Add(story);
             }
 
@@ -560,6 +567,21 @@ namespace Snowrail.Events
                 return false;
             }
             return true;
+        }
+
+        private IReadOnlyList<EventStory> StoriesFor(bool sandbox)
+        {
+            EventStorySource specific = sandbox
+                ? EventStorySource.Sandbox
+                : EventStorySource.Exploration;
+            var result = new List<EventStory>();
+            for (int i = 0; i < _library.Stories.Count; i++)
+            {
+                EventStory story = _library.Stories[i];
+                if (story != null && (story.Source == EventStorySource.Common || story.Source == specific))
+                    result.Add(story);
+            }
+            return result;
         }
 
         private string RollStories(string sourceNodeId, EventWorldSnapshot snapshot,
@@ -600,7 +622,7 @@ namespace Snowrail.Events
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) { failed.Reason = "取不到世界状态（GameState 缺失）。"; return failed; }
 
-            return EventRoller.Roll(_library.Stories, snapshot, () => UnityEngine.Random.value);
+            return EventRoller.Roll(StoriesFor(false), snapshot, () => UnityEngine.Random.value);
         }
 
         private static float HitWeight(EventRollResult roll)
