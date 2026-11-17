@@ -39,6 +39,12 @@ namespace Snowrail.Player
         [Tooltip("實例化後的縮放。1 = 真實尺寸（沙盤路線是為小車設計的，可能會看起來很大）。")]
         public float trainScale = 1f;
 
+        [Tooltip("車廂長度的覆寫值（0 = 自動量測）。覺得車廂互相穿插就填實際長度，例如 3.19。")]
+        public float carLengthOverride = 0f;
+
+        [Tooltip("車廂之間額外留的空隙（公尺）。車距 = 車長 × 1.18 + 這個值。")]
+        public float carGapExtra = 0.35f;
+
         [Tooltip("關掉沙盤原本的佔位車廂（避免同一個位置有兩列車）。")]
         public bool hideSandboxCars = true;
 
@@ -256,7 +262,15 @@ namespace Snowrail.Player
             }
 
             cars = found.ToArray();
-            carSpacing = Mathf.Max(1f, MeasureCarLength(cars[0]) * 1.18f);
+            float measured = carLengthOverride > 0.1f ? carLengthOverride : MeasureCarLength(cars[0]);
+            if (measured < 2.5f)
+            {
+                Debug.LogWarning("[橋接] 量到的車長只有 " + measured.ToString("0.00") + " 公尺（不太對）：改用 3.19 公尺");
+                measured = 3.19f;
+            }
+            carSpacing = Mathf.Max(1f, measured * 1.18f + carGapExtra);
+            Debug.Log(string.Format("[橋接] 車長 {0:0.00} 公尺 → 車距 {1:0.00} 公尺（含額外 {2:0.00}）",
+                measured, carSpacing, carGapExtra));
 
             // 隱藏沙盤原本的車廂（不刪，之後想切回去還在）
             if (hideSandboxCars && journey.cars != null)
