@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-ember` | node | 卡面 `EVT-ember` | → `DMD-ember-respond` |
-| `DMD-ember-respond` | demand | 临时牌 `ACT-warm` / `ACT-dig` / `ACT-leave`；槽 0 动作卡（必填） | 烤火 → `NOD-ember-warm`（satiety -3）；扒炭 → `STL-ember-charcoal`（bodyTemp -2）；离开 → 结束；兜底 → 结束 |
+| `DMD-ember-respond` | demand | 临时牌 `ACT-warm` / `ACT-dig` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 烤火 → `NOD-ember-warm`（satiety -3）；扒炭 → `STL-ember-charcoal`（bodyTemp -2）；离开 → 结束；兜底 → 结束 |
 | `NOD-ember-warm` | node | 纯文字；进入时 bodyTemp +6、spirit +4 | → 结束 |
 | `STL-ember-charcoal` | settlement | 奖励 `ITM-charcoal` ×2（0~2） | → 结束 |
 

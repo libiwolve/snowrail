@@ -47,7 +47,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-monument` | node | 卡面 `EVT-monument` | → `DMD-monument-respond` |
-| `DMD-monument-respond` | demand | 临时牌 `ACT-read` / `ACT-rub` / `ACT-climb` / `ACT-leave`；槽 0 动作卡（必填） | 读碑 → `NOD-monument-names`（spirit +5）；拓印 → `STL-monument-rubbing`（spirit +5）；登塔 · 成功 `w2` → `STL-monument-signal`（health -5、bodyTemp -4、spirit +10）；登塔 · 失足 `w1` → `STL-monument-fall`（health -20、bodyTemp -4）；离开 → 结束；兜底 → 结束 |
+| `DMD-monument-respond` | demand | 临时牌 `ACT-read` / `ACT-rub` / `ACT-climb` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 读碑 → `NOD-monument-names`（spirit +5）；拓印 → `STL-monument-rubbing`（spirit +5）；登塔 · 成功 `w2` → `STL-monument-signal`（health -5、bodyTemp -4、spirit +10）；登塔 · 失足 `w1` → `STL-monument-fall`（health -20、bodyTemp -4）；离开 → 结束；兜底 → 结束 |
 | `NOD-monument-names` | node | 纯文字 | → 结束 |
 | `STL-monument-rubbing` | settlement | 奖励 `ITM-rubbing`（1~1） | → 结束 |
 | `STL-monument-signal` | settlement | 奖励 `ITM-map-fragment`、`ITM-scrap`（0~1） | → 结束 |

@@ -44,8 +44,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-warm",
+            "ACT-gather",
+            "ACT-enter",
+            "ACT-leave"
           ]
         }
       ],
@@ -175,8 +178,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-soak",
+            "ACT-gather",
+            "ACT-fill",
+            "ACT-back"
           ]
         }
       ],

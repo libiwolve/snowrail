@@ -83,15 +83,15 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-tunnelfind` | node | 卡面 `EVT-tunnelfind` | → `DMD-tunnelfind-enter` |
-| `DMD-tunnelfind-enter` | demand | 临时牌 `ACT-check` / `ACT-enter` / `ACT-leave`；槽 0 动作卡（必填） | 探头看 → `STL-tunnelfind-peek`（bodyTemp -1）；钻进去 → `NOD-tunnelfind-room1`（health -3）；离开 → 结束；兜底 → 结束 |
+| `DMD-tunnelfind-enter` | demand | 临时牌 `ACT-check` / `ACT-enter` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 探头看 → `STL-tunnelfind-peek`（bodyTemp -1）；钻进去 → `NOD-tunnelfind-room1`（health -3）；离开 → 结束；兜底 → 结束 |
 | `NOD-tunnelfind-room1` | node | 纯文字 | → `DMD-tunnelfind-room1` |
-| `DMD-tunnelfind-room1` | demand | 临时牌 `ACT-search` / `ACT-take` / `ACT-move`；槽 0 动作卡（必填） | 翻墙上的木板 → `NOD-tunnelfind-room2`（`story.key=1`、bodyTemp -2）；拿走工具 → `NOD-tunnelfind-room2`；直接往里走 → `NOD-tunnelfind-room2`；兜底 → 结束 |
+| `DMD-tunnelfind-room1` | demand | 临时牌 `ACT-search` / `ACT-take` / `ACT-move`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 翻墙上的木板 → `NOD-tunnelfind-room2`（`story.key=1`、bodyTemp -2）；拿走工具 → `NOD-tunnelfind-room2`；直接往里走 → `NOD-tunnelfind-room2`；兜底 → 结束 |
 | `NOD-tunnelfind-room2` | node | 纯文字 | → `DMD-tunnelfind-room2` |
-| `DMD-tunnelfind-room2` | demand | 临时牌 `ACT-call` / `ACT-steal` / `ACT-move`；槽 0 动作卡（必填） | 喊一声 → `NOD-tunnelfind-squatter`；翻他的包 → `NOD-tunnelfind-hatch`（spirit -8）；绕过去 → `NOD-tunnelfind-hatch`；兜底 → 结束 |
+| `DMD-tunnelfind-room2` | demand | 临时牌 `ACT-call` / `ACT-steal` / `ACT-move`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 喊一声 → `NOD-tunnelfind-squatter`；翻他的包 → `NOD-tunnelfind-hatch`（spirit -8）；绕过去 → `NOD-tunnelfind-hatch`；兜底 → 结束 |
 | `NOD-tunnelfind-squatter` | node | 纯文字；进入时 `story.trust=1` | → `DMD-tunnelfind-squatter` |
-| `DMD-tunnelfind-squatter` | demand | 临时牌 `ACT-talk` / `ACT-share` / `ACT-take` / `ACT-leave`；槽 0 动作卡（必填） | 说明来意 → `NOD-tunnelfind-hatch`（spirit +5）；分他一点食物（`slot0=="ACT-share" && "ITM-canned-food" in g.hand`）→ `NOD-tunnelfind-hatch`（`story.key=1`、spirit +8）；收下他的东西离开（`story.trust==1`）→ `STL-tunnelfind-gift`；离开 → 结束；兜底 → 结束 |
+| `DMD-tunnelfind-squatter` | demand | 临时牌 `ACT-talk` / `ACT-share` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 说明来意 → `NOD-tunnelfind-hatch`（spirit +5）；分他一点食物（`slot0=="ACT-share" && "ITM-canned-food" in g.hand`）→ `NOD-tunnelfind-hatch`（`story.key=1`、spirit +8）；收下他的东西离开（`story.trust==1`）→ `STL-tunnelfind-gift`；离开 → 结束；兜底 → 结束 |
 | `NOD-tunnelfind-hatch` | node | 纯文字 | → `DMD-tunnelfind-hatch` |
-| `DMD-tunnelfind-hatch` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-back`；槽 0 动作卡（必填）；槽 1 可选物品 `ITM-toolkit` | 用钥匙开（`slot0=="ACT-open" && story.key==1`）→ `STL-tunnelfind-cache-rich`；用工具撬（`slot0=="ACT-pry" && slot1=="ITM-toolkit"`）→ `STL-tunnelfind-cache-rich`（health -5）；硬撬 · 成功 `w2`（`slot0=="ACT-pry" && slot1!="ITM-toolkit"`）→ `STL-tunnelfind-cache`（health -5）；硬撬 · 支架塌 `w1`（同条件）→ `STL-tunnelfind-collapse`（health -25、bodyTemp -4）；退出去 → 结束；兜底 → 结束 |
+| `DMD-tunnelfind-hatch` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-toolkit` | 用钥匙开（`slot0=="ACT-open" && story.key==1`）→ `STL-tunnelfind-cache-rich`；用工具撬（`slot0=="ACT-pry" && slot1=="ITM-toolkit"`）→ `STL-tunnelfind-cache-rich`（health -5）；硬撬 · 成功 `w2`（`slot0=="ACT-pry" && slot1!="ITM-toolkit"`）→ `STL-tunnelfind-cache`（health -5）；硬撬 · 支架塌 `w1`（同条件）→ `STL-tunnelfind-collapse`（health -25、bodyTemp -4）；退出去 → 结束；兜底 → 结束 |
 | `STL-tunnelfind-peek` | settlement | 奖励 `ITM-scrap`、`ITM-cloth`（0~1） | → 结束 |
 | `STL-tunnelfind-cache-rich` | settlement | 奖励 `ITM-toolkit`、`ITM-medkit`、`ITM-fuel`、`ITM-map-fragment`（0~2） | → 结束 |
 | `STL-tunnelfind-cache` | settlement | 奖励 `ITM-scrap`、`ITM-cloth`、`ITM-canned-food`（0~2） | → 结束 |

@@ -68,11 +68,11 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-icecave` | node | 卡面 `EVT-icecave` | → `DMD-icecave-enter` |
-| `DMD-icecave-enter` | demand | 临时牌 `ACT-chip` / `ACT-enter` / `ACT-leave`；槽 0 动作卡（必填） | 凿冰 → `STL-icecave-ice`（bodyTemp -2）；进去 → `NOD-icecave-hall`；离开 → 结束；兜底 → 结束 |
+| `DMD-icecave-enter` | demand | 临时牌 `ACT-chip` / `ACT-enter` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿冰 → `STL-icecave-ice`（bodyTemp -2）；进去 → `NOD-icecave-hall`；离开 → 结束；兜底 → 结束 |
 | `NOD-icecave-hall` | node | 纯文字 | → `DMD-icecave-hall` |
-| `DMD-icecave-hall` | demand | 临时牌 `ACT-chip` / `ACT-enter` / `ACT-carve` / `ACT-back`；槽 0 动作卡（必填） | 凿墙上的蓝冰 → `NOD-icecave-frozen`（`story.chipped=1`、bodyTemp -3）；继续深入 · 成功 `w2` → `NOD-icecave-frozen`；继续深入 · 冰面裂开 `w1` → `STL-icecave-fall`（health -15、bodyTemp -6）；凿冰块 → `STL-icecave-ice`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
+| `DMD-icecave-hall` | demand | 临时牌 `ACT-chip` / `ACT-enter` / `ACT-carve` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿墙上的蓝冰 → `NOD-icecave-frozen`（`story.chipped=1`、bodyTemp -3）；继续深入 · 成功 `w2` → `NOD-icecave-frozen`；继续深入 · 冰面裂开 `w1` → `STL-icecave-fall`（health -15、bodyTemp -6）；凿冰块 → `STL-icecave-ice`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
 | `NOD-icecave-frozen` | node | 纯文字 | → `DMD-icecave-frozen` |
-| `DMD-icecave-frozen` | demand | 临时牌 `ACT-chip` / `ACT-take` / `ACT-enter` / `ACT-back`；槽 0 动作卡（必填） | 凿开背包 · 成功 `w2` → `STL-icecave-frozen-loot`（health -6、bodyTemp -4）；凿开背包 · 裂开 `w1` → `STL-icecave-fall`（health -10、bodyTemp -4）；只拿露出来的 → `STL-icecave-cache`；钻进蓝光缝（`slot0=="ACT-enter" && story.chipped==1`）→ `STL-icecave-blue`（health -5、bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
+| `DMD-icecave-frozen` | demand | 临时牌 `ACT-chip` / `ACT-take` / `ACT-enter` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿开背包 · 成功 `w2` → `STL-icecave-frozen-loot`（health -6、bodyTemp -4）；凿开背包 · 裂开 `w1` → `STL-icecave-fall`（health -10、bodyTemp -4）；只拿露出来的 → `STL-icecave-cache`；钻进蓝光缝（`slot0=="ACT-enter" && story.chipped==1`）→ `STL-icecave-blue`（health -5、bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
 | `STL-icecave-ice` | settlement | 奖励 `ITM-ice` ×2（0~2） | → 结束 |
 | `STL-icecave-cache` | settlement | 奖励 `ITM-scrap`、`ITM-cloth`、`ITM-canned-food`（0~2） | → 结束 |
 | `STL-icecave-frozen-loot` | settlement | 奖励 `ITM-medkit`、`ITM-map-fragment`、`ITM-scrap`、`ITM-cloth`（0~2） | → 结束 |

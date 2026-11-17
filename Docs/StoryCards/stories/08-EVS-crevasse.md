@@ -55,9 +55,9 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-crevasse` | node | 卡面 `EVT-crevasse` | → `DMD-crevasse-cross` |
-| `DMD-crevasse-cross` | demand | 临时牌 `ACT-check` / `ACT-jump` / `ACT-leave`；槽 0 动作卡（必填）；槽 1 可选物品 `ITM-rope` | 跳 + 绳（`slot0=="ACT-jump" && slot1=="ITM-rope"`）→ `NOD-crevasse-far`；探路 → `NOD-crevasse-far`（satiety -4、bodyTemp -2）；跳 · 成功 `w2`（`slot0=="ACT-jump" && slot1!="ITM-rope" && char.health>=40`）→ `NOD-crevasse-far`；跳 · 失足 `w1`（同条件）→ `STL-crevasse-fall`（health -20、bodyTemp -6）；带伤硬跳 `w1`（`slot0=="ACT-jump" && slot1!="ITM-rope" && char.health<40`）→ `STL-crevasse-fall`（health -25、bodyTemp -6）；绕开 → 结束；兜底 → 结束 |
+| `DMD-crevasse-cross` | demand | 临时牌 `ACT-check` / `ACT-jump` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 跳 + 绳（`slot0=="ACT-jump" && slot1=="ITM-rope"`）→ `NOD-crevasse-far`；探路 → `NOD-crevasse-far`（satiety -4、bodyTemp -2）；跳 · 成功 `w2`（`slot0=="ACT-jump" && slot1!="ITM-rope" && char.health>=40`）→ `NOD-crevasse-far`；跳 · 失足 `w1`（同条件）→ `STL-crevasse-fall`（health -20、bodyTemp -6）；带伤硬跳 `w1`（`slot0=="ACT-jump" && slot1!="ITM-rope" && char.health<40`）→ `STL-crevasse-fall`（health -25、bodyTemp -6）；绕开 → 结束；兜底 → 结束 |
 | `NOD-crevasse-far` | node | 纯文字 | → `DMD-crevasse-ledge` |
-| `DMD-crevasse-ledge` | demand | 临时牌 `ACT-climb` / `ACT-haul` / `ACT-take` / `ACT-leave`；槽 0 动作卡（必填）；槽 1 可选物品 `ITM-rope` | 爬下去 · 成功 `w2` → `STL-crevasse-ledge-loot`（health -10、bodyTemp -4）；爬下去 · 失足 `w1` → `STL-crevasse-fall`（health -15、bodyTemp -4）；用绳拽上来（`slot0=="ACT-haul" && slot1=="ITM-rope"`）→ `STL-crevasse-ledge-loot`（satiety -4）；只拿手边的 → `STL-crevasse-cache`；离开 → 结束；兜底 → 结束 |
+| `DMD-crevasse-ledge` | demand | 临时牌 `ACT-climb` / `ACT-haul` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 爬下去 · 成功 `w2` → `STL-crevasse-ledge-loot`（health -10、bodyTemp -4）；爬下去 · 失足 `w1` → `STL-crevasse-fall`（health -15、bodyTemp -4）；用绳拽上来（`slot0=="ACT-haul" && slot1=="ITM-rope"`）→ `STL-crevasse-ledge-loot`（satiety -4）；只拿手边的 → `STL-crevasse-cache`；离开 → 结束；兜底 → 结束 |
 | `STL-crevasse-cache` | settlement | 奖励 `ITM-scrap`、`ITM-cloth`（0~2） | → 结束 |
 | `STL-crevasse-ledge-loot` | settlement | 奖励 `ITM-medkit`、`ITM-rope`、`ITM-scrap`（0~2） | → 结束 |
 | `STL-crevasse-fall` | settlement | 惩罚 `EFT-frostbite`（1~1） | → 结束 |

@@ -45,8 +45,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-read",
+            "ACT-repair",
+            "ACT-dig",
+            "ACT-leave"
           ]
         }
       ],

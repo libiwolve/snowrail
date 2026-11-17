@@ -46,8 +46,10 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-chip",
+            "ACT-enter",
+            "ACT-leave"
           ]
         }
       ],
@@ -106,8 +108,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-chip",
+            "ACT-enter",
+            "ACT-carve",
+            "ACT-back"
           ]
         }
       ],
@@ -201,8 +206,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-chip",
+            "ACT-take",
+            "ACT-enter",
+            "ACT-back"
           ]
         }
       ],

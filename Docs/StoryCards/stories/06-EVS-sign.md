@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-sign` | node | 卡面 `EVT-sign` | → `DMD-sign-respond` |
-| `DMD-sign-respond` | demand | 临时牌 `ACT-read` / `ACT-pry` / `ACT-leave`；槽 0 动作卡（必填） | 读路牌 → `NOD-sign-read`（spirit +3）；拆牌子 → `STL-sign-plate`（bodyTemp -1）；离开 → 结束；兜底 → 结束 |
+| `DMD-sign-respond` | demand | 临时牌 `ACT-read` / `ACT-pry` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 读路牌 → `NOD-sign-read`（spirit +3）；拆牌子 → `STL-sign-plate`（bodyTemp -1）；离开 → 结束；兜底 → 结束 |
 | `NOD-sign-read` | node | 纯文字 | → 结束 |
 | `STL-sign-plate` | settlement | 奖励 `ITM-scrap` ×2（0~2） | → 结束 |
 

@@ -185,6 +185,11 @@ EventStory（剧情）
 
 两者都不写 = 任意手牌。
 
+> ⚠️ **强制槽（`optional:false`）只能收本模块的临时牌**：
+> 把 `acceptsCardIds` 写成该模块的 `tempCards`，不要用宽泛的
+> `acceptsKinds:["Action"]`。否则玩家可能放一张非临时行动牌，所有具名出口
+> 都不成立（虽然有 fallback，但等于白放）。可选槽仍可收物品。
+
 > ✅ **模块级临时牌已支持**（D1，`3f32e1f`）：`demand` 写 `tempCards` 就插这一批，
 > **不写就没有任何临时牌**（全局 `ResponseActionCards` 池已删掉，不再有隐式兜底）。
 > 没写的 `demand` 在 `载入并校验全部剧情` 里会报 Warning。

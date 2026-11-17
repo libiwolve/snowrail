@@ -59,10 +59,10 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-geocave` | node | 卡面 `EVT-geocave` | → `DMD-geocave-respond` |
-| `DMD-geocave-respond` | demand | 临时牌 `ACT-warm` / `ACT-gather` / `ACT-enter` / `ACT-leave`；槽 0 动作卡（必填） | 洞口取暖 → `NOD-geocave-warm`（health -2）；采硫磺 → `STL-geocave-sulfur`（health -6、bodyTemp +2）；深入 · 成功 `w2` → `NOD-geocave-pool`（health -4、bodyTemp +6）；深入 · 毒气 `w1` → `STL-geocave-gas`（health -15、spirit -4）；离开 → 结束；兜底 → 结束 |
+| `DMD-geocave-respond` | demand | 临时牌 `ACT-warm` / `ACT-gather` / `ACT-enter` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 洞口取暖 → `NOD-geocave-warm`（health -2）；采硫磺 → `STL-geocave-sulfur`（health -6、bodyTemp +2）；深入 · 成功 `w2` → `NOD-geocave-pool`（health -4、bodyTemp +6）；深入 · 毒气 `w1` → `STL-geocave-gas`（health -15、spirit -4）；离开 → 结束；兜底 → 结束 |
 | `NOD-geocave-warm` | node | 纯文字；进入时 bodyTemp +8、spirit +4 | → 结束 |
 | `NOD-geocave-pool` | node | 纯文字 | → `DMD-geocave-pool` |
-| `DMD-geocave-pool` | demand | 临时牌 `ACT-soak` / `ACT-gather` / `ACT-fill` / `ACT-back`；槽 0 动作卡（必填） | 泡池子 → `STL-geocave-spring`（bodyTemp +8、spirit +6、health -4）；再采硫磺 → `STL-geocave-sulfur`（health -6、bodyTemp +2）；灌水 → `STL-geocave-water`（bodyTemp +2）；退出去 → 结束；兜底 → 结束 |
+| `DMD-geocave-pool` | demand | 临时牌 `ACT-soak` / `ACT-gather` / `ACT-fill` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 泡池子 → `STL-geocave-spring`（bodyTemp +8、spirit +6、health -4）；再采硫磺 → `STL-geocave-sulfur`（health -6、bodyTemp +2）；灌水 → `STL-geocave-water`（bodyTemp +2）；退出去 → 结束；兜底 → 结束 |
 | `STL-geocave-sulfur` | settlement | 奖励 `ITM-sulfur` ×2（0~2） | → 结束 |
 | `STL-geocave-spring` | settlement | 奖励 `ITM-sulfur`、`ITM-medkit`（0~1） | → 结束 |
 | `STL-geocave-water` | settlement | 奖励 `ITM-water` ×2（0~2） | → 结束 |

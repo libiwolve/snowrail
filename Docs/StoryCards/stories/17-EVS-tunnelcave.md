@@ -54,9 +54,9 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-tunnelcave` | node | 卡面 `EVT-tunnelcave` | → `DMD-tunnelcave-clear` |
-| `DMD-tunnelcave-clear` | demand | 临时牌 `ACT-dig` / `ACT-squeeze` / `ACT-detour` / `ACT-leave`；槽 0 动作卡（必填）；槽 1 可选物品 `ITM-toolkit` | 用工具挖（`slot0=="ACT-dig" && slot1=="ITM-toolkit"`）→ `NOD-tunnelcave-through`（satiety -4）；徒手挖（`slot0=="ACT-dig" && slot1!="ITM-toolkit"`）→ `NOD-tunnelcave-through`（satiety -10、bodyTemp -3）；钻缝 · 成功 `w2` → `NOD-tunnelcave-through`（health -5、bodyTemp -2）；钻缝 · 卡住 `w1` → `STL-tunnelcave-stuck`（health -15、bodyTemp -3）；绕行 → 结束（bodyTemp -4、satiety -6）；离开 → 结束；兜底 → 结束 |
+| `DMD-tunnelcave-clear` | demand | 临时牌 `ACT-dig` / `ACT-squeeze` / `ACT-detour` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-toolkit` | 用工具挖（`slot0=="ACT-dig" && slot1=="ITM-toolkit"`）→ `NOD-tunnelcave-through`（satiety -4）；徒手挖（`slot0=="ACT-dig" && slot1!="ITM-toolkit"`）→ `NOD-tunnelcave-through`（satiety -10、bodyTemp -3）；钻缝 · 成功 `w2` → `NOD-tunnelcave-through`（health -5、bodyTemp -2）；钻缝 · 卡住 `w1` → `STL-tunnelcave-stuck`（health -15、bodyTemp -3）；绕行 → 结束（bodyTemp -4、satiety -6）；离开 → 结束；兜底 → 结束 |
 | `NOD-tunnelcave-through` | node | 纯文字 | → `DMD-tunnelcave-room` |
-| `DMD-tunnelcave-room` | demand | 临时牌 `ACT-take` / `ACT-pry` / `ACT-back`；槽 0 动作卡（必填） | 拿架上的 → `STL-tunnelcave-cache`；撬工具柜 · 成功 `w2` → `STL-tunnelcave-locker`；撬工具柜 · 划伤 `w1` → `STL-tunnelcave-cache`（health -8）；退出去 → 结束；兜底 → 结束 |
+| `DMD-tunnelcave-room` | demand | 临时牌 `ACT-take` / `ACT-pry` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 拿架上的 → `STL-tunnelcave-cache`；撬工具柜 · 成功 `w2` → `STL-tunnelcave-locker`；撬工具柜 · 划伤 `w1` → `STL-tunnelcave-cache`（health -8）；退出去 → 结束；兜底 → 结束 |
 | `STL-tunnelcave-cache` | settlement | 奖励 `ITM-lantern`、`ITM-fuel`、`ITM-scrap`（0~2） | → 结束 |
 | `STL-tunnelcave-locker` | settlement | 奖励 `ITM-toolkit`、`ITM-medkit`、`ITM-fuel`、`ITM-scrap`（0~2） | → 结束 |
 | `STL-tunnelcave-stuck` | settlement | 惩罚 `EFT-wound`（1~1） | → 结束 |

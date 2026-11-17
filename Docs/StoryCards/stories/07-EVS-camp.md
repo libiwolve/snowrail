@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-camp` | node | 卡面 `EVT-camp` | → `DMD-camp-respond` |
-| `DMD-camp-respond` | demand | 临时牌 `ACT-search` / `ACT-rest` / `ACT-leave`；槽 0 动作卡（必填） | 搜刮 → `STL-camp-loot`；歇脚 → `NOD-camp-rest`（satiety -6、hydration -6）；离开 → 结束；兜底 → 结束 |
+| `DMD-camp-respond` | demand | 临时牌 `ACT-search` / `ACT-rest` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 搜刮 → `STL-camp-loot`；歇脚 → `NOD-camp-rest`（satiety -6、hydration -6）；离开 → 结束；兜底 → 结束 |
 | `NOD-camp-rest` | node | 纯文字；进入时 bodyTemp +5、spirit +5；若手上有 `ITM-firewood` 再 +4 bodyTemp | → 结束 |
 | `STL-camp-loot` | settlement | 奖励 `ITM-cloth`、`ITM-canned-food`、`ITM-firewood`（0~2） | → 结束 |
 

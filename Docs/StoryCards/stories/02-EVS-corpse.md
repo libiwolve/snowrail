@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-corpse` | node | 卡面 `EVT-corpse` | → `DMD-corpse-respond` |
-| `DMD-corpse-respond` | demand | 临时牌 `ACT-search` / `ACT-bury` / `ACT-leave`；槽 0 动作卡（必填） | 搜身 → `STL-corpse-take`（spirit -8）；掩埋 → `NOD-corpse-bury`（bodyTemp -3、spirit +10）；离开 → 结束；兜底 → 结束 |
+| `DMD-corpse-respond` | demand | 临时牌 `ACT-search` / `ACT-bury` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 搜身 → `STL-corpse-take`（spirit -8）；掩埋 → `NOD-corpse-bury`（bodyTemp -3、spirit +10）；离开 → 结束；兜底 → 结束 |
 | `STL-corpse-take` | settlement | 奖励 `ITM-canned-food`、`ITM-warmcoat`、`ITM-cloth`（0~2） | → 结束 |
 | `NOD-corpse-bury` | node | 纯文字 | → 结束 |
 

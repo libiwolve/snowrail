@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-shelter` | node | 卡面 `EVT-shelter` | → `DMD-shelter-respond` |
-| `DMD-shelter-respond` | demand | 临时牌 `ACT-knock` / `ACT-pry` / `ACT-leave`；槽 0 动作卡（必填） | 敲门 → `STL-shelter-gift`（spirit +4）；撬锁 → `STL-shelter-breach`（health -10、spirit -6）；离开 → 结束；兜底 → 结束 |
+| `DMD-shelter-respond` | demand | 临时牌 `ACT-knock` / `ACT-pry` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 敲门 → `STL-shelter-gift`（spirit +4）；撬锁 → `STL-shelter-breach`（health -10、spirit -6）；离开 → 结束；兜底 → 结束 |
 | `STL-shelter-gift` | settlement | 奖励 `ITM-canned-food`、`ITM-medkit`（0~1） | → 结束 |
 | `STL-shelter-breach` | settlement | 奖励 `ITM-canned-food`、`ITM-cloth`、`ITM-fuel`（0~2）；惩罚 `EFT-wound`（1~1） | → 结束 |
 

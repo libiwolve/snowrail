@@ -44,8 +44,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-dig",
+            "ACT-squeeze",
+            "ACT-detour",
+            "ACT-leave"
           ]
         },
         {
@@ -176,8 +179,10 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-take",
+            "ACT-pry",
+            "ACT-back"
           ]
         }
       ],

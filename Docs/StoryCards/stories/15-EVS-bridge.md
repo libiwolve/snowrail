@@ -70,11 +70,11 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-bridge` | node | 卡面 `EVT-bridge` | → `DMD-bridge-cross` |
-| `DMD-bridge-cross` | demand | 临时牌 `ACT-balance` / `ACT-descend` / `ACT-detour` / `ACT-leave`；槽 0 动作卡（必填）；槽 1 可选物品 `ITM-rope` | 扶索 + 绳（`slot0=="ACT-balance" && slot1=="ITM-rope"`）→ `NOD-bridge-far`；扶索 · 成功 `w2`（`slot0=="ACT-balance" && slot1!="ITM-rope"`）→ `NOD-bridge-far`；扶索 · 失足 `w1`（同条件）→ `STL-bridge-fall`（health -25、bodyTemp -6）；下桥底 → `NOD-bridge-under`（health -5、bodyTemp -2）；绕路 → `NOD-bridge-far`（bodyTemp -3、satiety -5）；离开 → 结束；兜底 → 结束 |
+| `DMD-bridge-cross` | demand | 临时牌 `ACT-balance` / `ACT-descend` / `ACT-detour` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 扶索 + 绳（`slot0=="ACT-balance" && slot1=="ITM-rope"`）→ `NOD-bridge-far`；扶索 · 成功 `w2`（`slot0=="ACT-balance" && slot1!="ITM-rope"`）→ `NOD-bridge-far`；扶索 · 失足 `w1`（同条件）→ `STL-bridge-fall`（health -25、bodyTemp -6）；下桥底 → `NOD-bridge-under`（health -5、bodyTemp -2）；绕路 → `NOD-bridge-far`（bodyTemp -3、satiety -5）；离开 → 结束；兜底 → 结束 |
 | `NOD-bridge-far` | node | 纯文字 | → `DMD-bridge-shed` |
-| `DMD-bridge-shed` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-take` / `ACT-leave`；槽 0 动作卡（必填） | 用幸存者的方法开棚（`slot0=="ACT-open" && story.helped==1`）→ `STL-bridge-cache-rich`；撬棚 · 成功 `w2`（`slot0=="ACT-pry"`）→ `STL-bridge-cache`；撬棚 · 塌了 `w1`（同条件）→ `STL-bridge-shed-collapse`（health -10）；只拿门口的 → `STL-bridge-cache`；离开 → 结束；兜底 → 结束 |
+| `DMD-bridge-shed` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 用幸存者的方法开棚（`slot0=="ACT-open" && story.helped==1`）→ `STL-bridge-cache-rich`；撬棚 · 成功 `w2`（`slot0=="ACT-pry"`）→ `STL-bridge-cache`；撬棚 · 塌了 `w1`（同条件）→ `STL-bridge-shed-collapse`（health -10）；只拿门口的 → `STL-bridge-cache`；离开 → 结束；兜底 → 结束 |
 | `NOD-bridge-under` | node | 纯文字 | → `DMD-bridge-under` |
-| `DMD-bridge-under` | demand | 临时牌 `ACT-help` / `ACT-take` / `ACT-search` / `ACT-leave`；槽 0 动作卡（必填） | 帮幸存者 → `NOD-bridge-far`（health -8、bodyTemp -4、spirit +8、`story.helped=1`）；拿他的包 → `STL-bridge-under-loot`（spirit -8）；只捡散落的 → `STL-bridge-under-loot`；离开 → 结束；兜底 → 结束 |
+| `DMD-bridge-under` | demand | 临时牌 `ACT-help` / `ACT-take` / `ACT-search` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 帮幸存者 → `NOD-bridge-far`（health -8、bodyTemp -4、spirit +8、`story.helped=1`）；拿他的包 → `STL-bridge-under-loot`（spirit -8）；只捡散落的 → `STL-bridge-under-loot`；离开 → 结束；兜底 → 结束 |
 | `STL-bridge-cache-rich` | settlement | 奖励 `ITM-toolkit`、`ITM-medkit`、`ITM-fuel`、`ITM-scrap`（0~2） | → 结束 |
 | `STL-bridge-cache` | settlement | 奖励 `ITM-scrap`、`ITM-canned-food`、`ITM-fuel`（0~2） | → 结束 |
 | `STL-bridge-under-loot` | settlement | 奖励 `ITM-rope`、`ITM-scrap`（0~2） | → 结束 |

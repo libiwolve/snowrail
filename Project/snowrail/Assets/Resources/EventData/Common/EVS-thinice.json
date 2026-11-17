@@ -43,8 +43,10 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-sneak",
+            "ACT-run",
+            "ACT-leave"
           ]
         },
         {
@@ -143,8 +145,11 @@
           "index": 0,
           "label": "动作卡",
           "optional": false,
-          "acceptsKinds": [
-            "Action"
+          "acceptsCardIds": [
+            "ACT-chip",
+            "ACT-search",
+            "ACT-take",
+            "ACT-leave"
           ]
         }
       ],

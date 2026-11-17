@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-trackbreak` | node | 卡面 `EVT-trackbreak` | → `DMD-trackbreak-investigate` |
-| `DMD-trackbreak-investigate` | demand | 临时牌 `ACT-check` / `ACT-follow` / `ACT-leave`；槽 0 动作卡（必填） | 检查断口 → `STL-trackbreak-spike`（spirit +3）；沿轨搜寻 → `STL-trackbreak-cache`（satiety -5、bodyTemp -2）；离开 → 结束；兜底 → 结束 |
+| `DMD-trackbreak-investigate` | demand | 临时牌 `ACT-check` / `ACT-follow` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 检查断口 → `STL-trackbreak-spike`（spirit +3）；沿轨搜寻 → `STL-trackbreak-cache`（satiety -5、bodyTemp -2）；离开 → 结束；兜底 → 结束 |
 | `STL-trackbreak-spike` | settlement | 奖励 `ITM-spike`（1~1） | → 结束 |
 | `STL-trackbreak-cache` | settlement | 奖励 `ITM-scrap`、`ITM-toolkit`、`ITM-spike`（0~2） | → 结束 |
 

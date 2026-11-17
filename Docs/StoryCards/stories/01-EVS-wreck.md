@@ -61,10 +61,10 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-wreck` | node | 卡面 `EVT-wreck` | → `DMD-wreck-approach` |
-| `DMD-wreck-approach` | demand | 临时牌 `ACT-pry` / `ACT-force` / `ACT-leave`；槽 0 动作卡（必填） | 撬开 → `NOD-wreck-inside`（`story.forced=0`）；硬掰 → `NOD-wreck-inside`（health -6、`story.forced=1`）；离开 → 结束；兜底 → 结束 |
+| `DMD-wreck-approach` | demand | 临时牌 `ACT-pry` / `ACT-force` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 撬开 → `NOD-wreck-inside`（`story.forced=0`）；硬掰 → `NOD-wreck-inside`（health -6、`story.forced=1`）；离开 → 结束；兜底 → 结束 |
 | `NOD-wreck-inside` | node | 纯文字 | → `DMD-wreck-box` |
-| `DMD-wreck-box` | demand | 临时牌 `ACT-pry` / `ACT-force` / `ACT-skip`；槽 0 动作卡（必填） | 撬箱子 → `DMD-wreck-search`（`story.box=1`、health -4、bodyTemp -2）；砸箱子 → `DMD-wreck-search`（`story.box=2`、health -8）；先搜货架 → `DMD-wreck-search`（`story.box=0`）；兜底 → 结束 |
-| `DMD-wreck-search` | demand | 临时牌 `ACT-take` / `ACT-strip` / `ACT-back`；槽 0 动作卡（必填） | 搜物资且 `story.box==1` → `STL-wreck-box`；搜物资且 `story.box==2` → `STL-wreck-damaged`；搜物资且 `story.box==0 && story.forced==0` → `STL-wreck-good`；搜物资且 `story.box==0 && story.forced==1` → `STL-wreck-damaged`；拆零件 → `STL-wreck-scrap`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
+| `DMD-wreck-box` | demand | 临时牌 `ACT-pry` / `ACT-force` / `ACT-skip`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 撬箱子 → `DMD-wreck-search`（`story.box=1`、health -4、bodyTemp -2）；砸箱子 → `DMD-wreck-search`（`story.box=2`、health -8）；先搜货架 → `DMD-wreck-search`（`story.box=0`）；兜底 → 结束 |
+| `DMD-wreck-search` | demand | 临时牌 `ACT-take` / `ACT-strip` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 搜物资且 `story.box==1` → `STL-wreck-box`；搜物资且 `story.box==2` → `STL-wreck-damaged`；搜物资且 `story.box==0 && story.forced==0` → `STL-wreck-good`；搜物资且 `story.box==0 && story.forced==1` → `STL-wreck-damaged`；拆零件 → `STL-wreck-scrap`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
 | `STL-wreck-good` | settlement | 奖励 `ITM-canned-food`、`ITM-cloth`、`ITM-fuel`、`ITM-scrap`（0~2） | → 结束 |
 | `STL-wreck-damaged` | settlement | 奖励 `ITM-cloth`、`ITM-scrap`（0~1） | → 结束 |
 | `STL-wreck-scrap` | settlement | 奖励 `ITM-scrap` ×2、`ITM-cloth`（0~2） | → 结束 |

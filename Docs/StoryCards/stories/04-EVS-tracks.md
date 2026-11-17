@@ -39,7 +39,7 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-tracks` | node | 卡面 `EVT-tracks` | → `DMD-tracks-follow` |
-| `DMD-tracks-follow` | demand | 临时牌 `ACT-chase` / `ACT-follow` / `ACT-leave`；槽 0 动作卡（必填） | 快追 → `STL-tracks-full`（satiety -6、bodyTemp -2）；慢跟 → `STL-tracks-partial`（bodyTemp -1）；返回 → 结束；兜底 → 结束 |
+| `DMD-tracks-follow` | demand | 临时牌 `ACT-chase` / `ACT-follow` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 快追 → `STL-tracks-full`（satiety -6、bodyTemp -2）；慢跟 → `STL-tracks-partial`（bodyTemp -1）；返回 → 结束；兜底 → 结束 |
 | `STL-tracks-full` | settlement | 奖励 `ITM-scrap`、`ITM-canned-food`、`ITM-rope`（0~2） | → 结束 |
 | `STL-tracks-partial` | settlement | 奖励 `ITM-canned-food`、`ITM-cloth`（0~1） | → 结束 |
 

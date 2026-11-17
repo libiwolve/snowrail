@@ -86,15 +86,15 @@ flowchart TD
 | 模块 | 类型 | 内容 | 出口 / 效果 |
 |---|---|---|---|
 | `NOD-bunkerdoor` | node | 卡面 `EVT-bunkerdoor` | → `DMD-bunkerdoor-open` |
-| `DMD-bunkerdoor-open` | demand | 临时牌 `ACT-turn` / `ACT-pry` / `ACT-leave`；槽 0 动作卡（必填） | 转开转盘 → `NOD-bunkerdoor-foyer`（health -5）；撬门 · 成功 `w2` → `NOD-bunkerdoor-foyer`（health -8）；撬门 · 撬断 `w1` → `STL-bunkerdoor-broken`（health -15）；离开 → 结束；兜底 → 结束 |
+| `DMD-bunkerdoor-open` | demand | 临时牌 `ACT-turn` / `ACT-pry` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 转开转盘 → `NOD-bunkerdoor-foyer`（health -5）；撬门 · 成功 `w2` → `NOD-bunkerdoor-foyer`（health -8）；撬门 · 撬断 `w1` → `STL-bunkerdoor-broken`（health -15）；离开 → 结束；兜底 → 结束 |
 | `NOD-bunkerdoor-foyer` | node | 纯文字 | → `DMD-bunkerdoor-foyer` |
-| `DMD-bunkerdoor-foyer` | demand | 临时牌 `ACT-search` / `ACT-enter` / `ACT-move`；槽 0 动作卡（必填） | 搜门厅 → `STL-bunkerdoor-supplies`；去发电机房 → `NOD-bunkerdoor-generator`；往里走 → `NOD-bunkerdoor-dorm`（`story.power=0`）；兜底 → 结束 |
+| `DMD-bunkerdoor-foyer` | demand | 临时牌 `ACT-search` / `ACT-enter` / `ACT-move`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 搜门厅 → `STL-bunkerdoor-supplies`；去发电机房 → `NOD-bunkerdoor-generator`；往里走 → `NOD-bunkerdoor-dorm`（`story.power=0`）；兜底 → 结束 |
 | `NOD-bunkerdoor-generator` | node | 纯文字 | → `DMD-bunkerdoor-generator` |
-| `DMD-bunkerdoor-generator` | demand | 临时牌 `ACT-refuel` / `ACT-crank` / `ACT-move`；槽 0 动作卡（必填） | 加油启动（`slot0=="ACT-refuel" && "ITM-fuel" in g.hand`）→ `NOD-bunkerdoor-dorm`（`story.power=1`、health -2）；手摇启动（`slot0=="ACT-crank"`）→ `NOD-bunkerdoor-dorm`（`story.power=1`、health -12）；不修了（`slot0=="ACT-move"`）→ `NOD-bunkerdoor-dorm`（`story.power=0`）；兜底 → 结束 |
+| `DMD-bunkerdoor-generator` | demand | 临时牌 `ACT-refuel` / `ACT-crank` / `ACT-move`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 加油启动（`slot0=="ACT-refuel" && "ITM-fuel" in g.hand`）→ `NOD-bunkerdoor-dorm`（`story.power=1`、health -2）；手摇启动（`slot0=="ACT-crank"`）→ `NOD-bunkerdoor-dorm`（`story.power=1`、health -12）；不修了（`slot0=="ACT-move"`）→ `NOD-bunkerdoor-dorm`（`story.power=0`）；兜底 → 结束 |
 | `NOD-bunkerdoor-dorm` | node | 纯文字 | → `DMD-bunkerdoor-dorm` |
-| `DMD-bunkerdoor-dorm` | demand | 临时牌 `ACT-talk` / `ACT-take` / `ACT-leave`；槽 0 动作卡（必填） | 和里面的人说话 → `NOD-bunkerdoor-armory`（`story.trust=1`、spirit +5）；拿走桌上的东西 → `NOD-bunkerdoor-armory`（`story.trust=0`、spirit -6）；离开 → 结束；兜底 → 结束 |
+| `DMD-bunkerdoor-dorm` | demand | 临时牌 `ACT-talk` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 和里面的人说话 → `NOD-bunkerdoor-armory`（`story.trust=1`、spirit +5）；拿走桌上的东西 → `NOD-bunkerdoor-armory`（`story.trust=0`、spirit -6）；离开 → 结束；兜底 → 结束 |
 | `NOD-bunkerdoor-armory` | node | 纯文字 | → `DMD-bunkerdoor-armory` |
-| `DMD-bunkerdoor-armory` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-enter` / `ACT-back`；槽 0 动作卡（必填） | 用密码开（`slot0=="ACT-open" && story.power==1 && story.trust==1`）→ `STL-bunkerdoor-armory-rich`；有电硬撬 · 成功 `w2`（`slot0=="ACT-pry" && story.power==1 && story.trust==0`）→ `STL-bunkerdoor-armory-pry`；有电硬撬 · 绊索 `w1`（同条件）→ `STL-bunkerdoor-armory-trap`（health -15）；摸黑进去（`slot0=="ACT-enter" && story.power==0`）→ `STL-bunkerdoor-armory-dark`（health -5）；退出去 → 结束；兜底 → 结束 |
+| `DMD-bunkerdoor-armory` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-enter` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 用密码开（`slot0=="ACT-open" && story.power==1 && story.trust==1`）→ `STL-bunkerdoor-armory-rich`；有电硬撬 · 成功 `w2`（`slot0=="ACT-pry" && story.power==1 && story.trust==0`）→ `STL-bunkerdoor-armory-pry`；有电硬撬 · 绊索 `w1`（同条件）→ `STL-bunkerdoor-armory-trap`（health -15）；摸黑进去（`slot0=="ACT-enter" && story.power==0`）→ `STL-bunkerdoor-armory-dark`（health -5）；退出去 → 结束；兜底 → 结束 |
 | `STL-bunkerdoor-supplies` | settlement | 奖励 `ITM-canned-food`、`ITM-medkit`、`ITM-fuel`（0~2） | → 结束 |
 | `STL-bunkerdoor-broken` | settlement | 惩罚 `EFT-wound`（1~1） | → 结束 |
 | `STL-bunkerdoor-armory-rich` | settlement | 奖励 `ITM-medkit`、`ITM-toolkit`、`ITM-fuel`、`ITM-canned-food`（0~2） | → 结束 |
