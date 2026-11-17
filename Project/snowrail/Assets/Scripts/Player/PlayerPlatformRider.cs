@@ -30,6 +30,12 @@ namespace Snowrail.Player
         [Tooltip("多久檢查一次要不要換車廂（秒）。")]
         public float reselectInterval = 0.15f;
 
+        [Tooltip("單幀最多跟多少公尺；超過就當作「平台被瞬間搬走」，這一幀不跟並重設基準。")]
+        public float maxStepPerFrame = 0.6f;
+
+        [Tooltip("超過上限時印一行警告。")]
+        public bool logBigSteps = true;
+
         [Tooltip("換車廂要贏過目前這節多少（公尺）才換，避免在兩車縫隙來回跳。")]
         public float reselectHysteresis = 0.3f;
 
@@ -153,6 +159,18 @@ namespace Snowrail.Player
                 Vector3 offset = transform.position - lastPos;
                 Vector3 wanted = pPos + deltaRot * offset;
                 Vector3 step = wanted - transform.position;
+
+                // ★ 安全閥：單幀位移過大（例如列車被 Place() 瞬間搬走、或平台換到別節車）
+                //   就不要硬走，改成「重新對基準」——否則 CharacterController 會被丟進場景幾何裡卡住，
+                //   人看起來就會被丟到很遠的地方（實測 62 公尺）。
+                if (step.magnitude > maxStepPerFrame)
+                {
+                    if (logBigSteps)
+                        Debug.LogWarning(string.Format("[載具] 單幀位移 {0:0.00} 公尺 > 上限 {1:0.00}："
+                            + "這次不跟，基準重設（平台「{2}」）", step.magnitude, maxStepPerFrame, platform.name));
+                    ResetBaseline();
+                    return;
+                }
 
                 // ★ 有 CharacterController 一定要走 controller.Move()，不能直接寫 transform.position：
                 //   直接寫等於「傳送」，CC 的內部狀態會落後，下一幀它會用去穿透把玩家推回去 ——

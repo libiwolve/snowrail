@@ -122,6 +122,14 @@ namespace Snowrail.Player
                 yield break;
             }
 
+            // ★ 等兩幀：InstallPrefabTrain() 裡的 convoy.Place() 會把 5 節車**瞬間搬到軌道上**
+            //   （第一幀的位移可以是 60 公尺）。如果玩家這時已經生成，跟隨器第一幀就要吃掉這 60 公尺，
+            //   CharacterController 會被丟進場景幾何裡卡住 —— 這就是「人被丟到很遠的地底」的真因。
+            yield return null;
+            yield return null;
+            Physics.SyncTransforms();
+            Debug.Log("[橋接] 等列車就位後才生成玩家（避免第一幀被 60 公尺的位移甩出去）");
+
             int index = Mathf.Clamp(carIndex, 0, cars.Length - 1);
 
             // ★ 照舊的做法：直接用 prefab 裡**原本就設好的** spawn player point。
