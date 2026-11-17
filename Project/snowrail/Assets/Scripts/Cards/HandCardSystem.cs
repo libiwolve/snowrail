@@ -199,6 +199,26 @@ namespace Snowrail.Cards
         }
 
         /// <summary>
+        /// 在普通手牌（GameState.Cards.Hand）内调整顺序（HUD 拖拽排序用）。
+        /// insertIndex 取 [0, Count]：0 = 最前，Count = 最后。
+        /// ★ 只动 Hand，不动 Temporary（临时行动牌固定排在后面）；没动也算成功。
+        /// </summary>
+        public bool MoveInHand(CardInstance card, int insertIndex)
+        {
+            ClearFailure();
+
+            var zones = GetZones();
+            if (zones == null || zones.Hand == null) return Fail("排序失败：GameState 尚未初始化。");
+            if (card == null) return Fail("排序失败：牌实例为空。");
+
+            int from = zones.Hand.IndexOf(card);
+            if (from < 0) return Fail("排序失败：这张牌不在普通手牌里（临时牌不参与排序）。");
+
+            if (HandOrder.Move(zones.Hand, from, insertIndex)) NotifyChanged(CardZone.Hand);
+            return true;
+        }
+
+        /// <summary>
         /// ★ 把一张已存在的实物挪到另一个分区。全工程**唯一**改 <see cref="CardInstance.Zone"/> 的入口。
         /// · 旧分区移除 → 改 Zone → （目标是玩家侧分区才）加入新列表 → 发通知
         /// · 目标是 `Pickable` / `Table` 时**只改字段**：牌桌上的牌由事件系统的桶持有

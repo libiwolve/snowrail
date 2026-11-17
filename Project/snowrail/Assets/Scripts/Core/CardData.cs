@@ -37,8 +37,8 @@ namespace Snowrail.Core
         //   2D 版手牌/弹窗不再存在。详见 UI/Plan/2026-11-06-手牌3D化设计.md。
 
         [Header("3D 外观")]
-        [Tooltip("这张卡的 3D 预制体（一卡一 Prefab，见 UI/Plan/2026-11-06-手牌3D化设计.md）。" +
-                 "空着 = 用占位卡 Card_Placeholder，不会变成隐形牌。")]
+        [Tooltip("这张卡的 3D 预制体（每卡一个 Prefab，由通用 CardModel.fbx + 各自正面贴图生成，" +
+                 "见 UI/Plan/2026-11-06-手牌3D化设计.md §三·五）。空着 = 用占位卡 Card_Placeholder，不会变成隐形牌。")]
         public GameObject ModelPrefab;
 
         [Header("事件牌专用（Kind = Event 时才有意义）")]

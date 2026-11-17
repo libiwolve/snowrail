@@ -22,6 +22,10 @@ namespace Snowrail.Core
         public static event Action<WorldState> WorldChanged;
         /// <summary>时间推进（第几天, 当天小时数）。</summary>
         public static event Action<int, float> TimeAdvanced;
+        /// <summary>自动推进开关变化（true = 自动 / false = 手动）。</summary>
+        public static event Action<bool> AutoChanged;
+        /// <summary>暂停开关变化（true = 暂停 / false = 恢复自动）。</summary>
+        public static event Action<bool> TimePausedChanged;
         /// <summary>天气切换。</summary>
         public static event Action<WeatherType> WeatherChanged;
 
@@ -57,6 +61,8 @@ namespace Snowrail.Core
 
         public static void RaiseWorldChanged(WorldState w) { if (w != null) WorldChanged?.Invoke(w); }
         public static void RaiseTimeAdvanced(int day, float hour) => TimeAdvanced?.Invoke(day, hour);
+        public static void RaiseAutoChanged(bool isAuto) => AutoChanged?.Invoke(isAuto);
+        public static void RaiseTimePausedChanged(bool paused) => TimePausedChanged?.Invoke(paused);
         public static void RaiseWeatherChanged(WeatherType w) => WeatherChanged?.Invoke(w);
 
         public static void RaiseTrainChanged(TrainState t) { if (t != null) TrainChanged?.Invoke(t); }
@@ -72,7 +78,7 @@ namespace Snowrail.Core
         public static void ClearAll()
         {
             CharacterChanged = null; CharacterDied = null;
-            WorldChanged = null; TimeAdvanced = null; WeatherChanged = null;
+            WorldChanged = null; TimeAdvanced = null; AutoChanged = null; TimePausedChanged = null; WeatherChanged = null;
             TrainChanged = null; TrainStopped = null; TrainEnteredHex = null;
             ResourcesChanged = null; CardsChanged = null;
             SceneChanged = null; HexExplored = null;

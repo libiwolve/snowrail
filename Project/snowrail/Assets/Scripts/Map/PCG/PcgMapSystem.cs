@@ -16,6 +16,7 @@
 // =============================================================================
 using Snowrail.Core;
 using UnityEngine;
+using Snowrail.Map.Presentation;
 
 namespace Snowrail.Map.PCG
 {
@@ -40,6 +41,9 @@ namespace Snowrail.Map.PCG
         [Tooltip("与地图生成器共享的配置；据点与铁路从同一个布局源读取。")]
         public PcgSettings generationSettings;
 
+        [Tooltip("可替换的地图输入。旧场景留空时继续使用现役默认地图。")]
+        public PcgMapSource mapSource;
+
         [Tooltip("RevealAround 的默认半径（0 = 只揭本格）")]
         [SerializeField] private int revealRadius = 1;
 
@@ -47,7 +51,60 @@ namespace Snowrail.Map.PCG
         [SerializeField] private bool logOnLoad = true;
 
         private MapData _data;
-        private bool[] _explored;
+        private IMapSurface _surface;
+        public IMapSurface Surface => _surface;
+        /// <summary>Bind the same prepared surface used to generate the environment, without altering logical cells.</summary>
+        public void AdoptPreparedSurface(IMapSurface surface)
+        {
+            if(surface==null||_data==null||!object.ReferenceEquals(surface.Map,_data))throw new System.ArgumentException("地表查询必须绑定当前已准备地图。");
+            if(_surface!=null&&!object.ReferenceEquals(_surface,surface))throw new System.InvalidOperationException("不能替换运行中的地图表面。");
+            _surface=surface;
+        }
+        public bool TryGetLocalSurfaceHeight(float x,float z,out float y)
+        {
+            y=0;return _surface!=null&&_surface.TrySample(x,z,out y);
+        }
+        /// <summary>Exterior place at an arbitrary map-local location. Wilderness returns false; no train relocation.</summary>
+        public bool TryGetPlaceAtLocalPosition(float x,float z,out PcgPlaceInfo place)
+        {
+            place=null;
+            return _data?.Layout!=null && TryGetSurfaceCell(x,z,out int id) && _data.Layout.TryGetPlaceAtCell(id,out place);
+        }
+        public bool TryGetSurfaceCell(float x,float z,out int closest)
+            => TryGetSurfaceCell(x,z,out closest,out _);
+        public bool TryGetSurfaceCell(float x,float z,out int closest,out float height)
+        {
+            closest=-1;height=0;
+            if(_data==null||!TryGetLocalSurfaceHeight(x,z,out height))return false;
+            var first=_data.Cells[0];
+            int row=Mathf.Clamp(Mathf.RoundToInt((z-first.Z)/(_data.CellW*.8660254f)),0,_data.Rows-1);
+            int col=Mathf.Clamp(Mathf.RoundToInt((x-first.X)/_data.CellW-(row&1)*.5f),0,_data.Cols-1);
+            var cell=_data.Cells[row*_data.Cols+col];closest=cell.Index;
+            float best=(cell.X-x)*(cell.X-x)+(cell.Z-z)*(cell.Z-z);
+            foreach(int id in cell.Neighbours)
+            {
+                var next=_data.Cells[id];float distance=(next.X-x)*(next.X-x)+(next.Z-z)*(next.Z-z);
+                if(distance<best || (distance==best&&id<closest)){best=distance;closest=id;}
+            }
+            return true;
+        }
+        private byte[] _explored;
+        public int ExplorationRevision {get;private set;}
+        public int ExploredCount {get;private set;}
+        void ResetExploration(int cells){_explored=new byte[cells];ExploredCount=0;ExplorationRevision++;}
+        public void CopyExploration(byte[] target)
+        {
+            if(_explored==null||target==null||target.Length!=_explored.Length)throw new System.ArgumentException("探索记录尺寸不符。");
+            System.Buffer.BlockCopy(_explored,0,target,0,target.Length);
+        }
+        public void MergeExploration(byte[] cells)
+        {
+            if(_explored==null||cells==null||cells.Length!=_explored.Length)throw new System.ArgumentException("探索记录与当前地图不符。");
+            int previous=ExploredCount;
+            foreach(byte value in cells)if(value!=0&&value!=255)throw new System.ArgumentException("无效的探索记录。");
+            for(int i=0;i<cells.Length;i++)if(cells[i]!=0&&_explored[i]==0){_explored[i]=255;ExploredCount++;}
+            if(ExploredCount!=previous)ExplorationRevision++;
+        }
         private bool _loadTried;
         private bool _registered;
         private readonly System.Collections.Generic.List<IMapExtension> _extensions =
@@ -102,11 +159,44 @@ namespace Snowrail.Map.PCG
         {
             RegisterExtension(new PcgWaterTerrainExtension());
             RegisterExtension(new PcgBaseTerrainExtension());
-            RegisterExtension(new PcgSettlementExtension());
+            RegisterExtension(new PcgSettlementExtension(this));
             RegisterExtension(new PcgGeothermalExtension());
         }
 
         public int ExtensionCount { get { return _extensions.Count; } }
+
+        System.Collections.Generic.HashSet<int> stationRegionCells;
+        System.Collections.Generic.Dictionary<int,PcgPlaceInfo> platformPlaces;
+        internal bool TryGetPlatformPlace(int id,out PcgPlaceInfo place)
+        {place=null;return platformPlaces!=null&&platformPlaces.TryGetValue(id,out place);}
+        internal bool InStationRegion(int id)=>stationRegionCells!=null&&stationRegionCells.Contains(id);
+        internal void BindPublishedRegions(Snowrail.Train.RailCurveSource rail,PcgStationTable stations,
+            Snowrail.Map.Presentation.PcgSettlementRailStop[] stops=null)
+        {
+            var layout=_data.Layout;
+            stationRegionCells=PcgStationRegionCells.Build(_data,rail,stations);
+            platformPlaces=PcgBranchPlatformCells.Build(_data);
+            var stopPlaces=Snowrail.Map.Presentation.PcgSettlementStopRegions.Build(_data,rail,stops);
+            foreach(var pair in stopPlaces)
+            {
+                if(platformPlaces.TryGetValue(pair.Key,out var existing)&&existing.PlaceId!=pair.Value.PlaceId)
+                    throw new System.InvalidOperationException("聚落停靠点与支线站台的归属冲突："+pair.Key);
+            }
+            foreach(var pair in stopPlaces)
+            {
+                platformPlaces[pair.Key]=pair.Value;
+                string kind=pair.Value.Kind;
+                if(kind=="town"||kind=="city"||kind=="village"||kind=="dwelling")stationRegionCells.Add(pair.Key);
+            }
+            foreach(var place in layout.Places)
+            {
+                RegionType region;
+                if(place.Kind=="mine")region=RegionType.Mine;
+                else if(place.Kind=="farm")region=RegionType.Greenhouse;
+                else continue;
+                if(!_regionByKind.ContainsKey(region))RegisterExtension(new PcgPlaceKindRegion(this,layout,place.Kind,region));
+            }
+        }
 
         public void RegisterExtension(IMapExtension ext)
         {
@@ -192,17 +282,37 @@ namespace Snowrail.Map.PCG
         }
 
         // ===================== 加载 =====================
+        /// <summary>Uses the exact prepared world owned by the scene bootstrap; does not reload or rebuild its mask.</summary>
+        public void AdoptPreparedData(MapData data, PcgSettings settings)
+        {
+            if (data == null || data.Cells == null || data.Cells.Length == 0 ||
+                data.Layout == null || data.Placement == null || data.Settlements == null || !settings)
+                throw new System.ArgumentException("地图必须先完成统一布局、净空与信息查询初始化。");
+            if (_data != null && !object.ReferenceEquals(_data, data))
+                throw new System.InvalidOperationException("地图服务已经初始化，不能替换正在使用的世界。");
+            if (object.ReferenceEquals(_data, data)) return;
+            generationSettings = settings;
+            _data = data;
+            ResetExploration(data.Cells.Length);
+            _loadTried = true;
+        }
+
         public bool EnsureLoaded()
         {
             if (_data != null) return true;
             if (_loadTried) return false;
             _loadTried = true;
 
-            _data = MapDataLoader.LoadFromStreamingAssets();
+            try { _data = mapSource ? mapSource.Load() : MapDataLoader.LoadFromStreamingAssets(); }
+            catch (System.Exception error)
+            {
+                Debug.LogError("[PcgMapSystem] 地图输入加载失败：" + error.Message);
+                return false;
+            }
             if (_data == null || _data.Cells == null || _data.Cells.Length == 0)
             {
                 _data = null;
-                Debug.LogError("[PcgMapSystem] 地图数据没读到。检查 Assets/StreamingAssets/map_winter304x216.json 是否存在。");
+                Debug.LogError("[PcgMapSystem] 地图数据没读到。检查绑定的地图输入，或旧场景的默认地图文件。");
                 return false;
             }
             try
@@ -215,7 +325,7 @@ namespace Snowrail.Map.PCG
                 Debug.LogError("[PcgMapSystem] 统一布局加载失败：" + error.Message);
                 return false;
             }
-            _explored = new bool[_data.Cells.Length];
+            ResetExploration(_data.Cells.Length);
             if (logOnLoad) Debug.Log(Verify(true));
             return true;
         }
@@ -248,7 +358,9 @@ namespace Snowrail.Map.PCG
             int i = IndexOf(hex);
             if (i < 0) return false;
             MapCell c = _data.Cells[i];
-            local = new Vector3(c.X, c.Height, c.Z);
+            float height=c.Height;
+            if(_surface!=null&&!_surface.TrySample(c.X,c.Z,out height))return false;
+            local = new Vector3(c.X, height, c.Z);
             return true;
         }
 
@@ -271,9 +383,8 @@ namespace Snowrail.Map.PCG
         }
 
         /// <summary>
-        /// 区域。走同一张认领表 —— 现在内置的只有聚落和温泉，
-        /// 剩下 5 种（Mine / OldIndustrial / Greenhouse / Ruins / ArkApproach）
-        /// 由人文景观层各自写一个 IMapExtension 认领自己的枚举值，本文件不用再改。
+        /// 区域按认领表查询。已发布的农区和矿口从地点占地认领 Greenhouse / Mine；
+        /// 城镇用实际预留格与站台轨道段，不将周边整片荒野划为聚居地。
         /// </summary>
         public RegionType GetRegion(HexCoord hex)
         {
@@ -295,23 +406,25 @@ namespace Snowrail.Map.PCG
         {
             int i = IndexOf(hex);
             if (i < 0 || _explored == null) return false;
-            return _explored[i];
+            return _explored[i]!=0;
         }
 
         public void RevealAround(HexCoord center, int radius)
         {
-            if (_explored == null || _data == null) return;
-            int r = radius > 0 ? radius : revealRadius;
+            if (_explored == null || _data == null || IndexOf(center)<0) return;
+            int r = Mathf.Clamp(radius > 0 ? radius : revealRadius,0,_data.Cols+_data.Rows);
+            int previous=ExploredCount;
             for (int dq = -r; dq <= r; dq++)
             {
-                int lo = dq - r < 0 ? 0 : dq - r;      // max(dq-r, -r)
-                int hi = dq + r > r ? r : dq + r;      // min(dq+r, r)
+                int lo = Mathf.Max(-r,-dq-r);
+                int hi = Mathf.Min(r,-dq+r);
                 for (int dr = lo; dr <= hi; dr++)
                 {
                     int i = IndexOf(new HexCoord(center.Q + dq, center.R + dr));
-                    if (i >= 0 && i < _explored.Length) _explored[i] = true;
+                    if (i >= 0 && _explored[i]==0){_explored[i]=255;ExploredCount++;}
                 }
             }
+            if(ExploredCount!=previous)ExplorationRevision++;
         }
 
         public bool TryGetWorldPosition(HexCoord hex, out float x, out float y, out float z)

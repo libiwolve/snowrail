@@ -30,8 +30,9 @@ namespace Snowrail.Map.PCG
         public string Name { get { return "铁轨"; } }
         public bool Enabled { get { return true; } }
 
-        /// <summary>铁轨数据文件名。公开是为了让 RuinLayer 读同一份（"沿铁路的人迹"不能两套判据）</summary>
-        public const string FileName = "rail_winter304x216.json";
+        /// <summary>铁轨数据文件名。公开是为了让 RuinLayer 读同一份（"沿铁路的人迹"不能两套判据）。
+        /// 按当前地图区域自动拼（`rail_winter304x216.json`）—— 换图不用改常量。</summary>
+        public static string FileName { get { return MapDataLoader.FileFor("rail_"); } }
 
         private static readonly Color32 TrunkCol = new Color32(84, 78, 72, 255);
         private static readonly Color32 BranchCol = new Color32(120, 106, 78, 255);

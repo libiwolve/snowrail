@@ -1,0 +1,249 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4688843fd6699d04cb5869b11f21d839, type: 3}
+  m_Name: Composition
+  m_EditorClassIdentifier: 
+  centerCell: 806901
+  displayName: "\u6E56\u5CB8\u6E14\u6751"
+  designNotes: "\u672A\u9009\u5740\u6A21\u677F\uFF1BcenterCell=-1\u3002\u590D\u5236\u5230\u65B0\u5730\u70B9\u540E\u6309\u5171\u540C\u5730\u8868\u9010\u5E62\u8D34\u5730\uFF0C\u4EE5\u5B9E\u9645\u70D8\u7119
+    footprint \u767B\u8BB0\u7EDF\u4E00\u5360\u5730\u3002\u4F4F\u5B85\u6570\u4E0D\u7B49\u4E8E\u4EBA\u53E3\u3002\u4E0D\u65B0\u589E\u8F66\u7AD9\u3001\u7EBF\u8DEF\u3001\u7801\u5934\u3001\u77FF\u6D1E\u6216\u5730\u70ED\u3002
+    \u4E03\u5C4B\u6CBF\u6298\u5F27\u9762\u5411\u5185\u9662\u53CA\u6A21\u677F\u5357\u4FA7\u6C34\u5CB8\uFF1B\u5B9E\u9645\u9009\u5740\u987B\u786E\u8BA4\u6E56\u5CB8\u4E0E\u73B0\u5B58\u9C7C\u8D44\u6E90\uFF0C\u5E76\u4F7F\u4E34\u6C34\u65B9\u5411\u5339\u914D\u771F\u5B9E\u6C34\u5CB8\u3002\u50A8\u7269\u5C4B\u4E0D\u65B0\u589E\u9C7C\u8D44\u6E90\u6216\u7801\u5934\u3002
+    Fitted to active source map p1-terrain-e0d104fed6fff10d; no place registration
+    or stop implied."
+  modules:
+  - name: home/0
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 6746130622472631661, guid: f9f83c4a55eabd94894b927fbea430ed,
+      type: 3}
+    offset: {x: -20, y: 0, z: -0.0000008742278}
+    yaw: -90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: home/1
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 3630468879423527341, guid: 24f1bd30c62f8f84a96879a0f60974f0,
+      type: 3}
+    offset: {x: -17.320509, y: 0, z: 9.999999}
+    yaw: -60
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: home/2
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 3495571351696948592, guid: e72516d57c9aa964ea9e7307d8c63303,
+      type: 3}
+    offset: {x: -10, y: 0, z: 17.320507}
+    yaw: -30
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: home/3
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 2799924852659842509, guid: 1b3ece00ca543b243b2ef887bbc825ed,
+      type: 3}
+    offset: {x: 0, y: 0, z: 20}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: home/4
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 7520568455141109108, guid: e7a4775250a12c340af87d08d510e0a4,
+      type: 3}
+    offset: {x: 10, y: 0, z: 17.320507}
+    yaw: 30
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: home/5
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 5235055187474771780, guid: 5b83b3081b7f3e74f883ab2292ffc390,
+      type: 3}
+    offset: {x: 17.320509, y: 0, z: 9.999999}
+    yaw: 60
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: home/6
+    group: "\u4F4F\u5C45"
+    prefab: {fileID: 2129695907202478132, guid: 6483a58bfda87684da378c797ee227d6,
+      type: 3}
+    offset: {x: 20, y: 0, z: -0.0000008742278}
+    yaw: 90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: work/0
+    group: "\u6E14\u83B7\u50A8\u7269"
+    prefab: {fileID: 766473110380240175, guid: 0d48cb3650967744f837704889397531, type: 3}
+    offset: {x: -7, y: 0, z: 6}
+    yaw: 0
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: heat/0
+    group: "\u516C\u5171\u53D6\u6696"
+    prefab: {fileID: 2704139000807188804, guid: f25a73c83012e3d4f910aaa0ec2e08b2,
+      type: 3}
+    offset: {x: 0, y: 0, z: 7}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: water/0
+    group: "\u516C\u5171\u50A8\u6C34"
+    prefab: {fileID: 5418542703670249977, guid: b67b8106ff471434098149bae8ec884e,
+      type: 3}
+    offset: {x: 7, y: 0, z: 6}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  lanes:
+  - name: "\u6E56\u5CB8\u6298\u5F27\u96EA\u8DEF 1"
+    points:
+    - {x: -15.200001, y: 0.34999883}
+    - {x: -12.988586, y: 7.9031076}
+    width: 0.7
+  - name: "\u6E56\u5CB8\u6298\u5F27\u96EA\u8DEF 2"
+    points:
+    - {x: -12.988586, y: 7.9031076}
+    - {x: -7.296891, y: 13.338585}
+    width: 0.7
+  - name: "\u6E56\u5CB8\u6298\u5F27\u96EA\u8DEF 3"
+    points:
+    - {x: -7.296891, y: 13.338585}
+    - {x: 0.35, y: 15.2}
+    width: 0.7
+  - name: "\u6E56\u5CB8\u6298\u5F27\u96EA\u8DEF 4"
+    points:
+    - {x: 0.35, y: 15.2}
+    - {x: 7.9031086, y: 12.9885845}
+    width: 0.7
+  - name: "\u6E56\u5CB8\u6298\u5F27\u96EA\u8DEF 5"
+    points:
+    - {x: 7.9031086, y: 12.9885845}
+    - {x: 13.338587, y: 7.2968903}
+    width: 0.7
+  - name: "\u6E56\u5CB8\u6298\u5F27\u96EA\u8DEF 6"
+    points:
+    - {x: 13.338587, y: 7.2968903}
+    - {x: 15.200001, y: -0.35000113}
+    width: 0.7
+  - name: "\u6E56\u5CB8\u5185\u9662\u6A2A\u5F84"
+    points:
+    - {x: -15.200001, y: 0.34999883}
+    - {x: 15.200001, y: -0.35000113}
+    width: 0.7
+  - name: "\u4E34\u6C34\u65B9\u5411\u51FA\u6751\u96EA\u5F84"
+    points:
+    - {x: 0, y: 0}
+    - {x: 0, y: -7}
+    width: 0.7
+  entrances:
+  - moduleName: home/0
+    threshold: {x: 0.35, y: 0.2, z: -2.9}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: -15.200001, y: 0.34999883}
+    width: 0.55
+    landingDepth: 0.36
+  - moduleName: home/1
+    threshold: {x: 0.35, y: 0.2, z: -3.1}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: -12.988586, y: 7.9031076}
+    width: 0.55
+    landingDepth: 0.36
+  - moduleName: home/2
+    threshold: {x: 0.35, y: 0.2, z: -2.9}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: -7.296891, y: 13.338585}
+    width: 0.55
+    landingDepth: 0.36
+  - moduleName: home/3
+    threshold: {x: 0.35, y: 0.2, z: -2.9}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: 0.35, y: 15.2}
+    width: 0.55
+    landingDepth: 0.36
+  - moduleName: home/4
+    threshold: {x: 0.35, y: 0.2, z: -3.1}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: 7.9031086, y: 12.9885845}
+    width: 0.55
+    landingDepth: 0.36
+  - moduleName: home/5
+    threshold: {x: 0.35, y: 0.2, z: -2.9}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: 13.338587, y: 7.2968903}
+    width: 0.55
+    landingDepth: 0.36
+  - moduleName: home/6
+    threshold: {x: 0.35, y: 0.2, z: -2.9}
+    outward: {x: 0, y: -1}
+    laneJoin: {x: 15.200001, y: -0.35000113}
+    width: 0.55
+    landingDepth: 0.36
+  openCourts: []
+  edgeClearance: 0.35
+  foundationMaterial: {fileID: 2100000, guid: 3e10de59659c16149b6364eeae8f5e27, type: 2}
+  pathMaterial: {fileID: 2100000, guid: 216fe8d6ae2c73945b463577544b7dd7, type: 2}

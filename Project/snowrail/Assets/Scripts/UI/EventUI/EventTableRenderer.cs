@@ -227,16 +227,17 @@ namespace Snowrail.UI
             EventTableStepLayout cur = last >= 0 ? layout.Steps[last] : null;
             bool hasEdges = edges != null && edges.Count > 0;
 
-            if (offers != null && offers.Count > 0 && !showNext)
+            if (isChainEnd)
+            {
+                // ★ 终局优先：不再画 offers / 出口预览，避免 Resolved 后残留废弃箭头。
+                Trunk(cur, rightX);
+                DrawEndMark(rightX);
+            }
+            else if (offers != null && offers.Count > 0 && !showNext)
             {
                 // 结算模块：还没提交 ⇒ 候选挂在箭头两侧（提交后 showNext 为真，走下面的出口/结束分支）
                 Trunk(cur, rightX);
                 DrawSettlement(offers, picked, table, cur != null ? cur.CardX : rightX);
-            }
-            else if (isChainEnd)
-            {
-                Trunk(cur, rightX);
-                DrawEndMark(rightX);
             }
             else if (showNext && hasEdges)
             {
@@ -459,8 +460,9 @@ namespace Snowrail.UI
 
         /// <summary>
         /// 画一排候选。`side = +1` 在上（奖励）/ `-1` 在下（惩罚）。
-        /// ★ 命中条宽 = `StepX`：相邻两张只差一个步进 ⇒ 命中条**首尾相接、互不重叠**，
-        ///   正好对上"每张牌露出来的那一条"。命中条固定画在**滑出前**的行上，滑出去也点得回来。
+        /// ★ 组内相邻两张只差一个步进：非最后一张的命中条宽 = `StepX`，正好对上它露出来的那一条，
+        ///   互不重叠；**每组最后一张右侧没有下一张压着，命中条用整张卡宽**，否则右半边点不到。
+        ///   命中条固定画在**滑出前**的行上，滑出去也点得回来。
         /// </summary>
         private void DrawOfferRow(List<OfferItem> items, float side, IReadOnlyList<CardInstance> picked,
                                   float x, bool interactive)
@@ -488,7 +490,15 @@ namespace Snowrail.UI
                 // 没有实物（图纸缺失 / 已结束）就不给点
                 if (!interactive || _view.IsFinished || it.Card == null) continue;
 
-                var hit = NewRect("Hit", new Vector2(stepX, size.y), cardX, rowY);
+                bool lastOfGroup = k + 1 >= items.Count || items[k + 1].Source != it.Source;
+                float hitWidth = lastOfGroup ? size.x : stepX;
+
+                // 选中的牌会向上/下"滑出"一段；命中条跟着它走，
+                // 否则玩家看到的是滑出去的贴图，点它却没反应（点到的只是原位那条看不见的缝）。
+                bool isPicked = interactive && ContainsInstance(picked, it.Card);
+                float hitY = rowY + (isPicked ? side * EventTableLayout.SlideOut : 0f);
+
+                var hit = NewRect("Hit", new Vector2(hitWidth, size.y), cardX, hitY);
                 var img = hit.gameObject.AddComponent<Image>();
                 img.color = new Color(0f, 0f, 0f, 0.001f);   // 几乎全透明；★ uGUI 射线不看 alpha
                 img.raycastTarget = true;
@@ -499,38 +509,33 @@ namespace Snowrail.UI
                 btn.onClick.AddListener(() => _view.TogglePick(captured));
             }
 
-            // ---- ② 卡片：没选的先画、选中的后画（代理 sibling 越靠后 ⇒ 3D z 越前）----
-            for (int pass = 0; pass < 2; pass++)
+            // ---- ② 卡片：按原顺序画 ----
+            // ★ 选中只改变纵向位置（滑出），**不改变重叠关系**：
+            //   如果按"没选先画、选中的后画"分两遍，选中一张就会把它抬到邻居上面，重叠关系跟着点选跳变。
+            slot = 0;
+            groups = 0;
+            lastSource = int.MinValue;
+
+            for (int k = 0; k < items.Count; k++)
             {
-                bool wantPicked = pass == 1;
+                OfferItem it = items[k];
+                if (it.Source != lastSource) { lastSource = it.Source; groups++; }
 
-                slot = 0;
-                groups = 0;
-                lastSource = int.MinValue;
+                float cardX = x + slot * stepX + (groups - 1) * EventTableLayout.GroupGap;
+                slot++;
 
-                for (int k = 0; k < items.Count; k++)
-                {
-                    OfferItem it = items[k];
-                    if (it.Source != lastSource) { lastSource = it.Source; groups++; }
+                bool isPicked = interactive && ContainsInstance(picked, it.Card);
+                float y = rowY + (isPicked ? side * EventTableLayout.SlideOut : 0f);
+                Card(it.Card, it.DataId, cardX, y, size, _view.CardColor);
 
-                    float cardX = x + slot * stepX + (groups - 1) * EventTableLayout.GroupGap;
-                    slot++;
+                if (!isPicked) continue;
 
-                    bool isPicked = interactive && ContainsInstance(picked, it.Card);
-                    if (isPicked != wantPicked) continue;
-
-                    float y = rowY + (isPicked ? side * EventTableLayout.SlideOut : 0f);
-                    Card(it.Card, it.DataId, cardX, y, size, _view.CardColor);
-
-                    if (!isPicked) continue;
-
-                    // 选中标记：比卡大一圈的虚线框。
-                    // ★ 必须比卡大 —— 3D 卡是 RawImage 画的，盖在 [Table] 的 UI 之上，
-                    //   正好同尺寸的框会被卡整个遮住；大一圈才能露出边框。
-                    // ★ 也不能和代理塞同一个 GameObject：两个 Graphic 抢一个 CanvasRenderer，后画的会赢。
-                    var frame = NewRect("PickFrame", size + new Vector2(12f, 12f), cardX, y);
-                    DashedRectGraphic.Attach(frame, _view.SlotHoverColor);
-                }
+                // 选中标记：比卡大一圈的虚线框。
+                // ★ 必须比卡大 —— 3D 卡是 RawImage 画的，盖在 [Table] 的 UI 之上，
+                //   正好同尺寸的框会被卡整个遮住；大一圈才能露出边框。
+                // ★ 也不能和代理塞同一个 GameObject：两个 Graphic 抢一个 CanvasRenderer，后画的会赢。
+                var frame = NewRect("PickFrame", size + new Vector2(12f, 12f), cardX, y);
+                DashedRectGraphic.Attach(frame, _view.SlotHoverColor);
             }
         }
 

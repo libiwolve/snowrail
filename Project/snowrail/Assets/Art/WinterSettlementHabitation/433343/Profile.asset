@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c281c2aaa1bec1409636516c21de040, type: 3}
+  m_Name: Profile
+  m_EditorClassIdentifier: 
+  enabled: 1
+  maintainedWindowLimit: 4
+  site: {fileID: 11400000, guid: fa2da1701c622ae488445c46a4b50847, type: 2}
+  houses:
+  - moduleName: homes-b/2
+    condition: 0
+    original: {fileID: 1462333897608895142, guid: 701210995fd06ef4c82ead141146480b,
+      type: 3}
+    generated: {fileID: 5378353547637331564, guid: f258310d7d3cc7c4fa415b04327d0332,
+      type: 3}
+  - moduleName: homes-a/2
+    condition: 0
+    original: {fileID: 2839391621021912895, guid: 635363173812a754092a562e5ae96a9d,
+      type: 3}
+    generated: {fileID: 6598820626322131138, guid: 1d0a238bcb5d2654dbfd534adf1cb8c1,
+      type: 3}
+  - moduleName: homes-b/1
+    condition: 0
+    original: {fileID: 3545876007906483560, guid: ce2eb36593913184ab4c35686beef66b,
+      type: 3}
+    generated: {fileID: 6279953685070943148, guid: 6bb028d25d3480a49bf914ed7e46ac1a,
+      type: 3}
+  - moduleName: homes-a/1
+    condition: 0
+    original: {fileID: 6255486488832785086, guid: 1f4fd373722542e4c9b9b4888f014d6d,
+      type: 3}
+    generated: {fileID: 6278186235719581178, guid: 0f3880423a38bc540a143fdf1e5d613c,
+      type: 3}
+  - moduleName: homes-b/0
+    condition: 0
+    original: {fileID: 4670857889848394975, guid: 3763ac08aa5d62a4f87c96ff6450197c,
+      type: 3}
+    generated: {fileID: 5197536414086909162, guid: 4803a34a68ee3bb4f87a8d21cf3cef82,
+      type: 3}
+  - moduleName: homes-a/0
+    condition: 0
+    original: {fileID: 1202457298993995931, guid: 9cdfabdc672e6f54098b93dcb70154ad,
+      type: 3}
+    generated: {fileID: 1083414273351430134, guid: eb8cee6505e44d54cb4dd11f74309fdd,
+      type: 3}
+  coldGlass: {fileID: 2100000, guid: 00b1ee2301d168b40a41436c679a06ac, type: 2}
+  shutterWood: {fileID: 2100000, guid: dff698f8c02716544aeb873f6a700941, type: 2}
+  exposedRoof: {fileID: 2100000, guid: 1ad8494199f3a934fb8d83743456c7f8, type: 2}
+  legacyHouseMaterial: {fileID: 2100000, guid: 4b95473e857c71c4b865d83fe1bd50de, type: 2}
+  appliedSignature: F2ED5F59E008AADCA450DF390A80A479AC74A121CE54FB76898F6F73FF0EE382

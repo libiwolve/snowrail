@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 933fbd4683f513c4e93badcd28420391, type: 3}
+  m_Name: PrefabPalette
+  m_EditorClassIdentifier: 
+  source: {fileID: 11400000, guid: a3d39b0bf2e7db145b6d6ea0d023f941, type: 2}
+  useBiomeShapes: 1
+  templates:
+  - {fileID: 11400000, guid: c6a11938959d861488e916393d754ae4, type: 2}
+  - {fileID: 11400000, guid: 01215d3692cc7994daed3d05b81de49b, type: 2}
+  - {fileID: 11400000, guid: d9418b58a044e00488155a7168f5ada1, type: 2}
+  - {fileID: 11400000, guid: 0e13053e268a37341a5d573ff5f22132, type: 2}
+  - {fileID: 11400000, guid: c31c2836b9f4867408bea00c0f291b8a, type: 2}
+  - {fileID: 11400000, guid: 75df25df02567d249a1adfbf075d2696, type: 2}
+  - {fileID: 11400000, guid: 0b27d635fe54aa044a3ea998a4ff3a96, type: 2}
+  - {fileID: 11400000, guid: ff671d30dc5daa04380ef83a402f84b2, type: 2}
+  - {fileID: 11400000, guid: 0eb663f91c55d504f905c29aec000f78, type: 2}
+  entries:
+  - biome: 1
+    label: "\u51B0\u5DDD\u51B0\u539F"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: da50c1be3967d7848b117af76614807e, type: 2}
+    - {fileID: 4300000, guid: 306d5dfd4338756408dc800aa047ecc4, type: 2}
+    - {fileID: 4300000, guid: e96e69a7378f5cf4399163701fe1e708, type: 2}
+    accent: 0
+  - biome: 2
+    label: "\u788E\u77F3\u5761"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 52909824f47fbf6419aca0d43560c56b, type: 2}
+    - {fileID: 4300000, guid: fe998ef5aedb2474cae48c9f42688af5, type: 2}
+    - {fileID: 4300000, guid: e1ed9c3dc452e074b8d82a9d1a6e13a2, type: 2}
+    accent: 0
+  - biome: 3
+    label: "\u98CE\u5439\u96EA\u810A"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 04e50473fce17c042bb372f45febda2d, type: 2}
+    - {fileID: 4300000, guid: dc547ac2d7cdb3c4a8de0f7e88eb9dc7, type: 2}
+    - {fileID: 4300000, guid: c82e0047ec777a34ca10a3c7144012c5, type: 2}
+    accent: 0
+  - biome: 4
+    label: "\u96EA\u677E\u6797"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 013921a64dfebcf4d8146fdbfbf7b9e0, type: 2}
+    - {fileID: 4300000, guid: 52d210bd2fdcc894ea3770d4255b3ffe, type: 2}
+    - {fileID: 4300000, guid: 097764d48c87bf14db9f5c5d96986c1c, type: 2}
+    accent: 0
+  - biome: 5
+    label: "\u843D\u53F6\u677E\u6797"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 555f90de64f5ec74285b2165cb31f1ab, type: 2}
+    - {fileID: 4300000, guid: 51314a1c4738aad48a4353f9d948020e, type: 2}
+    - {fileID: 4300000, guid: 7cb2bd89feb52ad49b672edd4d577f6c, type: 2}
+    accent: 0
+  - biome: 6
+    label: "\u767D\u6866\u6797"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 3ab097287fd32e941be2942466b79ac0, type: 2}
+    - {fileID: 4300000, guid: 252ead2dd78a6ee458cecef0c0e92043, type: 2}
+    - {fileID: 4300000, guid: e44a3924873b9654c8bcbfb598654339, type: 2}
+    accent: 0
+  - biome: 7
+    label: "\u9614\u53F6\u67AB\u6797"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 63fe6965cbd4db2428c4f0c29c91d378, type: 2}
+    - {fileID: 4300000, guid: 9a8999feb13e4624f818b2603f0fd521, type: 2}
+    - {fileID: 4300000, guid: 46e56b0f8a34a064e90a3ee3e2844392, type: 2}
+    accent: 0
+  - biome: 8
+    label: "\u51BB\u6CBC\u6CE5\u70AD"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 73675a53550db324784dff402d96eacc, type: 2}
+    - {fileID: 4300000, guid: 039f3b8e13e51224b8e33da3512bd840, type: 2}
+    - {fileID: 4300000, guid: 0539bff9fe09f134293d993c5b1e6f69, type: 2}
+    accent: 0
+  - biome: 9
+    label: "\u51BB\u571F\u82D4\u539F"
+    crown: {r: 0, g: 0, b: 0, a: 0}
+    models:
+    - {fileID: 4300000, guid: 6b14c3bd23fd4d949b9de1df5a2a858d, type: 2}
+    - {fileID: 4300000, guid: 3948b02554759cd4b97b8180d069e526, type: 2}
+    - {fileID: 4300000, guid: 3c10c33f8047fa0439657f68b42154fa, type: 2}
+    accent: 0

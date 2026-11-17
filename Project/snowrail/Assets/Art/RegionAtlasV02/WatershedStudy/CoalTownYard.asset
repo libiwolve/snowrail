@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: CoalTownYard
+  m_EditorClassIdentifier: 
+  id: coal-town-yard
+  displayName: "\u7164\u77ff\u9547\u5916\u91c7\u88c5\u573a"
+  scenario: "\u77ff\u53e3\u3001\u8f93\u9001\u67b6\u4e0e\u7164\u4ed3\u5171\u7528\u9547\u5916\u88c5\u8f66\u7ebf\u3002\u91c7\u88c5\u573a\u5c5e\u4e8e\u9644\u8fd1\u77ff\u9547\uff0c\u5730\u9762\u9057\u7559\u8bbe\u65bd\u4e0d\u4ee3\u8868\u4ecd\u6709\u5e93\u5b58\u3002"
+  explorationHooks:
+  - coal-yard-loading
+  - abandoned-haul-record
+  condition: 13
+  loadingEnd: {x: 0.6, y: 0.26, z: -5}
+  variants:
+  - {fileID: 297745899109695369, guid: b3989711ed838fa48a8ca76e79c04063, type: 3}
+  radius: 8
+  railDistance: {x: 15, y: 90}
+  settlementDistance: {x: 19, y: 82}
+  maximumSlope: 0.65
+  maximumFootprintRelief: 5
+  uphillSearchRings: 3
+  maximumPerRegion: 1
+  probability: 1
+  minimumRiverRadius: 2

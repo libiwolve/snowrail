@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: evacuation-camp
+  m_EditorClassIdentifier: 
+  id: evacuation-camp
+  displayName: "\u7184\u706D\u7684\u64A4\u79BB\u8425\u5730"
+  scenario: "\u79BB\u5F00\u805A\u843D\u7684\u4EBA\u66FE\u5728\u8FD9\u91CC\u505C\u7559\uFF0C\u7089\u706B\u5DF2\u706D\uFF0C\u5E10\u7BF7\u6495\u5F00\uFF0C\u884C\u674E\u88AB\u9057\u4E0B\u3002"
+  explorationHooks:
+  - evacuation-direction
+  - camp-log
+  condition: 2
+  minimumForest: 0.2
+  priority: 0
+  variants:
+  - {fileID: 4301741703012346696, guid: 619ea6b6fb41e544ca34ea9910571b62, type: 3}
+  - {fileID: 5590016413162287954, guid: ba1c05e926ad8da438a7a487d89fd5e3, type: 3}
+  radius: 4.8
+  railDistance: {x: 8, y: 100}
+  settlementDistance: {x: 27, y: 160}
+  maximumSlope: 0.45
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 20
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 0.9
+  minimumRiverRadius: 2

@@ -1,0 +1,1214 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4688843fd6699d04cb5869b11f21d839, type: 3}
+  m_Name: CityComposition
+  m_EditorClassIdentifier: 
+  centerCell: 676916
+  displayName: "\u5DE5\u4E1A\u5E87\u62A4\u57CE"
+  designNotes: "64\u4F4F\u5B85\u300114\u516C\u5171\u751F\u4EA7\u6A21\u5757\uFF1B\u77ED\u8857\u9519\u5217\u4E0E\u56DB\u5904\u9662\u843D\u3002\u5916\u89C2\u914D\u65B9\uFF0C\u4E0D\u6539\u53D8\u4EBA\u53E3\u3001\u751F\u8BA1\u6216\u8DEF\u7F51\u3002"
+  modules:
+  - name: ward0_0_0/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 3074130188986202409, guid: 4a874334f83f02a4787b10359e2567d5,
+      type: 3}
+    offset: {x: -35.585407, y: 0, z: -35.054096}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_0_1/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 464501530876515044, guid: 34c12f9594cab1b4ca5a1404bcaf5bd1, type: 3}
+    offset: {x: -28.103678, y: 0, z: -34.530926}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_0_2/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 2401895971495490338, guid: 62c615e5e45a9ff4cbf27c99c2b1b929,
+      type: 3}
+    offset: {x: -20.621948, y: 0, z: -34.00775}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_0_3/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 7475602065888279459, guid: 1876b5ec3574ebd4180f84e3b9ee0de0,
+      type: 3}
+    offset: {x: -13.140218, y: 0, z: -33.484577}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_0_4/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 4095876028301545191, guid: 7b26e24c1d4e1b3448ff34c5615a57df,
+      type: 3}
+    offset: {x: -5.658487, y: 0, z: -32.961403}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_1_0/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 7022890113498886023, guid: 1d843c45905d8f44395d7d894d0da030,
+      type: 3}
+    offset: {x: -34.851505, y: 0, z: -25.47958}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_1_1/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 3787941127786124523, guid: 6f7b127f96f42db4d8b235a79124ed96,
+      type: 3}
+    offset: {x: -24.676352, y: 0, z: -24.768064}
+    yaw: 266
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_1_2/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 5637449509379828206, guid: ae837e376ac5c4e42b46a2e579320742,
+      type: 3}
+    offset: {x: -14.501199, y: 0, z: -24.056547}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_2_0/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 4322742252085315126, guid: 4d2be84f1aea1ed43af38d465b437cc5,
+      type: 3}
+    offset: {x: -35.713703, y: 0, z: -16.016672}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_2_1/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 3478841939774547589, guid: 07438a74a230e39489b05edbae53dc72,
+      type: 3}
+    offset: {x: -26.536116, y: 0, z: -15.374913}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_2_2/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 8817312609617958651, guid: ff66c1d0dc0ddb545b3af46bdcf746db,
+      type: 3}
+    offset: {x: -17.358526, y: 0, z: -14.733154}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_2_3/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 1090462054074466485, guid: bf22f05828f3d3848a428e24002da8ca,
+      type: 3}
+    offset: {x: -8.180937, y: 0, z: -14.091394}
+    yaw: -4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_3_0/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 4280555830530381013, guid: cd992170f2e42e34d95444d823884ed4,
+      type: 3}
+    offset: {x: -35.179314, y: 0, z: -6.4561067}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_3_1/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 4108179514178010619, guid: 8899f18d74221f143b74dbe543e3c5e9,
+      type: 3}
+    offset: {x: -26.001724, y: 0, z: -5.8143473}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_3_2/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 3502728979891306901, guid: 39b259daf871e5d4fa0868e4360f4a75,
+      type: 3}
+    offset: {x: -16.824137, y: 0, z: -5.1725874}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward0_3_3/0
+    group: "\u897F\u5357\u65E7\u8857\u56F4\u9662"
+    prefab: {fileID: 5714608743949299151, guid: a6be3a193b61c854b89fc7631d3da468,
+      type: 3}
+    offset: {x: -7.6465464, y: 0, z: -4.530828}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_0_0/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 4605808936775708399, guid: c6ee835456a3b424c93a5c0eb186bc94,
+      type: 3}
+    offset: {x: -36.565384, y: 0, z: 7.3083167}
+    yaw: 5
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_0_1/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 1028681069609721894, guid: 9bc515cb454ad5540b82ea810a0bb923,
+      type: 3}
+    offset: {x: -27.400393, y: 0, z: 6.506484}
+    yaw: 5
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_0_2/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 4168164798372889085, guid: 142dcad78ee429842a7dad0bb32d106b,
+      type: 3}
+    offset: {x: -18.235401, y: 0, z: 5.7046514}
+    yaw: 5
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_0_3/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 6619757792296667141, guid: 4d998211694a4864cb6f0ab5dc0f71d9,
+      type: 3}
+    offset: {x: -9.070411, y: 0, z: 4.902818}
+    yaw: 5
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_1_0/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 3498929008658151630, guid: 896daa01c01b4a349a4aa2be78907b68,
+      type: 3}
+    offset: {x: -34.54197, y: 0, z: 16.66758}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_1_1/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 2697355664475882978, guid: beea607897dc0334bbf73f01995c84b2,
+      type: 3}
+    offset: {x: -25.37698, y: 0, z: 15.8657465}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_1_2/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 8703022291218194440, guid: f65521528dca1c441a189aba7b16a6c7,
+      type: 3}
+    offset: {x: -16.211988, y: 0, z: 15.063914}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_1_3/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 5512328535731575122, guid: 31aa947d588ba26468c9944528019e6e,
+      type: 3}
+    offset: {x: -7.046997, y: 0, z: 14.262081}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_2_0/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 1841422212090051008, guid: 0bbfc80bcff1b214c8ed18882b548034,
+      type: 3}
+    offset: {x: -34.710186, y: 0, z: 26.218586}
+    yaw: 5
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_2_1/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 6051192060104191282, guid: 7f20bb1db7ddbee49ba61720122d1b2d,
+      type: 3}
+    offset: {x: -24.549, y: 0, z: 25.329596}
+    yaw: 95
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_2_2/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 912899524086830183, guid: a21813c20b97c3f48ab457aada077980, type: 3}
+    offset: {x: -14.3878145, y: 0, z: 24.440607}
+    yaw: 5
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_3_0/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 8757896971335167728, guid: da93d323080eb2440b6715da1e13503d,
+      type: 3}
+    offset: {x: -34.081444, y: 0, z: 35.699867}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_3_1/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 8768673375093831497, guid: 4fdc465e3487dd44c870f735ed466647,
+      type: 3}
+    offset: {x: -26.609985, y: 0, z: 35.046196}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_3_2/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 7954111958110871376, guid: 65655f64a195689418f5f4c8fec1834b,
+      type: 3}
+    offset: {x: -19.138525, y: 0, z: 34.39253}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_3_3/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 2736063550916862523, guid: 9c2d6ab1ddad28545a4fb843620a22e9,
+      type: 3}
+    offset: {x: -11.667065, y: 0, z: 33.73886}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward1_3_4/0
+    group: "\u897F\u5317\u589E\u5EFA\u9AD8\u697C"
+    prefab: {fileID: 4470858372444437621, guid: 20db3c2d2dd7b474e8194e721babe168,
+      type: 3}
+    offset: {x: -4.1956043, y: 0, z: 33.085194}
+    yaw: 185
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_0_0/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 5987988275113113921, guid: 809eb6577ef232340a7995ea029c701b,
+      type: 3}
+    offset: {x: 4.46141, y: 0, z: -32.877697}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_0_1/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 5267171325298685535, guid: 3746c873a68142d4abe6ec29787675c8,
+      type: 3}
+    offset: {x: 11.943141, y: 0, z: -33.400867}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_0_2/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 8756376667487626512, guid: 4539afabd121d7b46993606a40fb8302,
+      type: 3}
+    offset: {x: 19.424871, y: 0, z: -33.92404}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_0_3/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 7861206947296889821, guid: 57fcea8ff327c8b49b009e741b36e5fc,
+      type: 3}
+    offset: {x: 26.9066, y: 0, z: -34.447216}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_0_4/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 1399166449755597550, guid: 8ad901e979771a548aee5336bee3f38f,
+      type: 3}
+    offset: {x: 34.388332, y: 0, z: -34.97039}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_1_0/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 6789749610617562749, guid: 293f73ace09890443a6207fab5f4f72c,
+      type: 3}
+    offset: {x: 14.501199, y: 0, z: -24.056547}
+    yaw: 184
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_1_1/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 7642594222900456658, guid: 4aa7c8c220886284c9b35645f8e9158a,
+      type: 3}
+    offset: {x: 24.676352, y: 0, z: -24.768064}
+    yaw: 274
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_1_2/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 1546055413294577355, guid: 929f353fd125d85498c2567cce01fad6,
+      type: 3}
+    offset: {x: 34.851505, y: 0, z: -25.47958}
+    yaw: 184
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_2_0/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 1481722702092530596, guid: 641e2e75cd5dc3640a34da11a3498137,
+      type: 3}
+    offset: {x: 6.98386, y: 0, z: -14.007687}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_2_1/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 2397051853188430699, guid: f6fb28fa5125abe4ba4e40af67da00e2,
+      type: 3}
+    offset: {x: 16.16145, y: 0, z: -14.6494465}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_2_2/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 2296906656466443538, guid: 1f848d2dbd41da2458a2217df1885840,
+      type: 3}
+    offset: {x: 25.339039, y: 0, z: -15.291205}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_2_3/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 3001848206948806941, guid: 6fa3fb125224361438530606ec2963e0,
+      type: 3}
+    offset: {x: 34.51663, y: 0, z: -15.932965}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_3_0/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 6581955810036479525, guid: 94e0c66b5dc3bb54ab45e67df76fb0aa,
+      type: 3}
+    offset: {x: 8.843623, y: 0, z: -4.614536}
+    yaw: 184
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_3_1/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 908923069303450208, guid: a9fbd6cbaa9866e45b85248867868068, type: 3}
+    offset: {x: 18.021214, y: 0, z: -5.256295}
+    yaw: 184
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_3_2/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 2519776101613756691, guid: 1a95f849b92b26140ae1a841cdbf24fe,
+      type: 3}
+    offset: {x: 27.198801, y: 0, z: -5.898055}
+    yaw: 184
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward2_3_3/0
+    group: "\u4E1C\u5357\u4F9B\u70ED\u4F4F\u533A"
+    prefab: {fileID: 1158051329636349126, guid: 7452aa4affd1dce4cac1cbf3ff1b7bb8,
+      type: 3}
+    offset: {x: 36.376392, y: 0, z: -6.5398145}
+    yaw: 184
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_0_0/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 2919826197772337927, guid: 56554de8982d8c34393c987bb565c075,
+      type: 3}
+    offset: {x: 7.352438, y: 0, z: 5.2655487}
+    yaw: -3
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_0_1/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 7979789336925330800, guid: 64751898a749846458725d07ea04332e,
+      type: 3}
+    offset: {x: 16.53983, y: 0, z: 5.7470393}
+    yaw: -3
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_0_2/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 7978424829444479775, guid: 4acbe8056bfb32c4888dd505af4df874,
+      type: 3}
+    offset: {x: 25.727222, y: 0, z: 6.2285304}
+    yaw: -3
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_0_3/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 1494557935805440743, guid: 0f91a33f72d71ff4d824db69d0ce5356,
+      type: 3}
+    offset: {x: 34.91461, y: 0, z: 6.710021}
+    yaw: -3
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_1_0/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 8399927009944500277, guid: 5d8d14bb19b470641a8c680c41323750,
+      type: 3}
+    offset: {x: 8.053602, y: 0, z: 14.815332}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_1_1/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 6066532595625123314, guid: 41a160ff4ea35b140adf850ae44a0c79,
+      type: 3}
+    offset: {x: 17.240993, y: 0, z: 15.2968235}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_1_2/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 7933557246236290807, guid: 325e5741fc4952043924040c8539089a,
+      type: 3}
+    offset: {x: 26.428385, y: 0, z: 15.778314}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_1_3/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 5363578163642538570, guid: 0ac6b5a94081d0445bcb2e0c46abeeeb,
+      type: 3}
+    offset: {x: 35.615776, y: 0, z: 16.259806}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_2_0/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 1295497812339619666, guid: de8b8e48986b00a4184773e7683d1a3c,
+      type: 3}
+    offset: {x: 14.546817, y: 0, z: 24.668665}
+    yaw: -3
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_2_1/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 83330255178284758, guid: ba8c0027bf2e1ab4993d31c64c7d043b, type: 3}
+    offset: {x: 24.732838, y: 0, z: 25.202492}
+    yaw: 87
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_2_2/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 4839724090409334864, guid: b5d79eaef4226e6438dbe5433bc60f9b,
+      type: 3}
+    offset: {x: 34.91886, y: 0, z: 25.736319}
+    yaw: -3
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_3_0/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 6246152151639307017, guid: edcf091ba77710147b6c55c9af9feb5d,
+      type: 3}
+    offset: {x: 5.860863, y: 0, z: 33.72649}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_3_1/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 7846234816348166659, guid: 390f15d589270ac4b910ecbf073f4260,
+      type: 3}
+    offset: {x: 13.350585, y: 0, z: 34.11901}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_3_2/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 4735510572108266178, guid: 4d8bda8b9dd2e654aa1f02f6ba680059,
+      type: 3}
+    offset: {x: 20.840307, y: 0, z: 34.511528}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_3_3/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 1516855475056489630, guid: 5026f723d0d29b24bb24f733f305c295,
+      type: 3}
+    offset: {x: 28.330029, y: 0, z: 34.90405}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: ward3_3_4/0
+    group: "\u4E1C\u5317\u5761\u9876\u8001\u8857"
+    prefab: {fileID: 7643317485369860988, guid: f6325f5b39b835f498aba873b7406538,
+      type: 3}
+    offset: {x: 35.819748, y: 0, z: 35.29657}
+    yaw: 177
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: storeA/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 766473110380240175, guid: 0d48cb3650967744f837704889397531, type: 3}
+    offset: {x: 47, y: 0, z: 4}
+    yaw: 90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: powerA/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 2919987061732966978, guid: 783e92fee2991f240863e264bd1b493c,
+      type: 3}
+    offset: {x: 47, y: 0, z: -25}
+    yaw: 90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: storeB/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 766473110380240175, guid: 0d48cb3650967744f837704889397531, type: 3}
+    offset: {x: 45, y: 0, z: 26}
+    yaw: 84
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: worksB/1
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 6489511870107200806, guid: 8df19db3268eb124db29470dbf8a7f15,
+      type: 3}
+    offset: {x: 30, y: 0, z: -46}
+    yaw: -180
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: worksA/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 6489511870107200806, guid: 8df19db3268eb124db29470dbf8a7f15,
+      type: 3}
+    offset: {x: -47, y: 0, z: -27}
+    yaw: -90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: waterB/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 3272505721363102801, guid: cce0fcc53cc7b5b4caf979d310032ae7,
+      type: 3}
+    offset: {x: 16, y: 0, z: 44}
+    yaw: -3.0000002
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: worksB/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 6489511870107200806, guid: 8df19db3268eb124db29470dbf8a7f15,
+      type: 3}
+    offset: {x: 16, y: 0, z: -47}
+    yaw: -180
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: heatA/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 963517971287358462, guid: 124ff4d7d0d84bb41ae5b35b27696e23, type: 3}
+    offset: {x: -24, y: 0, z: -48}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: heatB/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 963517971287358462, guid: 124ff4d7d0d84bb41ae5b35b27696e23, type: 3}
+    offset: {x: -10, y: 0, z: -47}
+    yaw: 176
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: powerB/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 2919987061732966978, guid: 783e92fee2991f240863e264bd1b493c,
+      type: 3}
+    offset: {x: 46, y: 0, z: -11}
+    yaw: 94
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: storeB/1
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 766473110380240175, guid: 0d48cb3650967744f837704889397531, type: 3}
+    offset: {x: 43, y: 0, z: 37}
+    yaw: 84
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: storeA/1
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 766473110380240175, guid: 0d48cb3650967744f837704889397531, type: 3}
+    offset: {x: 47, y: 0, z: 14}
+    yaw: 90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: worksA/1
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 6489511870107200806, guid: 8df19db3268eb124db29470dbf8a7f15,
+      type: 3}
+    offset: {x: -47, y: 0, z: -13}
+    yaw: -90
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: waterA/0
+    group: "\u4F9B\u70ED\u4E0E\u751F\u4EA7\u5916\u89C2"
+    prefab: {fileID: 3272505721363102801, guid: cce0fcc53cc7b5b4caf979d310032ae7,
+      type: 3}
+    offset: {x: -28, y: 0, z: 44}
+    yaw: 4
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  lanes:
+  - name: "\u8857\u533A0\u77ED\u5DF7"
+    points:
+    - {x: -38.310905, y: -30.483084}
+    - {x: -2.3985996, y: -27.971851}
+    width: 0.7
+  - name: "\u8857\u533A0\u77ED\u5DF7"
+    points:
+    - {x: -38.97359, y: -21.006226}
+    - {x: -3.0612862, y: -18.494993}
+    width: 0.7
+  - name: "\u8857\u533A0\u77ED\u5DF7"
+    points:
+    - {x: -39.63628, y: -11.529367}
+    - {x: -3.7239728, y: -9.018134}
+    width: 0.7
+  - name: "\u8857\u533A1\u77ED\u5DF7"
+    points:
+    - {x: -39.737694, y: 12.354002}
+    - {x: -3.874686, y: 9.216395}
+    width: 0.7
+  - name: "\u8857\u533A1\u77ED\u5DF7"
+    points:
+    - {x: -38.909714, y: 21.817852}
+    - {x: -3.0467064, y: 18.680244}
+    width: 0.7
+  - name: "\u8857\u533A1\u77ED\u5DF7"
+    points:
+    - {x: -38.081738, y: 31.281702}
+    - {x: -2.2187269, y: 28.144094}
+    width: 0.7
+  - name: "\u8857\u533A2\u77ED\u5DF7"
+    points:
+    - {x: 2.3985996, y: -27.971851}
+    - {x: 38.310905, y: -30.483084}
+    width: 0.7
+  - name: "\u8857\u533A2\u77ED\u5DF7"
+    points:
+    - {x: 3.0612862, y: -18.494993}
+    - {x: 38.97359, y: -21.006226}
+    width: 0.7
+  - name: "\u8857\u533A2\u77ED\u5DF7"
+    points:
+    - {x: 3.7239728, y: -9.018134}
+    - {x: 39.63628, y: -11.529367}
+    width: 0.7
+  - name: "\u8857\u533A3\u77ED\u5DF7"
+    points:
+    - {x: 3.508776, y: 9.820629}
+    - {x: 39.45944, y: 11.704724}
+    width: 0.7
+  - name: "\u8857\u533A3\u77ED\u5DF7"
+    points:
+    - {x: 3.0115843, y: 19.30761}
+    - {x: 38.962246, y: 21.191704}
+    width: 0.7
+  - name: "\u8857\u533A3\u77ED\u5DF7"
+    points:
+    - {x: 2.5143929, y: 28.79459}
+    - {x: 38.465057, y: 30.678684}
+    width: 0.7
+  - name: "\u4E2D\u592E\u901A\u884C\u8857\u5357\u6BB5"
+    points:
+    - {x: 0, y: -40}
+    - {x: 0, y: -3}
+    width: 2
+  - name: "\u4E2D\u592E\u901A\u884C\u8857\u5317\u6BB5"
+    points:
+    - {x: 0, y: 3}
+    - {x: 0, y: 40}
+    width: 2
+  - name: "\u4E1C\u897F\u8FDE\u63A5\u8857\u897F\u6BB5"
+    points:
+    - {x: -42, y: 0}
+    - {x: -2.598076, y: 0}
+    width: 1.4
+  - name: "\u4E1C\u897F\u8FDE\u63A5\u8857\u4E1C\u6BB5"
+    points:
+    - {x: 2.598076, y: 0}
+    - {x: 42, y: 0}
+    width: 1.4
+  - name: "\u516D\u89D2\u96EA\u5EAD\u73AF\u5DF7"
+    points:
+    - {x: 0, y: -3}
+    - {x: 2.598076, y: -1.5}
+    - {x: 2.598076, y: 1.5}
+    - {x: 0, y: 3}
+    - {x: -2.598076, y: 1.5}
+    - {x: -2.598076, y: -1.5}
+    - {x: 0, y: -3}
+    width: 1.15
+  - name: "\u751F\u4EA7\u8857"
+    points:
+    - {x: -43, y: -40}
+    - {x: 39, y: -40}
+    width: 1.6
+  - name: "\u4F9B\u6C34\u8857"
+    points:
+    - {x: -35, y: 39}
+    - {x: 32, y: 40}
+    width: 1.2
+  entrances: []
+  openCourts:
+  - m_Center: {x: -6.3211737, y: 0, z: -23.484545}
+    m_Extent: {x: 2.5, y: 0.5, z: 3}
+  - m_Center: {x: -6.2190175, y: 0, z: 23.725931}
+    m_Extent: {x: 2.5, y: 0.5, z: 3}
+  - m_Center: {x: 6.3211737, y: 0, z: -23.484545}
+    m_Extent: {x: 2.5, y: 0.5, z: 3}
+  - m_Center: {x: 6.358055, y: 0, z: 24.23951}
+    m_Extent: {x: 2.5, y: 0.5, z: 3}
+  edgeClearance: 0.35
+  foundationMaterial: {fileID: 2100000, guid: 85aad443044fd9647b5d28c3a3f8349e, type: 2}
+  pathMaterial: {fileID: 2100000, guid: 7a07465c0c2779a4a8dd7fd3bde6f497, type: 2}

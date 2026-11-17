@@ -20,5 +20,8 @@ namespace Snowrail.Train
 
         [Tooltip("车头停在哪儿：0 = 正好停在标记点的投影处；正数 = 再往前开这么多米（站台长一点时用）。")]
         public float stopAhead = 0f;
+
+        [Tooltip("终点站：停稳后保持停车，不再往 spline 末尾蹭。终点站必须勾，否则 dwell 结束后会继续前进去吃掉站区余量。")]
+        public bool terminal = false;
     }
 }

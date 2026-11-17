@@ -1,0 +1,258 @@
+{
+    "format": "snowrail.atlas-exploration-bundle",
+    "schemaVersion": 1,
+    "worldId": "atlas-v6-8BC2EFE48BFD",
+    "areaId": "atlas-v6-8BC2EFE48BFD:9025:hex-radius-0",
+    "context": {
+        "format": "snowrail.exploration-context",
+        "schemaVersion": 1,
+        "area": {
+            "schemaVersion": 2,
+            "radiationRevision": "atlas-v6-8BC2EFE48BFD/fallout-v1",
+            "radiationScope": "static-local-fallout-and-water",
+            "areaId": "atlas-v6-8BC2EFE48BFD:9025:hex-radius-0",
+            "terrainRevision": "atlas-v6-8BC2EFE48BFD",
+            "surfaceRevision": "atlas-v6-8BC2EFE48BFD/surface-v1",
+            "placeRevision": "atlas-v6-8BC2EFE48BFD/sites-v2",
+            "routeRevision": "atlas-v6-8BC2EFE48BFD/rails-v1",
+            "stopRevision": "unavailable",
+            "geographySeed": 216232040,
+            "centerCell": 9025,
+            "radiusCells": 0,
+            "missingCellCount": 0,
+            "cellWidth": 1.7320507764816285,
+            "requestedWorld": {
+                "x": 667.70556640625,
+                "y": 13.019674301147461,
+                "z": 22.5
+            },
+            "groundWorld": {
+                "x": 667.70556640625,
+                "y": 13.019674301147461,
+                "z": 22.5
+            },
+            "mapOriginWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapRightWorld": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapForwardWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.0
+            },
+            "rejection": "Occupied",
+            "cells": [
+                {
+                    "cellId": 9025,
+                    "q": 378,
+                    "r": 15,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 667.70556640625,
+                        "y": 13.019674301147461,
+                        "z": 22.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-8BC2EFE48BFD/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.6752018332481384,
+                    "neighbours": [
+                        9026,
+                        8450,
+                        8449,
+                        9024,
+                        9601,
+                        9602
+                    ],
+                    "resources": []
+                }
+            ],
+            "places": [
+                {
+                    "placeId": "atlas-v6-8BC2EFE48BFD/trace-freight-terminus-leg-1",
+                    "kind": "human-trace",
+                    "scale": "Micro",
+                    "designStatus": "AuthoredScenario",
+                    "proposedLivelihood": "",
+                    "centerCell": 9025,
+                    "mapLocalCenter": {
+                        "x": 667.70556640625,
+                        "y": 13.019674301147461,
+                        "z": 22.5
+                    },
+                    "routeConnected": false,
+                    "footprintCellsInArea": [
+                        9025
+                    ],
+                    "associatedCellsInArea": [
+                        9025
+                    ]
+                }
+            ],
+            "unsupported": [
+                "waterContamination",
+                "resourceDepletion",
+                "settlementSupplyAvailability",
+                "footpathReachability",
+                "railOperations",
+                "iceLoadBearing",
+                "resourceYield",
+                "dynamicRadiationTransport",
+                "radiationDose",
+                "waterAndSupplyRequireAtlasFalloutContext"
+            ]
+        },
+        "paperOrigin": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "mapLocalForward": {
+            "x": 0.0,
+            "y": 1.0
+        },
+        "paperUnitsPerMapUnit": 1.0,
+        "contentRevision": "bundle-example-v1",
+        "visitSeed": 0
+    },
+    "forest": {
+        "format": "snowrail.forest-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:9025:hex-radius-0",
+        "cells": [
+            {
+                "cellId": 9025,
+                "naturalForestWeight": 0.6752018332481384,
+                "patchMultiplier": 1.2838729619979859,
+                "sandboxTree": false
+            }
+        ]
+    },
+    "fallout": {
+        "format": "snowrail.fallout-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:9025:hex-radius-0",
+        "status": "StaticLocalFalloutAndWater",
+        "cells": [
+            {
+                "cellId": 9025,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            }
+        ],
+        "supplyClosures": [],
+        "unsupported": [
+            "dynamicWeatherTransport",
+            "dose",
+            "decay",
+            "purification",
+            "alternativeSupply",
+            "resourceYield",
+            "npcOccupancy"
+        ]
+    },
+    "traces": {
+        "format": "snowrail.trace-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:9025:hex-radius-0",
+        "status": "AuthoredScenarioFromTerrainConditions",
+        "unsupported": [
+            "loot",
+            "enemies",
+            "survivors",
+            "quests",
+            "historicalSimulation",
+            "radiation"
+        ],
+        "traces": [
+            {
+                "id": "trace-freight-terminus-leg-1",
+                "ruleId": "freight-terminus",
+                "name": "停用的支线装卸台",
+                "scenario": "这里曾把沿途物资转上铁路。装卸台已停用，棚顶缺了一半，吊链垂在空台面上；轨道在附近止步。",
+                "relatedSiteId": "site-n1104",
+                "relatedLegId": "leg-1",
+                "explorationHooks": [
+                    "faded-freight-label",
+                    "loading-ledger-fragment",
+                    "abandoned-weighing-scale"
+                ],
+                "regionIndex": 2,
+                "natureCell": 672,
+                "variant": 1,
+                "contentSeed": 47880939,
+                "uphillSourceCell": 672,
+                "position": {
+                    "x": 667.70556640625,
+                    "y": 13.019674301147461,
+                    "z": 22.5
+                },
+                "radius": 3.4000000953674318,
+                "yaw": 24.627134323120118,
+                "railDistance": 7.608975887298584,
+                "settlementDistance": 19.519222259521486,
+                "uphillRelief": 0.0,
+                "altitude": 12.23544979095459,
+                "slope": 0.2566149830818176,
+                "waterDistance": 1,
+                "resourceSourceCell": -1,
+                "waterSourceCell": -1,
+                "footprintCells": [
+                    7872,
+                    7873,
+                    7874,
+                    8448,
+                    8449,
+                    8450,
+                    8451,
+                    9023,
+                    9024,
+                    9025,
+                    9026,
+                    9027,
+                    9600,
+                    9601,
+                    9602,
+                    9603,
+                    10176,
+                    10177,
+                    10178
+                ],
+                "tributarySourceCells": []
+            }
+        ]
+    },
+    "routeDamage": {
+        "format": "snowrail.route-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:9025:hex-radius-0",
+        "status": "AuthoredDamageAtExistingRailClosure",
+        "unsupported": [
+            "repairGameplay",
+            "radiationSimulation",
+            "loot",
+            "damagePhysics"
+        ],
+        "damage": []
+    }
+}
