@@ -87,6 +87,7 @@ namespace Snowrail.Player
         PlayerPlatformRider rider;
         TrainGangways gangways;
         Transform spawnCar;
+        bool warnedTrackNotReady;
         Transform spawnPointRef;
         Transform playerRoot;
         CharacterController playerControllerCc;
@@ -557,7 +558,27 @@ namespace Snowrail.Player
             bool sameSpacing = Mathf.Abs(live.carSpacing - carSpacing) < 0.01f;
             if (sameObject && sameSpacing) return;
 
-            Debug.Log("[橋接] 沙盤重建了列車（換線／岔路）：重新套用我們的車廂、車距與過道");
+            // ★ 新列車的軌道可能還沒建好（換線時先 new GameObject 再 Rebuild）。
+            //   軌道沒好就 Place()，車廂會被丟到 (0,0,0)／很遠的地底 —— 所以等它好再動。
+            if (live.track == null || live.track.Length < 2f)
+            {
+                if (!warnedTrackNotReady)
+                {
+                    warnedTrackNotReady = true;
+                    Debug.Log("[橋接] 新列車的軌道還沒建好：等下一幀再套用（不先搬車廂）。");
+                }
+                return;
+            }
+
+            warnedTrackNotReady = false;
+
+            // 先記住「沙盤把車頭放在哪一個弧長」，套用我們的車距後仍要停在同一個位置，
+            // 否則 startOffset 會用沙盤的 1.8 算，車輛會被夾到起點、看起來像整列被搬走。
+            float progress = live.Progress;
+            float trackLength = live.track.Length;
+
+            Debug.Log(string.Format("[橋接] 沙盤重建了列車（換線／岔路）：重新套用（progress {0:0.0} / 軌道 {1:0.0}）",
+                progress, trackLength));
 
             convoy = live;
             convoy.cars = cars;
@@ -568,16 +589,16 @@ namespace Snowrail.Player
             journey.spacing = carSpacing;
             journey.bogieHalf = convoy.bogieHalf;
 
+            float minStart = carSpacing * (cars.Length - 1) + convoy.bogieHalf + 1f;
+            convoy.startOffset = Mathf.Clamp(progress, minStart, Mathf.Max(minStart, trackLength - 2f));
             convoy.Place();
             Physics.SyncTransforms();
 
-
-            // ★ 換線時沙盤把車廂搬到新軌道（瞬移幾十公尺）。玩家不能留在舊位置，
-            //   否則他腳下沒有車廂 → 直接掉到地底／看起來被丟到很遠。這裡把他一起搬回生成點。
+            // 玩家跟著搬到新車廂（先關 CC，避免阻擋瞬移）
             if (!sameObject && playerRoot != null && spawnPointRef != null)
             {
                 Vector3 target = spawnPointRef.position;
-                if (playerControllerCc != null) playerControllerCc.enabled = false;   // 避免 CC 阻擋瞬移
+                if (playerControllerCc != null) playerControllerCc.enabled = false;
                 playerRoot.position = target;
                 if (playerControllerCc != null) playerControllerCc.enabled = true;
                 Physics.SyncTransforms();
@@ -595,6 +616,10 @@ namespace Snowrail.Player
                 gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
                 gangways.Place();
             }
+
+            // 印出車頭位置，方便確認整列有沒有被搬走
+            Debug.Log("[橋接] 重新套用後車廂位置："
+                + (cars.Length > 0 && cars[0] != null ? cars[0].position.ToString("0.0") : "?"));
         }
         void Update()
         {
