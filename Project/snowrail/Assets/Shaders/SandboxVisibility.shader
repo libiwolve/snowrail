@@ -67,7 +67,8 @@ Shader "Snowrail/SandboxVisibility" {
   return (1-smoothstep(radius*.22,radius,length(f)))*step(n,.08+.29*sqrt(_Flurry.x));
  }
  half4 Snow(O i):SV_Target{
-  float2 uv=float2(i.uv.x*_Viewport.x/_Viewport.y,1-i.uv.y);
+  // Use raster coordinates: texture UVs are flipped in the camera capture path.
+  float2 uv=i.vertex.xy/_Viewport.y;
   float flakes=layer(uv,12,2.1,13)*.82+layer(uv,22,2.6,57)*.48;
   return half4(lerp(float3(.9,.96,1),float3(.40,.56,.74),_Flurry.y),saturate(flakes*_Flurry.w));
  }
