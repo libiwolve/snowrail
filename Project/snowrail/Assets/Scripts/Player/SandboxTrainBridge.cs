@@ -156,11 +156,51 @@ namespace Snowrail.Player
                 playerController.clampToStart = false;   // 不用半徑限制：靠車廂自己的牆
             }
 
+            // ★ 讓跟隨器認「生成點所在的那一節車」。只靠自動選車時，
+            //   如果玩家一開始離那節車很遠，旋轉誤差會把人甩到很遠的地方。
+            Transform spawnCar = CarContaining(spawnPoint);
+            PlayerPlatformRider rider = player.GetComponent<PlayerPlatformRider>();
+            if (rider == null) rider = player.AddComponent<PlayerPlatformRider>();
+            rider.convoy = convoy;
+            rider.Bind(spawnCar != null ? spawnCar : cars[index]);
+            Debug.Log("[橋接] 跟隨平台 = " + (spawnCar != null ? spawnCar.name : cars[index].name)
+                + "（生成點的父車廂）");
+
             SetFirstPerson(startInFirstPerson);
 
-            Debug.Log(string.Format("[橋接] 完成：我們的列車（{0} 節，車距 {1:0.00} 公尺）取代沙盤列車；"
-                + "玩家在「{2}」；相機 = {3}",
-                cars.Length, carSpacing, car.name, camera != null ? camera.name : "（沒相機）"));
+            StartCoroutine(Diagnose(spawnCar != null ? spawnCar : cars[index], player.transform));
+        }
+
+        /// <summary>前 5 秒每秒印一次「玩家 vs 車廂」的位置，用來抓「人被甩到很遠」。</summary>
+        IEnumerator Diagnose(Transform car, Transform player)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                yield return new WaitForSeconds(1f);
+                if (car == null || player == null) yield break;
+
+                Debug.Log(string.Format("[橋接][診斷] {0}s：玩家 {1} / 車廂「{2}」{3} / 距離 {4:0.00} 公尺 / 玩家 y={5:0.00}",
+                    i + 1,
+                    player.position.ToString("0.0"),
+                    car.name,
+                    car.position.ToString("0.0"),
+                    Vector3.Distance(player.position, car.position),
+                    player.position.y));
+            }
+        }
+
+        /// <summary>往上找：這個 transform 屬於哪一節車（`cars[]` 裡的元素）。</summary>
+        Transform CarContaining(Transform t)
+        {
+            if (t == null || cars == null) return null;
+            Transform p = t;
+            while (p != null)
+            {
+                for (int i = 0; i < cars.Length; i++)
+                    if (cars[i] == p) return cars[i];
+                p = p.parent;
+            }
+            return null;
         }
 
         // ────────────────────────────────────────────────────────────
