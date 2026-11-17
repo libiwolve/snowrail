@@ -104,7 +104,7 @@ ember01   → NOD-ember
 5. **天气不在 `when` 里读**。`g.weather` 还没接入条件系统；天气只通过 `rollingWeight`
    决定这条故事多容易被摇到。能在条件里读的只有 `g.hour` / `g.region` / `g.terrain` / `g.hand`。
 6. **结算只发牌**。奖励和惩罚都是「给玩家一张牌」；掉血、掉体温走 `char.*` 效果，
-   不靠惩罚牌本身结算。表里的 `ITM-x ×2` = `offers[].cards` 里把 `ITM-x` 写两次，
+   不靠惩罚牌本身结算。表里的 `ITM-x ×2` = `offers`].cards` 里把 `ITM-x` 写两次，
    `maxPick` 至少 2；不是 `StackCount`。
 7. **单条故事长度按层级递进**：T1 3–6、T2 7–9、T3 9–13、T4 14–16 个模块。
    不是每条都加长；大多数旅途事件应该留在 T1，只有稀有地标才做 T3 / T4。
@@ -175,28 +175,28 @@ ember01   → NOD-ember
 
 | # | 故事 | 层级 | 入口 | base | D/N | C/S/B | 区域 | 模块 | 一句话 |
 |---|---|---|---|---|---|---|---|---|---|
-| 01 | [废弃车厢](01-EVS-wreck.md) | T2 | `NOD-wreck` | 1 | 1/1 | 1.0/1.0/0.6 | W 1.0 | 9 | 翻倒的货车，撬门还是硬掰？门开了，先动箱子吗？ |
-| 02 | [冻死的旅人](02-EVS-corpse.md) | T1 | `NOD-corpse` | 0.7 | 0.5/1.4 | 1.2/0.9/0.4 | W 1.0 | 4 | 冻成冰雕的一家人，拿走还是掩埋？ |
-| 03 | [篝火余烬](03-EVS-ember.md) | T1 | `NOD-ember` | 1.2 | 0.6/1.6 | 1.2/0.8/0.3 | W 1.0 | 4 | 还有余温的灰，烤火还是扒炭？ |
-| 04 | [雪地脚印](04-EVS-tracks.md) | T1 | `NOD-tracks` | 1.5 | 1.2/0.4 | 1.6/0.5/0.1 | W 1.0 | 4 | 半填平的脚印，快追还是慢跟？ |
-| 05 | [墓地](05-EVS-grave.md) | T1 | `NOD-grave` | 0.5 | 1/1 | 1.0/0.8/0.4 | W 1.0 | 5 | 七块木牌，读、修，还是挖？ |
-| 06 | [旧世界路牌](06-EVS-sign.md) | T1 | `NOD-sign` | 0.8 | 1/0.7 | 1.3/0.7/0.2 | W 1.0 | 4 | 只剩一半的路牌，读它还是拆它？ |
-| 07 | [废弃营地](07-EVS-camp.md) | T1 | `NOD-camp` | 1 | 1/0.9 | 1.0/0.9/0.4 | W 1.0 | 4 | 塌帐篷和冻锅，搜刮还是歇脚？ |
-| 08 | [冰裂](08-EVS-crevasse.md) | T2 | `NOD-crevasse` | 1 | 1/1.6 | 0.8/0.8/0.6 | W 1.0 | 7 | 薄雪下的冰裂，探、跳，还是架绳？过了还要下岩台。 |
-| 09 | [雪崩坡](09-EVS-avalanche.md) | T2 | `NOD-avalanche` | 0.9 | 1/1.2 | 0.7/1.0/1.4 | W 1.0 | 8 | 三十度的雪坡，慢过、冲过，还是绕？坡那边有只手。 |
-| 10 | [薄冰](10-EVS-thinice.md) | T2 | `NOD-thinice` | 0.8 | 1/1.5 | 1.0/1.0/0.5 | W 1.0 | 8 | 颜色偏深的水面，爬、跑，还是架绳？对岸有木屋和冰洞。 |
-| 11 | [矿井口](11-EVS-mine.md) | T3 | `NOD-mine` | 0.4 | 1/1 | 1.0/1.0/0.5 | W 1.0 | 13 | 黑洞洞的井口，提灯进还是摸黑进？再往里是积水层。 |
-| 12 | [避难所铁门](12-EVS-shelter.md) | T1 | `NOD-shelter` | 0.3 | 1/1.2 | 1.0/1.0/0.5 | W 1.0 | 4 | 新锁的铁门，敲还是撬？ |
-| 13 | [温泉营地](13-EVS-springcamp.md) | T1 | `NOD-springcamp` | 0.6 | 1/1.3 | 1.0/1.0/0.3 | G 1.0 | 5 | 温泉边的火塘，泡、过夜，还是搜？ |
-| 14 | [信号塔石碑](14-EVS-monument.md) | T1 | `NOD-monument` | 0.3 | 1/0.8 | 1.2/0.8/0.3 | W 1.0 | 6 | 刻满名字的石碑，读、拓，还是登塔？ |
-| 15 | [断桥](15-EVS-bridge.md) | T3 | `NOD-bridge` | 1 | 1/1 | 1.0/1.0/1.5 | W 1.0 | 11 | 塌了半边的桥，扶索、下桥底，还是绕？桥底有人。 |
-| 16 | [断轨](16-EVS-trackbreak.md) | T1 | `NOD-trackbreak` | 1.2 | 1/1.6 | 0.9/1.4/1.7 | W 1.0 | 4 | 被整段拆走的轨道，查还是追？ |
-| 17 | [隧道塌方](17-EVS-tunnelcave.md) | T2 | `NOD-tunnelcave` | 0.9 | 1/1.1 | 1.0/0.9/1.2 | W 1.0 | 7 | 碎石堵住的洞口，挖、钻，还是绕？维护间还有只锁柜。 |
-| 18 | [隧道深处](18-EVS-tunnelfind.md) | T4 | `NOD-tunnelfind` | 0.5 | 1/1 | 1.0/0.8/0.6 | W 1.0 | 15 | 侧壁被凿开的洞，看一眼还是钻进去？里面有三间屋和一扇铁门。 |
-| 19 | [天然冰洞](19-EVS-icecave.md) | T3 | `NOD-icecave` | 0.7 | 1/1 | 1.1/1.0/0.5 | W 1.0 | 11 | 蓝光的冰洞，凿冰还是深入？冰壁里有只背包。 |
-| 20 | [地热洞](20-EVS-geocave.md) | T2 | `NOD-geocave` | 0.6 | 1/1.3 | 1.0/1.0/1.4 | G 1.0 | 9 | 冒白汽的地热洞，取暖、采硫，还是深入？洞底有温泉池。 |
-| 21 | [熊的冬眠洞](21-EVS-bearcave.md) | T3 | `NOD-bearcave` | 0.5 | 0.7/1.2 | 1.0/0.9/0.4 | W 1.0 | 9 | 熊在睡觉，退、偷，还是设陷阱？侧面还有一条旧道。 |
-| 22 | [避难所入口](22-EVS-bunkerdoor.md) | T4 | `NOD-bunkerdoor` | 0.3 | 1/0.9 | 1.0/0.9/0.5 | W 1.0 | 16 | 结霜的转盘门，转、撬，还是走？门后有发电机和密码。 |
+| 01 | `废弃车厢](01-EVS-wreck.md) | T2 | `NOD-wreck` | 1 | 1/1 | 1.0/1.0/0.6 | W 1.0 | 9 | 翻倒的货车，撬门还是硬掰？门开了，先动箱子吗？ |
+| 02 | `冻死的旅人](02-EVS-corpse.md) | T1 | `NOD-corpse` | 0.7 | 0.5/1.4 | 1.2/0.9/0.4 | W 1.0 | 4 | 冻成冰雕的一家人，拿走还是掩埋？ |
+| 03 | `篝火余烬](03-EVS-ember.md) | T1 | `NOD-ember` | 1.2 | 0.6/1.6 | 1.2/0.8/0.3 | W 1.0 | 4 | 还有余温的灰，烤火还是扒炭？ |
+| 04 | `雪地脚印](04-EVS-tracks.md) | T1 | `NOD-tracks` | 1.5 | 1.2/0.4 | 1.6/0.5/0.1 | W 1.0 | 4 | 半填平的脚印，快追还是慢跟？ |
+| 05 | `墓地](05-EVS-grave.md) | T1 | `NOD-grave` | 0.5 | 1/1 | 1.0/0.8/0.4 | W 1.0 | 5 | 七块木牌，读、修，还是挖？ |
+| 06 | `旧世界路牌](06-EVS-sign.md) | T1 | `NOD-sign` | 0.8 | 1/0.7 | 1.3/0.7/0.2 | W 1.0 | 4 | 只剩一半的路牌，读它还是拆它？ |
+| 07 | `废弃营地](07-EVS-camp.md) | T1 | `NOD-camp` | 1 | 1/0.9 | 1.0/0.9/0.4 | W 1.0 | 4 | 塌帐篷和冻锅，搜刮还是歇脚？ |
+| 08 | `冰裂](08-EVS-crevasse.md) | T2 | `NOD-crevasse` | 1 | 1/1.6 | 0.8/0.8/0.6 | W 1.0 | 7 | 薄雪下的冰裂，探、跳，还是架绳？过了还要下岩台。 |
+| 09 | `雪崩坡](09-EVS-avalanche.md) | T2 | `NOD-avalanche` | 0.9 | 1/1.2 | 0.7/1.0/1.4 | W 1.0 | 8 | 三十度的雪坡，慢过、冲过，还是绕？坡那边有只手。 |
+| 10 | `薄冰](10-EVS-thinice.md) | T2 | `NOD-thinice` | 0.8 | 1/1.5 | 1.0/1.0/0.5 | W 1.0 | 8 | 颜色偏深的水面，爬、跑，还是架绳？对岸有木屋和冰洞。 |
+| 11 | `矿井口](11-EVS-mine.md) | T3 | `NOD-mine` | 0.4 | 1/1 | 1.0/1.0/0.5 | W 1.0 | 13 | 黑洞洞的井口，提灯进还是摸黑进？再往里是积水层。 |
+| 12 | `避难所铁门](12-EVS-shelter.md) | T1 | `NOD-shelter` | 0.3 | 1/1.2 | 1.0/1.0/0.5 | W 1.0 | 4 | 新锁的铁门，敲还是撬？ |
+| 13 | `温泉营地](13-EVS-springcamp.md) | T1 | `NOD-springcamp` | 0.6 | 1/1.3 | 1.0/1.0/0.3 | G 1.0 | 5 | 温泉边的火塘，泡、过夜，还是搜？ |
+| 14 | `信号塔石碑](14-EVS-monument.md) | T1 | `NOD-monument` | 0.3 | 1/0.8 | 1.2/0.8/0.3 | W 1.0 | 6 | 刻满名字的石碑，读、拓，还是登塔？ |
+| 15 | `断桥](15-EVS-bridge.md) | T3 | `NOD-bridge` | 1 | 1/1 | 1.0/1.0/1.5 | W 1.0 | 11 | 塌了半边的桥，扶索、下桥底，还是绕？桥底有人。 |
+| 16 | `断轨](16-EVS-trackbreak.md) | T1 | `NOD-trackbreak` | 1.2 | 1/1.6 | 0.9/1.4/1.7 | W 1.0 | 4 | 被整段拆走的轨道，查还是追？ |
+| 17 | `隧道塌方](17-EVS-tunnelcave.md) | T2 | `NOD-tunnelcave` | 0.9 | 1/1.1 | 1.0/0.9/1.2 | W 1.0 | 7 | 碎石堵住的洞口，挖、钻，还是绕？维护间还有只锁柜。 |
+| 18 | `隧道深处](18-EVS-tunnelfind.md) | T4 | `NOD-tunnelfind` | 0.5 | 1/1 | 1.0/0.8/0.6 | W 1.0 | 15 | 侧壁被凿开的洞，看一眼还是钻进去？里面有三间屋和一扇铁门。 |
+| 19 | `天然冰洞](19-EVS-icecave.md) | T3 | `NOD-icecave` | 0.7 | 1/1 | 1.1/1.0/0.5 | W 1.0 | 11 | 蓝光的冰洞，凿冰还是深入？冰壁里有只背包。 |
+| 20 | `地热洞](20-EVS-geocave.md) | T2 | `NOD-geocave` | 0.6 | 1/1.3 | 1.0/1.0/1.4 | G 1.0 | 9 | 冒白汽的地热洞，取暖、采硫，还是深入？洞底有温泉池。 |
+| 21 | `熊的冬眠洞](21-EVS-bearcave.md) | T3 | `NOD-bearcave` | 0.5 | 0.7/1.2 | 1.0/0.9/0.4 | W 1.0 | 9 | 熊在睡觉，退、偷，还是设陷阱？侧面还有一条旧道。 |
+| 22 | `避难所入口](22-EVS-bunkerdoor.md) | T4 | `NOD-bunkerdoor` | 0.3 | 1/0.9 | 1.0/0.9/0.5 | W 1.0 | 16 | 结霜的转盘门，转、撬，还是走？门后有发电机和密码。 |
 
 > 合计 **167 个模块**：56 个 `node`（22 个入口 + 34 个内部节点）、46 个 `demand`、65 个 `settlement`。
 > 22 条故事平均 7.6 个模块；T1 平均 4.4、T2 平均 8.0、T3 平均 11.0、T4 平均 15.5。
@@ -234,12 +234,12 @@ ember01   → NOD-ember
 
 - 第一轮已落 **100 张 CardData / Prefab**：93 张本轮卡 + 旧 7 张；卡面 100 张。
 - 本设计共 **93 张**：22 张 `EVT-`、47 张 `ACT-`、21 张 `ITM-`（20 新增 + 1 现有 `ITM-firewood`；现有 `ITM-stone` 暂未使用）、3 张 `EFT-`。
-  全部列在 [`卡牌总表.md`](卡牌总表.md)；动作牌已按 47 张通用词表回写到故事文件。
+  全部列在 ``卡牌总表.md`](卡牌总表.md)；动作牌已按 47 张通用词表回写到故事文件。
 - **动作牌已经合并完**：150 张“一故事一套”压到 **47 张跨故事共享牌**。
   合并原则：同一个 demand 内不同选择必须用不同动作 id；跨故事 / 跨 demand 才共用；
   绳索、工具、提灯、燃料、罐头仍然走槽 1 或 `g.hand`，不单独做“带工具挖”这类组合牌。
 - **动作卡的美术前提**：合并后的动作卡不能再用“一场景一插画”的画法；建议改成扁平、抽象、去场景的动词图标，
-  场景信息留给事件卡和节点正文。理由、边界和试点方案见 [`动作牌美术方向-2026-11-14.md`](动作牌美术方向-2026-11-14.md)。
+  场景信息留给事件卡和节点正文。理由、边界和试点方案见 ``动作牌美术方向-2026-11-14.md`](动作牌美术方向-2026-11-14.md)。
 - **22 张 `EVT-` 事件卡已产出**；节点 `card` 直接指向对应 `EVT-<slug>`。
   17 条新提案（stories2）尚未实施，不在本轮卡牌/JSON 内。
 
@@ -256,8 +256,8 @@ ember01   → NOD-ember
 | 5 | 事件不能改世界状态 | 「修轨」「开门」「标记地点」只写在叙事里，不改变沙盘；真要改世界，另开效果通道 |
 | 6 | `char.*` 只有 5 个字段 | 生命 / 饱食 / 水分 / 体温 / 精神；没有「疲劳」「寒冷抗性」「负重」。其中 `spirit` 目前没有剖面 HUD 图标，只能从 Console 验证 |
 | 7 | 事件卡美术 | 22 张 `EVT-` 已产出并接入 CardCatalog；stories2 的 17 条仍未实施 |
-| 8 | 第二个 `node` 没有卡面 | 本设计里 `NOD-*-inside` / `NOD-*-deep` 这类内部节点写「纯文字」。引擎允许 `card` 为空，但载入会报一条 Warning；不想看 Warning 就复用同故事的 `EVT-<slug>` 卡面 |
-| 9 | 槽 0 强制槽只收临时牌 | 已收紧：`acceptsCardIds = 本模块 tempCards`，不再用宽泛的 `acceptsKinds:["Action"]`；玩家不会因为放别的行动牌而无出口可走。bush/stones 旧样例仍用 `acceptsKinds`，不在本轮 22 条内 |
+| 8 | 内部 node 卡面 | 已统一：所有 `NOD-` 都有 `card`，内部节点复用同故事 `EVT-<slug>`，不再报纯文字 Warning |
+| 9 | 槽 0 强制槽只收临时牌 | 已收紧：`acceptsCardIds = 本模块 tempCards`，不再用宽泛的 `acceptsKinds:`"Action"]`；玩家不会因为放别的行动牌而无出口可走。bush/stones 旧样例仍用 `acceptsKinds`，不在本轮 22 条内 |
 | 10 | T4 的多房间不能回头 | 引擎没有循环，`NOD-*` 只能向前。T4 的“多房间”是**一条带多个退出口的走廊**，不是可以来回走的迷宫；玩家不能回上一间再拿另一样 |
 | 11 | `story.*` 只在本条事件内有效 | `key` / `trust` / `power` 这些标记不会带到下一条事件；`EVS-tunnelfind` 的信任不等于全局 NPC 关系 |
 | 12 | 时间推进不在本轮设计内 | 用户已说明节点以后可以推进时间，但架构和逻辑未定；本设计不写“过了几个小时 / 到第二天”的结算，所有代价仍用 `char.*` / 权重 / effects 表达 |
@@ -269,29 +269,30 @@ ember01   → NOD-ember
 
 | 文件 | 内容 |
 |---|---|
-| [`卡牌总表.md`](卡牌总表.md) | 去重版：93 张卡一行一 id，含出现故事与物品用途；现有 7 张非本轮卡单列 |
+| ``卡牌总表.md`](卡牌总表.md) | 去重版：93 张卡一行一 id，含出现故事与物品用途；现有 7 张非本轮卡单列 |
+| [`stories-NOD卡牌缺口-2026-11-17.md`](stories-NOD卡牌缺口-2026-11-17.md) | 56 个 NOD 的卡面审计：22 入口已有，34 个内部 NOD 需独立卡 |
 | `Assets/Resources/EventData/EVS-*.json` | 22 条故事的运行时 EventStory JSON（本目录 md 是设计源） |
-| [`动作牌美术方向-2026-11-14.md`](动作牌美术方向-2026-11-14.md) | 动作卡为什么不能再用场景插画、抽象图标规范与试点 |
-| [`卡牌美术交付-2026-11-14.md`](../卡牌美术交付-2026-11-14.md) | 给美术组员：93 张卡面的规格、7 张试点、批量顺序与自检 |
-| [`01-EVS-wreck.md`](01-EVS-wreck.md) | 废弃车厢 |
-| [`02-EVS-corpse.md`](02-EVS-corpse.md) | 冻死的旅人 |
-| [`03-EVS-ember.md`](03-EVS-ember.md) | 篝火余烬 |
-| [`04-EVS-tracks.md`](04-EVS-tracks.md) | 雪地脚印 |
-| [`05-EVS-grave.md`](05-EVS-grave.md) | 墓地 |
-| [`06-EVS-sign.md`](06-EVS-sign.md) | 旧世界路牌 |
-| [`07-EVS-camp.md`](07-EVS-camp.md) | 废弃营地 |
-| [`08-EVS-crevasse.md`](08-EVS-crevasse.md) | 冰裂 |
-| [`09-EVS-avalanche.md`](09-EVS-avalanche.md) | 雪崩坡 |
-| [`10-EVS-thinice.md`](10-EVS-thinice.md) | 薄冰 |
-| [`11-EVS-mine.md`](11-EVS-mine.md) | 矿井口 |
-| [`12-EVS-shelter.md`](12-EVS-shelter.md) | 避难所铁门 |
-| [`13-EVS-springcamp.md`](13-EVS-springcamp.md) | 温泉营地 |
-| [`14-EVS-monument.md`](14-EVS-monument.md) | 信号塔石碑 |
-| [`15-EVS-bridge.md`](15-EVS-bridge.md) | 断桥 |
-| [`16-EVS-trackbreak.md`](16-EVS-trackbreak.md) | 断轨 |
-| [`17-EVS-tunnelcave.md`](17-EVS-tunnelcave.md) | 隧道塌方 |
-| [`18-EVS-tunnelfind.md`](18-EVS-tunnelfind.md) | 隧道深处 |
-| [`19-EVS-icecave.md`](19-EVS-icecave.md) | 天然冰洞 |
-| [`20-EVS-geocave.md`](20-EVS-geocave.md) | 地热洞 |
-| [`21-EVS-bearcave.md`](21-EVS-bearcave.md) | 熊的冬眠洞 |
-| [`22-EVS-bunkerdoor.md`](22-EVS-bunkerdoor.md) | 避难所入口 |
+| ``动作牌美术方向-2026-11-14.md`](动作牌美术方向-2026-11-14.md) | 动作卡为什么不能再用场景插画、抽象图标规范与试点 |
+| ``卡牌美术交付-2026-11-14.md`](../卡牌美术交付-2026-11-14.md) | 给美术组员：93 张卡面的规格、7 张试点、批量顺序与自检 |
+| ``01-EVS-wreck.md`](01-EVS-wreck.md) | 废弃车厢 |
+| ``02-EVS-corpse.md`](02-EVS-corpse.md) | 冻死的旅人 |
+| ``03-EVS-ember.md`](03-EVS-ember.md) | 篝火余烬 |
+| ``04-EVS-tracks.md`](04-EVS-tracks.md) | 雪地脚印 |
+| ``05-EVS-grave.md`](05-EVS-grave.md) | 墓地 |
+| ``06-EVS-sign.md`](06-EVS-sign.md) | 旧世界路牌 |
+| ``07-EVS-camp.md`](07-EVS-camp.md) | 废弃营地 |
+| ``08-EVS-crevasse.md`](08-EVS-crevasse.md) | 冰裂 |
+| ``09-EVS-avalanche.md`](09-EVS-avalanche.md) | 雪崩坡 |
+| ``10-EVS-thinice.md`](10-EVS-thinice.md) | 薄冰 |
+| ``11-EVS-mine.md`](11-EVS-mine.md) | 矿井口 |
+| ``12-EVS-shelter.md`](12-EVS-shelter.md) | 避难所铁门 |
+| ``13-EVS-springcamp.md`](13-EVS-springcamp.md) | 温泉营地 |
+| ``14-EVS-monument.md`](14-EVS-monument.md) | 信号塔石碑 |
+| ``15-EVS-bridge.md`](15-EVS-bridge.md) | 断桥 |
+| ``16-EVS-trackbreak.md`](16-EVS-trackbreak.md) | 断轨 |
+| ``17-EVS-tunnelcave.md`](17-EVS-tunnelcave.md) | 隧道塌方 |
+| ``18-EVS-tunnelfind.md`](18-EVS-tunnelfind.md) | 隧道深处 |
+| ``19-EVS-icecave.md`](19-EVS-icecave.md) | 天然冰洞 |
+| ``20-EVS-geocave.md`](20-EVS-geocave.md) | 地热洞 |
+| ``21-EVS-bearcave.md`](21-EVS-bearcave.md) | 熊的冬眠洞 |
+| ``22-EVS-bunkerdoor.md`](22-EVS-bunkerdoor.md) | 避难所入口 |

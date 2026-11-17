@@ -1,0 +1,189 @@
+{
+  "storyId": "EVS-shoreboat",
+  "displayName": "岸边废船",
+  "entryModuleId": "NOD-shoreboat-find",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0
+    },
+    "regions": {
+      "*": 1.0
+    }
+  },
+  "varsInt": {},
+  "modules": [
+    {
+      "id": "NOD-shoreboat-find",
+      "kind": "node",
+      "label": "岸边废船",
+      "card": "EVT-shoreboat",
+      "exits": [
+        {
+          "to": "DMD-shoreboat-approach"
+        }
+      ]
+    },
+    {
+      "id": "DMD-shoreboat-approach",
+      "kind": "demand",
+      "label": "先看哪一处",
+      "tempCards": [
+        "ACT-check",
+        "ACT-strip",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-strip",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "可选工具",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-shoreboat-hold",
+          "label": "检查船身",
+          "weight": 1,
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-shoreboat-salvage",
+          "label": "拆船板 + 工具包",
+          "weight": 1,
+          "when": "slot0 == \"ACT-strip\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-shoreboat-salvage",
+          "label": "拆船板 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-strip\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-shoreboat-slip",
+          "label": "拆船板 · 打横",
+          "weight": 1,
+          "when": "slot0 == \"ACT-strip\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "weight": 1,
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-shoreboat-hold",
+      "kind": "node",
+      "label": "船舱里",
+      "card": "EVT-shoreboat-hold",
+      "exits": [
+        {
+          "to": "STL-shoreboat-salvage"
+        }
+      ]
+    },
+    {
+      "id": "STL-shoreboat-salvage",
+      "kind": "settlement",
+      "label": "能带走的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-rope",
+            "ITM-scrap",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-shoreboat-slip",
+      "kind": "settlement",
+      "label": "船身打横",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

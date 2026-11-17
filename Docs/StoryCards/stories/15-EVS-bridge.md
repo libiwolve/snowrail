@@ -15,9 +15,9 @@ flowchart TD
 
     N1["NOD-bridge<br/>发现断桥<br/>EVT-bridge"]:::node
     D1{{"DMD-bridge-cross<br/>怎么过桥<br/>槽 0 动作 + 槽 1 绳索"}}:::demand
-    N2["NOD-bridge-far<br/>到了对岸<br/>纯文字"]:::node
+    N2["NOD-bridge-far<br/>到了对岸<br/>卡面 EVT-bridge"]:::node
     D2{{"DMD-bridge-shed<br/>工具棚怎么开<br/>临时牌 ×3"}}:::demand
-    N3["NOD-bridge-under<br/>桥底<br/>纯文字"]:::node
+    N3["NOD-bridge-under<br/>桥底<br/>卡面 EVT-bridge"]:::node
     D3{{"DMD-bridge-under<br/>救不救<br/>临时牌 ×3"}}:::demand
     S1("STL-bridge-cache-rich<br/>工具棚里的东西<br/>奖励 0~2"):::settle
     S2("STL-bridge-cache<br/>桥头物资<br/>奖励 0~2"):::settle
@@ -71,9 +71,9 @@ flowchart TD
 |---|---|---|---|
 | `NOD-bridge` | node | 卡面 `EVT-bridge` | → `DMD-bridge-cross` |
 | `DMD-bridge-cross` | demand | 临时牌 `ACT-balance` / `ACT-descend` / `ACT-detour` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 扶索 + 绳（`slot0=="ACT-balance" && slot1=="ITM-rope"`）→ `NOD-bridge-far`；扶索 · 成功 `w2`（`slot0=="ACT-balance" && slot1!="ITM-rope"`）→ `NOD-bridge-far`；扶索 · 失足 `w1`（同条件）→ `STL-bridge-fall`（health -25、bodyTemp -6）；下桥底 → `NOD-bridge-under`（health -5、bodyTemp -2）；绕路 → `NOD-bridge-far`（bodyTemp -3、satiety -5）；离开 → 结束；兜底 → 结束 |
-| `NOD-bridge-far` | node | 纯文字 | → `DMD-bridge-shed` |
+| `NOD-bridge-far` | node | 卡面 EVT-bridge | → `DMD-bridge-shed` |
 | `DMD-bridge-shed` | demand | 临时牌 `ACT-open` / `ACT-pry` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 用幸存者的方法开棚（`slot0=="ACT-open" && story.helped==1`）→ `STL-bridge-cache-rich`；撬棚 · 成功 `w2`（`slot0=="ACT-pry"`）→ `STL-bridge-cache`；撬棚 · 塌了 `w1`（同条件）→ `STL-bridge-shed-collapse`（health -10）；只拿门口的 → `STL-bridge-cache`；离开 → 结束；兜底 → 结束 |
-| `NOD-bridge-under` | node | 纯文字 | → `DMD-bridge-under` |
+| `NOD-bridge-under` | node | 卡面 EVT-bridge | → `DMD-bridge-under` |
 | `DMD-bridge-under` | demand | 临时牌 `ACT-help` / `ACT-take` / `ACT-search` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 帮幸存者 → `NOD-bridge-far`（health -8、bodyTemp -4、spirit +8、`story.helped=1`）；拿他的包 → `STL-bridge-under-loot`（spirit -8）；只捡散落的 → `STL-bridge-under-loot`；离开 → 结束；兜底 → 结束 |
 | `STL-bridge-cache-rich` | settlement | 奖励 `ITM-toolkit`、`ITM-medkit`、`ITM-fuel`、`ITM-scrap`（0~2） | → 结束 |
 | `STL-bridge-cache` | settlement | 奖励 `ITM-scrap`、`ITM-canned-food`、`ITM-fuel`（0~2） | → 结束 |

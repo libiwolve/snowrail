@@ -15,7 +15,7 @@ flowchart TD
 
     N1["NOD-ember<br/>发现余烬<br/>EVT-ember"]:::node
     D1{{"DMD-ember-respond<br/>烤火还是扒炭<br/>临时牌 ×3"}}:::demand
-    N2["NOD-ember-warm<br/>烤一会儿<br/>纯文字"]:::node
+    N2["NOD-ember-warm<br/>烤一会儿<br/>卡面 EVT-ember"]:::node
     S1("STL-ember-charcoal<br/>带走炭火<br/>奖励 0~2"):::settle
     E1((结束)):::terminal
 
@@ -40,7 +40,7 @@ flowchart TD
 |---|---|---|---|
 | `NOD-ember` | node | 卡面 `EVT-ember` | → `DMD-ember-respond` |
 | `DMD-ember-respond` | demand | 临时牌 `ACT-warm` / `ACT-dig` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 烤火 → `NOD-ember-warm`（satiety -3）；扒炭 → `STL-ember-charcoal`（bodyTemp -2）；离开 → 结束；兜底 → 结束 |
-| `NOD-ember-warm` | node | 纯文字；进入时 bodyTemp +6、spirit +4 | → 结束 |
+| `NOD-ember-warm` | node | 卡面 EVT-ember；进入时 bodyTemp +6、spirit +4 | → 结束 |
 | `STL-ember-charcoal` | settlement | 奖励 `ITM-charcoal` ×2（0~2） | → 结束 |
 
 ## 卡牌

@@ -1,0 +1,175 @@
+{
+  "storyId": "EVS-pump",
+  "displayName": "停摆取水泵房",
+  "entryModuleId": "NOD-pump-find",
+  "rollingWeight": {
+    "base": 1.0,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "LightSnow": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0,
+      "Hail": 1.0,
+      "IceFog": 1.0,
+      "Aurora": 1.0,
+      "MoonlitNight": 1.0
+    },
+    "regions": {
+      "Unassigned": 1.0,
+      "Mine": 1.0,
+      "Geothermal": 1.0,
+      "OldIndustrial": 1.0,
+      "Greenhouse": 1.0,
+      "Settlement": 1.0,
+      "Ruins": 1.0,
+      "Wilderness": 1.0,
+      "ArkApproach": 1.0
+    }
+  },
+  "varsInt": {},
+  "modules": [
+    {
+      "id": "NOD-pump-find",
+      "kind": "node",
+      "label": "发现泵房",
+      "card": "EVT-pump",
+      "exits": [
+        {
+          "to": "DMD-pump-respond"
+        }
+      ]
+    },
+    {
+      "id": "DMD-pump-respond",
+      "kind": "demand",
+      "label": "撬门还是下去",
+      "tempCards": [
+        "ACT-pry",
+        "ACT-enter",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-pry",
+            "ACT-enter",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-pump-hut",
+          "label": "撬门 · 撬开",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "to": "STL-pump-burst",
+          "label": "撬门 · 锈管崩开",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-pump-hut",
+          "label": "从缺顶处下去",
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-pump-hut",
+      "kind": "node",
+      "label": "泵房里",
+      "card": "EVT-pump-hut",
+      "exits": [
+        {
+          "to": "STL-pump-locker"
+        }
+      ]
+    },
+    {
+      "id": "STL-pump-locker",
+      "kind": "settlement",
+      "label": "检修柜",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-water",
+            "ITM-fuel",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-pump-burst",
+      "kind": "settlement",
+      "label": "锈管崩开",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

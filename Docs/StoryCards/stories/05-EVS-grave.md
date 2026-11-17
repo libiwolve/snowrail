@@ -15,8 +15,8 @@ flowchart TD
 
     N1["NOD-grave<br/>发现墓地<br/>EVT-grave"]:::node
     D1{{"DMD-grave-respond<br/>读、修还是挖<br/>临时牌 ×4"}}:::demand
-    N2["NOD-grave-names<br/>读名字<br/>纯文字"]:::node
-    N3["NOD-grave-repaired<br/>扶正木牌<br/>纯文字"]:::node
+    N2["NOD-grave-names<br/>读名字<br/>卡面 EVT-grave"]:::node
+    N3["NOD-grave-repaired<br/>扶正木牌<br/>卡面 EVT-grave"]:::node
     S1("STL-grave-goods<br/>墓里的东西<br/>奖励 0~2"):::settle
     E1((结束)):::terminal
 
@@ -44,8 +44,8 @@ flowchart TD
 |---|---|---|---|
 | `NOD-grave` | node | 卡面 `EVT-grave` | → `DMD-grave-respond` |
 | `DMD-grave-respond` | demand | 临时牌 `ACT-read` / `ACT-repair` / `ACT-dig` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 读名字 → `NOD-grave-names`（spirit +4）；扶正 → `NOD-grave-repaired`（bodyTemp -3、spirit +8）；挖开 → `STL-grave-goods`（spirit -12、bodyTemp -2）；离开 → 结束；兜底 → 结束 |
-| `NOD-grave-names` | node | 纯文字 | → 结束 |
-| `NOD-grave-repaired` | node | 纯文字 | → 结束 |
+| `NOD-grave-names` | node | 卡面 EVT-grave | → 结束 |
+| `NOD-grave-repaired` | node | 卡面 EVT-grave | → 结束 |
 | `STL-grave-goods` | settlement | 奖励 `ITM-map-fragment`、`ITM-nameplate`、`ITM-scrap`（0~2） | → 结束 |
 
 ## 卡牌

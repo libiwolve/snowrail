@@ -1,29 +1,35 @@
 # Story & Card Backup（公开备份）
 
-> 2026-11-17 ｜ 范围：已落地的 22 条故事内容（md + EventStory JSON）+ 第一轮 92 张卡面 + 当前 93 张卡牌定义。
+> 2026-11-18 ｜ 范围：22 条正式故事 + 17 条 stories2 故事（md + EventStory JSON）、
+> 第一轮 93 张卡面、第二轮 76 张 NOD 卡面、176 张卡牌定义。
 > 这是**内容、运行时文本与贴图备份**，不是 Unity 生成物备份。
 
 ## 包含什么
 
 | 内容 | 数量 | 位置 |
 |---|---:|---|
-| 故事设计稿 | 22 条 | [`stories/`](stories/) |
-| 运行时 EventStory JSON | 22 份 | [`json/`](json/) |
+| 正式故事设计稿 | 22 条 | [`stories/`](stories/) |
+| stories2 故事设计稿 | 17 条 | [`stories2/`](stories2/) |
+| 正式故事 EventStory JSON | 22 份 | [`json/`](json/) |
+| stories2 EventStory JSON | 17 份 | [`json-stories2/`](json-stories2/) |
+| 第一轮交付卡面 | 93 张 | [`card-faces/`](card-faces/) |
+| 第二轮 NOD 卡面 | 76 张 | [`nod-card-faces-76/`](nod-card-faces-76/) |
+| 第一轮卡牌定义清单 | 93 条 | [`manifest.json`](manifest.json) |
+| NOD 卡牌定义清单 | 76 条 | [`nod-card-faces-76/manifest.json`](nod-card-faces-76/manifest.json) |
 | 故事总览 / 卡牌总表 | 2 份 | [`stories/README.md`](stories/README.md)、[`stories/卡牌总表.md`](stories/卡牌总表.md) |
 | 动作牌美术方向 | 1 份 | [`stories/动作牌美术方向-2026-11-14.md`](stories/动作牌美术方向-2026-11-14.md) |
-| 第一轮交付卡面 | 92 张 | [`card-faces/`](card-faces/) |
-| 现有 `ITM-firewood` 卡面 | 1 张 | [`card-faces/ITM-firewood_face.png`](card-faces/ITM-firewood_face.png) |
-| 卡牌定义清单 | 93 条 | [`manifest.json`](manifest.json) |
-| 美术交付 / 落地 / 评审记录 | 3 份 | 本目录根下 |
+| 美术交付 / 评审记录 | 多份 | 本目录根下、`stories/` |
 
-合计 **93 张卡面** = 92 张新交付 + 1 张现有 `ITM-firewood`；对应 `manifest.json` 的 93 条定义。
+合计：
+
+- **169 张卡面** = 93 第一轮 + 76 第二轮 NOD
+- **176 张卡牌定义** = 100 现有 + 76 NOD
 
 ## 不包含什么
 
-- **不包含 `stories2/`**：那是 PR60 新增的 17 条事件提案，尚未落剧情/卡面，不算已落地内容。
 - **不包含 Unity 生成物**：`CardData`、Prefab、材质、`CardCatalog`、`EventDeck` 都是可再生成的。
-- **不包含旧卡**：`EVT-discover-bush`、`EVT-rock-pile`、4 张旧 `ACT-*`、`ITM-stone` 不属于这 22 条故事。
-- **不包含 `EVS-bush` / `EVS-stones` 的 JSON**：它们是旧样例，不在本轮 22 条内。
+- **不包含旧卡**：`EVT-discover-bush`、`EVT-rock-pile`、4 张旧 `ACT-*`、`ITM-stone` 不属于这两批故事。
+- **不包含 `EVS-bush` / `EVS-stones` 的 JSON**：它们是旧样例，不在 22 + 17 条内。
 
 ## 以后怎么重新导入
 
@@ -33,12 +39,12 @@ Unity 工程在：
 Project/snowrail
 ```
 
-把本备份的卡面与清单放进工程内：
+第一轮卡面与清单：
 
 ```text
 Project/snowrail/Assets/Cards/Import/
   manifest.json
-  01...  <cardId>_face.png
+  <cardId>_face.png
 ```
 
 然后运行：
@@ -47,30 +53,37 @@ Project/snowrail/Assets/Cards/Import/
 Tools → Snowrail → 卡牌 → 第一轮：导入 92 张卡面并生成卡牌
 ```
 
-导入完成后，`Assets/Cards/Import/` 可以删掉。生成器会重建 CardData、Prefab、材质、CardCatalog 和 EventDeck。
+第二轮 NOD 卡面与清单：
 
-> 也可以把 `manifest.json` 与卡面直接留在 `Assets/Cards/Textures/Faces/`，同一菜单会直接用现有卡面重生成。
+```text
+Project/snowrail/Assets/Cards/NodImport/
+  manifest.json
+  <cardId>_face.png
+```
+
+NOD 卡已按同一套 CardData/Prefab/Material/face 结构生成；
+若重做，保持 `Kind = Event`、每张卡面独立文字，不要复用入口卡。
 
 剧情 JSON 放回：
 
 ```text
 Project/snowrail/Assets/Resources/EventData/Common/EVS-*.json
+Project/snowrail/Assets/Resources/EventData/Sandbox/EVS-*.json
 ```
 
-`StoryLibrary` 会从 `Common` 载入这 22 条。
+`StoryLibrary` 会从 `Common` / `Sandbox` 载入 22 + 17 条。
 
 ## 读故事
 
-- 先看 [`stories/README.md`](stories/README.md)：22 条故事总览、复杂度、模块与卡牌数量。
-- 运行时剧情看 [`json/`](json/)：`EVS-*.json`。
+- 先看 [`stories/README.md`](stories/README.md)：22 条正式故事总览。
+- stories2 看 [`stories2/README.md`](stories2/README.md)：17 条 T1/T2/T3 完整设计。
+- 正式运行时剧情看 [`json/`](json/)；stories2 看 [`json-stories2/`](json-stories2/)。
 - 卡牌 id / 名称 / 出现故事看 [`stories/卡牌总表.md`](stories/卡牌总表.md)。
-- 单条故事从 `stories/01-EVS-wreck.md` 到 `stories/22-EVS-bunkerdoor.md`。
+- NOD 卡面缺口与文字见 `stories/stories-NOD卡牌缺口-2026-11-17.md`、`stories2/stories2-NOD卡牌缺口-2026-11-17.md`。
 
 ## 来源
 
-- 故事与卡牌表：`Docs/CleverXiaobai/stories/`
-- 第一轮卡面：`Docs/CleverXiaobai/card-faces-92/`
-- 现有 `ITM-firewood` 卡面：`Project/snowrail/Assets/Cards/Textures/Faces/`
-- 清单：`Project/snowrail/Assets/Cards/Textures/Faces/manifest.json`
-
-本目录是上述已落地内容的公开副本；源文件仍以工程与 `Docs/CleverXiaobai` 为准。
+- 故事设计：`Docs/CleverXiaobai/stories/`、`Docs/CleverXiaobai/stories2/`
+- 第一轮美术：`Docs/CleverXiaobai/card-faces-92/`
+- 第二轮 NOD 美术：`Docs/CleverXiaobai/nod-card-faces-76(1)/`
+- 工程：`Project/snowrail`

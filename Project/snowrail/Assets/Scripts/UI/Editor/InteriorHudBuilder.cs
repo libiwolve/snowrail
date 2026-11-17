@@ -305,6 +305,10 @@ namespace Snowrail.UI.EditorTools
                     tmp.color = new Color(1f, 1f, 1f, 0.92f);
                 }
 
+                // 竖排布局（文字在上 / 图标占满宽度 / 高度往上长）。图标节点由
+                // InteriorArtApplier 建，所以这里只对已存在的子节点生效，跑一次套图菜单后会补齐。
+                InteriorDropZoneLayout.ApplyZone(zone);
+
                 var so = new SerializedObject(zone.GetComponent<HandCardDropZone>());
                 EnumInt(so, "_action", (int)action);
                 Col(so, "_normalColor", normal);

@@ -70,6 +70,12 @@ namespace Snowrail.UI
         private bool _droppedThisDrag;
         private HandCardView _hovered;
 
+        /// <summary>
+        /// 三个投放区当前是否显示。★ 预置 true：预制体里它们本来就是常显的，
+        /// 第一次 Update 对账时必须先把它们收起来（否则 Start 没跑到就永远亮着）。
+        /// </summary>
+        private bool _dropZonesShown = true;
+
         // ---- 表现层分工 ----
         // 布局（算槽位 + 写 RectTransform + 摆感应区）→ HandCardLayoutView
         // 3D 卡（渲染层 + 模型）→ HandCardModelPresenter
@@ -79,8 +85,8 @@ namespace Snowrail.UI
         // ---- 3D 化（见 UI/Plan/2026-11-06-手牌3D化设计.md）----
         // 每张手牌 = 透明 UI 代理（管点击/拖拽）+ 一个 3D 卡实例（管好看）
         internal static readonly Color Transparent = new Color(0f, 0f, 0f, 0f);
-        internal const float CardWidth = 150f;    // 扑克牌比例 0.7143（原来是 180×214 = 0.841）
-        internal const float CardHeight = 210f;
+        internal const float CardWidth = 224f;    // 与事件卡同尺寸（EventPileView.CardSize 也是 224×300）
+        internal const float CardHeight = 300f;
 
         /// <summary>面板本体（_panel 没拖时 = 本节点）。</summary>
         public RectTransform Panel => _panel != null ? _panel : (RectTransform)transform;
@@ -162,10 +168,13 @@ namespace Snowrail.UI
 
         private void Start()
         {
-            Refresh();
-            // ★ 初始隐藏必须放在 Start：Awake 阶段投放区自己的 Awake 还没跑，
-            //   在别人的 Awake 之前动它的 GameObject/组件容易踩初始化顺序的坑。
+            // ★ 顺序很重要：先收投放区，再刷手牌。
+            //   以前是「先 Refresh 再收」，Refresh 里任何一次异常都会把收的动作跳过，
+            //   三个投放区就会一直挂在屏幕上。
             SetDropZonesVisible(false);
+            _dropZonesShown = false;
+
+            Refresh();
         }
 
         private void Update()
@@ -175,6 +184,28 @@ namespace Snowrail.UI
             // HandCardSystem 在某些启动顺序下会比 HUD 晚一帧注册；只在未绑定时重试。
             if (!_isBound) RebindHand();
             _layoutView?.TickAndApply(_views, Time.deltaTime);
+
+            // ★ 投放区显隐每帧对账（唯一真相 = 当前是否在拖牌）。
+            SyncDropZoneVisibility();
+        }
+
+        /// <summary>
+        /// 把三个投放区的显隐对到「当前是否在拖牌」。
+        /// <para>
+        /// 为什么不能只靠 BeginDrag / EndDrag 两个事件：投放成功时 <c>OnDrop</c> 会走
+        /// <see cref="HandleDrop"/>，那张牌随即从手牌移除，卡牌对象被 <c>Destroy</c>；
+        /// Unity 之后不再给已销毁的对象派发 <c>OnEndDrag</c> ⇒ EndDrag 里那句
+        /// <c>SetDropZonesVisible(false)</c> 永远不执行，三个投放区就留在屏幕上了。
+        /// 改成每帧对账后，只要 <c>_dragging</c> 被清空（<see cref="RemoveViewAt"/> 里会清），
+        /// 下一帧就自动收起。
+        /// </para>
+        /// </summary>
+        private void SyncDropZoneVisibility()
+        {
+            bool show = _dragging != null;      // 被销毁的视图是伪 null，正好也算「没在拖」
+            if (show == _dropZonesShown) return;
+            _dropZonesShown = show;
+            SetDropZonesVisible(show);
         }
 
         private void OnEnable()
@@ -185,6 +216,10 @@ namespace Snowrail.UI
         private void OnDisable()
         {
             SubscribeDropZones(false);
+
+            // 停用期间没人对账，别把投放区留在屏幕上。
+            SetDropZonesVisible(false);
+            _dropZonesShown = false;
         }
 
         private void OnDestroy()
@@ -431,7 +466,7 @@ namespace Snowrail.UI
                     if (_dropZones[i] != null) _dropZones[i].SetHovered(false);
             }
 
-            SetDropZonesVisible(true);   // 拖牌时才显示 PLAY / DISCARD / EQUIP
+            SyncDropZoneVisibility();   // 拖牌时才显示 PLAY / DISCARD / EQUIP
 
             OnCardDragged(view, eventData);
         }
@@ -455,7 +490,7 @@ namespace Snowrail.UI
             view.RestoreDragVisual();
             if (_dragging == view) _dragging = null;
             _modelPresenter.SetElevated(false);
-            SetDropZonesVisible(false);
+            SyncDropZoneVisibility();
 
             // ★ Unity 的 OnDrop 在 OnEndDrag 之前触发：真正投放时 HandleDrop 已经置了标记，
             //   这里不要再把同一次拖拽当成排序处理一遍。
