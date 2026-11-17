@@ -1282,5 +1282,84 @@ namespace Snowrail.Map.EditorTools
         }
 
         /// <summary>默认五节。每节下面：Body（Evan 换视觉的地方）+ 前后转向架空节点。</summary>
+        // ─────────────────────────────────────────────────────────────
+        //  ⑪ 抽出「單節車廂」prefab
+        //     沙盤的 SandboxTrainSetup.cars[i].prefab 要的是「一節車廂」，
+        //     不是我們整列 [列车].prefab（那個是五節）。這支從整列裡抽 Car_0 出來存成單節。
+        // ─────────────────────────────────────────────────────────────
+        const string SingleCarPath = "Assets/Prefabs/train/Car.prefab";
+
+        [MenuItem("Snowrail/列车/⑪ 抽出單節車廂 prefab（給沙盤換外觀用）", false, 79)]
+        public static void ExtractSingleCarPrefab()
+        {
+            TrainConsist kit = LoadConsist();
+            GameObject trainPrefab = kit != null ? kit.trainPrefab : null;
+            if (trainPrefab == null)
+            {
+                EditorUtility.DisplayDialog("列车",
+                    "TrainConsist 裡沒有指定整列 prefab（" + ConsistPath + "）。先指定再抽單節車廂。", "好");
+                return;
+            }
+
+            Transform source = null;
+            Transform[] all = trainPrefab.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].name == "Car_0") { source = all[i]; break; }
+            }
+            if (source == null)
+            {
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i].name.StartsWith("Car_")) { source = all[i]; break; }
+                }
+            }
+            if (source == null)
+            {
+                EditorUtility.DisplayDialog("列车", "找不到 Car_N（整列 prefab 裡沒有單節車廂可抽）。", "好");
+                return;
+            }
+
+            GameObject copy = Object.Instantiate(source.gameObject);
+            copy.name = "Car";
+            copy.transform.position = Vector3.zero;
+            copy.transform.rotation = Quaternion.identity;
+
+            // 量一下實際尺寸，方便決定沙盤那邊要縮多少
+            Renderer[] renderers = copy.GetComponentsInChildren<Renderer>(true);
+            Bounds bounds = new Bounds(copy.transform.position, Vector3.zero);
+            bool has = false;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] is ParticleSystemRenderer || renderers[i] is TrailRenderer || renderers[i] is LineRenderer) continue;
+                if (!has) { bounds = renderers[i].bounds; has = true; }
+                else bounds.Encapsulate(renderers[i].bounds);
+            }
+
+            string dir = System.IO.Path.GetDirectoryName(SingleCarPath).Replace('\\', '/');
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Prefabs", "train");
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(copy, SingleCarPath);
+            Object.DestroyImmediate(copy);
+
+            if (saved == null)
+            {
+                EditorUtility.DisplayDialog("列车", "存 prefab 失敗：" + SingleCarPath, "好");
+                return;
+            }
+
+            AssetDatabase.SaveAssets();
+            Selection.activeObject = saved;
+            EditorGUIUtility.PingObject(saved);
+
+            string size = has
+                ? string.Format("實測尺寸 {0:0.00} × {1:0.00} × {2:0.00} 公尺（寬 × 高 × 長）",
+                    bounds.size.x, bounds.size.y, bounds.size.z)
+                : "（量不到尺寸：沒有可用的 Renderer）";
+
+            Debug.Log("[列车] 已抽出單節車廂：" + SingleCarPath + "；" + size
+                + "\n  沙盤換外觀：把這個 prefab 拖到 Assets/Resources/Sandbox/TrainSetup.asset 的 cars[i].prefab（幾節就填幾個）。"
+                + "\n  沙盤的車距是 spacing = 1.8 公尺；如果這節車比 1.8 公尺長很多，把 cars[i].scale 調小（例如 3.19 公尺的車 → scale ≈ 0.56）。");
+        }
     }
 }
