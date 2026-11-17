@@ -85,8 +85,8 @@ namespace Snowrail.Map.Regions
             camera.transform.LookAt(center);
         }
         public static void WindowPose(Vector3 rail,Quaternion rotation,out Vector3 eye,out Vector3 look){
-            var right=rotation*Vector3.right;eye=rail+Vector3.up*.95f+right*.65f;
-            look=(rotation*Vector3.forward+right*.65f+Vector3.down*.04f).normalized;
+            var right=rotation*Vector3.right;eye=rail+Vector3.up*.88f+right*.75f+rotation*Vector3.forward*.92f;
+            look=(rotation*Vector3.forward+right*.28f+Vector3.down*.35f).normalized;
         }
         void OnGUI()
         {

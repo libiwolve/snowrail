@@ -5,6 +5,6 @@ namespace Snowrail.Map.Regions {
   static string json,worldId;
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset(){json=null;worldId=null;}
   public static AtlasJourneyMemory Read(string id)=>id==worldId&&!string.IsNullOrEmpty(json)?JsonUtility.FromJson<AtlasJourneyMemory>(json):null;
-  public static void Save(RegionAtlasWorld world){if(world==null||world.Memory==null||world.persist)return;worldId=world.Plan.worldId;json=JsonUtility.ToJson(world.Memory);}
+  public static void Save(RegionAtlasWorld world){if(!Application.isPlaying||world==null||world.Memory==null||world.persist)return;worldId=world.Plan.worldId;json=JsonUtility.ToJson(world.Memory);}
  }
 }

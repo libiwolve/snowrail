@@ -62,7 +62,7 @@ namespace Snowrail.Map.Regions
                 if(!Enum.IsDefined(typeof(MineVisitPhase),m.mineVisit)||(m.mineVisit!=MineVisitPhase.Main&&
                     (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Length==1))))
                     throw new InvalidDataException("矿区行程与当前线路不匹配。");Memory=m;}
-            if(!persist)Memory=SandboxSessionMemory.Read(Plan.worldId)??Memory;
+            if(!persist&&Application.isPlaying)Memory=SandboxSessionMemory.Read(Plan.worldId)??Memory;
             if(Memory.knownCells==null)Memory.knownCells=new List<string>();foreach(var cell in Memory.knownCells)knownCells.Add(cell);
             if(Plan.UsesRailNetwork){
                 if(Memory.readNetworkReports==null)Memory.readNetworkReports=new List<string>();

@@ -24,7 +24,7 @@ namespace Snowrail.Map.Regions {
    Journey.world.Initialize();foreach(var c in Journey.world.Plan.nature.cells)MapFloor=Mathf.Min(MapFloor,c.bed-2);
    oldAmbient=RenderSettings.ambientLight;oldMode=RenderSettings.ambientMode;oldIntensity=RenderSettings.ambientIntensity;oldFog=RenderSettings.fog;
    sun=GetComponentInChildren<Light>();if(!sun){var go=new GameObject("沙盘日月光");go.transform.SetParent(transform);sun=go.AddComponent<Light>();sun.type=LightType.Directional;}
-   mapWeather=new SandboxWeatherView(this,view.mapCamera);windowWeather=new SandboxWeatherView(this,view.windowCamera);
+   mapWeather=new SandboxWeatherView(view.mapCamera,profile,Journey.world,false);windowWeather=new SandboxWeatherView(view.windowCamera,profile,Journey.world,true);
    CreateBoard();lamps=new SandboxNightLights(this);CreateSnow();Refresh(true);
   }
   void Update(){if(Journey)Refresh(false);}
@@ -35,9 +35,7 @@ namespace Snowrail.Map.Regions {
    VisibilityRadius=instant?radius:Mathf.Lerp(VisibilityRadius,radius,1-Mathf.Exp(-Time.unscaledDeltaTime*2));
    var light=IntroLightingProfile.Evaluate(Hour);Night=1-Mathf.SmoothStep(0,1,light.SunIntensity*2);
    // Same cold day/night palette as intro, without changing its driver or the global clock.
-   Haze=Color.Lerp(profile.dayHaze,profile.nightHaze,Night);
-   var introFog=IntroLightingProfile.FogColor(light,1.1f,.25f,1);
-   Haze=Color.Lerp(Haze,new Color(introFog.R,introFog.G,introFog.B),.25f);
+   Haze=HazeAt(profile,light,Night);
    sun.color=Color.Lerp(new Color(light.SunColor.R,light.SunColor.G,light.SunColor.B),new Color(.4f,.55f,.85f),Night);
    sun.intensity=Mathf.Lerp(.08f,1.1f,light.SunIntensity)*(Weather==WeatherType.Blizzard?.55f:.85f);
    var direction=new Vector3(light.SunDirX,light.SunDirY,light.SunDirZ);if(direction.sqrMagnitude>.001f)sun.transform.rotation=Quaternion.LookRotation(-direction);
@@ -45,7 +43,14 @@ namespace Snowrail.Map.Regions {
    RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;
    RenderSettings.ambientLight=Color.Lerp(new Color(.49f,.58f,.69f),new Color(.07f,.11f,.20f),Night);RenderSettings.ambientIntensity=1;
    foreach(var camera in new[]{view.mapCamera,view.windowCamera}){camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Haze;}
-   if(Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;Journey.world.Reveal(Center,VisibilityRadius);}lamps.Tick(Night);UpdateSnow();
+   if(Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;Journey.world.Reveal(Center,VisibilityRadius);}float rate=profile.snowfall[(int)Weather];
+   mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,rate,Night,Time.time,1-Mathf.InverseLerp(9,35,view.mapCamera.orthographicSize));
+   windowWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,rate,Night,Time.time);
+   lamps.Tick(Night);UpdateSnow();
+  }
+  public static Color HazeAt(SandboxAtmosphereProfile profile,IntroLightingState light,float night){
+   var fog=IntroLightingProfile.FogColor(light,1.1f,.25f,1);
+   return Color.Lerp(Color.Lerp(profile.dayHaze,profile.nightHaze,night),new Color(fog.R,fog.G,fog.B),.25f);
   }
   void CreateBoard(){
    // Cheap backing under unloaded geography: a physical map footprint on the table, not extra terrain.
