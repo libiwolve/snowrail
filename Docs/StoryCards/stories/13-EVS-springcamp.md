@@ -15,8 +15,8 @@ flowchart TD
 
     N1["NOD-springcamp<br/>发现温泉营地<br/>EVT-springcamp"]:::node
     D1{{"DMD-springcamp-respond<br/>泡、过夜还是搜<br/>临时牌 ×4"}}:::demand
-    N2["NOD-springcamp-soak<br/>泡温泉<br/>纯文字"]:::node
-    N3["NOD-springcamp-night<br/>火塘边过夜<br/>纯文字"]:::node
+    N2["NOD-springcamp-soak<br/>泡温泉<br/>卡面 EVT-springcamp"]:::node
+    N3["NOD-springcamp-night<br/>火塘边过夜<br/>卡面 EVT-springcamp"]:::node
     S1("STL-springcamp-loot<br/>营地物资<br/>奖励 0~2"):::settle
     E1((结束)):::terminal
 
@@ -44,8 +44,8 @@ flowchart TD
 |---|---|---|---|
 | `NOD-springcamp` | node | 卡面 `EVT-springcamp` | → `DMD-springcamp-respond` |
 | `DMD-springcamp-respond` | demand | 临时牌 `ACT-soak` / `ACT-rest` / `ACT-search` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 泡温泉 → `NOD-springcamp-soak`（satiety -6、hydration -4）；过夜 → `NOD-springcamp-night`（satiety -12、hydration -10）；搜营地 → `STL-springcamp-loot`；离开 → 结束；兜底 → 结束 |
-| `NOD-springcamp-soak` | node | 纯文字；进入时 bodyTemp +10、spirit +8；若夜间（`g.hour >= 18` 或 `g.hour < 6`）再 +4 spirit | → 结束 |
-| `NOD-springcamp-night` | node | 纯文字；进入时 bodyTemp +12、spirit +6 | → 结束 |
+| `NOD-springcamp-soak` | node | 卡面 EVT-springcamp；进入时 bodyTemp +10、spirit +8；若夜间（`g.hour >= 18` 或 `g.hour < 6`）再 +4 spirit | → 结束 |
+| `NOD-springcamp-night` | node | 卡面 EVT-springcamp；进入时 bodyTemp +12、spirit +6 | → 结束 |
 | `STL-springcamp-loot` | settlement | 奖励 `ITM-cloth`、`ITM-firewood`、`ITM-canned-food`（0~2） | → 结束 |
 
 ## 卡牌

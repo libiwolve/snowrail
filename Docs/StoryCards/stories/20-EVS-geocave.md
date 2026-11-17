@@ -15,8 +15,8 @@ flowchart TD
 
     N1["NOD-geocave<br/>发现地热洞<br/>EVT-geocave"]:::node
     D1{{"DMD-geocave-respond<br/>取暖、采硫还是深入<br/>临时牌 ×4"}}:::demand
-    N2["NOD-geocave-warm<br/>洞口取暖<br/>纯文字"]:::node
-    N3["NOD-geocave-pool<br/>洞底的温泉池<br/>纯文字"]:::node
+    N2["NOD-geocave-warm<br/>洞口取暖<br/>卡面 EVT-geocave"]:::node
+    N3["NOD-geocave-pool<br/>洞底的温泉池<br/>卡面 EVT-geocave"]:::node
     D2{{"DMD-geocave-pool<br/>泡、采还是灌水<br/>临时牌 ×4"}}:::demand
     S1("STL-geocave-sulfur<br/>硫磺<br/>奖励 0~2"):::settle
     S2("STL-geocave-spring<br/>温泉池边<br/>奖励 0~1"):::settle
@@ -60,8 +60,8 @@ flowchart TD
 |---|---|---|---|
 | `NOD-geocave` | node | 卡面 `EVT-geocave` | → `DMD-geocave-respond` |
 | `DMD-geocave-respond` | demand | 临时牌 `ACT-warm` / `ACT-gather` / `ACT-enter` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 洞口取暖 → `NOD-geocave-warm`（health -2）；采硫磺 → `STL-geocave-sulfur`（health -6、bodyTemp +2）；深入 · 成功 `w2` → `NOD-geocave-pool`（health -4、bodyTemp +6）；深入 · 毒气 `w1` → `STL-geocave-gas`（health -15、spirit -4）；离开 → 结束；兜底 → 结束 |
-| `NOD-geocave-warm` | node | 纯文字；进入时 bodyTemp +8、spirit +4 | → 结束 |
-| `NOD-geocave-pool` | node | 纯文字 | → `DMD-geocave-pool` |
+| `NOD-geocave-warm` | node | 卡面 EVT-geocave；进入时 bodyTemp +8、spirit +4 | → 结束 |
+| `NOD-geocave-pool` | node | 卡面 EVT-geocave | → `DMD-geocave-pool` |
 | `DMD-geocave-pool` | demand | 临时牌 `ACT-soak` / `ACT-gather` / `ACT-fill` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 泡池子 → `STL-geocave-spring`（bodyTemp +8、spirit +6、health -4）；再采硫磺 → `STL-geocave-sulfur`（health -6、bodyTemp +2）；灌水 → `STL-geocave-water`（bodyTemp +2）；退出去 → 结束；兜底 → 结束 |
 | `STL-geocave-sulfur` | settlement | 奖励 `ITM-sulfur` ×2（0~2） | → 结束 |
 | `STL-geocave-spring` | settlement | 奖励 `ITM-sulfur`、`ITM-medkit`（0~1） | → 结束 |

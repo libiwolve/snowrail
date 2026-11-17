@@ -151,7 +151,8 @@
           "to": "END-end",
           "label": "结束"
         }
-      ]
+      ],
+      "card": "EVT-geocave"
     },
     {
       "id": "NOD-geocave-pool",
@@ -161,7 +162,8 @@
         {
           "to": "DMD-geocave-pool"
         }
-      ]
+      ],
+      "card": "EVT-geocave"
     },
     {
       "id": "DMD-geocave-pool",
@@ -258,6 +260,7 @@
         {
           "kind": "reward",
           "cards": [
+            "ITM-sulfur",
             "ITM-sulfur"
           ],
           "minPick": 0,
@@ -301,6 +304,7 @@
         {
           "kind": "reward",
           "cards": [
+            "ITM-water",
             "ITM-water"
           ],
           "minPick": 0,

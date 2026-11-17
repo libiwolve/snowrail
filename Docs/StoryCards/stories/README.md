@@ -256,7 +256,7 @@ ember01   → NOD-ember
 | 5 | 事件不能改世界状态 | 「修轨」「开门」「标记地点」只写在叙事里，不改变沙盘；真要改世界，另开效果通道 |
 | 6 | `char.*` 只有 5 个字段 | 生命 / 饱食 / 水分 / 体温 / 精神；没有「疲劳」「寒冷抗性」「负重」。其中 `spirit` 目前没有剖面 HUD 图标，只能从 Console 验证 |
 | 7 | 事件卡美术 | 22 张 `EVT-` 已产出并接入 CardCatalog；stories2 的 17 条仍未实施 |
-| 8 | 第二个 `node` 没有卡面 | 本设计里 `NOD-*-inside` / `NOD-*-deep` 这类内部节点写「纯文字」。引擎允许 `card` 为空，但载入会报一条 Warning；不想看 Warning 就复用同故事的 `EVT-<slug>` 卡面 |
+| 8 | 内部 node 卡面 | 已统一：所有 `NOD-` 都有 `card`，内部节点复用同故事 `EVT-<slug>`，不再报纯文字 Warning |
 | 9 | 槽 0 强制槽只收临时牌 | 已收紧：`acceptsCardIds = 本模块 tempCards`，不再用宽泛的 `acceptsKinds:["Action"]`；玩家不会因为放别的行动牌而无出口可走。bush/stones 旧样例仍用 `acceptsKinds`，不在本轮 22 条内 |
 | 10 | T4 的多房间不能回头 | 引擎没有循环，`NOD-*` 只能向前。T4 的“多房间”是**一条带多个退出口的走廊**，不是可以来回走的迷宫；玩家不能回上一间再拿另一样 |
 | 11 | `story.*` 只在本条事件内有效 | `key` / `trust` / `power` 这些标记不会带到下一条事件；`EVS-tunnelfind` 的信任不等于全局 NPC 关系 |

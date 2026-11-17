@@ -15,9 +15,9 @@ flowchart TD
 
     N1["NOD-avalanche<br/>发现雪坡<br/>EVT-avalanche"]:::node
     D1{{"DMD-avalanche-cross<br/>怎么过坡<br/>槽 0 动作 + 槽 1 绳索"}}:::demand
-    N2["NOD-avalanche-far<br/>到了坡那边<br/>纯文字"]:::node
+    N2["NOD-avalanche-far<br/>到了坡那边<br/>卡面 EVT-avalanche"]:::node
     D2{{"DMD-avalanche-survivor<br/>救不救<br/>槽 0 动作 + 槽 1 工具"}}:::demand
-    N3["NOD-avalanche-thanks<br/>雪里的人是活的<br/>纯文字"]:::node
+    N3["NOD-avalanche-thanks<br/>雪里的人是活的<br/>卡面 EVT-avalanche"]:::node
     S1("STL-avalanche-survivor<br/>他留下的东西<br/>奖励 0~2"):::settle
     S2("STL-avalanche-pack<br/>他的背包<br/>奖励 0~2"):::settle
     S3("STL-avalanche-buried<br/>被雪埋住<br/>惩罚 1"):::settle
@@ -57,9 +57,9 @@ flowchart TD
 |---|---|---|---|
 | `NOD-avalanche` | node | 卡面 `EVT-avalanche` | → `DMD-avalanche-cross` |
 | `DMD-avalanche-cross` | demand | 临时牌 `ACT-sneak` / `ACT-run` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 冲刺 + 绳（`slot0=="ACT-run" && slot1=="ITM-rope"`）→ `NOD-avalanche-far`；慢过 → `NOD-avalanche-far`（bodyTemp -4、satiety -4）；冲刺 · 成功 `w2`（`slot0=="ACT-run" && slot1!="ITM-rope"`）→ `NOD-avalanche-far`（satiety -3）；冲刺 · 雪崩 `w1`（同条件）→ `STL-avalanche-buried`（health -25、bodyTemp -8）；离开 → 结束；兜底 → 结束 |
-| `NOD-avalanche-far` | node | 纯文字 | → `DMD-avalanche-survivor` |
+| `NOD-avalanche-far` | node | 卡面 EVT-avalanche | → `DMD-avalanche-survivor` |
 | `DMD-avalanche-survivor` | demand | 临时牌 `ACT-dig` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-toolkit` | 徒手挖（`slot0=="ACT-dig" && slot1!="ITM-toolkit"`）→ `NOD-avalanche-thanks`（health -8、bodyTemp -4、spirit +10）；用工具挖（`slot0=="ACT-dig" && slot1=="ITM-toolkit"`）→ `NOD-avalanche-thanks`（satiety -4、spirit +10）；拿走他的包 → `STL-avalanche-pack`（spirit -8）；离开 → 结束；兜底 → 结束 |
-| `NOD-avalanche-thanks` | node | 纯文字 | → `STL-avalanche-survivor` |
+| `NOD-avalanche-thanks` | node | 卡面 EVT-avalanche | → `STL-avalanche-survivor` |
 | `STL-avalanche-survivor` | settlement | 奖励 `ITM-medkit`、`ITM-map-fragment`、`ITM-canned-food`（0~2） | → 结束 |
 | `STL-avalanche-pack` | settlement | 奖励 `ITM-scrap`、`ITM-canned-food`、`ITM-cloth`（0~2） | → 结束 |
 | `STL-avalanche-buried` | settlement | 惩罚 `EFT-frostbite`（1~1） | → 结束 |

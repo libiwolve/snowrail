@@ -15,7 +15,7 @@ flowchart TD
 
     N1["NOD-monument<br/>发现石碑<br/>EVT-monument"]:::node
     D1{{"DMD-monument-respond<br/>读、拓还是登塔<br/>临时牌 ×4"}}:::demand
-    N2["NOD-monument-names<br/>读名字<br/>纯文字"]:::node
+    N2["NOD-monument-names<br/>读名字<br/>卡面 EVT-monument"]:::node
     S1("STL-monument-rubbing<br/>拓片<br/>奖励 1"):::settle
     S2("STL-monument-signal<br/>塔顶的视野<br/>奖励 0~1"):::settle
     S3("STL-monument-fall<br/>摔下塔架<br/>惩罚 1"):::settle
@@ -48,7 +48,7 @@ flowchart TD
 |---|---|---|---|
 | `NOD-monument` | node | 卡面 `EVT-monument` | → `DMD-monument-respond` |
 | `DMD-monument-respond` | demand | 临时牌 `ACT-read` / `ACT-rub` / `ACT-climb` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 读碑 → `NOD-monument-names`（spirit +5）；拓印 → `STL-monument-rubbing`（spirit +5）；登塔 · 成功 `w2` → `STL-monument-signal`（health -5、bodyTemp -4、spirit +10）；登塔 · 失足 `w1` → `STL-monument-fall`（health -20、bodyTemp -4）；离开 → 结束；兜底 → 结束 |
-| `NOD-monument-names` | node | 纯文字 | → 结束 |
+| `NOD-monument-names` | node | 卡面 EVT-monument | → 结束 |
 | `STL-monument-rubbing` | settlement | 奖励 `ITM-rubbing`（1~1） | → 结束 |
 | `STL-monument-signal` | settlement | 奖励 `ITM-map-fragment`、`ITM-scrap`（0~1） | → 结束 |
 | `STL-monument-fall` | settlement | 惩罚 `EFT-wound`（1~1） | → 结束 |
