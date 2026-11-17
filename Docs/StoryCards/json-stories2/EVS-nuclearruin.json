@@ -1,0 +1,328 @@
+{
+  "storyId": "EVS-nuclearruin",
+  "displayName": "核坑军址",
+  "entryModuleId": "NOD-nuclearruin-find",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "*": 1.0
+    },
+    "regions": {
+      "*": 1.0
+    }
+  },
+  "varsInt": {
+    "plateRead": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-nuclearruin-find",
+      "kind": "node",
+      "label": "核坑军址",
+      "card": "EVT-nuclearruin",
+      "exits": [
+        {
+          "to": "DMD-nuclearruin-approach"
+        }
+      ]
+    },
+    {
+      "id": "DMD-nuclearruin-approach",
+      "kind": "demand",
+      "label": "先读牌还是先进去",
+      "tempCards": [
+        "ACT-read",
+        "ACT-check",
+        "ACT-enter",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-read",
+            "ACT-check",
+            "ACT-enter",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-nuclearruin-fence",
+          "label": "读完警戒牌",
+          "when": "slot0 == \"ACT-read\"",
+          "onTake": [
+            {
+              "set": "story.plateRead",
+              "value": 1
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-nuclearruin-fence",
+          "label": "检查围网缺口",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "to": "NOD-nuclearruin-fence",
+          "label": "直接进去",
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-nuclearruin-fence",
+      "kind": "node",
+      "label": "断网缺口",
+      "card": "EVT-nuclearruin-fence",
+      "exits": [
+        {
+          "to": "DMD-nuclearruin-hatch"
+        }
+      ]
+    },
+    {
+      "id": "DMD-nuclearruin-hatch",
+      "kind": "demand",
+      "label": "开不开盖",
+      "tempCards": [
+        "ACT-open",
+        "ACT-pry",
+        "ACT-take",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-open",
+            "ACT-pry",
+            "ACT-take",
+            "ACT-back"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "可选物品",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-nuclearruin-box",
+          "label": "按牌上的顺序平推",
+          "when": "slot0 == \"ACT-open\" && story.plateRead == 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-nuclearruin-box",
+          "label": "直接抬盖 · 推开",
+          "weight": 2,
+          "when": "slot0 == \"ACT-open\" && story.plateRead != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            }
+          ]
+        },
+        {
+          "to": "STL-nuclearruin-collapse",
+          "label": "直接抬盖 · 检修架滑落",
+          "weight": 1,
+          "when": "slot0 == \"ACT-open\" && story.plateRead != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -20
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-nuclearruin-box",
+          "label": "用工具撬箱",
+          "when": "slot0 == \"ACT-pry\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "STL-nuclearruin-box",
+          "label": "徒手抠扣位 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "STL-nuclearruin-collapse",
+          "label": "徒手抠扣位 · 扣位崩开",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -18
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-nuclearruin-edge",
+          "label": "只捡坑缘的东西",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "END-end",
+          "label": "退回",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-nuclearruin-box",
+      "kind": "settlement",
+      "label": "井圈侧的检修箱",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-medkit",
+            "ITM-map-fragment"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-nuclearruin-collapse",
+      "kind": "settlement",
+      "label": "检修架滑下来",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-nuclearruin-edge",
+      "kind": "settlement",
+      "label": "坑缘的残件",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-cloth",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}
