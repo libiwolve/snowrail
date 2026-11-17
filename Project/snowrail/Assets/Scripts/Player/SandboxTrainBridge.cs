@@ -219,6 +219,20 @@ namespace Snowrail.Player
             // 讓旅程（路線記錄、窗景取點）也認這幾節車
             journey.cars = cars;
 
+            // 車廂間的過道（我們 prefab 自帶的 TrainGangways，只是它找不到 convoy → 之前不會生成）
+            TrainGangways gangways = instance.GetComponentInChildren<TrainGangways>(true);
+            if (gangways != null)
+            {
+                gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
+                gangways.Place();
+                Debug.Log(string.Format("[橋接] 過道已重新綁定：{0} 段（車長 {1:0.00} 公尺）",
+                    gangways.links != null ? gangways.links.Length : 0, carSpacing / 1.18f));
+            }
+            else
+            {
+                Debug.Log("[橋接] prefab 裡沒有 TrainGangways：不做車廂間過道。");
+            }
+
             Debug.Log(string.Format("[橋接] 已換上我們的列車 prefab：{0} 節、車距 {1:0.00} 公尺、"
                 + "轉向架半距 {2:0.00} 公尺（縮放 {3:0.00}）",
                 cars.Length, carSpacing, convoy.bogieHalf, trainScale));
@@ -263,17 +277,48 @@ namespace Snowrail.Player
             for (int i = 0; i < all.Length; i++)
             {
                 if (string.Equals(all[i].name, spawnPointName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    all[i].localPosition = new Vector3(0f, FindFloorLocalY(car), 0f);
                     return all[i];
+                }
             }
+
+            float y = FindFloorLocalY(car);
 
             var go = new GameObject(spawnPointName);
             go.transform.SetParent(car, false);
-            go.transform.localPosition = new Vector3(0f, spawnHeight, 0f);
+            go.transform.localPosition = new Vector3(0f, y, 0f);
             go.transform.localRotation = Quaternion.identity;
 
-            Debug.Log(string.Format("[橋接] 在車廂「{0}」底下建立生成點（區域 y={1:0.00}）；"
-                + "人太高／太低就改 spawnHeight。", car.name, spawnHeight));
+            Debug.Log(string.Format("[橋接] 在車廂「{0}」底下建立生成點（區域 y={1:0.00}，"
+                + "由射線打到地板決定）", car.name, y));
             return go.transform;
+        }
+
+        /// <summary>
+        /// 用射線找出「車廂內部地板」在本車區域座標的高度。
+        /// 不猜、不生成任何東西：直接問 prefab 自己的碰撞體地板在哪。
+        /// </summary>
+        float FindFloorLocalY(Transform car)
+        {
+            // 從車廂內部幾個高度往下打（先高後低），第一個打到的就是地板
+            float[] probes = { 1.5f, 1.1f, 0.8f, 0.5f, 0.25f };
+            for (int i = 0; i < probes.Length; i++)
+            {
+                Vector3 origin = car.TransformPoint(new Vector3(0f, probes[i], 0f));
+                RaycastHit hit;
+                if (Physics.Raycast(origin, Vector3.down, out hit, 6f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    float localY = car.InverseTransformPoint(hit.point).y;
+                    Debug.Log(string.Format("[橋接] 車廂「{0}」地板射線：從 y={1:0.00} 打到「{2}」，地板 y={3:0.00}",
+                        car.name, probes[i], hit.collider.name, localY));
+                    return localY + 0.05f;      // 站高一點點，避免一開始就卡進地板
+                }
+            }
+
+            Debug.LogWarning("[橋接] 車廂「" + car.name + "」打不到地板：用 spawnHeight=" + spawnHeight
+                + "（這台車的碰撞體可能是空的，或地板不在車廂下方）");
+            return spawnHeight;
         }
 
         // ────────────────────────────────────────────────────────────
