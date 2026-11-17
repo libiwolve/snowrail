@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
@@ -39,11 +40,16 @@ namespace Snowrail.Map.Regions
             runners.Build("断续双橇痕",holder.transform,cfg.runnerSnow);return holder;
         }
         public static void BuildRegion(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,Transform root){
+            var build=BuildRegionIncremental(plan,p,data,root);while(build.MoveNext()){}
+        }
+        public static IEnumerator BuildRegionIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,Transform root){
             foreach(var cfg in new[]{p.logHaul,p.fishHaul,p.cityLogHaul}){
                 if(!cfg||!cfg.enabledLayer)continue;
                 foreach(var s in plan.sites)if(s.regionIndex==data.index&&s.scale==cfg.settlementScale&&s.livelihood==cfg.livelihood){
-                    var path=AtlasLogHaulPath.Find(plan,p,data,s,cfg);var holder=Build(cfg,s,path,root);
+                    var path=AtlasLogHaulPath.Find(plan,p,data,s,cfg);yield return null;
+                    var holder=Build(cfg,s,path,root);yield return null;
                     if(holder&&cfg.stationSteps)AtlasHaulSteps.Build(plan,p,cfg,data,s,path[path.Length-1],holder.transform);
+                    yield return null;
                 }
             }
         }

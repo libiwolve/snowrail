@@ -99,12 +99,13 @@ namespace Snowrail.Map.Regions
             var direction=AtlasRailGeometry.At(edge.points,forward?distance:length-distance)-origin;direction.y=0;
             return direction.normalized;
         }
-        public static string Direction(RegionAtlasPlan plan,AtlasNetworkDecision decision,string edgeId){
+        public static string Direction(RegionAtlasPlan plan,AtlasNetworkDecision decision,string edgeId,bool destinationKnown=false){
             var network=plan.railNetwork;var edge=network.edges.Single(e=>e.id==edgeId);
             var exit=ExitDirection(network,decision.nodeId,edgeId);
             int bearing=(Mathf.RoundToInt(Mathf.Atan2(exit.x,exit.z)*Mathf.Rad2Deg/45)+8)%8;
             string direction=new[]{"向北","向东北","向东","向东南","向南","向西南","向西","向西北"}[bearing];
-            // Adjacent settlement names are geographical hints; do not expose distant goals or hidden damage.
+            // Geometry establishes a bearing, not knowledge of the destination. Explicit reports may name it.
+            if(!destinationKnown)return direction+"的铁路";
             var other=network.nodes.Single(n=>n.id==(edge.fromNodeId==decision.nodeId?edge.toNodeId:edge.fromNodeId));
             var site=plan.sites.FirstOrDefault(s=>s.id==other.siteId);
             var place=plan.traces.FirstOrDefault(t=>t.id==other.placeId);
