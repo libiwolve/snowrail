@@ -1556,25 +1556,15 @@ namespace Snowrail.Events
             error = null;
             placements.Clear();
 
-            // ★ 必填槽位（Optional = false）没填满就不许往下走 —— 空回应也不算合法。
-            //   UI 那边按钮也是灰的，但规则得在引擎里成立（否则调试入口 / 旧存档能绕过）。
-            if (demand != null && demand.Slots != null)
+            if (demand == null || demand.Slots == null)
             {
-                for (int s = 0; s < demand.Slots.Count; s++)
-                {
-                    EventSlot slot = demand.Slots[s];
-                    if (slot == null || slot.Optional) continue;
-
-                    error = $"必填槽位「{(string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label)}」还没放牌。";
-                    return false;
-                }
+                error = "当前模块没有槽位表，无法接回应。";
+                return false;
             }
-
-            if (playedCards == null || playedCards.Count == 0) return true;   // 空回应合法
 
             var used = new HashSet<int>();
 
-            for (int i = 0; i < playedCards.Count; i++)
+            for (int i = 0; playedCards != null && i < playedCards.Count; i++)
             {
                 CardInstance instance = playedCards[i];
                 if (instance == null || instance.Data == null)
@@ -1610,6 +1600,18 @@ namespace Snowrail.Events
                     SlotIndex = slot.Index,
                     CardDataId = instance.Data.Id,
                 });
+            }
+
+            // ★ 先分配，再检查必填：否则“玩家明明放了牌”也会被提前拒绝。
+            for (int s = 0; s < demand.Slots.Count; s++)
+            {
+                EventSlot slot = demand.Slots[s];
+                if (slot == null || slot.Optional) continue;
+                if (used.Contains(slot.Index)) continue;
+
+                error = $"必填槽位「{(string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label)}」还没放牌。";
+                placements.Clear();
+                return false;
             }
 
             return true;
