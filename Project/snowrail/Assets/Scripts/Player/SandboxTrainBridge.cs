@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Snowrail.CameraSystem;
@@ -9,41 +10,54 @@ using Snowrail.Train;
 namespace Snowrail.Player
 {
     /// <summary>
-    /// 把「我們的玩家 + 第一人稱相機」接到**新沙盤那列遠征列車**上。
+    /// 把「我們的玩家 + 第一人稱相機」接到**沙盤那列遠征列車**上，
+    /// 並且可以把沙盤的**灰色佔位車廂換成我們的真實車廂**（按沙盤比例縮小）。
     ///
-    /// 為什麼需要它：新沙盤整個世界是**執行期**用 `Resources/SandboxLocalContent/World.prefab` 生成的，
-    /// 場景裡沒有 `[列车]`、也沒有 `spawn player point` —— 原本的生成器找不到東西可以掛。
-    /// 但沙盤列車用的**就是我們的 `TrainConvoy`**（`RegionAtlasJourney.Convoy`，有 `cars`），
-    /// 所以只要在某一節車廂上補一個生成點，玩家就能站進去、跟著跑。
+    /// 兩個背景知識：
+    ///   1. 沙盤世界是執行期用 `Resources/SandboxLocalContent/World.prefab` 生成的，
+    ///      場景裡沒有 `[列车]`、也沒有 `spawn player point`。
+    ///   2. 沙盤列車用的就是我們的 `TrainConvoy`（`RegionAtlasJourney.Convoy`）。
     ///
-    /// 相機接法（2026-11-17 與沙盤作者對齊）：
-    ///   沙盤 `SandboxSceneEntry` 有一個「组员车窗视角」欄位 + `SetWindowCamera(Camera)`。
-    ///   把我們的玩家相機交給它，它只會把這台相機**放進右下角 26%×27% 的車窗槽**
-    ///   （改 `rect` / `depth` / cullingMask，補 AudioListener），
-    ///   **不動**位置、朝向、鏡頭、近遠裁面 —— 也就是相機的「駕駛」還是我們的
-    ///   `CameraModeSwitcher`（第一人稱／車外追車），沙盤只提供那個顯示槽。
+    /// 車廂換法（對齊沙盤作者 `SandboxTrainSetup` 的設計：只換外觀、不動車根與運動）：
+    ///   - 從 `Resources/Trains/Train.prefab`（= 我們 `[列车].prefab` 的副本）取 `Car_0`；
+    ///   - 每節沙盤車廂底下實例化一份、依 `realCarScale` 縮小；
+    ///   - 關掉佔位的 `Body` / `覆雪车顶`；
+    ///   - 依模型實際包圍盒鋪「地板 + 四面牆」碰撞體（沙盤原本 **一個碰撞體都沒有**）。
     ///
-    ///   ⚠ 不要讓 `CameraModeSwitcher` 去吃 `Camera.main`：沙盤的主相機是正交的桌盤相機，
-    ///     吃錯就會出現「鏡頭看不到東西」。
+    /// 相機接法：沙盤 `SandboxSceneEntry.SetWindowCamera(cam)` 只把相機塞進右下角車窗槽，
+    /// 位置／朝向／鏡頭仍由 `CameraModeSwitcher` 決定。
     /// </summary>
     public sealed class SandboxTrainBridge : MonoBehaviour
     {
         /// <summary>總開關（程式裡可關）。</summary>
         public static bool Enabled = true;
 
+        /// <summary>真實車廂 prefab 在 Resources 底下的路徑（不含副檔名）。</summary>
+        public const string RealTrainResource = "Trains/Train";
+
         [Header("要接哪一節車廂")]
         [Tooltip("沙盤列車的車廂索引（0 = 車頭）。")]
         public int carIndex = 1;
 
-        [Tooltip("生成點在車廂區域座標的高度（公尺）。")]
-        public float spawnHeight = 0.85f;
-
         [Tooltip("生成點名字（沿用我們的慣例）。")]
         public string spawnPointName = "spawn player point";
 
+        [Header("真實車廂（沙盤比例）")]
+        [Tooltip("把沙盤的佔位車廂換成我們的真實車廂。")]
+        public bool useRealCars = true;
+
+        [Tooltip("車廂縮放。沙盤車距 1.8 公尺、我們車廂 3.19 公尺 → 0.56 剛好塞得下。")]
+        public float realCarScale = 0.56f;
+
+        [Tooltip("依車廂模型鋪地板與四面牆（沙盤本來沒有碰撞體）。")]
+        public bool addCarColliders = true;
+
+        [Tooltip("玩家跟車廂同比例縮小（不縮會比車廂大、站不進去）。")]
+        public bool scalePlayerWithCar = true;
+
         [Header("物理")]
-        [Tooltip("沙盤沒有碰撞體時關掉玩家重力（否則會掉到地底）。等車廂有 collider 再取消。")]
-        public bool disableGravityWhenNoFloor = true;
+        [Tooltip("有鋪地板時要不要開重力（沒地板時開重力會直接掉到地底）。")]
+        public bool gravityWhenFloorExists = true;
 
         [Header("相機")]
         [Tooltip("把玩家相機交給沙盤的車窗槽（SandboxSceneEntry.SetWindowCamera）；取消 = 自己全屏用。")]
@@ -56,6 +70,8 @@ namespace Snowrail.Player
         RegionAtlasView view;
         SandboxSceneEntry entry;
         Camera playerCamera;
+        float floorY;
+        bool floorReady;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -102,6 +118,10 @@ namespace Snowrail.Player
 
             TrainConvoy convoy = journey.Convoy;
             int index = Mathf.Clamp(carIndex, 0, convoy.cars.Length - 1);
+
+            // 先把車廂換成真實的（連同地板碰撞體），才知道玩家要站在哪個高度
+            if (useRealCars) ReplaceCarsWithRealOnes(convoy, index);
+
             Transform car = convoy.cars[index];
             if (car == null)
             {
@@ -125,47 +145,199 @@ namespace Snowrail.Player
                 yield break;
             }
 
-            // ★ 沙盤世界是「桌面模型」，內容 prefab 裡**一個碰撞體都沒有**
-            //   （BoxCollider / MeshCollider / TerrainCollider 全是 0），所以開重力只會一路掉到無底洞。
-            //   這裡把玩家的重力關掉：玩家會停在生成點高度、可以水平走動（等於浮在車廂裡），
-            //   等沙盤（或我們）給車廂加地板碰撞體，再把 disableGravityWhenNoFloor 取消勾選。
-            if (disableGravityWhenNoFloor)
+            ApplyPlayerScaleAndPhysics(player);
+
+            Debug.Log(string.Format("[橋接] 玩家已放進沙盤列車「{0}」第 {1} 節車廂（共 {2} 節）；"
+                + "車廂={3}、玩家縮放={4}、地板={5}；相機 = {6}",
+                convoy.name, index, convoy.cars.Length,
+                useRealCars ? "真實車廂" : "佔位車廂",
+                scalePlayerWithCar ? realCarScale.ToString("0.00") : "1.00",
+                floorReady ? "有" : "無",
+                camera != null ? camera.name : "（沒相機）"));
+        }
+
+        // ────────────────────────────────────────────────────────────
+        //  真實車廂
+        // ────────────────────────────────────────────────────────────
+
+        /// <summary>把每一節沙盤車廂換成我們的 `Car_0`，並鋪地板／牆。</summary>
+        void ReplaceCarsWithRealOnes(TrainConvoy convoy, int focusIndex)
+        {
+            GameObject trainPrefab = Resources.Load<GameObject>(RealTrainResource);
+            if (trainPrefab == null)
             {
-                PlayerFirstPerson fp = player.GetComponent<PlayerFirstPerson>();
-                if (fp != null)
+                Debug.LogWarning("[橋接] 找不到 Resources/" + RealTrainResource
+                    + "：沿用沙盤的佔位車廂（要換真車廂請確認這個 prefab 存在）。");
+                return;
+            }
+
+            Transform template = FindNamed(trainPrefab.transform, "Car_0");
+            if (template == null) template = FindStartsWith(trainPrefab.transform, "Car_");
+            if (template == null)
+            {
+                Debug.LogWarning("[橋接] Resources/" + RealTrainResource + " 裡找不到 Car_N：沿用佔位車廂。");
+                return;
+            }
+
+            floorReady = false;
+            for (int i = 0; i < convoy.cars.Length; i++)
+            {
+                Transform car = convoy.cars[i];
+                if (car == null) continue;
+
+                HidePlaceholder(car);
+
+                GameObject clone = Object.Instantiate(template.gameObject, car, false);
+                clone.name = "Visual · 真實車廂";
+                clone.transform.localPosition = Vector3.zero;
+                clone.transform.localRotation = Quaternion.identity;
+                clone.transform.localScale = Vector3.one * realCarScale;
+
+                if (addCarColliders)
                 {
-                    fp.useGravity = false;
-                    Debug.Log("[橋接] 沙盤沒有碰撞體：已關掉玩家重力（不然會直接掉到地底）。"
-                        + "要踩地板請先給車廂加 collider，再把 disableGravityWhenNoFloor 取消。");
+                    float floorLocalY;
+                    AddFloorAndWalls(car, clone, out floorLocalY);
+                    if (i == focusIndex) { floorY = floorLocalY; floorReady = true; }
                 }
             }
 
-            Debug.Log(string.Format("[橋接] 玩家已放進沙盤列車「{0}」第 {1} 節車廂（共 {2} 節）；相機 = {3}",
-                convoy.name, index, convoy.cars.Length, camera != null ? camera.name : "（沒相機）"));
+            Debug.Log(string.Format("[橋接] 已把 {0} 節車廂換成真實車廂（縮放 {1:0.00}）{2}",
+                convoy.cars.Length, realCarScale,
+                floorReady ? "，並鋪好地板與四面牆" : ""));
         }
 
-        /// <summary>在車廂底下找（或建）生成點。</summary>
+        /// <summary>關掉沙盤的佔位外觀（`Body` 與 `覆雪车顶`）。</summary>
+        static void HidePlaceholder(Transform car)
+        {
+            string[] names = { "Body", "覆雪车顶", "Body_Placeholder" };
+            for (int n = 0; n < names.Length; n++)
+            {
+                Transform t = FindNamed(car, names[n]);
+                if (t != null) t.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>依模型包圍盒鋪地板 + 四面牆，回傳地板的區域 Y。</summary>
+        static void AddFloorAndWalls(Transform car, GameObject model, out float floorLocalY)
+        {
+            Bounds local = LocalBounds(car, model);
+            floorLocalY = local.min.y;
+
+            float thickness = 0.1f;
+            float height = Mathf.Max(0.4f, local.size.y * 0.8f);
+
+            // 地板
+            var floor = new GameObject("Floor（橋接自動加）");
+            floor.transform.SetParent(car, false);
+            floor.transform.localPosition = new Vector3(local.center.x, local.min.y + thickness * 0.5f, local.center.z);
+            floor.transform.localRotation = Quaternion.identity;
+            var fc = floor.AddComponent<BoxCollider>();
+            fc.size = new Vector3(local.size.x * 0.96f, thickness, local.size.z * 0.96f);
+
+            // 四面牆（薄片）
+            AddWall(car, "Wall +X", new Vector3(local.max.x, local.min.y + height * 0.5f, local.center.z),
+                new Vector3(thickness, height, local.size.z));
+            AddWall(car, "Wall -X", new Vector3(local.min.x, local.min.y + height * 0.5f, local.center.z),
+                new Vector3(thickness, height, local.size.z));
+            AddWall(car, "Wall +Z", new Vector3(local.center.x, local.min.y + height * 0.5f, local.max.z),
+                new Vector3(local.size.x, height, thickness));
+            AddWall(car, "Wall -Z", new Vector3(local.center.x, local.min.y + height * 0.5f, local.min.z),
+                new Vector3(local.size.x, height, thickness));
+        }
+
+        static void AddWall(Transform car, string name, Vector3 localCenter, Vector3 size)
+        {
+            var go = new GameObject(name + "（橋接自動加）");
+            go.transform.SetParent(car, false);
+            go.transform.localPosition = localCenter;
+            go.transform.localRotation = Quaternion.identity;
+            go.AddComponent<BoxCollider>().size = size;
+        }
+
+        /// <summary>把模型的 Renderer 包圍盒換算成車廂的區域座標。</summary>
+        static Bounds LocalBounds(Transform car, GameObject model)
+        {
+            Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
+            bool has = false;
+            Bounds result = new Bounds(Vector3.zero, Vector3.one * 0.5f);
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r == null) continue;
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+
+                Bounds b = r.bounds;
+                Vector3 min = b.min, max = b.max;
+                for (int c = 0; c < 8; c++)
+                {
+                    Vector3 corner = new Vector3(
+                        (c & 1) == 0 ? min.x : max.x,
+                        (c & 2) == 0 ? min.y : max.y,
+                        (c & 4) == 0 ? min.z : max.z);
+                    Vector3 localPoint = car.InverseTransformPoint(corner);
+                    if (!has) { result = new Bounds(localPoint, Vector3.zero); has = true; }
+                    else result.Encapsulate(localPoint);
+                }
+            }
+
+            // 沒有任何 renderer 時給一個合理的小盒子，至少不要 0 尺寸
+            if (!has) result = new Bounds(new Vector3(0f, 0.3f, 0f), new Vector3(1f, 0.6f, 1.8f));
+            return result;
+        }
+
+        // ────────────────────────────────────────────────────────────
+        //  玩家
+        // ────────────────────────────────────────────────────────────
+
+        /// <summary>在車廂底下找（或建）生成點；高度以地板為準。</summary>
         Transform EnsureSpawnPoint(Transform car)
         {
+            float y = floorReady ? floorY + 0.03f : 0.85f;
+
             Transform[] all = car.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < all.Length; i++)
+            {
                 if (string.Equals(all[i].name, spawnPointName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    all[i].localPosition = new Vector3(0f, y, 0f);
                     return all[i];
+                }
+            }
 
             var go = new GameObject(spawnPointName);
             go.transform.SetParent(car, false);
-            go.transform.localPosition = new Vector3(0f, spawnHeight, 0f);
+            go.transform.localPosition = new Vector3(0f, y, 0f);
             go.transform.localRotation = Quaternion.identity;
 
-            Debug.Log(string.Format("[橋接] 在車廂「{0}」底下建立生成點（區域座標 y={1:0.00}）；"
-                + "位置不對就改這個物件的 localPosition，或調 bridge 的 spawnHeight。",
-                car.name, spawnHeight));
+            Debug.Log(string.Format("[橋接] 在車廂「{0}」底下建立生成點（區域 y={1:0.00}，{2}）",
+                car.name, y, floorReady ? "貼在模型地板上" : "沒有地板，用預設高度"));
             return go.transform;
         }
 
+        /// <summary>玩家跟車廂同比例縮小，並決定要不要開重力。</summary>
+        void ApplyPlayerScaleAndPhysics(GameObject player)
+        {
+            if (scalePlayerWithCar)
+                player.transform.localScale = Vector3.one * Mathf.Max(0.05f, realCarScale);
+
+            PlayerFirstPerson fp = player.GetComponent<PlayerFirstPerson>();
+            if (fp == null) return;
+
+            bool useGravity = floorReady && gravityWhenFloorExists;
+            fp.useGravity = useGravity;
+
+            if (!useGravity)
+                Debug.Log("[橋接] 沒有地板 → 已關掉玩家重力（不然會直接掉到地底）。");
+        }
+
+        // ────────────────────────────────────────────────────────────
+        //  相機
+        // ────────────────────────────────────────────────────────────
+
         /// <summary>
-        /// 建玩家相機（一台、獨立、不掛在玩家底下 —— 由 `CameraModeSwitcher` 每幀擺位），
-        /// 再交給沙盤的車窗槽去顯示。
+        /// 建玩家相機（獨立一台，位置／朝向由 `CameraModeSwitcher` 控制），
+        /// 再交給沙盤的車窗槽去顯示（右下面板）。
         /// </summary>
         Camera PrepareCamera()
         {
@@ -175,7 +347,7 @@ namespace Snowrail.Player
             var go = new GameObject("[玩家相机]");
             var cam = go.AddComponent<Camera>();
             cam.tag = "MainCamera";
-            cam.nearClipPlane = 0.03f;
+            cam.nearClipPlane = 0.03f * Mathf.Max(0.05f, realCarScale);
             cam.farClipPlane = 1000f;
             cam.depth = 2f;
             cam.clearFlags = CameraClearFlags.Skybox;
@@ -183,16 +355,14 @@ namespace Snowrail.Player
 
             if (view != null && view.windowCamera != null)
             {
-                cam.fieldOfView = view.windowCamera.fieldOfView;   // 沿用沙盤窗景的 FOV（65）
-                cam.cullingMask = view.windowCamera.cullingMask;   // 沿用它的 layer 設定（已排除桌面層 30）
+                cam.fieldOfView = view.windowCamera.fieldOfView;
+                cam.cullingMask = view.windowCamera.cullingMask;
             }
 
             playerCamera = cam;
 
             if (bindToSandboxWindow && entry != null)
             {
-                // ★ 沙盤只負責「顯示槽」：改 rect / depth / mask，加 AudioListener；
-                //   相機的位置、朝向、鏡頭與近遠裁面仍然由我們的切換器決定。
                 entry.SetWindowCamera(cam);
                 Debug.Log("[橋接] 玩家相機已交給沙盤車窗槽（右下角 26%×27%）；"
                     + "位置與朝向仍由 CameraModeSwitcher 控制（Tab 切第一人稱／車外）。");
@@ -203,6 +373,24 @@ namespace Snowrail.Player
             }
 
             return cam;
+        }
+
+        // ────────────────────────────────────────────────────────────
+
+        static Transform FindNamed(Transform root, string name)
+        {
+            Transform[] all = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i] != root && all[i].name == name) return all[i];
+            return null;
+        }
+
+        static Transform FindStartsWith(Transform root, string prefix)
+        {
+            Transform[] all = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i] != root && all[i].name.StartsWith(prefix)) return all[i];
+            return null;
         }
     }
 }
