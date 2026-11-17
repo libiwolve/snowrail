@@ -54,6 +54,17 @@ namespace Snowrail.Player
 
         RegionAtlasJourney journey;
         RegionAtlasView view;
+        Camera playerCamera;
+        bool mapMode;
+
+        [Header("地圖模式")]
+        [Tooltip("按這個鍵切換「沙盤桌盤（含迷霧）」與「玩家第一人稱」。")]
+        public KeyCode mapModeKey = KeyCode.M;
+
+        void Update()
+        {
+            if (Input.GetKeyDown(mapModeKey)) ToggleMapMode();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -147,38 +158,66 @@ namespace Snowrail.Player
         }
 
         /// <summary>挑一台相機給玩家用，並把會跟我們搶相機的沙盤腳本停掉。</summary>
+        /// <summary>
+        /// 準備「我們自己的」玩家相機。
+        ///
+        /// ★ 不能借用沙盤的 `windowCamera`：那台的 viewport 是 **右下角 26%×27% 的小窗**
+        ///   （x .73 / y .02 / w .26 / h .27，depth 1），借來當第一人稱就會「只在小角落畫東西、其他全黑」。
+        ///   沙盤的 `mapCamera` 是**正交俯視的桌盤相機**（depth 0、orthographic size 23），
+        ///   而且**迷霧（AtlasDiscoveryOverlay）是掛在 mapCamera 上的全屏遮罩** —— 關掉它就沒有迷霧。
+        ///
+        /// 所以：我們自建一台全屏相機給玩家用；沙盤那兩台只在「地圖模式」（M 鍵）才打開。
+        /// </summary>
         Camera PrepareCamera()
         {
             view = Object.FindObjectOfType<RegionAtlasView>();
 
-            if (view != null && disableSandboxView)
+            // 先把沙盤的兩台相機關掉、並停掉它的每幀擺位與 GUI（地圖模式下會再打開）
+            if (view != null)
             {
-                view.enabled = false;                 // 它每幀會擺 mapCamera / windowCamera
-                Debug.Log("[橋接] 已停用 RegionAtlasView（沙盤自己的地圖／窗景相機控制）。");
+                if (view.mapCamera != null) view.mapCamera.enabled = false;
+                if (view.windowCamera != null) view.windowCamera.enabled = false;
+                if (disableSandboxView && view.enabled) view.enabled = false;
             }
 
-            Camera cam = null;
-            if (view != null && useWindowCamera && view.windowCamera != null) cam = view.windowCamera;
-
-            if (view != null && view.mapCamera != null && view.mapCamera != cam)
-                view.mapCamera.enabled = false;       // 桌盤相機先關掉，避免兩台相機打架
-
-            if (cam == null) cam = Camera.main;
-            if (cam == null)
+            // 自己的全屏相機
+            var go = new GameObject("[玩家相机]");
+            var cam = go.AddComponent<Camera>();
+            cam.tag = "MainCamera";
+            cam.nearClipPlane = 0.03f;
+            cam.farClipPlane = 1000f;
+            cam.depth = 5f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.rect = new Rect(0f, 0f, 1f, 1f);
+            if (view != null && view.windowCamera != null)
             {
-                var go = new GameObject("[玩家相机]");
-                cam = go.AddComponent<Camera>();
-                cam.nearClipPlane = 0.03f;
-                cam.farClipPlane = 1000f;
-                cam.tag = "MainCamera";
-                Debug.Log("[橋接] 沙盤沒有可用的相機，已自建一台 [玩家相机]。");
-            }
-            else
-            {
-                cam.enabled = true;
+                cam.fieldOfView = view.windowCamera.fieldOfView;   // 沿用沙盤窗景的 FOV（65）
+                cam.cullingMask = view.windowCamera.cullingMask;   // 沿用它的 layer 設定（已排除桌面層 30）
             }
 
+            playerCamera = cam;
+            Debug.Log("[橋接] 已建立全屏玩家相機（沙盤的窗景相機只有 26%×27% 的小窗，不能直接拿來當第一人稱）。");
             return cam;
+        }
+
+        /// <summary>地圖模式：把沙盤的桌盤相機（含迷霧）打開，玩家相機與輸入先關掉。</summary>
+        void ToggleMapMode()
+        {
+            if (view == null) return;
+
+            mapMode = !mapMode;
+
+            if (playerCamera != null) playerCamera.enabled = !mapMode;
+            if (view.mapCamera != null) view.mapCamera.enabled = mapMode;
+            if (view.windowCamera != null) view.windowCamera.enabled = false;   // 小窗不再需要
+            view.enabled = mapMode;
+
+            PlayerFirstPerson fp = PlayerSpawner.Instance != null && PlayerSpawner.Instance.HasPlayer
+                ? Object.FindObjectOfType<PlayerFirstPerson>()
+                : null;
+            if (fp != null) fp.SetInputEnabled(!mapMode);
+
+            Debug.Log("[橋接] " + (mapMode ? "地圖模式（沙盤桌盤＋迷霧）" : "玩家模式（第一人稱）"));
         }
     }
 }
