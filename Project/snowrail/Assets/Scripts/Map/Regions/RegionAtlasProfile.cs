@@ -65,7 +65,9 @@ namespace Snowrail.Map.Regions
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
         [Range(1,2)] public int prepareRadius=1;
-        [Min(0)] public float entryDistance=18;
+        [Tooltip("从多远开始留意下一地区的通行余量。提前准备与实际停车距离各自计算。")][Min(0)] public float entryDistance=18;
+        [Tooltip("沿已经选定的线路，优先准备约多少秒后会进入的第一个未驻留地区。")][Min(10)] public float regionLeadSeconds=50;
+        [Tooltip("前方地区未就绪时，停在已加载轨道内的最小余量（六边格中心距）。")][Min(1)] public float regionStopMarginCells=3;
         [Range(120,180)] public float typicalStopSeconds=150;
         public bool discoveryFog=true;
         [Tooltip("当前沙盘按真实画面深度遮挡未发现地区；空值仅保留历史高空平面方案。")]

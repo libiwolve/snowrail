@@ -18,6 +18,7 @@ namespace Snowrail.ArtTools.Regions {
   static SandboxLocalSnow snow;static double lastSnow;
   static SandboxWeatherView mapFog,windowFog;static TrainRailSpline track;static RenderTexture frame;static SandboxAtmosphereProfile profile;
   static readonly string[] WeatherNames={"晴朗","小雪","暴雪","暴风雪","冰雹","冰雾","极光","月夜"};
+  static float zoom=3.5f;
   static bool window=true;static WeatherType weather=WeatherType.LightSnow;static float travel=4,position=-1,floor;static double next;
   static bool Available=>!EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isCompiling&&
    SceneManager.GetActiveScene().path==PcgLocalSandbox.TemplatePath&&UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage()==null;
@@ -48,7 +49,7 @@ namespace Snowrail.ArtTools.Regions {
    profile=content.GetComponent<SandboxAtmosphere>().profile;
    mapFog=new SandboxWeatherView(view.mapCamera,profile,world,false);windowFog=new SandboxWeatherView(view.windowCamera,profile,world,true);
    frame=new RenderTexture(576,324,24){name="沙盘相机实时预览",hideFlags=HideFlags.HideAndDontSave};
-   snow=new SandboxLocalSnow(rig.transform,profile);lastSnow=EditorApplication.timeSinceStartup;position=-1;RenderSelected();
+   snow=new SandboxLocalSnow(rig.transform,profile,view.mapCamera,view.windowCamera,world);lastSnow=EditorApplication.timeSinceStartup;position=-1;RenderSelected();
   }
   static void UpdateView(){
    var world=journey.world;
@@ -66,16 +67,18 @@ namespace Snowrail.ArtTools.Regions {
    }
    var first=journey.cars[0];var center=(first.position+journey.cars[journey.cars.Length-1].position)*.5f;
    world.Reveal(center,radius);
-   var rot=Quaternion.Euler(45,0,0);view.mapCamera.orthographicSize=10;view.mapCamera.transform.SetPositionAndRotation(center-rot*Vector3.forward*40,rot);
+   var rot=Quaternion.Euler(45,0,0);view.mapCamera.orthographicSize=zoom;view.mapCamera.transform.SetPositionAndRotation(center-rot*Vector3.forward*Mathf.Max(40,zoom*3),rot);
    RegionAtlasView.WindowPose(first.position,first.rotation,out var eye,out var dir2);view.windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(dir2));
    var haze=SandboxAtmosphere.HazeAt(profile,IntroLightingProfile.Evaluate(13),0);
    view.mapCamera.backgroundColor=view.windowCamera.backgroundColor=haze;
-   mapFog.SetWeather(center,radius,haze,floor);windowFog.SetWeather(center,radius,haze,floor);
-   double now=EditorApplication.timeSinceStartup;snow.SetWeather(first.position,first.forward,weather,0,Mathf.Clamp((float)(now-lastSnow),0,.2f));lastSnow=now;
+   mapFog.SetWeather(center,radius,haze,floor,weather);windowFog.SetWeather(center,radius,haze,floor,weather);
+   view.UpdateCartography();
+   view.Chart?.SetWeather(weather);
+   double now=EditorApplication.timeSinceStartup;snow.SetWeather(center,first.forward,weather,0,Mathf.Clamp((float)(now-lastSnow),0,.2f));lastSnow=now;
   }
   static void Tick(){
    if(!Available){if(rig)Clear();return;}
-   if(EditorApplication.timeSinceStartup<next)return;next=EditorApplication.timeSinceStartup+.12;
+   if(EditorApplication.timeSinceStartup<next)return;next=EditorApplication.timeSinceStartup+1.0/30;
    try{Ensure();if(!rig)return;var sv=SceneView.lastActiveSceneView;var focused=EditorWindow.focusedWindow;
     bool game=focused&&focused.GetType().Name=="GameView";
     if(game){UpdateView();EditorApplication.QueuePlayerLoopUpdate();focused.Repaint();}
@@ -88,7 +91,7 @@ namespace Snowrail.ArtTools.Regions {
   }
   static void SceneGUI(SceneView sv){
    if(!Available)return;Handles.BeginGUI();
-   GUILayout.BeginArea(new Rect(12,38,Mathf.Min(300,sv.position.width-24),222),EditorStyles.helpBox);
+   GUILayout.BeginArea(new Rect(12,38,Mathf.Min(300,sv.position.width-24),246),EditorStyles.helpBox);
    if(!SessionState.GetBool(Key,true)){if(GUILayout.Button("显示沙盘相机预览"))Open();}
    else if(!view){GUILayout.Label("沙盘预览：等待本机地图缓存");}
    else{
@@ -98,6 +101,8 @@ namespace Snowrail.ArtTools.Regions {
     var w=(WeatherType)EditorGUILayout.Popup((int)weather,WeatherNames,GUILayout.Width(72));if(w!=weather){weather=w;RenderSelected();}GUILayout.EndHorizontal();
     var rect=GUILayoutUtility.GetRect(230,139,GUILayout.ExpandWidth(true));if(frame)GUI.DrawTexture(rect,frame,ScaleMode.ScaleToFit,false);
     GUILayout.BeginHorizontal();GUILayout.Label("试走",GUILayout.Width(34));travel=GUILayout.HorizontalSlider(travel,0,25);GUILayout.Label(travel.ToString("0")+" m",GUILayout.Width(36));GUILayout.EndHorizontal();
+    GUILayout.BeginHorizontal();if(GUILayout.Button("微缩近景")){zoom=3.5f;window=false;RenderSelected();}
+    if(GUILayout.Button("行程纸图")){zoom=24;window=false;RenderSelected();}GUILayout.EndHorizontal();
    }
    GUILayout.EndArea();Handles.EndGUI();
   }

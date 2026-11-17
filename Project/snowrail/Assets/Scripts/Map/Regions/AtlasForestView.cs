@@ -51,7 +51,18 @@ namespace Snowrail.Map.Regions
                     }
                 }
             }
-            foreach(var batch in batches){yield return null;var mesh=new Mesh{name="地区群落林带 "+first,indexFormat=IndexFormat.UInt32};mesh.CombineMeshes(batch.Value.ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach("地区群落林带 "+first,root,batch.Key,mesh);}
+            int budget=Mathf.Max(16000,profile.forest.combineVertexBudget);
+            foreach(var batch in batches){
+                int cursor=0,part=0;
+                while(cursor<batch.Value.Count){
+                    int start=cursor,vertices=0;
+                    do{vertices+=batch.Value[cursor++].mesh.vertexCount;}
+                    while(cursor<batch.Value.Count&&vertices+batch.Value[cursor].mesh.vertexCount<=budget);
+                    yield return null;
+                    var name="地区群落林带 "+first+" · "+part++;var mesh=new Mesh{name=name,indexFormat=IndexFormat.UInt32};
+                    mesh.CombineMeshes(batch.Value.GetRange(start,cursor-start).ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach(name,root,batch.Key,mesh);
+                }
+            }
         }
     }
 }

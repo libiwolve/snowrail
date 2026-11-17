@@ -16,9 +16,10 @@ namespace Snowrail.Map.Regions
                 chosen.Add(next);wet.Remove(next);
             }return chosen.ToArray();
         }
-        public static void Build(RegionAtlasPlan plan,AtlasSpringProfile profile,int region,Transform root){
+        public static void Build(RegionAtlasPlan plan,AtlasSpringProfile profile,int region,Transform parent){
             foreach(var s in plan.springs){
                 if(s.regionIndex!=region)continue;
+                var root=new GameObject("温泉泉气 ["+s.id+"]").transform;root.SetParent(parent,false);
                 int i=0;foreach(var p in Outlets(plan,profile,s)){
                     var go=new GameObject("大温泉 · 泉气 "+i);go.SetActive(false);go.transform.SetParent(root,false);go.transform.position=p;
                     var ps=go.AddComponent<ParticleSystem>();ps.useAutoRandomSeed=false;ps.randomSeed=(uint)(s.sourceCell+1+i++);
