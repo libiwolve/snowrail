@@ -1,4 +1,5 @@
 using UnityEngine;
+using Snowrail.Train;
 
 namespace Snowrail.Player
 {
@@ -18,8 +19,22 @@ namespace Snowrail.Player
     [DisallowMultipleComponent]
     public sealed class PlayerPlatformRider : MonoBehaviour
     {
-        [Tooltip("要跟隨的平台（通常是車廂 Car_N 或生成點）。由 PlayerSpawner 自動指定。")]
+        [Tooltip("要跟隨的平台（通常是車廂 Car_N）。由 PlayerSpawner 自動指定。")]
         public Transform platform;
+
+        [Header("多節車廂（重要）")]
+        [Tooltip("有列車時，會自動挑「玩家現在所在的那一節車」當平台。\n"
+                 + "只綁一節車（例如生成點）的話，玩家走得越遠，繞樞紐旋轉的誤差越大 —— 轉彎時就會「飛來飛去」。")]
+        public TrainConvoy convoy;
+
+        [Tooltip("多久檢查一次要不要換車廂（秒）。")]
+        public float reselectInterval = 0.15f;
+
+        [Tooltip("換車廂要贏過目前這節多少（公尺）才換，避免在兩車縫隙來回跳。")]
+        public float reselectHysteresis = 0.3f;
+
+        [Tooltip("換車廂時印一行（查問題用）。")]
+        public bool logPlatformChanges = true;
 
         [Tooltip("勾 = 連平台的旋轉一起套用（列車轉彎時玩家也跟著轉向）。")]
         public bool applyRotation = true;
@@ -40,6 +55,7 @@ namespace Snowrail.Player
         float bornTime;
         float nextStartupLog;
         Vector3 lastStartupPos;
+        float nextReselect;
 
         PlayerFirstPerson fp;
 
@@ -57,6 +73,46 @@ namespace Snowrail.Player
             ResetBaseline();
         }
 
+        /// <summary>
+        /// 挑「玩家現在所在的那一節車」。評分＝玩家在該車**縱向**上的距離（越小越近），
+        /// 換車要贏過目前這節一段距離（hysteresis），避免站在兩車縫隙時每幀來回跳。
+        ///
+        /// 為什麼一定要換：跟隨平台決定「繞哪個樞紐旋轉」。只綁一節車時，
+        /// 玩家離那節車越遠，樞紐旋轉造成的位移誤差越大 —— 轉彎時就會被甩來甩去。
+        /// </summary>
+        void ReselectCarIfNeeded()
+        {
+            if (convoy == null || convoy.cars == null || convoy.cars.Length == 0) return;
+
+            Transform best = null;
+            float bestScore = float.PositiveInfinity;
+            float currentScore = float.PositiveInfinity;
+
+            Vector3 pos = transform.position;
+            for (int i = 0; i < convoy.cars.Length; i++)
+            {
+                Transform car = convoy.cars[i];
+                if (car == null) continue;
+
+                float score = Mathf.Abs(car.InverseTransformPoint(pos).z);
+                if (car == platform) currentScore = score;
+                if (score < bestScore) { bestScore = score; best = car; }
+            }
+
+            if (best == null) return;
+
+            if (platform == null || (best != platform && bestScore + reselectHysteresis < currentScore))
+            {
+                if (logPlatformChanges)
+                    Debug.Log(string.Format("[載具] 跟隨平台 → 「{0}」（縱向距離 {1:0.00} 公尺，原本 {2}）",
+                        best.name, bestScore,
+                        platform != null ? platform.name + "／" + currentScore.ToString("0.00") : "無"));
+
+                platform = best;
+                ResetBaseline();     // 只換樞紐，不動玩家位置
+            }
+        }
+
         /// <summary>把「現在的平台位置」當成基準，下一幀才開始補位移。</summary>
         public void ResetBaseline()
         {
@@ -68,6 +124,12 @@ namespace Snowrail.Player
         //   才把平台的位移補上，否則會慢一幀、看起來像「走著走著被追上」。
         void LateUpdate()
         {
+            if (convoy != null && Time.time >= nextReselect)
+            {
+                nextReselect = Time.time + Mathf.Max(0.02f, reselectInterval);
+                ReselectCarIfNeeded();
+            }
+
             if (platform == null) return;
 
             if (!primed || lastPlatform != platform)

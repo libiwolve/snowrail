@@ -304,7 +304,11 @@ namespace Snowrail.Player
             {
                 PlayerPlatformRider rider = go.GetComponent<PlayerPlatformRider>();
                 if (rider == null) rider = go.AddComponent<PlayerPlatformRider>();
-                rider.Bind(platform);                // 平台 = 生成點（在車廂底下）或退而求其次的車廂
+
+                // ★ 讓 rider 自己挑「玩家現在所在的那一節車」當樞紐。
+                //   只綁生成點的話，玩家走到越遠的車廂，轉彎時繞錯樞紐的誤差越大（會被甩來甩去）。
+                rider.convoy = convoy != null ? convoy : Object.FindObjectOfType<TrainConvoy>();
+                rider.Bind(rider.convoy != null ? null : platform);   // 有列車就交給自動選車
             }
 
             // 可動範圍的參考點：兩種模式都用生成點，這樣車跑了範圍也跟著跑
