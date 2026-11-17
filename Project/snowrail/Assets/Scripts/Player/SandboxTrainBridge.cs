@@ -52,6 +52,12 @@ namespace Snowrail.Player
         [Tooltip("依車廂模型鋪地板與四面牆（沙盤本來沒有碰撞體）。")]
         public bool addCarColliders = true;
 
+        [Tooltip("加上四面隱形牆（預設關：隱形牆很容易變成「莫名其妙撞牆」）。")]
+        public bool addWalls = false;
+
+        [Tooltip("把量到的車廂包圍盒印到 Console（調比例時很有用）。")]
+        public bool logBounds = true;
+
         [Tooltip("玩家跟車廂同比例縮小（不縮會比車廂大、站不進去）。")]
         public bool scalePlayerWithCar = true;
 
@@ -79,6 +85,7 @@ namespace Snowrail.Player
         CameraModeSwitcher switcher;
         PlayerFirstPerson playerController;
         float floorY;
+        float focusLength;
         bool floorReady;
         bool firstPerson = true;
 
@@ -209,9 +216,9 @@ namespace Snowrail.Player
 
                 if (addCarColliders)
                 {
-                    float floorLocalY;
-                    AddFloorAndWalls(car, clone, out floorLocalY);
-                    if (i == focusIndex) { floorY = floorLocalY; floorReady = true; }
+                    float floorLocalY, carLength;
+                    AddCarColliders(car, clone, convoy.carSpacing, out floorLocalY, out carLength);
+                    if (i == focusIndex) { floorY = floorLocalY; focusLength = carLength; floorReady = true; }
                 }
             }
 
@@ -231,14 +238,15 @@ namespace Snowrail.Player
             }
         }
 
-        /// <summary>依模型包圍盒鋪地板 + 四面牆，回傳地板的區域 Y。</summary>
-        static void AddFloorAndWalls(Transform car, GameObject model, out float floorLocalY)
+        /// <summary>依模型包圍盒鋪地板（可選四面牆），回傳地板的區域 Y。</summary>
+        void AddCarColliders(Transform car, GameObject model, float fallbackLength, out float floorLocalY, out float length)
         {
-            Bounds local = LocalBounds(car, model);
+            Bounds local = LocalBounds(car, model, fallbackLength);
             floorLocalY = local.min.y;
+            length = local.size.z;
 
-            float thickness = 0.1f;
-            float height = Mathf.Max(0.4f, local.size.y * 0.8f);
+            float thickness = 0.08f;
+            float height = Mathf.Max(0.5f, local.size.y * 0.8f);
 
             // 地板
             var floor = new GameObject("Floor（橋接自動加）");
@@ -246,9 +254,17 @@ namespace Snowrail.Player
             floor.transform.localPosition = new Vector3(local.center.x, local.min.y + thickness * 0.5f, local.center.z);
             floor.transform.localRotation = Quaternion.identity;
             var fc = floor.AddComponent<BoxCollider>();
-            fc.size = new Vector3(local.size.x * 0.96f, thickness, local.size.z * 0.96f);
+            fc.size = new Vector3(local.size.x * 0.98f, thickness, local.size.z * 0.98f);
 
-            // 四面牆（薄片）
+            if (logBounds)
+                Debug.Log(string.Format("[橋接] 車廂「{0}」包圍盒：中心 ({1:0.00}, {2:0.00}, {3:0.00})、"
+                    + "尺寸 {4:0.00} × {5:0.00} × {6:0.00}（寬×高×長），地板 y={7:0.00}",
+                    car.name, local.center.x, local.center.y, local.center.z,
+                    local.size.x, local.size.y, local.size.z, floorLocalY));
+
+            // 四面牆預設不加：牆是隱形的，加了很容易變成「莫名其妙撞牆」。
+            if (!addWalls) return;
+
             AddWall(car, "Wall +X", new Vector3(local.max.x, local.min.y + height * 0.5f, local.center.z),
                 new Vector3(thickness, height, local.size.z));
             AddWall(car, "Wall -X", new Vector3(local.min.x, local.min.y + height * 0.5f, local.center.z),
@@ -269,19 +285,25 @@ namespace Snowrail.Player
         }
 
         /// <summary>把模型的 Renderer 包圍盒換算成車廂的區域座標。</summary>
-        static Bounds LocalBounds(Transform car, GameObject model)
+        static Bounds LocalBounds(Transform car, GameObject model, float fallbackLength)
         {
             Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
             bool has = false;
-            Bounds result = new Bounds(Vector3.zero, Vector3.one * 0.5f);
+            Bounds result = new Bounds(Vector3.zero, Vector3.zero);
 
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer r = renderers[i];
                 if (r == null) continue;
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                // ★ 只算「真的在畫」的 renderer：未啟用的物件 bounds 是 0，
+                //   把它算進去會讓整個包圍盒塌成原點附近的小盒子 ——
+                //   那就是「明明沒東西卻撞到無形牆」的真因。
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
 
                 Bounds b = r.bounds;
+                if (b.size.sqrMagnitude < 1e-6f) continue;      // 也是退化值，跳過
+
                 Vector3 min = b.min, max = b.max;
                 for (int c = 0; c < 8; c++)
                 {
@@ -295,8 +317,17 @@ namespace Snowrail.Player
                 }
             }
 
-            // 沒有任何 renderer 時給一個合理的小盒子，至少不要 0 尺寸
-            if (!has) result = new Bounds(new Vector3(0f, 0.3f, 0f), new Vector3(1f, 0.6f, 1.8f));
+            // 量不到、或量出來小到不像一節車廂 → 用沙盤車距推一個合理盒子
+            bool tooSmall = !has
+                || result.size.x < 0.5f || result.size.z < 0.5f || result.size.y < 0.3f;
+            if (tooSmall)
+            {
+                float length = Mathf.Max(1f, fallbackLength) * 0.9f;
+                result = new Bounds(
+                    new Vector3(0f, length * 0.25f, 0f),
+                    new Vector3(length * 0.5f, length * 0.5f, length));
+            }
+
             return result;
         }
 
@@ -343,6 +374,19 @@ namespace Snowrail.Player
 
             if (!useGravity)
                 Debug.Log("[橋接] 沒有地板 → 已關掉玩家重力（不然會直接掉到地底）。");
+
+            // 沒有四面牆時，用「車廂長度」當可動範圍，避免走出車外掉下去。
+            // ★ 注意：這是世界公尺，不是小小的固定值；範圍 = 實測車長的一半。
+            if (!addWalls && focusLength > 0.1f)
+            {
+                fp.clampToStart = true;
+                fp.range = Mathf.Max(0.6f, focusLength * 0.45f);
+                Debug.Log(string.Format("[橋接] 可動範圍 = 車長一半 {0:0.00} 公尺（沒有四面牆，用範圍代替）", fp.range));
+            }
+            else
+            {
+                fp.clampToStart = false;      // 有牆就不需要半徑限制
+            }
         }
 
         // ────────────────────────────────────────────────────────────
