@@ -12,12 +12,12 @@
 //   · 不读 Time / Random（随机值由调用方传进来 → 可重现、可断言）
 //   · 不持有事件列表、不记 TTL / 焦点（那些是 EventSystem 的事）
 //
-// 【P0 阶段的两处空档（故意的）】
-//   1. **条件求值**还没接（EventExpression 排在 P1）。`ConditionEvaluator` 为 null 时，
-//      带条件的出口一律判"不可走"，并在 BlockedReason 里直说"条件求值未接入（P1）"。
-//   2. **效果执行**（OnEnter / OnResolve / OnTake）还没接（Vars 运行期排在 P1）。
-//      目前只在走过出口时记日志，不写状态。
-//   两处都留了明确的挂点，P1 接上时不需要改这里的流程。
+// 【为什么不直接用 Unity / Core】本层要能脱离引擎单测，所以外部能力一律靠委托注入：
+//   · ConditionEvaluator —— 条件求值（EventSystem 接 EventExpression）
+//   · StateApplier / StateCommitted —— char.* 效果写进 GameState，并在数组跑完后通知 UI
+//     （前者每条效果调一次；后者每个数组一次，由实现方负责发 GameEvents）
+//   · Warn —— 诊断输出（EventSystem 注入 Debug.LogWarning）
+//   为 null 时的行为：条件出口一律"不可走"；char.* 效果报警后跳过；Warn 为空就静默。
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -70,9 +70,35 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 条件求值器：输入一段表达式，返回真假。
-        /// ★ P1 接 EventExpression；为 null 时"带条件的出口"一律判不可走。
+        /// ★ 由 EventSystem 接 EventExpression；为 null 时"带条件的出口"一律判不可走。
         /// </summary>
         public Func<string, StoryRuntime, bool> ConditionEvaluator;
+
+        /// <summary>
+        /// 把一条 <c>char.*</c> 效果写进 GameState。返回 true = 已处理（做完了该做的事）。
+        /// ★ 由 EventSystem 实现；本层不引用 Core / UnityEngine。
+        /// 返回 false 或未注入 ⇒ 引擎按"目标不认识"报警并跳过。
+        /// </summary>
+        public Func<EventEffect, StoryRuntime, bool> StateApplier;
+
+        /// <summary>
+        /// 一个效果数组跑完（且至少有一条 <c>char.*</c> 效果生效）时调一次。
+        /// ★ 用来通知 UI（GameEvents.CharacterChanged），避免"10 条效果重画 10 次"。
+        /// 与 <see cref="StateApplier"/> 分开放，就是为了让"一次动作一次刷新"由引擎保证。
+        /// </summary>
+        public Action StateCommitted;
+
+        /// <summary>
+        /// 诊断输出（拼错的 key、没声明的变量…）。由 EventSystem 注入 Debug.LogWarning。
+        /// ★ 不直接调 Debug：本层保持纯 C#，能脱离引擎单测。
+        /// </summary>
+        public Action<string> Warn;
+
+        /// <summary>内容错误（例如无可用出口）；由 EventSystem 注入 Debug.LogError。</summary>
+        public Action<string> Error;
+
+        /// <summary>提交一批游戏分钟；由 EventSystem 注入 GameManager.AdvanceMinutes。</summary>
+        public Func<int, bool> TimeCommit;
 
         /// <summary>读这条事件允许走多少步（剧情自己定，缺省兜底）。</summary>
         public static int MaxStepsOf(StoryRuntime runtime)
@@ -319,7 +345,13 @@ namespace Snowrail.Events
             }
 
             ModuleExit exit = Pick(module.Exits, random01, runtime, out info);
-            if (exit == null) return StoryAdvanceResult.Finished;
+            if (exit == null)
+            {
+                string reason = string.IsNullOrEmpty(info) ? "没有可用出口。" : info;
+                Error?.Invoke($"[Events][ERROR] 事件 {runtime.InstanceId} 在模块 {runtime.CurrentModuleId} 无可用出口，强制结束：{reason}");
+                info = $"无可用出口，强制结束：{reason}";
+                return StoryAdvanceResult.Finished;
+            }
 
             // ★ 顺序不能动：先把当前这一步收盘（记出口标签 + 抄 placements + 寄存器快照），
             //   再进下一个模块 —— EnterModule 会清空 Placements 和 ModuleVars。
@@ -329,10 +361,20 @@ namespace Snowrail.Events
             //   story.* 跨模块常驻；module.* 写的是**刚离开的那个模块**的寄存器。
             ApplyEffects(exit.OnTake, runtime);
 
-            // ★ to 为空 = 这条出口直接结束事件（例如「离开」，不必再建一个结束节点）。
+            // ★ END-end 是显式结束，不是模块；不能走 EnterModule。
+            if (exit.ToModuleId == ModuleExit.EndModuleId)
+            {
+                taken = exit;
+                info = string.IsNullOrEmpty(exit.Label) ? "到达 END-end。" : $"「{exit.Label}」到达 END-end。";
+                return StoryAdvanceResult.Finished;
+            }
+
+            // 旧数据防御：to 为空也视为结束，但这是内容错误。
             if (string.IsNullOrEmpty(exit.ToModuleId))
             {
-                info = string.IsNullOrEmpty(exit.Label) ? "出口直接结束事件。" : $"「{exit.Label}」直接结束事件。";
+                Error?.Invoke($"[Events][ERROR] 事件 {runtime.InstanceId} 的出口 to 为空，强制结束。");
+                taken = exit;
+                info = "出口 to 为空，强制结束。";
                 return StoryAdvanceResult.Finished;
             }
 
@@ -349,20 +391,19 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 从出口集合里挑一条。<paramref name="failureReason"/> 在返回 null 时说明原因。
-        /// 顺序：① 筛出可走的非兜底 ② 加权随机 ③ 权重全是 0 就取第一条 ④ 兜底 ⑤ 都没有 = null
+        /// 顺序：① 筛出可走的 ② 正权重加权随机 ③ 没有可用/正权重 = null。
+        /// 不设兜底，也不做“权重全 0 取第一条”。
         /// </summary>
         public ModuleExit Pick(List<ModuleExit> exits, float random01, StoryRuntime runtime, out string failureReason)
         {
             failureReason = null;
             if (exits == null || exits.Count == 0)
             {
-                failureReason = "本模块没有出口（剧情末端）。";
+                failureReason = "本模块没有出口（内容错误）。";
                 return null;
             }
 
-            ModuleExit fallback = null;
             float totalWeight = 0f;
-            ModuleExit firstAvailable = null;
             bool anyAvailable = false;
 
             for (int i = 0; i < exits.Count; i++)
@@ -371,9 +412,6 @@ namespace Snowrail.Events
                 if (exit == null || !IsAvailable(exit, runtime)) continue;
 
                 anyAvailable = true;
-                if (exit.IsFallback) { if (fallback == null) fallback = exit; continue; }
-
-                if (firstAvailable == null) firstAvailable = exit;
                 if (exit.Weight > 0f) totalWeight += exit.Weight;
             }
 
@@ -381,26 +419,20 @@ namespace Snowrail.Events
             {
                 float target = Clamp01(random01) * totalWeight;
                 float acc = 0f;
-                ModuleExit last = null;
                 for (int i = 0; i < exits.Count; i++)
                 {
                     ModuleExit exit = exits[i];
-                    if (exit == null || exit.IsFallback || exit.Weight <= 0f) continue;
+                    if (exit == null || exit.Weight <= 0f) continue;
                     if (!IsAvailable(exit, runtime)) continue;
 
-                    last = exit;
                     acc += exit.Weight;
                     if (target < acc) return exit;
                 }
-                if (last != null) return last;   // 浮点误差兜底
             }
 
-            if (firstAvailable != null) return firstAvailable;
-            if (fallback != null) return fallback;
-
             failureReason = anyAvailable
-                ? "没有可走的出口。"
-                : "所有出口的条件都不成立，且没有兜底出口。";
+                ? "可用出口的权重全 <= 0。"
+                : "所有出口的条件都不成立。";
             return null;
         }
 
@@ -426,18 +458,23 @@ namespace Snowrail.Events
 
         /// <summary>
         /// 按数组顺序执行效果，<b>后者覆盖前者</b>（JSON 里的先后就是语义）。
-        /// · 目标必须是已声明的 <c>story.xxx</c> / <c>module.xxx</c>（Validator 已保证）
-        /// · 按目标变量类型写入：整数表收 true/false(=1/0) 与整数；字符串表收原文
-        /// · 带条件的效果：条件不成立就跳过（条件求值未接入 ⇒ 跳过）
+        /// · <c>story.xxx</c> / <c>module.xxx</c>：写事件自己的变量表（Validator 已保证声明过）
+        /// · <c>char.xxx</c>：交给 <see cref="StateApplier"/>（白名单在 EventStateTargets）
+        /// · <c>applyTime</c>：只记录 buffer 路径，数组末尾读最终值并提交一次
+        /// · 认不出的目标 / 没声明的变量：报警，**不再静默跳过**
+        /// · 带条件的效果：条件不成立就跳过
         /// </summary>
         private void ApplyEffects(List<EventEffect> effects, StoryRuntime runtime)
         {
             if (effects == null || effects.Count == 0 || runtime == null) return;
 
+            bool stateApplied = false;
+            string timeBuffer = null;
+
             for (int i = 0; i < effects.Count; i++)
             {
                 EventEffect effect = effects[i];
-                if (effect == null || string.IsNullOrEmpty(effect.Key)) continue;
+                if (effect == null) continue;
 
                 if (effect.HasCondition
                     && (ConditionEvaluator == null || !ConditionEvaluator(effect.Condition, runtime)))
@@ -445,8 +482,26 @@ namespace Snowrail.Events
                     continue;
                 }
 
+                // ★ applyTime 没有 Key，必须在 Key 判空之前处理。
+                if (effect.HasApplyTime)
+                {
+                    if (timeBuffer != null)
+                    {
+                        Warn?.Invoke($"[Events] 同一效果数组只能有一条 applyTime，忽略 {effect.ApplyTime}");
+                        continue;
+                    }
+                    timeBuffer = effect.ApplyTime;
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(effect.Key)) continue;
+
                 int dot = effect.Key.IndexOf('.');
-                if (dot <= 0) continue;
+                if (dot <= 0)
+                {
+                    Warn?.Invoke($"[Events] 效果目标没有前缀：{effect.Key}");
+                    continue;
+                }
 
                 string scope = effect.Key.Substring(0, dot);
                 string name = effect.Key.Substring(dot + 1);
@@ -454,17 +509,91 @@ namespace Snowrail.Events
                 VarSet table = scope == "story" ? runtime.StoryVars
                              : scope == "module" ? runtime.ModuleVars
                              : null;
-                if (table == null || !table.Contains(name)) continue;
 
-                if (table.Int.ContainsKey(name))
+                if (table != null)
                 {
-                    if (TryParseInt(effect.Value, out int iv)) table.SetInt(name, iv);
+                    if (!table.Contains(name))
+                    {
+                        // 载入期 Validator 已经拦过；走到这里说明是运行期绕过了校验。
+                        Warn?.Invoke($"[Events] 变量没声明：{effect.Key}");
+                        continue;
+                    }
+
+                    bool add = string.Equals(effect.Op, "add", StringComparison.OrdinalIgnoreCase);
+                    if (table.Int.ContainsKey(name))
+                    {
+                        if (!TryParseInt(effect.Value, out int iv))
+                        {
+                            Warn?.Invoke($"[Events] {effect.Key} 的 value 不是整数：{effect.Value}");
+                            continue;
+                        }
+
+                        if (add)
+                        {
+                            table.TryGetInt(name, out int current);
+                            table.SetInt(name, current + iv);
+                        }
+                        else
+                        {
+                            table.SetInt(name, iv);
+                        }
+                    }
+                    else
+                    {
+                        if (add)
+                        {
+                            Warn?.Invoke($"[Events] 字符串变量不能 add：{effect.Key}");
+                            continue;
+                        }
+                        table.SetStr(name, effect.Value ?? string.Empty);
+                    }
+                }
+                else if (StateApplier != null && StateApplier(effect, runtime))
+                {
+                    stateApplied = true;
                 }
                 else
                 {
-                    table.SetStr(name, effect.Value ?? string.Empty);
+                    Warn?.Invoke($"[Events] 效果目标不认识：{effect.Key}");
                 }
             }
+
+            // ★ 时间：整个数组算完只提交一次，不逐条推进。
+            if (!string.IsNullOrEmpty(timeBuffer))
+            {
+                if (!TryReadIntBuffer(runtime, timeBuffer, out int minutes))
+                {
+                    Warn?.Invoke($"[Events] applyTime 读不到 int buffer：{timeBuffer}");
+                }
+                else if (minutes < 0)
+                {
+                    Warn?.Invoke($"[Events] applyTime 得到负数（{minutes}），已跳过：{timeBuffer}");
+                }
+                else if (minutes > 0)
+                {
+                    if (TimeCommit == null || !TimeCommit(minutes))
+                        Warn?.Invoke($"[Events] 时间系统未接入，{minutes} 分钟被丢弃（{timeBuffer}）");
+                }
+            }
+
+            // ★ 一个数组跑完只通知一次：10 条效果不该让 HUD 重画 10 次。
+            if (stateApplied) StateCommitted?.Invoke();
+        }
+
+        private static bool TryReadIntBuffer(StoryRuntime runtime, string path, out int value)
+        {
+            value = 0;
+            if (runtime == null || string.IsNullOrEmpty(path)) return false;
+
+            int dot = path.IndexOf('.');
+            if (dot <= 0) return false;
+
+            string scope = path.Substring(0, dot);
+            string name = path.Substring(dot + 1);
+            VarSet table = scope == "story" ? runtime.StoryVars
+                         : scope == "module" ? runtime.ModuleVars
+                         : null;
+            return table != null && table.TryGetInt(name, out value);
         }
 
         private static bool TryParseInt(string raw, out int value)
@@ -579,7 +708,6 @@ namespace Snowrail.Events
                     ToModuleId = exit.ToModuleId,
                     Label = exit.Label,
                     Weight = exit.Weight,
-                    IsFallback = exit.IsFallback,
                 };
 
                 // 目标模块的牌（只有事件节点才有）——UI 画"下一张牌"预览用
@@ -601,12 +729,6 @@ namespace Snowrail.Events
                     ev.BlockedReason = exit.HasCondition && ConditionEvaluator == null
                         ? "条件求值未接入。"
                         : "条件不成立。";
-                }
-                else if (exit.IsFallback)
-                {
-                    // 兜底出口：只有"别的路都走不了"时才算亮
-                    ev.Available = false;
-                    ev.BlockedReason = "还有别的发展可走。";
                 }
                 else
                 {

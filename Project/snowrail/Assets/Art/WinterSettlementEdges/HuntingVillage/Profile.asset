@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 949d77fa0931bb3468b75172a10f8d8e, type: 3}
+  m_Name: Profile
+  m_EditorClassIdentifier: 
+  enabled: 1
+  appearance: {fileID: 11400000, guid: 87549814e34705c4b833016b1c9b459a, type: 2}
+  composition: {fileID: 11400000, guid: 6ac28bc1ecbc8644ca6df426bc664dc0, type: 2}
+  forest: {fileID: 11400000, guid: eebe43bac7698b84ea59d835a2bbac14, type: 2}
+  seed: 71383
+  edgeBand: 18
+  edgeDensity: 0.9
+  innerDensity: 0.1
+  patchScale: 12
+  buildingGap: 0.7
+  roadGap: 0.7
+  restoreMargin: 6
+  approachDirection: {x: -0.85042256, y: 0.5261002}
+  approachHalfAngle: 16
+  trees:
+  - cellId: 224269
+    variant: 0
+    palette: 9
+    position: {x: 16.4823, y: 0.035373688, z: 13.818695}
+    height: 2.160722
+    colorJitter: {x: -0.08489091, y: -0.019317418}
+  - cellId: 226668
+    variant: 1
+    palette: 9
+    position: {x: 14.2751465, y: 0.03943968, z: 16.45465}
+    height: 2.5677109
+    colorJitter: {x: 0.062958196, y: 0.017041065}
+  generatedPrefab: {fileID: 994403323476050226, guid: fb1fece86aba67f4791add74811814f2,
+    type: 3}
+  terrainRevision: p1-terrain-e0d104fed6fff10d
+  landscapeFingerprint: 8BDDCF2C6AFD6A52913942A7507850B16CD1D0B2244130E263FEDF2B16F513BD
+  sourceGeometryHash: 75cd60adbe3fa6b5e42b78a16da4d2a6

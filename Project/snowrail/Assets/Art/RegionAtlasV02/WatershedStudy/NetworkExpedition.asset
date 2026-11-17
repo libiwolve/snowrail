@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edf49a71f8305f144ae5a35ecf1dc821, type: 3}
+  m_Name: NetworkExpedition
+  m_EditorClassIdentifier: 
+  seed: 20261114
+  regionColumns: 4
+  regionRows: 4
+  landscape: {fileID: 11400000, guid: bb556b3c2f7d4f142ab934a910785fe8, type: 2}
+  city: {fileID: 11400000, guid: 6a6ae75553276f84faae86b9e8539398, type: 2}
+  town: {fileID: 11400000, guid: a9c72301f2e152340bb5a3c9a75d3c34, type: 2}
+  village: {fileID: 11400000, guid: dff921ef4f1a8b044ac775c5c2b2c3c3, type: 2}
+  dwelling: {fileID: 11400000, guid: 3f548865205075c41a20e1b74eefec60, type: 2}
+  routeRules: {fileID: 11400000, guid: 7cb4fac912e42d2429d137ca67e417d8, type: 2}
+  networkHazards: {fileID: 11400000, guid: ce51ffc0db9edad4da90dfbe5a7b6dd5, type: 2}
+  networkLayout: {fileID: 11400000, guid: 20703eb0e323601498abe3d314a5dcd6, type: 2}
+  enableRailNetwork: 1
+  networkMineSiding: {fileID: 11400000, guid: 4ff599c68c11075499c47a21e7c2130b, type: 2}
+  wildHouseholds: {fileID: 11400000, guid: a2dda2e295e5432cb4ed0d5e42c137a8, type: 2}
+  routeDamage: {fileID: 11400000, guid: 557a3b1b2a669c542978ee0c28fd5576, type: 2}
+  terminusStop: {fileID: 1262272409177685256, guid: 7818a8e606c735c4392cc7645b096948,
+    type: 3}
+  showNetworkStationBuffers: 1
+  networkBufferInset: 1.2
+  nature: {fileID: 11400000, guid: 56c23b1a09231a84e9feb0d734b57f1b, type: 2}
+  traces: {fileID: 11400000, guid: 5ae712ccb2a740bab8317bb478c92855, type: 2}
+  spring: {fileID: 11400000, guid: a2edaaccc7c4e6f49b3108ee7ea5496b, type: 2}
+  sanctuary: {fileID: 11400000, guid: e64156cf401f0614bb7c2584f50d9134, type: 2}
+  impact: {fileID: 11400000, guid: e43e2f60b61e0eb4ba6f50b8a9d01262, type: 2}
+  reports: {fileID: 11400000, guid: 379b87a365e2f7540bb2ad335eba67d0, type: 2}
+  forest: {fileID: 11400000, guid: ced6c3d6de759b145ace2c0ca2019327, type: 2}
+  scenery: {fileID: 11400000, guid: 49435648526b5bc428816bdb972f7bbe, type: 2}
+  glacier: {fileID: 11400000, guid: 79694ea2c8c94a3094cfcdd194c38e86, type: 2}
+  bridges: {fileID: 11400000, guid: 0b90a03f13cb2aa42a51f02c8cb8655c, type: 2}
+  overpasses: {fileID: 11400000, guid: e9379ca8facacfa43b92d5813a7220d1, type: 2}
+  enableTunnels: 1
+  tunnels: {fileID: 11400000, guid: 9a6383dd88b73384ca7253805b897b98, type: 2}
+  expansion: {fileID: 11400000, guid: 1041e0d5d0dfda247a04099e28ae7277, type: 2}
+  fishTrade: {fileID: 11400000, guid: 81a9d699a12d65c4a87551ff42a219e3, type: 2}
+  commodityTrade: {fileID: 11400000, guid: 59dc398304473e34ebe61345db35cb8d, type: 2}
+  mineSiding: {fileID: 11400000, guid: 7f227526f5c34860a587a184013ff39b, type: 2}
+  iceFish: {fileID: 11400000, guid: 9d4896404bbdfd7489c3fe3b3d811c2f, type: 2}
+  rockLayers: {fileID: 11400000, guid: 2973274999c84200b418754e8663d6e9, type: 2}
+  logHaul: {fileID: 11400000, guid: 1929c1c103de44adaeddd4bd34cf0d2e, type: 2}
+  fishHaul: {fileID: 11400000, guid: 15b2aa12a58b4d61a1a59bb72ea5b20c, type: 2}
+  cityLogHaul: {fileID: 11400000, guid: fe8c6a4ce369e424689044e0d584cfa8, type: 2}
+  shoreAccess: {fileID: 11400000, guid: 87dca62fbe9645a986da31dc905dc9fd, type: 2}
+  bankGrass: {fileID: 11400000, guid: e037f37723ad4950b4e80d009991c3c5, type: 2}
+  turnouts: {fileID: 11400000, guid: e536e9638a5cd9f479bf226bbae83f52, type: 2}
+  linePoles: {fileID: 11400000, guid: 84fc7d4aa66245aab10ae47056cd15ef, type: 2}
+  fallout: {fileID: 11400000, guid: bca77056982c46e59f504bb1c5e5fdbb, type: 2}
+  supplyArt: {fileID: 11400000, guid: c2a6de98e41e7ec4f8c16f8e5bbb9795, type: 2}
+  railEarthworks: {fileID: 11400000, guid: d568d8a85ac81dc4890276fbf703667c, type: 2}
+  settlementArt: {fileID: 11400000, guid: 0ce9af59e6df63d42bc06c7332b9b93e, type: 2}
+  settlementEdges: {fileID: 11400000, guid: dcfce982e4276f1449ba7eaceb88fc8f, type: 2}
+  settlementFringe: {fileID: 11400000, guid: 6e456c712faa25744905551faa928a34, type: 2}
+  miningVillage: {fileID: 11400000, guid: 1758e7fd0e8a6de43b2c4f521b10552b, type: 2}
+  lakeIce: {fileID: 2100000, guid: 7273eea766f933644b83a35e0e5c2a65, type: 2}
+  prepareRadius: 1
+  entryDistance: 18
+  typicalStopSeconds: 150
+  discoveryFog: 1
+  discoveryOverlay: {fileID: 11400000, guid: 36b9f26520c64963b6ad6cd461d553e0, type: 2}

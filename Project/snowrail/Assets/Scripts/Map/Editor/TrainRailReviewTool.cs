@@ -168,7 +168,7 @@ namespace Snowrail.Map.EditorTools
         // 数据类在运行时程序集（`Assets/Scripts/Train/RailCurveSource.cs`）里，
         // 导出端与读端共用同一份定义 —— 别在这里再声明一遍 DTO。
 
-        public const string CurvePath = "Assets/StreamingAssets/" + RailCurveContract.FileName;
+        public static string CurvePath { get { return "Assets/StreamingAssets/" + RailCurveContract.FileName; } }
 
         const float CurveStep = 0.5f;
         const float CurveBlend = 1f;
@@ -1064,5 +1064,222 @@ namespace Snowrail.Map.EditorTools
             light.intensity = 1.1f;
             go.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
         }
+
+        // ────────────────────────────────────────────────────────────
+        // 以下由 main 併入：曲線發布（⑦⑧⑨）與車廂尺寸配置（⑩）
+        // ────────────────────────────────────────────────────────────
+
+        [MenuItem("Snowrail/列车/⑦ 发布最终曲线（重算 pHash + 签名）", false, 75)]
+        public static void PublishFinalCurves()
+        {
+            MapData map = MapDataLoader.LoadFromStreamingAssets();
+            if (map != null && map.Layout == null)
+            {
+                PcgSettings settings = AssetDatabase.LoadAssetAtPath<PcgSettings>("Assets/Settings/PcgSettings.asset");
+                if (settings != null) PcgLayoutPreparation.Apply(map, settings);
+            }
+
+            var input = new RailCurvePublishInput
+            {
+                inputPath = Path.GetFullPath(CurvePath),
+                outputPath = Path.GetFullPath(CurvePath),
+                mapName = RailCurveContract.MapName,
+                rootOffset = map != null ? RootOffsetOf(map) : Vector3.zero,
+                terrainRevision = ReadTerrainRevision(),
+                algorithm = "",   // 沿用生成端写进文件根级的实际参数，不在菜单里猜
+                stationsPath = ""
+            };
+
+            RailCurveFile file;
+            string message;
+            if (!RailCurvePublisher.Publish(map, input, out file, out message))
+            {
+                EditorUtility.DisplayDialog("发布曲线", message, "好");
+                Debug.LogWarning("[轨道曲线] 发布失败：" + message);
+                return;
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[轨道曲线] " + message);
+        }
+
+        /// <summary>发布到指定文件（给 Codex 的 P1 集成用：输入是它烘好的曲线，输出进它的包）。</summary>
+        [MenuItem("Snowrail/列车/⑧ 发布到指定文件…", false, 76)]
+        public static void PublishFinalCurvesTo()
+        {
+            string pick = EditorUtility.OpenFilePanel("选择要发布的曲线（已含最终点数组）", "Assets/StreamingAssets", "json");
+            if (string.IsNullOrEmpty(pick)) return;
+            string rel = pick.Replace('\\', '/');
+            int idx = rel.IndexOf("Assets/", System.StringComparison.Ordinal);
+            if (idx < 0)
+            {
+                EditorUtility.DisplayDialog("发布曲线", "只能发布 Assets 目录下的文件。", "好");
+                return;
+            }
+            string assetPath = rel.Substring(idx);
+
+            // 可选：同时盖站区表（曲线与站区必须同 pHash，2026-11-09 Codex §26）
+            string pickStations = EditorUtility.OpenFilePanel("选择要一起盖 pHash 的站区表（取消 = 跳过）", "Assets/StreamingAssets", "json");
+            string stationsAsset = "";
+            if (!string.IsNullOrEmpty(pickStations))
+            {
+                string srel = pickStations.Replace('\\', '/');
+                int sidx = srel.IndexOf("Assets/", System.StringComparison.Ordinal);
+                if (sidx >= 0) stationsAsset = srel.Substring(sidx);
+            }
+
+            MapData map = MapDataLoader.LoadFromStreamingAssets();
+            if (map != null && map.Layout == null)
+            {
+                PcgSettings settings = AssetDatabase.LoadAssetAtPath<PcgSettings>("Assets/Settings/PcgSettings.asset");
+                if (settings != null) PcgLayoutPreparation.Apply(map, settings);
+            }
+
+            var input = new RailCurvePublishInput
+            {
+                inputPath = Path.GetFullPath(assetPath),
+                outputPath = Path.GetFullPath(assetPath),
+                mapName = "",
+                rootOffset = map != null ? RootOffsetOf(map) : Vector3.zero,
+                terrainRevision = ReadTerrainRevision(),
+                algorithm = "",
+                stationsPath = string.IsNullOrEmpty(stationsAsset) ? "" : Path.GetFullPath(stationsAsset)
+            };
+
+            RailCurveFile file;
+            string message;
+            if (!RailCurvePublisher.Publish(map, input, out file, out message))
+            {
+                EditorUtility.DisplayDialog("发布曲线", message, "好");
+                return;
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[轨道曲线] " + message);
+        }
+
+        /// <summary>读 Codex 的地形归档 revision；没有归档就返回空串（不伪造）。</summary>
+        /// <summary>
+        /// 发布 P1 长途曲线：地图不读 DefaultFileName，而是读 <c>MapArchives/P1/manifest.json</c>，
+        /// 布局用 P1 的 settlement / rail 两份真实 DTO 装配（与运行时装载器同一套类），
+        /// 一次把曲线 + 站区 + crossings 绑成同一个 pHash。
+        /// </summary>
+        [MenuItem("Snowrail/列车/⑨ 发布 P1 长途曲线（绑定站区与 crossings）", false, 77)]
+        public static void PublishP1Curves()
+        {
+            const string dir = "Assets/StreamingAssets/";
+            string manifest = Path.GetFullPath(dir + "MapArchives/P1/manifest.json");
+            if (!File.Exists(manifest))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", "找不到 " + manifest + "\n先让 Codex 打包 P1 地形档案。", "好");
+                return;
+            }
+
+            MapData map = PcgMapArchive.Load(manifest);
+            if (map == null)
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", "P1 地形档案读不出来：" + manifest, "好");
+                return;
+            }
+
+            string settlementPath = Path.GetFullPath(dir + "long_settlement_p1.json");
+            string railPath = Path.GetFullPath(dir + "long_rail_p1.json");
+            string curvePath = Path.GetFullPath(dir + "long_rail_curve_p1.json");
+            string stationsPath = Path.GetFullPath(dir + "long_stations_p1.json");
+            if (!File.Exists(settlementPath) || !File.Exists(railPath) || !File.Exists(curvePath))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线",
+                    "缺文件：long_settlement_p1.json / long_rail_p1.json / long_rail_curve_p1.json 必须同时在 StreamingAssets。", "好");
+                return;
+            }
+
+            SettlementLayer.SettlementDto settlements =
+                JsonUtility.FromJson<SettlementLayer.SettlementDto>(File.ReadAllText(settlementPath));
+            RailLayer.RailDto railway = JsonUtility.FromJson<RailLayer.RailDto>(File.ReadAllText(railPath));
+            PcgLayoutPreparation.Attach(map, new PcgWorldLayout(map, settlements, railway), null);
+
+            string terrain = ReadTerrainRevision("P1");
+            if (string.IsNullOrEmpty(terrain))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", "读不到 P1 的 mapRevision（manifest 里没有？）。", "好");
+                return;
+            }
+
+            var input = new RailCurvePublishInput
+            {
+                inputPath = curvePath,
+                outputPath = curvePath,
+                mapName = "p1",
+                rootOffset = Vector3.zero,          // P1 的根偏移就是 0（p 已是世界坐标）
+                terrainRevision = terrain,
+                algorithm = "",                     // 读文件根级，不猜
+                stationsPath = File.Exists(stationsPath) ? stationsPath : "",
+                railPath = railPath
+            };
+
+            RailCurveFile file;
+            string message;
+            if (!RailCurvePublisher.Publish(map, input, out file, out message))
+            {
+                EditorUtility.DisplayDialog("发布 P1 曲线", message, "好");
+                Debug.LogWarning("[轨道曲线] P1 发布失败：" + message);
+                return;
+            }
+
+            AssetDatabase.Refresh();
+            Debug.Log("[轨道曲线] " + message);
+        }
+
+        static string ReadTerrainRevision()
+        {
+            return ReadTerrainRevision(RailCurveContract.MapName);
+        }
+
+        static string ReadTerrainRevision(string mapName)
+        {
+            string p = "Assets/StreamingAssets/MapArchives/" + mapName + "/manifest.json";
+            if (!File.Exists(Path.GetFullPath(p))) return "";
+            string txt = File.ReadAllText(Path.GetFullPath(p));
+            var m = System.Text.RegularExpressions.Regex.Match(txt, "\"mapRevision\"\\s*:\\s*\"([^\"]+)\"");
+            return m.Success ? m.Groups[1].Value : "";
+        }
+
+
+        static TrainCarSet LoadCarSet()
+        {
+            return AssetDatabase.LoadAssetAtPath<TrainCarSet>(CarSetPath);
+        }
+
+        /// <summary>新建或定位车厢尺寸配置资产。用户改完尺寸，再点 ①/⑤ 重生成即可看到效果。</summary>
+        /// <summary>新建或定位车厢尺寸配置资产。用户改完尺寸，再点 ①/⑤ 重生成即可看到效果。</summary>
+        [MenuItem("Snowrail/列车/⑩ 新建或定位车厢尺寸配置", false, 78)]
+        static void CreateOrSelectCarSet()
+        {
+            var current = LoadCarSet();
+            if (current == null)
+            {
+                current = ScriptableObject.CreateInstance<TrainCarSet>();
+                if (!AssetDatabase.IsValidFolder("Assets/Settings"))
+                    AssetDatabase.CreateFolder("Assets", "Settings");
+                AssetDatabase.CreateAsset(current, CarSetPath);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[列车] 已新建 " + CarSetPath + "：改里面的长/宽/高/轨距，再点 ① 或 ⑤ 重生成车厢。");
+            }
+            else
+            {
+                Debug.Log("[列车] 车厢尺寸配置在 " + CarSetPath + "：改完点 ① 或 ⑤ 重生成车厢。");
+            }
+
+            Selection.activeObject = current;
+            EditorGUIUtility.PingObject(current);
+        }
+
+        static void ApplyCarSet(TrainConvoy convoy)
+        {
+            TrainCarSet set = LoadCarSet();
+            if (set == null || convoy == null) return;
+            convoy.carSpacing = set.carSpacing;
+            convoy.bogieHalf = set.bogieHalf;
+        }
+
+        /// <summary>默认五节。每节下面：Body（Evan 换视觉的地方）+ 前后转向架空节点。</summary>
     }
 }

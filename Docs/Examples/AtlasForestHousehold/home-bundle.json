@@ -1,0 +1,2111 @@
+{
+    "format": "snowrail.atlas-exploration-bundle",
+    "schemaVersion": 5,
+    "worldId": "atlas-v6-7E40A9F17DCE",
+    "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+    "context": {
+        "format": "snowrail.exploration-context",
+        "schemaVersion": 1,
+        "area": {
+            "schemaVersion": 2,
+            "radiationRevision": "atlas-v6-7E40A9F17DCE/fallout-v1",
+            "radiationScope": "static-local-fallout-and-water",
+            "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+            "terrainRevision": "atlas-v6-7E40A9F17DCE",
+            "surfaceRevision": "atlas-v6-7E40A9F17DCE/surface-v1",
+            "placeRevision": "atlas-v6-7E40A9F17DCE/sites-v4",
+            "routeRevision": "atlas-v6-7E40A9F17DCE/rails-v2",
+            "stopRevision": "unavailable",
+            "geographySeed": 894167385,
+            "centerCell": 7462,
+            "radiusCells": 3,
+            "missingCellCount": 0,
+            "cellWidth": 1.7320507764816285,
+            "requestedWorld": {
+                "x": 952.6279296875,
+                "y": 5.683809280395508,
+                "z": 18.0
+            },
+            "groundWorld": {
+                "x": 952.6279296875,
+                "y": 5.683809280395508,
+                "z": 18.0
+            },
+            "mapOriginWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapRightWorld": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapForwardWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.0
+            },
+            "rejection": "Occupied",
+            "cells": [
+                {
+                    "cellId": 5732,
+                    "q": 544,
+                    "r": 9,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.0299072265625,
+                        "y": 5.416869163513184,
+                        "z": 13.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.416073203086853,
+                    "neighbours": [
+                        5733,
+                        5157,
+                        5156,
+                        5731,
+                        6308,
+                        6309
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 5733,
+                    "q": 545,
+                    "r": 9,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 951.761962890625,
+                        "y": 5.427753925323486,
+                        "z": 13.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.416073203086853,
+                    "neighbours": [
+                        5734,
+                        5158,
+                        5157,
+                        5732,
+                        6309,
+                        6310
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 5734,
+                    "q": 546,
+                    "r": 9,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 953.4940185546875,
+                        "y": 5.533953666687012,
+                        "z": 13.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.538837730884552,
+                    "neighbours": [
+                        5735,
+                        5159,
+                        5158,
+                        5733,
+                        6310,
+                        6311
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 5735,
+                    "q": 547,
+                    "r": 9,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 955.22607421875,
+                        "y": 5.543308734893799,
+                        "z": 13.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.538837730884552,
+                    "neighbours": [
+                        5736,
+                        5160,
+                        5159,
+                        5734,
+                        6311,
+                        6312
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6308,
+                    "q": 543,
+                    "r": 10,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 949.1638793945313,
+                        "y": 5.403660297393799,
+                        "z": 15.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.416073203086853,
+                    "neighbours": [
+                        6309,
+                        5732,
+                        5731,
+                        6307,
+                        6883,
+                        6884
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 6309,
+                    "q": 544,
+                    "r": 10,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.8959350585938,
+                        "y": 5.616014003753662,
+                        "z": 15.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6310,
+                        5733,
+                        5732,
+                        6308,
+                        6884,
+                        6885
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6310,
+                    "q": 545,
+                    "r": 10,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 952.6279296875,
+                        "y": 5.67899751663208,
+                        "z": 15.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6311,
+                        5734,
+                        5733,
+                        6309,
+                        6885,
+                        6886
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6311,
+                    "q": 546,
+                    "r": 10,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 954.3599853515625,
+                        "y": 5.683809280395508,
+                        "z": 15.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6312,
+                        5735,
+                        5734,
+                        6310,
+                        6886,
+                        6887
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6312,
+                    "q": 547,
+                    "r": 10,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 956.092041015625,
+                        "y": 5.671139240264893,
+                        "z": 15.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.538837730884552,
+                    "neighbours": [
+                        6313,
+                        5736,
+                        5735,
+                        6311,
+                        6887,
+                        6888
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6883,
+                    "q": 542,
+                    "r": 11,
+                    "baseTerrainCode": 1,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 948.2978515625,
+                        "y": 5.61006498336792,
+                        "z": 16.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Snowfield",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.3707849681377411,
+                    "neighbours": [
+                        6884,
+                        6308,
+                        6307,
+                        6882,
+                        7459,
+                        7460
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 6884,
+                    "q": 543,
+                    "r": 11,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.0299072265625,
+                        "y": 5.683809280395508,
+                        "z": 16.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6885,
+                        6309,
+                        6308,
+                        6883,
+                        7460,
+                        7461
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6885,
+                    "q": 544,
+                    "r": 11,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 951.761962890625,
+                        "y": 5.683809280395508,
+                        "z": 16.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6886,
+                        6310,
+                        6309,
+                        6884,
+                        7461,
+                        7462
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6886,
+                    "q": 545,
+                    "r": 11,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 953.4940185546875,
+                        "y": 5.683809280395508,
+                        "z": 16.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6887,
+                        6311,
+                        6310,
+                        6885,
+                        7462,
+                        7463
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6887,
+                    "q": 546,
+                    "r": 11,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 955.22607421875,
+                        "y": 5.683809280395508,
+                        "z": 16.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        6888,
+                        6312,
+                        6311,
+                        6886,
+                        7463,
+                        7464
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 6888,
+                    "q": 547,
+                    "r": 11,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 956.9580688476563,
+                        "y": 5.813059329986572,
+                        "z": 16.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.43718138337135317,
+                    "neighbours": [
+                        6889,
+                        6313,
+                        6312,
+                        6887,
+                        7464,
+                        7465
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 7459,
+                    "q": 541,
+                    "r": 12,
+                    "baseTerrainCode": 1,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 947.4318237304688,
+                        "y": 5.49346923828125,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Snowfield",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.3707849681377411,
+                    "neighbours": [
+                        7460,
+                        6883,
+                        6882,
+                        7458,
+                        8034,
+                        8035
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 7460,
+                    "q": 542,
+                    "r": 12,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 949.1638793945313,
+                        "y": 5.683809280395508,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        7461,
+                        6884,
+                        6883,
+                        7459,
+                        8035,
+                        8036
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 7461,
+                    "q": 543,
+                    "r": 12,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.8959350585938,
+                        "y": 5.683809280395508,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        7462,
+                        6885,
+                        6884,
+                        7460,
+                        8036,
+                        8037
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 7462,
+                    "q": 544,
+                    "r": 12,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 952.6279296875,
+                        "y": 5.683809280395508,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        7463,
+                        6886,
+                        6885,
+                        7461,
+                        8037,
+                        8038
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 7463,
+                    "q": 545,
+                    "r": 12,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 954.3599853515625,
+                        "y": 5.683809280395508,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        7464,
+                        6887,
+                        6886,
+                        7462,
+                        8038,
+                        8039
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 7464,
+                    "q": 546,
+                    "r": 12,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 956.092041015625,
+                        "y": 5.761678218841553,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        7465,
+                        6888,
+                        6887,
+                        7463,
+                        8039,
+                        8040
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 7465,
+                    "q": 547,
+                    "r": 12,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 957.8240966796875,
+                        "y": 5.870357990264893,
+                        "z": 18.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.43718138337135317,
+                    "neighbours": [
+                        7466,
+                        6889,
+                        6888,
+                        7464,
+                        8040,
+                        8041
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 8035,
+                    "q": 541,
+                    "r": 13,
+                    "baseTerrainCode": 1,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 948.2978515625,
+                        "y": 5.433078765869141,
+                        "z": 19.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Snowfield",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.3707849681377411,
+                    "neighbours": [
+                        8036,
+                        7460,
+                        7459,
+                        8034,
+                        8611,
+                        8612
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 8036,
+                    "q": 542,
+                    "r": 13,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.0299072265625,
+                        "y": 5.683809280395508,
+                        "z": 19.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        8037,
+                        7461,
+                        7460,
+                        8035,
+                        8612,
+                        8613
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8037,
+                    "q": 543,
+                    "r": 13,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 951.761962890625,
+                        "y": 5.683809280395508,
+                        "z": 19.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        8038,
+                        7462,
+                        7461,
+                        8036,
+                        8613,
+                        8614
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8038,
+                    "q": 544,
+                    "r": 13,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 953.4940185546875,
+                        "y": 5.683809280395508,
+                        "z": 19.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        8039,
+                        7463,
+                        7462,
+                        8037,
+                        8614,
+                        8615
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8039,
+                    "q": 545,
+                    "r": 13,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 955.22607421875,
+                        "y": 5.866227626800537,
+                        "z": 19.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        8040,
+                        7464,
+                        7463,
+                        8038,
+                        8615,
+                        8616
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8040,
+                    "q": 546,
+                    "r": 13,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 956.9580688476563,
+                        "y": 5.915816307067871,
+                        "z": 19.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.43718138337135317,
+                    "neighbours": [
+                        8041,
+                        7465,
+                        7464,
+                        8039,
+                        8616,
+                        8617
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 8612,
+                    "q": 541,
+                    "r": 14,
+                    "baseTerrainCode": 1,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 949.1638793945313,
+                        "y": 5.797386169433594,
+                        "z": 21.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Snowfield",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.37651005387306216,
+                    "neighbours": [
+                        8613,
+                        8036,
+                        8035,
+                        8611,
+                        9187,
+                        9188
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 8613,
+                    "q": 542,
+                    "r": 14,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.8959350585938,
+                        "y": 5.718380928039551,
+                        "z": 21.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        8614,
+                        8037,
+                        8036,
+                        8612,
+                        9188,
+                        9189
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8614,
+                    "q": 543,
+                    "r": 14,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 952.6279296875,
+                        "y": 5.683809280395508,
+                        "z": 21.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5079538822174072,
+                    "neighbours": [
+                        8615,
+                        8038,
+                        8037,
+                        8613,
+                        9189,
+                        9190
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8615,
+                    "q": 544,
+                    "r": 14,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 954.3599853515625,
+                        "y": 5.683809280395508,
+                        "z": 21.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.48335760831832888,
+                    "neighbours": [
+                        8616,
+                        8039,
+                        8038,
+                        8614,
+                        9190,
+                        9191
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 8616,
+                    "q": 545,
+                    "r": 14,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 956.092041015625,
+                        "y": 6.025640487670898,
+                        "z": 21.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.48335760831832888,
+                    "neighbours": [
+                        8617,
+                        8040,
+                        8039,
+                        8615,
+                        9191,
+                        9192
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 9188,
+                    "q": 541,
+                    "r": 15,
+                    "baseTerrainCode": 1,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 950.0299072265625,
+                        "y": 5.941493034362793,
+                        "z": 22.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Snowfield",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.37651005387306216,
+                    "neighbours": [
+                        9189,
+                        8613,
+                        8612,
+                        9187,
+                        9764,
+                        9765
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 9189,
+                    "q": 542,
+                    "r": 15,
+                    "baseTerrainCode": 1,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 951.761962890625,
+                        "y": 5.9224162101745609,
+                        "z": 22.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Snowfield",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.37651005387306216,
+                    "neighbours": [
+                        9190,
+                        8614,
+                        8613,
+                        9188,
+                        9765,
+                        9766
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 9190,
+                    "q": 543,
+                    "r": 15,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 953.4940185546875,
+                        "y": 5.761885643005371,
+                        "z": 22.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.48335760831832888,
+                    "neighbours": [
+                        9191,
+                        8615,
+                        8614,
+                        9189,
+                        9766,
+                        9767
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 9191,
+                    "q": 544,
+                    "r": 15,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 955.22607421875,
+                        "y": 6.041343688964844,
+                        "z": 22.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.48335760831832888,
+                    "neighbours": [
+                        9192,
+                        8616,
+                        8615,
+                        9190,
+                        9767,
+                        9768
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                }
+            ],
+            "places": [
+                {
+                    "placeId": "atlas-v6-7E40A9F17DCE/household-n569",
+                    "kind": "settlement",
+                    "scale": "Dwelling",
+                    "designStatus": "InhabitedHouseholdInventoryUnknown",
+                    "proposedLivelihood": "forestry",
+                    "centerCell": 7462,
+                    "mapLocalCenter": {
+                        "x": 952.6279296875,
+                        "y": 5.683809280395508,
+                        "z": 18.0
+                    },
+                    "routeConnected": false,
+                    "footprintCellsInArea": [
+                        5733,
+                        5734,
+                        6308,
+                        6309,
+                        6310,
+                        6311,
+                        6312,
+                        6883,
+                        6884,
+                        6885,
+                        6886,
+                        6887,
+                        6888,
+                        7460,
+                        7461,
+                        7462,
+                        7463,
+                        7464,
+                        8035,
+                        8036,
+                        8037,
+                        8038,
+                        8039,
+                        8040,
+                        8612,
+                        8613,
+                        8614,
+                        8615,
+                        8616,
+                        9189,
+                        9190
+                    ],
+                    "associatedCellsInArea": [
+                        5733,
+                        5734,
+                        6308,
+                        6309,
+                        6310,
+                        6311,
+                        6312,
+                        6883,
+                        6884,
+                        6885,
+                        6886,
+                        6887,
+                        6888,
+                        7460,
+                        7461,
+                        7462,
+                        7463,
+                        7464,
+                        8035,
+                        8036,
+                        8037,
+                        8038,
+                        8039,
+                        8040,
+                        8612,
+                        8613,
+                        8614,
+                        8615,
+                        8616,
+                        9189,
+                        9190
+                    ]
+                }
+            ],
+            "unsupported": [
+                "waterContamination",
+                "resourceDepletion",
+                "settlementSupplyAvailability",
+                "footpathReachability",
+                "railOperations",
+                "iceLoadBearing",
+                "resourceYield",
+                "dynamicRadiationTransport",
+                "radiationDose",
+                "waterAndSupplyRequireAtlasFalloutContext"
+            ]
+        },
+        "paperOrigin": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "mapLocalForward": {
+            "x": 0.0,
+            "y": 1.0
+        },
+        "paperUnitsPerMapUnit": 1.0,
+        "contentRevision": "forest-settlement-study",
+        "visitSeed": 0
+    },
+    "forest": {
+        "format": "snowrail.forest-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "cells": [
+            {
+                "cellId": 5732,
+                "naturalForestWeight": 0.416073203086853,
+                "patchMultiplier": 1.1067653894424439,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 5733,
+                "naturalForestWeight": 0.416073203086853,
+                "patchMultiplier": 1.0438932180404664,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 5734,
+                "naturalForestWeight": 0.538837730884552,
+                "patchMultiplier": 1.0242526531219483,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 5735,
+                "naturalForestWeight": 0.538837730884552,
+                "patchMultiplier": 1.0389089584350587,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6308,
+                "naturalForestWeight": 0.416073203086853,
+                "patchMultiplier": 1.1844364404678345,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6309,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.0789711475372315,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6310,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.0103455781936646,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6311,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.9716376662254334,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6312,
+                "naturalForestWeight": 0.538837730884552,
+                "patchMultiplier": 0.9540979862213135,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6883,
+                "naturalForestWeight": 0.3707849681377411,
+                "patchMultiplier": 1.2562865018844605,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6884,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.1265904903411866,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6885,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.0243556499481202,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6886,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.9447870850563049,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6887,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.8811279535293579,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 6888,
+                "naturalForestWeight": 0.43718138337135317,
+                "patchMultiplier": 0.8263891935348511,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 7459,
+                "naturalForestWeight": 0.3707849681377411,
+                "patchMultiplier": 1.3073995113372803,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 7460,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.1747092008590699,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 7461,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.058532476425171,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 7462,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.9550830721855164,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 7463,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.8594028353691101,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 7464,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.7668968439102173,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 7465,
+                "naturalForestWeight": 0.43718138337135317,
+                "patchMultiplier": 0.6748570203781128,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8035,
+                "naturalForestWeight": 0.3707849681377411,
+                "patchMultiplier": 1.2092400789260865,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8036,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.1009101867675782,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8037,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.9940193891525269,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8038,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.8838898539543152,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8039,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.7675987482070923,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8040,
+                "naturalForestWeight": 0.43718138337135317,
+                "patchMultiplier": 0.6455762386322022,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8612,
+                "naturalForestWeight": 0.37651005387306216,
+                "patchMultiplier": 1.1377570629119874,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8613,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 1.0493323802947999,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8614,
+                "naturalForestWeight": 0.5079538822174072,
+                "patchMultiplier": 0.9454480409622192,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8615,
+                "naturalForestWeight": 0.48335760831832888,
+                "patchMultiplier": 0.822574257850647,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 8616,
+                "naturalForestWeight": 0.48335760831832888,
+                "patchMultiplier": 0.6824229955673218,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 9188,
+                "naturalForestWeight": 0.37651005387306216,
+                "patchMultiplier": 1.1068406105041505,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 9189,
+                "naturalForestWeight": 0.37651005387306216,
+                "patchMultiplier": 1.0311447381973267,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 9190,
+                "naturalForestWeight": 0.48335760831832888,
+                "patchMultiplier": 0.9226036071777344,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 9191,
+                "naturalForestWeight": 0.48335760831832888,
+                "patchMultiplier": 0.7807478308677673,
+                "sandboxTree": false
+            }
+        ]
+    },
+    "fallout": {
+        "format": "snowrail.fallout-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "status": "StaticLocalFalloutAndWater",
+        "cells": [
+            {
+                "cellId": 5732,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 5733,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 5734,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 5735,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6308,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6309,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6310,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6311,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6312,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6883,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6884,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6885,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6886,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6887,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 6888,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7459,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7460,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7461,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7462,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7463,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7464,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 7465,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8035,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8036,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8037,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8038,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8039,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8040,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8612,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8613,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8614,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8615,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 8616,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 9188,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 9189,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 9190,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 9191,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            }
+        ],
+        "supplyClosures": [],
+        "unsupported": [
+            "dynamicWeatherTransport",
+            "dose",
+            "decay",
+            "purification",
+            "alternativeSupply",
+            "resourceYield",
+            "npcOccupancy"
+        ]
+    },
+    "traces": {
+        "format": "snowrail.trace-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "status": "AuthoredScenarioFromTerrainConditions",
+        "unsupported": [
+            "loot",
+            "enemies",
+            "survivors",
+            "quests",
+            "historicalSimulation",
+            "radiation"
+        ],
+        "traces": []
+    },
+    "routeDamage": {
+        "format": "snowrail.route-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "status": "AuthoredDamageAtExistingRailClosure",
+        "unsupported": [
+            "repairGameplay",
+            "radiationSimulation",
+            "loot",
+            "damagePhysics"
+        ],
+        "damage": []
+    },
+    "sanctuary": {
+        "format": "snowrail.sanctuary-context",
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "schemaVersion": 1,
+        "sanctuaries": [],
+        "unsupported": [
+            "cropYield",
+            "trade",
+            "survivors",
+            "heatSimulation",
+            "seasonalSunlight",
+            "footpathNavigation"
+        ]
+    },
+    "trade": {
+        "format": "snowrail.trade-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "places": []
+    },
+    "tunnels": {
+        "format": "snowrail.tunnel-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "tunnels": []
+    },
+    "networkDamage": {
+        "format": "snowrail.network-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:7462:hex-radius-3",
+        "status": "SavedNetworkClosures",
+        "damage": [],
+        "unsupported": [
+            "repairGameplay",
+            "fallingFailure",
+            "playerKnowledge",
+            "remainingRailReachability"
+        ]
+    }
+}

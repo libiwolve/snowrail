@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74e74fb85e3e42ca9008eca6d1cd3176, type: 3}
+  m_Name: Settings
+  m_EditorClassIdentifier: 
+  enabledLayer: 1
+  rules:
+  - scale: City
+    livelihood: coal
+    variants:
+    - {fileID: 11400000, guid: 0bf069b6ac2c10f478a32aa9373d5b25, type: 2}
+    - {fileID: 11400000, guid: 49155bd666cdec34fa0cdb38581362e7, type: 2}
+  - scale: City
+    livelihood: fishing
+    variants:
+    - {fileID: 11400000, guid: 1ce1bf63f587ec246ae5d69269db7528, type: 2}
+    - {fileID: 11400000, guid: 1b8a19beaf54505418b9a6d0f6fc026e, type: 2}
+  - scale: City
+    livelihood: forestry
+    variants:
+    - {fileID: 11400000, guid: 0e4e7563005a7204f8f86d13e9b31131, type: 2}
+    - {fileID: 11400000, guid: 1fd569b2f46e60a4b97c216607d9d591, type: 2}
+    - {fileID: 11400000, guid: 1f07784300ac33345834d761ac3b3007, type: 2}
+  - scale: City
+    livelihood: shelter
+    variants:
+    - {fileID: 11400000, guid: 19c1d66f111932342ae3a6bc2f9bc014, type: 2}
+    - {fileID: 11400000, guid: 8d83eb5d758be71489aad5343ae8a771, type: 2}
+  - scale: Town
+    livelihood: coal
+    variants:
+    - {fileID: 11400000, guid: 51aff5539f6aa4644885abfc7edab4ec, type: 2}
+    - {fileID: 11400000, guid: df6dc8180f7e15f4893a8f3ebd45fe48, type: 2}
+  - scale: Town
+    livelihood: fishing
+    variants:
+    - {fileID: 11400000, guid: 4a2fd63abfe3239408b6946159f1b039, type: 2}
+    - {fileID: 11400000, guid: 34b70c7972ca1ba479786aedb715b126, type: 2}
+  - scale: Town
+    livelihood: forestry
+    variants:
+    - {fileID: 11400000, guid: a3a80d5b25d9352498a523280a4ac49b, type: 2}
+    - {fileID: 11400000, guid: e9a633dceaa3df44e9cb259a6c2e26f1, type: 2}
+  - scale: Town
+    livelihood: shelter
+    variants:
+    - {fileID: 11400000, guid: dd9873cb02011424697d256377beead4, type: 2}
+    - {fileID: 11400000, guid: 2274307de7575c540a093b809512306d, type: 2}
+  - scale: Village
+    livelihood: coal
+    variants:
+    - {fileID: 11400000, guid: 79cc2c85b36a1924f8ed9b589b70251b, type: 2}
+    - {fileID: 11400000, guid: 5472a871b2b016b4dabf3a2d0b24aa93, type: 2}
+  - scale: Village
+    livelihood: fishing
+    variants:
+    - {fileID: 11400000, guid: 366a5a82edfd1ea4eac7d0346ea22170, type: 2}
+    - {fileID: 11400000, guid: ae436ad22585c6a43b9e8d987b248d1e, type: 2}
+  - scale: Village
+    livelihood: forestry
+    variants:
+    - {fileID: 11400000, guid: f25f6a2c79c526c479e24fd8e2442468, type: 2}
+    - {fileID: 11400000, guid: 63a8e94ba77c2834d82de4cd77227351, type: 2}
+  - scale: Village
+    livelihood: shelter
+    variants:
+    - {fileID: 11400000, guid: 75120b89ee308aa4294c8085e1d730cc, type: 2}
+    - {fileID: 11400000, guid: 40e6a9803555cc34f8fe81c3ea1ee48d, type: 2}
+  - scale: Dwelling
+    livelihood: coal
+    variants:
+    - {fileID: 11400000, guid: bafb7344158dc41498fe9c67d2a70ad9, type: 2}
+    - {fileID: 11400000, guid: 11470f7c40a54fe40aae48b2a668031d, type: 2}
+  - scale: Dwelling
+    livelihood: fishing
+    variants:
+    - {fileID: 11400000, guid: 241cc8937a566554b979c7984cbe81e4, type: 2}
+    - {fileID: 11400000, guid: 9f2de53ded7809a4f994b77770f7be6a, type: 2}
+  - scale: Dwelling
+    livelihood: forestry
+    variants:
+    - {fileID: 11400000, guid: 86961051d0d14184d86764f13a765ee9, type: 2}
+    - {fileID: 11400000, guid: 4ae06f8e2e6471b438a085fb2410a87d, type: 2}
+  - scale: Dwelling
+    livelihood: shelter
+    variants:
+    - {fileID: 11400000, guid: 7f8de3500b79b29498de4a33e28bd013, type: 2}
+    - {fileID: 11400000, guid: 032774a9005cee8459d2705306d37ce1, type: 2}

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbf422b161d2af94c9295da02ec319b7, type: 3}
+  m_Name: TwoRegions
+  m_EditorClassIdentifier: 
+  seed: 20261114
+  columns: 144
+  rows: 112
+  hexRadius: 1
+  forestChance: 0.29
+  mountainHeight: 19
+  snow: {fileID: 2100000, guid: 83f3b2dd552537f4cb1c9274855d0014, type: 2}
+  rock: {fileID: 2100000, guid: d701f0b299c2fb74fba055476e8804fc, type: 2}
+  railBed: {fileID: 2100000, guid: 6002ef834087be74098a80f567573b96, type: 2}
+  railSteel: {fileID: 2100000, guid: 67e0ab52f2566b141ba397c2d01e9ad4, type: 2}
+  sleepers: {fileID: 2100000, guid: 2c33a0a23b91f934c827db76a50c853b, type: 2}
+  water: {fileID: 2100000, guid: 2aa976e8e3e993440b9a95c972bae615, type: 2}
+  timber: {fileID: 2100000, guid: 2d0d602e167e77549b6866a1b79383c6, type: 2}
+  treeTemplates:
+  - {fileID: 1623792593783038695, guid: b34ec181b01d446419772494d5d29fa7, type: 3}
+  - {fileID: 1379713270823694216, guid: 1d8e71002cf755e4e9e30b2632843bfa, type: 3}
+  - {fileID: 1926893841321871385, guid: c0ae97933440c7d479ef983af0a29b0e, type: 3}
+  departure: {fileID: 11400000, guid: 6d010810344925945adef041108afca7, type: 2}
+  timberTown: {fileID: 11400000, guid: 7fc3e437fd6e8f542bba5874dc3b82a1, type: 2}
+  miningTown: {fileID: 11400000, guid: 52883cae9466afa44af9e0631a340568, type: 2}
+  destination: {fileID: 11400000, guid: 1d04b597f0c4afd40afbd7e8fc1514f8, type: 2}
+  normalSpeed: 1.15
+  classroomSeconds: 90

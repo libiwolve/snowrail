@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Snowrail.Train
@@ -29,7 +29,7 @@ namespace Snowrail.Train
         /// <param name="cornerRadius">拐角倒角半径（米）。0 = 不倒角</param>
         /// <param name="verticalSmooth">纵断面平滑窗长（米）。0 = 完全贴着格心高度（会一格一跳）</param>
         public TrainRailSpline(IList<Vector3> anchors, float step = 0.5f, float blend = 1f,
-            float cornerRadius = 4f, float verticalSmooth = 6f)
+            float cornerRadius = 4f, float verticalSmooth = 6f, int smoothHalf = -1)
         {
             step = Mathf.Max(0.05f, step);
             blend = Mathf.Clamp01(blend);
@@ -54,6 +54,18 @@ namespace Snowrail.Train
             {
                 points = new[] { ctrl[0] };
                 cumulative = new[] { 0f };
+                return;
+            }
+
+            // ★ 直接采样模式（smoothHalf == 0 且不倒角、不混合）：输入点原样成为采样点，
+            //   一个几何操作都不做。给「权威曲线」用 —— 曲线本身已经平滑等距，
+            //   再削角或再平滑一次就等于自己又造了一条线，和铺轨那份就对不上了。
+            if (smoothHalf == 0 && cornerRadius <= 0.0001f && blend >= 0.999f)
+            {
+                points = ctrl.ToArray();
+                cumulative = new float[points.Length];
+                for (int i = 1; i < points.Length; i++)
+                    cumulative[i] = cumulative[i - 1] + Vector3.Distance(points[i - 1], points[i]);
                 return;
             }
 
@@ -83,7 +95,8 @@ namespace Snowrail.Train
 
             // ★ 滑动平均：倒角只削掉硬拐，格与格之间的锯齿还在（±30 度的小抖动）。
             //   对采样点做 2 米窗的均值，锯齿被抹平，几何仍贴着轨道。
-            pts = Smooth(pts, Mathf.Max(1, Mathf.RoundToInt(2f / step)));
+            int halfWin = smoothHalf >= 0 ? smoothHalf : Mathf.Max(1, Mathf.RoundToInt(2f / step));
+            pts = Smooth(pts, halfWin);
 
             // ★ 纵断面单独平滑：格心高度是逐格离散的，六边形邻接一格高差能到 0.3~0.4 米，
             //   0.5 米一个采样点就是 40%~80% 的局部坡度（2026-11-08 曲线体检实测）。

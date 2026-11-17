@@ -11,13 +11,28 @@ namespace Snowrail.Map.PCG
         struct TreeTransition { public PcgSiteAppearance site; public Bounds bounds; }
         readonly List<TreeTransition> treeTransitions=new List<TreeTransition>();
         readonly Dictionary<Vector2Int, List<Segment>> bins = new Dictionary<Vector2Int, List<Segment>>();
+        readonly Dictionary<Vector2Int,List<Bounds>> branchZones = new Dictionary<Vector2Int,List<Bounds>>();
         readonly PcgWorldLayout layout;
         readonly PcgClearanceSettings settings;
         readonly MapData map;
 
-        public PcgPlacementMask(MapData map, PcgWorldLayout layout, PcgClearanceSettings settings)
+        /// <param name="finalRailPolylines">Validated final rail geometry in map-local coordinates.
+        /// When supplied it replaces legacy grid-path interpolation entirely.</param>
+        public PcgPlacementMask(MapData map, PcgWorldLayout layout, PcgClearanceSettings settings,
+            IEnumerable<Vector3[]> finalRailPolylines = null)
         {
             this.map = map; this.layout = layout; this.settings = settings;
+            foreach(var branch in map.Branches)foreach(var zone in branch.Clearance)
+            {
+                var b=zone.bounds;
+                for(int x=Mathf.FloorToInt(b.min.x/4);x<=Mathf.FloorToInt(b.max.x/4);x++)
+                for(int z=Mathf.FloorToInt(b.min.z/4);z<=Mathf.FloorToInt(b.max.z/4);z++)
+                {
+                    var key=new Vector2Int(x,z);
+                    if(!branchZones.TryGetValue(key,out var list))branchZones[key]=list=new List<Bounds>();
+                    list.Add(b);
+                }
+            }
             if (!settings) throw new ArgumentException("必须指定植被净空配置。");
             foreach(var site in layout.Appearances)
             {
@@ -26,6 +41,21 @@ namespace Snowrail.Map.PCG
                 foreach(var zone in site.zones)bounds.Encapsulate(zone.bounds);
                 bounds.Expand(new Vector3(2*(site.treeTransitionWidth+settings.siteEdgeMargin),0,2*(site.treeTransitionWidth+settings.siteEdgeMargin)));
                 treeTransitions.Add(new TreeTransition{site=site,bounds=bounds});
+            }
+            if (finalRailPolylines != null)
+            {
+                int count = 0;
+                foreach (var points in finalRailPolylines)
+                {
+                    if (points == null || points.Length < 2) throw new ArgumentException("Final rail path needs at least two points.");
+                    foreach (var point in points)
+                        if (float.IsNaN(point.x) || float.IsInfinity(point.x) || float.IsNaN(point.z) || float.IsInfinity(point.z))
+                            throw new ArgumentException("Final rail clearance contains nonfinite coordinates.");
+                    for (int i = 1; i < points.Length; i++) Add(points[i - 1], points[i]);
+                    count++;
+                }
+                if (count == 0) throw new ArgumentException("Final rail clearance contains no paths.");
+                return;
             }
             var used = new HashSet<ulong>();
             foreach (var path in layout.Paths)
@@ -73,6 +103,12 @@ namespace Snowrail.Map.PCG
         }
         public bool Blocks(float x, float z, bool tree = false, float radius = 0)
         {
+            if(branchZones.Count>0)for(int bx=Mathf.FloorToInt((x-radius)/4);bx<=Mathf.FloorToInt((x+radius)/4);bx++)
+            for(int bz=Mathf.FloorToInt((z-radius)/4);bz<=Mathf.FloorToInt((z+radius)/4);bz++)
+            {
+                if(!branchZones.TryGetValue(new Vector2Int(bx,bz),out var zones))continue;
+                foreach(var b in zones)if(x>=b.min.x-radius&&x<=b.max.x+radius&&z>=b.min.z-radius&&z<=b.max.z+radius)return true;
+            }
             if(tree && TreeSample(x,z)>TreeDensity(x,z))return true;
             if (RailDistance(x, z, settings.trackHalfWidth + radius + settings.treeMargin) < settings.trackHalfWidth + (tree ? settings.treeMargin : settings.lowPlantMargin) + radius) return true;
             foreach (var site in layout.Appearances)
@@ -85,6 +121,18 @@ namespace Snowrail.Map.PCG
                 if (layout.Cells.TryGetValue(s.i, out var c) && new Vector2(x - c.X, z - c.Z).sqrMagnitude < Mathf.Pow(settings.scatterRadius + radius, 2)) return true;
             int row = Mathf.Clamp(Mathf.RoundToInt(z / 1.5f), 0, map.Rows - 1);
             int col = Mathf.Clamp(Mathf.RoundToInt(x / map.CellW - (row & 1) * .5f), 0, map.Cols - 1);
+            // A crown may cross a footprint even when its trunk stands in the adjacent wilderness cell.
+            if (radius > 0)
+            {
+                float reach = radius + map.CellW / Mathf.Sqrt(3) + settings.siteEdgeMargin;
+                int rows = Mathf.CeilToInt(reach / 1.5f) + 1, columns = Mathf.CeilToInt(reach / map.CellW) + 1;
+                for (int r = Math.Max(0, row - rows); r <= Math.Min(map.Rows - 1, row + rows); r++)
+                for (int c = Math.Max(0, col - columns); c <= Math.Min(map.Cols - 1, col + columns); c++)
+                {
+                    int id = r * map.Cols + c;
+                    if (layout.IsSettlementCell(id) && FlatSquared(map.Cells[id], x, z) < reach * reach) return true;
+                }
+            }
             int center = row * map.Cols + col;
             if (!layout.Cells.TryGetValue(center, out var cell)) return false;
             int closest = center; float dist = FlatSquared(cell, x, z);

@@ -1,0 +1,124 @@
+{
+    "format": "snowrail.exploration-context",
+    "schemaVersion": 1,
+    "area": {
+        "schemaVersion": 2,
+        "radiationRevision": "atlas-v6-9A4ED4F8D5D2/fallout-v1",
+        "radiationScope": "static-local-fallout-and-water",
+        "areaId": "atlas-v6-9A4ED4F8D5D2:106721:hex-radius-0",
+        "terrainRevision": "atlas-v6-9A4ED4F8D5D2",
+        "surfaceRevision": "atlas-v6-9A4ED4F8D5D2/surface-v1",
+        "placeRevision": "atlas-v6-9A4ED4F8D5D2/sites-v2",
+        "routeRevision": "atlas-v6-9A4ED4F8D5D2/rails-v1",
+        "stopRevision": "unavailable",
+        "geographySeed": 959938186,
+        "centerCell": 106721,
+        "radiusCells": 0,
+        "missingCellCount": 0,
+        "cellWidth": 1.7320507764816285,
+        "requestedWorld": {
+            "x": 280.59222412109377,
+            "y": 11.720484733581543,
+            "z": 278.0
+        },
+        "groundWorld": {
+            "x": 280.59222412109377,
+            "y": 11.087122917175293,
+            "z": 278.0
+        },
+        "mapOriginWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapRightWorld": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapForwardWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+        },
+        "rejection": "None",
+        "cells": [
+            {
+                "cellId": 106721,
+                "q": 69,
+                "r": 185,
+                "baseTerrainCode": 0,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 279.7261962890625,
+                    "y": 11.087122917175293,
+                    "z": 277.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Rail",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-9A4ED4F8D5D2/site-n7096",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    106722,
+                    106146,
+                    106145,
+                    106720,
+                    107297,
+                    107298
+                ],
+                "resources": []
+            }
+        ],
+        "places": [
+            {
+                "placeId": "atlas-v6-9A4ED4F8D5D2/site-n7096",
+                "kind": "settlement",
+                "scale": "City",
+                "designStatus": "RegionalPrototype",
+                "proposedLivelihood": "coal",
+                "centerCell": 113058,
+                "mapLocalCenter": {
+                    "x": 280.59222412109377,
+                    "y": 11.720484733581543,
+                    "z": 294.0
+                },
+                "routeConnected": true,
+                "footprintCellsInArea": [],
+                "associatedCellsInArea": [
+                    106721
+                ]
+            }
+        ],
+        "unsupported": [
+            "waterContamination",
+            "resourceDepletion",
+            "settlementSupplyAvailability",
+            "footpathReachability",
+            "railOperations",
+            "iceLoadBearing",
+            "resourceYield",
+            "dynamicRadiationTransport",
+            "radiationDose",
+            "waterAndSupplyRequireAtlasFalloutContext"
+        ]
+    },
+    "paperOrigin": {
+        "x": 0.0,
+        "y": 0.0
+    },
+    "mapLocalForward": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "paperUnitsPerMapUnit": 1.0,
+    "contentRevision": "station-entry-sample",
+    "visitSeed": 0
+}

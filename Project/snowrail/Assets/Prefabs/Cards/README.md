@@ -1,5 +1,10 @@
 # 卡牌 Prefab 测试
 
+> ⚠️ **历史文档**：2026-11 后手牌已 3D 化，`HandCardPrefabTester` 已删除；本文描述的是旧 2D
+> `HandCard.prefab`（180×214）的测试流程，不再适用。
+> 当前 3D 卡资源（通用 `CardModel.fbx` + 每卡正面贴图）见
+> `Assets/Scripts/UI/Plan/2026-11-06-手牌3D化设计.md` §三·五。
+
 ## 开始测试
 
 1. 打开 `Assets/Scenes/Interior.unity`，将本目录的 `HandCard.prefab` 拖到场景 Canvas 下。不要放进默认隐藏的面板。卡面为 180 × 214。

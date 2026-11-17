@@ -89,6 +89,7 @@ namespace Snowrail.UI
 
         /// <summary>这条事件已经结束了（拿不到快照）。★ 结束后**不清空牌桌**，但所有操作失效。</summary>
         private bool _finished;
+        private bool _resolved;
 
         public string ShownInstanceId => _instanceId;
         public IEventRegistry Registry => _registry;
@@ -100,7 +101,7 @@ namespace Snowrail.UI
         // ---------------------------------------------------------------------
         //  渲染层要读的
         // ---------------------------------------------------------------------
-        internal bool IsFinished => _finished;
+        internal bool IsFinished => _finished || _resolved;
 
         /// <summary>图纸 id → 图纸。★ 走 IEventRegistry 的契约，不摸 EventSystem.Deck 静态全局。</summary>
         internal CardData ResolveCard(string cardDataId) =>
@@ -237,6 +238,7 @@ namespace Snowrail.UI
                 //   用最后一次的快照重画一遍（坐标缓存不动 ⇒ 内容原地保留），
                 //   但 IsFinished 变了 ⇒ 奖励牌 / 结束按钮 / 槽位投放全部失效。
                 _finished = true;
+                _resolved = true;
                 if (_lastView != null) Draw(_lastView, _lastSnap, _lastStatus);
                 SetStatus("事件已结束 · 可以继续翻看这条链");
                 SetConfirm("已结束", false);
@@ -247,6 +249,7 @@ namespace Snowrail.UI
 
             IEventSnapshot snap = PickSnapshot();
             EventStatus status = snap != null ? snap.Status : EventStatus.Published;
+            _resolved = status == EventStatus.Resolved;
 
             _lastView = view;
             _lastSnap = snap;
@@ -275,8 +278,15 @@ namespace Snowrail.UI
 
             _layout.Ensure(history, slots, offers, table, this);
 
-            // ★ 等回应时不剧透后续路径：引擎语义上 ResponseLocked 之后出口才亮
-            _renderer.Render(history, slots, edges, status, view.ResponseLocked, view.IsTerminal,
+            // ★ 终局由事件状态决定，不由 module.HasExits 决定。
+            //   Resolved 停留期间 / runtime 已移除后，都不能再画废弃出口。
+            bool chainEnd = _finished
+                         || _resolved
+                         || status == EventStatus.Resolved
+                         || view.IsTerminal;
+            bool showNext = !chainEnd && view.ResponseLocked;
+
+            _renderer.Render(history, slots, edges, status, showNext, chainEnd,
                              snap, offers, _picked, table, _layout);
         }
 
@@ -518,6 +528,12 @@ namespace Snowrail.UI
         private void UpdateConfirm(StoryGraphView view, EventStatus status)
         {
             if (_window == null) return;
+
+            if (status == EventStatus.Resolved || _resolved)
+            {
+                SetConfirm("已结束", false);
+                return;
+            }
 
             // 结算模块：文案按设计 §4.4.1 的表来
             if (view.Kind == ModuleKind.Settlement)

@@ -47,9 +47,6 @@ namespace Snowrail.Events
         /// <summary>编辑器 / 日志里的名字，例如「野猪」。留空则显示 <c>#id</c>。</summary>
         public string Label;
 
-        /// <summary>未来：能不能把位置回到这里（本轮不读，回退排在 P3）。</summary>
-        public bool CanRewind;
-
         /// <summary>出口集合。空表 = 剧情在这一站结束。</summary>
         public List<ModuleExit> Exits = new List<ModuleExit>();
 

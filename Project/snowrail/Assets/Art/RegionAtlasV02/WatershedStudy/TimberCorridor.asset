@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b5b732ecc4343fc97d0020a1a2f6c35, type: 3}
+  m_Name: TimberCorridor
+  m_EditorClassIdentifier:
+  enabledLayer: 1
+  minimumForest: 0.45
+  maximumSourceSlope: 0.32
+  maximumCandidates: 12
+  nearTrackDistance: 18
+  minimumParallelLength: 60
+  maximumParallelFraction: 0.65
+  maximumLengthRatio: 1.2
+  maximumGradeIncrease: 0.035

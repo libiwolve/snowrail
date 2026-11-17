@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a0b691b7c8d478885c8afdc32269069, type: 3}
+  m_Name: GreatSpring
+  m_EditorClassIdentifier: 
+  enabledLayer: 1
+  thawRadius: 8
+  windowRange: 48
+  steamOpacity: 0.19
+  current: {fileID: 2100000, guid: 5e1294884d2381544b37a4a07826b207, type: 2}
+  vapour: {fileID: 2100000, guid: 9d4432830195cce479a1767fb0a16506, type: 2}
+  maximumPlumes: 6
+  plumeSpacing: 2.5
+  steamSize: {x: 1.1, y: 2}
+  steamLifetime: {x: 3.5, y: 5.3}
+  steamDrift: {x: 0.32, y: 0.73, z: 0.11}
+  steamRate: 3.2

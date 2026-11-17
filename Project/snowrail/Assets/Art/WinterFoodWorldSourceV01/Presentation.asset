@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 658024e66b95425a8cfe50c2365d4876, type: 3}
+  m_Name: Presentation
+  m_EditorClassIdentifier: 
+  world: {fileID: 11400000, guid: 5564c912f75ffc944b8469c7921b272c, type: 2}
+  publishJourneyLocation: 1
+  normalJourney: {fileID: 11400000, guid: d92529cb1bc58764f8c4dd90e8132395, type: 2}
+  settlementStops:
+  - {fileID: 11400000, guid: 8e97232b2e4535d44a39d14d3dbffee0, type: 2}
+  - {fileID: 11400000, guid: 31c405e39567e7f4682776495b3aa230, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 4892cf12ba939214baedbca2c11b7d82, type: 2}
+  terrainDetail: {fileID: 11400000, guid: d80a1c628083ceb469c04ace1f1caa4e, type: 2}
+  terrainBudget: {fileID: 11400000, guid: fa835a525216b794e8f0e6e60edc6300, type: 2}
+  vegetation: {fileID: 11400000, guid: eebe43bac7698b84ea59d835a2bbac14, type: 2}
+  settlements:
+  - {fileID: 11400000, guid: 0dd13c46c77018d48a1977098b0edda2, type: 2}
+  - {fileID: 11400000, guid: d4e8e0d36f07a1e4db3da44ec99759bc, type: 2}
+  townSiting: {fileID: 11400000, guid: a0468fa5e7714f04591c92d5025a2c6d, type: 2}
+  stationPlatform: {fileID: 11400000, guid: 6c3ff4b0a67476644a5ecfd5bb764ec3, type: 2}
+  railSurface: {fileID: 11400000, guid: 56ce038ceb677754e9d6487718390634, type: 2}
+  railEngineering: {fileID: 11400000, guid: 70a657bc36544810a7a13b471b731e35, type: 2}
+  tracksideLine: {fileID: 11400000, guid: fec08257a77d3c6449ec4edc252bb658, type: 2}
+  thermalShore: {fileID: 11400000, guid: 8b32b1d719fb50a4186c203c679fbb5f, type: 2}
+  frozenLakes: {fileID: 11400000, guid: 47dbbbe231372c44cb3dc7e9265db97e, type: 2}
+  landmarks: {fileID: 11400000, guid: 996dc6137378039468a2b9ce65a1056c, type: 2}
+  humanTraces: {fileID: 11400000, guid: 05dc0e4b71383504ca3328caa9480ea5, type: 2}
+  fishingRemains: {fileID: 11400000, guid: 805f495e145b25641b3f8c4a168f6c7e, type: 2}
+  localRadiation: {fileID: 11400000, guid: fdf2c4ee1cc450c498f92b1cd4381b7f, type: 2}
+  sharedSurface: {fileID: 11400000, guid: 8795ddab682861c409e70b55220248c0, type: 2}
+  landscape: {fileID: 11400000, guid: f50743947c4c407498682b43a611bb6d, type: 2}
+  places: {fileID: 11400000, guid: acf92387466b512479cbd6934720ec33, type: 2}
+  exploration: {fileID: 11400000, guid: 12e54122292e24745befb148dba142b4, type: 2}
+  branches:
+  - {fileID: 11400000, guid: 482eeacdf1d42294cbe2b6e438dfaf57, type: 2}
+  abandonedRails:
+  - {fileID: 11400000, guid: ae248f80e59ae674095e0629322642ae, type: 2}
+  - {fileID: 11400000, guid: b7d67fea206454646b0bd9ac3542c935, type: 2}
+  settlementEdges:
+  - {fileID: 11400000, guid: 4a0903afe116fb54d87511f0a198aa79, type: 2}
+  - {fileID: 11400000, guid: d4754f14383a1564eba8c229625e0a42, type: 2}
+  - {fileID: 11400000, guid: 14f4f124fbcfc8c4a9b126196674e373, type: 2}
+  - {fileID: 11400000, guid: 42d032ce0f13da6438a07e7ff59a2990, type: 2}
+  - {fileID: 11400000, guid: 51eb1ea519fe5b647b4d864d9f38a991, type: 2}
+  - {fileID: 11400000, guid: bc225b832b3c6424e90b5e2f9ba83e35, type: 2}
+  - {fileID: 11400000, guid: 0c27c38a3928efc4a85fc70fdd56c16a, type: 2}
+  - {fileID: 11400000, guid: 11d3b681aae60a049b317241c1bd097f, type: 2}
+  - {fileID: 11400000, guid: e13316f81e4f9234bb168a2e35bdc90b, type: 2}
+  - {fileID: 11400000, guid: dbcd6739696b5064daedac141d1aa2a6, type: 2}
+  - {fileID: 11400000, guid: e2b87b742cdef6941bc15f915a357583, type: 2}
+  - {fileID: 11400000, guid: bb28dcce67b6ed645a20e02ff4cbaedb, type: 2}
+  - {fileID: 11400000, guid: c2a2bd2ac1d18454682a4539d6664468, type: 2}
+  - {fileID: 11400000, guid: 7ab51957f546fd74688bd0b7b191824d, type: 2}
+  - {fileID: 11400000, guid: 7c2a90dfba50b8746b3ec18246ab9234, type: 2}
+  habitation:
+  - {fileID: 11400000, guid: 7ecf42a9e96f60d44bac1a75fc0914dd, type: 2}
+  - {fileID: 11400000, guid: e6de22eae19b9d7499379d2e80c1eecf, type: 2}
+  - {fileID: 11400000, guid: 42698c1865b14424482ec5f91d48addc, type: 2}
+  - {fileID: 11400000, guid: b3c0c1b9658194b48bdbfd6e6cb3ffb4, type: 2}
+  - {fileID: 11400000, guid: 1627d229796a7854bbe57b88d9a031b8, type: 2}
+  - {fileID: 11400000, guid: 92af971a3f2f35248bcd9bd147a4982f, type: 2}
+  - {fileID: 11400000, guid: 4619f59469222644fa43d555715f115d, type: 2}
+  - {fileID: 11400000, guid: 810bc2f97d6aaf64ca41a8c3ecb8f3a5, type: 2}
+  - {fileID: 11400000, guid: 7b65f243a466b37498d17c1ebed47f6b, type: 2}
+  - {fileID: 11400000, guid: 34d7e8aa1f491c6469281ad839fa49bf, type: 2}
+  - {fileID: 11400000, guid: f20cb46527bced24392bc86edc8cc44a, type: 2}
+  - {fileID: 11400000, guid: c6cd4ea6f60c02b4f81dd675a4a30bb6, type: 2}
+  - {fileID: 11400000, guid: 639d8b8bdac54324db9229650b375585, type: 2}
+  - {fileID: 11400000, guid: ed8ce591dcfd99a4697fe7ce4a8a641c, type: 2}
+  - {fileID: 11400000, guid: e61b9c5b2313a8845ad18c974b4ebe12, type: 2}
+  - {fileID: 11400000, guid: 5ce31de33dfd6a14ba674878a273dda6, type: 2}
+  - {fileID: 11400000, guid: 937505b9f86caf54783a044e947325bb, type: 2}
+  - {fileID: 11400000, guid: dee6946327ca1e04e91ebae333160795, type: 2}
+  - {fileID: 11400000, guid: 8e307feb1a347ee4e8e1164875443686, type: 2}
+  - {fileID: 11400000, guid: 2635efee3a051174d91ec56e2b8034d5, type: 2}
+  turnoutScenery: {fileID: 11400000, guid: e7c240388e0ddc9449e9abcdbe6d12af, type: 2}
+  sandtableBase: {fileID: 11400000, guid: 362fd30194ebfc04a8b9e8d6c23766f0, type: 2}
+  slopePalette: {fileID: 11400000, guid: 33d9a020099af4e42880fbcdc7745fac, type: 2}
+  groundForestOverviewMaterial: {fileID: 2100000, guid: ded8394915eb7ac42a90e9d34d1609a8,
+    type: 2}
+  chunkCells: 32
+  overviewStride: 4
+  useBiomeGroundColors: 0
+  snow: {r: 0.82, g: 0.87, b: 0.89, a: 1}
+  rock: {r: 0.35, g: 0.43, b: 0.46, a: 1}
+  forest: {r: 0.51, g: 0.63, b: 0.61, a: 1}
+  water: {r: 0.23, g: 0.43, b: 0.51, a: 1}
+  ice: {r: 0.62, g: 0.77, b: 0.81, a: 1}

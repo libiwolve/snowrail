@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: Rule
+  m_EditorClassIdentifier: 
+  id: forest-lookout
+  displayName: "\u6797\u533A\u65E7\u77AD\u671B\u5854"
+  scenario: "\u6797\u4E1A\u805A\u843D\u9644\u8FD1\u7684\u9AD8\u5730\u7559\u7740\u65E7\u77AD\u671B\u5854\u3002\u89C2\u5BDF\u53F0\u7F3A\u4E86\u534A\u8FB9\u9876\u68DA\uFF0C\u68AF\u6863\u65AD\u843D\uFF0C\u65E7\u6797\u533A\u7D22\u5F15\u677F\u8FD8\u7559\u5728\u53F0\u4E0B\u3002\u8FD9\u91CC\u66FE\u7528\u4E8E\u5DE1\u89C6\u6797\u5730\uFF0C\u540E\u6765\u65E0\u4EBA\u7EF4\u62A4\u3002"
+  explorationHooks:
+  - old-forest-index
+  - abandoned-watch-post
+  - missing-patrol-log
+  condition: 12
+  faceUphillSource: 0
+  minimumForest: 0.2
+  priority: -20
+  useRemainingSpace: 1
+  afterFixedPlaces: 1
+  afterSettlements: 1
+  variants:
+  - {fileID: 5111575216644847037, guid: 2e6e25bdd47d9b040a945772f67cf198, type: 3}
+  - {fileID: 7091155729979906541, guid: bedb0f09385e6914490d2cef036986db, type: 3}
+  radius: 3.2
+  railDistance: {x: 10, y: 110}
+  settlementDistance: {x: 40, y: 170}
+  maximumTerminalDistance: 22
+  maximumTerminalHeightDifference: 1.8
+  maximumSlope: 0.75
+  maximumFootprintRelief: 3.2
+  minimumUphillRelief: 5
+  minimumAltitude: 18
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 1
+  minimumRiverRadius: 2

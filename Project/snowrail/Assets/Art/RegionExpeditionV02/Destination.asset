@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd46e4db31f1b9e4594a88850571e02e, type: 3}
+  m_Name: Destination
+  m_EditorClassIdentifier: 
+  identity: "\u4E1C\u4FA7\u94C1\u8DEF\u6C47\u5408\u9547"
+  radius: 7
+  modules:
+  - prefab: {fileID: 6849549022399372161, guid: 63ff6b1601629c94f9ba5dea6face8d4,
+      type: 3}
+    offset: {x: -3, y: 0, z: 0}
+    yaw: 0
+    scale: 0.7
+  - prefab: {fileID: 3452720241504433931, guid: 87f1b3ee2784f314489463921af4b573,
+      type: 3}
+    offset: {x: 2, y: 0, z: 2}
+    yaw: 0
+    scale: 0.5
+  - prefab: {fileID: 814869504789393523, guid: e6c6c58dd5c25ac40899c90e531f20e3, type: 3}
+    offset: {x: 2, y: 0, z: -3}
+    yaw: 0
+    scale: 0.7

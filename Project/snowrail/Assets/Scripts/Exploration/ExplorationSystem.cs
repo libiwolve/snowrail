@@ -73,6 +73,7 @@ namespace Snowrail.Exploration
             _isExploring = true;
             _currentNodeId = _graph.StartNodeId;
             TotalMoveTimeSpentMinutes = 0;
+            if (GameManager.Instance != null) GameManager.Instance.SetAuto(false, "进入探险");
             var state = _manager != null ? _manager.State : GameManager.Instance != null ? GameManager.Instance.State : null;
             if (state != null)
             {
@@ -133,6 +134,7 @@ namespace Snowrail.Exploration
         {
             if (!_isExploring) return;
             _isExploring = false;
+            if (GameManager.Instance != null) GameManager.Instance.SetAuto(true, "离开探险");
             ExpeditionExited?.Invoke();
             Debug.Log("[Exploration] Expedition exited.", this);
         }

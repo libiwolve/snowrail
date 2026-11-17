@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e13a77f48304c449182e46ca963df08, type: 3}
+  m_Name: ClassroomJourney
+  m_EditorClassIdentifier: 
+  cars: {fileID: 11400000, guid: d5d328627609ccc4ebd6ad7df65b945f, type: 2}
+  placeholderMaterial: {fileID: 2100000, guid: e81b31f5110729944a854dc053951d18, type: 2}
+  placeholderScale: {x: 0.82, y: 0.8, z: 0.96}
+  departureStationId: p1-west-0
+  arrivalStationId: p1-east-0
+  speed: 8
+  acceleration: 0.6
+  deceleration: 1.2
+  stopSnap: 0.08
+  useDemoTiming: 1
+  targetJourneySeconds: 90
+  viewDirection: {x: 0, y: 1.3, z: -1}
+  nearSize: 24
+  farSize: 220

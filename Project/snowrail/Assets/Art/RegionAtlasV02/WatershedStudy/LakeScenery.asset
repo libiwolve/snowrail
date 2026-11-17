@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cefed5a97554e6587ebd0f775954cc9, type: 3}
+  m_Name: LakeScenery
+  m_EditorClassIdentifier: 
+  lakeShare: 0.055
+  wideReachShare: 0.023
+  woodlandShare: 0.15
+  wideRiverRadius: 2.3
+  highRelief: 17.5
+  woodlandBiomes: 04000000050000000600000007000000
+  showAccents: 1
+  lakeChance: 0.018
+  bankChance: 0.055
+  ridgeChance: 0.07
+  ridgeSlope: 0.32
+  ridgeClusters: 1
+  ridgeClusterSize: 24
+  ridgeClusterThreshold: 0.55
+  iceEdge: {fileID: 2100000, guid: 766858c8a151b7049afb7f497f24414e, type: 2}
+  exposedRock: {fileID: 2100000, guid: d9f4b65dad5d5ba45b2f574f713b2327, type: 2}
+  lakeSnowBands: 0
+  snowBearing: 28
+  snowBandLength: 26
+  snowBandWidth: 5
+  snowThreshold: 0.52
+  lakeSurface: {fileID: 2100000, guid: 3a0fa3bc93d72734b8f516ea8f3c6175, type: 2}
+  lakeShoreSnowWidth: 0.65
+  riverIceFaces: 1
+  riverIceFace: {fileID: 2100000, guid: 2456fe46dab45604f8dbe1c0331dfe32, type: 2}
+  riverIceLip: {fileID: 2100000, guid: c07bbc10b68cc3440a44a201f12836bf, type: 2}
+  frozenCascades: 1
+  cascadeMinimumDrop: 1.4
+  cascadeProjection: 0.18
+  riverSurfaceFrost: 1
+  riverBankFrostWidth: 0.28
+  riverCrackChance: 0.085
+  screePatches: 1
+  screeBiomes: 02000000
+  screePatchLength: 18
+  screeThreshold: 0.42
+  screeDensity: 0.5
+  tundraScrub: 1
+  tundraBiome: 9
+  scrubMoisture: 0.32
+  scrubSlope: 0.28
+  scrubDensity: 0.19
+  scrubPatchLength: 12
+  ridgeRockArt: {fileID: 11400000, guid: dc97964121664093988dffdfebb2550c, type: 2}
