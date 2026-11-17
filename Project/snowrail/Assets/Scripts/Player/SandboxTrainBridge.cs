@@ -32,6 +32,9 @@ namespace Snowrail.Player
         /// <summary>我們的整列 prefab 在 Resources 底下的路徑（不含副檔名）。</summary>
         public const string TrainResource = "Trains/Train";
 
+        /// <summary>旋鈕設定資產（Resources 路徑）。這個物件執行期才建立，Inspector 調的數字不會保存。</summary>
+        public const string ConfigResource = "Trains/BridgeConfig";
+
         [Header("列車")]
         [Tooltip("要用來取代沙盤列車的整列 prefab（Resources 路徑）。")]
         public string trainResource = TrainResource;
@@ -103,8 +106,41 @@ namespace Snowrail.Player
             go.AddComponent<SandboxTrainBridge>();
         }
 
+        /// <summary>
+        /// 從 `Resources/Trains/BridgeConfig.asset` 讀旋鈕（這個物件是執行期建立的，
+        /// 在 Inspector 調的數字不會保存；改資產才會每次 Play 都生效）。
+        /// </summary>
+        void ApplyConfig()
+        {
+            SandboxBridgeConfig cfg = Resources.Load<SandboxBridgeConfig>(ConfigResource);
+            if (cfg == null)
+            {
+                Debug.Log("[橋接] 找不到 Resources/" + ConfigResource + "：用程式預設值。"
+                    + "（想固定旋鈕就建這個資產：右鍵 → Create → Snowrail/沙盤/列車橋接設定）");
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(cfg.trainResource)) trainResource = cfg.trainResource;
+            trainScale = cfg.trainScale > 0.01f ? cfg.trainScale : 1f;
+            carLengthOverride = Mathf.Max(0f, cfg.carLengthOverride);
+            carGapExtra = cfg.carGapExtra;
+            hideSandboxCars = cfg.hideSandboxCars;
+
+            carIndex = cfg.carIndex;
+            if (!string.IsNullOrEmpty(cfg.spawnPointName)) spawnPointName = cfg.spawnPointName;
+            spawnHeight = cfg.spawnHeight;
+
+            toggleViewKey = cfg.toggleViewKey;
+            startInFirstPerson = cfg.startInFirstPerson;
+
+            Debug.Log(string.Format("[橋接] 已套用設定資產：缩放 {0:0.00}、車長覆寫 {1:0.00}、"
+                + "額外車距 {2:0.00}、車廂 {3}、視角鍵 {4}",
+                trainScale, carLengthOverride, carGapExtra, carIndex, toggleViewKey));
+        }
+
         IEnumerator Start()
         {
+            ApplyConfig();
             Debug.Log("[橋接] 等沙盤世界與列車生成…");
 
             float deadline = Time.time + waitSeconds;
