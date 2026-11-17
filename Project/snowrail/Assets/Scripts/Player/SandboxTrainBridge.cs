@@ -215,17 +215,24 @@ namespace Snowrail.Player
                 carSpacing * (cars.Length - 1) + convoy.bogieHalf + 1f,
                 0f, Mathf.Max(0f, convoy.track.Length - 2f));
             convoy.Place();
+            Physics.SyncTransforms();   // ★ 剛搬完位置，先讓物理引擎同步，不然射線打不到新位置
 
             // 讓旅程（路線記錄、窗景取點）也認這幾節車
             journey.cars = cars;
 
-            // 車廂間的過道（我們 prefab 自帶的 TrainGangways，只是它找不到 convoy → 之前不會生成）
+            // 車廂間的過道（我們 prefab 自帶的 TrainGangways，但它的 links 是空的 → 之前不會生成）
             TrainGangways gangways = instance.GetComponentInChildren<TrainGangways>(true);
             if (gangways != null)
             {
+                if (gangways.links == null || gangways.links.Length == 0)
+                {
+                    gangways.links = MakeGangwayLinks(instance.transform, Mathf.Max(0, cars.Length - 1));
+                    Debug.Log("[橋接] prefab 的 TrainGangways.links 是空的 → 已在執行期建立 " + gangways.links.Length + " 段過道");
+                }
+
                 gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
                 gangways.Place();
-                Debug.Log(string.Format("[橋接] 過道已重新綁定：{0} 段（車長 {1:0.00} 公尺）",
+                Debug.Log(string.Format("[橋接] 過道已綁定：{0} 段（車長 {1:0.00} 公尺）",
                     gangways.links != null ? gangways.links.Length : 0, carSpacing / 1.18f));
             }
             else
@@ -302,7 +309,8 @@ namespace Snowrail.Player
         float FindFloorLocalY(Transform car)
         {
             // 從車廂內部幾個高度往下打（先高後低），第一個打到的就是地板
-            float[] probes = { 1.5f, 1.1f, 0.8f, 0.5f, 0.25f };
+            Physics.SyncTransforms();
+            float[] probes = { 1.5f, 1.1f, 0.8f, 0.5f, 0.25f, 0.05f };
             for (int i = 0; i < probes.Length; i++)
             {
                 Vector3 origin = car.TransformPoint(new Vector3(0f, probes[i], 0f));
@@ -392,6 +400,44 @@ namespace Snowrail.Player
             for (int i = 0; i < all.Length; i++)
                 if (all[i] != root && all[i].name == name) return all[i];
             return null;
+        }
+
+        /// <summary>
+        /// 執行期建立過道本體（prefab 的 TrainGangways.links 是空的）。
+        /// `TrainGangways.Place()` 會自己擺位、並把 Z 縮放到剛好跨過車縫，所以這裡只要給 1 公尺的方塊。
+        /// </summary>
+        static Transform[] MakeGangwayLinks(Transform parent, int count)
+        {
+            var list = new Transform[Mathf.Max(0, count)];
+            Material mat = null;
+
+            for (int i = 0; i < list.Length; i++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = "Gangway " + i + "（執行期）";
+
+                Collider col = go.GetComponent<Collider>();
+                if (col != null) Object.Destroy(col);      // 過道不需要碰撞，免得擋住玩家
+
+                go.transform.SetParent(parent, false);
+                go.transform.localScale = new Vector3(1.1f, 1.25f, 1f);
+
+                var mr = go.GetComponent<MeshRenderer>();
+                if (mr != null)
+                {
+                    if (mat == null)
+                    {
+                        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                        if (shader == null) shader = Shader.Find("Standard");
+                        mat = new Material(shader) { name = "過道（執行期）", color = new Color(0.16f, 0.16f, 0.18f) };
+                    }
+                    mr.sharedMaterial = mat;
+                }
+
+                list[i] = go.transform;
+            }
+
+            return list;
         }
     }
 }
