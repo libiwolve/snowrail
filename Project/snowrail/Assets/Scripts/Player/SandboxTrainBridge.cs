@@ -41,6 +41,10 @@ namespace Snowrail.Player
         [Tooltip("生成點名字（沿用我們的慣例）。")]
         public string spawnPointName = "spawn player point";
 
+        [Header("物理")]
+        [Tooltip("沙盤沒有碰撞體時關掉玩家重力（否則會掉到地底）。等車廂有 collider 再取消。")]
+        public bool disableGravityWhenNoFloor = true;
+
         [Header("相機")]
         [Tooltip("把玩家相機交給沙盤的車窗槽（SandboxSceneEntry.SetWindowCamera）；取消 = 自己全屏用。")]
         public bool bindToSandboxWindow = true;
@@ -119,6 +123,21 @@ namespace Snowrail.Player
             {
                 Debug.LogWarning("[橋接] 生成玩家失敗（看上面 [玩家] 的警告）。");
                 yield break;
+            }
+
+            // ★ 沙盤世界是「桌面模型」，內容 prefab 裡**一個碰撞體都沒有**
+            //   （BoxCollider / MeshCollider / TerrainCollider 全是 0），所以開重力只會一路掉到無底洞。
+            //   這裡把玩家的重力關掉：玩家會停在生成點高度、可以水平走動（等於浮在車廂裡），
+            //   等沙盤（或我們）給車廂加地板碰撞體，再把 disableGravityWhenNoFloor 取消勾選。
+            if (disableGravityWhenNoFloor)
+            {
+                PlayerFirstPerson fp = player.GetComponent<PlayerFirstPerson>();
+                if (fp != null)
+                {
+                    fp.useGravity = false;
+                    Debug.Log("[橋接] 沙盤沒有碰撞體：已關掉玩家重力（不然會直接掉到地底）。"
+                        + "要踩地板請先給車廂加 collider，再把 disableGravityWhenNoFloor 取消。");
+                }
             }
 
             Debug.Log(string.Format("[橋接] 玩家已放進沙盤列車「{0}」第 {1} 節車廂（共 {2} 節）；相機 = {3}",
