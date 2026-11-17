@@ -3,7 +3,7 @@ Shader "Snowrail/SandboxVisibility" {
  HLSLINCLUDE
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
- float4 _Train,_Haze,_WorldRect,_Cloud;float4 _Eye,_Flurry,_HexGrid,_Viewport;float _Floor,_Core,_ShowTable,_Window; TEXTURE2D(_KnownCells); SAMPLER(sampler_KnownCells);float4x4 _InverseViewProjection;
+ float4 _Train,_Haze,_WorldRect,_Cloud;float4 _Eye,_HexGrid;float _Floor,_Core,_ShowTable,_Window; TEXTURE2D(_KnownCells); SAMPLER(sampler_KnownCells);float4x4 _InverseViewProjection;
  struct V {float4 vertex:POSITION;};struct O {float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;};
  O Vert(V v){O o;o.vertex=float4(v.vertex.xy,.5,1);o.uv=v.vertex.xy*.5+.5;
  #if UNITY_UV_STARTS_AT_TOP
@@ -18,13 +18,20 @@ Shader "Snowrail/SandboxVisibility" {
  #pragma vertex Vert
  #pragma fragment Frag
  #pragma target 3.5
- float knownAt(float2 pos){
-  float2 qr=float2(pos.x/1.7320508-pos.y/3,pos.y/1.5)/_HexGrid.x;
-  float3 cube=float3(qr.x,-qr.x-qr.y,qr.y);int3 h=(int3)round(cube);float3 d=abs(h-cube);
-  if(d.x>d.y&&d.x>d.z)h.x=-h.y-h.z;else if(d.y<=d.z)h.z=-h.x-h.y;
-  float2 cell=float2(h.x+(h.z-(h.z&1))/2,h.z);
+ float knownCell(float2 cell){
   if(any(cell<0)||any(cell>=_HexGrid.yz))return 0;
   return SAMPLE_TEXTURE2D_LOD(_KnownCells,sampler_KnownCells,(cell+.5)/_HexGrid.yz,0).r;
+ }
+ // Interpolate the three nearby hex centres on their triangular lattice. This affects ink, never gameplay knowledge.
+ float inkAt(float2 axial){
+  float2 cell=float2(axial.x+floor(axial.y*.5),axial.y);return knownCell(cell);
+ }
+ float knownAt(float2 pos){
+  float2 qr=float2(pos.x/1.7320508-pos.y/3,pos.y/1.5)/_HexGrid.x;
+  float2 a=floor(qr),f=frac(qr);float v;
+  if(f.x+f.y<=1)v=(1-f.x-f.y)*inkAt(a)+f.x*inkAt(a+float2(1,0))+f.y*inkAt(a+float2(0,1));
+  else v=(f.x+f.y-1)*inkAt(a+1)+(1-f.y)*inkAt(a+float2(1,0))+(1-f.x)*inkAt(a+float2(0,1));
+  return smoothstep(.42,.84,v);
  }
  half4 Frag(O i):SV_Target {
   float2 uv=i.uv;
@@ -49,29 +56,10 @@ Shader "Snowrail/SandboxVisibility" {
   float cloud=smoothstep(.38,.78,noise(drift)*.65+noise(drift*2.13)*.35)*_Cloud.x;
   cloud*=smoothstep(_Train.w*.4,_Train.w*.85,distanceToTrain);
   float3 tint=_Haze.rgb*(1+cloud*.5);
-  if(_Window<.5&&knownAt(p.xz)>.5){tint=lerp(tint,float3(.028,.05,.075),.78);fog*=.50;}
+  if(_Window<.5){float ink=knownAt(p.xz);tint=lerp(tint,float3(.028,.05,.075),.78*ink);fog*=1-.5*ink;}
   return half4(tint,saturate(fog+cloud*(1-fog)));
  }
  ENDHLSL
  }
- Pass {Cull Off ZWrite Off ZTest Always Blend SrcAlpha OneMinusSrcAlpha
- HLSLPROGRAM
- #pragma vertex Vert
- #pragma fragment Snow
- #pragma target 3.5
- float layer(float2 uv,float density,float speed,float salt){
-  float t=_Flurry.z*speed;float2 v=uv*density+float2(-t*(.22+.72*_Flurry.x),t);
-  float2 id=floor(v);float n=hash(id+salt);float2 f=frac(v)-float2(.24+.5*n,.24+.5*hash(id.yx+salt+12));
-  f.x+=.065*sin(t*.85+n*6.28);f.y*=.64;
-  float radius=max(.032+.052*n,1.05*density/_Viewport.y);
-  return (1-smoothstep(radius*.22,radius,length(f)))*step(n,.08+.29*sqrt(_Flurry.x));
  }
- half4 Snow(O i):SV_Target{
-  // Use raster coordinates: texture UVs are flipped in the camera capture path.
-  float2 uv=i.vertex.xy/_Viewport.y;
-  float flakes=layer(uv,12,2.1,13)*.82+layer(uv,22,2.6,57)*.48;
-  return half4(lerp(float3(.9,.96,1),float3(.40,.56,.74),_Flurry.y),saturate(flakes*_Flurry.w));
- }
- ENDHLSL
- }}
 }

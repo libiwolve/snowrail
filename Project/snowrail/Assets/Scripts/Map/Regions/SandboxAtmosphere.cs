@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Snowrail.Core;
@@ -16,7 +15,7 @@ namespace Snowrail.Map.Regions {
   public float Hour{get;private set;}
   public bool CanSee(Vector3 point)=>Vector2.Distance(new Vector2(point.x,point.z),new Vector2(Center.x,Center.z))<=VisibilityRadius;
   RegionAtlasView view;Light sun;SandboxWeatherView mapWeather,windowWeather;SandboxNightLights lamps;
-  float nextReveal;ParticleSystem snow;Material snowMaterial,boardMaterial;Color oldAmbient;AmbientMode oldMode;float oldIntensity;bool oldFog;
+  float nextReveal;SandboxLocalSnow snow;Material boardMaterial;Color oldAmbient;AmbientMode oldMode;float oldIntensity;bool oldFog;
   void Start(){
    Journey=GetComponentInChildren<RegionAtlasJourney>();view=GetComponentInChildren<RegionAtlasView>();
    if(!profile)profile=Resources.Load<SandboxAtmosphereProfile>(SandboxAtmosphereProfile.ResourcePath);profile.Validate();
@@ -25,7 +24,7 @@ namespace Snowrail.Map.Regions {
    oldAmbient=RenderSettings.ambientLight;oldMode=RenderSettings.ambientMode;oldIntensity=RenderSettings.ambientIntensity;oldFog=RenderSettings.fog;
    sun=GetComponentInChildren<Light>();if(!sun){var go=new GameObject("沙盘日月光");go.transform.SetParent(transform);sun=go.AddComponent<Light>();sun.type=LightType.Directional;}
    mapWeather=new SandboxWeatherView(view.mapCamera,profile,Journey.world,false);windowWeather=new SandboxWeatherView(view.windowCamera,profile,Journey.world,true);
-   CreateBoard();lamps=new SandboxNightLights(this);CreateSnow();Refresh(true);
+   CreateBoard();lamps=new SandboxNightLights(this);snow=new SandboxLocalSnow(transform,profile);Refresh(true);
   }
   void Update(){if(Journey)Refresh(false);}
   public void Refresh(bool instant){
@@ -43,10 +42,9 @@ namespace Snowrail.Map.Regions {
    RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;
    RenderSettings.ambientLight=Color.Lerp(new Color(.49f,.58f,.69f),new Color(.07f,.11f,.20f),Night);RenderSettings.ambientIntensity=1;
    foreach(var camera in new[]{view.mapCamera,view.windowCamera}){camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Haze;}
-   if(Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;Journey.world.Reveal(Center,VisibilityRadius);}float rate=profile.snowfall[(int)Weather];
-   mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,rate,Night,Time.time,1-Mathf.InverseLerp(9,35,view.mapCamera.orthographicSize));
-   windowWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,rate,Night,Time.time);
-   lamps.Tick(Night);UpdateSnow();
+   if(Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;Journey.world.Reveal(Center,VisibilityRadius);}
+   mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor);windowWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor);
+   lamps.Tick(Night);var head=Journey.cars[0];snow.SetWeather(head.position,head.forward,Weather,Night);
   }
   public static Color HazeAt(SandboxAtmosphereProfile profile,IntroLightingState light,float night){
    var fog=IntroLightingProfile.FogColor(light,1.1f,.25f,1);
@@ -58,24 +56,7 @@ namespace Snowrail.Map.Regions {
    mesh.Quad(new Vector3(-1,y,-1),new Vector3(-1,y,plan.Depth*plan.regionRows),new Vector3(plan.Width*plan.regionColumns,y,plan.Depth*plan.regionRows),new Vector3(plan.Width*plan.regionColumns,y,-1));
    boardMaterial=new Material(profile.lampShader);boardMaterial.SetColor("_BaseColor",new Color(.32f,.4f,.48f));mesh.Build("未加载地理的沙盘底纸",transform,boardMaterial);
   }
-  void CreateSnow(){
-   var go=new GameObject("列车附近降雪（固定粒子预算）");go.transform.SetParent(transform);snow=go.AddComponent<ParticleSystem>();snow.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-   var main=snow.main;main.loop=true;main.playOnAwake=false;main.simulationSpace=ParticleSystemSimulationSpace.World;main.maxParticles=1600;main.startLifetime=new ParticleSystem.MinMaxCurve(1.5f,3);main.startSize=new ParticleSystem.MinMaxCurve(.018f,.055f);main.startSpeed=0;
-   var shape=snow.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(8,.3f,8);
-   var velocity=snow.velocityOverLifetime;velocity.enabled=true;velocity.space=ParticleSystemSimulationSpace.World;velocity.x=.25f;velocity.y=-1.4f;velocity.z=.15f;
-   var color=snow.colorOverLifetime;color.enabled=true;var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.7f,.15f),new GradientAlphaKey(.5f,.8f),new GradientAlphaKey(0,1)});color.color=gradient;
-   var renderer=snow.GetComponent<ParticleSystemRenderer>();snowMaterial=new Material(profile.particleShader);renderer.sharedMaterial=snowMaterial;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
-   snow.Play();
-  }
-  void UpdateSnow(){
-   snow.transform.position=Center+Vector3.up*2.8f;
-   var main=snow.main;main.startColor=Color.Lerp(new Color(.8f,.9f,1),new Color(.18f,.28f,.47f),Night);
-   var emission=snow.emission;emission.rateOverTime=profile.snowfall[(int)Weather];
-   var velocity=snow.velocityOverLifetime;velocity.x=Weather==WeatherType.Blizzard?2:.25f;velocity.y=Weather==WeatherType.Hail?-3:-1.4f;
-   // A single bounded emitter serves both cameras because the inset looks from this same train.
-   var shape=snow.shape;shape.scale=new Vector3(Mathf.Max(5,VisibilityRadius*2),.3f,Mathf.Max(5,VisibilityRadius*2));
-  }
-  void OnDestroy(){mapWeather?.Dispose();windowWeather?.Dispose();lamps?.Dispose();if(snowMaterial)Destroy(snowMaterial);if(boardMaterial)Destroy(boardMaterial);
+  void OnDestroy(){mapWeather?.Dispose();windowWeather?.Dispose();lamps?.Dispose();snow?.Dispose();if(boardMaterial)Destroy(boardMaterial);
    if(Journey){RenderSettings.ambientLight=oldAmbient;RenderSettings.ambientMode=oldMode;RenderSettings.ambientIntensity=oldIntensity;RenderSettings.fog=oldFog;}}
  }
 }

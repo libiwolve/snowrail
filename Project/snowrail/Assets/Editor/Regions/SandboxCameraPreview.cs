@@ -15,6 +15,7 @@ namespace Snowrail.ArtTools.Regions {
  [InitializeOnLoad] public static class SandboxCameraPreview {
   const string Menu="Snowrail/沙盘/预览沙盘与车窗", Key="Snowrail.SandboxCameraPreview";
   static GameObject rig;static RegionAtlasView view;static RegionAtlasJourney journey;
+  static SandboxLocalSnow snow;static double lastSnow;
   static SandboxWeatherView mapFog,windowFog;static TrainRailSpline track;static RenderTexture frame;static SandboxAtmosphereProfile profile;
   static readonly string[] WeatherNames={"晴朗","小雪","暴雪","暴风雪","冰雹","冰雾","极光","月夜"};
   static bool window=true;static WeatherType weather=WeatherType.LightSnow;static float travel=4,position=-1,floor;static double next;
@@ -47,7 +48,7 @@ namespace Snowrail.ArtTools.Regions {
    profile=content.GetComponent<SandboxAtmosphere>().profile;
    mapFog=new SandboxWeatherView(view.mapCamera,profile,world,false);windowFog=new SandboxWeatherView(view.windowCamera,profile,world,true);
    frame=new RenderTexture(576,324,24){name="沙盘相机实时预览",hideFlags=HideFlags.HideAndDontSave};
-   position=-1;RenderSelected();
+   snow=new SandboxLocalSnow(rig.transform,profile);lastSnow=EditorApplication.timeSinceStartup;position=-1;RenderSelected();
   }
   static void UpdateView(){
    var world=journey.world;
@@ -67,9 +68,10 @@ namespace Snowrail.ArtTools.Regions {
    world.Reveal(center,radius);
    var rot=Quaternion.Euler(45,0,0);view.mapCamera.orthographicSize=10;view.mapCamera.transform.SetPositionAndRotation(center-rot*Vector3.forward*40,rot);
    RegionAtlasView.WindowPose(first.position,first.rotation,out var eye,out var dir2);view.windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(dir2));
-   var haze=SandboxAtmosphere.HazeAt(profile,IntroLightingProfile.Evaluate(13),0);float rate=profile.snowfall[(int)weather],time=(float)(EditorApplication.timeSinceStartup%8192);
+   var haze=SandboxAtmosphere.HazeAt(profile,IntroLightingProfile.Evaluate(13),0);
    view.mapCamera.backgroundColor=view.windowCamera.backgroundColor=haze;
-   mapFog.SetWeather(center,radius,haze,floor,rate,0,time);windowFog.SetWeather(center,radius,haze,floor,rate,0,time);
+   mapFog.SetWeather(center,radius,haze,floor);windowFog.SetWeather(center,radius,haze,floor);
+   double now=EditorApplication.timeSinceStartup;snow.SetWeather(first.position,first.forward,weather,0,Mathf.Clamp((float)(now-lastSnow),0,.2f));lastSnow=now;
   }
   static void Tick(){
    if(!Available){if(rig)Clear();return;}
@@ -99,6 +101,6 @@ namespace Snowrail.ArtTools.Regions {
    }
    GUILayout.EndArea();Handles.EndGUI();
   }
-  static void Clear(){mapFog?.Dispose();windowFog?.Dispose();mapFog=windowFog=null;if(frame){frame.Release();Object.DestroyImmediate(frame);}if(rig)Object.DestroyImmediate(rig);frame=null;rig=null;view=null;journey=null;track=null;}
+  static void Clear(){snow?.Dispose();snow=null;mapFog?.Dispose();windowFog?.Dispose();mapFog=windowFog=null;if(frame){frame.Release();Object.DestroyImmediate(frame);}if(rig)Object.DestroyImmediate(rig);frame=null;rig=null;view=null;journey=null;track=null;}
  }
 }
