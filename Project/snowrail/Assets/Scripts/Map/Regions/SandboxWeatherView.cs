@@ -17,6 +17,7 @@ namespace Snowrail.Map.Regions {
    cameraData=camera.GetUniversalAdditionalCameraData();priorDepth=cameraData.requiresDepthOption;cameraData.requiresDepthTexture=true;
    var p=world.Plan;material.SetVector("_WorldRect",new Vector4(-p.hexRadius,-p.hexRadius,p.Width*p.regionColumns,p.Depth*p.regionRows));
    material.SetVector("_HexGrid",new Vector4(p.hexRadius,p.cellColumns*p.regionColumns,p.cellRows*p.regionRows,0));
+   material.SetVector("_Air",new Vector4(profile.airNear,profile.airFar,profile.rememberedHaze,profile.airSaturation));
    material.SetFloat("_Window",window?1:0);material.SetFloat("_Core",profile.clearCore);
    material.SetVector("_Cloud",new Vector4(profile.cloudOpacity,profile.cloudScale,profile.cloudSpeed,0));
    if(!window){int width=p.cellColumns*p.regionColumns,height=p.cellRows*p.regionRows;
@@ -44,6 +45,7 @@ namespace Snowrail.Map.Regions {
   }
   public void SetWeather(Vector3 center,float radius,Color haze,float floor){
    material.SetVector("_Train",new Vector4(center.x,center.y,center.z,radius));material.SetFloat("_Floor",floor);
+   material.SetFloat("_MistTime",(float)(Time.realtimeSinceStartupAsDouble%8192));
    material.SetColor("_Haze",QualitySettings.activeColorSpace==ColorSpace.Linear?haze.linear:haze);
   }
   void Draw(RenderTargetIdentifier target,CommandBuffer cmd){

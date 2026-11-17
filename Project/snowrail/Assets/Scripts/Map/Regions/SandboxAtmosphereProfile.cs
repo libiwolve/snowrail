@@ -17,6 +17,11 @@ namespace Snowrail.Map.Regions {
   [Tooltip("顺序与 Core WeatherType 一致；天气只影响眼前视距，不删除已知信息。")]
   public float[] weatherVisibility={1.2f,1f,.7f,.5f,.75f,.6f,1.1f,1.1f};
   public float[] snowfall={0,110,350,650,160,15,10,10};
+  [Header("空气感：只调显示，不扩大揭示范围")]
+  [Tooltip("清楚近景延伸到当前视距的比例。")][Range(.1f,.9f)] public float airNear=.55f;
+  [Tooltip("车窗远雾终点，保持原来的最大遮蔽距离。")][Range(1f,3f)] public float airFar=2.2f;
+  [Tooltip("已探索地图离开列车后保留的薄雾浓度。")][Range(0,.5f)] public float rememberedHaze=.18f;
+  [Tooltip("空气中蓝色的饱和度，0 为灰色，1 为原天气色。")][Range(0,1)] public float airSaturation=.62f;
   [Header("低透明度飘云")]
   [Range(0,.2f)] public float cloudOpacity=.065f;
   public float cloudScale=8,cloudSpeed=.15f;
