@@ -437,6 +437,13 @@ namespace Snowrail.Player
         void Update()
         {
             if (Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
+
+            // 地圖模式：每一幀都保證游標是放開的（別的腳本可能又把游標鎖回去）
+            if (!firstPerson && Cursor.lockState != CursorLockMode.None)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         /// <summary>true = 車內第一人稱（鎖滑鼠）；false = 沙盤地圖（放滑鼠、凍住玩家）。</summary>
@@ -478,36 +485,49 @@ namespace Snowrail.Player
         /// </summary>
         static Transform[] MakeGangwayLinks(Transform parent, int count)
         {
-            var list = new Transform[Mathf.Max(0, count)];
-            Material mat = null;
+            int n = Mathf.Max(0, count);
+            var list = new Transform[n];
 
-            for (int i = 0; i < list.Length; i++)
+            // ★ 用你在 TrainConsist 指定的那個過道 prefab（Resources 副本），不是自己做的方塊。
+            //   合約：長 1 公尺、沿 local +Z、原點在幾何中心 —— Place() 只會拉伸 Z。
+            GameObject prefab = Resources.Load<GameObject>("Trains/Gangway");
+            if (prefab == null)
             {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                go.name = "Gangway " + i + "（執行期）";
+                Debug.LogWarning("[橋接] 找不到 Resources/Trains/Gangway：退回深灰方塊（不是你的 prefab 外觀）。");
+            }
 
-                Collider col = go.GetComponent<Collider>();
-                if (col != null) Object.Destroy(col);      // 過道不需要碰撞，免得擋住玩家
-
-                go.transform.SetParent(parent, false);
-                go.transform.localScale = new Vector3(1.1f, 1.25f, 1f);
-
-                var mr = go.GetComponent<MeshRenderer>();
-                if (mr != null)
+            for (int i = 0; i < n; i++)
+            {
+                GameObject go;
+                if (prefab != null)
                 {
-                    if (mat == null)
+                    go = Object.Instantiate(prefab, parent, false);
+                    go.name = "Gangway " + i + "（你的 prefab）";
+                    // 過道的碰撞體不參與玩家移動（避免卡人），只留外觀
+                    Collider[] cols = go.GetComponentsInChildren<Collider>(true);
+                    for (int c = 0; c < cols.Length; c++) Object.Destroy(cols[c]);
+                }
+                else
+                {
+                    go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    go.name = "Gangway " + i + "（執行期方塊）";
+                    Collider col = go.GetComponent<Collider>();
+                    if (col != null) Object.Destroy(col);
+                    go.transform.SetParent(parent, false);
+                    go.transform.localScale = new Vector3(1.1f, 1.25f, 1f);
+
+                    var mr = go.GetComponent<MeshRenderer>();
+                    if (mr != null)
                     {
                         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
                         if (shader == null) shader = Shader.Find("Standard");
-                        mat = new Material(shader) { name = "過道（執行期）", color = new Color(0.16f, 0.16f, 0.18f) };
+                        mr.sharedMaterial = new Material(shader) { name = "過道（執行期）", color = new Color(0.16f, 0.16f, 0.18f) };
                     }
-                    mr.sharedMaterial = mat;
                 }
 
                 list[i] = go.transform;
             }
 
             return list;
-        }
-    }
+        }    }
 }

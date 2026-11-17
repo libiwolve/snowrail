@@ -216,7 +216,10 @@ namespace Snowrail.Player
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
 
-            if (lockCursorOnStart)
+            // ★ 只有「玩家可以操作」時才處理游標鎖定。
+            //   否則在 UI 模式（inputEnabled = false，例如沙盤地圖要點按鈕）底下，
+            //   一次點擊就會被這裡重新鎖住游標 → 按鈕永遠點不到。
+            if (lockCursorOnStart && inputEnabled)
             {
                 if (Input.GetKeyDown(releaseCursorKey) && cursorLocked) SetCursorLocked(false);
                 else if (!cursorLocked && Input.GetMouseButtonDown(0)) SetCursorLocked(true);
