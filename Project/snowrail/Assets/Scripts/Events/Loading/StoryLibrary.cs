@@ -111,6 +111,16 @@ namespace Snowrail.Events
                 TextAsset asset = assets[i];
                 if (asset == null) continue;
 
+                // ★ Resources 目錄裡的 .md／.txt 也會被 LoadAll 當成 TextAsset 一起載進來
+                //   （例如 EventData/README.md 是寫事件的人要看的文件）。
+                //   只有 JSON 才交給 EventStoryLoader，其他一律跳過並記一條提示，
+                //   否則會出現「README：JSON 语法错误 —— Unexpected character: #」這種假錯誤。
+                if (!LooksLikeJson(asset.text))
+                {
+                    library.ReportWarning($"跳过非 JSON 文件（Resources/{folder}/{asset.name}）：不当作剧情载入。");
+                    continue;
+                }
+
                 if (!EventStoryLoader.TryLoad(asset.text, asset.name, out EventStory story, out List<string> errors))
                 {
                     for (int e = 0; e < errors.Count; e++) library.ReportError(errors[e]);
@@ -139,6 +149,22 @@ namespace Snowrail.Events
             library._stories.Sort((a, b) => string.CompareOrdinal(a.StoryId, b.StoryId));
 
             return library;
+        }
+
+        /// <summary>
+        /// 內容看起來像不像 JSON（跳過 BOM 與前置空白後，第一個字元是 `{` 或 `[`）。
+        /// 用來把 Resources 目錄裡順手放的說明文件（.md／.txt）排除在劇情載入之外。
+        /// </summary>
+        static bool LooksLikeJson(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+
+            int i = 0;
+            if (text[0] == '\uFEFF') i = 1;
+            while (i < text.Length && char.IsWhiteSpace(text[i])) i++;
+
+            if (i >= text.Length) return false;
+            return text[i] == '{' || text[i] == '[';
         }
     }
 }
