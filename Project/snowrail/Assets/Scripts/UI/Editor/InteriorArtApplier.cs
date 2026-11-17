@@ -305,19 +305,12 @@ namespace Snowrail.UI.EditorTools
                 iconImage.type = Image.Type.Simple;
                 iconImage.color = Color.white;
                 iconImage.raycastTarget = false;
-                LeftSide(iconRt, 40f, 16f);
-                iconRt.SetSiblingIndex(1);
                 n++;
 
-                // ④ 文案右让
-                var labelRt = zone.Find("Label") as RectTransform;
-                if (labelRt != null)
-                {
-                    labelRt.anchorMin = new Vector2(0.24f, 0f);
-                    labelRt.anchorMax = Vector2.one;
-                    labelRt.SetSiblingIndex(2);
-                    n++;
-                }
+                // ④ 竖排布局（文字在上 / 图标占满宽度 / 高度往上长）
+                //    位置尺寸统一由 InteriorDropZoneLayout 给，避免这个菜单把手工调好的布局刷回去。
+                InteriorDropZoneLayout.ApplyZone(zone);
+                n++;
 
                 // ⑤ 把虚线框连给运行时组件
                 var dropZone = zone.GetComponent<Snowrail.UI.HandCardDropZone>();

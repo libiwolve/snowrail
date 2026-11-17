@@ -655,12 +655,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -679,7 +679,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   StepX: 110
-  CardSize: {x: 300, y: 400}
+  CardSize: {x: 224, y: 300}
   Margin: {x: 60, y: 60}
   MaxCards: 5
   SortingOrder: 110
@@ -687,6 +687,33 @@ MonoBehaviour:
   CardColorResponding: {r: 1, g: 0.85, b: 0.42, a: 1}
   CardColorRewards: {r: 1, g: 0.95, b: 0.78, a: 0.97}
   InkColor: {r: 0.1, g: 0.11, b: 0.14, a: 1}
+  EntranceDuration: 0.45
+  EntranceRise: 420
+  EntranceFadeDuration: 0
+  EntranceEase:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   Log: 1
 --- !u!1 &7565757115124324247
 GameObject:
