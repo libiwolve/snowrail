@@ -184,8 +184,6 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 等列車就位後才生成玩家（避免第一幀被 60 公尺的位移甩出去）");
 
             int index = Mathf.Clamp(carIndex, 0, cars.Length - 1);
-            Transform spawnPoint = FindExistingSpawnPoint();
-            spawnPointRef = spawnPoint;
             // ★ 照舊的做法：直接用 prefab 裡**原本就設好的** spawn player point。
             //   （它在 Car_?/Stove 底下，區域 y=0.902）；找不到才自己建一個。
             Transform spawnPoint = FindExistingSpawnPoint();
@@ -196,6 +194,7 @@ namespace Snowrail.Player
                     + "」建立一個（區域 y=" + spawnHeight + "）");
             }
             Transform car = cars[index];
+            spawnPointRef = spawnPoint;
 
             Camera camera = PrepareCamera();
             switcher = CameraModeSwitcher.EnsureInScene();
