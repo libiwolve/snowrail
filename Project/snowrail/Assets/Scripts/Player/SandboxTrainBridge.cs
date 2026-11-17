@@ -534,9 +534,12 @@ namespace Snowrail.Player
                 {
                     go = Object.Instantiate(prefab, parent, false);
                     go.name = "Gangway " + i + "（你的 prefab）";
-                    // 過道的碰撞體不參與玩家移動（避免卡人），只留外觀
-                    Collider[] cols = go.GetComponentsInChildren<Collider>(true);
-                    for (int c = 0; c < cols.Length; c++) Object.Destroy(cols[c]);
+                    // ★ 不要動它的碰撞體：你 prefab 裡本來就有 4 個 BoxCollider（走道地板＋側壁），
+                    //   那是玩家走過去要踩的東西。之前我在這裡把 Collider 全部 Destroy 掉，
+                    //   所以才會「一走過去就掉下地底」。
+                    int colliderCount = go.GetComponentsInChildren<Collider>(true).Length;
+                    if (colliderCount == 0)
+                        Debug.LogWarning("[橋接] 你的 Gangway prefab 沒有任何碰撞體：走過去會掉下去，請在 prefab 裡補一個地板 collider。");
                 }
                 else
                 {
