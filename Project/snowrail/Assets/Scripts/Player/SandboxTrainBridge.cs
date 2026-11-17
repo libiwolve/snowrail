@@ -282,7 +282,24 @@ namespace Snowrail.Player
                 }
 
                 gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
+
+                // prefab 的 lift = 1.3（那是舊模型的比例）；用在我們的車上會讓過道浮到車頂上方，
+                // 看起來就像「沒生成」。歸零讓它落在兩節車的接縫中間。
+                gangways.lift = 0f;
+                gangways.tuck = 0f;
+                gangways.minSpan = 0.05f;
+
                 gangways.Place();
+
+                for (int i = 0; i < gangways.links.Length; i++)
+                {
+                    Transform l = gangways.links[i];
+                    if (l == null) continue;
+                    Debug.Log(string.Format("[橋接] 過道 {0}：{1}，位置 {2}，縮放 {3}",
+                        i, l.gameObject.activeSelf ? "顯示" : "隱藏",
+                        l.position.ToString("0.00"), l.localScale.ToString("0.00")));
+                }
+
                 Debug.Log(string.Format("[橋接] 過道已綁定：{0} 段（車長 {1:0.00} 公尺）",
                     gangways.links != null ? gangways.links.Length : 0, carSpacing / 1.18f));
             }
