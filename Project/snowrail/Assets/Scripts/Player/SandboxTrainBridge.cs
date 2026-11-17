@@ -59,9 +59,15 @@ namespace Snowrail.Player
         [Tooltip("有鋪地板時要不要開重力（沒地板時開重力會直接掉到地底）。")]
         public bool gravityWhenFloorExists = true;
 
-        [Header("相機")]
-        [Tooltip("把玩家相機交給沙盤的車窗槽（SandboxSceneEntry.SetWindowCamera）；取消 = 自己全屏用。")]
-        public bool bindToSandboxWindow = true;
+        [Header("兩個視角（不要小地圖）")]
+        [Tooltip("切換「車內第一人稱」與「沙盤外地圖鏡頭」的按鍵。")]
+        public KeyCode toggleViewKey = KeyCode.Tab;
+
+        [Tooltip("一進沙盤就從車內第一人稱開始（取消 = 先看地圖）。")]
+        public bool startInFirstPerson = true;
+
+        [Tooltip("隱藏沙盤右下角的小地圖／車窗視角（只留地圖鏡頭與第一人稱兩個）。")]
+        public bool hideMinimap = true;
 
         [Tooltip("幾秒內等不到沙盤列車就放棄。")]
         public float waitSeconds = 20f;
@@ -70,8 +76,11 @@ namespace Snowrail.Player
         RegionAtlasView view;
         SandboxSceneEntry entry;
         Camera playerCamera;
+        CameraModeSwitcher switcher;
+        PlayerFirstPerson playerController;
         float floorY;
         bool floorReady;
+        bool firstPerson = true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -134,6 +143,7 @@ namespace Snowrail.Player
 
             CameraModeSwitcher switcher = CameraModeSwitcher.EnsureInScene();
             switcher.targetCamera = camera;          // ★ 指定，不讓它自己去抓 Camera.main
+            switcher.allowHotkey = false;            // Tab 由橋接自己管：它要同時處理滑鼠鎖定／釋放
 
             PlayerSpawner spawner = PlayerSpawner.EnsureInScene();
             spawner.SetSpawnPoint(spawnPoint);
@@ -146,6 +156,10 @@ namespace Snowrail.Player
             }
 
             ApplyPlayerScaleAndPhysics(player);
+
+            this.switcher = CameraModeSwitcher.EnsureInScene();
+            playerController = player.GetComponent<PlayerFirstPerson>();
+            SetFirstPerson(startInFirstPerson);
 
             Debug.Log(string.Format("[橋接] 玩家已放進沙盤列車「{0}」第 {1} 節車廂（共 {2} 節）；"
                 + "車廂={3}、玩家縮放={4}、地板={5}；相機 = {6}",
@@ -361,18 +375,51 @@ namespace Snowrail.Player
 
             playerCamera = cam;
 
-            if (bindToSandboxWindow && entry != null)
+            // 小地圖（右下角車窗視角）不要了：關掉佔位相機，也不把我們的相機綁進去。
+            if (hideMinimap && view != null && view.windowCamera != null)
             {
-                entry.SetWindowCamera(cam);
-                Debug.Log("[橋接] 玩家相機已交給沙盤車窗槽（右下角 26%×27%）；"
-                    + "位置與朝向仍由 CameraModeSwitcher 控制（Tab 切第一人稱／車外）。");
-            }
-            else if (entry == null)
-            {
-                Debug.LogWarning("[橋接] 場景裡沒有 SandboxSceneEntry：玩家相機改用全屏。");
+                view.windowCamera.enabled = false;
+                Debug.Log("[橋接] 已關閉沙盤的右下角小地圖／車窗視角（只留地圖鏡頭與第一人稱）。");
             }
 
             return cam;
+        }
+
+        void Update()
+        {
+            if (Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
+        }
+
+        /// <summary>
+        /// 兩個視角，只有一個在畫：
+        ///   firstPerson = true  → 我們的全屏相機；玩家可動；**滑鼠鎖進去**（走路／轉頭）
+        ///   firstPerson = false → 沙盤的 mapCamera（地圖）；玩家凍住；**滑鼠放出來**（可以按 UI）
+        /// </summary>
+        public void SetFirstPerson(bool on)
+        {
+            firstPerson = on;
+
+            if (playerCamera != null) playerCamera.enabled = on;
+
+            bool mapOn = !on;
+            if (view != null)
+            {
+                if (view.mapCamera != null) view.mapCamera.enabled = mapOn;
+                view.enabled = mapOn;                       // 讓它每幀擺地圖相機、也讓它的 GUI 能點
+                if (view.windowCamera != null) view.windowCamera.enabled = false;   // 小地圖永遠關
+            }
+
+            if (on && switcher != null) switcher.Switch(CameraModeSwitcher.Mode.Character);
+
+            // 玩家輸入（SetInputEnabled 會順便鎖／放滑鼠）
+            if (playerController != null) playerController.SetInputEnabled(on);
+
+            Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !on;
+
+            Debug.Log(on
+                ? "[橋接] → 車內第一人稱（滑鼠鎖定：WASD 走動、滑鼠轉頭；" + toggleViewKey + " 回地圖）"
+                : "[橋接] → 沙盤地圖鏡頭（玩家凍住、滑鼠放開，可以點 UI；" + toggleViewKey + " 回車內）");
         }
 
         // ────────────────────────────────────────────────────────────
