@@ -357,6 +357,7 @@ namespace Snowrail.Map.EditorTools
         // 才插/刷新一份 [列车]。反复点是安全的（先删旧的那份再建）。
 
         const string TrainRootName = "[列车]";
+        const string CarSetPath = "Assets/Settings/TrainCarSet.asset";
 
         [MenuItem("Snowrail/列车/⑤ 在当前场景插入/刷新列车（主场景用）", false, 73)]
         public static void InsertTrainIntoCurrentScene()
