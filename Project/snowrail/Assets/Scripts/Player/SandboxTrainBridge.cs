@@ -11,21 +11,20 @@ namespace Snowrail.Player
     /// <summary>
     /// 把「我們的玩家 + 第一人稱相機」接到**新沙盤那列遠征列車**上。
     ///
-    /// 為什麼需要它：新沙盤（main 的版本）整個世界是**執行期**用
-    /// `Resources/SandboxLocalContent/World.prefab` 生成的，場景裡沒有 `[列车]`、
-    /// 也沒有 `spawn player point` —— 我們原本的生成器找不到東西可以掛。
+    /// 為什麼需要它：新沙盤整個世界是**執行期**用 `Resources/SandboxLocalContent/World.prefab` 生成的，
+    /// 場景裡沒有 `[列车]`、也沒有 `spawn player point` —— 原本的生成器找不到東西可以掛。
     /// 但沙盤列車用的**就是我們的 `TrainConvoy`**（`RegionAtlasJourney.Convoy`，有 `cars`），
     /// 所以只要在某一節車廂上補一個生成點，玩家就能站進去、跟著跑。
     ///
-    /// 做的事：
-    ///   1. 等沙盤世界長出來（找 `RegionAtlasJourney`）；
-    ///   2. 在指定車廂底下補一個 `spawn player point`；
-    ///   3. 把生成點交給 `PlayerSpawner` 並生成玩家（玩家會自動掛上 `PlayerPlatformRider`）；
-    ///   4. 決定一台相機給 `CameraModeSwitcher`（預設接管沙盤的 `windowCamera`，並停掉 `RegionAtlasView`，
-    ///      否則它每幀都會把相機搬回去）。
+    /// 相機接法（2026-11-17 與沙盤作者對齊）：
+    ///   沙盤 `SandboxSceneEntry` 有一個「组员车窗视角」欄位 + `SetWindowCamera(Camera)`。
+    ///   把我們的玩家相機交給它，它只會把這台相機**放進右下角 26%×27% 的車窗槽**
+    ///   （改 `rect` / `depth` / cullingMask，補 AudioListener），
+    ///   **不動**位置、朝向、鏡頭、近遠裁面 —— 也就是相機的「駕駛」還是我們的
+    ///   `CameraModeSwitcher`（第一人稱／車外追車），沙盤只提供那個顯示槽。
     ///
-    /// 掛法：**不用掛**。載入沙盤場景時會自動建立（`RuntimeInitializeOnLoadMethod`）。
-    /// 想關掉就把 `Enabled` 設 false，或把這個 GameObject 刪掉再 Play。
+    ///   ⚠ 不要讓 `CameraModeSwitcher` 去吃 `Camera.main`：沙盤的主相機是正交的桌盤相機，
+    ///     吃錯就會出現「鏡頭看不到東西」。
     /// </summary>
     public sealed class SandboxTrainBridge : MonoBehaviour
     {
@@ -43,28 +42,16 @@ namespace Snowrail.Player
         public string spawnPointName = "spawn player point";
 
         [Header("相機")]
-        [Tooltip("停掉沙盤的 RegionAtlasView（它每幀會擺 mapCamera 與 windowCamera，會跟我們搶相機）。")]
-        public bool disableSandboxView = true;
-
-        [Tooltip("接管沙盤的 windowCamera 當玩家相機（取消 = 自己建一台）。")]
-        public bool useWindowCamera = true;
+        [Tooltip("把玩家相機交給沙盤的車窗槽（SandboxSceneEntry.SetWindowCamera）；取消 = 自己全屏用。")]
+        public bool bindToSandboxWindow = true;
 
         [Tooltip("幾秒內等不到沙盤列車就放棄。")]
         public float waitSeconds = 20f;
 
         RegionAtlasJourney journey;
         RegionAtlasView view;
+        SandboxSceneEntry entry;
         Camera playerCamera;
-        bool mapMode;
-
-        [Header("地圖模式")]
-        [Tooltip("按這個鍵切換「沙盤桌盤（含迷霧）」與「玩家第一人稱」。")]
-        public KeyCode mapModeKey = KeyCode.M;
-
-        void Update()
-        {
-            if (Input.GetKeyDown(mapModeKey)) ToggleMapMode();
-        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -122,7 +109,7 @@ namespace Snowrail.Player
             Camera camera = PrepareCamera();
 
             CameraModeSwitcher switcher = CameraModeSwitcher.EnsureInScene();
-            if (camera != null) switcher.targetCamera = camera;
+            switcher.targetCamera = camera;          // ★ 指定，不讓它自己去抓 Camera.main
 
             PlayerSpawner spawner = PlayerSpawner.EnsureInScene();
             spawner.SetSpawnPoint(spawnPoint);
@@ -157,38 +144,24 @@ namespace Snowrail.Player
             return go.transform;
         }
 
-        /// <summary>挑一台相機給玩家用，並把會跟我們搶相機的沙盤腳本停掉。</summary>
         /// <summary>
-        /// 準備「我們自己的」玩家相機。
-        ///
-        /// ★ 不能借用沙盤的 `windowCamera`：那台的 viewport 是 **右下角 26%×27% 的小窗**
-        ///   （x .73 / y .02 / w .26 / h .27，depth 1），借來當第一人稱就會「只在小角落畫東西、其他全黑」。
-        ///   沙盤的 `mapCamera` 是**正交俯視的桌盤相機**（depth 0、orthographic size 23），
-        ///   而且**迷霧（AtlasDiscoveryOverlay）是掛在 mapCamera 上的全屏遮罩** —— 關掉它就沒有迷霧。
-        ///
-        /// 所以：我們自建一台全屏相機給玩家用；沙盤那兩台只在「地圖模式」（M 鍵）才打開。
+        /// 建玩家相機（一台、獨立、不掛在玩家底下 —— 由 `CameraModeSwitcher` 每幀擺位），
+        /// 再交給沙盤的車窗槽去顯示。
         /// </summary>
         Camera PrepareCamera()
         {
+            entry = Object.FindObjectOfType<SandboxSceneEntry>();
             view = Object.FindObjectOfType<RegionAtlasView>();
 
-            // 先把沙盤的兩台相機關掉、並停掉它的每幀擺位與 GUI（地圖模式下會再打開）
-            if (view != null)
-            {
-                if (view.mapCamera != null) view.mapCamera.enabled = false;
-                if (view.windowCamera != null) view.windowCamera.enabled = false;
-                if (disableSandboxView && view.enabled) view.enabled = false;
-            }
-
-            // 自己的全屏相機
             var go = new GameObject("[玩家相机]");
             var cam = go.AddComponent<Camera>();
             cam.tag = "MainCamera";
             cam.nearClipPlane = 0.03f;
             cam.farClipPlane = 1000f;
-            cam.depth = 5f;
+            cam.depth = 2f;
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.rect = new Rect(0f, 0f, 1f, 1f);
+
             if (view != null && view.windowCamera != null)
             {
                 cam.fieldOfView = view.windowCamera.fieldOfView;   // 沿用沙盤窗景的 FOV（65）
@@ -196,28 +169,21 @@ namespace Snowrail.Player
             }
 
             playerCamera = cam;
-            Debug.Log("[橋接] 已建立全屏玩家相機（沙盤的窗景相機只有 26%×27% 的小窗，不能直接拿來當第一人稱）。");
+
+            if (bindToSandboxWindow && entry != null)
+            {
+                // ★ 沙盤只負責「顯示槽」：改 rect / depth / mask，加 AudioListener；
+                //   相機的位置、朝向、鏡頭與近遠裁面仍然由我們的切換器決定。
+                entry.SetWindowCamera(cam);
+                Debug.Log("[橋接] 玩家相機已交給沙盤車窗槽（右下角 26%×27%）；"
+                    + "位置與朝向仍由 CameraModeSwitcher 控制（Tab 切第一人稱／車外）。");
+            }
+            else if (entry == null)
+            {
+                Debug.LogWarning("[橋接] 場景裡沒有 SandboxSceneEntry：玩家相機改用全屏。");
+            }
+
             return cam;
-        }
-
-        /// <summary>地圖模式：把沙盤的桌盤相機（含迷霧）打開，玩家相機與輸入先關掉。</summary>
-        void ToggleMapMode()
-        {
-            if (view == null) return;
-
-            mapMode = !mapMode;
-
-            if (playerCamera != null) playerCamera.enabled = !mapMode;
-            if (view.mapCamera != null) view.mapCamera.enabled = mapMode;
-            if (view.windowCamera != null) view.windowCamera.enabled = false;   // 小窗不再需要
-            view.enabled = mapMode;
-
-            PlayerFirstPerson fp = PlayerSpawner.Instance != null && PlayerSpawner.Instance.HasPlayer
-                ? Object.FindObjectOfType<PlayerFirstPerson>()
-                : null;
-            if (fp != null) fp.SetInputEnabled(!mapMode);
-
-            Debug.Log("[橋接] " + (mapMode ? "地圖模式（沙盤桌盤＋迷霧）" : "玩家模式（第一人稱）"));
         }
     }
 }
