@@ -10,6 +10,12 @@ namespace Snowrail.Map.Regions
         // Saved line arrays are immutable. Rebuild when authoring replaces a line or changes its gap.
         sealed class GapBounds {
             public Vector3[] points;public float from,to;public Bounds bounds;
+            int edgeIndex=-1;
+            public AtlasRailEdge Edge(AtlasRailNetwork network,string id){
+                var edges=network.edges;if(edgeIndex>=0&&edgeIndex<edges.Length&&edges[edgeIndex].id==id)return edges[edgeIndex];
+                for(int i=0;i<edges.Length;i++)if(edges[i].id==id){edgeIndex=i;return edges[i];}
+                throw new System.InvalidOperationException("断口所属铁路不存在："+id);
+            }
             public bool MayContain(AtlasRailEdge edge,AtlasNetworkHazard hazard,Vector3 p){
                 if(points!=edge.points||from!=hazard.fromArc||to!=hazard.toArc){
                     points=edge.points;from=hazard.fromArc;to=hazard.toArc;
@@ -25,8 +31,8 @@ namespace Snowrail.Map.Regions
         public static bool Contains(AtlasRailNetwork network,Vector3 p)=>At(network,p)!=null;
         public static AtlasNetworkHazard At(AtlasRailNetwork network,Vector3 p){
             foreach(var hazard in network.hazards){
-                var edge=System.Array.Find(network.edges,e=>e.id==hazard.edgeId);
-                if(!gapBounds.GetOrCreateValue(hazard).MayContain(edge,hazard,p))continue;
+                var bounds=gapBounds.GetOrCreateValue(hazard);var edge=bounds.Edge(network,hazard.edgeId);
+                if(!bounds.MayContain(edge,hazard,p))continue;
                 float arc=HorizontalArc(edge.points,p);
                 if(arc>=hazard.fromArc&&arc<=hazard.toArc&&AtlasTracePlanner.Horizontal(AtlasRailGeometry.At(edge.points,arc),p)<3)return hazard;
             }

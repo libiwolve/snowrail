@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
@@ -17,6 +18,22 @@ namespace Snowrail.Map.Regions
             float width=cfg.halfWidth*2;int count=Mathf.CeilToInt(rise/.24f);
             var top=foot+walk*treadRun+Vector3.up*rise;
             var landingCenter=top+dir*landingDepth*.5f;
+            // All sample points lie within this conservative square around the foot.
+            // Collect intersecting rail segments once, not all world rails for each stair sample.
+            float reach=treadRun+width+landingDepth+1.85f,railReach=reach+1.25f;
+            var rails=new List<(Vector2 a,Vector2 d,float lengthSquared)>();
+            foreach(var track in plan.RailLines())for(int i=1;i<track.Length;i++){
+                var a=new Vector2(track[i-1].x,track[i-1].z);var b=new Vector2(track[i].x,track[i].z);
+                if(foot.x<Mathf.Min(a.x,b.x)-railReach||foot.x>Mathf.Max(a.x,b.x)+railReach||
+                    foot.z<Mathf.Min(a.y,b.y)-railReach||foot.z>Mathf.Max(a.y,b.y)+railReach)continue;
+                var d=b-a;rails.Add((a,d,Mathf.Max(.00001f,d.sqrMagnitude)));
+            }
+            var available=AtlasLateTraceSpace.LocalAvailability(plan,foot,reach,.1f);
+            bool ClearOfRail(Vector3 point){var q=new Vector2(point.x,point.z);
+                foreach(var e in rails){float t=Mathf.Clamp01(Vector2.Dot(q-e.a,e.d)/e.lengthSquared);
+                    if(Mathf.Sqrt((q-e.a-t*e.d).sqrMagnitude)<1.25f)return false;}
+                return true;
+            }
             // A different seed can put a water cell, another rail or the region edge at this landing.
             // Keep the snow mark on its verified dry approach and omit the furniture there.
             for(int i=0;i<=4;i++)for(int j=-1;j<=1;j++){
@@ -52,7 +69,7 @@ namespace Snowrail.Map.Regions
                 var c=data.cells[z*plan.cellColumns+x];return !c.water&&!c.tree&&string.IsNullOrEmpty(c.traceId)&&
                     string.IsNullOrEmpty(c.impactId)&&string.IsNullOrEmpty(c.reportId)&&string.IsNullOrEmpty(c.routeDamageId)&&
                     (string.IsNullOrEmpty(c.siteId)||c.siteId==site.id)&&!plan.InRailGap(point)&&
-                    AtlasLateTraceSpace.Available(plan,point,.1f)&&AtlasLateTraceSpace.RailDistance(plan,point)>=1.25f;
+                    available(point)&&ClearOfRail(point);
             }
             Vector3 Ground(Vector3 point){
                 if(!plan.Coordinates(point,out int ri,out int x,out int z)||ri!=data.index||data.cells[z*plan.cellColumns+x].water){supported=false;return point;}

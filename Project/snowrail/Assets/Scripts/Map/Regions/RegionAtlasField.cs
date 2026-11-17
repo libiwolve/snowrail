@@ -12,19 +12,26 @@ namespace Snowrail.Map.Regions
     public sealed class RegionAtlasField
     {
         readonly RegionAtlasPlan plan;readonly RegionAtlasProfile profile;
-        readonly Vector3[][] coarse;
+        const float RailBucketSize=24, RailReach=35;
         readonly Dictionary<Vector2Int,List<(Vector3 a,Vector3 b)>> localRails=new Dictionary<Vector2Int,List<(Vector3,Vector3)>>();
         readonly AtlasStationShoulders shoulders;
         readonly AtlasRailEarthworks earthworks;
         readonly AtlasSettlementFringe fringe;
         public RegionAtlasField(RegionAtlasPlan plan,RegionAtlasProfile profile)
         {
-            this.plan=plan;this.profile=profile;var lines=new List<Vector3[]>();
+            this.plan=plan;this.profile=profile;
             if(plan.stationShoulderRelief>0)shoulders=new AtlasStationShoulders(plan,profile);
             if(plan.railCutClearance>0)earthworks=new AtlasRailEarthworks(plan);
             if(plan.settlementFringe!=null)fringe=new AtlasSettlementFringe(plan,profile);
             foreach(var source in plan.RailLines()){var c=new List<Vector3>();for(int i=0;i<source.Length;i+=8)c.Add(source[i]);
-                if(c[c.Count-1]!=source[source.Length-1])c.Add(source[source.Length-1]);lines.Add(c.ToArray());}coarse=lines.ToArray();
+                if(c[c.Count-1]!=source[source.Length-1])c.Add(source[source.Length-1]);
+                // Keep the original segment order and exact predicate, including first-win ties.
+                for(int i=1;i<c.Count;i++){var a=c[i-1];var b=c[i];
+                    int xmin=Bucket(Mathf.Min(a.x,b.x)-RailReach),xmax=Bucket(Mathf.Max(a.x,b.x)+RailReach);
+                    int zmin=Bucket(Mathf.Min(a.z,b.z)-RailReach),zmax=Bucket(Mathf.Max(a.z,b.z)+RailReach);
+                    for(int z=zmin;z<=zmax;z++)for(int x=xmin;x<=xmax;x++){var key=new Vector2Int(x,z);
+                        if(!localRails.TryGetValue(key,out var list))localRails.Add(key,list=new List<(Vector3,Vector3)>());list.Add((a,b));}
+                }}
         }
         public AtlasRegionData Generate(int index)
         {
@@ -48,7 +55,7 @@ namespace Snowrail.Map.Regions
             if(river&&!source.river) source=plan.nature.cells[section.sourceId];
             bool water=source.lake||river;
             bool bank=source.river&&!water;
-            AtlasSite site=null;
+            AtlasSite site=null;bool gap=plan.InRailGap(p);
             if(!water){
                 height+=Mathf.PerlinNoise(p.x*.1f,p.z*.1f)*.3f;
                 float natural=height;
@@ -56,16 +63,16 @@ namespace Snowrail.Map.Regions
                 foreach(var s in plan.sites){float distance=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(s.position.x,s.position.z));
                     if(distance<s.radius+1)site=s;
                     if(distance<s.radius+6)height=Mathf.Lerp(s.position.y,height,Mathf.SmoothStep(0,1,(distance-s.radius-1)/5));}
-                if(shoulders!=null && section.distance>=section.width+profile.nature.bankReach && !plan.InRailGap(p))
+                if(shoulders!=null && section.distance>=section.width+profile.nature.bankReach && !gap)
                     height=shoulders.Grade(p,rail,natural,height);
-                if(fringe!=null && section.distance>=section.width+profile.nature.bankReach && !plan.InRailGap(p))
+                if(fringe!=null && section.distance>=section.width+profile.nature.bankReach && !gap)
                     height=fringe.Grade(p,rail,natural,height);
                 if(site==null && section.distance<section.width+profile.nature.bankReach){
                     float t=Mathf.SmoothStep(0,1,(section.distance-section.width)/profile.nature.bankReach);
                     height=Mathf.Lerp(Mathf.Min(height,section.surface+.12f),height,t);
                 }
             }else height=source.lake?source.lakeSurface:section.surface;
-            bool gap=plan.InRailGap(p);if(gap&&!plan.UsesRailNetwork){height-=4;water=false;}
+            if(gap&&!plan.UsesRailNetwork){height-=4;water=false;}
             int gc=region.x*plan.cellColumns+col,gr=region.z*plan.cellRows+row;
             int globalCell=gr*plan.regionColumns*plan.cellColumns+gc;string traceId="";
             string routeDamageId="";
@@ -145,24 +152,16 @@ namespace Snowrail.Map.Regions
         public float HeightAt(Vector3 p)
         {return plan.Coordinates(p,out int i,out int col,out int row)?Sample(i,col,row).height:-1;}
         public float RailDistance(Vector3 p)=>RailDistance(p,out _);
+        static int Bucket(float value)=>Mathf.FloorToInt(value/RailBucketSize);
         public float RailDistance(Vector3 p,out float height)
         {
             height=0;
             float best=float.MaxValue;p.y=0;
-            var key=new Vector2Int(Mathf.FloorToInt(p.x/plan.Width),Mathf.FloorToInt(p.z/plan.Depth));
-            if(!localRails.TryGetValue(key,out var segments)){
-                segments=new List<(Vector3,Vector3)>();float x=key.x*plan.Width,z=key.y*plan.Depth;
-                foreach(var line in coarse)for(int i=1;i<line.Length;i++){
-                    var a=line[i-1];var b=line[i];
-                    if(Mathf.Max(a.x,b.x)+35<x||Mathf.Min(a.x,b.x)-35>x+plan.Width||Mathf.Max(a.z,b.z)+35<z||Mathf.Min(a.z,b.z)-35>z+plan.Depth)continue;
-                    segments.Add((a,b));
-                }
-                localRails.Add(key,segments);
-            }
+            if(!localRails.TryGetValue(new Vector2Int(Bucket(p.x),Bucket(p.z)),out var segments))return Mathf.Sqrt(best);
             foreach(var segment in segments){
                 var a=segment.a;var b=segment.b;float ay=a.y,by=b.y;a.y=b.y=0;
                 // Cheap segment bounds prevent far-away countries affecting the current region's sample cost.
-                if(p.x<Mathf.Min(a.x,b.x)-35||p.x>Mathf.Max(a.x,b.x)+35||p.z<Mathf.Min(a.z,b.z)-35||p.z>Mathf.Max(a.z,b.z)+35)continue;
+                if(p.x<Mathf.Min(a.x,b.x)-RailReach||p.x>Mathf.Max(a.x,b.x)+RailReach||p.z<Mathf.Min(a.z,b.z)-RailReach||p.z>Mathf.Max(a.z,b.z)+RailReach)continue;
                 var ab=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,ab)/Mathf.Max(.0001f,ab.sqrMagnitude));float d=(p-a-t*ab).sqrMagnitude;if(d<best){best=d;height=Mathf.Lerp(ay,by,t);}
             }return Mathf.Sqrt(best);
         }

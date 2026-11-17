@@ -15,6 +15,7 @@ namespace Snowrail.Map.Regions {
   public float Hour{get;private set;}
   public bool CanSee(Vector3 point)=>Vector2.Distance(new Vector2(point.x,point.z),new Vector2(Center.x,Center.z))<=VisibilityRadius;
   RegionAtlasView view;Light sun;SandboxWeatherView mapWeather,windowWeather;SandboxNightLights lamps;
+  Camera boundWindow;bool boundPlaceholder;
   float nextReveal;SandboxLocalSnow snow;Material boardMaterial;Color oldAmbient;AmbientMode oldMode;float oldIntensity;bool oldFog;
   void Start(){
    Journey=GetComponentInChildren<RegionAtlasJourney>();view=GetComponentInChildren<RegionAtlasView>();
@@ -23,13 +24,15 @@ namespace Snowrail.Map.Regions {
    Journey.world.Initialize();foreach(var c in Journey.world.Plan.nature.cells)MapFloor=Mathf.Min(MapFloor,c.bed-2);
    oldAmbient=RenderSettings.ambientLight;oldMode=RenderSettings.ambientMode;oldIntensity=RenderSettings.ambientIntensity;oldFog=RenderSettings.fog;
    sun=GetComponentInChildren<Light>();if(!sun){var go=new GameObject("沙盘日月光");go.transform.SetParent(transform);sun=go.AddComponent<Light>();sun.type=LightType.Directional;}
-   mapWeather=new SandboxWeatherView(view.mapCamera,profile,Journey.world,false);windowWeather=new SandboxWeatherView(view.windowCamera,profile,Journey.world,true);
-   CreateBoard();lamps=new SandboxNightLights(this);snow=new SandboxLocalSnow(transform,profile);Refresh(true);
+   mapWeather=new SandboxWeatherView(view.mapCamera,profile,Journey.world,false);
+   CreateBoard();lamps=new SandboxNightLights(this);snow=new SandboxLocalSnow(transform,profile,view.mapCamera,view.windowCamera,Journey.world);Refresh(true);
   }
   void Update(){if(Journey)Refresh(false);}
   public void Refresh(bool instant){
+   SyncWindowCamera();
    var state=GameManager.Instance?.State.World;if(state==null)return;
    Hour=state.HourOfDay;Weather=state.Weather;
+   view.Chart?.SetWeather(Weather);
    float radius=profile.Radius(Journey.world.Plan.hexRadius,Weather);
    VisibilityRadius=instant?radius:Mathf.Lerp(VisibilityRadius,radius,1-Mathf.Exp(-Time.unscaledDeltaTime*2));
    var light=IntroLightingProfile.Evaluate(Hour);Night=1-Mathf.SmoothStep(0,1,light.SunIntensity*2);
@@ -41,10 +44,18 @@ namespace Snowrail.Map.Regions {
    sun.shadows=LightShadows.Soft;
    RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;
    RenderSettings.ambientLight=Color.Lerp(new Color(.49f,.58f,.69f),new Color(.07f,.11f,.20f),Night);RenderSettings.ambientIntensity=1;
-   foreach(var camera in new[]{view.mapCamera,view.windowCamera}){camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Haze;}
+   view.mapCamera.clearFlags=CameraClearFlags.SolidColor;view.mapCamera.backgroundColor=Haze;
+   if(view.drivePlaceholderWindow&&view.windowCamera){view.windowCamera.clearFlags=CameraClearFlags.SolidColor;view.windowCamera.backgroundColor=Haze;}
    if(Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;Journey.world.Reveal(Center,VisibilityRadius);}
-   mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor);windowWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor);
-   lamps.Tick(Night);var head=Journey.cars[0];snow.SetWeather(head.position,head.forward,Weather,Night);
+   mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,Weather);windowWeather?.SetWeather(Center,VisibilityRadius,Haze,MapFloor,Weather);
+   lamps.Tick(Night,view.Chart?.Data);snow.SetWeather(Center,Journey.cars[0].forward,Weather,Night);
+  }
+  void SyncWindowCamera(){
+   if(boundWindow==view.windowCamera&&boundPlaceholder==view.drivePlaceholderWindow)return;
+   windowWeather?.Dispose();windowWeather=null;boundWindow=view.windowCamera;boundPlaceholder=view.drivePlaceholderWindow;
+   // Supplied cameras own their sky, lens and clipping. Shared world lights/weather remain available.
+   if(boundWindow&&boundPlaceholder)windowWeather=new SandboxWeatherView(boundWindow,profile,Journey.world,true);
+   snow?.SetWindowCamera(boundWindow);
   }
   public static Color HazeAt(SandboxAtmosphereProfile profile,IntroLightingState light,float night){
    var fog=IntroLightingProfile.FogColor(light,1.1f,.25f,1);

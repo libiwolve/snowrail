@@ -40,12 +40,14 @@ namespace Snowrail.Map.Regions
         public string Failure{get;private set;}
         public int CurrentRegion{get;private set;}
         public int ResidentCount=>visuals.Count;
-        public bool Preparing=>pending.Count>0||building>=0;
+        public int VisualRevision{get;private set;}
+        internal bool TryVisual(int index,out GameObject visual)=>visuals.TryGetValue(index,out visual);
+        public bool Preparing=>pending.Count>0||building>=0||suspended>=0;
         readonly Dictionary<int,AtlasRegionData> data=new Dictionary<int,AtlasRegionData>();
         readonly Dictionary<int,GameObject> visuals=new Dictionary<int,GameObject>();
         readonly Dictionary<int,GameObject> fog=new Dictionary<int,GameObject>();
         readonly Queue<int> pending=new Queue<int>();
-        HashSet<int> wanted=new HashSet<int>();int building=-1,priority=-1;bool initialized;
+        HashSet<int> wanted=new HashSet<int>();int building=-1,suspended=-1,priority=-1;bool initialized;
         public string SaveDirectory=>Path.Combine(Application.persistentDataPath,"RegionAtlas"+saveNamespace,Plan.worldId);
         public void Initialize()
         {
@@ -91,6 +93,11 @@ namespace Snowrail.Map.Regions
             else{d=Field.Generate(index);if(persist)WriteAtomic(path,JsonUtility.ToJson(d));}
             data[index]=d;return d;
         }
+        // Cartography may read resident facts without triggering an entire region generation.
+        public bool TryResidentCell(int index,int col,int row,out RegionCell cell){
+            cell=null;if(!data.TryGetValue(index,out var d)||col<0||row<0||col>=Plan.cellColumns||row>=Plan.cellRows)return false;
+            cell=d.cells[row*Plan.cellColumns+col];return true;
+        }
         public bool TryCell(Vector3 p,out int index,out RegionCell cell)
         {cell=null;if(!Plan.Coordinates(p,out index,out int col,out int row))return false;cell=LoadFacts(index).cells[row*Plan.cellColumns+col];return true;}
         public void Observe(Vector3 position)
@@ -101,16 +108,16 @@ namespace Snowrail.Map.Regions
             if(!changed)return;
             var r=Plan.regions[index];wanted=new HashSet<int>();
             foreach(var other in Plan.regions)if(Mathf.Abs(other.x-r.x)<=profile.prepareRadius&&Mathf.Abs(other.z-r.z)<=profile.prepareRadius)wanted.Add(other.index);
-            foreach(int n in wanted)if(!visuals.ContainsKey(n)&&building!=n&&!pending.Contains(n))pending.Enqueue(n);
+            foreach(int n in wanted)if(!visuals.ContainsKey(n)&&building!=n&&suspended!=n&&!pending.Contains(n))pending.Enqueue(n);
             foreach(int old in visuals.Keys.ToArray())if(!wanted.Contains(old)){
-                Destroy(visuals[old]);visuals.Remove(old);data.Remove(old);}
+                Destroy(visuals[old]);visuals.Remove(old);data.Remove(old);VisualRevision++;}
         }
         public bool ReadyAt(Vector3 p)=>Plan.Coordinates(p,out int i,out _,out _)&&visuals.ContainsKey(i);
         public void Prioritize(Vector3 position){
             priority=Plan.Coordinates(position,out int i,out _,out _)?i:-1;
             if(priority>=0&&!visuals.ContainsKey(priority)){
                 wanted.Add(priority);
-                if(building!=priority&&!pending.Contains(priority))pending.Enqueue(priority);
+                if(building!=priority&&suspended!=priority&&!pending.Contains(priority))pending.Enqueue(priority);
             }
         }
         IEnumerator BuildRegion(int index,Transform root){
@@ -130,20 +137,33 @@ namespace Snowrail.Map.Regions
         }
         IEnumerator Prepare()
         {
-            while(true){if(pending.Count==0){yield return null;continue;}
-                int index=pending.Dequeue();
+            GameObject parkedRoot=null;IEnumerator parkedTask=null;
+            while(true){if(pending.Count==0&&suspended<0){yield return null;continue;}
+                // At most one neighbour is suspended. Resume its existing meshes and iterator rather than rebuilding it.
+                bool resume=suspended>=0&&(priority==suspended||!pending.Contains(priority));
+                int index=resume?suspended:pending.Dequeue();
                 if(priority>=0&&index!=priority&&pending.Contains(priority)){
                     pending.Enqueue(index);var rest=pending.Where(n=>n!=priority).ToArray();pending.Clear();foreach(int n in rest)pending.Enqueue(n);index=priority;
                 }
-                if(!wanted.Contains(index)||visuals.ContainsKey(index))continue;building=index;
+                if(!wanted.Contains(index)||visuals.ContainsKey(index)){
+                    if(resume){Destroy(parkedRoot);parkedRoot=null;parkedTask=null;suspended=-1;if(!visuals.ContainsKey(index))data.Remove(index);}continue;
+                }building=index;
                 GameObject go=null;IEnumerator task=null;
-                try{go=new GameObject(Plan.regions[index].name+" ["+Plan.regions[index].id+"]");go.transform.SetParent(transform,false);go.SetActive(false);task=BuildRegion(index,go.transform);}
+                try{if(resume){go=parkedRoot;task=parkedTask;parkedRoot=null;parkedTask=null;suspended=-1;}
+                    else{go=new GameObject(Plan.regions[index].name+" ["+Plan.regions[index].id+"]");go.transform.SetParent(transform,false);go.SetActive(false);task=BuildRegion(index,go.transform);}}
                 catch(Exception e){Failure=e.Message;Debug.LogException(e);building=-1;yield break;}
-                bool more=true;
-                while(more){try{more=task.MoveNext();}catch(Exception e){Failure=e.Message;Debug.LogException(e);more=false;}
-                    if(more)yield return task.Current;}
-                if(Failure!=null){Destroy(go);building=-1;yield break;}
-                if(wanted.Contains(index)){visuals[index]=go;go.SetActive(true);}else{Destroy(go);data.Remove(index);}
+                bool more=true;int steps=0;var slice=System.Diagnostics.Stopwatch.StartNew();
+                while(more){
+                    if(!wanted.Contains(index))break;
+                    if(suspended<0&&priority>=0&&priority!=index&&pending.Contains(priority)){
+                        suspended=index;parkedRoot=go;parkedTask=task;break;
+                    }
+                    try{more=task.MoveNext();}catch(Exception e){Failure=e.Message;Debug.LogException(e);more=false;}
+                    // An empty/cheap layer is a checkpoint, not an obligation to spend a whole frame waiting.
+                    if(more&&(task.Current!=null||++steps>=8||slice.Elapsed.TotalMilliseconds>=3)){yield return task.Current;steps=0;slice.Restart();}}
+                if(suspended==index){building=-1;continue;}
+                if(Failure!=null){Destroy(go);if(parkedRoot)Destroy(parkedRoot);suspended=-1;building=-1;yield break;}
+                if(wanted.Contains(index)){visuals[index]=go;VisualRevision++;go.SetActive(true);}else{Destroy(go);data.Remove(index);}
                 building=-1;yield return null;
             }
         }
