@@ -21,6 +21,9 @@ namespace Snowrail.Map.Regions
         public bool groupedWoodland=true;
         public AtlasForestPatchSettings patches=new AtlasForestPatchSettings();
         public AtlasWindEdgeProfile windEdge;
+        [Header("运行时分批合并")]
+        [Tooltip("每次原生网格合并的顶点预算；不改变树木数量、位置或材质。单个源网格不拆开。")]
+        [Range(16000,120000)] public int combineVertexBudget=60000;
 
         public AtlasForestPatchSettings PatchSnapshot()=>enabledLayer&&groupedWoodland?JsonUtility.FromJson<AtlasForestPatchSettings>(JsonUtility.ToJson(patches)):null;
 

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 658c7434379728a42b3bbd29ce9d187e, type: 3}
   m_Name: Atmosphere
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   visibilityShader: {fileID: 4800000, guid: db4cbc3347a9e3f41856763d157cfb52, type: 3}
   particleShader: {fileID: 4800000, guid: 141e8b69c72c7fd438aaa8eaeb66bd2f, type: 3}
   lampShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
@@ -1386,6 +1386,27 @@ MonoBehaviour:
   - 15
   - 10
   - 10
+  lightSnowSize: {x: 0.05, y: 0.12}
+  heavySnowSize: {x: 0.08, y: 0.2}
+  snowTexture: {fileID: 2800000, guid: 481213c487bab6543ae41d501ec927cc, type: 3}
+  weatherInstrument: {fileID: 4482960070297080849, guid: 97ab944b07a027341b2be2f570016cee,
+    type: 3}
+  cloudShadowByWeather:
+  - 1
+  - 0.65
+  - 0.15
+  - 0.05
+  - 0.2
+  - 0.05
+  - 0.25
+  - 0.3
+  snowSpan: 18
+  snowParticleBudget: 3600
+  mapSnowBudgetShare: 0.65
+  mapSnowPadding: 6
+  snowVolumeHeight: 8
+  showAtmosphericFog: 0
+  showDiscoveryCover: 0
   airNear: 0.55
   airFar: 2.2
   rememberedHaze: 0.18
@@ -1393,6 +1414,7 @@ MonoBehaviour:
   cloudOpacity: 0.065
   cloudScale: 8
   cloudSpeed: 0.15
+  windowDetailRadii: 14
   maintainedEdgeIds:
   - edge-0
   - edge-1

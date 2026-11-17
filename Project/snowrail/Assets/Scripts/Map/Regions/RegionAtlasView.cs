@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -7,6 +8,8 @@ namespace Snowrail.Map.Regions
     public sealed class RegionAtlasView : MonoBehaviour
     {
         public RegionAtlasJourney journey;public Camera mapCamera,windowCamera;
+        [HideInInspector] public bool drivePlaceholderWindow=true;
+        public bool WindowInputFocused{get;private set;}
         [Tooltip("启用后以四区总览开场；默认在车旁看清六边形。")]
         public bool startInOverview;
         public bool follow=true,atlasOpen;public float nearSize=23;
@@ -22,55 +25,97 @@ namespace Snowrail.Map.Regions
         bool routeNotesOpen;
         Vector2 notesScroll;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
-        bool overview;
+        bool overview;float renderedSize;SandboxAtmosphereProfile chartWeather;
         public bool weatherVisibility;
         public Bounds tabletopBounds;
         public float closeSize=3.2f,zoomPerNotch=.18f;
         public float MaximumSize=>tabletopBounds.size.sqrMagnitude>1?Mathf.Max(tabletopBounds.extents.x/mapCamera.aspect,tabletopBounds.extents.z)*1.15f:120;
         public void Zoom(float notches){overview=false;nearSize=Mathf.Clamp(nearSize*Mathf.Exp(-notches*zoomPerNotch),closeSize,MaximumSize);}
-        public void FollowTrain(){overview=false;follow=true;if(weatherVisibility)nearSize=Mathf.Max(closeSize,7);}
+        public void FollowTrain(){overview=false;follow=true;if(weatherVisibility)nearSize=Mathf.Max(closeSize,3.5f);}
         public void ShowTable(){nearSize=MaximumSize;overview=false;follow=true;}
         readonly SandboxRouteCard routeCard=new SandboxRouteCard();
         AtlasDiscoveryOverlay discovery;
+        public SandboxChartView Chart{get;private set;}
+        readonly HashSet<string> confirmedPlaces=new HashSet<string>(System.StringComparer.Ordinal);
+        // The caller owns confirmation persistence and passes the same full IDs to AtlasEventCandidates.
+        public void SetConfirmedPlaces(ISet<string> fullPlaceIds){
+            confirmedPlaces.Clear();if(fullPlaceIds!=null)confirmedPlaces.UnionWith(fullPlaceIds);
+            Chart?.Data.SetConfirmedPlaces(confirmedPlaces);
+        }
         GUIStyle panel;Texture2D panelBackground;
         Vector3 focus;GUIStyle label,button,small;
+        bool dragging;Vector2 dragPointer;Rect controlsBounds;
+        public void PanBetween(Vector2 previous,Vector2 current){
+            var plane=new Plane(Vector3.up,new Vector3(0,Chart!=null?Chart.PlaneHeight:journey.cars[0].position.y,0));
+            var a=mapCamera.ScreenPointToRay(previous);var b=mapCamera.ScreenPointToRay(current);
+            if(!plane.Raycast(a,out float da)||!plane.Raycast(b,out float db))return;
+            if(follow||overview){var middle=mapCamera.ViewportPointToRay(new Vector3(.5f,.5f));if(plane.Raycast(middle,out float dm))focus=middle.GetPoint(dm);}
+            overview=false;follow=false;focus+=a.GetPoint(da)-b.GetPoint(db);
+        }
+        void DragPointer(Vector2 position,bool pressed,bool held){
+            if(pressed){WindowInputFocused=!drivePlaceholderWindow&&windowCamera&&windowCamera.enabled&&windowCamera.pixelRect.Contains(position);dragging=mapCamera.pixelRect.Contains(position)&&!OverMapUI(position);}
+            if(dragging&&held)PanBetween(dragPointer,position);
+            if(!held)dragging=false;dragPointer=position;
+        }
+        bool OverMapUI(Vector2 position){
+            var gui=new Vector2(position.x,Screen.height-position.y);
+            return OverNotes(position)||controlsBounds.Contains(gui)||new Rect(12,Screen.height-172,Mathf.Min(360,Screen.width-24),160).Contains(gui)||
+                atlasOpen&&new Rect(Screen.width-360,24,340,400).Contains(gui)||
+                windowCamera&&windowCamera.enabled&&windowCamera.pixelRect.Contains(position)||
+                UnityEngine.EventSystems.EventSystem.current&&UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+        }
         void Awake(){overview=startInOverview;}
         public void PrepareDiscoveryOverlay(){
             if(!weatherVisibility&&discovery==null&&journey&&journey.world.Plan!=null&&journey.world.profile.discoveryFog&&journey.world.profile.discoveryOverlay)
                 discovery=new AtlasDiscoveryOverlay(journey.world,mapCamera,journey.world.profile.discoveryOverlay);
         }
         void OnDisable(){discovery?.Dispose();discovery=null;}
-        void OnDestroy(){if(panelBackground)Destroy(panelBackground);}
+        void OnDestroy(){Chart?.Dispose();Chart=null;if(panelBackground)Destroy(panelBackground);}
         void LateUpdate()
         {
             if(!journey||journey.world.Plan==null)return;
             PrepareDiscoveryOverlay();
             if(journey.Convoy)routeCard.Tick(journey,routeNoticeSeconds);
 #if ENABLE_INPUT_SYSTEM
-            if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverNotes(Mouse.current.position.ReadValue())){Zoom(Mouse.current.scroll.ReadValue().y/120f);}
+            if(Mouse.current!=null){var mouse=Mouse.current;var pointer=mouse.position.ReadValue();if(mouse.leftButton.wasPressedThisFrame)dragPointer=pointer;DragPointer(pointer,mouse.leftButton.wasPressedThisFrame,mouse.leftButton.isPressed);}
+            if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverMapUI(Mouse.current.position.ReadValue())){Zoom(Mouse.current.scroll.ReadValue().y/120f);}
             if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
                 if(k.homeKey.wasPressedThisFrame)FollowTrain();
                 var move=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
-                if(move.sqrMagnitude>0){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
+                if(move.sqrMagnitude>0&&(drivePlaceholderWindow||!WindowInputFocused)){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if(Mathf.Abs(Input.mouseScrollDelta.y)>.01f&&!OverNotes(Input.mousePosition))Zoom(Input.mouseScrollDelta.y);
+            if(Input.GetMouseButtonDown(0))dragPointer=Input.mousePosition;DragPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
+            if(Mathf.Abs(Input.mouseScrollDelta.y)>.01f&&!OverMapUI(Input.mousePosition))Zoom(Input.mouseScrollDelta.y);
             if(Input.GetKeyDown(KeyCode.Home))FollowTrain();
             if(Input.GetKeyDown(KeyCode.O))overview=!overview;
             if(Input.GetKeyDown(KeyCode.M))ToggleAtlas();if(Input.GetKeyDown(KeyCode.N))ToggleNotes();
             var move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
-            if(move.sqrMagnitude>0){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}
+            if(move.sqrMagnitude>0&&(drivePlaceholderWindow||!WindowInputFocused)){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}
 #endif
             var plan=journey.world.Plan;
             float size=nearSize;
             if(overview){var region=plan.regions[journey.world.CurrentRegion];int x=region.x/2*2,z=region.z/2*2;
                 focus=new Vector3((x+1)*plan.Width,4,(z+1)*plan.Depth);size=Mathf.Max(plan.Width/mapCamera.aspect,plan.Depth*.87f)*1.08f;}
             else if(follow)focus=journey.cars[0].position;
-            float tableBlend=weatherVisibility?Mathf.SmoothStep(0,1,Mathf.InverseLerp(MaximumSize*.5f,MaximumSize,size)):0;
+            if(renderedSize<=0)renderedSize=size;
+            renderedSize=Mathf.Lerp(renderedSize,size,1-Mathf.Exp(-Time.unscaledDeltaTime*10));
+            size=renderedSize;
+            float tableBlend=weatherVisibility&&follow?Mathf.SmoothStep(0,1,Mathf.InverseLerp(MaximumSize*.5f,MaximumSize,size)):0;
             var framed=FrameSandbox(plan,journey.world.Field,Vector3.Lerp(focus,tabletopBounds.center,tableBlend),size,follow&&!overview);
             if(weatherVisibility){if(size>MaximumSize*.4f)mapCamera.cullingMask|=1<<30;else mapCamera.cullingMask&=~(1<<30);float pitch=Mathf.Lerp(42,76,Mathf.InverseLerp(closeSize,MaximumSize,size));var rotation=Quaternion.Euler(pitch,0,0);mapCamera.transform.SetPositionAndRotation(framed-rotation*Vector3.forward*Mathf.Max(30,size*3),rotation);mapCamera.farClipPlane=Mathf.Max(1000,size*8);}
             if(!follow&&!overview)focus=framed;
-            var car=journey.cars[0];WindowPose(car.position,car.rotation,out var eye,out var look);
-            windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look));
+            if(drivePlaceholderWindow&&windowCamera){var car=journey.cars[0];WindowPose(car.position,car.rotation,out var eye,out var look);
+                windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look));}
+            if(weatherVisibility)UpdateCartography();
+        }
+        public void UpdateCartography(){
+            if(!journey||journey.world.Plan==null)return;
+            if(Chart==null){Chart=new SandboxChartView(mapCamera,journey.world,Resources.Load<SandboxChartProfile>(SandboxChartProfile.ResourcePath));Chart.Data.SetConfirmedPlaces(confirmedPlaces);}
+            if(!chartWeather)chartWeather=Resources.Load<SandboxAtmosphereProfile>(SandboxAtmosphereProfile.ResourcePath);
+            var first=journey.cars[0];var last=journey.cars[journey.cars.Length-1];
+            var centre=(first.position+last.position)*.5f;
+            Chart.Update(centre,chartWeather.visibilityCells*Mathf.Sqrt(3)*journey.world.Plan.hexRadius,
+                tabletopBounds.size.sqrMagnitude>1?tabletopBounds.center.y+.05f:centre.y-14,mapCamera.orthographicSize>MaximumSize*.4f);
         }
         public Vector3 FrameSandbox(RegionAtlasPlan plan,RegionAtlasField field,Vector3 center,float size,bool keepTrain){
             if(keepMapInFrame){
@@ -101,6 +146,8 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginArea(new Rect(12,12,Mathf.Min(330,Screen.width-24),Mathf.Max(100,Screen.height-200)));
             GUILayout.BeginVertical(panel);
             GUILayout.Label("沙盘 · "+world.Plan.regions[world.CurrentRegion].name,label);
+            var weatherState=Snowrail.Core.GameManager.Instance?.State.World;
+            if(weatherState!=null)GUILayout.Label(SandboxAtmosphereProfile.WeatherLabel(weatherState.Weather)+"  ·  "+Mathf.FloorToInt(weatherState.HourOfDay).ToString("00")+":"+Mathf.FloorToInt(weatherState.HourOfDay%1*60).ToString("00"),small);
             if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
             if(journey.MayVisitMine&&GUILayout.Button("驶入矿场装车线",button))journey.VisitMine();
             if(journey.MinePhase!=MineVisitPhase.Main)
@@ -123,10 +170,10 @@ namespace Snowrail.Map.Regions
             if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.RecordMatchesDecision(decision,nearby))GUILayout.Label(journey.LastRouteRecord,small);
             if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
                 if(GUILayout.Button(journey.Returning&&journey.RetreatDecision>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
-            GUILayout.Label("滚轮缩放 · WASD 浏览 · Home 跟车 · M 地区总览 · N 路况笔记",small);
+            GUILayout.Label("左键拖图 · 滚轮缩放 · Home 跟车 · M 总览 · N 路况",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（参考站间约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
-            GUILayout.EndVertical();GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
+            GUILayout.EndVertical();if(Event.current.type==EventType.Repaint){var bounds=GUILayoutUtility.GetLastRect();controlsBounds=new Rect(bounds.x+12,bounds.y+12,bounds.width,bounds.height);}GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
             DrawDriving();routeCard.Draw(journey,panel,label,button,small);
         }
         void DrawDriving(){

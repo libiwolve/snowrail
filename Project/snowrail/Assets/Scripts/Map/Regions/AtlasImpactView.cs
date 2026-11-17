@@ -4,9 +4,10 @@ namespace Snowrail.Map.Regions
 {
     public static class AtlasImpactView
     {
-        public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,int region,RegionAtlasField field,Transform root){
+        public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,int region,RegionAtlasField field,Transform parent){
             if(plan.impacts==null)return;
             foreach(var s in plan.impacts){if(s.regionIndex!=region)continue;
+                var root=new GameObject("核坑军址 ["+s.id+"]").transform;root.SetParent(parent,false);
                 var concrete=new AtlasMesh();var iron=new AtlasMesh();var snow=new AtlasMesh();
                 var origin=s.basePosition;origin.y=field.HeightAt(origin);var q=Quaternion.Euler(0,s.yaw,0);
                 if(profile.impact.siloExterior){

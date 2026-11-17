@@ -76,7 +76,7 @@ namespace Snowrail.Map.Regions
             AtlasIceFishView.Build(plan,profile,data.index,root);yield return null;
             var rocks=AtlasRockLayersView.BuildIncremental(plan,profile,data,field,root);while(rocks.MoveNext())yield return rocks.Current;
             AtlasShoreAccessView.Build(plan,profile,data,field,root);yield return null;
-            AtlasLogHaulView.BuildRegion(plan,profile,data,root);yield return null;
+            var haul=AtlasLogHaulView.BuildRegionIncremental(plan,profile,data,root);while(haul.MoveNext())yield return haul.Current;
             Rails(plan,profile,data.index,root,field);yield return null;
             RouteRemains(plan,profile,data.index,root,field);yield return null;
             Sites(plan,profile,data.index,root);yield return null;

@@ -29,6 +29,7 @@ namespace Snowrail.Map.Regions
         }
         public float NormalSpeed=>ReferenceDistance/world.profile.typicalStopSeconds;
         float saveAt;
+        TrainRailSpline scannedTrack;float nextScan,safeUntil;int visualRevision=-1,scannedRegion=-1;bool brakingForRegion;
         const float ChoiceLockDistance=8;
         float[] decisionArcs;
         public AtlasNetworkRoute NetworkRoute{get;private set;}
@@ -196,13 +197,31 @@ namespace Snowrail.Map.Regions
                 if(NetworkMode){if(NetworkRoute.end==AtlasNetworkEnd.Obstruction&&!world.Memory.knownNetworkEdges.Contains(NetworkRoute.blockedEdgeId)){world.Memory.knownNetworkEdges.Add(NetworkRoute.blockedEdgeId);world.Save();}}
                 else{int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
             }
-            world.Observe(cars[0].position);var ahead=Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Speed()*2)));
-            world.Prioritize(Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Speed()*30))));
-            WaitingForRegion=!world.ReadyAt(ahead)||!world.ReadyAt(cars[0].position)||world.Failure!=null;
-            // Keep the existing mover ticking during a manual stop so it can brake to zero.
-            // Missing terrain is a separate safety hold, never a user driving command.
-            Convoy.speed=Paused?0:Speed();Convoy.enabled=!WaitingForRegion;Remember();
+            world.Observe(cars[0].position);float speed=Speed();
+            float margin=world.profile.regionStopMarginCells*Mathf.Sqrt(3)*world.Plan.hexRadius;
+            // Allow room for the mover's largest possible integration step on a slow frame.
+            float guard=Convoy.CurrentSpeed*.64f,stop=guard+margin+Convoy.CurrentSpeed*Convoy.CurrentSpeed/(2*Mathf.Max(.01f,braking));
+            ScanAhead(Mathf.Max(world.profile.entryDistance,Mathf.Max(speed*world.profile.regionLeadSeconds,stop+margin)));
+            float left=safeUntil-Convoy.Progress-margin;
+            bool unsafeStep=world.Failure!=null||!world.ReadyAt(cars[0].position)||safeUntil-Convoy.Progress<=guard+.05f;
+            if(left>margin)brakingForRegion=false;else if(left<=Mathf.Max(.15f,guard))brakingForRegion=true;
+            WaitingForRegion=unsafeStep||brakingForRegion&&Convoy.CurrentSpeed<=.001f;
+            // While there is safe track left, use the normal mover to slow down. Never write a new user command.
+            float cap=Mathf.Sqrt(2*Mathf.Max(.01f,braking)*Mathf.Max(0,left-guard));
+            Convoy.speed=Paused||brakingForRegion?0:Mathf.Min(speed,cap);Convoy.enabled=!unsafeStep;Remember();
             if(Time.unscaledTime>=saveAt){world.Save();saveAt=Time.unscaledTime+10;}
+        }
+        void ScanAhead(float horizon){
+            var track=Convoy.Spline;
+            if(track==scannedTrack&&Time.unscaledTime<nextScan&&scannedRegion==world.CurrentRegion&&visualRevision==world.VisualRevision)return;
+            scannedTrack=track;scannedRegion=world.CurrentRegion;visualRevision=world.VisualRevision;nextScan=Time.unscaledTime+.2f;
+            float last=Convoy.Progress,end=Mathf.Min(RouteLength,last+horizon),step=Mathf.Max(.4f,world.Plan.hexRadius*.75f);
+            safeUntil=float.PositiveInfinity;Vector3 p=track.PositionAt(last);
+            for(float at=last;;at=Mathf.Min(end,at+step)){
+                p=track.PositionAt(at);if(!world.ReadyAt(p)){safeUntil=last;break;}
+                last=at;if(at>=end)break;
+            }
+            world.Prioritize(p);
         }
         public void Remember(){if(!Convoy)return;world.Memory.hasJourney=true;world.Memory.progress=Convoy.Progress;}
         void OnDisable(){if(world&&world.Memory!=null){Remember();world.Save();}}

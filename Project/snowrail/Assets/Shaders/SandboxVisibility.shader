@@ -3,7 +3,8 @@ Shader "Snowrail/SandboxVisibility" {
  HLSLINCLUDE
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
- float4 _Train,_Haze,_WorldRect,_Cloud;float4 _Eye,_HexGrid,_Air;float _MistTime;float _Floor,_Core,_ShowTable,_Window; TEXTURE2D(_KnownCells); SAMPLER(sampler_KnownCells);float4x4 _InverseViewProjection;
+ TEXTURE2D(_Ridge);SAMPLER(sampler_Ridge);
+ float4 _Train,_Haze,_WorldRect,_Cloud;float4 _Eye,_HexGrid,_Air;float _MistTime,_WeatherFog;float _Floor,_Core,_ShowTable,_Window; TEXTURE2D(_KnownCells); SAMPLER(sampler_KnownCells);float4x4 _InverseViewProjection;
  struct V {float4 vertex:POSITION;};struct O {float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;};
  O Vert(V v){O o;o.vertex=float4(v.vertex.xy,.5,1);o.uv=v.vertex.xy*.5+.5;
  #if UNITY_UV_STARTS_AT_TOP
@@ -49,7 +50,7 @@ Shader "Snowrail/SandboxVisibility" {
   #else
    bool empty=depth>.999999;
   #endif
-  float3 tint=airColor();
+  float3 tint=_WeatherFog>0.5||_Window>0.5?airColor():_Haze.rgb;
   if(_Window>.5){
    float3 ray=normalize(ComputeWorldSpacePosition(uv,.5,_InverseViewProjection)-_Eye.xyz);
    // A pale horizon merges with the distant terrain; the upper sky keeps the cold blue.
@@ -61,6 +62,10 @@ Shader "Snowrail/SandboxVisibility" {
   // Table, instruments and room remain readable when zooming out.
   if(_ShowTable>.5&&(p.y<_Floor-.1||any(p.xz<_WorldRect.xy)||any(p.xz>_WorldRect.zw)))discard;
   float d=distance(p.xz,_Window>.5?_Eye.xz:_Train.xz)/max(.01,_Train.w);
+  if(_Window<.5&&_WeatherFog<.5){
+   // Discovery cover only: no distance tint, clouds or haze over revealed terrain.
+   return half4(tint,(1-knownAt(p.xz))*smoothstep(_Core,1,d));
+  }
   // Smooth world-space wisps. Drift affects thin air only, never the knowledge mask.
   float2 drift=p.xz/max(.1,_Cloud.y)+float2(_MistTime*_Cloud.z,_MistTime*_Cloud.z*.37);
   float wisp=smoothstep(.32,.78,noise(drift)*.65+noise(drift*2.13)*.35);
@@ -85,6 +90,56 @@ Shader "Snowrail/SandboxVisibility" {
    tint*=1+(wisp-.5)*.07*(1-ink);
   }
   return half4(tint,saturate(fog));
+ }
+ ENDHLSL
+ }
+ // Independent of discovery cover and fog: world-space moving shadows, plus clouds in the window sky.
+ Pass {Cull Off ZWrite Off ZTest Always Blend SrcAlpha OneMinusSrcAlpha
+ HLSLPROGRAM
+ #pragma vertex Vert
+ #pragma fragment Clouds
+ #pragma target 3.5
+ float _ShadowFactor;
+ half4 Clouds(O i):SV_Target {
+  float depth=SampleSceneDepth(i.uv);
+  #if UNITY_REVERSED_Z
+   bool sky=depth<.000001;
+  #else
+   bool sky=depth>.999999;depth=lerp(UNITY_NEAR_CLIP_VALUE,1,depth);
+  #endif
+  float3 p=ComputeWorldSpacePosition(i.uv,depth,_InverseViewProjection);
+  if(sky){
+   discard;
+  }else{
+   if(any(p.xz<_WorldRect.xy)||any(p.xz>_WorldRect.zw)||p.y<_Floor-.1)discard;
+   if(_Window>.5&&distance(p,_Eye.xyz)<1.2)discard;
+  }
+  float2 uv=p.xz/max(.1,_Cloud.y)-float2(_MistTime*_Cloud.z*.12,_MistTime*_Cloud.z*.045);
+  float cloud=noise(uv)*.6+noise(uv*2.07)*.3+noise(uv*4.13)*.1;
+  float amount=smoothstep(.35,.72,cloud)*_Cloud.x;
+  return half4(.07,.10,.15,amount*5*_ShadowFactor);
+ }
+ ENDHLSL
+ }
+ // Sky is drawn at the actual far depth. Opaque geometry, including leaves that wrote depth,
+ // must win even if a copied depth texture is flipped or lacks an alpha-tested silhouette.
+ Pass {Cull Off ZWrite Off ZTest LEqual Blend SrcAlpha OneMinusSrcAlpha
+ HLSLPROGRAM
+ #pragma vertex FarVert
+ #pragma fragment Sky
+ #pragma target 3.5
+ O FarVert(V v){O o=Vert(v);o.vertex.z=UNITY_RAW_FAR_CLIP_VALUE;return o;}
+ half4 Sky(O i):SV_Target {
+  float3 ray=normalize(ComputeWorldSpacePosition(i.uv,.5,_InverseViewProjection)-_Eye.xyz);
+  float bearing=atan2(ray.x,ray.z)/6.2831853+.5/96;
+  float2 ridge=SAMPLE_TEXTURE2D_LOD(_Ridge,sampler_Ridge,float2(bearing,.5),0).rg*1.3-.3;
+  float slope=ray.y/max(.001,length(ray.xz));
+  float back=1-smoothstep(ridge.y-.008,ridge.y+.008,slope),front=1-smoothstep(ridge.x-.012,ridge.x+.012,slope);
+  float mask=max(front,back);float luminance=dot(_Haze.rgb,float3(.2126,.7152,.0722));
+  float3 ridgeColor=lerp(luminance.xxx,_Haze.rgb,.28)*lerp(1.65,1.25,front);
+  float2 uv=(_Eye.xz+ray.xz*(24/max(.04,ray.y)))/max(.1,_Cloud.y)-float2(_MistTime*_Cloud.z*.12,_MistTime*_Cloud.z*.045);
+  float cloud=smoothstep(.35,.72,noise(uv)*.6+noise(uv*2.07)*.3+noise(uv*4.13)*.1)*_Cloud.x*8*(1-mask);
+  float alpha=mask+cloud;return half4((ridgeColor*mask+_Haze.rgb*.48*cloud)/max(.001,alpha),saturate(alpha));
  }
  ENDHLSL
  }
