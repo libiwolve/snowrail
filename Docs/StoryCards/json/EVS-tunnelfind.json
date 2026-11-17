@@ -1,0 +1,521 @@
+{
+  "storyId": "EVS-tunnelfind",
+  "displayName": "隧道深处",
+  "entryModuleId": "NOD-tunnelfind",
+  "rollingWeight": {
+    "base": 0.5,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 0.8,
+      "Blizzard": 0.6
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "key": 0,
+    "trust": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-tunnelfind",
+      "kind": "node",
+      "label": "发现凿洞",
+      "card": "EVT-tunnelfind",
+      "exits": [
+        {
+          "to": "DMD-tunnelfind-enter"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelfind-enter",
+      "kind": "demand",
+      "label": "看一眼还是进去",
+      "tempCards": [
+        "ACT-check",
+        "ACT-enter",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-enter",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-tunnelfind-peek",
+          "label": "探头看",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "to": "NOD-tunnelfind-room1",
+          "label": "钻进去",
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-tunnelfind-room1",
+      "kind": "node",
+      "label": "工具间",
+      "exits": [
+        {
+          "to": "DMD-tunnelfind-room1"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelfind-room1",
+      "kind": "demand",
+      "label": "翻墙、拿工具还是往里",
+      "tempCards": [
+        "ACT-search",
+        "ACT-take",
+        "ACT-move"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-search",
+            "ACT-take",
+            "ACT-move"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-tunnelfind-room2",
+          "label": "翻墙上的木板",
+          "when": "slot0 == \"ACT-search\"",
+          "onTake": [
+            {
+              "set": "story.key",
+              "value": 1
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-tunnelfind-room2",
+          "label": "拿走工具",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "NOD-tunnelfind-room2",
+          "label": "直接往里走",
+          "when": "slot0 == \"ACT-move\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-tunnelfind-room2",
+      "kind": "node",
+      "label": "有人住过的房间",
+      "exits": [
+        {
+          "to": "DMD-tunnelfind-room2"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelfind-room2",
+      "kind": "demand",
+      "label": "喊、翻还是绕",
+      "tempCards": [
+        "ACT-call",
+        "ACT-steal",
+        "ACT-move"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-call",
+            "ACT-steal",
+            "ACT-move"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-tunnelfind-squatter",
+          "label": "喊一声",
+          "when": "slot0 == \"ACT-call\""
+        },
+        {
+          "to": "NOD-tunnelfind-hatch",
+          "label": "翻他的包",
+          "when": "slot0 == \"ACT-steal\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "NOD-tunnelfind-hatch",
+          "label": "绕过去",
+          "when": "slot0 == \"ACT-move\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-tunnelfind-squatter",
+      "kind": "node",
+      "label": "住在这里的人",
+      "onEnter": [
+        {
+          "set": "story.trust",
+          "value": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-tunnelfind-squatter"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelfind-squatter",
+      "kind": "demand",
+      "label": "谈、分食物还是拿礼物",
+      "tempCards": [
+        "ACT-talk",
+        "ACT-share",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-talk",
+            "ACT-share",
+            "ACT-take",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-tunnelfind-hatch",
+          "label": "说明来意",
+          "when": "slot0 == \"ACT-talk\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "to": "NOD-tunnelfind-hatch",
+          "label": "分他一点食物",
+          "when": "slot0 == \"ACT-share\" && \"ITM-canned-food\" in g.hand",
+          "onTake": [
+            {
+              "set": "story.key",
+              "value": 1
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "to": "STL-tunnelfind-gift",
+          "label": "收下他的东西离开",
+          "when": "slot0 == \"ACT-take\" && story.trust == 1"
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-tunnelfind-hatch",
+      "kind": "node",
+      "label": "铁门",
+      "exits": [
+        {
+          "to": "DMD-tunnelfind-hatch"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tunnelfind-hatch",
+      "kind": "demand",
+      "label": "钥匙、工具还是硬撬",
+      "tempCards": [
+        "ACT-open",
+        "ACT-pry",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-open",
+            "ACT-pry",
+            "ACT-back"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "工具（可选）",
+          "optional": true,
+          "acceptsKinds": [
+            "Item"
+          ],
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-tunnelfind-cache-rich",
+          "label": "用钥匙开",
+          "when": "slot0 == \"ACT-open\" && story.key == 1"
+        },
+        {
+          "to": "STL-tunnelfind-cache-rich",
+          "label": "用工具撬",
+          "when": "slot0 == \"ACT-pry\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-tunnelfind-cache",
+          "label": "硬撬 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-tunnelfind-collapse",
+          "label": "硬撬 · 支架塌",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -25
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelfind-peek",
+      "kind": "settlement",
+      "label": "洞口的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelfind-cache-rich",
+      "kind": "settlement",
+      "label": "铁门后的储藏间",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-medkit",
+            "ITM-fuel",
+            "ITM-map-fragment"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelfind-cache",
+      "kind": "settlement",
+      "label": "铁门边的杂物",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-cloth",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelfind-collapse",
+      "kind": "settlement",
+      "label": "支架塌了",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tunnelfind-gift",
+      "kind": "settlement",
+      "label": "他给的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-medkit",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

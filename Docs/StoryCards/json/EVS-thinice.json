@@ -1,0 +1,314 @@
+{
+  "storyId": "EVS-thinice",
+  "displayName": "薄冰",
+  "entryModuleId": "NOD-thinice",
+  "rollingWeight": {
+    "base": 0.8,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.5
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 0.5
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-thinice",
+      "kind": "node",
+      "label": "发现薄冰",
+      "card": "EVT-thinice",
+      "exits": [
+        {
+          "to": "DMD-thinice-cross"
+        }
+      ]
+    },
+    {
+      "id": "DMD-thinice-cross",
+      "kind": "demand",
+      "label": "怎么过水面",
+      "tempCards": [
+        "ACT-sneak",
+        "ACT-run",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-sneak",
+            "ACT-run",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索（可选）",
+          "optional": true,
+          "acceptsKinds": [
+            "Item"
+          ],
+          "acceptsCardIds": [
+            "ITM-rope"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-thinice-far",
+          "label": "匍匐 + 绳索",
+          "when": "slot0 == \"ACT-sneak\" && slot1 == \"ITM-rope\""
+        },
+        {
+          "to": "NOD-thinice-far",
+          "label": "匍匐",
+          "when": "slot0 == \"ACT-sneak\" && slot1 != \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            },
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-thinice-far",
+          "label": "快跑 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-run\""
+        },
+        {
+          "to": "STL-thinice-soaked",
+          "label": "快跑 · 落水",
+          "weight": 1,
+          "when": "slot0 == \"ACT-run\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -10
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "绕岸",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-thinice-far",
+      "kind": "node",
+      "label": "到了对岸",
+      "exits": [
+        {
+          "to": "DMD-thinice-hut"
+        }
+      ]
+    },
+    {
+      "id": "DMD-thinice-hut",
+      "kind": "demand",
+      "label": "木屋还是冰洞",
+      "tempCards": [
+        "ACT-chip",
+        "ACT-search",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-chip",
+            "ACT-search",
+            "ACT-take",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-thinice-hole",
+          "label": "凿冰洞 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-chip\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "STL-thinice-soaked",
+          "label": "凿冰洞 · 落水",
+          "weight": 1,
+          "when": "slot0 == \"ACT-chip\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -10
+            }
+          ]
+        },
+        {
+          "to": "STL-thinice-hut",
+          "label": "搜木屋",
+          "when": "slot0 == \"ACT-search\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "to": "STL-thinice-cache",
+          "label": "只拿岸边的",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-thinice-cache",
+      "kind": "settlement",
+      "label": "岸边的旧渔具",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-rope",
+            "ITM-fuel"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-thinice-hole",
+      "kind": "settlement",
+      "label": "冰洞里的鱼",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-canned-food",
+            "ITM-rope",
+            "ITM-fuel"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-thinice-hut",
+      "kind": "settlement",
+      "label": "木屋里的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-cloth",
+            "ITM-firewood",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-thinice-soaked",
+      "kind": "settlement",
+      "label": "落水",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+{
+  "storyId": "EVS-bunkerdoor",
+  "displayName": "避难所入口",
+  "entryModuleId": "NOD-bunkerdoor",
+  "rollingWeight": {
+    "base": 0.3,
+    "times": {
+      "Day": 1.0,
+      "Night": 0.9
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 0.9,
+      "Blizzard": 0.5
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "power": 0,
+    "trust": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-bunkerdoor",
+      "kind": "node",
+      "label": "发现入口",
+      "card": "EVT-bunkerdoor",
+      "exits": [
+        {
+          "to": "DMD-bunkerdoor-open"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bunkerdoor-open",
+      "kind": "demand",
+      "label": "转、撬还是走",
+      "tempCards": [
+        "ACT-turn",
+        "ACT-pry",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-turn",
+            "ACT-pry",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-bunkerdoor-foyer",
+          "label": "转开转盘",
+          "when": "slot0 == \"ACT-turn\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "NOD-bunkerdoor-foyer",
+          "label": "撬门 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "STL-bunkerdoor-broken",
+          "label": "撬门 · 撬断",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bunkerdoor-foyer",
+      "kind": "node",
+      "label": "门厅",
+      "exits": [
+        {
+          "to": "DMD-bunkerdoor-foyer"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bunkerdoor-foyer",
+      "kind": "demand",
+      "label": "搜、去发电机还是往里",
+      "tempCards": [
+        "ACT-search",
+        "ACT-enter",
+        "ACT-move"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-search",
+            "ACT-enter",
+            "ACT-move"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-bunkerdoor-supplies",
+          "label": "搜门厅",
+          "when": "slot0 == \"ACT-search\""
+        },
+        {
+          "to": "NOD-bunkerdoor-generator",
+          "label": "去发电机房",
+          "when": "slot0 == \"ACT-enter\""
+        },
+        {
+          "to": "NOD-bunkerdoor-dorm",
+          "label": "往里走",
+          "when": "slot0 == \"ACT-move\"",
+          "onTake": [
+            {
+              "set": "story.power",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bunkerdoor-generator",
+      "kind": "node",
+      "label": "发电机房",
+      "exits": [
+        {
+          "to": "DMD-bunkerdoor-generator"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bunkerdoor-generator",
+      "kind": "demand",
+      "label": "加油、手摇还是不修",
+      "tempCards": [
+        "ACT-refuel",
+        "ACT-crank",
+        "ACT-move"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-refuel",
+            "ACT-crank",
+            "ACT-move"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-bunkerdoor-dorm",
+          "label": "加油启动",
+          "when": "slot0 == \"ACT-refuel\" && \"ITM-fuel\" in g.hand",
+          "onTake": [
+            {
+              "set": "story.power",
+              "value": 1
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-bunkerdoor-dorm",
+          "label": "手摇启动",
+          "when": "slot0 == \"ACT-crank\"",
+          "onTake": [
+            {
+              "set": "story.power",
+              "value": 1
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -12
+            }
+          ]
+        },
+        {
+          "to": "NOD-bunkerdoor-dorm",
+          "label": "不修了",
+          "when": "slot0 == \"ACT-move\"",
+          "onTake": [
+            {
+              "set": "story.power",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bunkerdoor-dorm",
+      "kind": "node",
+      "label": "宿舍",
+      "exits": [
+        {
+          "to": "DMD-bunkerdoor-dorm"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bunkerdoor-dorm",
+      "kind": "demand",
+      "label": "谈、拿还是走",
+      "tempCards": [
+        "ACT-talk",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-talk",
+            "ACT-take",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-bunkerdoor-armory",
+          "label": "和里面的人说话",
+          "when": "slot0 == \"ACT-talk\"",
+          "onTake": [
+            {
+              "set": "story.trust",
+              "value": 1
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "to": "NOD-bunkerdoor-armory",
+          "label": "拿走桌上的东西",
+          "when": "slot0 == \"ACT-take\"",
+          "onTake": [
+            {
+              "set": "story.trust",
+              "value": 0
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bunkerdoor-armory",
+      "kind": "node",
+      "label": "铁门",
+      "exits": [
+        {
+          "to": "DMD-bunkerdoor-armory"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bunkerdoor-armory",
+      "kind": "demand",
+      "label": "密码、硬撬还是摸黑",
+      "tempCards": [
+        "ACT-open",
+        "ACT-pry",
+        "ACT-enter",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-open",
+            "ACT-pry",
+            "ACT-enter",
+            "ACT-back"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-bunkerdoor-armory-rich",
+          "label": "用密码开",
+          "when": "slot0 == \"ACT-open\" && story.power == 1 && story.trust == 1"
+        },
+        {
+          "to": "STL-bunkerdoor-armory-pry",
+          "label": "有电硬撬 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && story.power == 1 && story.trust == 0"
+        },
+        {
+          "to": "STL-bunkerdoor-armory-trap",
+          "label": "有电硬撬 · 绊索",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && story.power == 1 && story.trust == 0",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            }
+          ]
+        },
+        {
+          "to": "STL-bunkerdoor-armory-dark",
+          "label": "摸黑进去",
+          "when": "slot0 == \"ACT-enter\" && story.power == 0",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-bunkerdoor-supplies",
+      "kind": "settlement",
+      "label": "门厅物资",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-medkit",
+            "ITM-fuel"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bunkerdoor-broken",
+      "kind": "settlement",
+      "label": "转盘撬断",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bunkerdoor-armory-rich",
+      "kind": "settlement",
+      "label": "铁门后的储藏室",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-medkit",
+            "ITM-toolkit",
+            "ITM-fuel",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bunkerdoor-armory-pry",
+      "kind": "settlement",
+      "label": "撬开的铁门",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-fuel",
+            "ITM-toolkit"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        },
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bunkerdoor-armory-dark",
+      "kind": "settlement",
+      "label": "摸黑拿到的",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bunkerdoor-armory-trap",
+      "kind": "settlement",
+      "label": "门后的绊索",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}
