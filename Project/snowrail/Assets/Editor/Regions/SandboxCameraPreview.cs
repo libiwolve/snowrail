@@ -32,11 +32,12 @@ namespace Snowrail.ArtTools.Regions {
    var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneInstaller.Cache);if(!prefab)return;
    rig=new GameObject("沙盘相机预览（仅编辑器）"){hideFlags=HideFlags.DontSave};
    var content=Object.Instantiate(prefab,rig.transform,false);content.name="本机地图";
-   // The preview draws manually and must never run a second journey, atmosphere or audio listener.
+   // Cameras also feed Game in edit mode; gameplay scripts and audio stay disabled.
    foreach(var script in content.GetComponentsInChildren<MonoBehaviour>(true))if(script)script.enabled=false;
    foreach(var listener in content.GetComponentsInChildren<AudioListener>(true))listener.enabled=false;
    view=content.GetComponentInChildren<RegionAtlasView>();journey=view.journey;
-   view.mapCamera.enabled=false;view.windowCamera.enabled=false;
+   view.mapCamera.enabled=true;view.windowCamera.enabled=true;
+   view.mapCamera.targetDisplay=0;view.windowCamera.targetDisplay=0;
    // A designer can select either camera directly in the hierarchy, without expanding the map.
    view.mapCamera.transform.SetParent(rig.transform,true);view.windowCamera.transform.SetParent(rig.transform,true);
    view.mapCamera.name="预览 · 沙盘相机";view.windowCamera.name="预览 · 车窗相机";
@@ -71,11 +72,12 @@ namespace Snowrail.ArtTools.Regions {
    mapFog.SetWeather(center,radius,haze,floor,rate,0,time);windowFog.SetWeather(center,radius,haze,floor,rate,0,time);
   }
   static void Tick(){
-   if(!Available||!SessionState.GetBool(Key,true)){if(rig)Clear();return;}
+   if(!Available){if(rig)Clear();return;}
    if(EditorApplication.timeSinceStartup<next)return;next=EditorApplication.timeSinceStartup+.12;
-   try{Ensure();if(!rig)return;var sv=SceneView.lastActiveSceneView;if(!sv||(!sv.hasFocus&&EditorWindow.focusedWindow!=null))return;
-    // Rendering only the chosen camera keeps the Scene tab usable; a hidden tab needs no animation.
-    RenderSelected();sv.Repaint();
+   try{Ensure();if(!rig)return;var sv=SceneView.lastActiveSceneView;var focused=EditorWindow.focusedWindow;
+    bool game=focused&&focused.GetType().Name=="GameView";
+    if(game){UpdateView();EditorApplication.QueuePlayerLoopUpdate();focused.Repaint();}
+    else if(sv&&(sv.hasFocus||focused==null)){if(SessionState.GetBool(Key,true))RenderSelected();else UpdateView();sv.Repaint();}
    }catch(Exception e){Clear();SessionState.SetBool(Key,false);Debug.LogException(e);}
   }
   static void RenderSelected(){
