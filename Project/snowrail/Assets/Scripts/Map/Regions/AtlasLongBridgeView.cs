@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using Snowrail.Train;
 
@@ -11,9 +12,13 @@ namespace Snowrail.Map.Regions
 
         public static List<Span> FindSpans(RegionAtlasPlan plan,RegionAtlasField field,TrainRailSpline spline,float minimum)
         {
+            var result=new List<Span>();var task=FindSpansIncremental(plan,field,spline,minimum,result);while(task.MoveNext()){}return result;
+        }
+        public static IEnumerator FindSpansIncremental(RegionAtlasPlan plan,RegionAtlasField field,TrainRailSpline spline,float minimum,List<Span> spans){
             const float step=.5f;
-            var spans=new List<Span>();float start=-1;
+            float start=-1;var timer=System.Diagnostics.Stopwatch.StartNew();
             for(float arc=0;arc<spline.Length+step;arc+=step){
+                if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 float at=Mathf.Min(arc,spline.Length);spline.Sample(at,out var p,out _);
                 bool wet=arc<spline.Length&&AtlasBridgeView.WaterAt(plan,field,p,out _);
                 if(wet&&start<0)start=at;
@@ -23,7 +28,6 @@ namespace Snowrail.Map.Regions
                     start=-1;
                 }
             }
-            return spans;
         }
 
         public static void Build(RegionAtlasPlan plan,AtlasBridgeProfile cfg,int region,TrainRailSpline spline,List<Span> spans,AtlasMesh steel)

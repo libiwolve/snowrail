@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 namespace Snowrail.Map.Regions
 {
@@ -7,9 +8,14 @@ namespace Snowrail.Map.Regions
     public static class AtlasRockLayersView
     {
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,RegionAtlasField field,Transform root){
-            var cfg=p.rockLayers;if(!cfg||!cfg.enabledLayer)return;
+            var task=BuildIncremental(plan,p,data,field,root);while(task.MoveNext()){}
+        }
+        public static IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,RegionAtlasField field,Transform root){
+            var cfg=p.rockLayers;if(!cfg||!cfg.enabledLayer)yield break;
+            var timer=System.Diagnostics.Stopwatch.StartNew();
             var dark=new AtlasMesh();var light=new AtlasMesh();float r=plan.hexRadius;
             foreach(var c in data.cells){
+                if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 if(c.water||c.sanctuaryRidge||c.sanctuaryRoad||!string.IsNullOrEmpty(c.siteId)||!string.IsNullOrEmpty(c.traceId)||
                     !string.IsNullOrEmpty(c.impactId)||!string.IsNullOrEmpty(c.reportId)||!string.IsNullOrEmpty(c.routeDamageId)||
                     !string.IsNullOrEmpty(c.sanctuaryId))continue;

@@ -22,6 +22,8 @@ namespace Snowrail.ArtTools.Regions
         public const string Local=NetworkExpeditionSource.Local;
         const string Output="../../美术/地区远征-统一网络";
         [MenuItem("Snowrail/沙盘/打开当前沙盘")]
+        public static void OpenFormal(){if(!MayChangeScene())return;SandboxSceneInstaller.Open();}
+        // Saved authoring content; callers intentionally work on the local geography source.
         public static void Open(){
             if(!MayChangeScene())return;
             var profile=Profile();
@@ -45,7 +47,8 @@ namespace Snowrail.ArtTools.Regions
             EditorSceneManager.OpenScene(scene);
         }
         [MenuItem("Snowrail/沙盘/重新生成")]
-        public static void Build(){if(MayChangeScene())Generate(Profile());}
+        public static void Build(){if(MayChangeScene())Generate(Profile(),SandboxSceneInstaller.Install);}
+        public static void GenerateForEntry(Action finished)=>Generate(Profile(),finished);
         static bool MayChangeScene(){
             if(Application.isPlaying)throw new InvalidOperationException("请先退出运行。");
             return Application.isBatchMode||EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
@@ -56,10 +59,10 @@ namespace Snowrail.ArtTools.Regions
                 throw new InvalidOperationException("缺少当前统一网络沙盘配方，请同步完整源码资产。");
             profile.Validate();return profile;
         }
-        static void Generate(RegionAtlasProfile profile){
+        static void Generate(RegionAtlasProfile profile,Action finished=null){
             using(var lease=new PcgGenerationAssetLease(profile))RegionAtlasScene.BuildRetained(profile,Local,Output,()=>{
                 var world=Object.FindObjectOfType<RegionAtlasWorld>();
-                Debug.Log("CURRENT_SANDBOX_SAVED "+world.document.name+" scene="+EditorSceneManager.GetActiveScene().path);
+                Debug.Log("CURRENT_SANDBOX_SAVED "+world.document.name+" scene="+EditorSceneManager.GetActiveScene().path);finished?.Invoke();
             });
         }
         public static void CheckEntry(){

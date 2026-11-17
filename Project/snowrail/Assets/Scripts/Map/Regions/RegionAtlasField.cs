@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace Snowrail.Map.Regions
     {
         readonly RegionAtlasPlan plan;readonly RegionAtlasProfile profile;
         readonly Vector3[][] coarse;
+        readonly Dictionary<Vector2Int,List<(Vector3 a,Vector3 b)>> localRails=new Dictionary<Vector2Int,List<(Vector3,Vector3)>>();
         readonly AtlasStationShoulders shoulders;
         readonly AtlasRailEarthworks earthworks;
         readonly AtlasSettlementFringe fringe;
@@ -26,9 +28,17 @@ namespace Snowrail.Map.Regions
         }
         public AtlasRegionData Generate(int index)
         {
+            AtlasRegionData result=null;var task=GenerateIncremental(index,d=>result=d);
+            while(task.MoveNext()){}return result;
+        }
+        public IEnumerator GenerateIncremental(int index,Action<AtlasRegionData> completed){
             var data=new AtlasRegionData{worldId=plan.worldId,regionId=plan.regions[index].id,index=index,version=plan.version,cells=new RegionCell[plan.cellColumns*plan.cellRows]};
-            for(int row=0;row<plan.cellRows;row++)for(int col=0;col<plan.cellColumns;col++)data.cells[row*plan.cellColumns+col]=Sample(index,col,row);
-            return data;
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            for(int i=0;i<data.cells.Length;i++){
+                data.cells[i]=Sample(index,i%plan.cellColumns,i/plan.cellColumns);
+                if((i&31)==31&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
+            }
+            completed(data); // Never expose a partially generated region to event / exploration readers.
         }
         public RegionCell Sample(int index,int col,int row)
         {
@@ -139,8 +149,18 @@ namespace Snowrail.Map.Regions
         {
             height=0;
             float best=float.MaxValue;p.y=0;
-            foreach(var line in coarse)for(int i=1;i<line.Length;i++){
-                var a=line[i-1];var b=line[i];float ay=a.y,by=b.y;a.y=b.y=0;
+            var key=new Vector2Int(Mathf.FloorToInt(p.x/plan.Width),Mathf.FloorToInt(p.z/plan.Depth));
+            if(!localRails.TryGetValue(key,out var segments)){
+                segments=new List<(Vector3,Vector3)>();float x=key.x*plan.Width,z=key.y*plan.Depth;
+                foreach(var line in coarse)for(int i=1;i<line.Length;i++){
+                    var a=line[i-1];var b=line[i];
+                    if(Mathf.Max(a.x,b.x)+35<x||Mathf.Min(a.x,b.x)-35>x+plan.Width||Mathf.Max(a.z,b.z)+35<z||Mathf.Min(a.z,b.z)-35>z+plan.Depth)continue;
+                    segments.Add((a,b));
+                }
+                localRails.Add(key,segments);
+            }
+            foreach(var segment in segments){
+                var a=segment.a;var b=segment.b;float ay=a.y,by=b.y;a.y=b.y=0;
                 // Cheap segment bounds prevent far-away countries affecting the current region's sample cost.
                 if(p.x<Mathf.Min(a.x,b.x)-35||p.x>Mathf.Max(a.x,b.x)+35||p.z<Mathf.Min(a.z,b.z)-35||p.z>Mathf.Max(a.z,b.z)+35)continue;
                 var ab=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,ab)/Mathf.Max(.0001f,ab.sqrMagnitude));float d=(p-a-t*ab).sqrMagnitude;if(d<best){best=d;height=Mathf.Lerp(ay,by,t);}
