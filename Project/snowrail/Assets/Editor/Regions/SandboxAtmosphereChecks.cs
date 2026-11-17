@@ -23,7 +23,7 @@ namespace Snowrail.ArtTools.Regions {
     if(stage==0){if(++frames<12)return;journey=Object.FindObjectOfType<RegionAtlasJourney>();view=Object.FindObjectOfType<RegionAtlasView>();weather=Object.FindObjectOfType<SandboxAtmosphere>();if(!journey||!journey.Convoy||!weather)return;
      Require(SceneManager.GetActiveScene().name=="SandboxMap"&&GameManager.Instance.State.CurrentScene==GameSceneId.MainMap,"正式场景身份错误");
      Require(journey.IsStationary&&journey.Paused&&!journey.world.persist,"起点待命或存档隔离失败");
-     managerId=GameManager.Instance.GetInstanceID();GameManager.Instance.TimeFlowing=false;Hour(13);GameManager.Instance.SetWeather(WeatherType.LightSnow);weather.Refresh(true);radius=weather.VisibilityRadius;
+     managerId=GameManager.Instance.GetInstanceID();GameManager.Instance.SetAuto(false,"SandboxAtmosphereChecks");Hour(13);GameManager.Instance.SetWeather(WeatherType.LightSnow);weather.Refresh(true);radius=weather.VisibilityRadius;
      Require(Mathf.Abs(radius-Mathf.Sqrt(3)*journey.world.Plan.hexRadius*2)<.001f,"两格视距错误");view.nearSize=5;stage=1;frames=0;return;
     }
     if(stage==1&&++frames>8){CaptureComposite();Require(Object.FindObjectsOfType<AudioListener>().Length==1,"沙盘听音位置重复或缺失");Capture("day-map",view.mapCamera);Capture("day-window",view.windowCamera);known=journey.world.Memory.knownCells.Count;Require(known>0&&known<100,"把整区当作已知或未揭示附近格");GameManager.Instance.SetWeather(WeatherType.Blizzard);weather.Refresh(true);Require(weather.VisibilityRadius<radius*.6f,"暴雪未缩短视距");Require(journey.world.Memory.knownCells.Count>=known,"天气删除已知信息");Hour(22);weather.Refresh(true);stage=2;frames=0;return;}
@@ -39,7 +39,7 @@ namespace Snowrail.ArtTools.Regions {
     if(stage==8&&SceneManager.GetActiveScene().name=="SandboxMap"&&GameManager.Instance.State.CurrentScene==GameSceneId.MainMap){journey=Object.FindObjectOfType<RegionAtlasJourney>();if(!journey||!journey.Convoy)return;Require(GameManager.Instance.GetInstanceID()==managerId,"场景往返重建了全局状态");Require(Mathf.Abs(journey.Convoy.Progress-progress)<.01f,"场景往返丢失旅程");Require(journey.world.Memory.knownCells.Count>=known,"场景往返丢失已知格");Require(journey.IsStationary,"返回后未安全停稳");File.WriteAllText(Output+"/checks.txt","PASS: formal SandboxMap/MainMap; stationary fresh start; two-cell weather radius; blizzard contracts; knowledge persists; bounded snow; near/table zoom; brake inertia; new-region streaming; Core Interior/MainMap roundtrip preserves GameManager, progress and knowledge.\n"+File.ReadAllText(Output+"/streaming.txt"));Debug.Log("SANDBOX_ATMOSPHERE_PASS");Finish(0);}
    }catch(Exception e){Debug.LogException(e);Finish(1);}
   }
-  static void Hour(float hour){float delta=(hour-GameManager.Instance.State.World.HourOfDay+24)%24;GameManager.Instance.TickTime(delta*60+.01f);}
+  static void Hour(float hour){float delta=(hour-GameManager.Instance.State.World.HourOfDay+24)%24;GameManager.Instance.AdvanceMinutes(Mathf.CeilToInt(delta*60f));}
   static void CaptureComposite(){
    var rt=new RenderTexture(1280,720,24);var image=new Texture2D(1280,720,TextureFormat.RGB24,false);var previous=RenderTexture.active;var mapTarget=view.mapCamera.targetTexture;var windowTarget=view.windowCamera.targetTexture;
    try{view.mapCamera.targetTexture=rt;view.windowCamera.targetTexture=rt;view.mapCamera.Render();view.windowCamera.Render();RenderTexture.active=rt;image.ReadPixels(new Rect(0,0,1280,720),0,0);image.Apply();File.WriteAllBytes(Output+"/dual-view.png",image.EncodeToPNG());}
