@@ -279,15 +279,25 @@ namespace Snowrail.Player
             // 讓旅程（路線記錄、窗景取點）也認這幾節車
             journey.cars = cars;
 
-            // 車廂間的過道（我們 prefab 自帶的 TrainGangways，但它的 links 是空的 → 之前不會生成）
+            // 車廂間的過道（我們 prefab 自帶的 TrainGangways，但它的 links / collars 都是空的）
             TrainGangways gangways = instance.GetComponentInChildren<TrainGangways>(true);
             if (gangways != null)
             {
+                int seams = Mathf.Max(0, cars.Length - 1);
+
                 if (gangways.links == null || gangways.links.Length == 0)
                 {
-                    gangways.links = MakeGangwayLinks(instance.transform, Mathf.Max(0, cars.Length - 1));
-                    Debug.Log("[橋接] prefab 的 TrainGangways.links 是空的 → 已在執行期建立 " + gangways.links.Length + " 段過道");
+                    gangways.links = MakeGangwayLinks(instance.transform, seams);
+                    Debug.Log("[橋接] prefab 的 TrainGangways.links 是空的 → 已在執行期建立 " + gangways.links.Length + " 段過道主體（你的 prefab）");
                 }
+
+                // ★ 橡膠套：舊版是「1 根主體 + 2 個程序生成的套」，套子需要有 MeshFilter 才會被建出來
+                if (gangways.collars == null || gangways.collars.Length < seams * 2)
+                {
+                    gangways.collars = MakeSleeveCollars(instance.transform, seams * 2);
+                    Debug.Log("[橋接] 已在執行期建立 " + gangways.collars.Length + " 個橡膠套（每條縫 2 個）");
+                }
+                gangways.collarSleeves = true;
 
                 gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
 
@@ -483,6 +493,27 @@ namespace Snowrail.Player
         /// 執行期建立過道本體（prefab 的 TrainGangways.links 是空的）。
         /// `TrainGangways.Place()` 會自己擺位、並把 Z 縮放到剛好跨過車縫，所以這裡只要給 1 公尺的方塊。
         /// </summary>
+        /// <summary>
+        /// 執行期建立「橡膠套」的空殼：只要 MeshFilter（`TrainGangways.BuildSleeve` 會自己生成網格）
+        /// 加上 MeshRenderer（材質由它自己配）。每條接縫 2 個（車尾端、車頭端）。
+        /// </summary>
+        static Transform[] MakeSleeveCollars(Transform parent, int count)
+        {
+            int n = Mathf.Max(0, count);
+            var list = new Transform[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                var go = new GameObject("GangwaySleeve " + i + "（執行期橡膠套）");
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>();
+                go.AddComponent<MeshRenderer>();
+                list[i] = go.transform;
+            }
+
+            return list;
+        }
+
         static Transform[] MakeGangwayLinks(Transform parent, int count)
         {
             int n = Mathf.Max(0, count);
