@@ -82,6 +82,15 @@ namespace Snowrail.Player
         /// <summary>這次用的生成點（沒找到 = null）。</summary>
         public Transform SpawnPoint { get; private set; }
 
+        /// <summary>
+        /// 直接指定生成點，跳過「找 [列车] 底下的 spawn player point」。
+        /// 給執行期才長出列車的場景用（沙盤的列車是沙盤內容 prefab 生成的，沒有 [列车] 可以找）。
+        /// </summary>
+        public void SetSpawnPoint(Transform spawnPoint)
+        {
+            SpawnPoint = spawnPoint;
+        }
+
         /// <summary>生成成功後觸發（參數 = 實例）。</summary>
         public event System.Action<GameObject> PlayerSpawned;
 

@@ -47,6 +47,15 @@ namespace Snowrail.Gameplay
 
             CameraModeSwitcher.EnsureInScene();
 
+            // ★ 新沙盤（main 的版本）整個世界是執行期生成的，列車是 RegionAtlasJourney 建出來的，
+            //   場景裡沒有 [列车]、也沒有 spawn player point。這種情況交給 SandboxTrainBridge 接，
+            //   不要在這裡硬生（只會噴「找不到生成點」的警告）。
+            if (Object.FindObjectOfType<Snowrail.Map.Regions.RegionAtlasJourney>() != null)
+            {
+                Debug.Log("[沙盤] 偵測到沙盤列車（RegionAtlasJourney）：玩家改由 SandboxTrainBridge 接到車廂上。");
+                return;
+            }
+
             if (!SpawnPlayerOnEnter) return;
 
             PlayerSpawner spawner = PlayerSpawner.EnsureInScene();
