@@ -35,6 +35,9 @@ namespace Snowrail.Player
         /// <summary>旋鈕設定資產（Resources 路徑）。這個物件執行期才建立，Inspector 調的數字不會保存。</summary>
         public const string ConfigResource = "Trains/BridgeConfig";
 
+        /// <summary>列車編組設定（舊流程的唯一來源）。</summary>
+        public const string ConsistResource = "Trains/TrainConsist";
+
         [Header("列車")]
         [Tooltip("要用來取代沙盤列車的整列 prefab（Resources 路徑）。")]
         public string trainResource = TrainResource;
@@ -80,6 +83,7 @@ namespace Snowrail.Player
         TrainConvoy convoy;
         Transform[] cars;
         Transform trainRoot;
+        TrainConsist kit;
         float carSpacing = 3.75f;
 
         bool firstPerson = true;
@@ -263,13 +267,26 @@ namespace Snowrail.Player
         /// </summary>
         bool InstallPrefabTrain()
         {
-            GameObject prefab = Resources.Load<GameObject>(trainResource);
+            // ★ 優先讀「TrainConsist」——那才是舊流程的唯一來源（哪個 prefab、車距、過道參數都在裡面）。
+            //   Resources 裡的副本只是為了讓執行期載得到；資產內的 prefab 引用會一起被帶進來。
+            kit = Resources.Load<TrainConsist>(ConsistResource);
+            if (kit == null)
+            {
+                Debug.Log("[橋接] 找不到 Resources/" + ConsistResource
+                    + "：用 Resources/Trains/Train.prefab 這份副本，車距與過道用程式預設值。");
+            }
+
+            GameObject prefab = kit != null && kit.trainPrefab != null
+                ? kit.trainPrefab
+                : Resources.Load<GameObject>(trainResource);
+
             if (prefab == null)
             {
-                Debug.LogError("[橋接] 找不到 Resources/" + trainResource
-                    + "：請確認這份 prefab 存在（它是 [列车].prefab 的副本）。");
+                Debug.LogError("[橋接] 找不到列車 prefab（TrainConsist.trainPrefab 與 Resources/" + trainResource + " 都空）。");
                 return false;
             }
+            if (kit != null && kit.trainPrefab != null)
+                Debug.Log("[橋接] 列車 prefab 來自 TrainConsist：" + kit.trainPrefab.name);
 
             GameObject instance = Object.Instantiate(prefab);
             trainRoot = instance.transform;
@@ -304,9 +321,10 @@ namespace Snowrail.Player
                 Debug.LogWarning("[橋接] 量到的車長只有 " + measured.ToString("0.00") + " 公尺（不太對）：改用 3.19 公尺");
                 measured = 3.19f;
             }
-            carSpacing = Mathf.Max(1f, measured * 1.18f + carGapExtra);
+            float gapExtra = kit != null ? kit.carGap : carGapExtra;
+            carSpacing = Mathf.Max(1f, measured * 1.18f + gapExtra);
             Debug.Log(string.Format("[橋接] 車長 {0:0.00} 公尺 → 車距 {1:0.00} 公尺（含額外 {2:0.00}）",
-                measured, carSpacing, carGapExtra));
+                measured, carSpacing, gapExtra));
 
             // 隱藏沙盤原本的車廂（不刪，之後想切回去還在）
             if (hideSandboxCars && journey.cars != null)
@@ -331,7 +349,11 @@ namespace Snowrail.Player
 
             // 車廂間的過道（我們 prefab 自帶的 TrainGangways，但它的 links / collars 都是空的）
             TrainGangways gangways = instance.GetComponentInChildren<TrainGangways>(true);
-            if (gangways != null)
+            if (kit != null && !kit.makeGangways)
+            {
+                Debug.Log("[橋接] TrainConsist 的 makeGangways = false：不做過道。");
+            }
+            else if (gangways != null)
             {
                 int seams = Mathf.Max(0, cars.Length - 1);
 
@@ -348,6 +370,13 @@ namespace Snowrail.Player
                     Debug.Log("[橋接] 已在執行期建立 " + gangways.collars.Length + " 個橡膠套（每條縫 2 個）");
                 }
                 gangways.collarSleeves = true;
+                if (kit != null)
+                {
+                    gangways.sleeveLength = kit.gangwaySleeveLength;
+                    gangways.halvesOverlap = kit.gangwayOverlap;
+                    gangways.crossShrink = kit.gangwayCrossShrink;
+                    if (kit.gangwaySleeveMaterial != null) gangways.sleeveMaterial = kit.gangwaySleeveMaterial;
+                }
 
                 gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
 
@@ -564,14 +593,16 @@ namespace Snowrail.Player
             return list;
         }
 
-        static Transform[] MakeGangwayLinks(Transform parent, int count)
+        Transform[] MakeGangwayLinks(Transform parent, int count)
         {
             int n = Mathf.Max(0, count);
             var list = new Transform[n];
 
             // ★ 用你在 TrainConsist 指定的那個過道 prefab（Resources 副本），不是自己做的方塊。
             //   合約：長 1 公尺、沿 local +Z、原點在幾何中心 —— Place() 只會拉伸 Z。
-            GameObject prefab = Resources.Load<GameObject>("Trains/Gangway");
+            GameObject prefab = kit != null && kit.gangwayPrefab != null
+                ? kit.gangwayPrefab
+                : Resources.Load<GameObject>("Trains/Gangway");
             if (prefab == null)
             {
                 Debug.LogWarning("[橋接] 找不到 Resources/Trains/Gangway：退回深灰方塊（不是你的 prefab 外觀）。");
