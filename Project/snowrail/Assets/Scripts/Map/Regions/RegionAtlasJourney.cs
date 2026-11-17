@@ -197,6 +197,7 @@ namespace Snowrail.Map.Regions
                 else{int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
             }
             world.Observe(cars[0].position);var ahead=Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Speed()*2)));
+            world.Prioritize(Convoy.Spline.PositionAt(Mathf.Min(RouteLength,Convoy.Progress+Mathf.Max(world.profile.entryDistance,Speed()*30))));
             WaitingForRegion=!world.ReadyAt(ahead)||!world.ReadyAt(cars[0].position)||world.Failure!=null;
             // Keep the existing mover ticking during a manual stop so it can brake to zero.
             // Missing terrain is a separate safety hold, never a user driving command.
@@ -204,6 +205,7 @@ namespace Snowrail.Map.Regions
             if(Time.unscaledTime>=saveAt){world.Save();saveAt=Time.unscaledTime+10;}
         }
         public void Remember(){if(!Convoy)return;world.Memory.hasJourney=true;world.Memory.progress=Convoy.Progress;}
+        void OnDisable(){if(world&&world.Memory!=null){Remember();world.Save();}}
         void OnApplicationQuit(){Remember();world.Save();}
     }
 }

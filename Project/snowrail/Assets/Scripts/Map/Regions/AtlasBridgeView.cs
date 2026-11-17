@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
 using Snowrail.Train;
 namespace Snowrail.Map.Regions
 {
@@ -9,11 +11,16 @@ namespace Snowrail.Map.Regions
             cell=field.Sample(ri,col,row);return cell.water;
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,RegionAtlasField field,Transform root){
-            var cfg=profile.bridges;if(!cfg.enabledLayer)return;
+            var task=BuildIncremental(plan,profile,index,field,root);while(task.MoveNext()){}
+        }
+        public static IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile profile,int index,RegionAtlasField field,Transform root){
+            var cfg=profile.bridges;if(!cfg.enabledLayer)yield break;
+            var timer=System.Diagnostics.Stopwatch.StartNew();
             var steel=new AtlasMesh();var concrete=new AtlasMesh();
             foreach(var line in plan.RailLines()){
                 // Follow the authoritative bends and gradients instead of straightening river crossings.
                 for(int i=1;i<line.Length;i++){
+                    if((i&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                     var a=line[i-1];var b=line[i];var mid=(a+b)*.5f;
                     if(!Owner(mid)||!WaterAt(plan,field,mid,out _))continue;
                     var rightA=Side(i-1)*cfg.halfWidth;var rightB=Side(i)*cfg.halfWidth;
@@ -25,9 +32,11 @@ namespace Snowrail.Map.Regions
                     }
                 }
                 var spline=new TrainRailSpline(line,1,1,0,0,0);
-                var spans=cfg.longSpanTrusses?AtlasLongBridgeView.FindSpans(plan,field,spline,cfg.longSpanMinimum):null;
+                List<AtlasLongBridgeView.Span> spans=null;
+                if(cfg.longSpanTrusses){spans=new List<AtlasLongBridgeView.Span>();var task=AtlasLongBridgeView.FindSpansIncremental(plan,field,spline,cfg.longSpanMinimum,spans);while(task.MoveNext())yield return task.Current;timer.Restart();}
                 if(spans!=null)AtlasLongBridgeView.Build(plan,cfg,index,spline,spans,steel);
                 for(float arc=0;arc<spline.Length;arc+=cfg.bayLength){
+                    if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                     float end=Mathf.Min(spline.Length,arc+cfg.bayLength);
                     spline.Sample(arc,out var a,out var da);spline.Sample(end,out var b,out var db);
                     spline.Sample((arc+end)*.5f,out var mid,out var dm);
@@ -41,6 +50,7 @@ namespace Snowrail.Map.Regions
                     Beam(steel,a-ra-Vector3.up*.15f,a+ra-Vector3.up*.15f,cfg.memberWidth);
                 }
                 for(float arc=0;arc<spline.Length;arc+=5){
+                    if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                     spline.Sample(arc,out var p,out var tangent);
                     if(!Owner(p)||!WaterAt(plan,field,p,out var cell))continue;
                     float bottom=cell.groundHeight-.4f,top=p.y-.18f;

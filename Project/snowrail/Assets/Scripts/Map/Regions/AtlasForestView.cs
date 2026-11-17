@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -17,9 +18,14 @@ namespace Snowrail.Map.Regions
             return template.prefabs[pick<w.x?0:pick<w.x+w.y?1:2];
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,int first,Transform root)
+        {var task=BuildIncremental(plan,profile,data,first,root);while(task.MoveNext()){} }
+        public static IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,int first,Transform root,int rowCount=16)
         {
+            var timer=System.Diagnostics.Stopwatch.StartNew();
             var batches=new Dictionary<Material,List<CombineInstance>>();var region=plan.regions[data.index];
-            for(int row=first;row<Mathf.Min(first+16,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
+            var templates=new Dictionary<GameObject,(MeshFilter[] filters,Bounds bounds)>();
+            for(int row=first;row<Mathf.Min(first+rowCount,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
+                if((col&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 var cell=data.cells[row*plan.cellColumns+col];if(!cell.tree)continue;
                 int x=region.x*plan.cellColumns+col,z=region.z*plan.cellRows+row;
                 float shape=RegionExpeditionGenerator.Random01(plan.seed,x,z,8);
@@ -28,8 +34,12 @@ namespace Snowrail.Map.Regions
                 var prefab=Choose(profile,cell.biome,shape);
                 int windForm=AtlasWindEdge.Form(plan,data.index,cell,out float bearing);
                 if(windForm!=0)prefab=windForm==1?profile.forest.windEdge.flagCedar:profile.forest.windEdge.brokenCrown;
-                var filters=prefab.GetComponentsInChildren<MeshFilter>();Bounds bounds=default;bool has=false;
-                foreach(var filter in filters){var b=filter.GetComponent<Renderer>().bounds;if(has)bounds.Encapsulate(b);else{bounds=b;has=true;}}
+                if(!templates.TryGetValue(prefab,out var template)){
+                    var found=prefab.GetComponentsInChildren<MeshFilter>();Bounds box=default;bool has=false;
+                    foreach(var filter in found){var b=filter.GetComponent<Renderer>().bounds;if(has)box.Encapsulate(b);else{box=b;has=true;}}
+                    template=(found,box);templates.Add(prefab,template);
+                }
+                var filters=template.filters;var bounds=template.bounds;
                 float height=profile.forest.enabledLayer?profile.forest.Template(cell.biome).referenceHeight*Mathf.Lerp(profile.forest.heightRange.x,profile.forest.heightRange.y,size):3.2f+size*2;
                 if(windForm!=0)height*=plan.windEdge.heightScale;
                 float scale=height/Mathf.Max(.1f,bounds.size.y);var position=plan.CellPosition(data.index,col,row,cell.height);
@@ -41,7 +51,7 @@ namespace Snowrail.Map.Regions
                     }
                 }
             }
-            foreach(var batch in batches){var mesh=new Mesh{name="地区群落林带 "+first,indexFormat=IndexFormat.UInt32};mesh.CombineMeshes(batch.Value.ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach("地区群落林带 "+first,root,batch.Key,mesh);}
+            foreach(var batch in batches){yield return null;var mesh=new Mesh{name="地区群落林带 "+first,indexFormat=IndexFormat.UInt32};mesh.CombineMeshes(batch.Value.ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach("地区群落林带 "+first,root,batch.Key,mesh);}
         }
     }
 }
