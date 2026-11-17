@@ -87,6 +87,9 @@ namespace Snowrail.Player
         PlayerPlatformRider rider;
         TrainGangways gangways;
         Transform spawnCar;
+        Transform spawnPointRef;
+        Transform playerRoot;
+        CharacterController playerControllerCc;
         float carSpacing = 3.75f;
 
         bool firstPerson = true;
@@ -180,7 +183,8 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 等列車就位後才生成玩家（避免第一幀被 60 公尺的位移甩出去）");
 
             int index = Mathf.Clamp(carIndex, 0, cars.Length - 1);
-
+            Transform spawnPoint = FindExistingSpawnPoint();
+            spawnPointRef = spawnPoint;
             // ★ 照舊的做法：直接用 prefab 裡**原本就設好的** spawn player point。
             //   （它在 Car_?/Stove 底下，區域 y=0.902）；找不到才自己建一個。
             Transform spawnPoint = FindExistingSpawnPoint();
@@ -206,6 +210,8 @@ namespace Snowrail.Player
                 yield break;
             }
 
+            playerRoot = player.transform;
+            playerControllerCc = player.GetComponent<CharacterController>();
             playerController = player.GetComponent<PlayerFirstPerson>();
             if (playerController != null)
             {
@@ -564,6 +570,19 @@ namespace Snowrail.Player
 
             convoy.Place();
             Physics.SyncTransforms();
+
+
+            // ★ 換線時沙盤把車廂搬到新軌道（瞬移幾十公尺）。玩家不能留在舊位置，
+            //   否則他腳下沒有車廂 → 直接掉到地底／看起來被丟到很遠。這裡把他一起搬回生成點。
+            if (!sameObject && playerRoot != null && spawnPointRef != null)
+            {
+                Vector3 target = spawnPointRef.position;
+                if (playerControllerCc != null) playerControllerCc.enabled = false;   // 避免 CC 阻擋瞬移
+                playerRoot.position = target;
+                if (playerControllerCc != null) playerControllerCc.enabled = true;
+                Physics.SyncTransforms();
+                Debug.Log("[橋接] 換線：玩家已搬回生成點 " + target.ToString("0.00"));
+            }
 
             if (rider != null)
             {
