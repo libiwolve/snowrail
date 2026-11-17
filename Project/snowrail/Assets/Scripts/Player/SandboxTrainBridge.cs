@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Snowrail.CameraSystem;
+using Snowrail.Gameplay;
 using Snowrail.Map.Regions;
 using Snowrail.Train;
 
