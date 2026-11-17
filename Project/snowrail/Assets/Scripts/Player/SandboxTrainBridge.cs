@@ -84,6 +84,9 @@ namespace Snowrail.Player
         Transform[] cars;
         Transform trainRoot;
         TrainConsist kit;
+        PlayerPlatformRider rider;
+        TrainGangways gangways;
+        Transform spawnCar;
         float carSpacing = 3.75f;
 
         bool firstPerson = true;
@@ -212,8 +215,8 @@ namespace Snowrail.Player
 
             // ★ 讓跟隨器認「生成點所在的那一節車」。只靠自動選車時，
             //   如果玩家一開始離那節車很遠，旋轉誤差會把人甩到很遠的地方。
-            Transform spawnCar = CarContaining(spawnPoint);
-            PlayerPlatformRider rider = player.GetComponent<PlayerPlatformRider>();
+            spawnCar = CarContaining(spawnPoint);
+            rider = player.GetComponent<PlayerPlatformRider>();
             if (rider == null) rider = player.AddComponent<PlayerPlatformRider>();
             rider.convoy = convoy;
             rider.Bind(spawnCar != null ? spawnCar : cars[index]);
@@ -347,8 +350,16 @@ namespace Snowrail.Player
             // 讓旅程（路線記錄、窗景取點）也認這幾節車
             journey.cars = cars;
 
+            // ★ 把「編組參數」也寫回旅程：沙盤在換線／岔路時會**重建整個 TrainConvoy**
+            //   （RegionAtlasJourney.Install() → new GameObject + AddComponent<TrainConvoy>），
+            //   到時它會用自己的 spacing(1.8) / bogieHalf(.6) → 我們的 3.19 公尺車廂就會疊在一起。
+            journey.spacing = carSpacing;
+            journey.bogieHalf = convoy.bogieHalf;
+            Debug.Log(string.Format("[橋接] 已把編組參數寫回旅程：spacing {0:0.00}、bogieHalf {1:0.00}（換線重建時才不會縮回 1.8）",
+                journey.spacing, journey.bogieHalf));
+
             // 車廂間的過道（我們 prefab 自帶的 TrainGangways，但它的 links / collars 都是空的）
-            TrainGangways gangways = instance.GetComponentInChildren<TrainGangways>(true);
+            gangways = instance.GetComponentInChildren<TrainGangways>(true);
             if (kit != null && !kit.makeGangways)
             {
                 Debug.Log("[橋接] TrainConsist 的 makeGangways = false：不做過道。");
@@ -523,11 +534,56 @@ namespace Snowrail.Player
             return cam;
         }
 
+
+        /// <summary>
+        /// 沙盤在岔路／換線時會**重建 TrainConvoy**（RegionAtlasJourney.Install），
+        /// 新物件會用旅程自己的 spacing／bogieHalf → 車廂立刻疊在一起、過道與跟隨器也會斷。
+        /// 這裡每一幀檢查，一發現換了物件或車距被改掉，就整套重新套用。
+        /// </summary>
+        void WatchConvoy()
+        {
+            if (journey == null || cars == null || cars.Length == 0) return;
+
+            TrainConvoy live = journey.Convoy;
+            if (live == null) return;
+
+            bool sameObject = live == convoy;
+            bool sameSpacing = Mathf.Abs(live.carSpacing - carSpacing) < 0.01f;
+            if (sameObject && sameSpacing) return;
+
+            Debug.Log("[橋接] 沙盤重建了列車（換線／岔路）：重新套用我們的車廂、車距與過道");
+
+            convoy = live;
+            convoy.cars = cars;
+            convoy.carSpacing = carSpacing;
+            convoy.bogieHalf = Mathf.Clamp(carSpacing * 0.45f, 0.3f, 3f);
+
+            journey.cars = cars;
+            journey.spacing = carSpacing;
+            journey.bogieHalf = convoy.bogieHalf;
+
+            convoy.Place();
+            Physics.SyncTransforms();
+
+            if (rider != null)
+            {
+                rider.convoy = convoy;
+                rider.Bind(spawnCar != null ? spawnCar : cars[0]);
+            }
+
+            if (gangways != null && gangways.isActiveAndEnabled)
+            {
+                gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
+                gangways.Place();
+            }
+        }
         void Update()
         {
             if (Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
 
             // 地圖模式：每一幀都保證游標是放開的（別的腳本可能又把游標鎖回去）
+            WatchConvoy();
+
             if (!firstPerson && Cursor.lockState != CursorLockMode.None)
             {
                 Cursor.lockState = CursorLockMode.None;
