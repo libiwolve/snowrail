@@ -1,0 +1,141 @@
+{
+  "storyId": "EVS-tracks",
+  "displayName": "雪地脚印",
+  "entryModuleId": "NOD-tracks",
+  "rollingWeight": {
+    "base": 1.5,
+    "times": {
+      "Day": 1.2,
+      "Night": 0.4
+    },
+    "weathers": {
+      "Clear": 1.6,
+      "Snowstorm": 0.5,
+      "Blizzard": 0.1
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-tracks",
+      "kind": "node",
+      "label": "发现脚印",
+      "card": "EVT-tracks",
+      "exits": [
+        {
+          "to": "DMD-tracks-follow"
+        }
+      ]
+    },
+    {
+      "id": "DMD-tracks-follow",
+      "kind": "demand",
+      "label": "快追还是慢跟",
+      "tempCards": [
+        "ACT-chase",
+        "ACT-follow",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-chase",
+            "ACT-follow",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-tracks-full",
+          "label": "快追",
+          "when": "slot0 == \"ACT-chase\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-tracks-partial",
+          "label": "慢跟",
+          "when": "slot0 == \"ACT-follow\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "返回",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-tracks-full",
+      "kind": "settlement",
+      "label": "雪橇里的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-canned-food",
+            "ITM-rope"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-tracks-partial",
+      "kind": "settlement",
+      "label": "只捡到表面",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

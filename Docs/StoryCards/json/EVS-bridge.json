@@ -1,0 +1,418 @@
+{
+  "storyId": "EVS-bridge",
+  "displayName": "断桥",
+  "entryModuleId": "NOD-bridge",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.5
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "helped": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-bridge",
+      "kind": "node",
+      "label": "发现断桥",
+      "card": "EVT-bridge",
+      "exits": [
+        {
+          "to": "DMD-bridge-cross"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bridge-cross",
+      "kind": "demand",
+      "label": "怎么过桥",
+      "tempCards": [
+        "ACT-balance",
+        "ACT-descend",
+        "ACT-detour",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-balance",
+            "ACT-descend",
+            "ACT-detour",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-rope"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-bridge-far",
+          "label": "扶索 · 架绳",
+          "when": "slot0 == \"ACT-balance\" && slot1 == \"ITM-rope\""
+        },
+        {
+          "to": "NOD-bridge-far",
+          "label": "扶索 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-balance\" && slot1 != \"ITM-rope\""
+        },
+        {
+          "to": "STL-bridge-fall",
+          "label": "扶索 · 失足",
+          "weight": 1,
+          "when": "slot0 == \"ACT-balance\" && slot1 != \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -25
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "NOD-bridge-under",
+          "label": "下桥底",
+          "when": "slot0 == \"ACT-descend\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-bridge-far",
+          "label": "绕路",
+          "when": "slot0 == \"ACT-detour\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            },
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bridge-far",
+      "kind": "node",
+      "label": "到了对岸",
+      "exits": [
+        {
+          "to": "DMD-bridge-shed"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bridge-shed",
+      "kind": "demand",
+      "label": "工具棚怎么开",
+      "tempCards": [
+        "ACT-open",
+        "ACT-pry",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-open",
+            "ACT-pry",
+            "ACT-take",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-bridge-cache-rich",
+          "label": "用幸存者的方法开棚",
+          "when": "slot0 == \"ACT-open\" && story.helped == 1"
+        },
+        {
+          "to": "STL-bridge-cache",
+          "label": "撬棚 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\""
+        },
+        {
+          "to": "STL-bridge-shed-collapse",
+          "label": "撬棚 · 塌了",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            }
+          ]
+        },
+        {
+          "to": "STL-bridge-cache",
+          "label": "只拿门口的",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-bridge-under",
+      "kind": "node",
+      "label": "桥底",
+      "exits": [
+        {
+          "to": "DMD-bridge-under"
+        }
+      ]
+    },
+    {
+      "id": "DMD-bridge-under",
+      "kind": "demand",
+      "label": "救不救",
+      "tempCards": [
+        "ACT-help",
+        "ACT-take",
+        "ACT-search",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-help",
+            "ACT-take",
+            "ACT-search",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-bridge-far",
+          "label": "帮幸存者",
+          "when": "slot0 == \"ACT-help\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -8
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 8
+            },
+            {
+              "set": "story.helped",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "STL-bridge-under-loot",
+          "label": "拿他的包",
+          "when": "slot0 == \"ACT-take\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "STL-bridge-under-loot",
+          "label": "只捡散落的",
+          "when": "slot0 == \"ACT-search\""
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-bridge-cache-rich",
+      "kind": "settlement",
+      "label": "工具棚里的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-medkit",
+            "ITM-fuel",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bridge-cache",
+      "kind": "settlement",
+      "label": "桥头物资",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-canned-food",
+            "ITM-fuel"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bridge-under-loot",
+      "kind": "settlement",
+      "label": "桥底的包",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-rope",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bridge-fall",
+      "kind": "settlement",
+      "label": "从枕木上滑下去",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-bridge-shed-collapse",
+      "kind": "settlement",
+      "label": "棚子塌了",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

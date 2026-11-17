@@ -93,7 +93,7 @@ EventStory（剧情）
 要点：
 - **只支持 `exits` 数组**：没有 `next`，没有 `to:null`；结束分支写 `"to": "END-end"`。
 - **`END-end` 是保留伪 id**：不需要在 `modules` 里定义；剧情必须至少有一条显式的 `END-end` 出口。
-- **不设兜底**：不写 `fallback`，也不做“都没命中就自动结束”。没有可用出口 = 内容错误，运行期报 Error。
+- **兜底要显式写**：`"fallback": true` 的出口只在没有普通出口可走时才会被选中；没有兜底且普通出口全不成立 = 内容错误，运行期报 Error。
 - 所有卡牌都写 **id 字符串**（不是引用）；id 必须能在 `CardCatalog.asset` 里查到。
 - 变量必须先声明（`varsInt` / `varsStr`）才能被 effect 写；`story.xxx` 跨模块，`module.xxx` 只在本模块有效。
 - **`set` 不会自动创建变量**：`story.a` 没在剧情 `varsInt`/`varsStr` 里、`module.a` 没在本模块声明 → 载入 **Error**；运行期兜底是 `Warn` + 跳过，不会偷偷建 key。
@@ -145,19 +145,21 @@ EventStory（剧情）
 | `label` | 牌桌上的箭头文字；也是记入 `StoryStep.TakenExitLabel` 的名字 |
 | `weight` | 相对权重（不是百分比），默认 1；≤ 0 永远不会被随机选中 |
 | `when` | 条件表达式；空 = 无条件 |
+| `fallback` | 可选，`true` = 只在没有普通出口可走时使用的兜底出口 |
 | `onTake` | effect[]，走这条出口时执行 |
 
-选择顺序（引擎固定，不设兜底）：
+选择顺序（引擎固定）：
 
 1. 排除条件不成立的出口；
-2. 剩下的按 `weight` 加权随机（权重必须 > 0）；
-3. 没有可用出口，或可用权重全 ≤ 0 ⇒ **内容错误**：打 Error 日志并强制结束，不自动选一条。
+2. 先只在**普通出口**（`fallback != true`）中按 `weight` 加权随机；
+3. 普通出口一个都没有时，才在 `fallback` 出口中按权重随机；
+4. 两类都没有，或可用权重全 ≤ 0 ⇒ **内容错误**：打 Error 日志并强制结束。
 
 **载入期校验**：同一模块的 `exits` 不能全部 `weight <= 0`；全 0 直接 Error，不等到运行期。
 
 ⚠️ 出口只在**本模块完成过一次玩家动作后**才参与求值（`ResponseLocked == true`）。
 ⚠️ 结束必须走显式 `"to": "END-end"` 出口；`exits: []` 不再表示“正常结束”。
-⚠️ 旧 `next` / `to:null` / `fallback` 已删除；写了载入 Error，新内容不要再用。
+⚠️ 旧 `next` / `to:null` 已删除；`fallback` 现在重新支持，但必须显式写 `true`。
 
 #### 2.4.2 结算栏 `offers`
 
@@ -182,6 +184,11 @@ EventStory（剧情）
 | `acceptsCardIds` | 只收这些卡牌 id（白名单） |
 
 两者都不写 = 任意手牌。
+
+> ⚠️ **强制槽（`optional:false`）只能收本模块的临时牌**：
+> 把 `acceptsCardIds` 写成该模块的 `tempCards`，不要用宽泛的
+> `acceptsKinds:["Action"]`。否则玩家可能放一张非临时行动牌，所有具名出口
+> 都不成立（虽然有 fallback，但等于白放）。可选槽仍可收物品。
 
 > ✅ **模块级临时牌已支持**（D1，`3f32e1f`）：`demand` 写 `tempCards` 就插这一批，
 > **不写就没有任何临时牌**（全局 `ResponseActionCards` 池已删掉，不再有隐式兜底）。

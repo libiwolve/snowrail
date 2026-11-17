@@ -21,9 +21,18 @@ using Snowrail.Core;
 namespace Snowrail.Events
 {
     /// <summary>一份剧本：模块平铺表 + 入口 + 剧情级状态 + 上场筛选。</summary>
+    public enum EventStorySource
+    {
+        Common = 0,
+        Exploration = 1,
+        Sandbox = 2,
+    }
+
     public sealed class EventStory
     {
         /// <summary>剧情 id（JSON 文件名一般与它一致）。</summary>
+        public EventStorySource Source = EventStorySource.Common;
+
         public string StoryId;
 
         /// <summary>显示名（日志 / UI 用）。</summary>
