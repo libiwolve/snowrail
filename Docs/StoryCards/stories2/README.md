@@ -1,8 +1,8 @@
-# 新事件剧情设计（PR60，2026-11-16；2026-11-17 补全）
+# 沙盘事件剧情设计（PR60，2026-11-16；2026-11-18 落地）
 
-> 这些是沙盘侧在 PR60 新增的 **17 条故事设计**，现已按 T1/T2/T3 补成完整 md。
-> **仍不是可玩运行时**：没有 EventStory JSON、没有卡面/CardData，尚未接线。
-> 继续放在 `stories2/`，等卡面和事件接线后再迁入正式 `stories/`。
+> 这些是 **17 条沙盘事件（Sandbox）**，已按 T1/T2/T3 补成完整 md。
+> 已落 17 份 `EventData/Sandbox/EVS-*.json`、42 张 NOD 卡；与通用事件分区。
+> 运行时只从 `Sandbox` source 抽取，不放进 `Common`，也不进通用 EventDeck。
 
 来源：
 - `Docs/Events/沙盘事件表-2026-11-16.md`
@@ -34,19 +34,21 @@
 
 - 17 条完整 md 设计，共 **114 个模块**；T1 10 / T2 4 / T3 3。
 - NOD 共 **42 个**：入口 17，内部 25。
-- 需要 **42 张 `EVT-` 卡**，当前 **0 张存在**（入口和内部 NOD 卡都待做）。
-- 没有 EventStory JSON；`EventSystem.Library.Stories` 里仍不存在这 17 条。
-- 权重保留提案的 1，未平衡；地图资格已接，抽牌/绑定仍未接线。
+- 42 张 `EVT-` NOD 卡已落 CardData / Prefab / CardCatalog，每张 NOD 独立卡。
+- 17 份 EventStory JSON 已落 `Assets/Resources/EventData/Sandbox/`。
+- `EventSystem.Library.Stories` 已载入 17 条 Sandbox 剧情。
+- 权重保留提案的 1，未平衡；地图资格已接。
 
-## NOD 卡缺口
+## NOD 卡清单
 
-共 42 个 NOD，需要 42 张独立 `EVT-` 卡（入口 17 + 内部 25）；
-清单见 [`stories2-NOD卡牌缺口-2026-11-17.md`](stories2-NOD卡牌缺口-2026-11-17.md)。
-美术交付说明见 ``卡牌美术交付-第二轮-NOD卡-2026-11-17.md`](../卡牌美术交付-第二轮-NOD卡-2026-11-17.md)。
+42 个 NOD 的逐卡文字见
+[`stories2-NOD卡牌缺口-2026-11-17.md`](stories2-NOD卡牌缺口-2026-11-17.md)。
+美术交付说明见
+[`卡牌美术交付-第二轮-NOD卡-2026-11-17.md`](../卡牌美术交付-第二轮-NOD卡-2026-11-17.md)。
 
-## 使用约定
+## 分区约定
 
-1. 不要把这 17 条直接塞进 `loadedStoryIds` 放行；
-2. 剧情 md 已完整，但还要补 42 张 NOD 卡面和 EventStory JSON；
-3. 卡面/描述必须与真实地点一致，每个 NOD 用独立卡；
-4. 卡面、JSON、事件接线都完成后，再迁入正式目录。
+1. 这 17 条是 **Sandbox** 事件，只放 `EventData/Sandbox/`。
+2. 不要放进 `EventData/Common/`，也不要加进通用 `EventDeck`。
+3. 卡牌仍共用全局 `CardCatalog`；NOD 卡本身不属于某个 source。
+4. 沙盘 roll 时只从 `EventStorySource.Sandbox` 的这 17 条中抽取；通用事件是否同时出现由 `StoriesFor` 的 Common 规则决定。

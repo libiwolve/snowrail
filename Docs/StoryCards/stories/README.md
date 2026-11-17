@@ -1,9 +1,10 @@
-# 故事事件节点设计 · 总览
+# 通用事件节点设计 · 总览
 
-> 2026-11-13 ｜ 状态：**22 条已落 EventStory JSON**。
+> 2026-11-18 ｜ 状态：**22 条通用事件已落 EventStory JSON + NOD 卡**。
 > 范围：`Docs/CleverXiaobai/stories/` 下 22 条野外发现事件。
+> 分区：**本目录 = 通用事件（Common）**；`stories2/` = 沙盘事件（Sandbox）。
 > 每条故事一份文件：**Mermaid 节点图 + 节点正文 + 模块表 + 卡牌清单 + 设计备注**。
-> 运行时文件在 `Project/snowrail/Assets/Resources/EventData/EVS-*.json`。
+> 运行时文件在 `Project/snowrail/Assets/Resources/EventData/Common/EVS-*.json`。
 
 ---
 
@@ -273,7 +274,8 @@ ember01   → NOD-ember
 | [`stories-NOD卡牌缺口-2026-11-17.md`](stories-NOD卡牌缺口-2026-11-17.md) | 56 个 NOD 的卡面审计：22 入口已有，34 个内部 NOD 需独立卡 |
 | `Assets/Resources/EventData/EVS-*.json` | 22 条故事的运行时 EventStory JSON（本目录 md 是设计源） |
 | ``动作牌美术方向-2026-11-14.md`](动作牌美术方向-2026-11-14.md) | 动作卡为什么不能再用场景插画、抽象图标规范与试点 |
-| ``卡牌美术交付-2026-11-14.md`](../卡牌美术交付-2026-11-14.md) | 给美术组员：93 张卡面的规格、7 张试点、批量顺序与自检 |
+| ``卡牌美术交付-2026-11-14.md`](../卡牌美术交付-2026-11-14.md) | 第一轮 93 张卡面的规格、7 张试点、批量顺序与自检（已完成） |
+| ``卡牌美术交付-第二轮-NOD卡-2026-11-17.md`](../卡牌美术交付-第二轮-NOD卡-2026-11-17.md) | 第二轮 76 张 NOD 卡：5 张试点、批次、自检 |
 | ``01-EVS-wreck.md`](01-EVS-wreck.md) | 废弃车厢 |
 | ``02-EVS-corpse.md`](02-EVS-corpse.md) | 冻死的旅人 |
 | ``03-EVS-ember.md`](03-EVS-ember.md) | 篝火余烬 |

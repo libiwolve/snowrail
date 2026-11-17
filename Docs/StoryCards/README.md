@@ -25,6 +25,14 @@
 - **169 张卡面** = 93 第一轮 + 76 第二轮 NOD
 - **176 张卡牌定义** = 100 现有 + 76 NOD
 
+## 事件分区
+
+- **通用事件（Common）**：`stories/` + `json/`，22 条，运行时 `EventData/Common/`
+- **沙盘事件（Sandbox）**：`stories2/` + `json-stories2/`，17 条，运行时 `EventData/Sandbox/`
+- 通用事件可出现在沙盘；沙盘事件不会进入通用/探索抽取
+- 通用 `EventDeck` 只保留 22 张通用事件入口卡，不包含 17 张沙盘入口卡
+- 卡牌共用全局 `CardCatalog`，NOD 卡面不按 source 复制两份
+
 ## 不包含什么
 
 - **不包含 Unity 生成物**：`CardData`、Prefab、材质、`CardCatalog`、`EventDeck` 都是可再生成的。
