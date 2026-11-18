@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa7b8d5d00797fd4ea8203579df6ed56, type: 3}
+  m_Name: CorridorRoutes
+  m_EditorClassIdentifier: 
+  westToEastExpedition: 1
+  industrialAvoidanceCost: 20
+  alternateCorridorRings: 6
+  alternateCorridorCost: 4
+  corridorJunctionRadius: 24
+  stationExitRings: 4
+  stationExitStayInDistrict: 1
+  stationRetraceLimit: 45
+  blockedNorthBlocks: 02000000
+  blockedSouthBlocks: 00000000
+  breakFraction: 0.85
+  gapLength: 14
+  stopBeforeGap: 8
+  retreatClearance: 24
+  stationLeadLength: 4
+  minimumHeadingDot: 0.25
+  reversalAngle: 145
+  localRejoinDistance: 28
+  minimumStationRadius: 5.5

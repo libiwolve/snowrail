@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 823369357bac417d8686c1284cbfc277, type: 3}
+  m_Name: Chart
+  m_EditorClassIdentifier:
+  shader: {fileID: 4800000, guid: e229fcdb6a684363a749a583da2449f7, type: 3}
+  blendStart: 10
+  paperOnly: 12
+  switchSeconds: 0.24
+  paper: {r: 0.78, g: 0.77, b: 0.68, a: 1}
+  unknownBackground: {r: 0.80, g: 0.84, b: 0.85, a: 1}
+  ink: {r: 0.19, g: 0.24, b: 0.23, a: 1}
+  fiber: 0.28
+  enabledChart: 1
+  railTextureWidth: 2048
+  legend: {fileID: 2800000, guid: 8ae5002f3ee34eaa9729c1c1c7b517f6, type: 3}

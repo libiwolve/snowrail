@@ -192,15 +192,13 @@ namespace Snowrail.Events
                 if (string.IsNullOrEmpty(to))
                     errors.Add($"{ew}.to：不能为空；结束写 \"END-end\"。");
 
-                if (o["fallback"] != null || o["isFallback"] != null)
-                    errors.Add($"{ew}：fallback 已删除；不要设兜底，所有出口都必须显式。");
-
                 exits.Add(new ModuleExit
                 {
                     ToModuleId = to,
                     Label = Str(o, "label", ew, errors),
                     Weight = FloatOpt(o, "weight", ew, errors) ?? 1f,
                     Condition = Str(o, "when", ew, errors),
+                    Fallback = BoolOpt(o, "fallback", ew, errors) ?? false,
                     OnTake = ParseEffects(o["onTake"] as JArray, ew + ".onTake", errors),
                 });
             }

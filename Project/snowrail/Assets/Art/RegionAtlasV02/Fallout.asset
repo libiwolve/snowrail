@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec9b35fe63746dd831b05a9854edbff, type: 3}
+  m_Name: Fallout
+  m_EditorClassIdentifier: 
+  enabledLayer: 1
+  detailedIntake: 1
+  depositionDirection: {x: -0.48, y: -0.88}
+  downwindReach: 40
+  crosswindRadius: 16
+  downstreamSteps: 6
+  sensitiveResources:
+  - fish
+  - game
+  - lichen
+  warningPaint: {fileID: 2100000, guid: 9c255bdd4b492d0429b94bca3dc3c3dc, type: 2}

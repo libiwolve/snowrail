@@ -1,0 +1,562 @@
+{
+    "cards":  [
+                  {
+                      "id":  "ACT-back",
+                      "kind":  "Action",
+                      "displayName":  "退回",
+                      "description":  "退一步，把来路重新握在手里。"
+                  },
+                  {
+                      "id":  "ACT-bait",
+                      "kind":  "Action",
+                      "displayName":  "用食物引",
+                      "description":  "用一点吃的，换它出来。"
+                  },
+                  {
+                      "id":  "ACT-balance",
+                      "kind":  "Action",
+                      "displayName":  "扶索",
+                      "description":  "手抓紧，脚慢慢挪。"
+                  },
+                  {
+                      "id":  "ACT-bury",
+                      "kind":  "Action",
+                      "displayName":  "掩埋",
+                      "description":  "用石头和土，把脸盖住。"
+                  },
+                  {
+                      "id":  "ACT-call",
+                      "kind":  "Action",
+                      "displayName":  "喊一声",
+                      "description":  "先喊一声，看看谁在。"
+                  },
+                  {
+                      "id":  "ACT-carve",
+                      "kind":  "Action",
+                      "displayName":  "凿冰块",
+                      "description":  "整块带不走，就凿成能带的。"
+                  },
+                  {
+                      "id":  "ACT-chase",
+                      "kind":  "Action",
+                      "displayName":  "快追",
+                      "description":  "趁痕迹还没消失。"
+                  },
+                  {
+                      "id":  "ACT-check",
+                      "kind":  "Action",
+                      "displayName":  "检查",
+                      "description":  "先看清楚，再伸手。"
+                  },
+                  {
+                      "id":  "ACT-chip",
+                      "kind":  "Action",
+                      "displayName":  "凿冰",
+                      "description":  "冰很硬，但会碎。"
+                  },
+                  {
+                      "id":  "ACT-climb",
+                      "kind":  "Action",
+                      "displayName":  "攀爬",
+                      "description":  "手比脚先找到支点。"
+                  },
+                  {
+                      "id":  "ACT-crank",
+                      "kind":  "Action",
+                      "displayName":  "手摇",
+                      "description":  "手摇，直到灯亮。"
+                  },
+                  {
+                      "id":  "ACT-descend",
+                      "kind":  "Action",
+                      "displayName":  "下到",
+                      "description":  "下面很黑，但总得下去。"
+                  },
+                  {
+                      "id":  "ACT-detour",
+                      "kind":  "Action",
+                      "displayName":  "绕行",
+                      "description":  "不跟它硬碰，绕过去。"
+                  },
+                  {
+                      "id":  "ACT-dig",
+                      "kind":  "Action",
+                      "displayName":  "挖",
+                      "description":  "一层土，一层过去。"
+                  },
+                  {
+                      "id":  "ACT-enter",
+                      "kind":  "Action",
+                      "displayName":  "进入",
+                      "description":  "跨过门槛，里面是另一回事。"
+                  },
+                  {
+                      "id":  "ACT-fill",
+                      "kind":  "Action",
+                      "displayName":  "灌水",
+                      "description":  "把能装水的都装满。"
+                  },
+                  {
+                      "id":  "ACT-follow",
+                      "kind":  "Action",
+                      "displayName":  "慢跟",
+                      "description":  "跟着痕迹，慢一点。"
+                  },
+                  {
+                      "id":  "ACT-force",
+                      "kind":  "Action",
+                      "displayName":  "硬掰",
+                      "description":  "有时候，快比巧更有用。"
+                  },
+                  {
+                      "id":  "ACT-gather",
+                      "kind":  "Action",
+                      "displayName":  "采集",
+                      "description":  "把散在地上的东西收拢。"
+                  },
+                  {
+                      "id":  "ACT-haul",
+                      "kind":  "Action",
+                      "displayName":  "用绳拽",
+                      "description":  "把东西从下面拽上来。"
+                  },
+                  {
+                      "id":  "ACT-help",
+                      "kind":  "Action",
+                      "displayName":  "救人",
+                      "description":  "把手伸给另一个人。"
+                  },
+                  {
+                      "id":  "ACT-jump",
+                      "kind":  "Action",
+                      "displayName":  "跳过去",
+                      "description":  "退半步，然后跨过去。"
+                  },
+                  {
+                      "id":  "ACT-knock",
+                      "kind":  "Action",
+                      "displayName":  "敲门",
+                      "description":  "先敲一敲，里面也许有人。"
+                  },
+                  {
+                      "id":  "ACT-leave",
+                      "kind":  "Action",
+                      "displayName":  "离开",
+                      "description":  "转身，把这里留在身后。"
+                  },
+                  {
+                      "id":  "ACT-move",
+                      "kind":  "Action",
+                      "displayName":  "往里走",
+                      "description":  "往里走，别停。"
+                  },
+                  {
+                      "id":  "ACT-open",
+                      "kind":  "Action",
+                      "displayName":  "打开",
+                      "description":  "有些门，需要对的钥匙。"
+                  },
+                  {
+                      "id":  "ACT-pry",
+                      "kind":  "Action",
+                      "displayName":  "撬",
+                      "description":  "把不是门的东西也撬开。"
+                  },
+                  {
+                      "id":  "ACT-read",
+                      "kind":  "Action",
+                      "displayName":  "读",
+                      "description":  "字被风磨浅了，但还在。"
+                  },
+                  {
+                      "id":  "ACT-refuel",
+                      "kind":  "Action",
+                      "displayName":  "加油",
+                      "description":  "让发电机重新响起来。"
+                  },
+                  {
+                      "id":  "ACT-repair",
+                      "kind":  "Action",
+                      "displayName":  "扶正",
+                      "description":  "把歪掉的东西扶正。"
+                  },
+                  {
+                      "id":  "ACT-rest",
+                      "kind":  "Action",
+                      "displayName":  "歇脚",
+                      "description":  "坐下来，让呼吸慢下来。"
+                  },
+                  {
+                      "id":  "ACT-rub",
+                      "kind":  "Action",
+                      "displayName":  "拓印",
+                      "description":  "把字从石头上拓下来。"
+                  },
+                  {
+                      "id":  "ACT-run",
+                      "kind":  "Action",
+                      "displayName":  "快跑",
+                      "description":  "一口气冲过去。"
+                  },
+                  {
+                      "id":  "ACT-search",
+                      "kind":  "Action",
+                      "displayName":  "翻找",
+                      "description":  "翻开一层，再看下面一层。"
+                  },
+                  {
+                      "id":  "ACT-share",
+                      "kind":  "Action",
+                      "displayName":  "分食物",
+                      "description":  "分出去一点，路会宽一点。"
+                  },
+                  {
+                      "id":  "ACT-skip",
+                      "kind":  "Action",
+                      "displayName":  "先不动",
+                      "description":  "先放着，手还有更要紧的事。"
+                  },
+                  {
+                      "id":  "ACT-sneak",
+                      "kind":  "Action",
+                      "displayName":  "潜行",
+                      "description":  "压低身体，别让地面听见。"
+                  },
+                  {
+                      "id":  "ACT-soak",
+                      "kind":  "Action",
+                      "displayName":  "泡",
+                      "description":  "让热水把寒气逼出来。"
+                  },
+                  {
+                      "id":  "ACT-squeeze",
+                      "kind":  "Action",
+                      "displayName":  "钻缝",
+                      "description":  "侧过身，挤过去。"
+                  },
+                  {
+                      "id":  "ACT-steal",
+                      "kind":  "Action",
+                      "displayName":  "偷",
+                      "description":  "别让人看见你的手。"
+                  },
+                  {
+                      "id":  "ACT-strip",
+                      "kind":  "Action",
+                      "displayName":  "拆零件",
+                      "description":  "能拧下来的，都算零件。"
+                  },
+                  {
+                      "id":  "ACT-take",
+                      "kind":  "Action",
+                      "displayName":  "拿走",
+                      "description":  "手先于眼睛找到东西。"
+                  },
+                  {
+                      "id":  "ACT-talk",
+                      "kind":  "Action",
+                      "displayName":  "交谈",
+                      "description":  "先说话，再决定要不要动手。"
+                  },
+                  {
+                      "id":  "ACT-trap",
+                      "kind":  "Action",
+                      "displayName":  "设陷阱",
+                      "description":  "把绳套支在它必经的地方。"
+                  },
+                  {
+                      "id":  "ACT-turn",
+                      "kind":  "Action",
+                      "displayName":  "转盘",
+                      "description":  "转盘冻住了，但还能转。"
+                  },
+                  {
+                      "id":  "ACT-wait",
+                      "kind":  "Action",
+                      "displayName":  "干等",
+                      "description":  "等风停，等它动。"
+                  },
+                  {
+                      "id":  "ACT-warm",
+                      "kind":  "Action",
+                      "displayName":  "取暖",
+                      "description":  "让手指重新听使唤。"
+                  },
+                  {
+                      "id":  "EFT-frostbite",
+                      "kind":  "Effect",
+                      "displayName":  "冻伤",
+                      "description":  "手指发白，皮肤上结着细冰晶，边缘泛紫。"
+                  },
+                  {
+                      "id":  "EFT-poison",
+                      "kind":  "Effect",
+                      "displayName":  "毒气",
+                      "description":  "黄绿色的气从石缝里渗出来，喉咙开始发紧。"
+                  },
+                  {
+                      "id":  "EFT-wound",
+                      "kind":  "Effect",
+                      "displayName":  "伤口",
+                      "description":  "布条下透出血色，动作已经慢了下来。"
+                  },
+                  {
+                      "id":  "EVT-avalanche",
+                      "kind":  "Event",
+                      "displayName":  "雪崩坡",
+                      "description":  "前面的山坡有三十度，坡顶堆着新鲜的雪，看着随时要下来。"
+                  },
+                  {
+                      "id":  "EVT-bearcave",
+                      "kind":  "Event",
+                      "displayName":  "熊的冬眠洞",
+                      "description":  "洞口有一摊冻硬的东西，还有被蹭掉的树皮——里面应该有个大家伙在睡。"
+                  },
+                  {
+                      "id":  "EVT-bridge",
+                      "kind":  "Event",
+                      "displayName":  "断桥",
+                      "description":  "桥面塌了半边，剩下的枕木还挂在钢索上，底下是黑的——看不出多深。"
+                  },
+                  {
+                      "id":  "EVT-bunkerdoor",
+                      "kind":  "Event",
+                      "displayName":  "避难所入口",
+                      "description":  "半埋在雪里的水泥门框，一扇锈成暗红的铁门，转盘上结着霜。"
+                  },
+                  {
+                      "id":  "EVT-camp",
+                      "kind":  "Event",
+                      "displayName":  "废弃营地",
+                      "description":  "帐篷塌了一半，锅还架在石头上，里面冻着一层冰。"
+                  },
+                  {
+                      "id":  "EVT-corpse",
+                      "kind":  "Event",
+                      "displayName":  "冻死的旅人",
+                      "description":  "三个人靠在一块大石头背风的一侧抱在一起，已经冻成了冰雕，大人把小孩护在中间。"
+                  },
+                  {
+                      "id":  "EVT-crevasse",
+                      "kind":  "Event",
+                      "displayName":  "冰裂",
+                      "description":  "是冰川裂隙，上面盖着一层薄雪，不仔细看跟平地没区别，踩上去才知道下面是空的。"
+                  },
+                  {
+                      "id":  "EVT-ember",
+                      "kind":  "Event",
+                      "displayName":  "篝火余烬",
+                      "description":  "一堆灰，扒开底下还有暗红，手放上去是温的——昨天这里还有人坐着。"
+                  },
+                  {
+                      "id":  "EVT-geocave",
+                      "kind":  "Event",
+                      "displayName":  "地热洞",
+                      "description":  "石缝里冒白汽，走近能闻到硫磺味，洞口的雪化了一圈。"
+                  },
+                  {
+                      "id":  "EVT-grave",
+                      "kind":  "Event",
+                      "displayName":  "墓地",
+                      "description":  "七块木牌歪在雪里，有的刻着名字和日期，最新一块是去年冬天。"
+                  },
+                  {
+                      "id":  "EVT-icecave",
+                      "kind":  "Event",
+                      "displayName":  "天然冰洞",
+                      "description":  "冰崖上裂着一道口子，里面泛着蓝光，地面是镜面一样的冰。"
+                  },
+                  {
+                      "id":  "EVT-mine",
+                      "kind":  "Event",
+                      "displayName":  "矿井口",
+                      "description":  "半塌的井架歪向一边，洞口黑得像一张嘴，风从里面出来带着铁锈味。"
+                  },
+                  {
+                      "id":  "EVT-monument",
+                      "kind":  "Event",
+                      "displayName":  "信号塔石碑",
+                      "description":  "铁塔下面立着一块石碑，刻满了名字，最上面一行是「我们到此为止」。"
+                  },
+                  {
+                      "id":  "EVT-shelter",
+                      "kind":  "Event",
+                      "displayName":  "避难所铁门",
+                      "description":  "半埋在雪里的水泥墙，一扇铁门，锁是新的——有人还在用。"
+                  },
+                  {
+                      "id":  "EVT-sign",
+                      "kind":  "Event",
+                      "displayName":  "旧世界路牌",
+                      "description":  "一根歪掉的金属杆，牌子只剩一半，还能认出「前方 3km 温泉度假区」。"
+                  },
+                  {
+                      "id":  "EVT-springcamp",
+                      "kind":  "Event",
+                      "displayName":  "温泉营地",
+                      "description":  "温泉边上有一圈石头围的火塘，几根削尖的木头插在雪里，像是有人在这儿守过夜。"
+                  },
+                  {
+                      "id":  "EVT-thinice",
+                      "kind":  "Event",
+                      "displayName":  "薄冰",
+                      "description":  "前面的水面看着冻实了，但中间那块颜色偏深，可能还很薄。"
+                  },
+                  {
+                      "id":  "EVT-trackbreak",
+                      "kind":  "Event",
+                      "displayName":  "断轨",
+                      "description":  "前面三十米轨道没了。不是断了，是被人整段拆走了，雪下面只剩两排钉孔。"
+                  },
+                  {
+                      "id":  "EVT-tracks",
+                      "kind":  "Event",
+                      "displayName":  "雪地脚印",
+                      "description":  "一串脚印从林子那边过来往东北去了，雪已经填平了一半，看深度是昨天的。"
+                  },
+                  {
+                      "id":  "EVT-tunnelcave",
+                      "kind":  "Event",
+                      "displayName":  "隧道塌方",
+                      "description":  "洞口被碎石堵了大半，缝隙里透出一点风，说明里面还有路。"
+                  },
+                  {
+                      "id":  "EVT-tunnelfind",
+                      "kind":  "Event",
+                      "displayName":  "隧道深处",
+                      "description":  "隧道侧壁被凿开一个洞，不是塌的——是有人挖的，边上有旧脚手架的痕迹。"
+                  },
+                  {
+                      "id":  "EVT-wreck",
+                      "kind":  "Event",
+                      "displayName":  "废弃车厢",
+                      "description":  "一节货运车厢翻在雪地里，车门变形卡死，窗玻璃碎了一半，车厢编号被雪糊住看不出是谁家的。"
+                  },
+                  {
+                      "id":  "ITM-bearhide",
+                      "kind":  "Item",
+                      "displayName":  "熊皮",
+                      "description":  "一张厚熊皮，毛上还带着雪，内侧有刮痕。"
+                  },
+                  {
+                      "id":  "ITM-bearmeat",
+                      "kind":  "Item",
+                      "displayName":  "熊肉",
+                      "description":  "一块冻硬的肉，用绳捆着，表面结着霜。"
+                  },
+                  {
+                      "id":  "ITM-canned-food",
+                      "kind":  "Item",
+                      "displayName":  "罐头",
+                      "description":  "没有标签的铁罐，罐身凹了一块，拉环还完好。"
+                  },
+                  {
+                      "id":  "ITM-charcoal",
+                      "kind":  "Item",
+                      "displayName":  "炭",
+                      "description":  "几块黑炭，用布包着，断面还有暗红。"
+                  },
+                  {
+                      "id":  "ITM-cloth",
+                      "kind":  "Item",
+                      "displayName":  "破布",
+                      "description":  "几块撕开的厚布，冻得发硬，边上还有线头。"
+                  },
+                  {
+                      "id":  "ITM-coal",
+                      "kind":  "Item",
+                      "displayName":  "煤",
+                      "description":  "几块黑亮的煤，棱角上沾着煤粉。"
+                  },
+                  {
+                      "id":  "ITM-firewood",
+                      "kind":  "Item",
+                      "displayName":  "干柴捆",
+                      "description":  "一捆码齐的干柴，麻绳紧紧捆着，断口露出浅色木纹。"
+                  },
+                  {
+                      "id":  "ITM-fuel",
+                      "kind":  "Item",
+                      "displayName":  "燃料",
+                      "description":  "半桶燃料，桶身有锈，盖子用布条缠着。"
+                  },
+                  {
+                      "id":  "ITM-ice",
+                      "kind":  "Item",
+                      "displayName":  "冰块",
+                      "description":  "几块透明的冰，断面泛蓝，边缘冻得圆润。"
+                  },
+                  {
+                      "id":  "ITM-lantern",
+                      "kind":  "Item",
+                      "displayName":  "提灯",
+                      "description":  "铁皮提灯，玻璃罩有一道裂纹，里面还有半截蜡烛。"
+                  },
+                  {
+                      "id":  "ITM-map-fragment",
+                      "kind":  "Item",
+                      "displayName":  "地图残页",
+                      "description":  "一张撕下来的地图，线条被水泡开，边角发黑。"
+                  },
+                  {
+                      "id":  "ITM-medkit",
+                      "kind":  "Item",
+                      "displayName":  "急救包",
+                      "description":  "一只旧帆布急救包，里面有绷带、药瓶和一把小剪刀。"
+                  },
+                  {
+                      "id":  "ITM-nameplate",
+                      "kind":  "Item",
+                      "displayName":  "铭牌",
+                      "description":  "一块小金属铭牌，刻着名字，字被磨得发浅。"
+                  },
+                  {
+                      "id":  "ITM-rope",
+                      "kind":  "Item",
+                      "displayName":  "绳索",
+                      "description":  "一卷磨损的麻绳，绳头散开，沾着雪。"
+                  },
+                  {
+                      "id":  "ITM-rubbing",
+                      "kind":  "Item",
+                      "displayName":  "拓片",
+                      "description":  "一张纸拓片，炭灰字迹反着，边缘卷起。"
+                  },
+                  {
+                      "id":  "ITM-scrap",
+                      "kind":  "Item",
+                      "displayName":  "废铁",
+                      "description":  "弯折的铁皮、螺栓和断支架，边缘带着锈。"
+                  },
+                  {
+                      "id":  "ITM-spike",
+                      "kind":  "Item",
+                      "displayName":  "道钉",
+                      "description":  "几根锈道钉，钉帽被敲得变形。"
+                  },
+                  {
+                      "id":  "ITM-sulfur",
+                      "kind":  "Item",
+                      "displayName":  "硫磺",
+                      "description":  "一小包黄色结晶，布上染着硫磺色。"
+                  },
+                  {
+                      "id":  "ITM-toolkit",
+                      "kind":  "Item",
+                      "displayName":  "工具包",
+                      "description":  "卷起的帆布工具袋，露出扳手、钳子和螺丝刀。"
+                  },
+                  {
+                      "id":  "ITM-warmcoat",
+                      "kind":  "Item",
+                      "displayName":  "御寒衣物",
+                      "description":  "一件厚外套，毛领结着霜，袖口磨得发亮。"
+                  },
+                  {
+                      "id":  "ITM-water",
+                      "kind":  "Item",
+                      "displayName":  "净水",
+                      "description":  "一壶水，水面平静，壶壁还带着一点温度。"
+                  }
+              ]
+}

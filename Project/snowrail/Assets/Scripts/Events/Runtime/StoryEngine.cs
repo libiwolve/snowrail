@@ -392,7 +392,7 @@ namespace Snowrail.Events
         /// <summary>
         /// 从出口集合里挑一条。<paramref name="failureReason"/> 在返回 null 时说明原因。
         /// 顺序：① 筛出可走的 ② 正权重加权随机 ③ 没有可用/正权重 = null。
-        /// 不设兜底，也不做“权重全 0 取第一条”。
+        /// 先选普通出口；普通出口全不可用时才选 fallback 出口。不做“权重全 0 取第一条”。
         /// </summary>
         public ModuleExit Pick(List<ModuleExit> exits, float random01, StoryRuntime runtime, out string failureReason)
         {
@@ -403,36 +403,55 @@ namespace Snowrail.Events
                 return null;
             }
 
-            float totalWeight = 0f;
-            bool anyAvailable = false;
+            float normalWeight = 0f;
+            float fallbackWeight = 0f;
+            bool anyNormal = false;
+            bool anyFallback = false;
 
             for (int i = 0; i < exits.Count; i++)
             {
                 ModuleExit exit = exits[i];
                 if (exit == null || !IsAvailable(exit, runtime)) continue;
 
-                anyAvailable = true;
-                if (exit.Weight > 0f) totalWeight += exit.Weight;
-            }
-
-            if (totalWeight > 0f)
-            {
-                float target = Clamp01(random01) * totalWeight;
-                float acc = 0f;
-                for (int i = 0; i < exits.Count; i++)
+                if (exit.Fallback)
                 {
-                    ModuleExit exit = exits[i];
-                    if (exit == null || exit.Weight <= 0f) continue;
-                    if (!IsAvailable(exit, runtime)) continue;
-
-                    acc += exit.Weight;
-                    if (target < acc) return exit;
+                    anyFallback = true;
+                    if (exit.Weight > 0f) fallbackWeight += exit.Weight;
+                }
+                else
+                {
+                    anyNormal = true;
+                    if (exit.Weight > 0f) normalWeight += exit.Weight;
                 }
             }
 
-            failureReason = anyAvailable
+            if (normalWeight > 0f)
+                return PickWeighted(exits, false, normalWeight, random01, runtime);
+
+            if (fallbackWeight > 0f)
+                return PickWeighted(exits, true, fallbackWeight, random01, runtime);
+
+            failureReason = anyNormal || anyFallback
                 ? "可用出口的权重全 <= 0。"
                 : "所有出口的条件都不成立。";
+            return null;
+        }
+
+        private ModuleExit PickWeighted(List<ModuleExit> exits, bool fallback, float totalWeight,
+                                        float random01, StoryRuntime runtime)
+        {
+            float target = Clamp01(random01) * totalWeight;
+            float acc = 0f;
+            for (int i = 0; i < exits.Count; i++)
+            {
+                ModuleExit exit = exits[i];
+                if (exit == null || exit.Weight <= 0f) continue;
+                if (exit.Fallback != fallback) continue;
+                if (!IsAvailable(exit, runtime)) continue;
+
+                acc += exit.Weight;
+                if (target < acc) return exit;
+            }
             return null;
         }
 
@@ -625,6 +644,15 @@ namespace Snowrail.Events
                 IsTerminal = module == null || !module.HasExits,
                 History = runtime.Steps,
                 StepCount = runtime.StepCount,
+                HasEventPlace = runtime.HasEventPlace,
+                EventWorldId = runtime.EventWorldId,
+                EventPlaceId = runtime.EventPlaceId,
+                EventSourceKind = runtime.EventSourceKind,
+                EventSourceKey = runtime.EventSourceKey,
+                EventKnowledge = runtime.EventKnowledge,
+                EventPlaceX = runtime.EventPlaceX,
+                EventPlaceY = runtime.EventPlaceY,
+                EventPlaceZ = runtime.EventPlaceZ,
             };
 
             if (module == null) return view;
@@ -708,6 +736,7 @@ namespace Snowrail.Events
                     ToModuleId = exit.ToModuleId,
                     Label = exit.Label,
                     Weight = exit.Weight,
+                    IsFallback = exit.Fallback,
                 };
 
                 // 目标模块的牌（只有事件节点才有）——UI 画"下一张牌"预览用
@@ -718,7 +747,12 @@ namespace Snowrail.Events
                     ev.ToCardId = targetNode.Card;
                 }
 
-                if (!runtime.ResponseLocked)
+                if (exit.Fallback)
+                {
+                    ev.Available = false;
+                    ev.BlockedReason = "兜底出口（没有普通出口时自动使用）。";
+                }
+                else if (!runtime.ResponseLocked)
                 {
                     ev.Available = false;
                     ev.BlockedReason = "先完成本模块。";

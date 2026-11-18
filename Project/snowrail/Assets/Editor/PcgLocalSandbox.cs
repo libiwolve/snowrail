@@ -23,14 +23,10 @@ namespace Snowrail.ArtTools
         static void BeforePlay(PlayModeStateChange state)
         {
             if (Application.isBatchMode || state != PlayModeStateChange.ExitingEditMode ||
-                SceneManager.GetActiveScene().path != TemplatePath) return;
-            // Generate in edit mode so Unity's Play rollback cannot remove the local map.
-            EditorApplication.isPlaying = false;
-            EditorApplication.delayCall += () =>
-            {
-                try { OpenOrCreate(); EditorApplication.isPlaying = true; }
-                catch (Exception e) { Debug.LogException(e); }
-            };
+                (SceneManager.GetActiveScene().path != TemplatePath && SceneManager.GetActiveScene().path != LocalPath)) return;
+            if(SceneManager.GetActiveScene().path==TemplatePath&&Regions.SandboxSceneInstaller.Ready)return;
+            EditorApplication.isPlaying=false;
+            EditorApplication.delayCall+=()=>{try{Regions.SandboxSceneInstaller.Prepare(()=>EditorApplication.isPlaying=true);}catch(Exception e){Debug.LogException(e);}};
         }
 
         [MenuItem("Snowrail/沙盘交付/打开或首次生成本地沙盘")]

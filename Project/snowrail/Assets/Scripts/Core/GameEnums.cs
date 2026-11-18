@@ -165,7 +165,7 @@ namespace Snowrail.Core
     /// ★ id 命名约定（CardData.Id 一律带前缀，一眼就能看出牌是什么类型）：
     ///     <c>EVT-xxx</c> 事件牌　　<c>ITM-xxx</c> 物品牌　　<c>ACT-xxx</c> 行动牌
     ///     <c>CMB-xxx</c> 战斗牌　　<c>EQP-xxx</c> 装备牌　　<c>CHR-xxx</c> 人物牌
-    ///     <c>LOC-xxx</c> 地点牌　　<c>EFX-xxx</c> 效果牌
+    ///     <c>LOC-xxx</c> 地点牌　　<c>EFT-xxx</c> 效果牌
     /// </summary>
     public enum CardKind
     {
@@ -176,7 +176,7 @@ namespace Snowrail.Core
         Equipment = 4,  // 装备牌 —— id 前缀 EQP-（装备时移入背包，角色卡上加标签条）
         Character = 5,  // 人物牌 —— id 前缀 CHR-（角色/NPC，外出时作为"棋子"）
         Location = 6,   // 地点牌 —— id 前缀 LOC-（翻开表示"这是什么地方"）
-        Effect = 7      // 效果牌 —— id 前缀 EFX-（buff/debuff）
+        Effect = 7      // 效果牌 —— id 前缀 EFT-（buff/debuff）
     }
 
     /// <summary>
