@@ -253,8 +253,12 @@ Shader "Snowrail/SandboxChart" {
   }
   // Close view contains real models and a plain undisclosed backdrop only: no paper ink or texture.
   float snowAir=_NearWeather.y*smoothstep(_Train.w*.7,_Train.w*3.2,length(p.xz-_Train.xz));
+  // Pulling the lens away adds snowy air between it and the miniature scene.
+  // This is optical contrast only; ink develops separately and stays readable.
+  snowAir=1-(1-snowAir)*(1-_NearWeather.z);
+  visibleModel*=1-snowAir;
   float3 air=_UnknownBackground.rgb*(1+.035*(noise(p.xz*.12)-.5));
-  if(_ChartBlend<=0)return half4(air,1-visibleModel*(1-snowAir));
+  if(_ChartBlend<=0)return half4(air,1-visibleModel);
   float2 c=cellAt(p.xz);float4 info=cell(c);
   float2 uv=(p.xz-_ChartRect.xy)/(_ChartRect.zw-_ChartRect.xy);
   // The near view returned above. Develop paper texture only once the models have faded.

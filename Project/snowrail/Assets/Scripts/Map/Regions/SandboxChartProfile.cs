@@ -25,6 +25,14 @@ namespace Snowrail.Map.Regions {
   [Tooltip("已知区域内向未知边界渐隐的宽度（六边格半径）；不扩大探索。")][Range(.4f,1.6f)] public float nearBoundaryWidth=1.15f;
   [Tooltip("刚发现的候车亭下部融入未知雪幕的高度；已探索地面上的模型不受影响。零值关闭。")][Range(0,1)] public float shelterBaseFade=.45f;
   [Tooltip("暴雪在已知远景降低对比的最大比例；小雪使用四分之一，晴天为零。")][Range(0,.45f)] public float snowAirOpacity=.24f;
+  [Tooltip("拉远时开始/达到最大雪幕的正交尺寸。仅改变天气表现，不改变探索记录。")]
+  public Vector2 snowZoomRange=new Vector2(4,22);
+  [Tooltip("拉远后的最大雪幕遮蔽比例：晴、小雪、暴雪、暴风雪、冰雹、冰雾、极光、月夜。")]
+  public float[] snowZoomOpacity={0,.22f,.56f,.72f,.32f,.40f,0,0};
+  public float ZoomSnow(float size,int weather){
+   if(snowZoomOpacity==null||weather<0||weather>=snowZoomOpacity.Length)return 0;
+   return Mathf.Clamp01(snowZoomOpacity[weather])*Mathf.SmoothStep(0,1,Mathf.InverseLerp(snowZoomRange.x,Mathf.Max(snowZoomRange.x+.1f,snowZoomRange.y),size));
+  }
   [Range(0,1)] public float fiber=.28f;
   [Tooltip("地图近景之外只显示已经记录的地形。保持后台探索规则不变。")]
   public bool enabledChart=true;

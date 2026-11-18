@@ -89,7 +89,7 @@ namespace Snowrail.Map.Regions {
    material.SetFloat("_HasShelterOutline",outlined?1:0);
    bool storm=weather==2||weather==3;
    float air=storm?profile.snowAirOpacity:weather==1?profile.snowAirOpacity*.25f:0;
-   material.SetVector("_NearWeather",new Vector4(profile.nearBoundaryWidth*(storm?1.15f:1),air,0,0));
+   material.SetVector("_NearWeather",new Vector4(profile.nearBoundaryWidth*(storm?1.15f:1),air,profile.ZoomSnow(camera.orthographicSize,weather),0));
    cmd.SetRenderTarget(target,RenderBufferLoadAction.Load,RenderBufferStoreAction.Store);cmd.SetViewport(rect);
    cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,0);
    if(!PaperOnly)Clouds?.Draw(camera,cmd,1-Mathf.SmoothStep(0,1,Blend*2));
