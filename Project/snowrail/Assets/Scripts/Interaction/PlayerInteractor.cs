@@ -291,39 +291,54 @@ namespace Snowrail.Interaction
                 return null;
             }
 
-            IInteractable found = col.GetComponentInParent<IInteractable>();
+            string rejected = null;
+
+            // ★ 不要只用 GetComponentInParent：它只回「最近的一個」。
+            //   如果最近那個是停用的，就會把更上層（或子物件）真正可用的那個擋掉。
+            //   這裡把整條鏈（自己 + 祖先）與子樹都掃過，挑第一個「真的可用」的。
+            IInteractable found = PickUsable(col.GetComponentsInParent<MonoBehaviour>(true), out rejected);
+
             if (found == null && searchChildren)
-                found = col.GetComponentInChildren<IInteractable>(true);
+                found = PickUsable(col.GetComponentsInChildren<MonoBehaviour>(true), out rejected);
 
             if (found == null)
             {
+                if (debugRay && !string.IsNullOrEmpty(rejected))
+                    Debug.Log("[互動][射線] 「" + col.name + "」找到互動腳本但都不可用：" + rejected);
                 ExplainMiss(col);
                 return null;
             }
 
-            MonoBehaviour mb = found as MonoBehaviour;
-            if (mb == null)
-            {
-                if (debugRay) Debug.LogWarning("[互動][射線] 「" + found.GetType().Name + "」不是 MonoBehaviour，略過。");
-                return null;
-            }
-
-            if (!mb.isActiveAndEnabled)
-            {
-                if (debugRay)
-                    Debug.LogWarning("[互動][射線] 「" + col.name + "」找到 " + mb.GetType().Name
-                        + "（在「" + mb.name + "」），但 enabled=" + mb.enabled
-                        + "、物件啟用=" + mb.gameObject.activeInHierarchy + " → 略過。");
-                return null;
-            }
-
-            if (found.IsNotShowOutline())
-            {
-                if (debugRay) Debug.Log("[互動][射線] 「" + col.name + "」的 " + mb.GetType().Name + " 勾了「不顯示提示」→ 略過。");
-                return null;
-            }
-
             return found;
+        }
+
+        /// <summary>從一堆元件裡挑第一個「啟用中、物件也啟用、且有顯示提示」的 IInteractable。</summary>
+        static IInteractable PickUsable(MonoBehaviour[] comps, out string rejected)
+        {
+            rejected = null;
+            if (comps == null) return null;
+
+            for (int i = 0; i < comps.Length; i++)
+            {
+                IInteractable it = comps[i] as IInteractable;
+                if (it == null) continue;
+
+                MonoBehaviour mb = comps[i];
+                if (!mb.isActiveAndEnabled)
+                {
+                    if (string.IsNullOrEmpty(rejected))
+                        rejected = mb.GetType().Name + "@" + mb.name + "（元件或物件停用）";
+                    continue;
+                }
+                if (it.IsNotShowOutline())
+                {
+                    if (string.IsNullOrEmpty(rejected))
+                        rejected = mb.GetType().Name + "@" + mb.name + "（勾了不顯示提示）";
+                    continue;
+                }
+                return it;
+            }
+            return null;
         }
 
         void SetCurrent(IInteractable next)
