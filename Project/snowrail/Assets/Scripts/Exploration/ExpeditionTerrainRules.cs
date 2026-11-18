@@ -57,8 +57,12 @@ namespace Snowrail.Exploration
         /// <summary>地图板中心的 Z（场景里 MapPlate_Parchment 在 z=-1.6）。</summary>
         public float MapCenterZ = -1.6f;
 
-        /// <summary>层数（含起点、终点两层）。</summary>
-        public int Layers = 10;
+        /// <summary>
+        /// 层数（含起点、终点两层）。
+        /// ★ 2026-11-17 用户要求「节点稀疏、每个地图大概只分配 3-4 层」：默认 4 层；
+        ///   沙盘上下文装不下时 ExpeditionContextNodes 会压到 3 层（下限 3 由它保证）。
+        /// </summary>
+        public int Layers = 4;
         public int MinPerLayer = 3;
         public int MaxPerLayer = 4;
         /// <summary>每层 z 的随机抖动；抖太大相邻层会挤到一起，站台圆就打架了。</summary>

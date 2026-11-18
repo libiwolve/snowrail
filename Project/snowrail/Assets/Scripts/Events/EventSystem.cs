@@ -95,6 +95,10 @@ namespace Snowrail.Events
         private float _clock;
         private bool _syncing;
 
+        /// <summary>同一张地图内已经摇出来过的事件 id：再次摇取时排除，避免同一事件重复出现。</summary>
+        private readonly HashSet<string> _drawnStoryIds = new HashSet<string>();
+        private bool _drawnExhaustedLogged;
+
         /// <summary>开链 / 结束的通知，参数是事件实例 id。</summary>
         public event Action<string> ChainStarted;
         public event Action<string> ChainFinished;
@@ -558,6 +562,21 @@ namespace Snowrail.Events
                 mapSnapshot.worldId);
         }
 
+        /// <summary>从候选里剔除本图已经摇过的事件；纯函数，便于自检。</summary>
+        public static List<EventStory> ExcludeDrawn(IReadOnlyList<EventStory> stories, ICollection<string> drawn)
+        {
+            var remaining = new List<EventStory>(stories != null ? stories.Count : 0);
+            if (stories == null) return remaining;
+            for (int i = 0; i < stories.Count; i++)
+            {
+                EventStory candidate = stories[i];
+                if (candidate == null || string.IsNullOrEmpty(candidate.StoryId)) continue;
+                if (drawn != null && drawn.Contains(candidate.StoryId)) continue;
+                remaining.Add(candidate);
+            }
+            return remaining;
+        }
+
         private bool CanRollAnother()
         {
             int pending = CountPending();
@@ -589,7 +608,24 @@ namespace Snowrail.Events
                                    Func<EventStory, AtlasEventEvidence> placeSelector = null,
                                    string eventWorldId = null)
         {
-            EventRollResult roll = EventRoller.Roll(stories, snapshot, () => UnityEngine.Random.value);
+            // 同一张地图里已经摇出来的事件不再进池；抽完就明确报"已抽完"，不悄悄重复。
+            IReadOnlyList<EventStory> pool = stories;
+            if (stories != null && _drawnStoryIds.Count > 0)
+            {
+                List<EventStory> remaining = ExcludeDrawn(stories, _drawnStoryIds);
+                if (remaining.Count == 0)
+                {
+                    if (!_drawnExhaustedLogged)
+                    {
+                        _drawnExhaustedLogged = true;
+                        Debug.Log($"[Events] 本图可摇事件已抽完（{_drawnStoryIds.Count} 条），不再重复抽取。");
+                    }
+                    return null;
+                }
+                pool = remaining;
+            }
+
+            EventRollResult roll = EventRoller.Roll(pool, snapshot, () => UnityEngine.Random.value);
 
             if (!roll.HasHit)
             {
@@ -608,7 +644,9 @@ namespace Snowrail.Events
                       $"总权重 {roll.TotalWeight:0.##}，选中「{roll.Story.DisplayNameOrId}」" +
                       $"（w={HitWeight(roll):0.##} = {EventWeightCalculator.Describe(roll.Story.RollingWeight, snapshot)}）");
 
-            return PublishInternal(roll.Story.StoryId, sourceNodeId, DefaultTimeToLiveSeconds, place, eventWorldId);
+            string published = PublishInternal(roll.Story.StoryId, sourceNodeId, DefaultTimeToLiveSeconds, place, eventWorldId);
+            if (!string.IsNullOrEmpty(published)) _drawnStoryIds.Add(roll.Story.StoryId);
+            return published;
         }
 
         /// <summary>只算不发：给调试菜单 / 事件预览用。</summary>
@@ -1023,7 +1061,29 @@ namespace Snowrail.Events
 
         public void OnRegister(GameManager manager) { }
 
-        public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
+        public void OnSceneChanged(GameSceneId from, GameSceneId to)
+        {
+            // 进入一张新地图（探险图 / 沙盘）时清空记录；同一张地图内不再重复摇同一事件。
+            if (to == GameSceneId.Exploration || to == GameSceneId.MainMap)
+                ResetDrawnStoryHistory("进入 " + to);
+        }
+
+        /// <summary>清空"本图已摇过的事件"记录：换图或主动重开时调用。</summary>
+        public void ResetDrawnStoryHistory(string reason = null)
+        {
+            if (_drawnStoryIds.Count == 0)
+            {
+                _drawnExhaustedLogged = false;
+                return;
+            }
+            Debug.Log($"[Events] 清空已摇事件记录（{_drawnStoryIds.Count} 条）" +
+                      (string.IsNullOrEmpty(reason) ? "。" : "：" + reason + "。"));
+            _drawnStoryIds.Clear();
+            _drawnExhaustedLogged = false;
+        }
+
+        /// <summary>当前地图已经摇过的事件数（调试/验收用）。</summary>
+        public int DrawnStoryCount => _drawnStoryIds.Count;
 
         /// <summary>
         /// ★ 开链：来源节点 id + 指定剧情。
@@ -1552,25 +1612,30 @@ namespace Snowrail.Events
         /// <summary>把玩家拖进来的实物牌分配成"哪个槽位放了哪张图纸"。任一放不下就整体拒绝。</summary>
         private bool TryAssignSlots(ResponseDemand demand, IReadOnlyList<CardInstance> playedCards,
                                     List<Snowrail.Events.EventSlotPlacement> placements, out string error)
+            => TryAssignSlots(demand, playedCards, LookupCard, placements, out error);
+
+        /// <summary>静态版本：槽位分配 + 统一校验，便于自检（不依赖运行中的事件系统）。</summary>
+        public static bool TryAssignSlots(ResponseDemand demand, IReadOnlyList<CardInstance> playedCards,
+                                            Func<string, CardData> lookupCard,
+                                            List<Snowrail.Events.EventSlotPlacement> placements, out string error)
         {
             error = null;
             placements.Clear();
 
-            // ★ 必填槽位（Optional = false）没填满就不许往下走 —— 空回应也不算合法。
-            //   UI 那边按钮也是灰的，但规则得在引擎里成立（否则调试入口 / 旧存档能绕过）。
-            if (demand != null && demand.Slots != null)
+            if (demand == null || demand.Slots == null || demand.Slots.Count == 0)
             {
-                for (int s = 0; s < demand.Slots.Count; s++)
-                {
-                    EventSlot slot = demand.Slots[s];
-                    if (slot == null || slot.Optional) continue;
-
-                    error = $"必填槽位「{(string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label)}」还没放牌。";
-                    return false;
-                }
+                if (playedCards == null || playedCards.Count == 0) return true;
+                error = "这个模块没有可回应的槽位。";
+                return false;
             }
 
-            if (playedCards == null || playedCards.Count == 0) return true;   // 空回应合法
+            if (playedCards == null || playedCards.Count == 0)
+            {
+                // 空回应只在"没有必填槽位"时合法；具体漏了哪个槽位交给统一校验报。
+                // ★ 之前这里只要存在必填槽位就无条件拒绝，导致"放了牌也报还没放牌"。
+                error = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
+                return error == null;
+            }
 
             var used = new HashSet<int>();
 
@@ -1612,7 +1677,13 @@ namespace Snowrail.Events
                 });
             }
 
-            return true;
+            // 分配完再统一校验：必填槽位是否填满、牌是否被槽位接受。
+            // 与 UI / 引擎共用 EventSlots.ValidatePlacements，避免三套规则打架。
+            error = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
+            if (error == null) return true;
+
+            placements.Clear();
+            return false;
         }
 
         /// <summary>真的把玩家的牌打出去。</summary>
