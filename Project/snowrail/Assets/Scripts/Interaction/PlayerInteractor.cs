@@ -54,6 +54,12 @@ namespace Snowrail.Interaction
         [Tooltip("每次換目標時印一行。")]
         public bool logTargetChanges;
 
+        [Tooltip("跳過玩家自己身上的碰撞體（眼睛點常常在自己的膠囊裡，不跳過就永遠打到自己）。")]
+        public bool skipOwnColliders = true;
+
+        [Tooltip("每 0.5 秒印一次射線打到什麼（查「沒反應」時打開）。")]
+        public bool debugRay;
+
         /// <summary>目前看到、可以互動的物件（沒有就是 null）。</summary>
         public IInteractable Current { get; private set; }
 
@@ -66,7 +72,8 @@ namespace Snowrail.Interaction
         /// <summary>成功互動後通知。</summary>
         public event System.Action<IInteractable> interacted;
 
-        RaycastHit hit;
+        readonly RaycastHit[] hitBuffer = new RaycastHit[32];
+        float nextRayLog;
         string lastId;
         string lastPrompt;
 
@@ -104,14 +111,76 @@ namespace Snowrail.Interaction
                 ? QueryTriggerInteraction.Ignore
                 : QueryTriggerInteraction.Collide;
 
-            if (!Physics.Raycast(source.position, source.forward, out hit, distance, mask, triggers))
+            // ★ 不能用單一 Raycast：玩家的眼睛點通常在自己的膠囊碰撞體裡面，
+            //   射線會「第一個就打到自己」→ 永遠找不到互動物件。
+            //   這裡改成 RaycastNonAlloc，跳過玩家自己身上的所有碰撞體，取最近的那一個。
+            int count = Physics.RaycastNonAlloc(source.position, source.forward, hitBuffer, distance, mask, triggers);
+            if (count <= 0)
             {
                 SetCurrent(null);
+                DebugRay(null, distance, "沒打到任何東西");
                 return;
             }
 
-            IInteractable found = Resolve(hit.collider);
-            SetCurrent(found);
+            // 由近到遠排序（NonAlloc 不保證順序）
+            System.Array.Sort(hitBuffer, 0, count, HitDistanceComparer.Instance);
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider c = hitBuffer[i].collider;
+                if (c == null) continue;
+                if (skipOwnColliders && IsOwnCollider(c)) continue;      // 自己身上的碰撞體不算
+
+                IInteractable found = Resolve(c);
+                SetCurrent(found);
+
+                if (found == null)
+                    DebugRay(c, hitBuffer[i].distance, "打到但沒有 IInteractable（或 tag 不符）");
+                else
+                    DebugRay(c, hitBuffer[i].distance, "找到互動物件");
+
+                return;
+            }
+
+            SetCurrent(null);
+            DebugRay(null, distance, "只打到自己身上的碰撞體（已跳過）");
+        }
+
+        /// <summary>這個碰撞體是不是玩家自己（含子物件）。</summary>
+        bool IsOwnCollider(Collider c)
+        {
+            Transform t = c.transform;
+            int guard = 0;
+            while (t != null && guard++ < 32)
+            {
+                if (t == transform) return true;
+                t = t.parent;
+            }
+            return false;
+        }
+
+        void DebugRay(Collider hitCollider, float distance, string note)
+        {
+            if (!debugRay) return;
+            if (Time.unscaledTime < nextRayLog) return;
+            nextRayLog = Time.unscaledTime + 0.5f;
+
+            if (hitCollider == null)
+                Debug.Log("[互動][射線] " + note + "（長度 " + distance.ToString("0.0") + " 公尺）");
+            else
+                Debug.Log("[互動][射線] " + note + "：" + hitCollider.name
+                    + "（tag=" + SafeTag(hitCollider) + "，距離 " + distance.ToString("0.00") + "）");
+        }
+
+        static string SafeTag(Collider c)
+        {
+            try { return c.tag; } catch (System.Exception) { return "?"; }
+        }
+
+        sealed class HitDistanceComparer : System.Collections.Generic.IComparer<RaycastHit>
+        {
+            public static readonly HitDistanceComparer Instance = new HitDistanceComparer();
+            public int Compare(RaycastHit a, RaycastHit b) { return a.distance.CompareTo(b.distance); }
         }
 
         /// <summary>互動 tag 的名稱（要在 Project Settings → Tags and Layers 先建立）。</summary>
