@@ -60,9 +60,19 @@ namespace Snowrail.Interaction
         protected override void OnInteract(GameObject interactor)
         {
             GameObject t = Target;
-            if (t == null) return;
+            if (t == null)
+            {
+                Debug.LogWarning("[互動] 「" + name + "」沒有設定 Target（也沒有子物件）→ 按了不會有任何變化。"
+                    + "請把要開／關的物件拖到 Target。");
+                return;
+            }
 
-            t.SetActive(toggle ? !t.activeSelf : setActiveTo);
+            bool before = t.activeSelf;
+            t.SetActive(toggle ? !before : setActiveTo);
+
+            if (logInteractions)
+                Debug.Log("[互動] 「" + name + "」把「" + t.name + "」從 " + (before ? "開" : "關")
+                    + " 變成 " + (t.activeSelf ? "開" : "關"));
         }
     }
 }

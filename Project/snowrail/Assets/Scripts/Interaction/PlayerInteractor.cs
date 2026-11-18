@@ -63,10 +63,12 @@ namespace Snowrail.Interaction
         [Tooltip("照 FYP 的嚴格規則：預設只看碰撞體身上的元件。勾起來才會往父層找。")]
         public bool lookAtAncestors;
 
+        [Tooltip("把目標物件的路徑也畫在提示下面（除錯用，平常關掉）。")]
+        public bool showTargetPathInPrompt;
+
         [Tooltip("印出射線命中與判定過程（查「沒反應」時打開）。")]
         public bool debugRay = true;
-
-        [Tooltip("射線粗細（公尺）。0.05 左右可以讓「門板接縫」不再時好時壞；0 = 純細線。")]
+        [Tooltip("射線粗細（公尺）。0.05 左右可以讓門板接縫不再時好時壞；0 = 純細線。")]
         public float probeRadius = 0.05f;
 
         /// <summary>目前看到、可以互動的物件（沒有就是 null）。</summary>
@@ -99,9 +101,13 @@ namespace Snowrail.Interaction
 
             if (Input.GetKeyDown(dumpKey)) DumpSceneInteractables();
 
+            if (inputEnabled && Current == null && Input.GetKeyDown(interactKey) && debugRay)
+                Debug.Log("[互動] 按了 " + interactKey + " 但沒有目標（射線沒打到互動物件）。");
+
             if (Current != null && Input.GetKeyDown(interactKey))
             {
                 IInteractable target = Current;
+                if (debugRay) Debug.Log("[互動] 按下 " + interactKey + " → " + target.ID + "（" + target.GetType().Name + "）");
                 target.TriggerAction(gameObject);
                 if (interacted != null) interacted(target);
                 Scan();     // 互動後狀態可能改變，立刻重掃一次
@@ -479,8 +485,8 @@ namespace Snowrail.Interaction
             else
                 text += "　[" + interactKey + "]";
 
-            // 除錯時把「到底在對哪個物件」也寫上去 —— 「一直顯示」通常就是抓到不該抓的東西
-            if (debugRay)
+            // 除錯用的目標路徑：只在 showTargetPathInPrompt 勾起來時才寫在畫面上
+            if (showTargetPathInPrompt)
             {
                 MonoBehaviour mb = Current as MonoBehaviour;
                 if (mb != null) text += "\n<size=12>目標：" + PathOf(mb.transform) + "</size>";
@@ -493,7 +499,7 @@ namespace Snowrail.Interaction
             style.fontStyle = FontStyle.Bold;
             style.richText = true;
 
-            float height = promptFontSize * (debugRay ? 3.2f : 2f);
+            float height = promptFontSize * (showTargetPathInPrompt ? 3.2f : 2f);
             var rect = new Rect(0f, Screen.height * 0.5f + promptOffsetY, Screen.width, height);
 
             var shadow = new GUIStyle(style);
