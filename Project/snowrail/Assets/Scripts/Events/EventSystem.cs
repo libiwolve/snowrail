@@ -381,6 +381,17 @@ namespace Snowrail.Events
             return PublishInternal(storyId, sourceNodeId, timeToLive, null, null);
         }
 
+        /// <summary>Map discovery is an exact known place, not a weighted roll. Keeps the normal story/UI pipeline.</summary>
+        public string PublishKnownPlace(string worldId, AtlasEventEvidence place, float timeToLive = 0)
+        {
+            if (place == null || string.IsNullOrEmpty(worldId) || string.IsNullOrEmpty(place.placeId) ||
+                !place.placeId.StartsWith(worldId + "/", StringComparison.Ordinal) || place.requiresRevisedStory ||
+                (place.knowledge != "RevealedArea" && place.knowledge != "ConfirmedPlace" && place.knowledge != "KnownRoute")) return null;
+            var story = _library?.FindStory(place.storyId);
+            if (story == null || story.Source != EventStorySource.Sandbox) return null;
+            return PublishInternal(place.storyId, "sandbox-discovery:" + place.placeId, timeToLive, place, worldId);
+        }
+
         private string PublishInternal(string storyId, string sourceNodeId, float timeToLive,
                                        AtlasEventEvidence eventPlace, string eventWorldId)
         {

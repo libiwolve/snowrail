@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d3f58e37ff4e5aa9fdc1c3ddca7ad1, type: 3}
+  m_Name: CameraRigConfig
+  m_EditorClassIdentifier:
+  focusCar: 2
+  exteriorDistance: 18
+  exteriorHeight: 18
+  exteriorSide: -12
+  exteriorFollowHeading: 0
+  exteriorLookHeight: 1.5
+  preferFirstPerson: 1
+  characterDistance: -1
+  characterLookHeight: 0
+  characterSmooth: 0.06
+  collisionRadius: 0.22
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  characterNearClip: 0.03
+  exteriorNearClip: 0.3
+  allowHotkey: 1
+  toggleKey: 9

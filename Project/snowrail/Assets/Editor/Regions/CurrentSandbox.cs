@@ -37,6 +37,18 @@ namespace Snowrail.ArtTools.Regions
         }
         [MenuItem("Snowrail/沙盘/配置")]
         public static void Configure(){Selection.activeObject=Profile();}
+        [MenuItem("Snowrail/沙盘/外观配置/云与云影")]
+        public static void ConfigureClouds(){
+            var source=Resources.Load<SandboxCloudProfile>(SandboxCloudProfile.ResourcePath);
+            if(!source)throw new FileNotFoundException("缺少 Resources/Sandbox/Clouds 云配置。");
+            Selection.activeObject=source;EditorGUIUtility.PingObject(source);
+        }
+        [MenuItem("Snowrail/沙盘/外观配置/风雪与视距")]
+        public static void ConfigureAtmosphere(){
+            var source=Resources.Load<SandboxAtmosphereProfile>(SandboxAtmosphereProfile.ResourcePath);
+            if(!source)throw new FileNotFoundException("缺少 Resources/Sandbox/Atmosphere 风雪配置。");
+            Selection.activeObject=source;EditorGUIUtility.PingObject(source);
+        }
         [MenuItem("Snowrail/沙盘/历史版本/打开旧分段铁路沙盘")]
         public static void OpenPrevious(){
             if(!MayChangeScene())return;

@@ -13,8 +13,13 @@ Shader "Snowrail/SandboxVisibility" {
  return o;}
  float hash(float2 p){return frac(sin(dot(p,float2(127.1,311.7)))*43758.5453);}
  float noise(float2 p){float2 a=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(hash(a),hash(a+float2(1,0)),f.x),lerp(hash(a+float2(0,1)),hash(a+1),f.x),f.y);}
+ float3 airColor(){
+  float luminance=dot(_Haze.rgb,float3(.2126,.7152,.0722));
+  return lerp(luminance.xxx,_Haze.rgb,_Air.w);
+ }
+ float4 _SnowAir,_SkySun,_SkySunColor,_SkyShape,_WindowDistance;float3 _CloudSun;float _TerrainRelief;
  ENDHLSL
- Pass {Cull Off ZWrite Off ZTest Always Blend SrcAlpha OneMinusSrcAlpha
+ Pass { Name "DiscoveryFog" Cull Off ZWrite Off ZTest Always Blend SrcAlpha OneMinusSrcAlpha
  HLSLPROGRAM
  #pragma vertex Vert
  #pragma fragment Frag
@@ -33,10 +38,6 @@ Shader "Snowrail/SandboxVisibility" {
   if(f.x+f.y<=1)v=(1-f.x-f.y)*inkAt(a)+f.x*inkAt(a+float2(1,0))+f.y*inkAt(a+float2(0,1));
   else v=(f.x+f.y-1)*inkAt(a+1)+(1-f.y)*inkAt(a+float2(1,0))+(1-f.x)*inkAt(a+float2(0,1));
   return smoothstep(.42,.84,v);
- }
- float3 airColor(){
-  float luminance=dot(_Haze.rgb,float3(.2126,.7152,.0722));
-  return lerp(luminance.xxx,_Haze.rgb,_Air.w);
  }
  half4 Frag(O i):SV_Target {
   float2 uv=i.uv;
@@ -93,13 +94,15 @@ Shader "Snowrail/SandboxVisibility" {
  }
  ENDHLSL
  }
- // Independent of discovery cover and fog: world-space moving shadows, plus clouds in the window sky.
- Pass {Cull Off ZWrite Off ZTest Always Blend SrcAlpha OneMinusSrcAlpha
+ // The real cloud pool supplies this footprint. No independent procedural cloud field.
+ // Attenuate the existing surface; a fixed blue overlay would brighten dark night scenery.
+ Pass { Name "CloudShadow" Cull Off ZWrite Off ZTest Always Blend Zero OneMinusSrcAlpha
  HLSLPROGRAM
  #pragma vertex Vert
  #pragma fragment Clouds
  #pragma target 3.5
- float _ShadowFactor;
+ float _ShadowFactor,_CloudShadowOpacity;float4 _CloudShadowRect;
+ TEXTURE2D(_CloudShadowMap);SAMPLER(sampler_CloudShadowMap);
  half4 Clouds(O i):SV_Target {
   float depth=SampleSceneDepth(i.uv);
   #if UNITY_REVERSED_Z
@@ -112,18 +115,21 @@ Shader "Snowrail/SandboxVisibility" {
    discard;
   }else{
    if(any(p.xz<_WorldRect.xy)||any(p.xz>_WorldRect.zw)||p.y<_Floor-.1)discard;
-   if(_Window>.5&&distance(p,_Eye.xyz)<1.2)discard;
+   if(_Window>.5&&distance(p,_Eye.xyz)<max(2.5,_SnowAir.w))discard;
   }
-  float2 uv=p.xz/max(.1,_Cloud.y)-float2(_MistTime*_Cloud.z*.12,_MistTime*_Cloud.z*.045);
-  float cloud=noise(uv)*.6+noise(uv*2.07)*.3+noise(uv*4.13)*.1;
-  float amount=smoothstep(.35,.72,cloud)*_Cloud.x;
-  return half4(.07,.10,.15,amount*5*_ShadowFactor);
+  float2 projected=p.xz+_CloudSun.xz*max(0,_CloudShadowRect.w-p.y)/max(.15,_CloudSun.y);
+  float2 uv=(projected-_CloudShadowRect.xy)/_CloudShadowRect.z;
+  if(any(uv<0)||any(uv>1)||p.y>_CloudShadowRect.w)discard;
+  float edge=min(min(uv.x,uv.y),min(1-uv.x,1-uv.y));
+  float amount=1-SAMPLE_TEXTURE2D(_CloudShadowMap,sampler_CloudShadowMap,uv).r;
+  float daylight=smoothstep(0,.3,_SkySun.w)*smoothstep(.08,.25,_CloudSun.y);
+  return half4(0,0,0,amount*_CloudShadowOpacity*_ShadowFactor*daylight*smoothstep(0,.08,edge));
  }
  ENDHLSL
  }
  // Sky is drawn at the actual far depth. Opaque geometry, including leaves that wrote depth,
  // must win even if a copied depth texture is flipped or lacks an alpha-tested silhouette.
- Pass {Cull Off ZWrite Off ZTest LEqual Blend SrcAlpha OneMinusSrcAlpha
+ Pass { Name "Sky" Cull Off ZWrite Off ZTest LEqual Blend SrcAlpha OneMinusSrcAlpha
  HLSLPROGRAM
  #pragma vertex FarVert
  #pragma fragment Sky
@@ -134,12 +140,90 @@ Shader "Snowrail/SandboxVisibility" {
   float bearing=atan2(ray.x,ray.z)/6.2831853+.5/96;
   float2 ridge=SAMPLE_TEXTURE2D_LOD(_Ridge,sampler_Ridge,float2(bearing,.5),0).rg*1.3-.3;
   float slope=ray.y/max(.001,length(ray.xz));
-  float back=1-smoothstep(ridge.y-.008,ridge.y+.008,slope),front=1-smoothstep(ridge.x-.012,ridge.x+.012,slope);
+  float edge=max(fwidth(slope),.001);
+  float back=1-smoothstep(ridge.y-edge,ridge.y+edge,slope),front=1-smoothstep(ridge.x-edge,ridge.x+edge,slope);
   float mask=max(front,back);float luminance=dot(_Haze.rgb,float3(.2126,.7152,.0722));
-  float3 ridgeColor=lerp(luminance.xxx,_Haze.rgb,.28)*lerp(1.65,1.25,front);
-  float2 uv=(_Eye.xz+ray.xz*(24/max(.04,ray.y)))/max(.1,_Cloud.y)-float2(_MistTime*_Cloud.z*.12,_MistTime*_Cloud.z*.045);
-  float cloud=smoothstep(.35,.72,noise(uv)*.6+noise(uv*2.07)*.3+noise(uv*4.13)*.1)*_Cloud.x*8*(1-mask);
-  float alpha=mask+cloud;return half4((ridgeColor*mask+_Haze.rgb*.48*cloud)/max(.001,alpha),saturate(alpha));
+  // Natural relief remains behind the real terrain, with darker near silhouettes.
+  float3 ridgeColor=lerp(luminance.xxx,_Haze.rgb,.82)*lerp(.88,.48,front);
+  // Sky appearance follows the existing directional light; the night fill never becomes a sun disc.
+  float daylight=smoothstep(0,.18,_SkySun.w);
+  float horizon=exp(-abs(ray.y)*5)*_SkyShape.z*daylight;
+  float alignment=dot(ray,_SkySun.xyz);
+  float disc=smoothstep(cos(_SkyShape.x),cos(_SkyShape.x*.8),alignment);
+  float glow=pow(saturate(alignment),18)*_SkyShape.y;
+  float3 sky=_Haze.rgb*(1+horizon)+_SkySunColor.rgb*(disc*.65+glow)*daylight*_SkyShape.w;
+  return half4(lerp(sky,ridgeColor,mask*(1-_TerrainRelief)),1);
+ }
+ ENDHLSL
+ }
+ Pass { Name "SnowAir" Cull Off ZWrite Off ZTest Always Blend SrcAlpha OneMinusSrcAlpha
+ HLSLPROGRAM
+ #pragma vertex Vert
+ #pragma fragment SnowAir
+ half4 SnowAir(O i):SV_Target{
+  float depth=SampleSceneDepth(i.uv);
+  #if UNITY_REVERSED_Z
+   bool sky=depth<.000001;
+  #else
+   bool sky=depth>.999999;depth=lerp(UNITY_NEAR_CLIP_VALUE,1,depth);
+  #endif
+  float3 p=ComputeWorldSpacePosition(i.uv,depth,_InverseViewProjection);
+  float3 d=p-_Eye.xyz;float total=length(d);float3 ray=d/max(.0001,total);
+  if(sky)total=min(total,100);
+  float inside=0;
+  if(abs(ray.y)>.0001){
+   float lo=(_SnowAir.x-_Eye.y)/ray.y,hi=(_SnowAir.y-_Eye.y)/ray.y;
+   inside=max(0,min(total,max(lo,hi))-max(0,min(lo,hi)));
+  }else if(_Eye.y>=_SnowAir.x&&_Eye.y<=_SnowAir.y)inside=total;
+  // A train-height slab misses distant valleys. Window rays accumulate snowy air
+  // along their full length; overhead rays retain the shallow miniature snow layer.
+  float opticalDistance=_Window>.5?max(0,total-_SnowAir.w):max(0,inside-.7);
+  float alpha=1-exp(-_SnowAir.z*opticalDistance);
+  alpha=min(.94,alpha);
+  // Existing terrain/trees lose contrast gradually before reaching the distant relief.
+  // This is independent of snowfall and never treats the cabin or near track as distant.
+  float depthBlend=_Window>.5&&!sky?smoothstep(_WindowDistance.x,_WindowDistance.y,total)*_WindowDistance.z:0;
+  float luminance=dot(_Haze.rgb,float3(.2126,.7152,.0722));
+  float3 ridgeTint=lerp(luminance.xxx,_Haze.rgb,.82)*.48;
+  float combined=alpha+depthBlend*(1-alpha);
+  return half4((airColor()*alpha+ridgeTint*depthBlend*(1-alpha))/max(.0001,combined),combined);
+ }
+ ENDHLSL
+ }
+ // Cloud-only far distance: nearest natural surface, independent of the detail depth.
+ Pass { Name "CloudReliefDistance" Cull Off ZWrite Off ZTest Always Blend One One BlendOp Min ColorMask R
+ HLSLPROGRAM
+ #pragma vertex CloudReliefVert
+ #pragma fragment CloudReliefFrag
+ struct CloudReliefA {float4 positionOS:POSITION;};
+ struct CloudReliefV {float4 positionCS:SV_POSITION;float3 world:TEXCOORD0;};
+ CloudReliefV CloudReliefVert(CloudReliefA a){CloudReliefV o;o.world=a.positionOS.xyz;
+  o.positionCS=TransformWorldToHClip(o.world);o.positionCS.z=UNITY_RAW_FAR_CLIP_VALUE*o.positionCS.w;return o;}
+ float4 CloudReliefFrag(CloudReliefV i):SV_Target{
+  float2 edgeDistance=min(i.world.xz-_WorldRect.xy,_WorldRect.zw-i.world.xz);
+  clip(min(edgeDistance.x,edgeDistance.y)-.01);
+  return float4(saturate(distance(i.world,_Eye.xyz)/1024),0,0,1);
+ }
+ ENDHLSL
+ }
+ // Natural mid/far terrain behind opaque scenery. Only height field samples are supplied.
+ Pass { Name "TerrainRelief" Cull Off ZWrite Off ZTest LEqual Blend SrcAlpha OneMinusSrcAlpha
+ HLSLPROGRAM
+ #pragma vertex ReliefVert
+ #pragma fragment ReliefFrag
+ struct ReliefA {float4 positionOS:POSITION;float3 normalOS:NORMAL;};
+ struct ReliefV {float4 positionCS:SV_POSITION;float3 world:TEXCOORD0;float3 normal:TEXCOORD1;};
+ ReliefV ReliefVert(ReliefA a){ReliefV o;o.world=a.positionOS.xyz;o.normal=a.normalOS;
+  o.positionCS=TransformWorldToHClip(o.world);o.positionCS.z=UNITY_RAW_FAR_CLIP_VALUE*o.positionCS.w;return o;}
+ half4 ReliefFrag(ReliefV i):SV_Target{
+  float range=distance(i.world,_Eye.xyz);float3 n=normalize(i.normal);if(n.y<0)n=-n;
+  float light=saturate(dot(n,_SkySun.xyz));float slope=saturate(n.y);
+  float near=1-smoothstep(50,320,range);
+  float3 distant=_Haze.rgb*.88;
+  float3 terrain=_Haze.rgb*(.20+.16*slope+light*.40*smoothstep(0,.3,_SkySun.w));
+  float2 edgeDistance=min(i.world.xz-_WorldRect.xy,_WorldRect.zw-i.world.xz);
+  float edgeFade=smoothstep(0,32,min(edgeDistance.x,edgeDistance.y));
+  return half4(lerp(distant,terrain,near),edgeFade);
  }
  ENDHLSL
  }

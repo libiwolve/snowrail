@@ -19,6 +19,8 @@ namespace Snowrail.Map.Regions
         [Range(20,60)] public int rockfallPieces=38;
         [Header("崖口两端的原木护坡，仅外观")]
         public bool cliffCribs;
+        [Tooltip("核坑仅在残轨被坑沿覆埋时露出掀弯的轨头，保留原来的坑口与停车线。")]
+        public bool exposedCraterRails;
         [Range(3,10)] public float cliffCribLength=6.4f;
         [Range(1,6)] public float cliffCribMaximumHeight=4;
         public void Validate(){
