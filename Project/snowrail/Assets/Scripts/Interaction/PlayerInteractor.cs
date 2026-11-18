@@ -462,18 +462,33 @@ namespace Snowrail.Interaction
             if (!showPrompt || !inputEnabled) return;
             if (Current == null) return;
 
-            string text = lastPrompt;
+            // ★ 每次畫都重新問 Massage()：物件的狀態（開／關、鎖住…）可能變了，
+            //   不能只靠 SetCurrent 時算好的那一份，否則提示會停在舊字。
+            string text = Current.Massage();
             if (string.IsNullOrEmpty(text)) return;
+
+            if (!string.IsNullOrEmpty(CurrentBlockedReason))
+                text += "（" + CurrentBlockedReason + "）";
+            else
+                text += "　[" + interactKey + "]";
+
+            // 除錯時把「到底在對哪個物件」也寫上去 —— 「一直顯示」通常就是抓到不該抓的東西
+            if (debugRay)
+            {
+                MonoBehaviour mb = Current as MonoBehaviour;
+                if (mb != null) text += "\n<size=12>目標：" + PathOf(mb.transform) + "</size>";
+            }
 
             var style = new GUIStyle(GUI.skin.label);
             style.fontSize = promptFontSize;
             style.alignment = TextAnchor.MiddleCenter;
             style.normal.textColor = Color.white;
             style.fontStyle = FontStyle.Bold;
+            style.richText = true;
 
-            var rect = new Rect(0f, Screen.height * 0.5f + promptOffsetY, Screen.width, promptFontSize * 2f);
+            float height = promptFontSize * (debugRay ? 3.2f : 2f);
+            var rect = new Rect(0f, Screen.height * 0.5f + promptOffsetY, Screen.width, height);
 
-            // 先畫一層黑底，避免亮背景看不到字
             var shadow = new GUIStyle(style);
             shadow.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
             GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, shadow);
