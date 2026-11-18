@@ -60,6 +60,9 @@ namespace Snowrail.Interaction
         [Tooltip("射線用「真正在畫的相機」當來源（照 FYP 的做法）；取消 = 用玩家眼睛點。")]
         public bool preferRenderedCamera = true;
 
+        [Tooltip("照 FYP 的嚴格規則：預設只看碰撞體身上的元件。勾起來才會往父層找。")]
+        public bool lookAtAncestors;
+
         [Tooltip("印出射線命中與判定過程（查「沒反應」時打開）。")]
         public bool debugRay = true;
 
@@ -301,14 +304,24 @@ namespace Snowrail.Interaction
 
             string rejected = null;
 
-            // ★ 不要只用 GetComponentInParent：它只回「最近的一個」。
-            //   如果最近那個是停用的，就會把更上層（或子物件）真正可用的那個擋掉。
-            IInteractable found = PickUsable(col.GetComponentsInParent<MonoBehaviour>(true), out rejected);
+            // ★ 照 FYP：**只認碰撞體自己身上的元件**。
+            //   （碰撞體在 door_leaf，腳本就要掛在 door_leaf；掛在門的根物件不算。）
+            IInteractable found = PickUsable(col.GetComponents<MonoBehaviour>(), out rejected);
+
+            // 預設不往上找；真的需要時把 lookAtAncestors 勾起來
+            if (found == null && lookAtAncestors)
+                found = PickUsable(col.GetComponentsInParent<MonoBehaviour>(true), out rejected);
 
             if (found == null)
             {
-                if (debugRay && !string.IsNullOrEmpty(rejected))
-                    Debug.Log("[互動][射線] 「" + col.name + "」找到互動腳本但都不可用：" + rejected);
+                if (debugRay)
+                {
+                    if (!string.IsNullOrEmpty(rejected))
+                        Debug.Log("[互動][射線] 「" + col.name + "」身上的互動腳本不可用：" + rejected);
+                    else
+                        Debug.Log("[互動][射線] 「" + col.name + "」身上沒有 IInteractable"
+                            + "（照 FYP 的規則：腳本要掛在**射線打到的這個物件**上）。");
+                }
                 ExplainMiss(col);
                 return null;
             }
