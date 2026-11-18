@@ -57,6 +57,9 @@ namespace Snowrail.Interaction
         [Tooltip("跳過玩家自己身上的碰撞體（眼睛點常常在自己的膠囊裡，不跳過就永遠打到自己）。")]
         public bool skipOwnColliders = true;
 
+        [Tooltip("射線用「真正在畫的相機」當來源（照 FYP 的做法）；取消 = 用玩家眼睛點。")]
+        public bool preferRenderedCamera = true;
+
         [Tooltip("每 0.5 秒印一次射線打到什麼（查「沒反應」時打開）。")]
         public bool debugRay;
 
@@ -70,6 +73,7 @@ namespace Snowrail.Interaction
         public event System.Action<IInteractable> targetChanged;
 
         /// <summary>成功互動後通知。</summary>
+        float nextMismatchLog;
         public event System.Action<IInteractable> interacted;
 
         readonly RaycastHit[] hitBuffer = new RaycastHit[32];
@@ -100,6 +104,8 @@ namespace Snowrail.Interaction
         public void Scan()
         {
             Transform source = Source();
+            DrawDebugRay(source);
+            LogSourceMismatch(source);
             if (source == null)
             {
                 SetCurrent(null);
@@ -270,17 +276,78 @@ namespace Snowrail.Interaction
             return text + "　[" + interactKey + "]";
         }
 
+        /// <summary>
+        /// 射線來源。**優先使用「真正在畫的那台相機」**（照 FYP 的 `Camera.main.transform` 做法），
+        /// 這樣「準心在哪、射線就在哪」；只有拿不到相機時才退回眼睛點 / Camera.main。
+        ///
+        /// 為什麼要改：我們的眼睛點（`CameraTarget`）只是玩家 prefab 裡的一個空物件，
+        /// 相機是由 `CameraModeSwitcher` 每幀**複製它的位姿**；兩者只要差一點（或相機在車外模式），
+        /// 射線就會偏離畫面中央 —— 你看到的「對著門卻打到牆」就是這個。
+        /// </summary>
         Transform Source()
         {
+            if (preferRenderedCamera)
+            {
+                CameraModeSwitcher switcher = Object.FindObjectOfType<CameraModeSwitcher>();
+                if (switcher != null && switcher.targetCamera != null && switcher.targetCamera.enabled)
+                    return switcher.targetCamera.transform;
+
+                Camera main = Camera.main;
+                if (main != null && main.enabled) return main.transform;
+            }
+
             var fp = GetComponent<PlayerFirstPerson>();
             if (fp == null) fp = GetComponentInChildren<PlayerFirstPerson>();
             if (fp != null && fp.head != null) return fp.head;
 
-            CameraModeSwitcher switcher = Object.FindObjectOfType<CameraModeSwitcher>();
-            if (switcher != null && switcher.targetCamera != null) return switcher.targetCamera.transform;
+            Camera fallback = Camera.main;
+            return fallback != null ? fallback.transform : null;
+        }
 
-            Camera main = Camera.main;
-            return main != null ? main.transform : null;
+        /// <summary>來源與相機差多少（除錯用）。</summary>
+        void LogSourceMismatch(Transform source)
+        {
+            if (!debugRay) return;
+            if (Time.unscaledTime < nextMismatchLog) return;
+            nextMismatchLog = Time.unscaledTime + 1f;
+            CameraModeSwitcher switcher = Object.FindObjectOfType<CameraModeSwitcher>();
+            if (switcher == null || switcher.targetCamera == null) return;
+
+            Camera cam = switcher.targetCamera;
+            float posDelta = Vector3.Distance(source.position, cam.transform.position);
+            float angleDelta = Vector3.Angle(source.forward, cam.transform.forward);
+            if (posDelta > 0.02f || angleDelta > 1f)
+                Debug.LogWarning(string.Format("[互動][射線] 來源與相機不一致：位置差 {0:0.00} 公尺、角度差 {1:0.0} 度"
+                    + "（射線來源 {2}）", posDelta, angleDelta, source.name));
+        }
+
+        /// <summary>在 Scene / Game 視窗畫出射線（要看 Scene 視窗的 Gizmos）。</summary>
+        void DrawDebugRay(Transform source)
+        {
+            if (!debugRay || source == null) return;
+
+            float d = Mathf.Max(0.1f, maxDistance);
+            Color color = Current != null ? Color.green : Color.yellow;
+
+            Debug.DrawRay(source.position, source.forward * d, color, 0f, false);
+            // 起點前 25 公分用紅色，方便看「射線到底從哪裡出去」
+            Debug.DrawRay(source.position, source.forward * Mathf.Min(0.25f, d), Color.red, 0f, false);
+        }
+
+        void OnDrawGizmos()
+        {
+            if (!Application.isPlaying) return;
+            Transform source = null;
+            var fp = GetComponent<PlayerFirstPerson>();
+            if (fp == null) fp = GetComponentInChildren<PlayerFirstPerson>();
+            if (fp != null) source = fp.head;
+            if (source == null) return;
+
+            float d = Mathf.Max(0.1f, maxDistance);
+            Gizmos.color = Current != null ? Color.green : new Color(1f, 0.9f, 0.2f, 0.8f);
+            Gizmos.DrawLine(source.position, source.position + source.forward * d);
+            Gizmos.DrawWireSphere(source.position, 0.03f);
+            Gizmos.DrawWireSphere(source.position + source.forward * d, 0.03f);
         }
 
         void OnGUI()
