@@ -123,7 +123,6 @@ namespace Snowrail.Interaction
                 ? QueryTriggerInteraction.Ignore
                 : QueryTriggerInteraction.Collide;
 
-            // 用 NonAlloc：眼睛點常常在自己的膠囊碰撞體裡，單一 Raycast 會先打到自己。
             int count = Physics.RaycastNonAlloc(source.position, source.forward, hitBuffer, distance, mask, triggers);
             if (count <= 0)
             {
@@ -134,32 +133,38 @@ namespace Snowrail.Interaction
 
             System.Array.Sort(hitBuffer, 0, count, HitDistanceComparer.Instance);
 
+            // ★ 沿線「一路往下找」第一個真的可互動的物件，而不是第一個碰撞體沒互動就放棄。
+            //   門常常有兩片門板、或先打到門框；只認第一個碰撞體就會時好時壞。
+            string missed = null;
+
             for (int i = 0; i < count; i++)
             {
                 Collider c = hitBuffer[i].collider;
                 if (c == null) continue;
                 if (skipOwnColliders && IsOwnCollider(c)) continue;
 
-                float hitDistance = hitBuffer[i].distance;
                 IInteractable found = Resolve(c);
-                SetCurrent(found);
-
-                if (debugRay)
+                if (found != null)
                 {
-                    if (found == null)
-                        Debug.Log("[互動][射線] 命中「" + c.name + "」(" + hitDistance.ToString("0.00")
-                            + " m) 但沒有可用的 IInteractable。");
-                    else
-                        Debug.Log("[互動][射線] 找到互動物件：" + c.name + " → " + found.GetType().Name
-                            + "（" + hitDistance.ToString("0.00") + " m）");
-                    DebugRaySummary(c, hitDistance, found);
+                    SetCurrent(found);
+                    if (debugRay)
+                        Debug.Log("[互動][射線] 找到互動物件：" + found.ID + "（" + found.GetType().Name
+                            + " @ " + PathOf(((MonoBehaviour)found).transform) + "，" + hitBuffer[i].distance.ToString("0.00") + " m）");
+                    return;
                 }
 
-                return;
+                if (missed == null)
+                    missed = PathOf(c.transform) + "(" + hitBuffer[i].distance.ToString("0.00") + " m)";
             }
 
             SetCurrent(null);
-            if (debugRay) Debug.Log("[互動][射線] 沿線只有自己身上的碰撞體（已全部跳過）。");
+            if (debugRay)
+            {
+                if (missed == null)
+                    Debug.Log("[互動][射線] 沿線只有自己身上的碰撞體（已全部跳過）。");
+                else
+                    Debug.Log("[互動][射線] 沿線沒有可互動的物件；第一個沒互動的是 " + missed);
+            }
         }
 
         void DebugRaySummary(Collider c, float distance, IInteractable found)
