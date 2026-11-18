@@ -26,8 +26,8 @@ namespace Snowrail.Interaction
         [Tooltip("忽略觸發器（通常要勾）。")]
         public bool ignoreTriggers = true;
 
-        [Tooltip("只認 tag = Interactable 的物件（FYP 的做法）。不勾 = 只靠 IInteractable 介面。")]
-        public bool requireInteractableTag;
+        [Tooltip("預設開啟：只認 tag = Interactable 的物件（照 FYP 的做法）。")]
+        public bool requireInteractableTag = true;
 
         [Tooltip("真的找不到 tag 時，退回用介面判斷（建議保持勾選）。")]
         public bool fallbackToInterface = true;
@@ -114,15 +114,47 @@ namespace Snowrail.Interaction
             SetCurrent(found);
         }
 
+        /// <summary>互動 tag 的名稱（要在 Project Settings → Tags and Layers 先建立）。</summary>
+        public const string InteractableTag = "Interactable";
+
+        bool tagProbed, tagExists;
+
+        /// <summary>
+        /// TagManager 裡到底有沒有這個 tag。`CompareTag` 對**未定義的 tag** 會丟例外（不是回 false），
+        /// 所以必須先試一次、把結果記下來，之後才敢比較。
+        /// </summary>
+        bool TagExists()
+        {
+            if (tagProbed) return tagExists;
+            tagProbed = true;
+            try
+            {
+                // 用自己身上任一個物件試；tag 不存在時 Unity 會丟 UnityException
+                gameObject.CompareTag(InteractableTag);
+                tagExists = true;
+            }
+            catch (System.Exception)
+            {
+                tagExists = false;
+                Debug.LogWarning("[互動] Project Settings 裡沒有「" + InteractableTag + "」這個 tag："
+                    + "先到 Edit → Project Settings → Tags and Layers 新增它（大小寫要一樣）；"
+                    + "在那之前，互動只用 IInteractable 介面判斷（不會再丟例外）。");
+            }
+            return tagExists;
+        }
+
         IInteractable Resolve(Collider col)
         {
             if (col == null) return null;
 
-            bool tagged = col.CompareTag("Interactable");
-            if (requireInteractableTag)
+            // ★ 一定要先確認 tag 存在，否則 CompareTag 會丟例外（每幀一次，Console 會爆）
+            bool hasTag = TagExists();
+            bool tagged = hasTag && col.CompareTag(InteractableTag);
+
+            if (requireInteractableTag && !tagged)
             {
-                if (!tagged && !fallbackToInterface) return null;
-                if (!tagged && fallbackToInterface) { /* 繼續用介面找 */ }
+                if (!fallbackToInterface) return null;
+                // tag 不存在時（或物件沒設 tag）→ 退回介面判斷，至少不會壞掉
             }
 
             // 碰撞體可能在子物件上：往父層找
