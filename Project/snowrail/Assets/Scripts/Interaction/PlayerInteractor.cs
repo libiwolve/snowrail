@@ -1,5 +1,6 @@
 using UnityEngine;
 using Snowrail.CameraSystem;
+using Snowrail.Player;
 
 namespace Snowrail.Interaction
 {
