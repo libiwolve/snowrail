@@ -60,8 +60,6 @@ namespace Snowrail.Interaction
         [Tooltip("射線用「真正在畫的相機」當來源（照 FYP 的做法）；取消 = 用玩家眼睛點。")]
         public bool preferRenderedCamera = true;
 
-        [Tooltip("碰撞體在父層、腳本在子物件時，也往下找一層。")]
-        public bool searchChildren = true;
         [Tooltip("印出射線命中與判定過程（查「沒反應」時打開）。")]
         public bool debugRay = true;
 
@@ -305,11 +303,7 @@ namespace Snowrail.Interaction
 
             // ★ 不要只用 GetComponentInParent：它只回「最近的一個」。
             //   如果最近那個是停用的，就會把更上層（或子物件）真正可用的那個擋掉。
-            //   這裡把整條鏈（自己 + 祖先）與子樹都掃過，挑第一個「真的可用」的。
             IInteractable found = PickUsable(col.GetComponentsInParent<MonoBehaviour>(true), out rejected);
-
-            if (found == null && searchChildren)
-                found = PickUsable(col.GetComponentsInChildren<MonoBehaviour>(true), out rejected);
 
             if (found == null)
             {
@@ -536,9 +530,13 @@ namespace Snowrail.Interaction
             if (listed == 0) sb.Append("  （30 公尺內找不到任何 IInteractable）\n");
 
             // 2. 射線沿線最近的 5 個碰撞體
-            int count = Physics.RaycastNonAlloc(origin, forward, hitBuffer, Mathf.Max(0.1f, maxDistance), mask,
-                ignoreTriggers ? QueryTriggerInteraction.Ignore : QueryTriggerInteraction.Collide);
-            System.Array.Sort(hitBuffer, 0, count, HitDistanceComparer.Instance);
+            QueryTriggerInteraction dumpTriggers = ignoreTriggers
+                ? QueryTriggerInteraction.Ignore
+                : QueryTriggerInteraction.Collide;
+            float dumpDistance = Mathf.Max(0.1f, maxDistance);
+            int count = probeRadius > 0.001f
+                ? Physics.SphereCastNonAlloc(origin, probeRadius, forward, hitBuffer, dumpDistance, mask, dumpTriggers)
+                : Physics.RaycastNonAlloc(origin, forward, hitBuffer, dumpDistance, mask, dumpTriggers);
 
             sb.Append(" 射線沿線（前 5 個）：");
             int shown = 0;
