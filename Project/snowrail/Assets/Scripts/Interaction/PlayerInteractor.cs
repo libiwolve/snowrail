@@ -62,7 +62,8 @@ namespace Snowrail.Interaction
 
         [Tooltip("碰撞體在父層、腳本在子物件時，也往下找一層。")]
         public bool searchChildren = true;
-        public bool debugRay;
+        [Tooltip("印出射線命中與判定過程（查「沒反應」時打開）。")]
+        public bool debugRay = true;
 
         /// <summary>目前看到、可以互動的物件（沒有就是 null）。</summary>
         public IInteractable Current { get; private set; }
@@ -109,9 +110,11 @@ namespace Snowrail.Interaction
             Transform source = Source();
             DrawDebugRay(source);
             LogSourceMismatch(source);
+
             if (source == null)
             {
                 SetCurrent(null);
+                if (debugRay) Debug.LogWarning("[互動][射線] 找不到射線來源（相機與眼睛點都沒有）。");
                 return;
             }
 
@@ -120,39 +123,53 @@ namespace Snowrail.Interaction
                 ? QueryTriggerInteraction.Ignore
                 : QueryTriggerInteraction.Collide;
 
-            // ★ 不能用單一 Raycast：玩家的眼睛點通常在自己的膠囊碰撞體裡面，
-            //   射線會「第一個就打到自己」→ 永遠找不到互動物件。
-            //   這裡改成 RaycastNonAlloc，跳過玩家自己身上的所有碰撞體，取最近的那一個。
+            // 用 NonAlloc：眼睛點常常在自己的膠囊碰撞體裡，單一 Raycast 會先打到自己。
             int count = Physics.RaycastNonAlloc(source.position, source.forward, hitBuffer, distance, mask, triggers);
             if (count <= 0)
             {
                 SetCurrent(null);
-                DebugRay(null, distance, "沒打到任何東西");
+                if (debugRay) Debug.Log("[互動][射線] 沒打到任何東西（長度 " + distance.ToString("0.0") + " 公尺）");
                 return;
             }
 
-            // 由近到遠排序（NonAlloc 不保證順序）
             System.Array.Sort(hitBuffer, 0, count, HitDistanceComparer.Instance);
 
             for (int i = 0; i < count; i++)
             {
                 Collider c = hitBuffer[i].collider;
                 if (c == null) continue;
-                if (skipOwnColliders && IsOwnCollider(c)) continue;      // 自己身上的碰撞體不算
+                if (skipOwnColliders && IsOwnCollider(c)) continue;
 
+                float hitDistance = hitBuffer[i].distance;
                 IInteractable found = Resolve(c);
                 SetCurrent(found);
 
                 if (debugRay)
-                if (found == null)
-                    DebugRay(c, hitBuffer[i].distance, "打到但沒有 IInteractable（或 tag 不符）");
-                else
+                {
+                    if (found == null)
+                        Debug.Log("[互動][射線] 命中「" + c.name + "」(" + hitDistance.ToString("0.00")
+                            + " m) 但沒有可用的 IInteractable。");
+                    else
+                        Debug.Log("[互動][射線] 找到互動物件：" + c.name + " → " + found.GetType().Name
+                            + "（" + hitDistance.ToString("0.00") + " m）");
+                    DebugRaySummary(c, hitDistance, found);
+                }
 
                 return;
             }
 
             SetCurrent(null);
-            DebugRay(null, distance, "只打到自己身上的碰撞體（已跳過）");
+            if (debugRay) Debug.Log("[互動][射線] 沿線只有自己身上的碰撞體（已全部跳過）。");
+        }
+
+        void DebugRaySummary(Collider c, float distance, IInteractable found)
+        {
+            if (!debugRay) return;
+            if (Time.unscaledTime < nextRayLog) return;
+            nextRayLog = Time.unscaledTime + 0.5f;
+
+            Debug.Log("[互動][射線] 摘要：命中 " + c.name + "（tag=" + SafeTag(c) + "，距離 "
+                + distance.ToString("0.00") + "）→ " + (found != null ? found.ID : "無互動"));
         }
 
         /// <summary>這個碰撞體是不是玩家自己（含子物件）。</summary>
@@ -265,24 +282,19 @@ namespace Snowrail.Interaction
         {
             if (col == null) return null;
 
-            // ★ 一定要先確認 tag 存在，否則 CompareTag 會丟例外（每幀一次，Console 會爆）
             bool hasTag = TagExists();
             bool tagged = hasTag && col.CompareTag(InteractableTag);
 
-            if (requireInteractableTag && !tagged)
+            if (requireInteractableTag && !tagged && !fallbackToInterface)
             {
-                if (!fallbackToInterface) return null;
-                // tag 不存在時（或物件沒設 tag）→ 退回介面判斷，至少不會壞掉
+                if (debugRay) Debug.Log("[互動][射線] 「" + col.name + "」tag 不是 Interactable，略過。");
+                return null;
             }
 
-            // 碰撞體可能在子物件上：往父層找（同一個物件也算）
             IInteractable found = col.GetComponentInParent<IInteractable>();
-
-            // 腳本有時掛在子物件（碰撞體在父層）→ 再往下找一層
             if (found == null && searchChildren)
                 found = col.GetComponentInChildren<IInteractable>(true);
 
-                if (debugRay)
             if (found == null)
             {
                 ExplainMiss(col);
@@ -292,20 +304,22 @@ namespace Snowrail.Interaction
             MonoBehaviour mb = found as MonoBehaviour;
             if (mb == null)
             {
-                if (debugRay) Debug.LogWarning("[互動][射線] " + found.GetType().Name + " 不是 MonoBehaviour？");
+                if (debugRay) Debug.LogWarning("[互動][射線] 「" + found.GetType().Name + "」不是 MonoBehaviour，略過。");
                 return null;
             }
 
             if (!mb.isActiveAndEnabled)
             {
-                if (debugRay) Debug.LogWarning("[互動][射線] 找到了 " + mb.GetType().Name + " 在「" + mb.name
-                    + "」，但它或它的物件是停用的（enabled=" + mb.enabled + "、active=" + mb.gameObject.activeInHierarchy + "）");
+                if (debugRay)
+                    Debug.LogWarning("[互動][射線] 「" + col.name + "」找到 " + mb.GetType().Name
+                        + "（在「" + mb.name + "」），但 enabled=" + mb.enabled
+                        + "、物件啟用=" + mb.gameObject.activeInHierarchy + " → 略過。");
                 return null;
             }
 
             if (found.IsNotShowOutline())
             {
-                if (debugRay) Debug.Log("[互動][射線] " + mb.GetType().Name + " 設定了「不顯示提示」，所以被跳過。");
+                if (debugRay) Debug.Log("[互動][射線] 「" + col.name + "」的 " + mb.GetType().Name + " 勾了「不顯示提示」→ 略過。");
                 return null;
             }
 
