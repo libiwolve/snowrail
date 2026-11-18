@@ -1612,25 +1612,30 @@ namespace Snowrail.Events
         /// <summary>把玩家拖进来的实物牌分配成"哪个槽位放了哪张图纸"。任一放不下就整体拒绝。</summary>
         private bool TryAssignSlots(ResponseDemand demand, IReadOnlyList<CardInstance> playedCards,
                                     List<Snowrail.Events.EventSlotPlacement> placements, out string error)
+            => TryAssignSlots(demand, playedCards, LookupCard, placements, out error);
+
+        /// <summary>静态版本：槽位分配 + 统一校验，便于自检（不依赖运行中的事件系统）。</summary>
+        public static bool TryAssignSlots(ResponseDemand demand, IReadOnlyList<CardInstance> playedCards,
+                                            Func<string, CardData> lookupCard,
+                                            List<Snowrail.Events.EventSlotPlacement> placements, out string error)
         {
             error = null;
             placements.Clear();
 
-            // ★ 必填槽位（Optional = false）没填满就不许往下走 —— 空回应也不算合法。
-            //   UI 那边按钮也是灰的，但规则得在引擎里成立（否则调试入口 / 旧存档能绕过）。
-            if (demand != null && demand.Slots != null)
+            if (demand == null || demand.Slots == null || demand.Slots.Count == 0)
             {
-                for (int s = 0; s < demand.Slots.Count; s++)
-                {
-                    EventSlot slot = demand.Slots[s];
-                    if (slot == null || slot.Optional) continue;
-
-                    error = $"必填槽位「{(string.IsNullOrEmpty(slot.Label) ? "回应" : slot.Label)}」还没放牌。";
-                    return false;
-                }
+                if (playedCards == null || playedCards.Count == 0) return true;
+                error = "这个模块没有可回应的槽位。";
+                return false;
             }
 
-            if (playedCards == null || playedCards.Count == 0) return true;   // 空回应合法
+            if (playedCards == null || playedCards.Count == 0)
+            {
+                // 空回应只在"没有必填槽位"时合法；具体漏了哪个槽位交给统一校验报。
+                // ★ 之前这里只要存在必填槽位就无条件拒绝，导致"放了牌也报还没放牌"。
+                error = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
+                return error == null;
+            }
 
             var used = new HashSet<int>();
 
@@ -1672,7 +1677,13 @@ namespace Snowrail.Events
                 });
             }
 
-            return true;
+            // 分配完再统一校验：必填槽位是否填满、牌是否被槽位接受。
+            // 与 UI / 引擎共用 EventSlots.ValidatePlacements，避免三套规则打架。
+            error = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
+            if (error == null) return true;
+
+            placements.Clear();
+            return false;
         }
 
         /// <summary>真的把玩家的牌打出去。</summary>

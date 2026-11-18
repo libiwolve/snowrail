@@ -24,6 +24,14 @@ namespace Snowrail.Exploration
 
         public string SystemName => "Exploration";
         public bool IsExploring => _isExploring;
+
+        [Tooltip("只有回到初始节点（StartNodeId）才能上车离开探险；关掉则允许任意节点离开。")]
+        [SerializeField] private bool _requireStartNodeToBoard = true;
+
+        /// <summary>当前是否允许上车离开探险（UI 可以据此置灰按钮）。</summary>
+        public bool CanBoardNow =>
+            _isExploring && !_isMoving && _graph != null &&
+            !string.IsNullOrEmpty(_graph.StartNodeId) && _currentNodeId == _graph.StartNodeId;
         public bool IsMoving => _isMoving;
         public string CurrentNodeId => _currentNodeId;
         public int MoveTimeCostMinutes => _moveTimeCostMinutes;
@@ -197,13 +205,51 @@ namespace Snowrail.Exploration
         public void ExitExpedition()
         {
             if (!_isExploring) return;
+
+            // 只有初始节点才能上车：其他节点（以及走到一半时）拒绝，状态不变。
+            if (_requireStartNodeToBoard)
+            {
+                if (_isMoving)
+                {
+                    Debug.LogWarning("[Exploration] 上车被拒绝：棋子还在移动，到了节点再说。", this);
+                    return;
+                }
+                if (_graph != null && !string.IsNullOrEmpty(_graph.StartNodeId) &&
+                    _currentNodeId != _graph.StartNodeId)
+                {
+                    Debug.LogWarning($"[Exploration] 上车被拒绝：只有初始节点 '{_graph.StartNodeId}' 能上车，" +
+                                     $"当前在 '{_currentNodeId}'。", this);
+                    return;
+                }
+            }
+
+            FinishExit("离开探险");
+        }
+
+        /// <summary>带返回值的上车入口：返回 true 表示这次真的离开了探险。</summary>
+        public bool TryExitExpedition()
+        {
+            if (!_isExploring) return false;
+            ExitExpedition();
+            return !_isExploring;
+        }
+
+        /// <summary>系统强制结束探险（失败/切场景等），不受"初始节点才能上车"限制。</summary>
+        public void ForceExitExpedition()
+        {
+            if (!_isExploring) return;
+            FinishExit("强制离开探险");
+        }
+
+        private void FinishExit(string reason)
+        {
             CancelPendingArrival();
             _isExploring = false;
-            if (GameManager.Instance != null) GameManager.Instance.SetAuto(true, "离开探险");
+            if (GameManager.Instance != null) GameManager.Instance.SetAuto(true, reason);
             // 本次下车的上下文只服务这一次探险；离开即作废，避免下次荒野下车沿用旧聚落地形。
             ExpeditionContextSlot.Clear();
             ExpeditionExited?.Invoke();
-            Debug.Log("[Exploration] Expedition exited.", this);
+            Debug.Log($"[Exploration] Expedition exited（{reason}）。", this);
         }
 
         public bool TryGetNodePosition(string nodeId, out Vector3 position)
