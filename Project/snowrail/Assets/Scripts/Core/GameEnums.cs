@@ -102,7 +102,7 @@ namespace Snowrail.Core
     /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
     /// ★ 2026-10-24：Exploration → `ExpeditionDiorama`（运行时 PCG：节点 + 地形 + 道具，
     ///   见 Scripts/Exploration/ExpeditionPCGGenerator.cs 与 Docs/探险地形生成规则.md）。
-    ///   `ExpeditionMap3D` 是旧版整图 FBX，`ExplorationP0` 是无美术原型，都可直接开场景调，但不再作为切场景目标。
+    ///   旧版 `ExpeditionMap3D`（整图 FBX）与 `ExplorationP0`（无美术原型）已于 2026-11-17 移除，只保留运行时 PCG 的 `ExpeditionDiorama`。
     /// </summary>
     public static class GameSceneCatalog
     {

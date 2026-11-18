@@ -1,0 +1,269 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Snowrail.Exploration;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Snowrail.EditorTools
+{
+    /// <summary>真实生成、数值、交互和相机验收；不保存共享场景。</summary>
+    public static class ExpeditionCloudArtCheck
+    {
+        private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        private static string Output
+        {
+            get
+            {
+                string configured = Environment.GetEnvironmentVariable("SNOWRAIL_CLOUD_OUTPUT");
+                if (!string.IsNullOrEmpty(configured)) return configured;
+                string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../../.."));
+                return Path.Combine(root, "Art/Generated/ExpeditionClouds/Validation");
+            }
+        }
+
+        [MenuItem("Snowrail/探险/验收 3D 战争云层")]
+        public static void Run()
+        {
+            Directory.CreateDirectory(Output);
+            var report = new StringBuilder();
+            try
+            {
+                ExpeditionCloudArtBuilder.Build();
+                EditorSceneManager.OpenScene("Assets/Scenes/ExpeditionDiorama.unity", OpenSceneMode.Single);
+                var generator = UnityEngine.Object.FindObjectOfType<ExpeditionPCGGenerator>();
+                Require(generator != null, "缺少探险生成器");
+                generator.EditorAutoBindArt();
+                generator.GenerateAll();
+                var fog = generator.GetComponent<ExpeditionFogOfWar>();
+                Require(fog != null, "生成器没有接入 ExpeditionFogOfWar");
+                fog.RefreshCloudHeight();
+                var visual = fog.CloudVisual;
+                Require(visual != null && visual.HasVisual, "3D 云层未生成");
+                var art = AssetDatabase.LoadAssetAtPath<ExpeditionCloudArt>(ExpeditionCloudArtBuilder.ArtPath);
+                art.Validate();
+
+                var root = visual.Root;
+                var cloudRenderers = root.GetComponentsInChildren<MeshRenderer>(true);
+                Require(cloudRenderers.Length == visual.ChunkCount, "云分块统计不一致");
+                Require(visual.CloudCount > 0 && visual.ChunkCount <= 80, "云团布局或合批异常");
+                Require(visual.TriangleCount > 0 && visual.TriangleCount < 1000000, "云网格超出本轮性能预算");
+                Require(root.GetComponentsInChildren<Collider>(true).Length == 0, "云层不得有 Collider");
+
+                float minCloudY = float.PositiveInfinity;
+                float maxCloudY = float.NegativeInfinity;
+                Material shared = null;
+                int actualTriangles = 0;
+                for (int i = 0; i < cloudRenderers.Length; i++)
+                {
+                    var renderer = cloudRenderers[i];
+                    minCloudY = Mathf.Min(minCloudY, renderer.bounds.min.y);
+                    maxCloudY = Mathf.Max(maxCloudY, renderer.bounds.max.y);
+                    Require(renderer.bounds.size.y > 0.35f, "云分块没有真实厚度");
+                    Require(renderer.shadowCastingMode == ShadowCastingMode.Off && !renderer.receiveShadows,
+                        "云层不能把地图投影照黑");
+                    if (shared == null) shared = renderer.sharedMaterial;
+                    Require(renderer.sharedMaterial == shared, "每个云分块必须共享同一材质");
+                    Require(renderer.sharedMaterial != null && renderer.sharedMaterial.shader == art.cloudShader,
+                        "云分块材质或着色器空槽");
+                    Require(renderer.sharedMaterial.GetTexture("_FogTex") != null, "云层缺少覆盖度纹理");
+                    var filter = renderer.GetComponent<MeshFilter>();
+                    Require(filter != null && filter.sharedMesh != null, "云分块缺少网格");
+                    actualTriangles += filter.sharedMesh.triangles.Length / 3;
+                }
+                Require(actualTriangles == visual.TriangleCount, "云三角面统计不一致");
+                Require(minCloudY >= visual.CeilingY + art.baseClearance - 0.02f,
+                    "云底没有高于地图最高模型及安全间距");
+                Require(maxCloudY - minCloudY > 0.5f, "云层整体厚度不足");
+                report.AppendLine("PASS assets=3 chunks=" + visual.ChunkCount + " clouds=" + visual.CloudCount
+                    + " triangles=" + visual.TriangleCount + " sharedMaterial=1 colliders=0");
+                report.AppendLine("PASS ceilingY=" + visual.CeilingY.ToString("F4") + " baseY=" + visual.BaseY.ToString("F4")
+                    + " measuredMinY=" + minCloudY.ToString("F4") + " maxY=" + maxCloudY.ToString("F4")
+                    + " highest=" + visual.CeilingRenderer);
+
+                var graph = generator.GetComponent<ExplorationGraph>();
+                var system = generator.GetComponent<ExplorationSystem>();
+                Require(graph != null && system != null && graph.Nodes.Count > 1, "节点图或探险系统缺失");
+                // 编辑器探针不会执行 Installer.Awake，显式补上它在 Play 中的图绑定。
+                system.SetGraph(graph);
+                Require(system.EnterExpedition(Snowrail.Core.HexCoord.Zero), "无法进入探险");
+                fog.SetDebugRevealAll(false);
+                string start = graph.StartNodeId;
+                Require(graph.TryGetNode(start, out var startNode) && startNode.Neighbours.Length > 0,
+                    "起点没有相邻节点");
+                string next = startNode.Neighbours[0];
+                string unknown = graph.Nodes.Select(n => n.Id).FirstOrDefault(id => !Visible(fog).Contains(id));
+                Require(!string.IsNullOrEmpty(unknown), "地图太小，无法检查未知区域");
+                Require(Clickable(fog).Contains(start) && Clickable(fog).Contains(next), "起点或相邻节点应可点击");
+                Require(!Clickable(fog).Contains(unknown), "未知节点不应可点击");
+                Require(CoverageAt(fog, generator.Plan, startNode.Position) > 0.99f, "起点覆盖度应完全揭开");
+                Require(graph.TryGetNode(unknown, out var unknownNode), "未知节点读取失败");
+                Require(CoverageAt(fog, generator.Plan, unknownNode.Position) < 0.01f, "未知节点覆盖度应保持未揭开");
+
+                InstallTransientInteraction(graph);
+                fog.SetDebugRevealAll(false);
+                Require(InteractionMatches(graph, fog), "初始节点 Collider/View 与可见规则不一致");
+                report.AppendLine("PASS initial rules start=" + start + " clickableNeighbour=" + next + " hidden=" + unknown);
+
+                var camera = Camera.main ?? UnityEngine.Object.FindObjectOfType<Camera>();
+                Require(camera != null, "缺少验收相机");
+                RenderCamera(camera, Path.Combine(Output, "fog-actual-scene-camera.png"));
+                var rig = camera.GetComponent<ExpeditionMapCameraRig>();
+                if (rig != null)
+                {
+                    rig.FocusOn(new Vector2(startNode.Position.x, startNode.Position.z));
+                    RenderCamera(camera, Path.Combine(Output, "fog-actual-start.png"));
+                }
+                SetCamera(camera, new Vector3(0f, 0f, -1.6f), 9.0f);
+                RenderCamera(camera, Path.Combine(Output, "fog-initial-map.png"));
+                SetCamera(camera, new Vector3(startNode.Position.x, 0f, startNode.Position.z), 4.8f);
+                RenderCamera(camera, Path.Combine(Output, "fog-initial-start.png"));
+
+                fog.SetDebugRevealAll(true);
+                Require(Coverage(fog).All(value => Mathf.Abs(value - 1f) < 0.001f), "调试全揭开遮罩无效");
+                SetCamera(camera, new Vector3(0f, 0f, -1.6f), 9.0f);
+                RenderCamera(camera, Path.Combine(Output, "fog-revealed-map.png"));
+                fog.SetDebugRevealAll(false);
+
+                system.MoveToNode(next);
+                Require(system.CurrentNodeId == next, "节点移动未生效");
+                Require(Visible(fog).Contains(start) && Visible(fog).Contains(next), "访问过节点没有保持可见");
+                Require(Clickable(fog).Contains(next), "到达后当前节点不可点击");
+                Require(InteractionMatches(graph, fog), "移动后节点 Collider/View 与可见规则不一致");
+                Require(graph.TryGetNode(next, out var nextNode), "目的节点读取失败");
+                Require(TargetCoverageAt(fog, generator.Plan, startNode.Position) > 0.99f, "走过节点目标覆盖度丢失");
+                Require(TargetCoverageAt(fog, generator.Plan, nextNode.Position) > 0.99f, "新节点目标覆盖度未揭开");
+                Snap(fog);
+                SetCamera(camera, new Vector3(nextNode.Position.x, 0f, nextNode.Position.z), 4.8f);
+                RenderCamera(camera, Path.Combine(Output, "fog-after-move.png"));
+                report.AppendLine("PASS move " + start + " -> " + next + "; visited remains visible; interaction refreshed");
+
+                var oldMeshes = cloudRenderers.Select(r => r.GetComponent<MeshFilter>().sharedMesh).ToArray();
+                int oldChunks = cloudRenderers.Length;
+                generator.GenerateAll();
+                fog = generator.GetComponent<ExpeditionFogOfWar>();
+                fog.RefreshCloudHeight();
+                var newRoot = fog.CloudVisual.Root;
+                var newRenderers = newRoot.GetComponentsInChildren<MeshRenderer>(true);
+                Require(newRenderers.Length == oldChunks, "重复生成改变云分块数量");
+                Require(generator.GetComponentsInChildren<Transform>(true)
+                    .Count(t => t.name == "FogOfWar_Clouds") == 1, "重复生成残留多个云层根");
+                Require(oldMeshes.All(mesh => mesh == null), "重复生成没有释放旧运行时云网格");
+                report.AppendLine("PASS regeneration roots=1 oldMeshesReleased=true chunks=" + newRenderers.Length);
+
+                File.WriteAllText(Path.Combine(Output, "cloud-check.txt"), report.ToString());
+                Debug.Log("[云层验收] " + report);
+            }
+            catch (Exception exception)
+            {
+                File.WriteAllText(Path.Combine(Output, "cloud-check.txt"), report + Environment.NewLine + "FAIL: " + exception);
+                Debug.LogException(exception);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+                else throw;
+            }
+        }
+
+        private static HashSet<string> Visible(ExpeditionFogOfWar fog) =>
+            (HashSet<string>)typeof(ExpeditionFogOfWar).GetField("_visible", Private).GetValue(fog);
+
+        private static HashSet<string> Clickable(ExpeditionFogOfWar fog) =>
+            (HashSet<string>)typeof(ExpeditionFogOfWar).GetField("_clickable", Private).GetValue(fog);
+
+        private static float[] Coverage(ExpeditionFogOfWar fog) =>
+            (float[])typeof(ExpeditionFogOfWar).GetField("_coverage", Private).GetValue(fog);
+
+        private static byte[] TargetCoverage(ExpeditionFogOfWar fog) =>
+            (byte[])typeof(ExpeditionFogOfWar).GetField("_targetCoverage", Private).GetValue(fog);
+
+        private static float CoverageAt(ExpeditionFogOfWar fog, ExpeditionMapPlan plan, Vector3 position)
+        {
+            int index = MaskIndex(plan, position);
+            return Coverage(fog)[index];
+        }
+
+        private static float TargetCoverageAt(ExpeditionFogOfWar fog, ExpeditionMapPlan plan, Vector3 position)
+        {
+            int index = MaskIndex(plan, position);
+            return TargetCoverage(fog)[index] / 255f;
+        }
+
+        private static int MaskIndex(ExpeditionMapPlan plan, Vector3 position)
+        {
+            int x = Mathf.Clamp(Mathf.RoundToInt((position.x + plan.MapWidth * 0.5f) / plan.MapWidth * 511f), 0, 511);
+            int y = Mathf.Clamp(Mathf.RoundToInt((position.z - plan.Rules.Node.MapCenterZ + plan.MapLength * 0.5f) / plan.MapLength * 327f), 0, 327);
+            return y * 512 + x;
+        }
+
+        private static void Snap(ExpeditionFogOfWar fog) =>
+            typeof(ExpeditionFogOfWar).GetMethod("RefreshNow", Private).Invoke(fog, new object[] { true });
+
+        private static void InstallTransientInteraction(ExplorationGraph graph)
+        {
+            for (int i = 0; i < graph.Nodes.Count; i++)
+            {
+                string name = "BP_N_" + graph.Nodes[i].Id + "_Top";
+                var anchor = UnityEngine.Object.FindObjectsOfType<Transform>().FirstOrDefault(t => t.name == name);
+                Require(anchor != null, "缺少节点锚点：" + name);
+                if (anchor.GetComponent<Collider>() == null) anchor.gameObject.AddComponent<SphereCollider>();
+                var view = anchor.GetComponent<ExplorationNodeView>();
+                if (view == null) view = anchor.gameObject.AddComponent<ExplorationNodeView>();
+                view.SetTintEnabled(false);
+                view.Configure(graph.Nodes[i].Id, graph.Nodes[i].IsStart, graph.Nodes[i].IsGoal);
+            }
+        }
+
+        private static bool InteractionMatches(ExplorationGraph graph, ExpeditionFogOfWar fog)
+        {
+            for (int i = 0; i < graph.Nodes.Count; i++)
+            {
+                string id = graph.Nodes[i].Id;
+                var anchor = UnityEngine.Object.FindObjectsOfType<Transform>()
+                    .FirstOrDefault(t => t.name == "BP_N_" + id + "_Top");
+                if (anchor == null) return false;
+                var collider = anchor.GetComponent<Collider>();
+                var view = anchor.GetComponent<ExplorationNodeView>();
+                if (collider == null || view == null) return false;
+                if (collider.enabled != Clickable(fog).Contains(id)) return false;
+                if (view.enabled != Visible(fog).Contains(id)) return false;
+            }
+            return true;
+        }
+
+        private static void SetCamera(Camera camera, Vector3 target, float size)
+        {
+            camera.orthographic = true;
+            camera.orthographicSize = size;
+            camera.transform.position = target + new Vector3(0f, 23f, -23f);
+            camera.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+        }
+
+        private static void RenderCamera(Camera camera, string path)
+        {
+            var renderTexture = RenderTexture.GetTemporary(1600, 1000, 24);
+            var previous = camera.targetTexture;
+            var active = RenderTexture.active;
+            camera.targetTexture = renderTexture;
+            camera.Render();
+            RenderTexture.active = renderTexture;
+            var texture = new Texture2D(1600, 1000, TextureFormat.RGB24, false);
+            texture.ReadPixels(new Rect(0, 0, 1600, 1000), 0, 0);
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            camera.targetTexture = previous;
+            RenderTexture.active = active;
+            UnityEngine.Object.DestroyImmediate(texture);
+            RenderTexture.ReleaseTemporary(renderTexture);
+            Debug.Log("[云层相机] " + path);
+        }
+
+        private static void Require(bool value, string message)
+        {
+            if (!value) throw new InvalidOperationException(message);
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using Snowrail.Core;
+using Snowrail.Events;
 
 namespace Snowrail.Exploration
 {
@@ -80,6 +81,8 @@ namespace Snowrail.Exploration
             _isExploring = true;
             _currentNodeId = _graph.StartNodeId;
             TotalMoveTimeSpentMinutes = 0;
+            // 新一次探险 = 新地图：清空"本图已摇过的事件"，同一张图内不再重复抽同一事件。
+            if (Services.Events is EventSystem events) events.ResetDrawnStoryHistory("进入新探险");
             if (GameManager.Instance != null) GameManager.Instance.SetAuto(false, "进入探险");
             var state = _manager != null ? _manager.State : GameManager.Instance != null ? GameManager.Instance.State : null;
             if (state != null)
@@ -127,6 +130,14 @@ namespace Snowrail.Exploration
             string previous = _currentNodeId;
             _currentNodeId = nodeId;
             TotalMoveTimeSpentMinutes += _moveTimeCostMinutes;
+            // 节点之间走路要真的消耗全局时间（GameManager.AdvanceMinutes 是唯一入口；
+            // 不受 IsAuto / IsPaused 影响，事件节点自身的时间另由 StoryEngine 加）。
+            if (_moveTimeCostMinutes > 0)
+            {
+                var clock = _manager != null ? _manager : GameManager.Instance;
+                if (clock != null) clock.AdvanceMinutes(_moveTimeCostMinutes);
+                else Debug.LogWarning("[Exploration] 找不到 GameManager，移动时间没有推进全局时钟。", this);
+            }
             var state = _manager != null ? _manager.State : GameManager.Instance != null ? GameManager.Instance.State : null;
             if (state != null)
             {
@@ -189,6 +200,8 @@ namespace Snowrail.Exploration
             CancelPendingArrival();
             _isExploring = false;
             if (GameManager.Instance != null) GameManager.Instance.SetAuto(true, "离开探险");
+            // 本次下车的上下文只服务这一次探险；离开即作废，避免下次荒野下车沿用旧聚落地形。
+            ExpeditionContextSlot.Clear();
             ExpeditionExited?.Invoke();
             Debug.Log("[Exploration] Expedition exited.", this);
         }

@@ -95,6 +95,10 @@ namespace Snowrail.Events
         private float _clock;
         private bool _syncing;
 
+        /// <summary>同一张地图内已经摇出来过的事件 id：再次摇取时排除，避免同一事件重复出现。</summary>
+        private readonly HashSet<string> _drawnStoryIds = new HashSet<string>();
+        private bool _drawnExhaustedLogged;
+
         /// <summary>开链 / 结束的通知，参数是事件实例 id。</summary>
         public event Action<string> ChainStarted;
         public event Action<string> ChainFinished;
@@ -558,6 +562,21 @@ namespace Snowrail.Events
                 mapSnapshot.worldId);
         }
 
+        /// <summary>从候选里剔除本图已经摇过的事件；纯函数，便于自检。</summary>
+        public static List<EventStory> ExcludeDrawn(IReadOnlyList<EventStory> stories, ICollection<string> drawn)
+        {
+            var remaining = new List<EventStory>(stories != null ? stories.Count : 0);
+            if (stories == null) return remaining;
+            for (int i = 0; i < stories.Count; i++)
+            {
+                EventStory candidate = stories[i];
+                if (candidate == null || string.IsNullOrEmpty(candidate.StoryId)) continue;
+                if (drawn != null && drawn.Contains(candidate.StoryId)) continue;
+                remaining.Add(candidate);
+            }
+            return remaining;
+        }
+
         private bool CanRollAnother()
         {
             int pending = CountPending();
@@ -589,7 +608,24 @@ namespace Snowrail.Events
                                    Func<EventStory, AtlasEventEvidence> placeSelector = null,
                                    string eventWorldId = null)
         {
-            EventRollResult roll = EventRoller.Roll(stories, snapshot, () => UnityEngine.Random.value);
+            // 同一张地图里已经摇出来的事件不再进池；抽完就明确报"已抽完"，不悄悄重复。
+            IReadOnlyList<EventStory> pool = stories;
+            if (stories != null && _drawnStoryIds.Count > 0)
+            {
+                List<EventStory> remaining = ExcludeDrawn(stories, _drawnStoryIds);
+                if (remaining.Count == 0)
+                {
+                    if (!_drawnExhaustedLogged)
+                    {
+                        _drawnExhaustedLogged = true;
+                        Debug.Log($"[Events] 本图可摇事件已抽完（{_drawnStoryIds.Count} 条），不再重复抽取。");
+                    }
+                    return null;
+                }
+                pool = remaining;
+            }
+
+            EventRollResult roll = EventRoller.Roll(pool, snapshot, () => UnityEngine.Random.value);
 
             if (!roll.HasHit)
             {
@@ -608,7 +644,9 @@ namespace Snowrail.Events
                       $"总权重 {roll.TotalWeight:0.##}，选中「{roll.Story.DisplayNameOrId}」" +
                       $"（w={HitWeight(roll):0.##} = {EventWeightCalculator.Describe(roll.Story.RollingWeight, snapshot)}）");
 
-            return PublishInternal(roll.Story.StoryId, sourceNodeId, DefaultTimeToLiveSeconds, place, eventWorldId);
+            string published = PublishInternal(roll.Story.StoryId, sourceNodeId, DefaultTimeToLiveSeconds, place, eventWorldId);
+            if (!string.IsNullOrEmpty(published)) _drawnStoryIds.Add(roll.Story.StoryId);
+            return published;
         }
 
         /// <summary>只算不发：给调试菜单 / 事件预览用。</summary>
@@ -1023,7 +1061,29 @@ namespace Snowrail.Events
 
         public void OnRegister(GameManager manager) { }
 
-        public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
+        public void OnSceneChanged(GameSceneId from, GameSceneId to)
+        {
+            // 进入一张新地图（探险图 / 沙盘）时清空记录；同一张地图内不再重复摇同一事件。
+            if (to == GameSceneId.Exploration || to == GameSceneId.MainMap)
+                ResetDrawnStoryHistory("进入 " + to);
+        }
+
+        /// <summary>清空"本图已摇过的事件"记录：换图或主动重开时调用。</summary>
+        public void ResetDrawnStoryHistory(string reason = null)
+        {
+            if (_drawnStoryIds.Count == 0)
+            {
+                _drawnExhaustedLogged = false;
+                return;
+            }
+            Debug.Log($"[Events] 清空已摇事件记录（{_drawnStoryIds.Count} 条）" +
+                      (string.IsNullOrEmpty(reason) ? "。" : "：" + reason + "。"));
+            _drawnStoryIds.Clear();
+            _drawnExhaustedLogged = false;
+        }
+
+        /// <summary>当前地图已经摇过的事件数（调试/验收用）。</summary>
+        public int DrawnStoryCount => _drawnStoryIds.Count;
 
         /// <summary>
         /// ★ 开链：来源节点 id + 指定剧情。
