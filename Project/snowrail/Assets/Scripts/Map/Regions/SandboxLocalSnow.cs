@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 using Snowrail.Core;
 using Unity.Profiling;
 namespace Snowrail.Map.Regions {
- // Two local world-space volumes share one budget. Each camera renders only its own volume.
+ // Local world-space volumes share one budget. Each camera renders only its own volumes.
  public sealed class SandboxLocalSnow:IDisposable {
   static readonly ProfilerMarker prepareMarker=new ProfilerMarker("Snowrail.Snow.PrepareCamera");
   static readonly Dictionary<Camera,SandboxLocalSnow> maps=new Dictionary<Camera,SandboxLocalSnow>();
@@ -55,7 +55,7 @@ namespace Snowrail.Map.Regions {
     lastMapRender=Time.unscaledTime;
     if((camera.cullingMask&~(1<<30))==0){map.Suspend();mapWind?.Suspend();mapForeground.Suspend();return;}
     var bounds=MapBounds();bool afterChart=chart&&chart.enabledChart;
-    mapForeground.Update(ForegroundBounds(),weather,snowColor,camera,travelVelocity*profile.mapForegroundSlip,cabin,afterChart);
+    mapForeground.Update(ForegroundBounds(),weather,snowColor,camera,travelVelocity,cabin,afterChart);
     map.Update(bounds,weather,snowColor,camera,travelVelocity,cabin,afterChart);
     mapWind?.Update(bounds,weather,snowColor,camera,travelVelocity,cabin,afterChart);
    }else if(camera==windowCamera){
@@ -94,7 +94,7 @@ namespace Snowrail.Map.Regions {
    readonly SandboxAtmosphereProfile profile;readonly int budget;readonly float peakSnowfall;readonly System.Random random=new System.Random(7241);
    readonly ParticleSystem.Particle[] particles;
    readonly bool windSnow,foreground;readonly Vector2 lifetime;
-   Bounds previous;bool started;float rate;double nextRecycle;
+   Bounds previous;bool started;float rate,previousSizeScale=1;double nextRecycle;
    public Volume(Transform parent,SandboxAtmosphereProfile profile,int budget,string name,bool windSnow=false,bool foreground=false){
     this.profile=profile;this.budget=budget;this.windSnow=windSnow;this.foreground=foreground;lifetime=windSnow?new Vector2(1.5f,3):new Vector2(3.5f,4.8f);particles=new ParticleSystem.Particle[budget];
     foreach(float intensity in profile.snowfall)peakSnowfall=Mathf.Max(peakSnowfall,intensity);
@@ -124,12 +124,18 @@ namespace Snowrail.Map.Regions {
     material.SetVector("_SnowPatch",new Vector4(bounds.center.x,bounds.center.z,bounds.extents.x,bounds.extents.z));material.SetFloat("_SnowEdge",camera.orthographic?profile.mapSnowPadding:.3f);
     material.SetVector("_SnowVertical",new Vector4(bounds.min.y,bounds.max.y,camera.orthographic?0:.15f,0));
     var eye=camera.transform.position;material.SetVector("_SnowCamera",new Vector4(eye.x,eye.y,eye.z,1));
-    var drift=-velocity*profile.trainSnowSlip;
+    // Orthographic projection has no near-lens magnification. Compensate only the
+    // shallow foreground volume; the terrain layer keeps its world-scale flakes.
+    float lensScale=foreground?Mathf.Max(1,camera.orthographicSize/profile.mapForegroundReferenceSize):1;
+    float motionScale=camera.orthographic?(foreground?lensScale*profile.mapForegroundSlip:profile.mapSnowSpeed):1;
+    var drift=-velocity*profile.trainSnowSlip*motionScale;
+    wind*=motionScale;
     // In motion retain crosswind, but never let a fixed world wind push snow along the train.
     var axis=velocity.sqrMagnitude>.01f?Vector3.ProjectOnPlane(Vector3.right,velocity.normalized).normalized:Vector3.right;
     var breeze=axis*wind;
     var v=snow.velocityOverLifetime;v.x=new ParticleSystem.MinMaxCurve(drift.x+Mathf.Min(breeze.x*.55f,breeze.x*1.3f),drift.x+Mathf.Max(breeze.x*.55f,breeze.x*1.3f));
     float speed=windSnow?.18f:weather==WeatherType.Hail?2.8f:weather==WeatherType.IceFog?profile.iceFogFallSpeed:storm?1.2f*stormScale:.65f;
+    speed*=motionScale;
     v.y=new ParticleSystem.MinMaxCurve(-speed*1.2f,-speed*.85f);v.z=new ParticleSystem.MinMaxCurve(drift.z+Mathf.Min(breeze.z*.55f,breeze.z*1.3f)-.12f,drift.z+Mathf.Max(breeze.z*.55f,breeze.z*1.3f)+.18f);
     var main=snow.main;if(windSnow)tint.a*=profile.windSnowOpacity;main.startColor=tint;
     // Existing flakes receive the current sky light too; changing time/weather must not
@@ -142,14 +148,14 @@ namespace Snowrail.Map.Regions {
     material.SetFloat("_Hail",!windSnow&&weather==WeatherType.Hail?1:0);
     if(!windSnow){
      bool windowFlake=!camera.orthographic&&weather!=WeatherType.Hail;
-     bool streak=windowFlake&&storm&&profile.windowSnowStreak>0;
+     bool streak=(windowFlake||foreground)&&storm&&profile.windowSnowStreak>0;
      renderer.maxParticleSize=weather==WeatherType.Hail?.012f:windowFlake?profile.windowSnowMaxScreenSize:.035f;
      material.SetFloat("_SnowNearFade",windowFlake?profile.windowSnowNearFade:0);
      renderer.renderMode=streak?ParticleSystemRenderMode.Stretch:ParticleSystemRenderMode.Billboard;
-     renderer.velocityScale=streak?profile.windowSnowStreak/Mathf.Sqrt(stormScale):0;renderer.lengthScale=1;
+     renderer.velocityScale=streak?profile.windowSnowStreak*(foreground?.4f:1)/Mathf.Sqrt(stormScale):0;renderer.lengthScale=1;
     }
     float scale=camera.orthographic?profile.mapSnowFlakeScale:windSnow||weather==WeatherType.Hail?1:profile.windowSnowFlakeScale;
-    if(foreground)scale*=profile.mapForegroundSize;
+    if(foreground)scale*=profile.mapForegroundSize*lensScale;
     var size=(windSnow?profile.windSnowSize:weather==WeatherType.Hail?profile.hailSize:storm?profile.heavySnowSize:profile.lightSnowSize)*scale;main.startSize=new ParticleSystem.MinMaxCurve(size.x,size.y);
     // Preserve weather contrast even when the camera's volume reaches its fixed particle budget.
     float intensity=Mathf.Max(0,profile.snowfall[(int)weather]);
@@ -160,15 +166,16 @@ namespace Snowrail.Map.Regions {
     else if(!snow.isPlaying)snow.Play(false);
     // Wind and train motion must not strand the fixed budget outside the small window volume.
     // Wrap only at the faded volume edges; existing flakes stay in world space between wraps.
-    if((!camera.orthographic||foreground)&&Time.realtimeSinceStartupAsDouble>=nextRecycle){
+    if(Time.realtimeSinceStartupAsDouble>=nextRecycle){
      nextRecycle=Time.realtimeSinceStartupAsDouble+.05;int count=snow.GetParticles(particles);
-     for(int i=0;i<count;i++){var p=particles[i].position;
+     float sizeRatio=foreground&&!reseed?scale/previousSizeScale:1;
+     for(int i=0;i<count;i++){particles[i].startSize*=sizeRatio;var p=particles[i].position;
       if(!bounds.Contains(p)){p.x=bounds.min.x+Mathf.Repeat(p.x-bounds.min.x,bounds.size.x);
        p.y=bounds.min.y+Mathf.Repeat(p.y-bounds.min.y,bounds.size.y);
        p.z=bounds.min.z+Mathf.Repeat(p.z-bounds.min.z,bounds.size.z);particles[i].position=p;}}
-     snow.SetParticles(particles,count);
+     snow.SetParticles(particles,count);previousSizeScale=scale;
     }
-    started=true;previous=bounds;
+    if(reseed)previousSizeScale=scale;started=true;previous=bounds;
    }
    public void Draw(CommandBuffer cmd,float opacity){if(!started||opacity<=0)return;material.SetFloat("_SnowChartFade",opacity);cmd.DrawRenderer(renderer,material,0,1);}
    float Range(float a,float b)=>Mathf.Lerp(a,b,(float)random.NextDouble());

@@ -13,7 +13,7 @@ Shader "Snowrail/SandboxChart" {
  TEXTURE2D(_Legend);SAMPLER(sampler_Legend);float4 _LegendViewport,_LegendOrigin;
  float4 _ChartRect,_ChartGrid,_Paper,_Ink,_Train,_UnknownBackground;
  float4 _LandscapeInks,_NearWeather;
- float _ChartBlend,_PlaneY,_Fiber,_Far,_TableVisible;
+ float _ChartBlend,_PlaneY,_Fiber,_Far,_TableVisible,_MapBackingHeight;
  TEXTURE2D(_ShelterOutline);SAMPLER(sampler_ShelterOutline);float _HasShelterOutline;
  float4x4 _InverseViewProjection;
  struct V{float4 vertex:POSITION;};struct O{float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;};
@@ -239,11 +239,16 @@ Shader "Snowrail/SandboxChart" {
   float visibleModel=0;
   if(_Far<.5){
    float depth=SampleSceneDepth(i.uv);
-   #if !UNITY_REVERSED_Z
+   #if UNITY_REVERSED_Z
+   bool surface=depth>.000001;
+   #else
+   bool surface=depth<.999999;
    depth=lerp(UNITY_NEAR_CLIP_VALUE,1,depth);
    #endif
    float3 scenePoint=ComputeWorldSpacePosition(i.uv,depth,_InverseViewProjection);
-   visibleModel=nearKnown(scenePoint.xz);
+   // The backing below missing/unloaded terrain is not surveyed scenery. Its
+   // oblique projection can otherwise expose a bright rectangular patch at night.
+   visibleModel=surface&&scenePoint.y>_MapBackingHeight+.05?nearKnown(scenePoint.xz):0;
    if(_HasShelterOutline>.5)visibleModel=max(visibleModel,SAMPLE_TEXTURE2D_LOD(_ShelterOutline,sampler_ShelterOutline,i.uv,0).r);
   }
   // Close view contains real models and a plain undisclosed backdrop only: no paper ink or texture.

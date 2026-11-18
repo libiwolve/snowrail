@@ -69,7 +69,7 @@ namespace Snowrail.Map.Regions {
    var light=IntroLightingProfile.Evaluate(Hour);Night=1-Mathf.SmoothStep(0,1,light.SunIntensity*2);
    // Same cold day/night palette as intro, without changing its driver or the global clock.
    Haze=HazeAt(profile,light,Night);
-   view.Chart?.SetWeather(Weather,Haze,profile.airSaturation,Night);
+   view.Chart?.SetWeather(Weather,Haze,profile.airSaturation,Night,MapFloor);
    if(view.Chart!=null)view.Chart.Clouds=clouds;
    // Mix the remaining warm sunlight and cool fill by their contributions, not by the lamp/night curve.
    profile.DirectionalLight(light,out var sunColor,out float sunIntensity);sun.color=sunColor;

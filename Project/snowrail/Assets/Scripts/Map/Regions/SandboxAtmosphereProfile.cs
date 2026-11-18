@@ -54,8 +54,10 @@ namespace Snowrail.Map.Regions {
   [Tooltip("暴雪车窗雪片沿实际粒子速度拉出的短迹；0保留圆形雪片。")][Range(0,.1f)] public float windowSnowStreak=.025f;
   [Header("暴雪运动与沙盘前景雪")]
   [Range(1,4)] public float snowstormSpeed=1.6f,blizzardSpeed=2.2f;
-  [Range(0,.3f)] public float mapForegroundShare=.16f;
-  [Range(1,4)] public float mapForegroundSlip=2.3f,mapForegroundSize=2;
+  [Range(0,.3f)] public float mapForegroundShare=.05f;
+  [Range(1,4)] public float mapForegroundSlip=3f,mapForegroundSize=2.5f;
+  [Tooltip("正交沙盘中地景雪的运动倍率；近镜雪额外按镜头尺度补偿。")] [Range(1,4)] public float mapSnowSpeed=2;
+  [Tooltip("近镜雪的参考正交尺寸；拉远时保持相同的屏幕掠过速度与大小。")] [Min(1)] public float mapForegroundReferenceSize=5;
   public Texture2D snowTexture;
   [Tooltip("沿用 Intro 的天空受光色，降低白天向纯白靠拢的比例；不会改变降雪密度。")][Range(0,1)] public float snowDayWhiteness=.4f;
   [Tooltip("雪片受光亮度；沙盘和车窗共用，避免雪片像发光的白点。")][Range(0,1)] public float snowBrightness=.86f;
@@ -145,6 +147,6 @@ namespace Snowrail.Map.Regions {
    else world.Reveal(FrontVisibility(head,direction,radius),radius);
   }
   public float Factor(WeatherType weather)=>weatherVisibility[Mathf.Clamp((int)weather,0,weatherVisibility.Length-1)];
-  public void Validate(){if(snowstormSpeed<1||blizzardSpeed<1||mapForegroundShare<0||mapForegroundShare>.3f||mapForegroundSlip<1||mapForegroundSize<1)throw new InvalidOperationException("风雪速度或近镜预算配置无效。");if(trainEffects)trainEffects.Validate();if(hailSize.x<=0||hailSize.y<hailSize.x||iceFogFallSpeed<.03f)throw new InvalidOperationException("冰雹尺寸或冰雾落速无效。");if(!visibilityShader||!particleShader||!lampShader||!cottageWindows||!buildingWindows||lampHeight<1||lampLensSize.x<=0||lampLensSize.y<=0||lampLensSize.z<=0||lampHeight<=lampLensSize.y||lampHoodOverhang<0||lampGlowIntensity<0||visibilityCells<=0||weatherVisibility==null||weatherVisibility.Length!=8||snowfall==null||snowfall.Length!=8||snowWeatherTint==null||snowWeatherTint.Length!=8||windSnowByWeather==null||windSnowByWeather.Length!=8||windSnowBudgetShare<0||windSnowBudgetShare>=1||windSnowSize.x<=0||windSnowSize.y<windSnowSize.x||snowExtinction==null||snowExtinction.Length!=8||cloudShadowByWeather==null||cloudShadowByWeather.Length!=8||snowSpan<=0||windowSnowHeight<=0||snowParticleBudget<2||mapSnowBudgetShare<=0||mapSnowBudgetShare>=1||mapSnowPadding<=0||snowVolumeHeight<=0)throw new InvalidOperationException("沙盘天气配置或着色器不完整。");}
+  public void Validate(){if(mapSnowSpeed<1||mapForegroundReferenceSize<1||snowstormSpeed<1||blizzardSpeed<1||mapForegroundShare<0||mapForegroundShare>.3f||mapForegroundSlip<1||mapForegroundSize<1)throw new InvalidOperationException("风雪速度或近镜预算配置无效。");if(trainEffects)trainEffects.Validate();if(hailSize.x<=0||hailSize.y<hailSize.x||iceFogFallSpeed<.03f)throw new InvalidOperationException("冰雹尺寸或冰雾落速无效。");if(!visibilityShader||!particleShader||!lampShader||!cottageWindows||!buildingWindows||lampHeight<1||lampLensSize.x<=0||lampLensSize.y<=0||lampLensSize.z<=0||lampHeight<=lampLensSize.y||lampHoodOverhang<0||lampGlowIntensity<0||visibilityCells<=0||weatherVisibility==null||weatherVisibility.Length!=8||snowfall==null||snowfall.Length!=8||snowWeatherTint==null||snowWeatherTint.Length!=8||windSnowByWeather==null||windSnowByWeather.Length!=8||windSnowBudgetShare<0||windSnowBudgetShare>=1||windSnowSize.x<=0||windSnowSize.y<windSnowSize.x||snowExtinction==null||snowExtinction.Length!=8||cloudShadowByWeather==null||cloudShadowByWeather.Length!=8||snowSpan<=0||windowSnowHeight<=0||snowParticleBudget<2||mapSnowBudgetShare<=0||mapSnowBudgetShare>=1||mapSnowPadding<=0||snowVolumeHeight<=0)throw new InvalidOperationException("沙盘天气配置或着色器不完整。");}
  }
 }

@@ -21,7 +21,7 @@ namespace Snowrail.Map.Regions {
   internal SandboxClouds Clouds{get;set;}
   int weather=1;float planeHeight,journeyPlane;bool hasPlane;Color? weatherAir;
   public void SetWeather(Snowrail.Core.WeatherType value){weather=(int)value;}
-  public void SetWeather(Snowrail.Core.WeatherType value,Color haze,float saturation,float night=0){
+  public void SetWeather(Snowrail.Core.WeatherType value,Color haze,float saturation,float night=0,float backingHeight=-100000){
    weather=(int)value;var tint=QualitySettings.activeColorSpace==ColorSpace.Linear?haze.linear:haze;
    float luminance=tint.r*.2126f+tint.g*.7152f+tint.b*.0722f;
    var air=Color.Lerp(new Color(luminance,luminance,luminance),tint,saturation);
@@ -29,6 +29,7 @@ namespace Snowrail.Map.Regions {
    var snowLight=Color.Lerp(profile.unknownBackground.linear,new Color(.025f,.045f,.08f),night);
    weatherAir=Color.Lerp(snowLight,air,Mathf.Lerp(.30f,.45f,night));
    material.SetColor("_UnknownBackground",weatherAir.Value); // Same frame as lighting, including editor captures.
+   material.SetFloat("_MapBackingHeight",backingHeight);
   }
   public SandboxChartView(Camera camera,RegionAtlasWorld world,SandboxChartProfile profile){
    if(!profile||!profile.shader)throw new InvalidOperationException("缺少 Sandbox/Chart 纸图源配置或着色器");
