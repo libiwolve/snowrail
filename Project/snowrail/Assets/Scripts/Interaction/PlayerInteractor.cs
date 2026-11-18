@@ -60,7 +60,8 @@ namespace Snowrail.Interaction
         [Tooltip("射線用「真正在畫的相機」當來源（照 FYP 的做法）；取消 = 用玩家眼睛點。")]
         public bool preferRenderedCamera = true;
 
-        [Tooltip("每 0.5 秒印一次射線打到什麼（查「沒反應」時打開）。")]
+        [Tooltip("碰撞體在父層、腳本在子物件時，也往下找一層。")]
+        public bool searchChildren = true;
         public bool debugRay;
 
         /// <summary>目前看到、可以互動的物件（沒有就是 null）。</summary>
@@ -218,6 +219,46 @@ namespace Snowrail.Interaction
             return tagExists;
         }
 
+        /// <summary>找不到互動介面時，把「為什麼」講清楚（哪一層有元件、是不是被關掉）。</summary>
+        void ExplainMiss(Collider col)
+        {
+            if (!debugRay || col == null) return;
+
+            var sb = new System.Text.StringBuilder();
+            Transform t = col.transform;
+            int depth = 0;
+
+            while (t != null && depth < 6)
+            {
+                if (depth > 0) sb.Append(" ← ");
+                sb.Append(t.name).Append(t.gameObject.activeSelf ? "" : "[物件停用]");
+
+                MonoBehaviour[] comps = t.GetComponents<MonoBehaviour>();
+                for (int i = 0; i < comps.Length; i++)
+                {
+                    MonoBehaviour c = comps[i];
+                    if (c == null) continue;                    // Missing Script
+                    if (!(c is IInteractable)) continue;
+
+                    sb.Append("［").Append(c.GetType().Name);
+                    sb.Append(c.enabled ? "" : " 已停用");
+                    IInteractable asInteractable = c as IInteractable;
+                    if (asInteractable.IsNotShowOutline()) sb.Append(" 不顯示提示");
+                    sb.Append("］");
+                }
+
+                t = t.parent;
+                depth++;
+            }
+
+            IInteractable inChild = col.GetComponentInChildren<IInteractable>(true);
+            string childNote = inChild != null
+                ? "；子物件上其實有 " + inChild.GetType().Name
+                : "；子物件上也沒有";
+
+            Debug.Log("[互動][射線] 沒找到可互動的介面。鏈上＝" + sb + childNote);
+        }
+
         IInteractable Resolve(Collider col)
         {
             if (col == null) return null;
@@ -232,14 +273,38 @@ namespace Snowrail.Interaction
                 // tag 不存在時（或物件沒設 tag）→ 退回介面判斷，至少不會壞掉
             }
 
-            // 碰撞體可能在子物件上：往父層找
+            // 碰撞體可能在子物件上：往父層找（同一個物件也算）
             IInteractable found = col.GetComponentInParent<IInteractable>();
-            if (found == null) return null;
+
+            // 腳本有時掛在子物件（碰撞體在父層）→ 再往下找一層
+            if (found == null && searchChildren)
+                found = col.GetComponentInChildren<IInteractable>(true);
+
+            if (found == null)
+            {
+                ExplainMiss(col);
+                return null;
+            }
 
             MonoBehaviour mb = found as MonoBehaviour;
-            if (mb == null || !mb.isActiveAndEnabled) return null;
+            if (mb == null)
+            {
+                if (debugRay) Debug.LogWarning("[互動][射線] " + found.GetType().Name + " 不是 MonoBehaviour？");
+                return null;
+            }
 
-            if (found.IsNotShowOutline()) return null;
+            if (!mb.isActiveAndEnabled)
+            {
+                if (debugRay) Debug.LogWarning("[互動][射線] 找到了 " + mb.GetType().Name + " 在「" + mb.name
+                    + "」，但它或它的物件是停用的（enabled=" + mb.enabled + "、active=" + mb.gameObject.activeInHierarchy + "）");
+                return null;
+            }
+
+            if (found.IsNotShowOutline())
+            {
+                if (debugRay) Debug.Log("[互動][射線] " + mb.GetType().Name + " 設定了「不顯示提示」，所以被跳過。");
+                return null;
+            }
 
             return found;
         }
