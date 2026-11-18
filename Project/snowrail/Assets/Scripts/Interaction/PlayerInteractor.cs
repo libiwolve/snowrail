@@ -92,6 +92,8 @@ namespace Snowrail.Interaction
 
             Scan();
 
+            if (Input.GetKeyDown(dumpKey)) DumpSceneInteractables();
+
             if (Current != null && Input.GetKeyDown(interactKey))
             {
                 IInteractable target = Current;
@@ -141,10 +143,10 @@ namespace Snowrail.Interaction
                 IInteractable found = Resolve(c);
                 SetCurrent(found);
 
+                if (debugRay)
                 if (found == null)
                     DebugRay(c, hitBuffer[i].distance, "打到但沒有 IInteractable（或 tag 不符）");
                 else
-                    DebugRay(c, hitBuffer[i].distance, "找到互動物件");
 
                 return;
             }
@@ -280,6 +282,7 @@ namespace Snowrail.Interaction
             if (found == null && searchChildren)
                 found = col.GetComponentInChildren<IInteractable>(true);
 
+                if (debugRay)
             if (found == null)
             {
                 ExplainMiss(col);
@@ -437,6 +440,88 @@ namespace Snowrail.Interaction
             GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, shadow);
 
             GUI.Label(rect, text, style);
+        }
+
+        [Header("現場快照")]
+        [Tooltip("按這個鍵把所有 IInteractable 與距離印出來（查「明明有卻沒反應」最快的方法）。")]
+        public KeyCode dumpKey = KeyCode.F8;
+
+        void DumpSceneInteractables()
+        {
+            Transform source = Source();
+            Vector3 origin = source != null ? source.position : transform.position;
+            Vector3 forward = source != null ? source.forward : transform.forward;
+
+            var sb = new System.Text.StringBuilder();
+            sb.Append("[互動][快照] 射線來源=").Append(source != null ? source.name : "（null）")
+              .Append(" 位置=").Append(origin.ToString("0.00"))
+              .Append(" 目前目標=").Append(Current != null ? Current.ID : "（無）").Append('\n');
+
+            // 1. 場景裡所有 IInteractable
+            MonoBehaviour[] all = Object.FindObjectsOfType<MonoBehaviour>();
+            int listed = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                IInteractable it = all[i] as IInteractable;
+                if (it == null) continue;
+
+                MonoBehaviour mb = all[i];
+                float dist = Vector3.Distance(origin, mb.transform.position);
+                if (dist > 30f) continue;
+
+                sb.Append("  · ").Append(mb.GetType().Name)
+                  .Append(" @ ").Append(PathOf(mb.transform))
+                  .Append("｜距離 ").Append(dist.ToString("0.00"))
+                  .Append("｜元件").Append(mb.enabled ? "啟用" : "停用")
+                  .Append("｜物件").Append(mb.gameObject.activeInHierarchy ? "啟用" : "停用")
+                  .Append("｜tag ").Append(SafeTagOf(mb.gameObject))
+                  .Append('\n');
+                listed++;
+                if (listed >= 12) break;
+            }
+            if (listed == 0) sb.Append("  （30 公尺內找不到任何 IInteractable）\n");
+
+            // 2. 射線沿線最近的 5 個碰撞體
+            int count = Physics.RaycastNonAlloc(origin, forward, hitBuffer, Mathf.Max(0.1f, maxDistance), mask,
+                ignoreTriggers ? QueryTriggerInteraction.Ignore : QueryTriggerInteraction.Collide);
+            System.Array.Sort(hitBuffer, 0, count, HitDistanceComparer.Instance);
+
+            sb.Append(" 射線沿線（前 5 個）：");
+            int shown = 0;
+            for (int i = 0; i < count && shown < 5; i++)
+            {
+                Collider c = hitBuffer[i].collider;
+                if (c == null) continue;
+                if (skipOwnColliders && IsOwnCollider(c)) continue;
+
+                bool hasI = c.GetComponentInParent<IInteractable>() != null || c.GetComponentInChildren<IInteractable>(true) != null;
+                sb.Append('\n').Append("    ").Append(c.name)
+                  .Append("（").Append(hitBuffer[i].distance.ToString("0.00")).Append(" m")
+                  .Append("，tag=").Append(SafeTagOf(c.gameObject))
+                  .Append("，有介面=").Append(hasI ? "是" : "否").Append("）");
+                shown++;
+            }
+            if (shown == 0) sb.Append("（只打到自己或沒打到東西）");
+
+            Debug.Log(sb.ToString());
+        }
+
+        static string PathOf(Transform t)
+        {
+            string p = t.name;
+            Transform cur = t.parent;
+            int guard = 0;
+            while (cur != null && guard++ < 6)
+            {
+                p = cur.name + "/" + p;
+                cur = cur.parent;
+            }
+            return p;
+        }
+
+        static string SafeTagOf(GameObject go)
+        {
+            try { return go.tag; } catch (System.Exception) { return "?"; }
         }
     }
 }
