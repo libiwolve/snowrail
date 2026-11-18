@@ -1,0 +1,208 @@
+using UnityEngine;
+using Snowrail.CameraSystem;
+
+namespace Snowrail.Interaction
+{
+    /// <summary>
+    /// 玩家身上的「互動偵測器」—— 照 FYP `PlayerInteractAction` 的分工：
+    /// **它只做三件事**：射線偵測、顯示提示、按鍵時呼叫物件的 `TriggerAction()`。
+    /// 互動之後會發生什麼，全部寫在物件自己的腳本裡。
+    ///
+    /// 掛法：掛在玩家 prefab 根節點（沙盤模式由 `SandboxTrainBridge` 自動加）。
+    /// 射線來源：優先用 `PlayerFirstPerson` 的眼睛點（`head`），沒有就用 `CameraModeSwitcher.targetCamera`，
+    /// 再沒有就 `Camera.main`。
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PlayerInteractor : MonoBehaviour
+    {
+        [Header("偵測")]
+        [Tooltip("互動距離（公尺）。")]
+        public float maxDistance = 3f;
+
+        [Tooltip("要打哪些 layer（預設全部）。")]
+        public LayerMask mask = ~0;
+
+        [Tooltip("忽略觸發器（通常要勾）。")]
+        public bool ignoreTriggers = true;
+
+        [Tooltip("只認 tag = Interactable 的物件（FYP 的做法）。不勾 = 只靠 IInteractable 介面。")]
+        public bool requireInteractableTag;
+
+        [Tooltip("真的找不到 tag 時，退回用介面判斷（建議保持勾選）。")]
+        public bool fallbackToInterface = true;
+
+        [Header("按鍵")]
+        [Tooltip("互動鍵。")]
+        public KeyCode interactKey = KeyCode.E;
+
+        [Header("輸入")]
+        [Tooltip("關掉 = 不偵測也不吃按鍵（地圖模式／對話中）。")]
+        public bool inputEnabled = true;
+
+        [Header("提示 UI")]
+        [Tooltip("在畫面中央下方顯示提示（不需要任何 UI 系統）。")]
+        public bool showPrompt = true;
+
+        [Tooltip("提示文字的大小。")]
+        public int promptFontSize = 20;
+
+        [Tooltip("提示文字的位移（像素，從畫面中心往下）。")]
+        public float promptOffsetY = 80f;
+
+        [Header("除錯")]
+        [Tooltip("每次換目標時印一行。")]
+        public bool logTargetChanges;
+
+        /// <summary>目前看到、可以互動的物件（沒有就是 null）。</summary>
+        public IInteractable Current { get; private set; }
+
+        /// <summary>目前看到的物件被擋住的原因（null = 可互動）。</summary>
+        public string CurrentBlockedReason { get; private set; }
+
+        /// <summary>換目標時通知（UI／音效可以接這裡）。</summary>
+        public event System.Action<IInteractable> targetChanged;
+
+        /// <summary>成功互動後通知。</summary>
+        public event System.Action<IInteractable> interacted;
+
+        RaycastHit hit;
+        string lastId;
+        string lastPrompt;
+
+        void Update()
+        {
+            if (!inputEnabled)
+            {
+                SetCurrent(null);
+                return;
+            }
+
+            Scan();
+
+            if (Current != null && Input.GetKeyDown(interactKey))
+            {
+                IInteractable target = Current;
+                target.TriggerAction(gameObject);
+                if (interacted != null) interacted(target);
+                Scan();     // 互動後狀態可能改變，立刻重掃一次
+            }
+        }
+
+        /// <summary>手動掃一次（不需要每幀跑的情況）。</summary>
+        public void Scan()
+        {
+            Transform source = Source();
+            if (source == null)
+            {
+                SetCurrent(null);
+                return;
+            }
+
+            float distance = Mathf.Max(0.1f, maxDistance);
+            QueryTriggerInteraction triggers = ignoreTriggers
+                ? QueryTriggerInteraction.Ignore
+                : QueryTriggerInteraction.Collide;
+
+            if (!Physics.Raycast(source.position, source.forward, out hit, distance, mask, triggers))
+            {
+                SetCurrent(null);
+                return;
+            }
+
+            IInteractable found = Resolve(hit.collider);
+            SetCurrent(found);
+        }
+
+        IInteractable Resolve(Collider col)
+        {
+            if (col == null) return null;
+
+            bool tagged = col.CompareTag("Interactable");
+            if (requireInteractableTag)
+            {
+                if (!tagged && !fallbackToInterface) return null;
+                if (!tagged && fallbackToInterface) { /* 繼續用介面找 */ }
+            }
+
+            // 碰撞體可能在子物件上：往父層找
+            IInteractable found = col.GetComponentInParent<IInteractable>();
+            if (found == null) return null;
+
+            MonoBehaviour mb = found as MonoBehaviour;
+            if (mb == null || !mb.isActiveAndEnabled) return null;
+
+            if (found.IsNotShowOutline()) return null;
+
+            return found;
+        }
+
+        void SetCurrent(IInteractable next)
+        {
+            CurrentBlockedReason = next != null ? next.IsHasCondition() : null;
+            Current = next;
+
+            string id = next != null ? next.ID : null;
+            if (logTargetChanges && id != lastId)
+                Debug.Log("[互動] 目標：" + (id ?? "（無）"));
+
+            if (id != lastId)
+            {
+                lastId = id;
+                if (targetChanged != null) targetChanged(next);
+            }
+
+            lastPrompt = BuildPrompt();
+        }
+
+        string BuildPrompt()
+        {
+            if (Current == null) return null;
+            if (!inputEnabled) return null;
+
+            string text = Current.Massage();
+            if (string.IsNullOrEmpty(text)) text = "按 " + interactKey + " 互動";
+
+            if (!string.IsNullOrEmpty(CurrentBlockedReason))
+                return text + "（" + CurrentBlockedReason + "）";
+
+            return text + "　[" + interactKey + "]";
+        }
+
+        Transform Source()
+        {
+            var fp = GetComponent<PlayerFirstPerson>();
+            if (fp == null) fp = GetComponentInChildren<PlayerFirstPerson>();
+            if (fp != null && fp.head != null) return fp.head;
+
+            CameraModeSwitcher switcher = Object.FindObjectOfType<CameraModeSwitcher>();
+            if (switcher != null && switcher.targetCamera != null) return switcher.targetCamera.transform;
+
+            Camera main = Camera.main;
+            return main != null ? main.transform : null;
+        }
+
+        void OnGUI()
+        {
+            if (!showPrompt || !inputEnabled) return;
+            if (Current == null) return;
+
+            string text = lastPrompt;
+            if (string.IsNullOrEmpty(text)) return;
+
+            var style = new GUIStyle(GUI.skin.label);
+            style.fontSize = promptFontSize;
+            style.alignment = TextAnchor.MiddleCenter;
+            style.normal.textColor = Color.white;
+            style.fontStyle = FontStyle.Bold;
+
+            var rect = new Rect(0f, Screen.height * 0.5f + promptOffsetY, Screen.width, promptFontSize * 2f);
+
+            // 先畫一層黑底，避免亮背景看不到字
+            var shadow = new GUIStyle(style);
+            shadow.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+            GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, shadow);
+
+            GUI.Label(rect, text, style);
+        }
+    }
+}

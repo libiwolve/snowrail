@@ -80,6 +80,7 @@ namespace Snowrail.Player
         Camera playerCamera;
         CameraModeSwitcher switcher;
         PlayerFirstPerson playerController;
+        Snowrail.Interaction.PlayerInteractor interactor;
         TrainConvoy convoy;
         Transform[] cars;
         Transform trainRoot;
@@ -213,6 +214,11 @@ namespace Snowrail.Player
             playerRoot = player.transform;
             playerControllerCc = player.GetComponent<CharacterController>();
             playerController = player.GetComponent<PlayerFirstPerson>();
+
+            // 互動偵測器：玩家身上只負責「發現 + 提示 + 按 E」；互動內容寫在物件自己的腳本裡。
+            interactor = player.GetComponent<Snowrail.Interaction.PlayerInteractor>();
+            if (interactor == null) interactor = player.AddComponent<Snowrail.Interaction.PlayerInteractor>();
+            Debug.Log("[橋接] 互動偵測器已掛在玩家身上（射線 3 公尺、按 E）。");
             if (playerController != null)
             {
                 playerController.useGravity = true;      // 我們的 prefab 自帶碰撞體，可以踩
@@ -650,6 +656,7 @@ namespace Snowrail.Player
 
             if (on && switcher != null) switcher.Switch(CameraModeSwitcher.Mode.Character);
             if (playerController != null) playerController.SetInputEnabled(on);
+            if (interactor != null) interactor.inputEnabled = on;   // 地圖模式不偵測互動
 
             Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !on;
