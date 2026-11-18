@@ -65,6 +65,9 @@ namespace Snowrail.Interaction
         [Tooltip("印出射線命中與判定過程（查「沒反應」時打開）。")]
         public bool debugRay = true;
 
+        [Tooltip("射線粗細（公尺）。0.05 左右可以讓「門板接縫」不再時好時壞；0 = 純細線。")]
+        public float probeRadius = 0.05f;
+
         /// <summary>目前看到、可以互動的物件（沒有就是 null）。</summary>
         public IInteractable Current { get; private set; }
 
@@ -123,7 +126,9 @@ namespace Snowrail.Interaction
                 ? QueryTriggerInteraction.Ignore
                 : QueryTriggerInteraction.Collide;
 
-            int count = Physics.RaycastNonAlloc(source.position, source.forward, hitBuffer, distance, mask, triggers);
+            int count = probeRadius > 0.001f
+                ? Physics.SphereCastNonAlloc(source.position, probeRadius, source.forward, hitBuffer, distance, mask, triggers)
+                : Physics.RaycastNonAlloc(source.position, source.forward, hitBuffer, distance, mask, triggers);
             if (count <= 0)
             {
                 SetCurrent(null);
