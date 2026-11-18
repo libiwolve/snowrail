@@ -13,6 +13,7 @@
 // =============================================================================
 using System;
 using System.Collections.Generic;
+using Snowrail.Map.PCG;
 
 namespace Snowrail.Exploration
 {
@@ -50,6 +51,14 @@ namespace Snowrail.Exploration
         private const float RepeatRadius = 3.2f;
 
         public static byte[] Assign(IList<ExpeditionNodeSpec> nodes, ExpeditionBiome[] biomes, int seed)
+            => Assign(nodes, biomes, seed, null);
+
+        /// <summary>
+        /// 有沙盘上下文时，地标语义先看事实：聚落旁=礼拜堂/补给站，遗迹/工业=废墟，水边=补给，
+        /// 地热=营地/木塔，冰川/雪脊=木塔；没有事实才退回「雪原/林地」两池。
+        /// </summary>
+        public static byte[] Assign(IList<ExpeditionNodeSpec> nodes, ExpeditionBiome[] biomes, int seed,
+                                    PcgExplorationContext context)
         {
             int count = nodes != null ? nodes.Count : 0;
             var result = new byte[Math.Max(0, count)];
@@ -63,7 +72,7 @@ namespace Snowrail.Exploration
                 if (nodes[i].IsGoal) { result[i] = ExpeditionPoiKinds.Beacon; usage[ExpeditionPoiKinds.Beacon]++; continue; }
 
                 bool forest = biomes != null && i < biomes.Length && biomes[i] == ExpeditionBiome.Forest;
-                int[] pool = forest ? ForestPool : SnowPool;
+                int[] pool = PoolFor(context, nodes[i], forest);
 
                 // 打分：全局用得少的优先；附近 3.2 内用过的重罚；再加一点确定性抖动
                 int chosen = pool[0];
@@ -80,6 +89,30 @@ namespace Snowrail.Exploration
                 usage[chosen]++;
             }
             return result;
+        }
+
+        private static readonly int[] SettlementPool = { ExpeditionPoiKinds.Chapel, ExpeditionPoiKinds.Depot, ExpeditionPoiKinds.Camp };
+        private static readonly int[] RuinsPool = { ExpeditionPoiKinds.Ruins, ExpeditionPoiKinds.Tower, ExpeditionPoiKinds.Camp };
+        private static readonly int[] WaterPool = { ExpeditionPoiKinds.Depot, ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Tower };
+        private static readonly int[] HighPool = { ExpeditionPoiKinds.Tower, ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Ruins };
+        private static readonly int[] GeothermalPool = { ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Tower, ExpeditionPoiKinds.Chapel };
+
+        private static int[] PoolFor(PcgExplorationContext context, ExpeditionNodeSpec node, bool forest)
+        {
+            if (context != null && ExpeditionContextTerrain.TrySampleCell(context, node.X, node.Z, out var cell))
+            {
+                string terrain = cell.Terrain ?? string.Empty;
+                if (terrain == "Ruins" || terrain == "IndustrialSite") return RuinsPool;
+                if (terrain == "Station") return SettlementPool;
+                if (!string.IsNullOrEmpty(cell.PlaceId)) return SettlementPool;
+                if (cell.HasWater || cell.IsLake || cell.IsRiver) return WaterPool;
+
+                var sandboxBiome = ExpeditionBiomeCatalog.FromSandboxCell(cell);
+                if (sandboxBiome == ExpeditionBiome.Geothermal) return GeothermalPool;
+                if (sandboxBiome == ExpeditionBiome.Glacier || sandboxBiome == ExpeditionBiome.WindRidge
+                    || sandboxBiome == ExpeditionBiome.GravelSlope) return HighPool;
+            }
+            return forest ? ForestPool : SnowPool;
         }
 
         private static bool UsedNear(byte[] assigned, IList<ExpeditionNodeSpec> nodes, int index, int kind)

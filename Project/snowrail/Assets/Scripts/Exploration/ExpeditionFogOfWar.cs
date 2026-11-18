@@ -1,22 +1,9 @@
 // =============================================================================
-//  ExpeditionFogOfWar.cs —— 外出探险的「雪白战争迷雾」（表现层）
+//  ExpeditionFogOfWar.cs —— 外出探险的 3D 云朵战争迷雾
 //
-//  规则（用户 2026-11-09）：
-//    · 棋子看得到「自己 + 相邻 1 格节点」周围的地图；
-//    · 已经走过的地图（visited 节点 + 走过的边）永久可见；
-//    · 其余区域盖一层雪白色迷雾。
-//
-//  视觉：
-//    · 迷雾不是在物件上逐个隐藏，而是在所有纸面 decal 之上平铺一张 RGBA quad
-//      （y=0.12，高于 decal≈0.03、低于棋子≈0.28），一次盖住树/POI/名牌/连线；
-//    · 迷雾颜色 = 雪白 × 云纹明暗；云纹由多八度 Perlin 域扭曲生成（也可从
-//      Resources/Exploration/FogMist.bytes 读取美术云图，读不到则程序化）；
-//    · 揭开区不是硬圆：目标覆盖图按「距离 + 云纹扰动」画软圆/胶囊，边缘呈雾气状；
-//    · 移动时 Coverage 每帧向目标缓动（0.8/s），云薄处散得快、云厚处慢，
-//      于是旧区域像雾一样慢慢合拢、新区域慢慢散开。
-//
-//  ★ 迷雾不写 GameState：每次 ExpeditionEntered 从起点重新开始。
-//  ★ 迷雾内节点同时禁用 Collider/ExplorationNodeView，避免「看不见却能点」。
+//  规则不变：当前 + 相邻 1 格可见；访问过的节点和走过的边永久可见；
+//  其余区域由高于地图模型的实体云团覆盖。迷雾不写 GameState。
+//  本类负责覆盖度与节点交互；ExpeditionCloudLayer 负责 Blender 云团表现。
 // =============================================================================
 using System.Collections.Generic;
 using UnityEngine;
@@ -27,13 +14,13 @@ namespace Snowrail.Exploration
     [DisallowMultipleComponent]
     public sealed class ExpeditionFogOfWar : MonoBehaviour
     {
-        [Header("迷雾外观")]
+        [Header("3D 云层外观")]
+        [Tooltip("留空则读取 Resources/Expedition/WarClouds。")]
+        [SerializeField] private ExpeditionCloudArt _cloudArt;
         [Range(0f, 1f)] [SerializeField] private float _fogOpacity = 1f;
         [SerializeField] private Color _fogColor = new Color(0.97f, 0.98f, 1f, 1f);
-        [Tooltip("云薄处的冷灰阴影，避免整片死白。")]
+        [Tooltip("云底和背光面的冷灰阴影。")]
         [SerializeField] private Color _fogShadow = new Color(0.68f, 0.75f, 0.84f, 1f);
-        [Tooltip("云薄处的最低不透明度（1=完全不透，0.95=留 5% 地图）。")]
-        [Range(0.5f, 1f)] [SerializeField] private float _fogDensityMin = 0.98f;
 
         [Header("揭开")]
         [Tooltip("当前/相邻/已访问节点周围揭开的半径（世界单位）。")]
@@ -45,9 +32,7 @@ namespace Snowrail.Exploration
         [Tooltip("覆盖度每秒变化量；越小雾散得越慢。")]
         [SerializeField] private float _revealSpeed = 0.8f;
 
-        [Header("渲染")]
-        [Tooltip("迷雾 quad 的 y：高于所有纸面 decal（≈0.03），低于棋子（≈0.28）。")]
-        [SerializeField] private float _fogY = 0.12f;
+        [Header("渲染与遮罩")]
         [SerializeField] private int _renderQueue = 4000;
         [SerializeField] private int _textureWidth = 512;
         [SerializeField] private int _textureHeight = 328;
@@ -58,17 +43,34 @@ namespace Snowrail.Exploration
 
         private ExplorationGraph _graph;
         private ExplorationSystem _system;
-        private GameObject _fogGo;
+        private ExpeditionCloudLayer _cloudLayer;
         private Texture2D _fogTex;
-        private Material _fogMat;
-        private Color32[] _pixels;
+        private byte[] _maskPixels;
         private float[] _cloud;
         private float[] _coverage;
         private byte[] _targetCoverage;
         private bool _dirty;
 
+        /// <summary>上一帧实际扫描的像素数（性能探针/日志用）。</summary>
+        public int LastFramePixelCount { get; private set; }
+        /// <summary>上一帧真正发生变化的像素数。</summary>
+        public int LastFrameChangedPixels { get; private set; }
+        /// <summary>覆盖度纹理上传次数（性能探针/日志用）。</summary>
+        public int TextureUpdateCount { get; private set; }
+        /// <summary>本帧脏 tile 覆盖的像素上限（探针用；实际扫描 ≤ 这个值）。</summary>
+        public int DirtyScanPixels { get; private set; }
+        public int CoverageWidth => _textureWidth;
+        public int CoverageHeight => _textureHeight;
+        private const float UploadInterval = 1f / 30f;
+        private const int DirtyTile = 16;
+        private float _uploadTimer;
+        private bool[] _dirtyTiles;
+        private int _dirtyCols, _dirtyRows;
+
         private string _current;
         private readonly HashSet<string> _visited = new HashSet<string>();
+        private readonly Dictionary<string, Collider> _nodeColliders = new Dictionary<string, Collider>();
+        private readonly Dictionary<string, ExplorationNodeView> _nodeViews = new Dictionary<string, ExplorationNodeView>();
         private readonly HashSet<string> _walkedEdges = new HashSet<string>();
         private readonly HashSet<string> _visible = new HashSet<string>();
         private readonly HashSet<string> _clickable = new HashSet<string>();
@@ -76,6 +78,9 @@ namespace Snowrail.Exploration
 
         private bool _debugRevealAll;
         private bool _initialized;
+
+        /// <summary>只读视觉信息，供验收探针记录，不改变迷雾状态。</summary>
+        public ExpeditionCloudLayer CloudVisual => _cloudLayer;
 
         /// <summary>由 ExpeditionPCGGenerator 在生成完节点/锚点后调用。</summary>
         public void Initialize(float mapWidth, float mapLength, float mapCenterZ,
@@ -104,7 +109,8 @@ namespace Snowrail.Exploration
             if (_system == null) _system = GetComponent<ExplorationSystem>();
             if (_system == null) _system = Services.Exploration as ExplorationSystem;
 
-            if (!_initialized) BuildVisual();
+            if (!_initialized || _cloudLayer == null || !_cloudLayer.HasVisual) BuildVisual();
+            else RefreshCloudHeight(); // 下车建筑在 BuildFogOfWar 后摆放，Start 再量一次实际最高点。
             Hook();
             CacheAnchors();
 
@@ -117,40 +123,99 @@ namespace Snowrail.Exploration
         private void OnDestroy()
         {
             Unhook();
-            if (_fogTex != null) Destroy(_fogTex);
-            if (_fogMat != null) Destroy(_fogMat);
+            if (_cloudLayer != null) _cloudLayer.Clear();
+            DestroyResource(_fogTex);
+            _fogTex = null;
         }
 
-        private void Update()
-        {
-            if (!_dirty || _coverage == null || _targetCoverage == null) return;
+        private void Update() => StepCoverage(Time.unscaledDeltaTime, true);
 
-            float step = _revealSpeed * Time.unscaledDeltaTime;
-            bool changed = false;
-            for (int i = 0; i < _coverage.Length; i++)
+        /// <summary>
+        /// 推进一帧覆盖度缓动；返回本帧真正扫过的像素数。
+        /// 探针可传显式 dt（编辑器非 Play 时 Time 不前进），正常游戏走 Update。
+        /// </summary>
+        public int StepCoverage(float deltaSeconds, bool allowUpload)
+        {
+            if (!_dirty || _coverage == null || _targetCoverage == null || _dirtyTiles == null) return 0;
+
+            // 只扫"目标值变过"的 16×16 tile：揭雾一次只动几十个 tile，不必每帧遍历整张 512×328。
+            int dirtyTiles = 0;
+            for (int i = 0; i < _dirtyTiles.Length; i++) if (_dirtyTiles[i]) dirtyTiles++;
+            DirtyScanPixels = dirtyTiles * DirtyTile * DirtyTile;
+            if (dirtyTiles == 0)
             {
-                float target = _targetCoverage[i] / 255f;
-                float diff = target - _coverage[i];
-                if (Mathf.Abs(diff) < 0.002f)
-                {
-                    _coverage[i] = target;
-                    continue;
-                }
-                // 云薄处散得快，云厚处慢 —— 看起来像雾气一层层退开
-                float speed = step * (0.55f + 0.9f * _cloud[i]);
-                _coverage[i] = Mathf.MoveTowards(_coverage[i], target, speed);
-                changed = true;
+                _dirty = false;
+                LastFramePixelCount = 0;
+                LastFrameChangedPixels = 0;
+                return 0;
             }
+
+            float step = _revealSpeed * Mathf.Max(0f, deltaSeconds);
+            bool changed = false;
+            int scanned = 0, processed = 0;
+            for (int ty = 0; ty < _dirtyRows; ty++)
+            {
+                for (int tx = 0; tx < _dirtyCols; tx++)
+                {
+                    int ti = ty * _dirtyCols + tx;
+                    if (!_dirtyTiles[ti]) continue;
+
+                    bool tileChanged = false;
+                    int x0 = tx * DirtyTile, x1 = Mathf.Min(x0 + DirtyTile, _textureWidth);
+                    int y0 = ty * DirtyTile, y1 = Mathf.Min(y0 + DirtyTile, _textureHeight);
+                    for (int y = y0; y < y1; y++)
+                    {
+                        int row = y * _textureWidth;
+                        for (int x = x0; x < x1; x++)
+                        {
+                            int i = row + x;
+                            scanned++;
+                            float target = _targetCoverage[i] / 255f;
+                            float diff = target - _coverage[i];
+                            if (Mathf.Abs(diff) < 0.002f)
+                            {
+                                _coverage[i] = target;
+                                continue;
+                            }
+                            float speed = step * (0.55f + 0.9f * _cloud[i]);
+                            _coverage[i] = Mathf.MoveTowards(_coverage[i], target, speed);
+                            changed = true;
+                            tileChanged = true;
+                            processed++;
+                        }
+                    }
+                    if (!tileChanged) _dirtyTiles[ti] = false;
+                }
+            }
+            LastFramePixelCount = scanned;
+            LastFrameChangedPixels = processed;
 
             if (changed)
             {
-                ApplyTexture();
+                // 纹理上传节流到 ~30Hz：缓动本身是视觉过渡，没必要每帧上传 168KB。
+                if (allowUpload)
+                {
+                    _uploadTimer += deltaSeconds;
+                    if (_uploadTimer >= UploadInterval)
+                    {
+                        ApplyTexture();
+                        _uploadTimer = 0f;
+                    }
+                }
             }
             else
             {
                 _dirty = false;
-                ApplyTexture();   // 最后再落一次精确值
+                if (allowUpload) ApplyTexture();
+                _uploadTimer = 0f;
             }
+            return processed;
+        }
+
+        /// <summary>地图新增更高模型后调用；只在必要时重建视觉，不改覆盖度。</summary>
+        public void RefreshCloudHeight()
+        {
+            if (_cloudLayer != null && _cloudLayer.RequiresHigherBase(transform)) BuildVisual();
         }
 
         // =====================================================================
@@ -189,7 +254,7 @@ namespace Snowrail.Exploration
                 _walkedEdges.Add(EdgeKey(from, to));
 
             CacheAnchorsIfNeeded();
-            RefreshNow(false);   // 移动时让雾缓慢散开/合拢
+            RefreshNow(false);
         }
 
         private void ResetForExpedition(string nodeId)
@@ -200,11 +265,11 @@ namespace Snowrail.Exploration
             if (!string.IsNullOrEmpty(nodeId)) _visited.Add(nodeId);
 
             CacheAnchorsIfNeeded();
-            RefreshNow(true);    // 进场/重置直接显示当前视野，不要从全黑雾开场
+            RefreshNow(true);
         }
 
         // =====================================================================
-        //  可见集合 + 刷新
+        //  可见集合 + 刷新（规则保持原实现）
         // =====================================================================
         private void RefreshNow(bool snap)
         {
@@ -241,11 +306,10 @@ namespace Snowrail.Exploration
                     _coverage[i] = _targetCoverage[i] / 255f;
                 ApplyTexture();
                 _dirty = false;
+                _uploadTimer = 0f;
+                ResetDirtyTiles();
             }
-            else
-            {
-                _dirty = true;
-            }
+            else _dirty = true;
         }
 
         private void CacheAnchorsIfNeeded()
@@ -265,7 +329,13 @@ namespace Snowrail.Exploration
                 string name = t.name;
                 if (!name.StartsWith("BP_N_") || !name.EndsWith("_Top")) continue;
                 string id = name.Substring(5, name.Length - 5 - 4);
-                if (!string.IsNullOrEmpty(id)) _anchors[id] = t;
+                if (string.IsNullOrEmpty(id)) continue;
+                _anchors[id] = t;
+                // 交互组件只取一次：以前每次刷新都要对每颗节点 GetComponent。
+                var collider = t.GetComponent<Collider>();
+                if (collider != null) _nodeColliders[id] = collider;
+                var view = t.GetComponent<ExplorationNodeView>();
+                if (view != null) _nodeViews[id] = view;
             }
         }
 
@@ -282,16 +352,98 @@ namespace Snowrail.Exploration
                 bool clickable = _clickable.Contains(def.Id);
                 bool visible = _visible.Contains(def.Id);
 
-                var col = anchor.GetComponent<Collider>();
-                if (col != null) col.enabled = clickable;
-
-                var view = anchor.GetComponent<ExplorationNodeView>();
-                if (view != null) view.enabled = visible;
+                if (_nodeColliders.TryGetValue(def.Id, out var col) && col != null) col.enabled = clickable;
+                if (_nodeViews.TryGetValue(def.Id, out var view) && view != null) view.enabled = visible;
             }
         }
 
         // =====================================================================
-        //  目标覆盖 / 贴图
+        //  3D 云层与共享覆盖度纹理
+        // =====================================================================
+        private void BuildVisual()
+        {
+            if (_mapWidth <= 0.1f || _mapLength <= 0.1f) return;
+
+            if (_fogTex == null || _fogTex.width != _textureWidth || _fogTex.height != _textureHeight)
+            {
+                DestroyResource(_fogTex);
+                _fogTex = new Texture2D(_textureWidth, _textureHeight, TextureFormat.R8, false)
+                {
+                    name = "ExpeditionFogCoverage",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                _maskPixels = new byte[_textureWidth * _textureHeight];
+                _coverage = new float[_maskPixels.Length];
+                _targetCoverage = new byte[_maskPixels.Length];
+                _dirtyCols = Mathf.CeilToInt(_textureWidth / (float)DirtyTile);
+                _dirtyRows = Mathf.CeilToInt(_textureHeight / (float)DirtyTile);
+                _dirtyTiles = new bool[_dirtyCols * _dirtyRows];
+                BuildCloud();
+            }
+
+            if (_cloudLayer == null) _cloudLayer = new ExpeditionCloudLayer();
+            _cloudLayer.Build(transform, _mapWidth, _mapLength, _mapCenterZ, _fogTex,
+                _renderQueue, _fogColor, _fogShadow, _fogOpacity, _cloudArt);
+            ApplyTexture();
+            ResetDirtyTiles();
+        }
+
+        /// <summary>云纹只扰动揭雾边缘；可见体积来自 Blender 网格。</summary>
+        private void BuildCloud()
+        {
+            _cloud = new float[_maskPixels.Length];
+            var asset = Resources.Load<TextAsset>("Exploration/FogMist");
+            if (asset != null)
+            {
+                var tex = new Texture2D(2, 2);
+                if (tex.LoadImage(asset.bytes))
+                {
+                    for (int y = 0; y < _textureHeight; y++)
+                    {
+                        float v = (y + 0.5f) / _textureHeight;
+                        for (int x = 0; x < _textureWidth; x++)
+                        {
+                            float u = (x + 0.5f) / _textureWidth;
+                            Color col = tex.GetPixelBilinear(u, v);
+                            _cloud[y * _textureWidth + x] = Mathf.Clamp01(col.grayscale);
+                        }
+                    }
+                    DestroyResource(tex);
+                    return;
+                }
+                DestroyResource(tex);
+            }
+
+            for (int y = 0; y < _textureHeight; y++)
+            {
+                float v = (y + 0.5f) / _textureHeight;
+                for (int x = 0; x < _textureWidth; x++)
+                {
+                    float u = (x + 0.5f) / _textureWidth;
+                    float wx = u * 4.6f + Mathf.PerlinNoise(u * 2.1f + 11.3f, v * 2.1f + 7.7f) * 0.85f;
+                    float wy = v * 3.6f + Mathf.PerlinNoise(u * 2.1f + 3.1f, v * 2.1f + 9.2f) * 0.75f;
+                    float big = Mathf.PerlinNoise(wx, wy);
+                    float mid = Mathf.PerlinNoise(u * 8.5f + 4.0f, v * 8.5f + 8.0f);
+                    float fine = Mathf.PerlinNoise(u * 21.0f + 2.0f, v * 21.0f + 6.0f);
+                    float n = big * 0.55f + mid * 0.30f + fine * 0.15f;
+                    _cloud[y * _textureWidth + x] = Mathf.Clamp01((n - 0.38f) / 0.32f);
+                }
+            }
+        }
+
+        private void ApplyTexture()
+        {
+            if (_fogTex == null || _maskPixels == null || _coverage == null) return;
+            TextureUpdateCount++;
+            for (int i = 0; i < _maskPixels.Length; i++)
+                _maskPixels[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(_coverage[i] * 255f), 0, 255);
+            _fogTex.SetPixelData(_maskPixels, 0);
+            _fogTex.Apply(false, false);
+        }
+
+        // =====================================================================
+        //  目标覆盖（半径、胶囊、扰动及持久可见规则均保持原实现）
         // =====================================================================
         private void BuildTarget()
         {
@@ -325,134 +477,6 @@ namespace Snowrail.Exploration
             }
         }
 
-        private void BuildVisual()
-        {
-            if (_mapWidth <= 0.1f || _mapLength <= 0.1f) return;
-
-            if (_fogGo == null)
-            {
-                _fogGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                _fogGo.name = "FogOfWar_Overlay";
-                _fogGo.transform.SetParent(transform, false);
-                var col = _fogGo.GetComponent<Collider>();
-                if (col != null)
-                {
-                    if (Application.isPlaying) Destroy(col);
-                    else DestroyImmediate(col);
-                }
-
-                _fogTex = new Texture2D(_textureWidth, _textureHeight, TextureFormat.RGBA32, false);
-                _fogTex.name = "ExpeditionFogMask";
-                _fogTex.filterMode = FilterMode.Bilinear;
-                _fogTex.wrapMode = TextureWrapMode.Clamp;
-
-                _pixels = new Color32[_textureWidth * _textureHeight];
-                _coverage = new float[_pixels.Length];
-                _targetCoverage = new byte[_pixels.Length];
-                BuildCloud();
-
-                _fogMat = CreateFogMaterial();
-                var mr = _fogGo.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = _fogMat;
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                mr.receiveShadows = false;
-            }
-
-            _fogGo.transform.localPosition = new Vector3(0f, _fogY, _mapCenterZ);
-            _fogGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            _fogGo.transform.localScale = new Vector3(_mapWidth, _mapLength, 1f);
-        }
-
-        private Material CreateFogMaterial()
-        {
-            var shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (shader == null) shader = Shader.Find("Unlit/Transparent");
-            var mat = new Material(shader) { name = "PCG_FogOfWar" };
-            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", _fogTex);
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
-            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
-            if (mat.HasProperty("_SrcBlend")) mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            if (mat.HasProperty("_DstBlend")) mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            if (mat.HasProperty("_SrcBlendAlpha")) mat.SetInt("_SrcBlendAlpha", (int)UnityEngine.Rendering.BlendMode.One);
-            if (mat.HasProperty("_DstBlendAlpha")) mat.SetInt("_DstBlendAlpha", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
-            if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = _renderQueue;
-            return mat;
-        }
-
-        /// <summary>
-        /// 云纹：优先读 Resources/Exploration/FogMist.bytes（美术云图），否则程序化 fbm。
-        /// </summary>
-        private void BuildCloud()
-        {
-            _cloud = new float[_pixels.Length];
-            var asset = Resources.Load<TextAsset>("Exploration/FogMist");
-            if (asset != null)
-            {
-                var tex = new Texture2D(2, 2);
-                if (tex.LoadImage(asset.bytes))
-                {
-                    for (int y = 0; y < _textureHeight; y++)
-                    {
-                        float v = (y + 0.5f) / _textureHeight;
-                        for (int x = 0; x < _textureWidth; x++)
-                        {
-                            float u = (x + 0.5f) / _textureWidth;
-                            Color col = tex.GetPixelBilinear(u, v);
-                            _cloud[y * _textureWidth + x] = Mathf.Clamp01(col.grayscale);
-                        }
-                    }
-                    Destroy(tex);
-                    return;
-                }
-                Destroy(tex);
-            }
-
-            for (int y = 0; y < _textureHeight; y++)
-            {
-                float v = (y + 0.5f) / _textureHeight;
-                for (int x = 0; x < _textureWidth; x++)
-                {
-                    float u = (x + 0.5f) / _textureWidth;
-                    // 域扭曲的多八度 Perlin：大团云 + 中频絮状 + 高频细丝
-                    float wx = u * 4.6f + Mathf.PerlinNoise(u * 2.1f + 11.3f, v * 2.1f + 7.7f) * 0.85f;
-                    float wy = v * 3.6f + Mathf.PerlinNoise(u * 2.1f + 3.1f, v * 2.1f + 9.2f) * 0.75f;
-                    float big = Mathf.PerlinNoise(wx, wy);
-                    float mid = Mathf.PerlinNoise(u * 8.5f + 4.0f, v * 8.5f + 8.0f);
-                    float fine = Mathf.PerlinNoise(u * 21.0f + 2.0f, v * 21.0f + 6.0f);
-                    float n = big * 0.55f + mid * 0.30f + fine * 0.15f;
-                    n = Mathf.Clamp01((n - 0.38f) / 0.32f);
-                    _cloud[y * _textureWidth + x] = n;
-                }
-            }
-        }
-
-        private void ApplyTexture()
-        {
-            if (_fogTex == null || _cloud == null || _pixels == null) return;
-            int w = _textureWidth;
-            for (int i = 0; i < _pixels.Length; i++)
-            {
-                float c = _cloud[i];
-                float cov = _coverage[i];
-                Color col = Color.Lerp(_fogShadow, _fogColor, c);
-                float density = Mathf.Lerp(_fogDensityMin, 1f, c);
-                float a = _fogOpacity * density * (1f - cov);
-                // 极轻的颗粒，避免大块纯色
-                float grain = (Hash01(i % w, i / w) - 0.5f) * 4f;
-                byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(col.r * 255f + grain), 0, 255);
-                byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(col.g * 255f + grain), 0, 255);
-                byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(col.b * 255f + grain), 0, 255);
-                byte alpha = (byte)Mathf.Clamp(Mathf.RoundToInt(a * 255f), 0, 255);
-                _pixels[i] = new Color32(r, g, b, alpha);
-            }
-            _fogTex.SetPixels32(_pixels);
-            _fogTex.Apply(false, false);
-        }
-
         private void RevealCircle(float worldX, float worldZ)
         {
             Vector2 c = WorldToPixel(worldX, worldZ);
@@ -472,7 +496,6 @@ namespace Snowrail.Exploration
                     int idx = y * _textureWidth + x;
                     float dx = x - c.x, dy = y - c.y;
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    // 云纹扰动边缘：不是完美圆，而是絮状雾气
                     d += ((_cloud[idx] - 0.5f) + (Hash01(x, y) - 0.5f) * 0.18f) * soft * 2.0f;
                     float cov = 1f - SmoothStep(r, r + soft, d);
                     if (cov <= 0f) continue;
@@ -523,7 +546,18 @@ namespace Snowrail.Exploration
         private void RevealPixel(int idx, float coverage)
         {
             int v = Mathf.Clamp(Mathf.RoundToInt(coverage * 255f), 0, 255);
-            if (v > _targetCoverage[idx]) _targetCoverage[idx] = (byte)v;
+            if (v <= _targetCoverage[idx]) return;
+
+            _targetCoverage[idx] = (byte)v;
+            if (_dirtyTiles == null) return;
+            int x = idx % _textureWidth;
+            int y = idx / _textureWidth;
+            _dirtyTiles[(y / DirtyTile) * _dirtyCols + (x / DirtyTile)] = true;
+        }
+
+        private void ResetDirtyTiles()
+        {
+            if (_dirtyTiles != null) System.Array.Clear(_dirtyTiles, 0, _dirtyTiles.Length);
         }
 
         private Vector2 WorldToPixel(float worldX, float worldZ)
@@ -552,10 +586,17 @@ namespace Snowrail.Exploration
             return string.CompareOrdinal(a, b) <= 0 ? a + "|" + b : b + "|" + a;
         }
 
+        private static void DestroyResource(Object value)
+        {
+            if (value == null) return;
+            if (Application.isPlaying) Destroy(value);
+            else DestroyImmediate(value);
+        }
+
         // =====================================================================
         //  调试
         // =====================================================================
-        /// <summary>给批处理出图用：true = 雾全部揭开（看整张地图）；false = 恢复迷雾。</summary>
+        /// <summary>给批处理出图用：true = 雾全部揭开；false = 恢复迷雾。</summary>
         public void SetDebugRevealAll(bool revealAll)
         {
             _debugRevealAll = revealAll;

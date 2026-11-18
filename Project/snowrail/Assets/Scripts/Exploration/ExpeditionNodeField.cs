@@ -65,7 +65,7 @@ namespace Snowrail.Exploration
             return new ExpeditionNodeConfig
             {
                 Seed = seed,
-                Layers = 10,
+                Layers = 4,
                 MinPerLayer = 3,
                 MaxPerLayer = 4,
                 MapWidth = 25.46f,
@@ -188,6 +188,20 @@ namespace Snowrail.Exploration
         /// 杀戮尖塔式连边：根 → 第一层全部；中间层按 z 排序做单调区间；最后一层全部 → 终点。
         /// 单调区间 = 源 i 的目标集合右端 ≤ 源 i+1 的目标集合左端（可共享端点）⇒ 无交叉。
         /// </summary>
+        public static void Reconnect(List<ExpeditionNodeSpec> nodes, ExpeditionNodeConfig cfg)
+        {
+            nodes.Sort((a,b) => a.Layer != b.Layer ? a.Layer.CompareTo(b.Layer) : a.Z.CompareTo(b.Z));
+            var layers = new List<List<int>>();
+            for (int layer=0;layer<cfg.Layers;layer++)
+            {
+                var indices=new List<int>();
+                for(int i=0;i<nodes.Count;i++)if(nodes[i].Layer==layer)indices.Add(i);
+                layers.Add(indices);
+            }
+            var rng=new Lcg(cfg.Seed);
+            AssignIds(nodes,layers);BuildStsEdges(nodes,layers,cfg,ref rng);
+        }
+
         private static void BuildStsEdges(List<ExpeditionNodeSpec> nodes, List<List<int>> layers,
                                           ExpeditionNodeConfig cfg, ref Lcg rng)
         {
