@@ -46,7 +46,7 @@ namespace Snowrail.UI.EditorTools
                 return;
             }
 
-            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "tmp", "ui-interior-res"));
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "tmp", "ui-interior-res"));
             Directory.CreateDirectory(outDir);
 
             ExportImportSettings(outDir);

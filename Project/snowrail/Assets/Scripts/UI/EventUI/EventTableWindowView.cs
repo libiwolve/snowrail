@@ -160,7 +160,8 @@ namespace Snowrail.UI
             var image = grip.GetComponent<Image>();
             if (image != null)
             {
-                image.color = new Color(1f, 1f, 1f, 0.08f);   // 占位，等美术贴图
+                // 有美术图就用原色；没有才拿淡白方块顶着
+                image.color = image.sprite != null ? Color.white : new Color(1f, 1f, 1f, 0.08f);
                 image.raycastTarget = true;
             }
 
