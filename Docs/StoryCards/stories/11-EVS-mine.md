@@ -15,11 +15,11 @@ flowchart TD
 
     N1["NOD-mine<br/>发现井口<br/>EVT-mine"]:::node
     D1{{"DMD-mine-enter<br/>进不进<br/>槽 0 动作 + 槽 1 提灯"}}:::demand
-    N2["NOD-mine-level1<br/>第一层巷道<br/>纯文字"]:::node
+    N2["NOD-mine-level1<br/>第一层巷道<br/>卡面 EVT-mine"]:::node
     D2{{"DMD-mine-level1<br/>挖浅层还是深入<br/>临时牌 ×3"}}:::demand
-    N3["NOD-mine-level2<br/>旧工作面<br/>纯文字"]:::node
+    N3["NOD-mine-level2<br/>旧工作面<br/>卡面 EVT-mine"]:::node
     D3{{"DMD-mine-level2<br/>矿脉还是支架后<br/>临时牌 ×3"}}:::demand
-    N4["NOD-mine-flood<br/>积水层<br/>纯文字"]:::node
+    N4["NOD-mine-flood<br/>积水层<br/>卡面 EVT-mine"]:::node
     D4{{"DMD-mine-flood<br/>怎么下积水层<br/>槽 0 动作 + 槽 1 绳索 / 工具"}}:::demand
     S1("STL-mine-surface<br/>洞口翻找<br/>奖励 0~2"):::settle
     S2("STL-mine-coal<br/>挖到煤<br/>奖励 0~2"):::settle
@@ -78,11 +78,11 @@ flowchart TD
 |---|---|---|---|
 | `NOD-mine` | node | 卡面 `EVT-mine` | → `DMD-mine-enter` |
 | `DMD-mine-enter` | demand | 临时牌 `ACT-enter` / `ACT-search` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-lantern` | 提灯进入（`slot0=="ACT-enter" && slot1=="ITM-lantern"`）→ `NOD-mine-level1`（`story.lit=1`）；摸黑进入（`slot0=="ACT-enter" && slot1!="ITM-lantern"`）→ `NOD-mine-level1`（`story.lit=0`、health -5、bodyTemp -2）；洞口翻找 → `STL-mine-surface`；离开 → 结束；兜底 → 结束 |
-| `NOD-mine-level1` | node | 纯文字 | → `DMD-mine-level1` |
+| `NOD-mine-level1` | node | 卡面 EVT-mine | → `DMD-mine-level1` |
 | `DMD-mine-level1` | demand | 临时牌 `ACT-dig` / `ACT-enter` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 挖浅层 → `STL-mine-coal`（satiety -6、bodyTemp -3）；继续深入 → `NOD-mine-level2`；退出去 → 结束；兜底 → 结束 |
-| `NOD-mine-level2` | node | 纯文字 | → `DMD-mine-level2` |
+| `NOD-mine-level2` | node | 卡面 EVT-mine | → `DMD-mine-level2` |
 | `DMD-mine-level2` | demand | 临时牌 `ACT-dig` / `ACT-check` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 挖矿脉 · 有灯（`story.lit==1`）→ `STL-mine-vein`；挖矿脉 · 没灯 `w1`（`story.lit==0`）→ `STL-mine-coal`；挖矿脉 · 没灯 `w1`（同条件）→ `STL-mine-collapse`（health -25、bodyTemp -4）；检查支架 → `NOD-mine-flood`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
-| `NOD-mine-flood` | node | 纯文字 | → `DMD-mine-flood` |
+| `NOD-mine-flood` | node | 卡面 EVT-mine | → `DMD-mine-flood` |
 | `DMD-mine-flood` | demand | 临时牌 `ACT-descend` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` / `ITM-toolkit` | 架绳下去（`slot0=="ACT-descend" && slot1=="ITM-rope"`）→ `STL-mine-flood-cache`（bodyTemp -4）；用工具挖开（`slot0=="ACT-descend" && slot1=="ITM-toolkit"`）→ `STL-mine-flood-cache`（satiety -8、bodyTemp -3）；硬下 · 成功 `w2`（`slot0=="ACT-descend" && slot1!="ITM-rope" && slot1!="ITM-toolkit"`）→ `STL-mine-flood-cache`（health -10、bodyTemp -5）；硬下 · 失败 `w1`（同条件）→ `STL-mine-collapse`（health -20、bodyTemp -5）；退出去 → 结束；兜底 → 结束 |
 | `STL-mine-surface` | settlement | 奖励 `ITM-scrap`、`ITM-coal`（0~2） | → 结束 |
 | `STL-mine-coal` | settlement | 奖励 `ITM-coal` ×2、`ITM-scrap`（0~2） | → 结束 |

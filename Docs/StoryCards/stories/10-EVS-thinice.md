@@ -15,7 +15,7 @@ flowchart TD
 
     N1["NOD-thinice<br/>发现薄冰<br/>EVT-thinice"]:::node
     D1{{"DMD-thinice-cross<br/>怎么过水面<br/>槽 0 动作 + 槽 1 绳索"}}:::demand
-    N2["NOD-thinice-far<br/>到了对岸<br/>纯文字"]:::node
+    N2["NOD-thinice-far<br/>到了对岸<br/>卡面 EVT-thinice"]:::node
     D2{{"DMD-thinice-hut<br/>木屋还是冰洞<br/>临时牌 ×4"}}:::demand
     S1("STL-thinice-cache<br/>岸边的旧渔具<br/>奖励 0~2"):::settle
     S2("STL-thinice-hole<br/>冰洞里的鱼<br/>奖励 0~2"):::settle
@@ -58,7 +58,7 @@ flowchart TD
 |---|---|---|---|
 | `NOD-thinice` | node | 卡面 `EVT-thinice` | → `DMD-thinice-cross` |
 | `DMD-thinice-cross` | demand | 临时牌 `ACT-sneak` / `ACT-run` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 匍匐 + 绳（`slot0=="ACT-sneak" && slot1=="ITM-rope"`）→ `NOD-thinice-far`；匍匐（`slot0=="ACT-sneak" && slot1!="ITM-rope"`）→ `NOD-thinice-far`（bodyTemp -3、satiety -4）；快跑 · 成功 `w2`（`slot0=="ACT-run"`）→ `NOD-thinice-far`；快跑 · 落水 `w1`（同条件）→ `STL-thinice-soaked`（health -15、bodyTemp -10）；绕岸 → 结束；兜底 → 结束 |
-| `NOD-thinice-far` | node | 纯文字 | → `DMD-thinice-hut` |
+| `NOD-thinice-far` | node | 卡面 EVT-thinice | → `DMD-thinice-hut` |
 | `DMD-thinice-hut` | demand | 临时牌 `ACT-chip` / `ACT-search` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿冰洞 · 成功 `w2` → `STL-thinice-hole`（health -10、bodyTemp -6）；凿冰洞 · 落水 `w1` → `STL-thinice-soaked`（health -15、bodyTemp -10）；搜木屋 → `STL-thinice-hut`（bodyTemp -1）；只拿岸边的 → `STL-thinice-cache`；离开 → 结束；兜底 → 结束 |
 | `STL-thinice-cache` | settlement | 奖励 `ITM-canned-food`、`ITM-rope`、`ITM-fuel`（0~2） | → 结束 |
 | `STL-thinice-hole` | settlement | 奖励 `ITM-canned-food` ×2、`ITM-rope`、`ITM-fuel`（0~2） | → 结束 |

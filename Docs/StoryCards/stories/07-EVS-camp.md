@@ -15,7 +15,7 @@ flowchart TD
 
     N1["NOD-camp<br/>发现营地<br/>EVT-camp"]:::node
     D1{{"DMD-camp-respond<br/>搜刮还是歇脚<br/>临时牌 ×3"}}:::demand
-    N2["NOD-camp-rest<br/>生火歇脚<br/>纯文字"]:::node
+    N2["NOD-camp-rest<br/>生火歇脚<br/>卡面 EVT-camp"]:::node
     S1("STL-camp-loot<br/>营地物资<br/>奖励 0~2"):::settle
     E1((结束)):::terminal
 
@@ -40,7 +40,7 @@ flowchart TD
 |---|---|---|---|
 | `NOD-camp` | node | 卡面 `EVT-camp` | → `DMD-camp-respond` |
 | `DMD-camp-respond` | demand | 临时牌 `ACT-search` / `ACT-rest` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 搜刮 → `STL-camp-loot`；歇脚 → `NOD-camp-rest`（satiety -6、hydration -6）；离开 → 结束；兜底 → 结束 |
-| `NOD-camp-rest` | node | 纯文字；进入时 bodyTemp +5、spirit +5；若手上有 `ITM-firewood` 再 +4 bodyTemp | → 结束 |
+| `NOD-camp-rest` | node | 卡面 EVT-camp；进入时 bodyTemp +5、spirit +5；若手上有 `ITM-firewood` 再 +4 bodyTemp | → 结束 |
 | `STL-camp-loot` | settlement | 奖励 `ITM-cloth`、`ITM-canned-food`、`ITM-firewood`（0~2） | → 结束 |
 
 ## 卡牌

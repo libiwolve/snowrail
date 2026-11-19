@@ -15,9 +15,9 @@ flowchart TD
 
     N1["NOD-bearcave<br/>发现熊洞<br/>EVT-bearcave"]:::node
     D1{{"DMD-bearcave-approach<br/>观察、设陷阱还是摸进去<br/>槽 0 动作 + 槽 1 绳索"}}:::demand
-    N2["NOD-bearcave-side<br/>侧面的旧道<br/>纯文字"]:::node
+    N2["NOD-bearcave-side<br/>侧面的旧道<br/>卡面 EVT-bearcave"]:::node
     D2{{"DMD-bearcave-side<br/>从侧面拿什么<br/>临时牌 ×3"}}:::demand
-    N3["NOD-bearcave-wait<br/>在洞口等<br/>纯文字"]:::node
+    N3["NOD-bearcave-wait<br/>在洞口等<br/>卡面 EVT-bearcave"]:::node
     D3{{"DMD-bearcave-wait<br/>陷阱、诱饵还是干等<br/>槽 0 动作 + 手牌食物"}}:::demand
     S1("STL-bearcave-meat<br/>熊肉和熊皮<br/>奖励 0~2"):::settle
     S2("STL-bearcave-mauled<br/>被熊扑倒<br/>惩罚 1"):::settle
@@ -65,9 +65,9 @@ flowchart TD
 |---|---|---|---|
 | `NOD-bearcave` | node | 卡面 `EVT-bearcave` | → `DMD-bearcave-approach` |
 | `DMD-bearcave-approach` | demand | 临时牌 `ACT-check` / `ACT-trap` / `ACT-enter` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌）；槽 1 可选物品 `ITM-rope` | 观察洞口 → `NOD-bearcave-side`；设陷阱 + 绳（`slot0=="ACT-trap" && slot1=="ITM-rope"`）→ `NOD-bearcave-wait`（`story.trap=1`、health -3）；设陷阱没绳（`slot0=="ACT-trap" && slot1!="ITM-rope"`）→ `NOD-bearcave-wait`（`story.trap=0`、health -5）；直接摸进去 · 成功 `w2` → `STL-bearcave-meat`（bodyTemp -2）；直接摸进去 · 惊醒 `w1` → `STL-bearcave-mauled`（health -30、bodyTemp -5）；悄悄退开 → 结束；兜底 → 结束 |
-| `NOD-bearcave-side` | node | 纯文字 | → `DMD-bearcave-side` |
+| `NOD-bearcave-side` | node | 卡面 EVT-bearcave | → `DMD-bearcave-side` |
 | `DMD-bearcave-side` | demand | 临时牌 `ACT-sneak` / `ACT-take` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 从侧洞偷肉 · 成功 `w2` → `STL-bearcave-meat`（bodyTemp -2）；从侧洞偷肉 · 惊醒 `w1` → `STL-bearcave-mauled`（health -30、bodyTemp -5）；只拿洞口的旧皮 → `STL-bearcave-hide`；退开 → 结束；兜底 → 结束 |
-| `NOD-bearcave-wait` | node | 纯文字 | → `DMD-bearcave-wait` |
+| `NOD-bearcave-wait` | node | 卡面 EVT-bearcave | → `DMD-bearcave-wait` |
 | `DMD-bearcave-wait` | demand | 临时牌 `ACT-check` / `ACT-bait` / `ACT-wait` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 检查陷阱（`slot0=="ACT-check" && story.trap==1`）→ `STL-bearcave-meat`；用食物引它（`slot0=="ACT-bait" && "ITM-canned-food" in g.hand`）→ `STL-bearcave-meat`（health -5）；干等 · 成功 `w2` → `STL-bearcave-meat`；干等 · 惊动 `w1` → `STL-bearcave-mauled`（health -30、bodyTemp -5）；退开 → 结束；兜底 → 结束 |
 | `STL-bearcave-meat` | settlement | 奖励 `ITM-bearmeat` ×2、`ITM-bearhide`（0~2） | → 结束 |
 | `STL-bearcave-mauled` | settlement | 惩罚 `EFT-wound`（1~1） | → 结束 |

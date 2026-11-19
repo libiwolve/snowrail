@@ -15,7 +15,7 @@ flowchart TD
 
     N1["NOD-wreck<br/>发现车厢<br/>EVT-wreck"]:::node
     D1{{"DMD-wreck-approach<br/>怎么靠近<br/>临时牌 ×3"}}:::demand
-    N2["NOD-wreck-inside<br/>车厢内部<br/>纯文字"]:::node
+    N2["NOD-wreck-inside<br/>车厢内部<br/>卡面 EVT-wreck"]:::node
     D2{{"DMD-wreck-box<br/>先动箱子吗<br/>临时牌 ×3"}}:::demand
     D3{{"DMD-wreck-search<br/>搜什么<br/>临时牌 ×3"}}:::demand
     S1("STL-wreck-good<br/>保存完好的物资<br/>奖励 0~2"):::settle
@@ -62,7 +62,7 @@ flowchart TD
 |---|---|---|---|
 | `NOD-wreck` | node | 卡面 `EVT-wreck` | → `DMD-wreck-approach` |
 | `DMD-wreck-approach` | demand | 临时牌 `ACT-pry` / `ACT-force` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 撬开 → `NOD-wreck-inside`（`story.forced=0`）；硬掰 → `NOD-wreck-inside`（health -6、`story.forced=1`）；离开 → 结束；兜底 → 结束 |
-| `NOD-wreck-inside` | node | 纯文字 | → `DMD-wreck-box` |
+| `NOD-wreck-inside` | node | 卡面 EVT-wreck | → `DMD-wreck-box` |
 | `DMD-wreck-box` | demand | 临时牌 `ACT-pry` / `ACT-force` / `ACT-skip`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 撬箱子 → `DMD-wreck-search`（`story.box=1`、health -4、bodyTemp -2）；砸箱子 → `DMD-wreck-search`（`story.box=2`、health -8）；先搜货架 → `DMD-wreck-search`（`story.box=0`）；兜底 → 结束 |
 | `DMD-wreck-search` | demand | 临时牌 `ACT-take` / `ACT-strip` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 搜物资且 `story.box==1` → `STL-wreck-box`；搜物资且 `story.box==2` → `STL-wreck-damaged`；搜物资且 `story.box==0 && story.forced==0` → `STL-wreck-good`；搜物资且 `story.box==0 && story.forced==1` → `STL-wreck-damaged`；拆零件 → `STL-wreck-scrap`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
 | `STL-wreck-good` | settlement | 奖励 `ITM-canned-food`、`ITM-cloth`、`ITM-fuel`、`ITM-scrap`（0~2） | → 结束 |

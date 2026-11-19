@@ -1,0 +1,429 @@
+{
+  "storyId": "EVS-rockfall",
+  "displayName": "落石断线",
+  "entryModuleId": "NOD-rockfall-find",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "*": 1.0
+    },
+    "regions": {
+      "*": 1.0
+    }
+  },
+  "varsInt": {
+    "slopeRead": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-rockfall-find",
+      "kind": "node",
+      "label": "落石断线",
+      "card": "EVT-rockfall",
+      "exits": [
+        {
+          "to": "DMD-rockfall-assess"
+        }
+      ]
+    },
+    {
+      "id": "DMD-rockfall-assess",
+      "kind": "demand",
+      "label": "先看坡还是先上石堆",
+      "tempCards": [
+        "ACT-check",
+        "ACT-climb",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-climb",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-rockfall-cut",
+          "label": "沿坡脚看一遍",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "story.slopeRead",
+              "value": 1
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-rockfall-cut",
+          "label": "直接翻上石堆",
+          "when": "slot0 == \"ACT-climb\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-rockfall-cut",
+      "kind": "node",
+      "label": "断口",
+      "card": "EVT-rockfall-cut",
+      "exits": [
+        {
+          "to": "DMD-rockfall-cut"
+        }
+      ]
+    },
+    {
+      "id": "DMD-rockfall-cut",
+      "kind": "demand",
+      "label": "撬轨还是挖洞",
+      "tempCards": [
+        "ACT-pry",
+        "ACT-dig",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-pry",
+            "ACT-dig",
+            "ACT-back"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "可选物品",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-rockfall-rail",
+          "label": "认准吃劲的那块撬",
+          "when": "slot0 == \"ACT-pry\" && story.slopeRead == 1",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-rockfall-rail",
+          "label": "直接下手 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && story.slopeRead != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-rockfall-slide",
+          "label": "直接下手 · 二次滑落",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && story.slopeRead != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -18
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-rockfall-culvert",
+          "label": "用工具挖洞口",
+          "when": "slot0 == \"ACT-dig\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-rockfall-culvert",
+          "label": "徒手挖 · 清出洞口",
+          "weight": 2,
+          "when": "slot0 == \"ACT-dig\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "STL-rockfall-slide",
+          "label": "徒手挖 · 碎石又塌",
+          "weight": 1,
+          "when": "slot0 == \"ACT-dig\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -16
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退回坡下",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-rockfall-culvert",
+      "kind": "node",
+      "label": "涵洞口",
+      "card": "EVT-rockfall-culvert",
+      "exits": [
+        {
+          "to": "DMD-rockfall-through"
+        }
+      ]
+    },
+    {
+      "id": "DMD-rockfall-through",
+      "kind": "demand",
+      "label": "钻进去还是翻过去",
+      "tempCards": [
+        "ACT-enter",
+        "ACT-climb",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-enter",
+            "ACT-climb",
+            "ACT-back"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "可选物品",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-lantern"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-rockfall-far",
+          "label": "打灯钻进去",
+          "when": "slot0 == \"ACT-enter\" && slot1 == \"ITM-lantern\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-rockfall-far",
+          "label": "摸黑钻进去",
+          "when": "slot0 == \"ACT-enter\" && slot1 != \"ITM-lantern\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-rockfall-far",
+          "label": "翻石堆 · 看过坡面",
+          "when": "slot0 == \"ACT-climb\" && story.slopeRead == 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-rockfall-far",
+          "label": "翻石堆 · 只知道大概",
+          "when": "slot0 == \"ACT-climb\" && story.slopeRead != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退回坡下",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-rockfall-far",
+      "kind": "node",
+      "label": "断口另一侧",
+      "card": "EVT-rockfall-far",
+      "exits": [
+        {
+          "to": "STL-rockfall-shed"
+        }
+      ]
+    },
+    {
+      "id": "STL-rockfall-rail",
+      "kind": "settlement",
+      "label": "从断口撬下来的",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-spike",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-rockfall-shed",
+      "kind": "settlement",
+      "label": "巡道棚里",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-lantern",
+            "ITM-rope",
+            "ITM-medkit",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-rockfall-slide",
+      "kind": "settlement",
+      "label": "石堆又滑了一次",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

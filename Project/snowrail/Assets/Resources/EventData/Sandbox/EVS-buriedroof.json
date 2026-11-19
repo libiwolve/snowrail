@@ -1,0 +1,185 @@
+{
+  "storyId": "EVS-buriedroof",
+  "displayName": "雪下的屋顶",
+  "entryModuleId": "NOD-buriedroof-find",
+  "rollingWeight": {
+    "base": 1.0,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "LightSnow": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0,
+      "Hail": 1.0,
+      "IceFog": 1.0,
+      "Aurora": 1.0,
+      "MoonlitNight": 1.0
+    },
+    "regions": {
+      "Unassigned": 1.0,
+      "Mine": 1.0,
+      "Geothermal": 1.0,
+      "OldIndustrial": 1.0,
+      "Greenhouse": 1.0,
+      "Settlement": 1.0,
+      "Ruins": 1.0,
+      "Wilderness": 1.0,
+      "ArkApproach": 1.0
+    }
+  },
+  "varsInt": {},
+  "modules": [
+    {
+      "id": "NOD-buriedroof-find",
+      "kind": "node",
+      "label": "雪下的屋顶",
+      "card": "EVT-buriedroof",
+      "exits": [
+        {
+          "to": "DMD-buriedroof-approach"
+        }
+      ]
+    },
+    {
+      "id": "DMD-buriedroof-approach",
+      "kind": "demand",
+      "label": "挖门还是掰屋面",
+      "tempCards": [
+        "ACT-dig",
+        "ACT-pry",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-dig",
+            "ACT-pry",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-buriedroof-inside",
+          "label": "挖开门前的雪",
+          "when": "slot0 == \"ACT-dig\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -3
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-buriedroof-inside",
+          "label": "掰铁皮 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-buriedroof-collapse",
+          "label": "掰铁皮 · 塌下来",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-buriedroof-inside",
+      "kind": "node",
+      "label": "门后的屋子",
+      "card": "EVT-buriedroof-inside",
+      "exits": [
+        {
+          "to": "STL-buriedroof-cache"
+        }
+      ]
+    },
+    {
+      "id": "STL-buriedroof-cache",
+      "kind": "settlement",
+      "label": "摸到的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-cloth",
+            "ITM-warmcoat",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-buriedroof-collapse",
+      "kind": "settlement",
+      "label": "铁皮和雪一起塌",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

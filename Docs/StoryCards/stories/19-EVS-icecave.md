@@ -15,9 +15,9 @@ flowchart TD
 
     N1["NOD-icecave<br/>发现冰洞<br/>EVT-icecave"]:::node
     D1{{"DMD-icecave-enter<br/>凿冰还是进去<br/>临时牌 ×3"}}:::demand
-    N2["NOD-icecave-hall<br/>冰洞大厅<br/>纯文字"]:::node
+    N2["NOD-icecave-hall<br/>冰洞大厅<br/>卡面 EVT-icecave"]:::node
     D2{{"DMD-icecave-hall<br/>凿墙、深入还是退<br/>临时牌 ×4"}}:::demand
-    N3["NOD-icecave-frozen<br/>冻住的背包<br/>纯文字"]:::node
+    N3["NOD-icecave-frozen<br/>冻住的背包<br/>卡面 EVT-icecave"]:::node
     D3{{"DMD-icecave-frozen<br/>凿开还是只拿表面<br/>临时牌 ×4"}}:::demand
     S1("STL-icecave-ice<br/>冰块<br/>奖励 0~2"):::settle
     S2("STL-icecave-cache<br/>冻住的行李表面<br/>奖励 0~2"):::settle
@@ -69,9 +69,9 @@ flowchart TD
 |---|---|---|---|
 | `NOD-icecave` | node | 卡面 `EVT-icecave` | → `DMD-icecave-enter` |
 | `DMD-icecave-enter` | demand | 临时牌 `ACT-chip` / `ACT-enter` / `ACT-leave`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿冰 → `STL-icecave-ice`（bodyTemp -2）；进去 → `NOD-icecave-hall`；离开 → 结束；兜底 → 结束 |
-| `NOD-icecave-hall` | node | 纯文字 | → `DMD-icecave-hall` |
+| `NOD-icecave-hall` | node | 卡面 EVT-icecave | → `DMD-icecave-hall` |
 | `DMD-icecave-hall` | demand | 临时牌 `ACT-chip` / `ACT-enter` / `ACT-carve` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿墙上的蓝冰 → `NOD-icecave-frozen`（`story.chipped=1`、bodyTemp -3）；继续深入 · 成功 `w2` → `NOD-icecave-frozen`；继续深入 · 冰面裂开 `w1` → `STL-icecave-fall`（health -15、bodyTemp -6）；凿冰块 → `STL-icecave-ice`（bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
-| `NOD-icecave-frozen` | node | 纯文字 | → `DMD-icecave-frozen` |
+| `NOD-icecave-frozen` | node | 卡面 EVT-icecave | → `DMD-icecave-frozen` |
 | `DMD-icecave-frozen` | demand | 临时牌 `ACT-chip` / `ACT-take` / `ACT-enter` / `ACT-back`；槽 0 临时动作牌（必填，只接受本模块临时牌） | 凿开背包 · 成功 `w2` → `STL-icecave-frozen-loot`（health -6、bodyTemp -4）；凿开背包 · 裂开 `w1` → `STL-icecave-fall`（health -10、bodyTemp -4）；只拿露出来的 → `STL-icecave-cache`；钻进蓝光缝（`slot0=="ACT-enter" && story.chipped==1`）→ `STL-icecave-blue`（health -5、bodyTemp -2）；退出去 → 结束；兜底 → 结束 |
 | `STL-icecave-ice` | settlement | 奖励 `ITM-ice` ×2（0~2） | → 结束 |
 | `STL-icecave-cache` | settlement | 奖励 `ITM-scrap`、`ITM-cloth`、`ITM-canned-food`（0~2） | → 结束 |

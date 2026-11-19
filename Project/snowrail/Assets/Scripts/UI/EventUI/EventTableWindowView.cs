@@ -122,8 +122,52 @@ namespace Snowrail.UI
         /// </summary>
         public void EnsureBuilt()
         {
-            if (transform.childCount > 0 && TryBindExisting()) return;
-            Build();
+            bool bound = transform.childCount > 0 && TryBindExisting();
+            if (!bound) Build();
+
+            // ★ 两条路径都要补：从预制体认领来的窗口也要能拖右下角改大小
+            EnsureResizeGrip();
+        }
+
+        /// <summary>
+        /// 窗口右下角的拉伸把手（拖动改窗口大小）。
+        /// 运行时自建、幂等：预制体里有没有都行。
+        /// ★ 现在挂的是一块很淡的占位方块（alpha 0.08），等美术出「拉伸把手」贴图后
+        ///   直接换 Image.sprite 即可，代码不用动。
+        /// </summary>
+        private void EnsureResizeGrip()
+        {
+            Transform panel = transform.Find("Panel");
+            if (panel == null) return;
+
+            const string gripName = "Grip_Resize";
+            Transform existing = panel.Find(gripName);
+            RectTransform grip;
+            if (existing == null)
+            {
+                var go = new GameObject(gripName, typeof(RectTransform), typeof(Image));
+                grip = (RectTransform)go.transform;
+                grip.SetParent(panel, false);
+            }
+            else grip = (RectTransform)existing;
+
+            grip.anchorMin = grip.anchorMax = new Vector2(1f, 0f);
+            grip.pivot = new Vector2(1f, 0f);
+            grip.anchoredPosition = new Vector2(-2f, 2f);
+            grip.sizeDelta = new Vector2(32f, 32f);
+            grip.SetAsLastSibling();          // 盖在页脚按钮上，角落优先响应拉伸
+
+            var image = grip.GetComponent<Image>();
+            if (image != null)
+            {
+                // 有美术图就用原色；没有才拿淡白方块顶着
+                image.color = image.sprite != null ? Color.white : new Color(1f, 1f, 1f, 0.08f);
+                image.raycastTarget = true;
+            }
+
+            var handle = grip.GetComponent<WindowResizeHandle>();
+            if (handle == null) handle = grip.gameObject.AddComponent<WindowResizeHandle>();
+            handle.Configure((RectTransform)transform, new Vector2(900f, 420f), new Vector2(1860f, 1020f));
         }
 
         /// <summary>认领预制体里已经摆好的子节点。拿不全就返回 false（⇒ 交给 <see cref="Build"/>）。</summary>
