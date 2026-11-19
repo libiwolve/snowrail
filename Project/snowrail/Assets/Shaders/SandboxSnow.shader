@@ -7,11 +7,13 @@ Shader "Snowrail/SandboxSnow" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  float _SnowLocalLightResponse,_SnowWidth;
  float4 _SnowPatch,_SnowCamera,_SnowVertical,_SnowTint;float _SnowEdge,_HasTexture,_SnowAfterChart,_SnowChartFade;TEXTURE2D(_MainTex);SAMPLER(sampler_MainTex);
- float4x4 _WorldToCabin;float3 _CabinCenter,_CabinHalf;float _HasCabin,_SnowNearFade,_Hail;
+ float4x4 _SnowDrySpaces[16];int _SnowDryCount;float _SnowNearFade,_Hail;
  struct V {float4 vertex:POSITION;float2 uv:TEXCOORD0;half4 color:COLOR;};struct O {float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;half4 color:COLOR;float3 world:TEXCOORD1;};
  O Vert(V v){O o;o.world=TransformObjectToWorld(v.vertex.xyz);o.vertex=TransformWorldToHClip(o.world);o.uv=v.uv;o.color=v.color;return o;}
  half4 Flake(O i) {float r=length(i.uv*2-1);
-  if(_HasCabin>.5){float3 local=abs(mul(_WorldToCabin,float4(i.world,1)).xyz-_CabinCenter)-_CabinHalf;clip(max(local.x,max(local.y,local.z)));}
+  [loop] for(int space=0;space<_SnowDryCount;space++){
+   float3 local=abs(mul(_SnowDrySpaces[space],float4(i.world,1)).xyz)-1;clip(max(local.x,max(local.y,local.z)));
+  }
   clip(_SnowCamera.w-.5);clip(.01-distance(_WorldSpaceCameraPos,_SnowCamera.xyz));
   float2 inset=_SnowPatch.zw-abs(i.world.xz-_SnowPatch.xy);
   float edge=smoothstep(0,max(.01,_SnowEdge),min(inset.x,inset.y));
@@ -38,6 +40,7 @@ Shader "Snowrail/SandboxSnow" {
  HLSLPROGRAM
  #pragma vertex Vert
  #pragma fragment Frag
+ #pragma target 3.5
  #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
  #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
  #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -49,6 +52,7 @@ Shader "Snowrail/SandboxSnow" {
  HLSLPROGRAM
  #pragma vertex Vert
  #pragma fragment SnowAfterChart
+ #pragma target 3.5
  #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
  #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
  #pragma multi_compile_fragment _ _SHADOWS_SOFT

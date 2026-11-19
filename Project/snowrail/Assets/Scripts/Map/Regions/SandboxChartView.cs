@@ -91,7 +91,9 @@ namespace Snowrail.Map.Regions {
    float air=storm?profile.snowAirOpacity:weather==1?profile.snowAirOpacity*.25f:0;
    material.SetVector("_NearWeather",new Vector4(profile.nearBoundaryWidth*(storm?1.15f:1),air,profile.ZoomSnow(camera.orthographicSize,weather),0));
    cmd.SetRenderTarget(target,RenderBufferLoadAction.Load,RenderBufferStoreAction.Store);cmd.SetViewport(rect);
+   if(Clouds?.Aurora!=null)Clouds.Aurora.ApplyPaper(material);else material.SetVector("_PaperAurora",Vector4.zero);
    cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,0);
+   if(!PaperOnly)Clouds?.Aurora?.Draw(camera,cmd,1-Mathf.SmoothStep(0,1,Blend*2));
    if(!PaperOnly)Clouds?.Draw(camera,cmd,1-Mathf.SmoothStep(0,1,Blend*2));
    Clouds?.DrawPaper(cmd,planeHeight,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.5f,1,Blend)),Data.Rect);
    // Snow is real world-space particles, composited after concealment so it crosses the boundary.

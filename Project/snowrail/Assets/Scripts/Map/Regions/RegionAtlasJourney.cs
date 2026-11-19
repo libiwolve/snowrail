@@ -81,9 +81,10 @@ namespace Snowrail.Map.Regions
             }
             return -1;
         }
+        public bool RestoredJourney { get; private set; }
         void Start()
         {
-            world.Initialize();var m=world.Memory;mine=NetworkMode?null:AtlasMineVisit.From(world.Plan,m.choices,CarSpan,bogieHalf,ChoiceLockDistance);
+            world.Initialize();var m=world.Memory;RestoredJourney=m.hasJourney;mine=NetworkMode?null:AtlasMineVisit.From(world.Plan,m.choices,CarSpan,bogieHalf,ChoiceLockDistance);
             if(m.mineVisit!=MineVisitPhase.Main&&(mine==null||m.progress>mine.Stop(m.mineVisit)+.1f))
                 throw new InvalidDataException("此矿区行程不能按当前编组恢复。");
             if(m.returning||m.mineVisit==MineVisitPhase.IntoMine)Array.Reverse(cars);
