@@ -488,7 +488,8 @@ namespace Snowrail.Map.EditorTools
             var convoy = convoyGo.AddComponent<TrainConvoy>();
             convoy.track = track;
             // ④ 是平地 + 起伏的調參場：固定 3 節占位車，不吃整列 prefab（真車廂會擋住看輪子與停準）
-            convoy.cars = BuildCars(convoyGo.transform, 3, null);
+            convoy.cars = BuildPlaceholderCars(convoyGo.transform, 3);
+            ApplyCarSet(convoy);
             convoy.logStops = true;
             // ★ 试验线是**开放轨道**（首尾没接上）：不绕圈，跑到底就停。
             //   一绕圈 headS 一 Wrap 就会从终点瞬移到起点，看上去就是"列车闪一下"。
@@ -573,10 +574,11 @@ namespace Snowrail.Map.EditorTools
         static void BuildConvoyCars(TrainConvoy convoy, int placeholderCount, bool allowConsist)
         {
             TrainConsist kit = allowConsist ? LoadConsist() : null;
-            convoy.cars = BuildCars(convoy.transform, placeholderCount, kit);
+            convoy.cars = BuildCars(convoy.transform, placeholderCount, kit, out bool usesConsist);
             if (convoy.cars == null) convoy.cars = new Transform[0];
 
-            if (convoy.cars.Length >= 2) FitMotionToCars(convoy, convoy.cars, kit);
+            if (usesConsist && convoy.cars.Length >= 2) FitMotionToCars(convoy, convoy.cars, kit);
+            else ApplyCarSet(convoy);
 
             // ★ 开局整列都要在轨上：车尾的 s = startOffset - i*carSpacing，不设就是负的、
             //   被 Clamp 到 0 ⇒ 开局五节车叠在起点。放这里，①②⑤ 都不會再漏。
@@ -587,16 +589,17 @@ namespace Snowrail.Map.EditorTools
             convoy.Place();
 
             // 過道要在車擺好之後才生（見上）。
-            if (convoy.cars.Length >= 2 && kit != null && kit.makeGangways) BuildGangways(convoy, kit);
+            if (usesConsist && convoy.cars.Length >= 2 && kit.makeGangways) BuildGangways(convoy, kit);
         }
 
         /// <summary>建车厢：有整列 prefab 就用它；prefab 結構不對時按配置決定報錯還是退回占位。</summary>
-        static Transform[] BuildCars(Transform convoyParent, int placeholderCount, TrainConsist kit)
+        static Transform[] BuildCars(Transform convoyParent, int placeholderCount, TrainConsist kit, out bool usesConsist)
         {
+            usesConsist = false;
             if (kit != null && kit.trainPrefab != null)
             {
                 Transform[] fromPrefab = BuildCarsFromConsist(convoyParent, kit);
-                if (fromPrefab != null && fromPrefab.Length > 0) return fromPrefab;
+                if (fromPrefab != null && fromPrefab.Length > 0) { usesConsist = true; return fromPrefab; }
 
                 if (!kit.usePlaceholderWhenInvalid)
                 {
