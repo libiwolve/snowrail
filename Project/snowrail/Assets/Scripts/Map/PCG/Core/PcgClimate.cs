@@ -85,7 +85,7 @@ namespace Snowrail.Map.PCG
                           - set.lapseRate * hn
                           + set.climateAmp * ClimateNoise(nx, nz, set.climateScale)
                           - set.inlandAmp * inner
-                          + HotBonus(nx, nz, set.hotSpots);
+                          + set.geoTemp * c.Geo;
                 temp[i] = t;
                 cells[i].Temperature = t;   // 写回给群落判定用（不受 applyOnLoad 影响）
             }
@@ -208,7 +208,7 @@ namespace Snowrail.Map.PCG
             for (int i = 0; i < n; i++)
             {
                 MapCell c = cells[i];
-                if (c.Level <= 0) continue;
+                if (!c.IsRiver || c.IsLake) continue; // 湖的冰圈已在上一步计算，不能被河流规则覆盖。
 
                 float dh = 0f;
                 MapCell downstream;
@@ -285,23 +285,6 @@ namespace Snowrail.Map.PCG
             v += (Mathf.PerlinNoise(nx / (s * 0.44f), nz / (s * 0.44f)) - 0.5f) * 0.55f;
             v += (Mathf.PerlinNoise(nx / (s * 0.22f), nz / (s * 0.22f)) - 0.5f) * 0.25f;
             return v;
-        }
-
-        private static float HotBonus(float nx, float nz, IceHotSpot[] spots)
-        {
-            if (spots == null || spots.Length == 0) return 0f;
-            float add = 0f;
-            for (int i = 0; i < spots.Length; i++)
-            {
-                IceHotSpot s = spots[i];
-                if (s == null || s.radius <= 0.0001f) continue;
-                float dx = nx - s.position.x;
-                float dz = nz - s.position.y;
-                float d = Mathf.Sqrt(dx * dx + dz * dz);
-                if (d >= s.radius) continue;
-                add += s.warmDegrees * (1f - d / s.radius);
-            }
-            return add;
         }
 
         /// <summary>确定性的 0~1 哈希（给"每个湖一点自己的抖动"用，不能用随机数，否则每次生成都不一样）。</summary>

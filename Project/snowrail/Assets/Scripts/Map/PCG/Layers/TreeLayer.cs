@@ -124,7 +124,7 @@ namespace Snowrail.Map.PCG
             MapData data = ctx.Data;
             PcgSettings set = ctx.Settings;
 
-            int chunkCells = set.terrainChunkCells > 0 ? Mathf.Clamp(set.terrainChunkCells, 1, 64) : 8;
+            int chunkCells = set.terrain.terrainChunkCells > 0 ? Mathf.Clamp(set.terrain.terrainChunkCells, 1, 64) : 8;
             float spanX = chunkCells * CellW;
             float spanZ = chunkCells * 1.5f;
 
@@ -153,7 +153,7 @@ namespace Snowrail.Map.PCG
                 MapCell c0 = data.Cells[i];
                 if (c0.IsRiver || c0.IsLake) { wdist[i] = 0; frontier.Add(i); }
             }
-            int reach = Mathf.Clamp(set.bankForestRadius, 0, 6);
+            int reach = Mathf.Clamp(set.tree.bankForestRadius, 0, 6);
             for (int ring = 1; ring <= reach && frontier.Count > 0; ring++)
             {
                 var next = new List<int>();
@@ -175,7 +175,7 @@ namespace Snowrail.Map.PCG
 
             var chunks = new Dictionary<int, MeshBuilder>();
             int trees = 0, snowTip = 0, snowCollar = 0, deadCount = 0, bankCleared = 0;
-            float minF = set.treeMinForest > 0.01f ? set.treeMinForest : 0.01f;
+            float minF = set.tree.treeMinForest > 0.01f ? set.tree.treeMinForest : 0.01f;
             float span = 1f - minF;
             if (span < 0.01f) span = 0.01f;
 
@@ -186,7 +186,7 @@ namespace Snowrail.Map.PCG
 
                 int wd = wdist[i];
                 // 河岸退距：贴着水的那几格不长乔木（水面本身已经有水岸留白的亮边）
-                if (wd > 0 && wd <= Mathf.Clamp(set.bankClearCells, 0, 6)) { bankCleared++; continue; }
+                if (wd > 0 && wd <= Mathf.Clamp(set.tree.bankClearCells, 0, 6)) { bankCleared++; continue; }
                 bool inBank = wd >= 2 && wd <= reach;
 
                 // 2026-10-25：山上也要有树（"山里不可能光石头"）。
@@ -220,6 +220,13 @@ namespace Snowrail.Map.PCG
                 // ★ 群落：树密度 / 树高 / 冠幅倍率（冰原几乎不长树、密林加倍、白桦细高）。
                 //   biome 留空、或这格没定出群落 ⇒ 三个倍率都是 1 ⇒ 和上一版画面完全一致。
                 BiomeRule br = set.biome != null ? set.biome.RuleOf(c.Biome) : null;
+                // ★ 温泉格不长树（2026-11-06 用户：「有些树长在了蓝色的温泉上面」）。
+                //   温泉是 40~90℃ 的酸性泉，树活不了；而且泉眼要冒气，长树立在里头会挡视线。
+                if (br != null && br.steamPerCell > 0) continue;
+
+            // ★ 聚落格不长树（2026-11-07 用户：「树也没砍」）—— 据点里是踩实的院子，
+            //   而且楼立起来之后树会穿模、挡视线
+                if (ctx.Data.Placement == null && MapUtils.IsTaken(c.Settlement, c.IsRiver || c.IsLake)) continue;
                 float bDensity = br != null ? Mathf.Max(0f, br.treeDensity) : 1f;
                 if (bDensity <= 0.001f) continue;              // 这个群落不长树（冰川/雪脊）
                 float bHeight = br != null ? Mathf.Max(0.05f, br.treeHeight) : 1f;
@@ -241,7 +248,7 @@ namespace Snowrail.Map.PCG
                 if (t > 1f) t = 1f;
                 float want = isMtn
                     ? 1f + (float)(int)(Hash01(c.Index, 78) * 2f)   // 山上：1~2 棵，疏
-                    : t * t * set.treeMaxPerCell;
+                    : t * t * set.tree.treeMaxPerCell;
                 want *= bDensity;
                 int n = Mathf.FloorToInt(want);
                 if (Hash01(c.Index, 11) < want - n) n++;
@@ -254,14 +261,14 @@ namespace Snowrail.Map.PCG
                 if (inBank && !isMtn)
                 {
                     // 河谷密林带：加密，把水系"框"出来
-                    float boosted = want * Mathf.Max(1f, set.bankForestBoost);
+                    float boosted = want * Mathf.Max(1f, set.tree.bankForestBoost);
                     int extra = Mathf.FloorToInt(boosted) - n;
                     if (Hash01(c.Index, 606) < boosted - Mathf.FloorToInt(boosted)) extra++;
                     if (extra > 0) n += extra;
                 }
 
                 // ★ 雪尖是"格级"的：一格最多一棵
-                bool hasTip = Hash01(c.Index, 555) < set.treeTipCellRatio;
+                bool hasTip = Hash01(c.Index, 555) < set.tree.treeTipCellRatio;
                 int tipIdx = hasTip ? Mathf.FloorToInt(Hash01(c.Index, 556) * n) : -1;
 
                 int col = (int)((c.X - minX) / spanX + 0.0001f);
@@ -274,10 +281,10 @@ namespace Snowrail.Map.PCG
                 // 这样"林子有多密"在地面上直接读得出来，而不是按地形类型一刀切成深绿。
                 // 档位按"本格林有多浓"给（t = frst 归一化），形成淡绿→深绿的连续渐变；
                 // 同时不低于"按树数"那一档，保证树密的地方一定更深。
-                // ★ 2026-10-30：这里原来判的是 set.perCellObjects（"物体逐格拆开"），
+                // ★ 2026-10-30：这里原来判的是 set.terrain.perCellObjects（"物体逐格拆开"），
                 //   但那是性能选项、不是画面选项 —— perCellObjects 默认关掉后会顺手把绿片打开，
                 //   他一直在看的画面就变了。现在由独立开关 treeFootDisc 管，默认 false = 不铺。
-                if (!set.treeFootDisc)
+                if (!set.tree.treeFootDisc || (ctx.Data.Placement != null && ctx.Data.Placement.Blocks(c.X, c.Z, true, FootRadius)))
                 {
                     // 不铺：格子自己已经是深绿（TerrainLayer 按森林浓郁度上色），不需要再叠一块绿片
                 }
@@ -302,15 +309,17 @@ namespace Snowrail.Map.PCG
                     float px = c.X + Mathf.Cos(ang) * rad;
                     float pz = c.Z + Mathf.Sin(ang) * rad;
 
-                    float jit = 0.80f + Hash01(c.Index, 300 + k * 17) * (set.treeJitter * 2f);
-                    float s = set.treeHeight * jit * bHeight;
+                    if (ctx.Data.Placement != null && ctx.Data.Placement.Blocks(px, pz, true)) continue;
+
+                    float jit = 0.80f + Hash01(c.Index, 300 + k * 17) * (set.tree.treeJitter * 2f);
+                    float s = set.tree.treeHeight * jit * bHeight;
                     if (inBank) s *= 1.06f;                      // 河谷带乔木更高，衬出水系走向
                     float yaw = Hash01(c.Index, 400 + k * 19) * 360f;
                     float shade = Hash01(c.Index, 500 + k * 23);
 
-                    bool dead = Hash01(c.Index, 700 + k * 29) < set.treeDeadRatio;
+                    bool dead = Hash01(c.Index, 700 + k * 29) < set.tree.treeDeadRatio;
                     bool tipped = !dead && k == tipIdx;
-                    bool collared = !dead && Hash01(c.Index, 800 + k * 31) < set.treeCollarRatio;
+                    bool collared = !dead && Hash01(c.Index, 800 + k * 31) < set.tree.treeCollarRatio;
 
                     // 每棵树自己的秋色：同族色里深浅 / 冷暖各抖一点，一片林子才有层次
                     CrownPalette pal = crownCol;
@@ -331,7 +340,7 @@ namespace Snowrail.Map.PCG
             }
 
             var root = ctx.CreateChild("[PCG树]");
-            Material mat = set.treeMaterial;
+            Material mat = set.tree.treeMaterial;
             if (mat == null && ctx.TerrainMats != null && ctx.TerrainMats.Length > 3) mat = ctx.TerrainMats[3];
 
             int meshes = 0;
@@ -344,7 +353,7 @@ namespace Snowrail.Map.PCG
 
             Debug.Log(string.Format(
                 "[PCG] 树层完成：{0} 棵 / {1} 块 / {2} 个 mesh（枯木 {3}、挂边 {4}、雪尖 {5} 棵；frst 阈值 {6:F2}，上限 {7} 棵/格）",
-                trees, chunks.Count, meshes, deadCount, snowCollar, snowTip, minF, set.treeMaxPerCell));
+                trees, chunks.Count, meshes, deadCount, snowCollar, snowTip, minF, set.tree.treeMaxPerCell));
             return root;
         }
 

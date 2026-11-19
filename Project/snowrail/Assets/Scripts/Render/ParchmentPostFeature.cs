@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -18,13 +18,13 @@ namespace Snowrail.Rendering
             [Range(2f, 24f)] public float bands = 5f;
 
             [Tooltip("墨线强度。0 = 不描边。")]
-            [Range(0f, 1f)] public float inkAmount = 0.88f;
+            [Range(0f, 1f)] public float inkAmount = 0.35f;
 
             [Tooltip("墨线灵敏度。调小 = 更多边缘被描。")]
-            [Range(0f, 0.3f)] public float inkThreshold = 0.03f;
+            [Range(0f, 0.3f)] public float inkThreshold = 0.10f;
 
             [Tooltip("纸纤维强度。")]
-            [Range(0f, 2f)] public float paperAmount = 1f;
+            [Range(0f, 2f)] public float paperAmount = 0.65f;
 
             [Tooltip("暗角强度。")]
             [Range(0f, 2f)] public float vignette = 0.75f;

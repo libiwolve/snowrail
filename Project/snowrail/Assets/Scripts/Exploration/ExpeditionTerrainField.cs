@@ -20,12 +20,6 @@ using System.Collections.Generic;
 
 namespace Snowrail.Exploration
 {
-    public enum ExpeditionBiome
-    {
-        Snow = 0,
-        Forest = 1,
-    }
-
     public static class ExpeditionTerrainField
     {
         private struct Lcg
@@ -57,12 +51,7 @@ namespace Snowrail.Exploration
                 ExpeditionBiome b;
                 if (nodes[i].IsStart) { b = rules.Biome.StartBiome; isPinned[i] = true; }
                 else if (nodes[i].IsGoal) { b = rules.Biome.GoalBiome; isPinned[i] = true; }
-                else
-                {
-                    uint h = (uint)(seed * 2654435761u) ^ (uint)((i + 1) * 0x9E3779B9u);
-                    h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
-                    b = (h & 0xFFFF) < 0x8000 ? ExpeditionBiome.Forest : ExpeditionBiome.Snow;
-                }
+                else b = FallbackBiome(seed, i);
 
                 result[i] = b;
                 if (b == ExpeditionBiome.Forest) forest++; else snow++;
@@ -87,6 +76,14 @@ namespace Snowrail.Exploration
                 biomes[i] = want;
                 return;
             }
+        }
+
+        /// <summary>没有沙盘事实时的兜底（旧版 50/50 哈希）：同 seed + 同序号稳定。</summary>
+        public static ExpeditionBiome FallbackBiome(int seed, int index)
+        {
+            uint h = (uint)(seed * 2654435761u) ^ (uint)((index + 1) * 0x9E3779B9u);
+            h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
+            return (h & 0xFFFF) < 0x8000 ? ExpeditionBiome.Forest : ExpeditionBiome.Snow;
         }
 
         // ------------------------------------------------------------------
@@ -148,6 +145,34 @@ namespace Snowrail.Exploration
             // 最后再钉一次：碎斑吞并/合并可能动到站台和纸边
             ApplyForced(grid, forced);
             EnsureBothBiomes(grid, w, h, nodes, rules);
+            return grid;
+        }
+
+        /// <summary>
+        /// 沙盘事实模式：基底网格由 PcgExplorationContext 采样得到（0=开阔地 1=林地），
+        /// 这里只钉死节点站台，不再按目标占比反解阈值 —— 地貌由沙盘决定，规则无权改写。
+        /// </summary>
+        public static byte[] BuildBiomeGridFromBase(
+            IList<ExpeditionNodeSpec> nodes,
+            ExpeditionBiome[] nodeBiomes,
+            int w, int h,
+            float mapWidth, float mapLength,
+            ExpeditionTerrainRules rules,
+            byte[] baseGrid)
+        {
+            w = Math.Max(8, w);
+            h = Math.Max(8, h);
+            int n = w * h;
+            var grid = new byte[n];
+            if (baseGrid != null && baseGrid.Length == n) Array.Copy(baseGrid, grid, n);
+            else for (int i = 0; i < n; i++) grid[i] = (byte)ExpeditionBiome.Snow;
+
+            if (nodes == null || nodes.Count == 0 || nodeBiomes == null || nodeBiomes.Length == 0)
+                return grid;
+
+            var forced = BuildForcedMask(nodes, nodeBiomes, w, h,
+                mapWidth * 0.5f, mapLength * 0.5f, mapWidth, mapLength, rules);
+            ApplyForced(grid, forced);
             return grid;
         }
 

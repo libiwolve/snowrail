@@ -14,6 +14,7 @@
 // =============================================================================
 using System;
 using System.Collections.Generic;
+using Snowrail.Map.PCG;
 
 namespace Snowrail.Exploration
 {
@@ -62,6 +63,15 @@ namespace Snowrail.Exploration
 
         /// <summary>只生成一次（编辑器调参 / 预览用；不重试）。</summary>
         public static ExpeditionMapPlan BuildOnce(int seed, int attempt, ExpeditionTerrainRules rules)
+            => BuildOnceCore(seed, attempt, rules, null);
+
+        /// <summary>只生成一次，地形由沙盘下车上下文决定。</summary>
+        public static ExpeditionMapPlan BuildOnce(int seed, int attempt, ExpeditionTerrainRules rules,
+                                                  PcgExplorationContext context)
+            => BuildOnceCore(seed, attempt, rules, context);
+
+        private static ExpeditionMapPlan BuildOnceCore(int seed, int attempt, ExpeditionTerrainRules rules,
+                                                       PcgExplorationContext context)
         {
             if (rules == null) rules = ExpeditionTerrainRules.Default();
             rules.Sanitize();
@@ -90,38 +100,110 @@ namespace Snowrail.Exploration
             cfg.MinSpacing = rules.Node.SameLayerSpacing;
             cfg.AnySpacing = rules.Node.AnyNodeSpacing;
             cfg.LayerJitterZ = rules.Node.LayerJitterZ;
+            cfg.LinkChance = rules.Node.LinkChance;
 
-            plan.Nodes = ExpeditionNodeField.Generate(cfg);
+            plan.Nodes = context != null
+                ? ExpeditionContextNodes.Generate(context,cfg,rules)
+                : ExpeditionNodeField.Generate(cfg);
             if (plan.Nodes.Count == 0) return plan;
 
-            plan.NodeBiomes = ExpeditionTerrainField.AssignNodeBiomes(seed, plan.Nodes, rules);
+            byte[] contextTheme = null;
+            if (context != null)
+            {
+                ExpeditionContextSurface.Populate(context,plan);
+                contextTheme = plan.Theme;
+
+                int outsideNodes;
+                var theme = ExpeditionContextTerrain.AssignNodeBiomes(context, plan.Nodes, seed, rules, out outsideNodes);
+                plan.NodeTheme = theme;
+                var structural = new ExpeditionBiome[theme.Length];
+                for (int i = 0; i < theme.Length; i++)
+                    structural[i] = ExpeditionContextTerrain.ToStructural(theme[i]);
+                plan.NodeBiomes = structural;
+            }
+            else
+            {
+                plan.NodeBiomes = ExpeditionTerrainField.AssignNodeBiomes(seed, plan.Nodes, rules);
+            }
             // 地标语义跟着地形走（雪原=营地/补给站，林地=教堂/废墟），
             // 一出来就把「令牌 / 建筑墨迹 / 名牌」的占位算好，后面地形/道具都按它避让（R13）。
-            plan.NodePoi = ExpeditionPoiField.Assign(plan.Nodes, plan.NodeBiomes, seed);
+            plan.NodePoi = ExpeditionPoiField.Assign(plan.Nodes, plan.NodeBiomes, seed, context);
             plan.Landmarks = ExpeditionLandmarks.Build(plan.Nodes, plan.NodeBiomes, plan.NodePoi, rules);
 
-            plan.Grid = ExpeditionTerrainField.BuildBiomeGrid(
-                plan.Nodes, plan.NodeBiomes,
-                plan.GridW, plan.GridH,
-                plan.MapWidth, plan.MapLength,
-                seed, rules);
-
-            byte[] feature;
-            float[] height;
-            ExpeditionFeatureField.Build(
-                plan.Nodes, plan.Grid, plan.GridW, plan.GridH,
-                plan.MapWidth, plan.MapLength,
-                seed, rules, plan.Landmarks,
-                out feature, out height, plan.Features, plan.Drifts);
-            plan.Feature = feature;
-            plan.Height = height;
+            if (context == null)
+            {
+                plan.Grid = ExpeditionTerrainField.BuildBiomeGrid(plan.Nodes,plan.NodeBiomes,
+                    plan.GridW,plan.GridH,plan.MapWidth,plan.MapLength,seed,rules);
+                byte[] feature;float[] height;
+                ExpeditionFeatureField.Build(plan.Nodes,plan.Grid,plan.GridW,plan.GridH,
+                    plan.MapWidth,plan.MapLength,seed,rules,plan.Landmarks,
+                    out feature,out height,plan.Features,plan.Drifts);
+                plan.Feature=feature;plan.Height=height;
+            }
 
             plan.Props = ExpeditionPropField.Generate(
                 plan.Nodes, plan.Grid, plan.Feature, plan.GridW, plan.GridH,
                 plan.MapWidth, plan.MapLength,
                 seed, rules, plan.Landmarks);
+            if (context != null) ExpeditionContextSurface.FilterProps(plan,context);
 
             return plan;
+        }
+
+        /// <summary>
+        /// 按沙盘下车上下文生成：节点地形、结构网格都来自 PcgExplorationContext 的事实。
+        /// 下车点被地图拒绝时返回 null 并给出报告 —— 由调用方明确失败，不许悄悄换地点或降级成随机雪原。
+        /// </summary>
+        public static ExpeditionMapPlan Build(PcgExplorationContext context, ExpeditionTerrainRules rules,
+                                              out ExpeditionMapReport report)
+        {
+            if (rules == null) rules = ExpeditionTerrainRules.Default();
+            rules.Sanitize();
+            report = null;
+
+            if (!ExpeditionContextTerrain.IsUsable(context))
+            {
+                var rejected = new ExpeditionMapReport { Seed = 0, Attempt = 0 };
+                rejected.Violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Seed,
+                    "地图不接受该下车点：" + (context != null && context.Area != null ? context.Area.Rejection : "缺少上下文")));
+                report = rejected;
+                return null;
+            }
+
+            context.Validate();
+            // 地形是地理事实，不随访问变化：固定通道 + 不掺 visitSeed。
+            int seed = context.DeriveContentSeed("expedition-structure", false);
+            ExpeditionMapPlan best = null;
+            ExpeditionMapReport bestReport = null;
+            int attempts = Math.Max(1, rules.Generation.MaxAttempts);
+
+            for (int attempt = 0; attempt < attempts; attempt++)
+            {
+                int attemptSeed = Mix(seed, attempt);
+                var plan = BuildOnce(attemptSeed, attempt, rules, context);
+
+                var rep = new ExpeditionMapReport { Seed = attemptSeed, Attempt = attempt };
+                var violations = ExpeditionTerrainValidator.Validate(plan);
+                rep.Violations.AddRange(violations);
+                rep.Passed = rep.HardViolationCount == 0;
+                rep.Score = ExpeditionTerrainValidator.Score(plan);
+                ExpeditionTerrainValidator.FillStats(plan, rep);
+
+                if (rep.Passed)
+                {
+                    report = rep;
+                    return plan;
+                }
+
+                if (best == null || Better(rep, bestReport))
+                {
+                    best = plan;
+                    bestReport = rep;
+                }
+            }
+
+            report = bestReport;
+            return null; // Explicit failure: invalid geography is never a playable fallback.
         }
 
         private static int Mix(int seed, int attempt)

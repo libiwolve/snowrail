@@ -1,0 +1,142 @@
+{
+  "storyId": "EVS-camp",
+  "displayName": "废弃营地",
+  "entryModuleId": "NOD-camp",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 0.9
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 0.9,
+      "Blizzard": 0.4
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-camp",
+      "kind": "node",
+      "label": "发现营地",
+      "card": "EVT-camp",
+      "exits": [
+        {
+          "to": "DMD-camp-respond"
+        }
+      ]
+    },
+    {
+      "id": "DMD-camp-respond",
+      "kind": "demand",
+      "label": "搜刮还是歇脚",
+      "tempCards": [
+        "ACT-search",
+        "ACT-rest",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-search",
+            "ACT-rest",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-camp-loot",
+          "label": "搜刮",
+          "when": "slot0 == \"ACT-search\""
+        },
+        {
+          "to": "NOD-camp-rest",
+          "label": "歇脚",
+          "when": "slot0 == \"ACT-rest\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "char.hydration",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-camp-rest",
+      "kind": "node",
+      "label": "生火歇脚",
+      "onEnter": [
+        {
+          "set": "char.bodyTemperature",
+          "op": "add",
+          "value": 5
+        },
+        {
+          "set": "char.spirit",
+          "op": "add",
+          "value": 5
+        },
+        {
+          "set": "char.bodyTemperature",
+          "op": "add",
+          "value": 4,
+          "when": "\"ITM-firewood\" in g.hand"
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ],
+      "card": "EVT-camp-rest"
+    },
+    {
+      "id": "STL-camp-loot",
+      "kind": "settlement",
+      "label": "营地物资",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-cloth",
+            "ITM-canned-food",
+            "ITM-firewood"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

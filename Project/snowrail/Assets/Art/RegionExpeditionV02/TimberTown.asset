@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd46e4db31f1b9e4594a88850571e02e, type: 3}
+  m_Name: TimberTown
+  m_EditorClassIdentifier: 
+  identity: "\u6797\u4E1A\u4E0E\u516C\u5171\u9505\u7089"
+  radius: 7.5
+  modules:
+  - prefab: {fileID: 8291739625856266699, guid: 2626a6eb7291a2b4ea82c408ff2377dc,
+      type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+  - prefab: {fileID: 8251716899525408188, guid: 59b7d2d736821a043af451c4283174e0,
+      type: 3}
+    offset: {x: 0, y: 0, z: -1.8}
+    yaw: 0
+    scale: 0.5
+  - prefab: {fileID: 8160960255621564982, guid: 031091516bc2f0e40a1fac551e2fad4b,
+      type: 3}
+    offset: {x: 3.8, y: 0, z: -0.8}
+    yaw: 0
+    scale: 1.5

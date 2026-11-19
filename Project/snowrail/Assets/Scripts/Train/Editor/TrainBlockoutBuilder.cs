@@ -11,7 +11,7 @@
 //    Tools/Snowrail → Rebake Train Track
 //        Refreshes sleepers/rails after you edit the track spline.
 //
-//  ★ Destructive: both build commands regenerate the prefabs in Assets/Prefabs/Train
+//  ★ Destructive: both build commands regenerate the prefabs in Assets/Prefabs/train
 //    (GUIDs are kept, so references survive). Do final art in new prefabs, not these.
 //
 //  ★ Prefab layout:
@@ -40,9 +40,9 @@ namespace Snowrail.TrainVisuals.EditorTools
     public static class TrainBlockoutBuilder
     {
         private const string ScenePath = "Assets/Scenes/TrainBlockout.unity";
-        private const string PrefabDir = "Assets/Prefabs/Train";
-        internal const string MaterialDir = "Assets/Prefabs/Train/Materials";
-        private const string OutsideTexturePath = "Assets/Prefabs/Train/OutsideView.renderTexture";
+        private const string PrefabDir = "Assets/Prefabs/train";
+        internal const string MaterialDir = "Assets/Prefabs/train/Materials";
+        private const string OutsideTexturePath = "Assets/Prefabs/train/OutsideView.renderTexture";
         private const string OutsideWorldName = "OutsideWorld3D";
         private const string OutsideImageName = "OutsideView3D";
 

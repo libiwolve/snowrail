@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: unnamed-graves
+  m_EditorClassIdentifier: 
+  id: unnamed-graves
+  displayName: "\u65E0\u540D\u5893\u5730"
+  scenario: "\u805A\u843D\u5916\u56F4\u7684\u4E00\u5C0F\u7247\u5893\u5730\u5DF2\u65E0\u4EBA\u7167\u6599\uFF0C\u6728\u724C\u6B6A\u5012\uFF0C\u53EA\u5269\u6A21\u7CCA\u7684\u523B\u75D5\u3002"
+  explorationHooks:
+  - names-and-dates
+  - settlement-history
+  condition: 5
+  minimumForest: 0.2
+  priority: 0
+  useRemainingSpace: 0
+  variants:
+  - {fileID: 6157961913878161504, guid: 75948f80590994246a7893533b3cc24f, type: 3}
+  - {fileID: 5295287788245784377, guid: 3606a088dd7a40d4aafe0b3023b58b8f, type: 3}
+  radius: 4.4
+  railDistance: {x: 8, y: 100}
+  settlementDistance: {x: 27, y: 80}
+  maximumSlope: 0.45
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 20
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 0.9
+  minimumRiverRadius: 2

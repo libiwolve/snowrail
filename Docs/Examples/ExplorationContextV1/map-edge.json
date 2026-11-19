@@ -1,0 +1,702 @@
+{
+    "format": "snowrail.exploration-context",
+    "schemaVersion": 1,
+    "area": {
+        "schemaVersion": 2,
+        "radiationRevision": "23DDADEE208532C3277B90AB730313EA866F0BC57B076813EBBBC809D40EFB38",
+        "radiationScope": "authored-local-zone-only",
+        "areaId": "p1-terrain-e0d104fed6fff10d:0:hex-radius-4",
+        "terrainRevision": "p1-terrain-e0d104fed6fff10d",
+        "surfaceRevision": "132B7082E5342F5B5E17459990E9EE24A7ABDF4057C1245A1EC83668B12EC295",
+        "placeRevision": "60AD5CBEE5FD4F65752FA06608FC64B398DEBA443B0CDD2E381E235E2B7C484E",
+        "routeRevision": "3F0F35323BD169D536FC636F0980A6FF1E2AB09CAF023095E42D54444B39EF43",
+        "stopRevision": "3560FD00BE4AFD6B46598738A796ED064290299659B4BE57061E474179B27CDF",
+        "geographySeed": 1914613701,
+        "centerCell": 0,
+        "radiusCells": 4,
+        "missingCellCount": 42,
+        "cellWidth": 1.7320507764816285,
+        "requestedWorld": {
+            "x": 0.0,
+            "y": 12.25330924987793,
+            "z": 0.0
+        },
+        "groundWorld": {
+            "x": 0.0,
+            "y": 12.25330924987793,
+            "z": 0.0
+        },
+        "mapOriginWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapRightWorld": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapForwardWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+        },
+        "rejection": "None",
+        "cells": [
+            {
+                "cellId": 0,
+                "q": 0,
+                "r": 0,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 0.0,
+                    "y": 12.25330924987793,
+                    "z": 0.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    1,
+                    1200
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": true,
+                        "initialAbundance": 2
+                    }
+                ]
+            },
+            {
+                "cellId": 1,
+                "q": 1,
+                "r": 0,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 1.7320507764816285,
+                    "y": 12.25330924987793,
+                    "z": 0.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    0,
+                    2,
+                    1200,
+                    1201
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 2,
+                "q": 2,
+                "r": 0,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 3.464101552963257,
+                    "y": 12.25330924987793,
+                    "z": 0.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    1,
+                    3,
+                    1201,
+                    1202
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 3,
+                "q": 3,
+                "r": 0,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 5.196152210235596,
+                    "y": 12.25330924987793,
+                    "z": 0.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    2,
+                    4,
+                    1202,
+                    1203
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 4,
+                "q": 4,
+                "r": 0,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 6.928203105926514,
+                    "y": 12.25330924987793,
+                    "z": 0.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    3,
+                    5,
+                    1203,
+                    1204
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 1200,
+                "q": 0,
+                "r": 1,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 0.8660253882408142,
+                    "y": 12.25330924987793,
+                    "z": 1.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    1201,
+                    0,
+                    1,
+                    2400,
+                    2401
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 1201,
+                "q": 1,
+                "r": 1,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 2.598076105117798,
+                    "y": 12.25330924987793,
+                    "z": 1.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    1200,
+                    1202,
+                    1,
+                    2,
+                    2401,
+                    2402
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 1202,
+                "q": 2,
+                "r": 1,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 4.330127239227295,
+                    "y": 12.25330924987793,
+                    "z": 1.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    1201,
+                    1203,
+                    2,
+                    3,
+                    2402,
+                    2403
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": true,
+                        "initialAbundance": 2
+                    }
+                ]
+            },
+            {
+                "cellId": 1203,
+                "q": 3,
+                "r": 1,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 6.062177658081055,
+                    "y": 12.25330924987793,
+                    "z": 1.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    1202,
+                    1204,
+                    3,
+                    4,
+                    2403,
+                    2404
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 2400,
+                "q": -1,
+                "r": 2,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 0.0,
+                    "y": 12.25330924987793,
+                    "z": 3.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    2401,
+                    1200,
+                    3600
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 2401,
+                "q": 0,
+                "r": 2,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 1.7320507764816285,
+                    "y": 12.25330924987793,
+                    "z": 3.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    2400,
+                    2402,
+                    1200,
+                    1201,
+                    3600,
+                    3601
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 2402,
+                "q": 1,
+                "r": 2,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 3.464101552963257,
+                    "y": 12.25330924987793,
+                    "z": 3.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    2401,
+                    2403,
+                    1201,
+                    1202,
+                    3601,
+                    3602
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 2403,
+                "q": 2,
+                "r": 2,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 5.196152210235596,
+                    "y": 12.25330924987793,
+                    "z": 3.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    2402,
+                    2404,
+                    1202,
+                    1203,
+                    3602,
+                    3603
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 3600,
+                "q": -1,
+                "r": 3,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 0.8660253882408142,
+                    "y": 12.25330924987793,
+                    "z": 4.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    3601,
+                    2400,
+                    2401,
+                    4800,
+                    4801
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": true,
+                        "initialAbundance": 1
+                    }
+                ]
+            },
+            {
+                "cellId": 3601,
+                "q": 0,
+                "r": 3,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 2.598076105117798,
+                    "y": 12.25330924987793,
+                    "z": 4.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    3600,
+                    3602,
+                    2401,
+                    2402,
+                    4801,
+                    4802
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 3602,
+                "q": 1,
+                "r": 3,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 4.330127239227295,
+                    "y": 12.25330924987793,
+                    "z": 4.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    3601,
+                    3603,
+                    2402,
+                    2403,
+                    4802,
+                    4803
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 4800,
+                "q": -2,
+                "r": 4,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 0.0,
+                    "y": 12.25330924987793,
+                    "z": 6.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    4801,
+                    3600,
+                    6000
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 4801,
+                "q": -1,
+                "r": 4,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 1.7320507764816285,
+                    "y": 12.25330924987793,
+                    "z": 6.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    4800,
+                    4802,
+                    3600,
+                    3601,
+                    6000,
+                    6001
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": true,
+                        "initialAbundance": 2
+                    }
+                ]
+            },
+            {
+                "cellId": 4802,
+                "q": 0,
+                "r": 4,
+                "baseTerrainCode": 1,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 3.464101552963257,
+                    "y": 12.25330924987793,
+                    "z": 6.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "p1-impact-fallout",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    4801,
+                    4803,
+                    3601,
+                    3602,
+                    6001,
+                    6002
+                ],
+                "resources": []
+            }
+        ],
+        "places": [],
+        "unsupported": [
+            "resourceDepletion",
+            "finalTreeCoverage",
+            "finalWaterFreezeState",
+            "footpathReachability",
+            "railOperations",
+            "radiationTransport",
+            "waterContamination",
+            "resourceUsability",
+            "settlementSupplyAvailability"
+        ]
+    },
+    "paperOrigin": {
+        "x": 0.0,
+        "y": -1.600000023841858
+    },
+    "mapLocalForward": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "paperUnitsPerMapUnit": 1.0,
+    "contentRevision": "expedition-v1",
+    "visitSeed": 42
+}

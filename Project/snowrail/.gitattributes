@@ -50,3 +50,10 @@
 *.ttf   binary
 *.otf   binary
 *.mp4   binary
+
+# Published SHA-256 checks require CRLF in the working tree on every platform.
+Assets/Art/WinterGrainRailV01/graded-delta.csv text eol=crlf
+Assets/Art/WinterGrainRailV01/source-delta.csv text eol=crlf
+Assets/Art/WinterFoodWorldSourceV01/Inputs/ecology.json text eol=crlf
+Assets/StreamingAssets/P1G1c/long_rail_p1.json text eol=crlf
+Assets/Art/WinterExplorationV01/crossings.json text eol=crlf

@@ -16,6 +16,7 @@
 using Snowrail.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Snowrail.UI
 {
@@ -44,6 +45,14 @@ namespace Snowrail.UI
         [Tooltip("当前在 B（`_sceneB`，开场/沙盘）时显示 —— 也就是“点一下会去 A”。")]
         [SerializeField] private string _labelWhenInB = "To Cutaway";
 
+        [Header("图标（跟文字同源，按当前所在场景自动切）")]
+        [Tooltip("按钮上的图标。留空 = 自动找本节点下名为 Icon 的子节点（推荐留空）。")]
+        [SerializeField] private Image _icon;
+        [Tooltip("当前在 A（剖面/车厢）时显示 —— 画的是“点一下会去”的那个场景。")]
+        [SerializeField] private Sprite _iconWhenInA;
+        [Tooltip("当前在 B（沙盘）时显示 —— 同上，画的是“点一下会去”的那个场景。")]
+        [SerializeField] private Sprite _iconWhenInB;
+
         private void Awake()
         {
             if (_interact == null) _interact = GetComponent<HudInteractView>();
@@ -51,6 +60,11 @@ namespace Snowrail.UI
                 Debug.LogWarning($"[UI] {name} 上没有 HudInteractView，这个按钮点了不会有反应。");
 
             if (_label == null) _label = GetComponentInChildren<TMP_Text>(true);
+            if (_icon == null)
+            {
+                var child = transform.Find("Icon");
+                if (child != null) _icon = child.GetComponent<Image>();
+            }
         }
 
         private void OnEnable()
@@ -145,6 +159,20 @@ namespace Snowrail.UI
 
             if (_label != null) _label.text = text;
             if (_interact != null) _interact.Hint = text;   // 别在两处各写一遍文案
+
+            RefreshIcon(inA);
+        }
+
+        /// <summary>
+        /// 按“当前在 A 还是 B”换图标，和文案同一个判据。
+        /// ★ 图标画的是“点一下会去”的那个场景，所以 inA 时显示 B 的图。
+        /// </summary>
+        private void RefreshIcon(bool inA)
+        {
+            if (_icon == null) return;
+
+            var sprite = inA ? _iconWhenInA : _iconWhenInB;
+            if (sprite != null) _icon.sprite = sprite;   // 没配就保留原图，不报错
         }
     }
 }

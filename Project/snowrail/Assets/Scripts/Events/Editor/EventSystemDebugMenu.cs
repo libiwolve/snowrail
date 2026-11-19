@@ -27,13 +27,13 @@ namespace Snowrail.Events.EditorTools
     /// <summary>事件系统的菜单栏调试入口（Editor only，不进构建包）。</summary>
     public static class EventSystemDebugMenu
     {
-        private const string Root = "Snowrail/事件系统调试/";
+        private const string Root = "Snowrail/事件/";
 
         // ─────────────────────────────────────────────────────────────────────
         //  发布 / 聚焦
         // ─────────────────────────────────────────────────────────────────────
 
-        [MenuItem(Root + "发布 1 条随机事件（开链并聚焦）", false, 10)]
+        [MenuItem(Root + "摇 1 条事件（开链并聚焦）", false, 10)]
         private static void PublishOne()
         {
             var id = EventSystem.Instance?.StartChain($"debug_{Random.Range(1000, 9999)}");
@@ -54,7 +54,7 @@ namespace Snowrail.Events.EditorTools
             Debug.Log("[Events][Debug] 已摇并排队 3 条事件（都不抢焦点）。用「焦点切到下一条」依次处理。");
         }
 
-        [MenuItem(Root + "打印摇取候选表（当前世界状态）", false, 12)]
+        // [MenuItem(Root + "打印摇取候选表（当前世界状态）", false, 12)]   // 2026-11-06 精简：不常用
         private static void PrintRollCandidates()
         {
             var registry = Registry();
@@ -163,7 +163,7 @@ namespace Snowrail.Events.EditorTools
         /// ★ 这就是 T10 交给 T6 的那份数据（<see cref="IEventRegistry.GetView"/>）。
         /// T6 的箭头 UI 还没做之前，用这个菜单肉眼核对图配得对不对。
         /// </summary>
-        [MenuItem(Root + "打印当前节点的槽位与箭头（交给 UI 的图快照）", false, 22)]
+        // [MenuItem(Root + "打印当前节点的槽位与箭头（交给 UI 的图快照）", false, 22)]   // 2026-11-06 精简：不常用
         private static void PrintGraphView()
         {
             var registry = Registry();
@@ -212,7 +212,7 @@ namespace Snowrail.Events.EditorTools
                 for (int i = 0; i < view.Exits.Count; i++)
                 {
                     var exit = view.Exits[i];
-                    sb.AppendLine($"  出口[{i}]{(exit.IsFallback ? "[兜底]" : string.Empty)}「{exit.Label}」" +
+                    sb.AppendLine($"  出口[{i}]「{exit.Label}」" +
                                   $"→ {exit.ToModuleId}（权重 {exit.Weight}）｜{(exit.Available ? "亮" : $"不亮：{exit.BlockedReason}")}");
                 }
             }
@@ -224,13 +224,13 @@ namespace Snowrail.Events.EditorTools
         //  奖励 / 结算
         // ─────────────────────────────────────────────────────────────────────
 
-        [MenuItem(Root + "领取奖励 1", false, 30)]
+        // [MenuItem(Root + "领取奖励 1", false, 30)]   // 2026-11-06 精简：不常用
         private static void ClaimReward1() => ClaimReward(0);
 
-        [MenuItem(Root + "领取奖励 2", false, 31)]
+        // [MenuItem(Root + "领取奖励 2", false, 31)]   // 2026-11-06 精简：不常用
         private static void ClaimReward2() => ClaimReward(1);
 
-        [MenuItem(Root + "领取奖励 3", false, 32)]
+        // [MenuItem(Root + "领取奖励 3", false, 32)]   // 2026-11-06 精简：不常用
         private static void ClaimReward3() => ClaimReward(2);
 
         [MenuItem(Root + "结算当前事件", false, 40)]
@@ -268,7 +268,7 @@ namespace Snowrail.Events.EditorTools
             registry.Abandon(target.InstanceId);
         }
 
-        [MenuItem(Root + "清空已结算", false, 50)]
+        // [MenuItem(Root + "清空已结算", false, 50)]   // 2026-11-06 精简：不常用
         private static void ClearResolved()
         {
             var registry = Registry();

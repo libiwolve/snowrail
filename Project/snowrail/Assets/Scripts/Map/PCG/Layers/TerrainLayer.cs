@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Snowrail.Core;
 using UnityEngine;
 
 namespace Snowrail.Map.PCG
@@ -37,10 +38,17 @@ namespace Snowrail.Map.PCG
         {
             MapData data = ctx.Data;
             PcgSettings set = ctx.Settings;
-            ComputeForestCuts(data, set.treeMinForest);
-            int chunkCells = set.terrainChunkCells > 0
-                ? Mathf.Clamp(set.terrainChunkCells, 1, 64) : 64;
-            bool split = set.terrainChunkCells > 0;
+            ComputeForestCuts(data, set.tree.treeMinForest);
+
+            // 贴地资源的染色要按「第几个资源」去查 cell.Resources 的位掩码。
+            // data.ResourceIds 是 PcgResource 排过序的那份（位序就是它的下标），直接用它查。
+            // 资源层没跑（列表为空）时返回 -1，染色那段自动跳过。
+            PcgResourceSettings rset = set.resource;
+            int peatIdx = data.ResourceIndexOf(ResourceIds.Peat);
+            int lichenIdx = data.ResourceIndexOf(ResourceIds.Lichen);
+            int chunkCells = set.terrain.terrainChunkCells > 0
+                ? Mathf.Clamp(set.terrain.terrainChunkCells, 1, 64) : 64;
+            bool split = set.terrain.terrainChunkCells > 0;
             float spanX = chunkCells * CellW;
             float spanZ = chunkCells * 1.5f;
 
@@ -77,12 +85,12 @@ namespace Snowrail.Map.PCG
                 if (data.Cells[i].Z < minZ) minZ = data.Cells[i].Z;
             }
 
-            float bottomY = data.MinHeight - set.skirtDepth;
+            float bottomY = data.MinHeight - set.terrain.skirtDepth;
             var edgeFloor = new float[6];
 
             // ★ 暴力建图：每格一个 GameObject，各自一块 hex、各自一个颜色。
             //   用户 2026-10-25：先别管性能，先让每格能带自己的属性（林区深绿、雪几乎没有…）。
-            if (set.perCellObjects)
+            if (set.terrain.perCellObjects)
             {
                 var cellRoot = ctx.CreateChild("[PCG地形 每格]");
                 Material shared = (ctx.TerrainMats != null && ctx.TerrainMats.Length > 1)
@@ -99,16 +107,16 @@ namespace Snowrail.Map.PCG
                             MapCell nb;
                             if (!byIndex.TryGetValue(cell.Neighbours[n2], out nb)) continue;
                             int k = EdgeIndexTowards(cell, nb);
-                            float f = Mathf.Max(bottomY, nb.Height - set.groutDepth);
+                            float f = Mathf.Max(bottomY, nb.Height - set.terrain.groutDepth);
                             if (f > edgeFloor[k]) edgeFloor[k] = f;
                         }
                     }
 
                     var one = new MeshBuilder();
-                    one.Tint(TintOf(cell, data, slope[i], set.treeMinForest, set.biome));
-                    one.AddHexPrism(cell.X, cell.Z, cell.Height, bottomY, set.cellRadius, edgeFloor);
+                    one.Tint(TintOf(cell, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx));
+                    one.AddHexPrism(cell.X, cell.Z, cell.Height, bottomY, set.terrain.cellRadius, edgeFloor);
                     GameObject go = Attach(cellRoot.transform, "格" + cell.Index, one, shared);
-                    if (!set.terrainCastShadows)
+                    if (!set.terrain.terrainCastShadows)
                     {
                         var r = go.GetComponent<MeshRenderer>();
                         if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -136,7 +144,7 @@ namespace Snowrail.Map.PCG
                         MapCell nb;
                         if (!byIndex.TryGetValue(cell.Neighbours[n], out nb)) continue;
                         int k = EdgeIndexTowards(cell, nb);
-                        float f = Mathf.Max(bottomY, nb.Height - set.groutDepth);
+                        float f = Mathf.Max(bottomY, nb.Height - set.terrain.groutDepth);
                         if (f > edgeFloor[k]) edgeFloor[k] = f;
                     }
                 }
@@ -154,13 +162,13 @@ namespace Snowrail.Map.PCG
                 }
 
                 MeshBuilder bucket = builders[cell.Terrain];
-                bucket.Tint(TintOf(cell, data, slope[i], set.treeMinForest, set.biome));
+                bucket.Tint(TintOf(cell, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx));
                 // ★ 2026-11-03：湖底高度读 PcgLakeBasin 预先算好的 LakeSurface。
                 //   数据侧湖格高度是「水面基准」、比盆外的岸还高 0.3~0.9 米（生成时按盆内最高-0.05 填平），
                 //   直接画出来就是「地上悬河」。压一个全局固定值是偷懒：压少了还悬河、压多了岸壁成悬崖。
                 //   正解 = 每个湖按它自己最低的岸算水面，湖底再低 BottomDrop，岸壁永远只露 margin + BottomDrop。
                 float cellH = cell.IsLake ? cell.LakeSurface - PcgLakeBasin.BottomDrop : cell.Height;
-                bucket.AddHexPrism(cell.X, cell.Z, cellH, bottomY, set.cellRadius, edgeFloor);
+                bucket.AddHexPrism(cell.X, cell.Z, cellH, bottomY, set.terrain.cellRadius, edgeFloor);
             }
 
             var root = ctx.CreateChild("[PCG地形]");
@@ -182,7 +190,7 @@ namespace Snowrail.Map.PCG
                     Material mat = (ctx.TerrainMats != null && b < ctx.TerrainMats.Length)
                         ? ctx.TerrainMats[b] : null;
                     GameObject go = Attach(chunkGo.transform, MapData.TerrainName(b), builders[b], mat);
-                    if (!set.terrainCastShadows)
+                    if (!set.terrain.terrainCastShadows)
                     {
                         // 沙盘是一块块薄饼，自己投自己的阴影只会在地表刷出一圈黑边（自阴影 acne），
                         // 关掉投射、保留接收（树和铁轨还能往上投影）。
@@ -210,7 +218,7 @@ namespace Snowrail.Map.PCG
                     MapCell c = data.Cells[i];
                     int bi = c.Biome;
                     if (bi < 0 || bi >= rc) continue;
-                    Color32 t = TintOf(c, data, slope[i], set.treeMinForest, set.biome);
+                    Color32 t = TintOf(c, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx);
                     accR[bi] += t.r; accG[bi] += t.g; accB[bi] += t.b; accN[bi]++;
                 }
                 var sb = new System.Text.StringBuilder("[PCG] 各群落地面色（实际写入顶点的平均值）：\n");
@@ -278,7 +286,8 @@ namespace Snowrail.Map.PCG
         /// 哪条群落觉得画面变脏，就把那条的 groundMix 拨回 0，别的都不会坏。
         /// </summary>
         private static Color32 TintOf(MapCell cell, MapData data, float slope, float minForest,
-                                      PcgBiomeSettings bset)
+                                      PcgBiomeSettings bset, PcgResourceSettings rset,
+                                      int peatIdx, int lichenIdx)
         {
             Color32 b = TerrainTint(cell, data, slope, minForest);
             if (bset == null) return b;
@@ -321,10 +330,35 @@ namespace Snowrail.Map.PCG
                 tb = Mathf.Lerp(tb, br.groundWarm.b * 255f * gain, warm);
             }
 
-            return new Color32(
-                (byte)Mathf.Clamp(Mathf.Lerp(b.r, tr, mix), 0f, 255f),
-                (byte)Mathf.Clamp(Mathf.Lerp(b.g, tg, mix), 0f, 255f),
-                (byte)Mathf.Clamp(Mathf.Lerp(b.b, tb, mix), 0f, 255f), 255);
+            byte rr = (byte)Mathf.Clamp(Mathf.Lerp(b.r, tr, mix), 0f, 255f);
+            byte rg = (byte)Mathf.Clamp(Mathf.Lerp(b.g, tg, mix), 0f, 255f);
+            byte rb = (byte)Mathf.Clamp(Mathf.Lerp(b.b, tb, mix), 0f, 255f);
+
+            // ---------- 贴地资源的染色（2026-11-05） ----------
+            // 只染「这一格真的长了」的格子（查 cell.Resources 位掩码），不动整片群落色 ——
+            // 否则没长泥炭的冻沼也会跟着变深，就再也看不出哪儿有泥炭了。
+            // 石头不在这里染：它靠 StoneLayer 的低面石块表现。
+            if (rset != null)
+            {
+                // 泥炭：压深 + 偏褐。G/B 压得比 R 多一点 ⇒ 土色更暖，不是死黑。
+                if (peatIdx >= 0 && PcgResource.AmountOf(cell, peatIdx) > 0)
+                {
+                    float k = Mathf.Clamp01(rset.peatDarken);
+                    rr = (byte)(rr * (1f - k * 0.55f));
+                    rg = (byte)(rg * (1f - k * 0.68f));
+                    rb = (byte)(rb * (1f - k * 0.78f));
+                }
+                // 地衣苔藓：往黄绿偏（R 略升、G 升、B 降）
+                if (lichenIdx >= 0 && PcgResource.AmountOf(cell, lichenIdx) > 0)
+                {
+                    float k = Mathf.Clamp01(rset.lichenTint);
+                    rr = (byte)Mathf.Clamp(rr * (1f + k * 0.10f), 0f, 255f);
+                    rg = (byte)Mathf.Clamp(rg * (1f + k * 0.16f), 0f, 255f);
+                    rb = (byte)Mathf.Clamp(rb * (1f - k * 0.22f), 0f, 255f);
+                }
+            }
+
+            return new Color32(rr, rg, rb, 255);
         }
 
         /// <summary>地形基色（只看地形类型 / 森林浓淡 / 高度 / 坡度，与群落无关）</summary>
@@ -473,6 +507,8 @@ namespace Snowrail.Map.PCG
 
             var filter = go.AddComponent<MeshFilter>();
             filter.sharedMesh = builder.ToMesh(name);
+            var owner = parent.GetComponentInParent<PcgGeneratedContent>();
+            if (owner) owner.Own(filter.sharedMesh);
 
             var renderer = go.AddComponent<MeshRenderer>();
             if (mat != null) renderer.sharedMaterial = mat;

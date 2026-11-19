@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 106a6f685c5640f3ae6139874a32c244, type: 3}
+  m_Name: BankGrass
+  m_EditorClassIdentifier:
+  enabledLayer: 1
+  biomes: 040000000500000006000000070000000800000009000000
+  minimumMoisture: 0.45
+  maximumSlope: 0.35
+  density: 0.65
+  maximumBankRise: 0.65
+  patchLength: 16
+  height: 0.8
+  dryGrass: {fileID: 2100000, guid: a4dd39a60ba04f7697e1195a43d1b339, type: 2}

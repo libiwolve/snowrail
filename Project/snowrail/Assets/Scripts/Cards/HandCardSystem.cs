@@ -164,7 +164,7 @@ namespace Snowrail.Cards
             }
 
             return Fail(firstFailure ?? (found
-                ? "出牌失败：没有可用的同 id 手牌（可能已横置或状态无效）。"
+                ? "出牌失败：没有可用的同 id 手牌（可能状态无效）。"
                 : $"出牌失败：手牌中找不到 '{cardId}'。"));
         }
 
@@ -184,14 +184,76 @@ namespace Snowrail.Cards
         }
 
         /// <summary>
-        /// 这张实物现在是否在手牌或临时行动区里。
+        /// 这张实物现在是否还在玩家手上：`Hand` / `Temporary` / `Pickable`。
         /// 跨系统（事件回应、UI）在替玩家动牌前先问一句，避免拿已经打出去/收回去的牌做判断。
+        /// ★ 比 <see cref="IsHandLike"/> 多算一个 `Pickable`：回应牌拖进槽位时已经离开手牌，
+        ///   但玩家还没按确认，它依旧“在玩家手上”。
         /// </summary>
         public bool IsInHand(CardInstance instance)
         {
             if (instance == null) return false;
             var zones = GetZones();
-            return IsHandLike(zones, instance);
+            if (zones == null) return false;
+
+            return IsHandLike(zones, instance) || instance.Zone == CardZone.Pickable;
+        }
+
+        /// <summary>
+        /// 在普通手牌（GameState.Cards.Hand）内调整顺序（HUD 拖拽排序用）。
+        /// insertIndex 取 [0, Count]：0 = 最前，Count = 最后。
+        /// ★ 只动 Hand，不动 Temporary（临时行动牌固定排在后面）；没动也算成功。
+        /// </summary>
+        public bool MoveInHand(CardInstance card, int insertIndex)
+        {
+            ClearFailure();
+
+            var zones = GetZones();
+            if (zones == null || zones.Hand == null) return Fail("排序失败：GameState 尚未初始化。");
+            if (card == null) return Fail("排序失败：牌实例为空。");
+
+            int from = zones.Hand.IndexOf(card);
+            if (from < 0) return Fail("排序失败：这张牌不在普通手牌里（临时牌不参与排序）。");
+
+            if (HandOrder.Move(zones.Hand, from, insertIndex)) NotifyChanged(CardZone.Hand);
+            return true;
+        }
+
+        /// <summary>
+        /// ★ 把一张已存在的实物挪到另一个分区。全工程**唯一**改 <see cref="CardInstance.Zone"/> 的入口。
+        /// · 旧分区移除 → 改 Zone → （目标是玩家侧分区才）加入新列表 → 发通知
+        /// · 目标是 `Pickable` / `Table` 时**只改字段**：牌桌上的牌由事件系统的桶持有
+        /// </summary>
+        public bool MoveToZone(CardInstance instance, CardZone zone)
+        {
+            ClearFailure();
+
+            var state = GetState();
+            var zones = state != null ? EnsureZones(state) : null;
+            if (zones == null) return Fail("挪牌失败：GameState 尚未初始化。");
+            if (instance == null) return Fail("挪牌失败：牌实例为空。");
+
+            bool isTableZone = zone == CardZone.Pickable || zone == CardZone.Table;
+            var target = GetList(zones, zone);
+
+            if (target == null && !isTableZone)
+                return Fail($"挪牌失败：不支持的分区 {zone}。");
+
+            if (instance.Zone == zone) return true;
+
+            if (target != null && !CanAdd(instance.Data, zone, out string reason))
+                return Fail("挪牌失败：" + reason);
+
+            // 从旧分区摘出。牌桌上的牌不在任何列表里，所以找不到也算正常。
+            CardZone from = instance.Zone;
+            var source = GetList(zones, from);
+            if (source != null && !source.Remove(instance))
+                return Fail("挪牌失败：牌不在它声明的分区里。");
+
+            instance.Zone = zone;
+            if (target != null) target.Add(instance);
+
+            NotifyChanged(from, zone);
+            return true;
         }
 
         public void Discard(string cardId)
@@ -341,22 +403,9 @@ namespace Snowrail.Cards
             return null;
         }
 
-        /// <summary>供回合/战斗系统重置一张牌的横置状态。</summary>
-        public bool ResetTapped(CardInstance instance)
-        {
-            ClearFailure();
-            var zones = GetZones();
-            if (zones == null || instance == null || !IsHandLike(zones, instance))
-                return Fail("重置失败：牌不在手牌或临时区。");
-            instance.IsTapped = false;
-            NotifyChanged(instance.Zone);
-            return true;
-        }
-
         private bool TryPlayAvailable(CardInstance instance)
         {
             if (!CanInteract(instance, out var interactionFailure)) return Fail(interactionFailure);
-            if (instance.IsTapped) return Fail("出牌失败：这张牌已经横置（已用）。");
             if (instance.Data == null || instance.Data.Kind == CardKind.Event)
                 return Fail("出牌失败：Event 牌由事件系统处理。");
 
@@ -364,8 +413,6 @@ namespace Snowrail.Cards
             if (_playResolver != null && !_playResolver.TryResolvePlay(instance, state, out var resolverFailure))
                 return Fail(string.IsNullOrEmpty(resolverFailure) ? "出牌失败：解析器拒绝了这张牌。" : resolverFailure);
 
-            instance.IsTapped = true;
-            NotifyChanged(instance.Zone);
             return true;
         }
 

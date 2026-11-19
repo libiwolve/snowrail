@@ -25,7 +25,7 @@ namespace Snowrail.UI
     {
         [Header("引用")]
         [Tooltip("列车。★ 场景里已显式拖好（SandboxMap 的 Train 节点）。")]
-        [SerializeField] private Train _train;
+        [SerializeField] private global::Train _train;
 
         [Tooltip("真正被显示 / 隐藏的按钮节点。留空 = 取第一个子节点。")]
         [SerializeField] private GameObject _buttonRoot;
@@ -47,7 +47,7 @@ namespace Snowrail.UI
             if (_train == null)
             {
                 // 兜底：SandboxMap 里只有一台列车。★ 正常走上面显式拖的引用。
-                _train = FindObjectOfType<Train>();
+                _train = FindObjectOfType<global::Train>();
             }
 
             if (_train == null)

@@ -1,0 +1,166 @@
+{
+  "storyId": "EVS-waiting",
+  "displayName": "风雪候车亭",
+  "entryModuleId": "NOD-waiting-find",
+  "rollingWeight": {
+    "base": 1.0,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "LightSnow": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0,
+      "Hail": 1.0,
+      "IceFog": 1.0,
+      "Aurora": 1.0,
+      "MoonlitNight": 1.0
+    },
+    "regions": {
+      "Unassigned": 1.0,
+      "Mine": 1.0,
+      "Geothermal": 1.0,
+      "OldIndustrial": 1.0,
+      "Greenhouse": 1.0,
+      "Settlement": 1.0,
+      "Ruins": 1.0,
+      "Wilderness": 1.0,
+      "ArkApproach": 1.0
+    }
+  },
+  "varsInt": {},
+  "modules": [
+    {
+      "id": "NOD-waiting-find",
+      "kind": "node",
+      "label": "风雪候车亭",
+      "card": "EVT-waiting",
+      "exits": [
+        {
+          "to": "DMD-waiting-respond"
+        }
+      ]
+    },
+    {
+      "id": "DMD-waiting-respond",
+      "kind": "demand",
+      "label": "等，还是解箱子",
+      "tempCards": [
+        "ACT-wait",
+        "ACT-search",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-wait",
+            "ACT-search",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-waiting-bench",
+          "label": "坐下等",
+          "when": "slot0 == \"ACT-wait\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": 4
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-waiting-suitcase",
+          "label": "翻旧行李",
+          "when": "slot0 == \"ACT-search\"",
+          "onTake": [
+            {
+              "set": "char.spirit",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-waiting-bench",
+      "kind": "node",
+      "label": "长凳上的名字",
+      "card": "EVT-waiting-bench",
+      "exits": [
+        {
+          "to": "STL-waiting-keepsake"
+        }
+      ]
+    },
+    {
+      "id": "STL-waiting-keepsake",
+      "kind": "settlement",
+      "label": "凳脚的铁罐",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-charcoal",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-waiting-suitcase",
+      "kind": "settlement",
+      "label": "旧行李",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-warmcoat",
+            "ITM-cloth",
+            "ITM-canned-food"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

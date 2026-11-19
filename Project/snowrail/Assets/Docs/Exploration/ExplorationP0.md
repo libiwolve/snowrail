@@ -6,7 +6,7 @@
 
 点击节点只能移动到当前节点的相邻节点。每次成功移动记录一次固定时间成本，默认是 10 游戏分钟，可在场景根节点的 `ExplorationSystem` Inspector 中修改 `_moveTimeCostMinutes`。当前成本只记录并打印日志，不直接修改 Core 的世界时钟或资源。
 
-系统将访问过的节点写入 `GameState.Progress.VisitedNodes`。到达节点后如果 `Services.Events` 已注册则调用 `StartChain(nodeId)`；没有事件系统时只打印占位日志。事件链进行中会屏蔽移动 —— 测试时用下面「探险调试面板」的出口解链。
+系统将访问过的节点写入 `GameState.Progress.VisitedNodes`。**棋子补间到达节点后**（`ExplorationPawnView` 调 `ExplorationSystem.NotifyPawnArrived`）才调用 `StartChain(nodeId)`；移动过程中不会发布事件。没有棋子回调时 1s 兜底发布；没有事件系统时只打印占位日志。事件链进行中会屏蔽移动 —— 测试时用下面「探险调试面板」的出口解链。
 
 本原型没有修改 `Assets/Scripts/Core/`，也不依赖手牌 HUD 或具体手牌实现。
 

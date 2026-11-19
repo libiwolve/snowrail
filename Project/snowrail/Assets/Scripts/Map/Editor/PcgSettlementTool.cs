@@ -6,6 +6,7 @@ namespace Snowrail.Map.EditorTools
 {
     /// <summary>
     /// 聚落的设置资产：点一下菜单就新建/定位 `Assets/Settings/PcgSettlement.asset`，
+    /// 旧宜居算法参数仅供历史实验；现役占地由 PcgSettings.layoutSource 决定。
     /// 并自动挂到 `PcgSettings.asset` 的 settlement 字段上。之后四要素权重、人气尺度、
     /// 阈值分位、村/镇/城的面积门槛全在那个资产的 Inspector 里改
     /// （改完点「地图 PCG ▸ 生成地图」重新生成看 Console 那行 `[PCG] 聚落：`）。
@@ -13,8 +14,8 @@ namespace Snowrail.Map.EditorTools
     public static class PcgSettlementTool
     {
         private const string SettingsDir = "Assets/Settings";
-        private const string SettlementPath = "Assets/Settings/PcgSettlement.asset";
-        private const string SettingsPath = "Assets/Settings/PcgSettings.asset";
+        private const string SettlementPath = "Assets/Settings/PcgSettings/PcgSettlement.asset";
+        private const string SettingsPath = "Assets/Settings/PcgSettings/PcgSettings.asset";
 
         [MenuItem("Tools/Snowrail/地图 PCG/聚落：新建或定位 PcgSettlement.asset", false, 63)]
         public static void CreateOrSelect()
@@ -73,8 +74,10 @@ namespace Snowrail.Map.EditorTools
             }
 
             bool keepApply = current.applyOnLoad;
+            string keepName = current.name;
             PcgSettlementSettings fresh = PcgSettlementSettings.CreateDefault();
             EditorUtility.CopySerialized(fresh, current);
+            current.name = keepName;   // CopySerialized 会连 m_Name 一起覆盖成空
             current.applyOnLoad = keepApply;
             UnityEngine.Object.DestroyImmediate(fresh);
             EditorUtility.SetDirty(current);

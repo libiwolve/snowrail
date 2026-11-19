@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Snowrail.Map.PCG
@@ -80,6 +80,59 @@ namespace Snowrail.Map.PCG
         }
 
         /// <summary>一条水平面带：从 (x1,z1,y1) 到 (x2,z2,y2)，两端各宽 w1/w2</summary>
+        /// <summary>
+        /// 轴对齐方盒（楼体 / 墙体 / 屋顶用）。2026-11-07 加 ——
+        /// 之前只有 AddHexPrism，城市楼全是六棱柱 ⇒ 俯视看是「一排柱子」。
+        /// rot 绕 Y 轴（竖直轴）旋转，弧度。
+        /// </summary>
+        public void AddBox(float cx, float cz, float bottomY, float topY,
+                           float sizeX, float sizeZ, float rot = 0f)
+        {
+            float hx = sizeX * 0.5f, hz = sizeZ * 0.5f;
+            float c = (float)Mathf.Cos(rot), s = (float)Mathf.Sin(rot);
+            float[] xs = { -hx, hx, hx, -hx };
+            float[] zs = { -hz, -hz, hz, hz };
+            Vector3[] bot = new Vector3[4];
+            Vector3[] top = new Vector3[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float rx = xs[i] * c - zs[i] * s;
+                float rz = xs[i] * s + zs[i] * c;
+                bot[i] = new Vector3(cx + rx, bottomY, cz + rz);
+                top[i] = new Vector3(cx + rx, topY, cz + rz);
+            }
+            AddTri(bot[0], bot[2], bot[1]); AddTri(bot[0], bot[3], bot[2]);   // 底（朝下）
+            AddTri(top[0], top[1], top[2]); AddTri(top[0], top[2], top[3]);   // 顶
+            for (int i = 0; i < 4; i++)
+            {
+                int j = (i + 1) % 4;
+                AddTri(bot[i], bot[j], top[j]);
+                AddTri(bot[i], top[j], top[i]);
+            }
+        }
+
+        /// <summary>人字坡屋顶：底面矩形 + 沿 X 起脊（带出檐）。</summary>
+        public void AddGable(float cx, float cz, float baseY, float sizeX, float sizeZ,
+                             float height, float rot = 0f)
+        {
+            float hx = sizeX * 0.5f, hz = sizeZ * 0.5f;
+            float c = (float)Mathf.Cos(rot), s = (float)Mathf.Sin(rot);
+            Vector3[] b = new Vector3[4];
+            float[] xs = { -hx, hx, hx, -hx };
+            float[] zs = { -hz, -hz, hz, hz };
+            for (int i = 0; i < 4; i++)
+            {
+                b[i] = new Vector3(cx + xs[i] * c - zs[i] * s, baseY, cz + xs[i] * s + zs[i] * c);
+            }
+            Vector3 ra = new Vector3(cx - hx * c, baseY + height, cz - hx * s);
+            Vector3 rb = new Vector3(cx + hx * c, baseY + height, cz + hx * s);
+            AddTri(b[0], b[2], b[1]); AddTri(b[0], b[3], b[2]);        // 底
+            AddTri(b[0], b[1], rb); AddTri(b[0], rb, ra);              // 前坡
+            AddTri(b[3], ra, rb); AddTri(b[3], rb, b[2]);              // 后坡
+            AddTri(b[0], ra, b[3]);                                     // 左山墙
+            AddTri(b[1], b[2], rb);                                     // 右山墙
+        }
+
         public void AddQuad(float x1, float z1, float y1, float x2, float z2, float y2, float w1, float w2)
         {
             float dx = x2 - x1, dz = z2 - z1;
@@ -142,6 +195,49 @@ namespace Snowrail.Map.PCG
 
         /// <summary>给接下来 push 的顶点指定颜色（同一格统一一个值 => 格内不花）</summary>
         public void Tint(Color32 c) { _tint = c; }
+
+        /// <summary>
+        /// 一块低面碎石：n 边不规则棱柱（底面比顶面大、每个角的半径与高度各自抖动）。
+        /// 面数 = n × 2 侧面三角 + n 顶面三角；n = 6 时 18 个三角形 / 12 个顶点 —— 这样一颗石头
+        /// 比一格地形还便宜，散 400 颗才 4800 顶点。
+        /// ★ 绕序照抄下面的 AddHexPrism（顶面 center,b,a；侧面 top_a,bottom_b,bottom_a）。
+        /// </summary>
+        public void AddRock(float cx, float cz, float baseY, float radius, float height, int sides, uint seed)
+        {
+            int n = sides < 5 ? 5 : (sides > 9 ? 9 : sides);
+            Vector3[] bot = new Vector3[n];
+            Vector3[] top = new Vector3[n];
+            for (int k = 0; k < n; k++)
+            {
+                float a = (k + Hash01(seed, k) * 0.42f) * (Mathf.PI * 2f / n);
+                float rb = radius * (0.76f + Hash01(seed, k + 31) * 0.46f);
+                float rt = radius * (0.44f + Hash01(seed, k + 53) * 0.30f);
+                float hb = baseY + (Hash01(seed, k + 71) - 0.5f) * height * 0.16f;
+                float ht = baseY + height * (0.70f + Hash01(seed, k + 97) * 0.42f);
+                float sb = Mathf.Sin(a), cb = Mathf.Cos(a);
+                bot[k] = new Vector3(cx + cb * rb, hb, cz + sb * rb);
+                top[k] = new Vector3(cx + cb * rt, ht, cz + sb * rt);
+            }
+
+            for (int k = 0; k < n; k++)
+            {
+                int j = (k + 1) % n;
+                AddTri(top[k], bot[j], bot[k]);
+                AddTri(top[k], top[j], bot[j]);
+            }
+
+            Vector3 ctr = new Vector3(cx, baseY + height * 0.96f, cz);
+            for (int k = 0; k < n; k++)
+                AddTri(ctr, top[(k + 1) % n], top[k]);
+        }
+
+        /// <summary>确定性 0~1 抖动（同一颗石头每次生成都一样）</summary>
+        private static float Hash01(uint seed, int k)
+        {
+            uint h = seed * 2654435761u + (uint)k * 40503u;
+            h ^= h >> 13; h *= 1274126177u; h ^= h >> 16;
+            return (h & 0xFFFFu) / 65535f;
+        }
 
         // 侧壁：压暗 16% 并偏冷，让每级台阶像一层沉积岩（2026-10-27 豆包评审的第 2 条）。
         // 高差只有 1.2 世界单位，侧壁很窄，不会变成写实 3D；但一圈暗面足以把"层理"读出来。

@@ -37,9 +37,15 @@ namespace Snowrail.Map.PCG
         /// <summary>地形类型：0 山 / 1 雪原 / 2 平原 / 3 森林 / 4 湖 / 5 河（Python 算好写进 JSON）</summary>
         public readonly int Terrain;
 
+        /// <summary>地热强度 0~1（Python 的地热场 GEO）。温泉是它 +「边上刚好有水」的结果，不是温度的产物。</summary>
+        public readonly float Geo;
+
+        /// <summary>到最近水面的格数（0 = 自己是水）。温泉要看它，鱼也要看它。</summary>
+        public readonly int WaterDist;
+
         public MapCell(int index, float x, float z, float height, int level, int ice, bool flat,
                        int[] neighbours, int band, int downstream, float moisture, float forest,
-                       int terrain)
+                       int terrain, float geo, int waterDist)
         {
             Index = index;
             X = x;
@@ -54,6 +60,8 @@ namespace Snowrail.Map.PCG
             Moisture = moisture;
             Forest = forest;
             Terrain = terrain;
+            Geo = geo;
+            WaterDist = waterDist;
         }
 
         /// <summary>湖格（由 Python 按「2 条以上河到达的平地」判定，Level = MapData.LakeLevel）</summary>
@@ -77,12 +85,12 @@ namespace Snowrail.Map.PCG
         /// TerrainLayer 画湖底、LakeLayer 画水面，两边都读它 —— 不再用全局 lakeSink。</summary>
         public float LakeSurface { get; set; }
 
-        /// <summary>资源位掩码（`1 &lt;&lt; (int)ResourceKind`，一格可以同时有好几种）。
+        /// <summary>资源位掩码（第 n 位 = `MapData.ResourceIds[n]` 那种资源，一格可以同时有好几种）。
         /// 由 `PcgResource` 算完写回；后面 `ResourceLayer` 出模型、事件系统查"这里能捡到什么"都读它。</summary>
         public int Resources { get; set; }
 
-        /// <summary>这一格的资源总量 1~5（0 = 没有）。丰度越高捡得越多，
-        /// 也让"这格荒不荒"能区分开 —— 同样有枯木，3 个和 1 个感觉不一样。</summary>
+        /// <summary>各资源的丰度打包值：每 4 bit 存一种（第 n 种占 bit 4n~4n+3，0~15）。
+        /// 不是"总量"—— 枯木 2 + 泥炭 3 是两件事，查的时候用 `PcgResource.AmountOf(cell, index)`。</summary>
         public int ResourceAmount { get; set; }
 
         public bool IsLake { get { return Level == MapData.LakeLevel; } }

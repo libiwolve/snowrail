@@ -102,7 +102,7 @@ namespace Snowrail.Core
     /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
     /// ★ 2026-10-24：Exploration → `ExpeditionDiorama`（运行时 PCG：节点 + 地形 + 道具，
     ///   见 Scripts/Exploration/ExpeditionPCGGenerator.cs 与 Docs/探险地形生成规则.md）。
-    ///   `ExpeditionMap3D` 是旧版整图 FBX，`ExplorationP0` 是无美术原型，都可直接开场景调，但不再作为切场景目标。
+    ///   旧版 `ExpeditionMap3D`（整图 FBX）与 `ExplorationP0`（无美术原型）已于 2026-11-17 移除，只保留运行时 PCG 的 `ExpeditionDiorama`。
     /// </summary>
     public static class GameSceneCatalog
     {
@@ -144,43 +144,66 @@ namespace Snowrail.Core
         DrawPile = 1,    // 抽牌堆
         DiscardPile = 2, // 弃牌堆
         Backpack = 3,    // 背包（装备后从手牌移入）
-        Temporary = 4    // 临时区（事件插入的行动牌，事件结束由系统收回）
+        Temporary = 4,   // 临时区（事件插入的行动牌，事件结束由系统收回）
+
+        /// <summary>
+        /// 摆在牌桌上、**还能被拿走 / 取回**的牌（结算候选、刚拖进槽位还没确认的回应牌）。
+        /// ★ 不在 GameState 的分区里：由事件系统的牌桌桶持有（见 EventSystem.TableCards）。
+        /// </summary>
+        Pickable = 5,
+
+        /// <summary>
+        /// 摆在牌桌上、**已经定死、只作记录**的牌（节点牌、确认出牌之后的回应牌）。
+        /// ★ 同样不在 GameState 的分区里。
+        /// </summary>
+        Table = 6
     }
 
     /// <summary>卡牌大类。策划书 7.1 的六类 + 战斗牌。</summary>
+    /// <summary>
+    /// 卡牌大类。
+    /// ★ id 命名约定（CardData.Id 一律带前缀，一眼就能看出牌是什么类型）：
+    ///     <c>EVT-xxx</c> 事件牌　　<c>ITM-xxx</c> 物品牌　　<c>ACT-xxx</c> 行动牌
+    ///     <c>CMB-xxx</c> 战斗牌　　<c>EQP-xxx</c> 装备牌　　<c>CHR-xxx</c> 人物牌
+    ///     <c>LOC-xxx</c> 地点牌　　<c>EFT-xxx</c> 效果牌
+    /// </summary>
     public enum CardKind
     {
-        Event = 0,      // 事件牌（★ 不算手牌，用于弹窗与下车判定）
-        Item = 1,       // 物品牌（外出行动时作为手牌）
-        Action = 2,     // 行动牌（遇事件时系统插入手牌，事件结束丢弃）
-        Combat = 3,     // 战斗牌（进战斗牌桌时按装备发入）
-        Equipment = 4,  // 装备牌（装备时移入背包，角色卡上加标签条）
-        Character = 5,  // 人物牌（角色/NPC，外出时作为"棋子"）
-        Location = 6,   // 地点牌（翻开表示"这是什么地方"）
-        Effect = 7      // 效果牌（buff/debuff）
+        Event = 0,      // 事件牌 —— id 前缀 EVT-（★ 不算手牌，用于弹窗与下车判定）
+        Item = 1,       // 物品牌 —— id 前缀 ITM-（外出行动时作为手牌）
+        Action = 2,     // 行动牌 —— id 前缀 ACT-（遇事件时系统插入手牌，事件结束丢弃）
+        Combat = 3,     // 战斗牌 —— id 前缀 CMB-（进战斗牌桌时按装备发入）
+        Equipment = 4,  // 装备牌 —— id 前缀 EQP-（装备时移入背包，角色卡上加标签条）
+        Character = 5,  // 人物牌 —— id 前缀 CHR-（角色/NPC，外出时作为"棋子"）
+        Location = 6,   // 地点牌 —— id 前缀 LOC-（翻开表示"这是什么地方"）
+        Effect = 7      // 效果牌 —— id 前缀 EFT-（buff/debuff）
     }
 
     /// <summary>
-    /// 资源种类（位掩码位序，一格可以同时有几种）。
-    /// 加新资源就往末尾追加，别插在中间 —— 存档/预览脚本按位序对齐。
-    /// ★ 放在 Core 而不是 Map/PCG：事件系统要按「这格有什么资源」挑牌，
-    ///   那是跨系统契约，不能依赖 PCG 的实现细节。
+    /// 内置资源的 id（**字符串**）。
+    ///
+    /// ★ 为什么不用 enum：加一种新资源如果要改 enum 就得重新编译，
+    ///   而资源这种东西注定会不断追加。所以对外统一用字符串 id ——
+    ///   以后加「硫磺」只要在 `PcgResource.asset` 的 rules 里填 `sulfur` 就行，不动代码。
+    ///
+    /// ★ 这里只是「常用那几个」的常量，**不是白名单**：你用任何没登记过的字符串都照样能跑。
+    /// ★ id 一旦定下来别改 —— 存档、离线预览脚本、事件配置都按 id 对齐。
     /// </summary>
-    public enum ResourceKind
+    public static class ResourceIds
     {
         /// <summary>枯木 —— 徒手能捡，开局的第一把火</summary>
-        Wood = 0,
+        public const string Wood = "wood";
         /// <summary>地衣苔藓 —— 苔原上的食物，驯鹿也吃它</summary>
-        Lichen = 1,
+        public const string Lichen = "lichen";
         /// <summary>石头 —— 唯一稳定的石料，全图不到 2%</summary>
-        Stone = 2,
-        /// <summary>泥炭 —— 冻沼里挖出来的燃料，比枯木耐烧</summary>
-        Peat = 3,
+        public const string Stone = "stone";
+        /// <summary>泥炭 —— 冻沼里挖出来的燃料，手就能挖，比枯木耐烧</summary>
+        public const string Peat = "peat";
+        /// <summary>煤 —— 古代森林 + 地质活动才成煤。要镐，比泥炭耐烧得多</summary>
+        public const string Coal = "coal";
         /// <summary>鱼 —— 只有靠水的格子有</summary>
-        Fish = 4,
+        public const string Fish = "fish";
         /// <summary>猎物 —— 森林深处的动物，给肉和皮毛</summary>
-        Game = 5,
-        /// <summary>种类数（不是资源，别当位掩码用）</summary>
-        Count = 6,
+        public const string Game = "game";
     }
 }

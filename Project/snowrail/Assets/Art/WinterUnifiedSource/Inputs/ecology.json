@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "grid": {
+    "cols": 1200,
+    "rows": 700,
+    "cellW": 1.7320508075688772,
+    "cellH": 1.5,
+    "index": "row*cols+col"
+  },
+  "encoding": "float32 little-endian, one value per cell, 0..1 forest-suitability multiplier",
+  "rule": {
+    "kind": "slope-only multiplier, slope = steepest of the 3x3 cell neighbourhood",
+    "flatBelowDeg": 30.0,
+    "zeroAboveDeg": 50.0,
+    "formula": "raw = 1 for slope<=30, (50-slope)/20 for 30<slope<=50, 0 above 50; w = clamp(delta/2, 0, 1); suitability = 1 + w*(raw-1)",
+    "note": "no elevation/tree-line term; moisture and substrate are not modified"
+  },
+  "inputs": {
+    "baseline": "E:\\Desktop\\my-project\\snowrail\\\u7f8e\u672f\\\u957f\u9014\u7f8e\u672f\u5b9a\u7a3f-v02\\pass-baseline-g1c-v01",
+    "delta": "E:\\Desktop\\my-project\\snowrail\\\u7f8e\u672f\\\u957f\u9014\u7f8e\u672f\u5b9a\u7a3f-v02\\candidate-broad-range-v04b\\delta.npy",
+    "deltaSha256": "3335EB6910E74E615C5C933265FD0B45EEC0BA69057B44C7753613EF21EA3310",
+    "archive": "E:\\Desktop\\my-project\\.unity-riverbend-sandbox\\Assets\\StreamingAssets\\MapArchives\\P1G1c",
+    "chunks": 209
+  },
+  "stats": {
+    "raisedCells": 13484,
+    "retreatCells": 8379,
+    "retreatFractionOfRaised": 0.6214,
+    "meanSuitabilityOnRaised": 0.6768,
+    "rawSlopeSuitabilityP50Raised": 0.7933,
+    "forestP50": 0.155,
+    "forestP90": 0.795,
+    "slopeP50Raised": 34.13,
+    "slopeP90Raised": 48.39,
+    "slopeP50RaisedRaw": 30.26,
+    "moiMin": 0.009,
+    "moiMax": 0.55,
+    "forestCells": 554618
+  },
+  "suitabilitySha256": "A2062CD0318AD4A53AAB7EE9C2D6C0E0B26AAFA1E2AB7E3FA9CC480718736851",
+  "slopeSha256": "1FBE54B4BB846D03934876C5ACAC8DE44084B316C078A5E3ABDCEAD50DA04E62",
+  "coverageSha256": "B787C88A194152AC12D0B87A40750B273E7B5FE3E40CD128AD2720617DBAFDCA",
+  "coverage": {
+    "file": "coverage.u8",
+    "encoding": "uint8, 1 = inside candidate delta>0",
+    "cells": 19090
+  },
+  "slopeLayer": {
+    "file": "slope.f32le",
+    "encoding": "float32 little-endian, degrees, steepest of the 3x3 cell neighbourhood of the candidate height field"
+  },
+  "candidate": {
+    "dir": "E:\\Desktop\\my-project\\snowrail\\\u7f8e\u672f\\\u957f\u9014\u7f8e\u672f\u5b9a\u7a3f-v02\\candidate-broad-range-v04b",
+    "revision": "p1-terrain-e0d104fed6fff10d",
+    "curveHash": "3F0F35323BD169D536FC636F0980A6FF1E2AB09CAF023095E42D54444B39EF43",
+    "stationHash": "F01C972163C15DBF07B669077DC2ADFD016DA22F9EDE8CB66DA3C03E78E70AF7",
+    "deltaCsvSha256": "DBB01B9C1EA0D1E2AD84A4253F6F2D84FA14CFF10C1D3784FDDC98FF0E632982"
+  },
+  "migration": "inside coverage the slope multiplier replaces the old maximumSlope gate; outside coverage keep the existing gate unchanged. Do not stack an old height threshold on the new multiplier.",
+  "scope": "Ecology-consumable multiplier derived from the v04b candidate height field and the existing archived moisture/forest fields. Does not edit MapCell.Forest or place trees."
+}

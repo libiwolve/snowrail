@@ -85,7 +85,23 @@ namespace Snowrail.Map.PCG
 
             // ---------- ④' 小块合并（把「洒点」挤成「一片林」） ----------
             int merged = MergeSmallBlobs(biome, cells, byIndex, set);
-            for (int i = 0; i < n; i++) cells[i].Biome = biome[i];
+            for (int i = 0; i < n; i++)
+            {
+                // 平滑和小块合并不能把温泉扩散到没有地热或水源的陆地。
+                int b = biome[i];
+                if (b >= 0 && !MatchesSource(set.rules[b], cells[i]))
+                {
+                    biome[i] = -1;
+                    float alt01 = Mathf.Clamp01((cells[i].Height - hmin) / hspan);
+                    foreach (int candidate in order)
+                        if (Match(set.rules[candidate], cells[i], alt01, slope[i]))
+                        {
+                            biome[i] = candidate;
+                            break;
+                        }
+                }
+                cells[i].Biome = biome[i];
+            }
 
             // ---------- ⑤ 统计 ----------
             var count = new int[set.rules.Length];
@@ -151,7 +167,16 @@ namespace Snowrail.Map.PCG
             if (alt01 < r.altitude.x || alt01 > r.altitude.y) return false;
             if (r.maxSlope > 0.0001f && slope > r.maxSlope) return false;
             if (r.minSlope > 0.0001f && slope < r.minSlope) return false;
-            return true;
+
+            // 地热：温泉的成因是「有热 + 刚好有水」，不是温度积出来的
+            //（2026-11-06 用户：「温泉的条件应该是根据地热决定的……因为我们有温泉所以那里温度才高」）
+            return MatchesSource(r, c);
+        }
+
+        private static bool MatchesSource(BiomeRule rule, MapCell cell)
+        {
+            return (rule.minGeo <= 0.0001f || cell.Geo >= rule.minGeo)
+                && (rule.maxWaterDist >= 99 || cell.WaterDist <= rule.maxWaterDist);
         }
 
         /// <summary>按 priority 降序排好的规则下标（同优先级按原表顺序，保证每次生成结果一样）。</summary>

@@ -14,7 +14,7 @@ namespace Snowrail.TrainVisuals.EditorTools
     public static class TrainArtUpgrade
     {
         public const string ScenePath = "Assets/Scenes/TrainBlockout.unity";
-        public const string LocomotivePrefab = "Assets/Prefabs/Train/Finished/Train_LocomotiveV2.prefab";
+        public const string LocomotivePrefab = "Assets/Prefabs/train/Finished/Train_LocomotiveV2.prefab";
         private const string MeshDir = "Assets/Art/Meshes/TrainDetail";
         private const string MatDir = "Assets/Materials/TrainArt";
         private const string LowName = "SnowrailLocomotiveBodyV2";
@@ -28,7 +28,7 @@ namespace Snowrail.TrainVisuals.EditorTools
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Leave Play mode before preparing train assets.");
             EnsureFolder(MeshDir);
             EnsureFolder(MatDir);
-            EnsureFolder("Assets/Prefabs/Train/Finished");
+            EnsureFolder("Assets/Prefabs/train/Finished");
             Materials.Clear();
             Solid("Iron", new Color(0.085f, 0.10f, 0.115f), 0.65f, 0.28f);
             Solid("Tread", new Color(0.33f, 0.36f, 0.39f), 0.85f, 0.48f);

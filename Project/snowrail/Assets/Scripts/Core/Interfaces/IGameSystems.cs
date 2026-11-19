@@ -52,22 +52,28 @@ namespace Snowrail.Core
         /// <summary>把逻辑格坐标转成世界坐标（表现层用；给列车/摄像机定位）。</summary>
         bool TryGetWorldPosition(HexCoord hex, out float x, out float y, out float z);
 
-        // —— 资源（2026-11-04 补）——
+        // —— 资源（2026-11-04 补；11-04 晚改成字符串 id，加新资源不用改代码）——
         // 事件系统挑牌时要问「这格能捡到什么」，比如"温泉旁边有枯木"才能生火。
         // 这几格的数据由 Map/PCG 的资源层写进 MapCell，地图只负责如实回答。
 
         /// <summary>
         /// 查询某格的资源位掩码：第 n 位（<c>1 &lt;&lt; n</c>）= 第 n 种资源存在，0 = 什么都没有。
-        /// ★ 故意返回 int 而不是 <see cref="ResourceKind"/> —— ResourceKind 是种类下标（0,1,2…），
-        ///   不是 [Flags] 枚举，直接透传会让人以为能按枚举名比较。要判断某一种请用 HasResource。
+        /// ★ 第 n 种是哪个资源由 <see cref="ResourceIds"/> 决定（按 id 字典序，确定性）。
+        ///   要判断某一种资源请用 <see cref="HasResource"/>，别自己拆位。
         /// </summary>
         int GetResources(HexCoord hex);
 
-        /// <summary>该格有没有某种资源。</summary>
-        bool HasResource(HexCoord hex, ResourceKind kind);
+        /// <summary>这张图上有哪些资源 id，下标 = 位掩码的位序。（空数组 = 没跑资源层）</summary>
+        string[] ResourceIds { get; }
+
+        /// <summary>资源 id → 位序；这张图上没有这种资源返回 -1。</summary>
+        int ResourceIndexOf(string resourceId);
+
+        /// <summary>该格有没有某种资源。id 用 <see cref="ResourceIds"/> 里的字符串（如 "wood"）。</summary>
+        bool HasResource(HexCoord hex, string resourceId);
 
         /// <summary>该格某种资源的丰度 1~5；没有这种资源返回 0。</summary>
-        int GetResourceAmount(HexCoord hex, ResourceKind kind);
+        int GetResourceAmount(HexCoord hex, string resourceId);
     }
 
     // =========================================================================
@@ -164,10 +170,21 @@ namespace Snowrail.Core
         bool DiscardInstance(CardInstance instance);
 
         /// <summary>
-        /// ★ 这张**实物**现在是否在手牌或临时行动区里（跨系统校验用）。
+        /// ★ 这张**实物**现在是否还在玩家手上 —— 判定范围是 `Hand` / `Temporary` / `Pickable`。
         /// 事件系统在替玩家出牌前用它挡住"牌已经不在手上"的调用，避免悄悄打错或悄悄吞掉。
+        /// ★ 为什么算上 `Pickable`：回应牌拖进槽位时已经从手牌移出、变成 `Pickable`，
+        ///   但玩家还没按确认 —— 它依旧“在玩家手上”。
         /// </summary>
         bool IsInHand(CardInstance instance);
+
+        /// <summary>
+        /// ★ 把一张已经存在的实物挪到另一个分区（不销毁、不重造）。
+        /// 全工程**唯一**改 <see cref="CardInstance.Zone"/> 的入口：
+        /// 旧分区移除 → 改 Zone → （目标是玩家侧分区才）加入新列表 → 发通知。
+        /// ★ 目标是 <see cref="CardZone.Pickable"/> / <see cref="CardZone.Table"/> 时**只改字段**，
+        ///   不进任何列表 —— 牌桌上的牌由事件系统的桶持有。
+        /// </summary>
+        bool MoveToZone(CardInstance instance, CardZone zone);
 
         /// <summary>装备：从手牌移入背包，并在角色卡上加"标签条"。</summary>
         bool MoveToBackpack(string cardId, string characterId);
@@ -180,6 +197,13 @@ namespace Snowrail.Core
 
         /// <summary>当前手牌（只读快照）。</summary>
         IReadOnlyList<CardInstance> Hand { get; }
+
+        /// <summary>
+        /// 在普通手牌（<c>GameState.Cards.Hand</c>）内调整顺序：把 <paramref name="card"/> 挪到第
+        /// <paramref name="insertIndex"/> 个位置（0 = 最前，Count = 最后）。
+        /// ★ 只动 Hand，不动 Temporary（临时行动牌固定排在后面）；顺序真的变了才返回 true。
+        /// </summary>
+        bool MoveInHand(CardInstance card, int insertIndex);
 
         /// <summary>按 id 找一张手牌（找不到返回 null）。</summary>
         CardInstance FindInHand(string cardId);

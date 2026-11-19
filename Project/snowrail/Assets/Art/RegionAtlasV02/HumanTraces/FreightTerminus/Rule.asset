@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: Rule
+  m_EditorClassIdentifier: 
+  id: freight-terminus
+  displayName: "\u505C\u7528\u7684\u652F\u7EBF\u88C5\u5378\u53F0"
+  scenario: "\u8FD9\u91CC\u66FE\u628A\u6CBF\u9014\u7269\u8D44\u8F6C\u4E0A\u94C1\u8DEF\u3002\u88C5\u5378\u53F0\u5DF2\u505C\u7528\uFF0C\u68DA\u9876\u7F3A\u4E86\u4E00\u534A\uFF0C\u540A\u94FE\u5782\u5728\u7A7A\u53F0\u9762\u4E0A\uFF1B\u8F68\u9053\u5728\u9644\u8FD1\u6B62\u6B65\u3002"
+  explorationHooks:
+  - faded-freight-label
+  - loading-ledger-fragment
+  - abandoned-weighing-scale
+  condition: 11
+  minimumForest: 0.2
+  priority: 0
+  useRemainingSpace: 1
+  variants:
+  - {fileID: 1225572599323182493, guid: cd982c69daf95cf46ae3fb039d113db6, type: 3}
+  - {fileID: 9012288101599019851, guid: ac91fdd757f665d4eb2307b0368b6d96, type: 3}
+  radius: 3.4
+  railDistance: {x: 6, y: 16}
+  settlementDistance: {x: 14, y: 180}
+  maximumTerminalDistance: 26
+  maximumSlope: 1.2
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 20
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 1
+  minimumRiverRadius: 2

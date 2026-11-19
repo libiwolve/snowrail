@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1541acd5f408471daa1e18b85fe270c8, type: 3}
+  m_Name: Settings
+  m_EditorClassIdentifier: 
+  seed: 20261115
+  warmFraction: 0.12
+  boardedFraction: 0.3
+  boardDepth: 0.025
+  darkGlass: {fileID: 2100000, guid: 4e6ed9a080f9f8f4a8fefd4d1e05100c, type: 2}
+  warmGlass: {fileID: 2100000, guid: f7127026b6cfb97458282fffa04d99f2, type: 2}
+  boards: {fileID: 2100000, guid: 2d0d602e167e77549b6866a1b79383c6, type: 2}
+  windowNames:
+  - "\u4EAE\u7A97"
+  - "\u697C\u68AF\u95F4\u7A84\u7A97"
+  entries:
+  - source: {fileID: 3452720241504433931, guid: 87f1b3ee2784f314489463921af4b573,
+      type: 3}
+    variants:
+    - {fileID: 7234714502622378503, guid: 8500e7bb7cb646541aefa617897fecb2, type: 3}
+    - {fileID: 3283934727067666074, guid: 42f47ef3800e0864b96b5112e14c8ead, type: 3}
+  - source: {fileID: 1894057129716413934, guid: 6b3011feb09245744a1e8f07c5acb8e8,
+      type: 3}
+    variants:
+    - {fileID: 4283072476586516411, guid: a97c49eb915c4d94f9f50c71d55325ae, type: 3}
+    - {fileID: 485967906086049079, guid: 7239c0d8915625e40b41a931e07c4728, type: 3}
+  - source: {fileID: 7948043909534605820, guid: a39a80c4b4ca77c4bbc1d54aef8b75b9,
+      type: 3}
+    variants:
+    - {fileID: 4740672458802478080, guid: cfa2e1963372d3e458db41b3ee7f5c35, type: 3}
+    - {fileID: 4356418858309002212, guid: e52bcf2e3d86be346950e1b1b9d26172, type: 3}

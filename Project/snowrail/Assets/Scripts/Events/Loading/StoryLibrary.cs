@@ -12,7 +12,7 @@
 //   这里改成：载入不到就 ReportError，由调用方决定要不要报警/中断。
 //
 // 【数据位置】Assets/Resources/EventData/*.json
-//   注意同目录下还有 EventDeck.asset / EventCatalog.asset ——
+//   注意同目录下还有 EventDeck.asset（牌池配置，新模型下三个池子已清空）——
 //   Resources.LoadAll<TextAsset> 只返回文本资产（.json 默认导入成 TextAsset），不会把它们带出来。
 // =============================================================================
 using System.Collections.Generic;
@@ -25,7 +25,7 @@ namespace Snowrail.Events
     public sealed class StoryLibrary
     {
         /// <summary>剧情 JSON 的默认 Resources 目录。</summary>
-        public const string DefaultResourceFolder = "EventData";
+        public const string DefaultResourceFolder = "EventData/Common";
 
         private readonly List<EventStory> _stories = new List<EventStory>();
         private readonly Dictionary<string, EventStory> _byId = new Dictionary<string, EventStory>();
@@ -95,14 +95,23 @@ namespace Snowrail.Events
         /// 卡牌索引。传了就额外跑 <see cref="EventStoryValidator"/>（卡牌 id 存在性、出口目标、变量声明……）；
         /// **校验有错的剧情整份丢弃**，不进入库（配错的剧情不该“能跑但行为诡异”）。
         /// </param>
-        public static StoryLibrary LoadFromResources(string folder = DefaultResourceFolder, CardCatalog cards = null)
+        public void Merge(StoryLibrary other)
+        {
+            if (other == null) return;
+            for (int i = 0; i < other._errors.Count; i++) ReportError(other._errors[i]);
+            for (int i = 0; i < other._warnings.Count; i++) ReportWarning(other._warnings[i]);
+            for (int i = 0; i < other._stories.Count; i++) Add(other._stories[i]);
+            _stories.Sort((a, b) => string.CompareOrdinal(a.StoryId, b.StoryId));
+        }
+
+        public static StoryLibrary LoadFromResources(string folder = DefaultResourceFolder, CardCatalog cards = null, EventStorySource source = EventStorySource.Common, bool required = true)
         {
             var library = new StoryLibrary();
 
             TextAsset[] assets = Resources.LoadAll<TextAsset>(folder);
             if (assets == null || assets.Length == 0)
             {
-                library.ReportError($"Resources/{folder} 下没有找到任何剧情 JSON（.json 会被导入成 TextAsset）。");
+                if (required) library.ReportError($"Resources/{folder} 下没有找到任何剧情 JSON（.json 会被导入成 TextAsset）。");
                 return library;
             }
 
@@ -111,11 +120,23 @@ namespace Snowrail.Events
                 TextAsset asset = assets[i];
                 if (asset == null) continue;
 
+                // ★ Resources 目錄裡的 .md／.txt 也會被 LoadAll 當成 TextAsset 一起載進來
+                //   （例如 EventData/README.md 是寫事件的人要看的文件）。
+                //   只有 JSON 才交給 EventStoryLoader，其他一律跳過並記一條提示，
+                //   否則會出現「README：JSON 语法错误 —— Unexpected character: #」這種假錯誤。
+                if (!LooksLikeJson(asset.text))
+                {
+                    library.ReportWarning($"跳过非 JSON 文件（Resources/{folder}/{asset.name}）：不当作剧情载入。");
+                    continue;
+                }
+
                 if (!EventStoryLoader.TryLoad(asset.text, asset.name, out EventStory story, out List<string> errors))
                 {
                     for (int e = 0; e < errors.Count; e++) library.ReportError(errors[e]);
                     continue;
                 }
+
+                story.Source = source;
 
                 if (cards != null)
                 {
@@ -139,6 +160,22 @@ namespace Snowrail.Events
             library._stories.Sort((a, b) => string.CompareOrdinal(a.StoryId, b.StoryId));
 
             return library;
+        }
+
+        /// <summary>
+        /// 內容看起來像不像 JSON（跳過 BOM 與前置空白後，第一個字元是 `{` 或 `[`）。
+        /// 用來把 Resources 目錄裡順手放的說明文件（.md／.txt）排除在劇情載入之外。
+        /// </summary>
+        static bool LooksLikeJson(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+
+            int i = 0;
+            if (text[0] == '\uFEFF') i = 1;
+            while (i < text.Length && char.IsWhiteSpace(text[i])) i++;
+
+            if (i >= text.Length) return false;
+            return text[i] == '{' || text[i] == '[';
         }
     }
 }

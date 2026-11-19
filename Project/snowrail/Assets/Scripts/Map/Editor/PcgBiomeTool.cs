@@ -12,8 +12,8 @@ namespace Snowrail.Map.EditorTools
     public static class PcgBiomeTool
     {
         private const string SettingsDir = "Assets/Settings";
-        private const string BiomePath = "Assets/Settings/PcgBiome.asset";
-        private const string SettingsPath = "Assets/Settings/PcgSettings.asset";
+        private const string BiomePath = "Assets/Settings/PcgSettings/PcgBiome.asset";
+        private const string SettingsPath = "Assets/Settings/PcgSettings/PcgSettings.asset";
 
         [MenuItem("Tools/Snowrail/地图 PCG/群落：新建或定位 PcgBiome.asset", false, 61)]
         public static void CreateOrSelect()
@@ -68,8 +68,10 @@ namespace Snowrail.Map.EditorTools
             }
 
             bool keepApply = current.applyOnLoad;
+            string keepName = current.name;
             PcgBiomeSettings fresh = PcgBiomeSettings.CreateDefault();
             EditorUtility.CopySerialized(fresh, current);
+            current.name = keepName;   // CopySerialized 会连 m_Name 一起覆盖成空
             current.applyOnLoad = keepApply;
             UnityEngine.Object.DestroyImmediate(fresh);
             EditorUtility.SetDirty(current);

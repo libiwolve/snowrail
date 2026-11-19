@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Snowrail.Map.PCG
 {
@@ -112,6 +112,12 @@ namespace Snowrail.Map.PCG
         [Tooltip("这条群落的格子上要不要冒热气（0 = 不冒）。填 1 = 每格一股气柱；" +
                  "实际冒不冒还乘 PcgSettings.steamChance 的概率。只有地热温泉该填 1")]
         public int steamPerCell = 0;
+
+        [Tooltip("地热强度下限 0~1（0 = 不看地热）。温泉填 0.55 —— 泉不是温度积出来的，是地热 + 有水")]
+        public float minGeo = 0f;
+
+        [Tooltip("到水面最大格数（99 = 不限）。温泉填 2 —— 「有热又刚好有水」，这是因果链的后半截")]
+        public int maxWaterDist = 99;
     }
 
     /// <summary>
@@ -177,10 +183,12 @@ namespace Snowrail.Map.PCG
                 {
                     name = "地热温泉", priority = 100,
                     terrainMask = new[] { 0, 1, 2, 3 },
-                    temperature = new Vector2(4f, 60f), moisture = new Vector2(0f, 1f),
+                    // 温度不再是门槛：只要地热够强、离水够近，冷的地方一样能冒泉
+                    temperature = new Vector2(-60f, 60f), moisture = new Vector2(0f, 1f),
                     altitude = new Vector2(0f, 1f), maxSlope = 1.20f,
+                    minGeo = 0.55f, maxWaterDist = 2,
                     groundColor = new Color(0.360f, 0.500f, 0.450f, 1f), groundMix = 1f,
-                    treeDensity = 0.60f, treeHeight = 0.90f, treeCrown = 1.05f,
+                    treeDensity = 0f, treeHeight = 0.90f, treeCrown = 1.05f,
                     snowCover = 0f,   // 地热是烫的：一格雪都不该有，否则用户只能看到"被雪盖住的温泉"
                     steamPerCell = 1, // 往上冒白汽 —— 光靠地面色认不出来（2026-10-30 用户：「以为是普通水潭」）
                 },
@@ -196,17 +204,17 @@ namespace Snowrail.Map.PCG
                     treeDensity = 0.02f, treeHeight = 1f, treeCrown = 1f,
                 },
                 // ---------- 3 碎石坡：★只吃陡壁 ----------
-                //   64×64 图：山格 p75 = 2.11，所以填 2.00（缓坡 0.5~1.0 全被挡掉）。
-                //   ★ 2026-10-30 换 128×128 后地形整体变缓（同样的 RELIEF=24 摊到两倍水平距离上，
-                //     坡度约减半：山格 p50 1.83→0.77、p95 1.38），minSlope 2.00 会命中 0 格。
-                //     改成 1.00（≈ 128 图山格 p90）⇒ 125 格 / 0.9%。退回 64×64 时要填回 2.00。
+                //   ★ 2026-11-05 换 256×64（RELIEF 24→55）后坡度回到 64×64 图那个量级
+                //     （全图 rough p50 0.88 / p75 1.54 / p90 2.49），minSlope 1.00 会命中
+                //     2157 格（14%）—— 到处都是碎石坡。改回 2.00（≈ p75~p80），
+                //     只吃真正的陡壁。**这张图的坡度是配 RELIEF 55 的，改 RELIEF 要一起改这里。**
                 //   优先级压在雪脊之上：陡壁露岩是这个画风里最重要的结构，不能被雪脊先吃掉
                 new BiomeRule
                 {
                     name = "碎石坡", priority = 85,
                     terrainMask = new[] { 0, 1, 2 },
                     temperature = new Vector2(-60f, -4f), moisture = new Vector2(0f, 0.55f),
-                    altitude = new Vector2(0.25f, 1f), minSlope = 1.00f,
+                    altitude = new Vector2(0.25f, 1f), minSlope = 2.00f,
                     groundColor = new Color(0.659f, 0.682f, 0.698f, 1f), groundMix = 1f,
                     treeDensity = 0.20f, treeHeight = 0.85f, treeCrown = 1f,
                     snowCover = 0.45f,   // 碎石坡本来就该露岩：少盖一半雪

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f1a6c2e8b4d47a09c5e1f7b2d8a4c60, type: 3}
+  m_Name: ResCoal
+  m_EditorClassIdentifier: 
+  id: coal
+  displayName: "\u7164"
+  color: {r: 0.145, g: 0.137, b: 0.133, a: 1}
+  description: "\u53E4\u4EE3\u68EE\u6797\u88AB\u57CB\u5728\u5730\u4E0B\u3001\u53C8\u78B0\u4E0A\u5730\u8D28\u6D3B\u52A8\u624D\u80FD\u6210\u7164\u3002\u6240\u4EE5\u5B83\u603B\u5728\u6797\u5B50\u9644\u8FD1\u3001\u5730\u70ED\u5F3A\u7684\u5730\u65B9\u5192\u5934\u3002\u8981\u5E26\u9550\u624D\u6316\u5F97\u52A8\uFF0C\u6BD4\u6CE5\u70AD\u8010\u70E7\u5F97\u591A\u3002"
+  category: 1
+  stackLimit: 20
+  terrainAllow:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  biomeNames: []
+  minGeo: 0.45
+  maxForestDist: 5
+  requireForestCore: 0
+  requireBank: 0
+  minHeight: 0
+  maxHeight: 1
+  minSlope: 0.0
+  maxSlope: 3
+  maxCells: 0
+  chance: 0.22
+  maxAmount: 3
+  biomeAllow: []

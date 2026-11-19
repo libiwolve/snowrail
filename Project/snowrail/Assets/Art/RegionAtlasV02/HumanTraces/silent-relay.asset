@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: silent-relay
+  m_EditorClassIdentifier: 
+  id: silent-relay
+  displayName: "\u5931\u8054\u7684\u4E2D\u7EE7\u7AD9"
+  scenario: "\u65E7\u805A\u843D\u9644\u8FD1\u7684\u9AD8\u5730\u66FE\u627F\u62C5\u901A\u8BAF\uFF0C\u5929\u7EBF\u6298\u65AD\uFF0C\u7535\u6C60\u67DC\u7A7A\u4E86\u3002"
+  explorationHooks:
+  - frequency-note
+  - last-transmission
+  condition: 4
+  minimumForest: 0.2
+  priority: 3
+  useRemainingSpace: 0
+  variants:
+  - {fileID: 4093452258826552512, guid: 1b1d823db4b653440bb2b4675a585219, type: 3}
+  - {fileID: 1975416963194269421, guid: 19312be18269cd7489821c60039e3abf, type: 3}
+  radius: 4.2
+  railDistance: {x: 8, y: 150}
+  settlementDistance: {x: 27, y: 160}
+  maximumSlope: 0.65
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 18
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 0.9
+  minimumRiverRadius: 2

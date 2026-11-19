@@ -1,0 +1,181 @@
+{
+  "storyId": "EVS-loggingrelic",
+  "displayName": "林缘运材遗址",
+  "entryModuleId": "NOD-loggingrelic-find",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {},
+  "modules": [
+    {
+      "id": "NOD-loggingrelic-find",
+      "kind": "node",
+      "label": "林缘运材遗址",
+      "card": "EVT-loggingrelic",
+      "exits": [
+        {
+          "to": "DMD-loggingrelic-haul"
+        }
+      ]
+    },
+    {
+      "id": "DMD-loggingrelic-haul",
+      "kind": "demand",
+      "label": "先动哪里",
+      "tempCards": [
+        "ACT-check",
+        "ACT-pry",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-pry",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "工具卡",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-loggingrelic-sled",
+          "label": "检查绞盘",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-loggingrelic-salvage",
+          "label": "撬下钢索 + 工具包",
+          "when": "slot0 == \"ACT-pry\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-loggingrelic-salvage",
+          "label": "硬撬 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-loggingrelic-splinter",
+          "label": "硬撬 · 抽手",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-loggingrelic-sled",
+      "kind": "node",
+      "label": "橇上的货斗",
+      "card": "EVT-loggingrelic-sled",
+      "exits": [
+        {
+          "to": "STL-loggingrelic-salvage"
+        }
+      ]
+    },
+    {
+      "id": "STL-loggingrelic-salvage",
+      "kind": "settlement",
+      "label": "橇上的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-cloth",
+            "ITM-firewood"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-loggingrelic-splinter",
+      "kind": "settlement",
+      "label": "钢索抽手",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

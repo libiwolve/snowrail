@@ -70,7 +70,7 @@ namespace Snowrail.Events.EditorTools
                     };
 
                     int exits = module.Exits != null ? module.Exits.Count : 0;
-                    lines.Add($"    #{module.Id} [{module.Kind}] {module.DisplayName}  {extra}  exits={exits}");
+                    lines.Add($"    {module.Id} [{module.Kind}] {module.DisplayName}  {extra}  exits={exits}");
                 }
 
                 // 每份剧情打成一条，避免刷屏
@@ -80,7 +80,7 @@ namespace Snowrail.Events.EditorTools
             if (library.Count == 0)
             {
                 Debug.LogWarning($"[StoryLibrary] Resources/{StoryLibrary.DefaultResourceFolder} 下没有任何可用剧情。" +
-                                 "放一个 example_boar.json 那样的文件进去再试。");
+                                 "把 EVS-*.json 放进那个文件夹再试。");
             }
         }
 

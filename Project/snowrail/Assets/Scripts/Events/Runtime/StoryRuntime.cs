@@ -21,7 +21,7 @@ namespace Snowrail.Events
     public sealed class StoryStep
     {
         /// <summary>停在哪个模块（<see cref="EventModule.Id"/>）。</summary>
-        public int ModuleId;
+public string ModuleId;
 
         /// <summary>模块类型（回退/重绘时不用再查剧情）。</summary>
         public ModuleKind Kind;
@@ -54,6 +54,17 @@ namespace Snowrail.Events
         public readonly string StoryId;
         public readonly EventStory Story;
         public readonly string SourceNodeId;
+
+        // ── 沙盘地点绑定（只读；探险事件保持空）────────────────────────
+        public bool HasEventPlace;
+        public string EventWorldId;
+        public string EventPlaceId;
+        public string EventSourceKind;
+        public string EventSourceKey;
+        public string EventKnowledge;
+        public float EventPlaceX;
+        public float EventPlaceY;
+        public float EventPlaceZ;
 
         // ── 生命周期（旧的 EventRuntime 也带着这几项）────────────────────
         //  Published  = 排队等玩家处理（★ 只有这一阶段累计无操作时间）
@@ -113,8 +124,8 @@ namespace Snowrail.Events
         /// <summary>当前位置（没开始为 null）。</summary>
         public StoryStep Current => _steps.Count > 0 ? _steps[_steps.Count - 1] : null;
 
-        /// <summary>当前模块 id；没开始返回 0。</summary>
-        public int CurrentModuleId => Current != null ? Current.ModuleId : 0;
+        /// <summary>当前模块 id；没开始返回 null。</summary>
+        public string CurrentModuleId => Current != null ? Current.ModuleId : null;
 
         /// <summary>当前模块；找不到返回 null。</summary>
         public EventModule CurrentModule => Current != null ? Story.FindModule(CurrentModuleId) : null;
@@ -148,10 +159,25 @@ namespace Snowrail.Events
             StoryVars.LoadFrom(story.Vars);
         }
 
+        /// <summary>发布时写入沙盘地点；只读，不随模块推进变化。</summary>
+        public void SetEventPlace(string worldId, string placeId, string sourceKind,
+                                  string sourceKey, string knowledge, float x, float y, float z)
+        {
+            HasEventPlace = true;
+            EventWorldId = worldId;
+            EventPlaceId = placeId;
+            EventSourceKind = sourceKind;
+            EventSourceKey = sourceKey;
+            EventKnowledge = knowledge;
+            EventPlaceX = x;
+            EventPlaceY = y;
+            EventPlaceZ = z;
+        }
+
         // ── 移动位置（只给 StoryEngine 调）──────────────────────────────
 
         /// <summary>进入一个模块：重建寄存器、清回应锁、推进一步。返回 false = 模块不存在。</summary>
-        public bool EnterModule(int moduleId, float hourOfDay)
+        public bool EnterModule(string moduleId, float hourOfDay)
         {
             EventModule module = Story.FindModule(moduleId);
             if (module == null) return false;

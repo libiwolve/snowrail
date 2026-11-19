@@ -368,11 +368,9 @@ namespace Snowrail.UI
                     : card.Description;
             }
 
-            if (_icon != null)
-            {
-                _icon.sprite = card.Icon;
-                _icon.enabled = card.Icon != null;
-            }
+            // ★ CardData.Icon 已随 3D 化删除（见 UI/Plan/2026-11-06-手牌3D化设计.md）：
+            //   这个沙盒弹窗本来也没配过图标，保持隐藏即可。
+            if (_icon != null) _icon.enabled = false;
 
             if (_hint != null) _hint.text = _clickToDismiss ? "点击卡牌继续" : string.Empty;
         }

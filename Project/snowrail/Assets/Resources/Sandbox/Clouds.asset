@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f266e52758dfc146a9b7ba15db583ce, type: 3}
+  m_Name: Clouds
+  m_EditorClassIdentifier:
+  prefabs:
+  - {fileID: 5811712503264569142, guid: f4b60d12770710f4781668a8a541b790, type: 3}
+  - {fileID: 241552901696172162, guid: edf7786a9f7451b49bedce7988cb46d4, type: 3}
+  spacing: 32
+  height: 30
+  gridRadius: 4
+  wind: {x: 0.18, y: 0.06}
+  mapOpacity: 0.58
+  coverage:
+  - 0.38
+  - 0.62
+  - 0.85
+  - 0.96
+  - 0.8
+  - 0.7
+  - 0.22
+  - 0.3
+  altitudeFollowSeconds: 4
+  paperOpacity: 0.34
+  paperTint: {r: 0.52, g: 0.49, b: 0.45, a: 1}
+
+  distanceFadeStart: 35
+  groundShadowOpacity: 0.16

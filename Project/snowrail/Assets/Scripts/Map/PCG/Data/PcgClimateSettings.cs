@@ -2,20 +2,6 @@ using UnityEngine;
 
 namespace Snowrail.Map.PCG
 {
-    /// <summary>一处地热（让附近的湖/河留敞水）。位置与半径都是「归一化」的：0~1 相对地图左下角。</summary>
-    [System.Serializable]
-    public sealed class IceHotSpot
-    {
-        [Tooltip("归一化位置（0~1，相对地图左下角）。0.22/0.30 = 偏左偏下")]
-        public Vector2 position = new Vector2(0.5f, 0.5f);
-
-        [Tooltip("这里比周围暖多少度（℃）。大到 10 以上就能让湖心不冻")]
-        public float warmDegrees = 12f;
-
-        [Tooltip("影响半径（归一化）。0.20 ≈ 图宽的 1/5；写 4.0 会让全图都吃满加成")]
-        public float radius = 0.20f;
-    }
-
     /// <summary>
     /// 气候与冰的全部旋钮。以前这些数写死在 Python 脚本里（改一次要重跑生成链路），
     /// 现在搬到这里，在 Inspector 里改完点「清除地图 → 生成地图」就生效。
@@ -32,8 +18,10 @@ namespace Snowrail.Map.PCG
         public bool applyOnLoad = true;
 
         [Header("温度场（℃）")]
-        [Tooltip("谷底基准温度。想整体更冷就往负数调（例如 -2）")]
-        public float valleyTemp = 4f;
+        [Tooltip("谷底基准温度。★ 2026-11-05 从 4 改到 0：地图换成 304×216 后低地（hn≈0）占了近一半，" +
+                 "4℃ 会让整片平原都过「地热温泉」规则的 4℃ 门槛（实测吃掉 3978 格），" +
+                 "同时森林格温度全部升过 -5.3℃ 导致四档林只剩阔叶。0℃ 后温泉只剩三个热点附近。")]
+        public float valleyTemp = 0f;
 
         [Tooltip("每升高一整段高度（从最低到最高）降温多少度。30 ⇒ 山顶比谷底冷 30℃")]
         public float lapseRate = 30f;
@@ -101,8 +89,8 @@ namespace Snowrail.Map.PCG
         public float flatWetBonus = 0.12f;
 
         [Header("地热")]
-        [Tooltip("在这里加几处地热，让个别湖/河留敞水。留空 = 没有地热")]
-        public IceHotSpot[] hotSpots = new IceHotSpot[0];
+        [Tooltip("地热每 1.0 强度升多少度（℃）。温泉格 geo≈0.55~0.9 ⇒ 升 7~13 度，这才是「有温泉所以那里暖」的因果")]
+        public float geoTemp = 14f;
 
         /// <summary>把温度换成冷度 0~1（越高越冷）。</summary>
         public float ColdOf(float temperature)
@@ -124,12 +112,6 @@ namespace Snowrail.Map.PCG
         public static PcgClimateSettings CreateDefault()
         {
             var s = CreateInstance<PcgClimateSettings>();
-            s.hotSpots = new[]
-            {
-                new IceHotSpot { position = new Vector2(0.22f, 0.30f), warmDegrees = 12f, radius = 0.20f },
-                new IceHotSpot { position = new Vector2(0.72f, 0.62f), warmDegrees = 13f, radius = 0.17f },
-                new IceHotSpot { position = new Vector2(0.45f, 0.85f), warmDegrees = 11f, radius = 0.15f },
-            };
             return s;
         }
     }

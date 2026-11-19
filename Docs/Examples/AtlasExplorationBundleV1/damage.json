@@ -1,0 +1,285 @@
+{
+    "format": "snowrail.atlas-exploration-bundle",
+    "schemaVersion": 1,
+    "worldId": "atlas-v6-8BC2EFE48BFD",
+    "areaId": "atlas-v6-8BC2EFE48BFD:48030:hex-radius-0",
+    "context": {
+        "format": "snowrail.exploration-context",
+        "schemaVersion": 1,
+        "area": {
+            "schemaVersion": 2,
+            "radiationRevision": "atlas-v6-8BC2EFE48BFD/fallout-v1",
+            "radiationScope": "static-local-fallout-and-water",
+            "areaId": "atlas-v6-8BC2EFE48BFD:48030:hex-radius-0",
+            "terrainRevision": "atlas-v6-8BC2EFE48BFD",
+            "surfaceRevision": "atlas-v6-8BC2EFE48BFD/surface-v1",
+            "placeRevision": "atlas-v6-8BC2EFE48BFD/sites-v2",
+            "routeRevision": "atlas-v6-8BC2EFE48BFD/rails-v1",
+            "stopRevision": "unavailable",
+            "geographySeed": 840263583,
+            "centerCell": 48030,
+            "radiusCells": 0,
+            "missingCellCount": 0,
+            "cellWidth": 1.7320507764816285,
+            "requestedWorld": {
+                "x": 385.6326904296875,
+                "y": 5.595224857330322,
+                "z": 124.06456756591797
+            },
+            "groundWorld": {
+                "x": 385.6326904296875,
+                "y": 0.9935235977172852,
+                "z": 124.06456756591797
+            },
+            "mapOriginWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapRightWorld": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapForwardWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.0
+            },
+            "rejection": "Occupied, AboveOrBelowGround",
+            "cells": [
+                {
+                    "cellId": 48030,
+                    "q": 181,
+                    "r": 83,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 385.38128662109377,
+                        "y": 0.9935235977172852,
+                        "z": 124.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-8BC2EFE48BFD/route-damage-leg-0-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5431866645812988,
+                    "neighbours": [
+                        48031,
+                        47455,
+                        47454,
+                        48029,
+                        48606,
+                        48607
+                    ],
+                    "resources": []
+                }
+            ],
+            "places": [
+                {
+                    "placeId": "atlas-v6-8BC2EFE48BFD/route-damage-leg-0-1",
+                    "kind": "rail-damage",
+                    "scale": "Micro",
+                    "designStatus": "AuthoredDamageAtExistingRailClosure",
+                    "proposedLivelihood": "",
+                    "centerCell": 48030,
+                    "mapLocalCenter": {
+                        "x": 385.6326904296875,
+                        "y": 5.595224857330322,
+                        "z": 124.06456756591797
+                    },
+                    "routeConnected": true,
+                    "footprintCellsInArea": [
+                        48030
+                    ],
+                    "associatedCellsInArea": [
+                        48030
+                    ]
+                }
+            ],
+            "unsupported": [
+                "waterContamination",
+                "resourceDepletion",
+                "settlementSupplyAvailability",
+                "footpathReachability",
+                "railOperations",
+                "iceLoadBearing",
+                "resourceYield",
+                "dynamicRadiationTransport",
+                "radiationDose",
+                "waterAndSupplyRequireAtlasFalloutContext"
+            ]
+        },
+        "paperOrigin": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "mapLocalForward": {
+            "x": 0.0,
+            "y": 1.0
+        },
+        "paperUnitsPerMapUnit": 1.0,
+        "contentRevision": "bundle-example-v1",
+        "visitSeed": 0
+    },
+    "forest": {
+        "format": "snowrail.forest-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:48030:hex-radius-0",
+        "cells": [
+            {
+                "cellId": 48030,
+                "naturalForestWeight": 0.5431866645812988,
+                "patchMultiplier": 1.5870345830917359,
+                "sandboxTree": false
+            }
+        ]
+    },
+    "fallout": {
+        "format": "snowrail.fallout-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:48030:hex-radius-0",
+        "status": "StaticLocalFalloutAndWater",
+        "cells": [
+            {
+                "cellId": 48030,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            }
+        ],
+        "supplyClosures": [],
+        "unsupported": [
+            "dynamicWeatherTransport",
+            "dose",
+            "decay",
+            "purification",
+            "alternativeSupply",
+            "resourceYield",
+            "npcOccupancy"
+        ]
+    },
+    "traces": {
+        "format": "snowrail.trace-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:48030:hex-radius-0",
+        "status": "AuthoredScenarioFromTerrainConditions",
+        "unsupported": [
+            "loot",
+            "enemies",
+            "survivors",
+            "quests",
+            "historicalSimulation",
+            "radiation"
+        ],
+        "traces": []
+    },
+    "routeDamage": {
+        "format": "snowrail.route-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-8BC2EFE48BFD",
+        "areaId": "atlas-v6-8BC2EFE48BFD:48030:hex-radius-0",
+        "status": "AuthoredDamageAtExistingRailClosure",
+        "unsupported": [
+            "repairGameplay",
+            "radiationSimulation",
+            "loot",
+            "damagePhysics"
+        ],
+        "damage": [
+            {
+                "id": "route-damage-leg-0-1",
+                "relatedImpactId": "",
+                "kind": 0,
+                "legIndex": 0,
+                "choice": 1,
+                "regionIndex": 1,
+                "natureCell": 3079,
+                "centerCell": 48030,
+                "position": {
+                    "x": 385.6326904296875,
+                    "y": 5.595224857330322,
+                    "z": 124.06456756591797
+                },
+                "stopPosition": {
+                    "x": 378.1645812988281,
+                    "y": 6.950386047363281,
+                    "z": 136.99972534179688
+                },
+                "yaw": 150.000244140625,
+                "radius": 7.0,
+                "footprint": [
+                    45724,
+                    45725,
+                    45726,
+                    45727,
+                    45728,
+                    46300,
+                    46301,
+                    46302,
+                    46303,
+                    46304,
+                    46305,
+                    46875,
+                    46876,
+                    46877,
+                    46878,
+                    46879,
+                    46880,
+                    46881,
+                    47451,
+                    47452,
+                    47453,
+                    47454,
+                    47455,
+                    47456,
+                    47457,
+                    47458,
+                    48027,
+                    48028,
+                    48029,
+                    48030,
+                    48031,
+                    48032,
+                    48033,
+                    48034,
+                    48603,
+                    48604,
+                    48605,
+                    48606,
+                    48607,
+                    48608,
+                    48609,
+                    48610,
+                    49179,
+                    49180,
+                    49181,
+                    49182,
+                    49183,
+                    49184,
+                    49185,
+                    49756,
+                    49757,
+                    49758,
+                    49759,
+                    49760,
+                    49761,
+                    50333,
+                    50334,
+                    50335
+                ]
+            }
+        ]
+    }
+}

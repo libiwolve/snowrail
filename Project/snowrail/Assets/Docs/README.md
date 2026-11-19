@@ -38,6 +38,7 @@
 | 我要… | 看这份 |
 |---|---|
 | **做事件 / 挑牌** | `设计-事件抽取机制-2026-11-02.md`（机制与数据结构）＋ `交接-地图地形-2026-10-31.md`（每个群落适合什么事件） |
+| **写事件 JSON** | `Assets/Resources/EventData/README.md`（格式、effect、条件表达式、自检流程） |
 | **用地图接口查格子** | `交接-地图地形-2026-10-31.md` §数据在哪；接口签名看 `Core/Interfaces/IGameSystems.cs` 的 `IMapSystem` |
 | **加一种人工地形**（矿洞/遗迹/车站） | `Assets/Scripts/Map/PCG/IMapExtension.cs` 顶部注释（怎么写一个扩展，三分钟） |
 | 改地形 / 群落配色 | `交接-地图地形-2026-10-31.md` |

@@ -28,6 +28,7 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
+using Snowrail.Map.Regions;
 using UnityEngine;
 
 // ★ 过渡期别名：Snowrail.Events 里还有一个旧的 EventNode（.asset 时代），
@@ -56,6 +57,8 @@ namespace Snowrail.Events
 
         /// <summary>剧情 JSON 所在的 Resources 目录。</summary>
         public const string DefaultStoryFolder = StoryLibrary.DefaultResourceFolder;
+        public const string ExplorationStoryFolder = "EventData/Exploration";
+        public const string SandboxStoryFolder = "EventData/Sandbox";
 
         /// <summary>卡牌索引在 Resources 里的路径。</summary>
         public const string DefaultCardCatalogPath = CardCatalog.DefaultResourcePath;
@@ -79,6 +82,7 @@ namespace Snowrail.Events
         private EventDeckConfig _deck;
         private CardCatalog _cards;
         private StoryLibrary _library;
+        private AtlasEventRules _sandboxRules;
         private StoryEngine _engine;
 
         private readonly List<StoryRuntime> _instances = new List<StoryRuntime>();
@@ -90,6 +94,10 @@ namespace Snowrail.Events
         private int _maxConcurrentEvents = DefaultMaxConcurrentEvents;
         private float _clock;
         private bool _syncing;
+
+        /// <summary>同一张地图内已经摇出来过的事件 id：再次摇取时排除，避免同一事件重复出现。</summary>
+        private readonly HashSet<string> _drawnStoryIds = new HashSet<string>();
+        private bool _drawnExhaustedLogged;
 
         /// <summary>开链 / 结束的通知，参数是事件实例 id。</summary>
         public event Action<string> ChainStarted;
@@ -148,7 +156,20 @@ namespace Snowrail.Events
             _cards = cards != null ? cards : Resources.Load<CardCatalog>(DefaultCardCatalogPath);
             _clock = Time.realtimeSinceStartup;
             _engine = new StoryEngine();
-            _engine.ConditionEvaluator = EvaluateCondition;   // 出口条件：文本表达式（P1）
+            _engine.ConditionEvaluator = EvaluateCondition;   // 出口条件：文本表达式
+            _engine.Warn = message => Debug.LogWarning(message);
+            _engine.Error = message => Debug.LogError(message);
+            _engine.StateApplier = ApplyToGameState;          // char.* 效果 → GameState
+            _engine.StateCommitted = NotifyCharacterChanged;  // 一个数组写完 → 通知 UI
+            _engine.TimeCommit = minutes =>
+            {
+                var manager = GameManager.Instance;
+                if (manager == null) return false;
+                manager.AdvanceMinutes(minutes);
+                return true;
+            };
+            _warnedNoCharacter = false;
+            _deathPending = false;
 
             if (_cards == null)
             {
@@ -157,7 +178,11 @@ namespace Snowrail.Events
             }
 
             // 载入全部剧情（校验有错的会整份丢弃，问题都记在 library.Errors 里）
-            _library = StoryLibrary.LoadFromResources(DefaultStoryFolder, _cards);
+            _library = StoryLibrary.LoadFromResources(DefaultStoryFolder, _cards, EventStorySource.Common, true);
+            _library.Merge(StoryLibrary.LoadFromResources(
+                ExplorationStoryFolder, _cards, EventStorySource.Exploration, false));
+            _library.Merge(StoryLibrary.LoadFromResources(
+                SandboxStoryFolder, _cards, EventStorySource.Sandbox, false));
 
             for (int i = 0; i < _library.Warnings.Count; i++)
                 Debug.LogWarning("[Events][剧情提示] " + _library.Warnings[i]);
@@ -353,6 +378,23 @@ namespace Snowrail.Events
         /// <param name="timeToLive">无操作存活秒数；&lt;= 0 表示不过期。</param>
         public string Publish(string storyId, string sourceNodeId = null, float timeToLive = DefaultTimeToLiveSeconds)
         {
+            return PublishInternal(storyId, sourceNodeId, timeToLive, null, null);
+        }
+
+        /// <summary>Map discovery is an exact known place, not a weighted roll. Keeps the normal story/UI pipeline.</summary>
+        public string PublishKnownPlace(string worldId, AtlasEventEvidence place, float timeToLive = 0)
+        {
+            if (place == null || string.IsNullOrEmpty(worldId) || string.IsNullOrEmpty(place.placeId) ||
+                !place.placeId.StartsWith(worldId + "/", StringComparison.Ordinal) || place.requiresRevisedStory ||
+                (place.knowledge != "RevealedArea" && place.knowledge != "ConfirmedPlace" && place.knowledge != "KnownRoute")) return null;
+            var story = _library?.FindStory(place.storyId);
+            if (story == null || story.Source != EventStorySource.Sandbox) return null;
+            return PublishInternal(place.storyId, "sandbox-discovery:" + place.placeId, timeToLive, place, worldId);
+        }
+
+        private string PublishInternal(string storyId, string sourceNodeId, float timeToLive,
+                                       AtlasEventEvidence eventPlace, string eventWorldId)
+        {
             SyncClock();
             if (!EnsureReady()) return null;
 
@@ -377,6 +419,19 @@ namespace Snowrail.Events
             }
 
             var runtime = new StoryRuntime(NewInstanceId(), story, sourceNodeId, timeToLive);
+            if (eventPlace != null)
+            {
+                runtime.SetEventPlace(
+                    eventWorldId,
+                    eventPlace.placeId,
+                    eventPlace.sourceKind,
+                    eventPlace.sourceKey,
+                    eventPlace.knowledge,
+                    eventPlace.position.x,
+                    eventPlace.position.y,
+                    eventPlace.position.z);
+            }
+
             if (!_engine.Start(runtime, CurrentHourOfDay(), out string error))
             {
                 Debug.LogWarning($"[Events] 发布被拒绝：{error}");
@@ -390,6 +445,9 @@ namespace Snowrail.Events
                       $"：入口模块 {runtime.CurrentModuleId}，来源 {(string.IsNullOrEmpty(sourceNodeId) ? "-" : sourceNodeId)}，" +
                       (timeToLive > 0f ? $"{timeToLive:0.#}s 内没人接取就自动清理" : "不过期") + "。");
 
+            AutoAdvanceNodes(runtime);
+
+            EnsureTable(runtime);
             ChainStarted?.Invoke(runtime.InstanceId);
             MarkChanged();
             return runtime.InstanceId;
@@ -404,18 +462,181 @@ namespace Snowrail.Events
         {
             SyncClock();
             if (!EnsureReady()) return null;
+            if (!CanRollAnother()) return null;
 
-            int pending = CountPending();
-            if (_maxConcurrentEvents > 0 && pending >= _maxConcurrentEvents)
+            EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
+            if (!stateReady) return null;
+
+            return RollStories(sourceNodeId, snapshot, StoriesFor(false));
+        }
+
+        /// <summary>
+        /// 沙盘抽取：调用方只传当前 journey 和查询半径；资格、权重、发布都在这里完成。
+        /// 旧 RollEvent(string) 完全不动。
+        /// </summary>
+        public string RollEvent(string sourceNodeId, RegionAtlasJourney journey, int radius)
+        {
+            SyncClock();
+            if (!EnsureReady()) return null;
+            if (!CanRollAnother()) return null;
+
+            if (journey == null || journey.world == null || journey.cars == null ||
+                journey.cars.Length == 0 || journey.cars[0] == null)
             {
-                Debug.LogWarning($"[Events] 摇取被拒绝：同时存在的事件已达上限 {_maxConcurrentEvents} 条（当前 {pending} 条）。");
+                Debug.LogWarning("[Events] 沙盘摇取被拒绝：journey/世界/头车不可用。");
+                return null;
+            }
+
+            if (radius < 0 || radius > 32)
+            {
+                Debug.LogWarning($"[Events] 沙盘摇取被拒绝：radius={radius} 超出 0–32。");
                 return null;
             }
 
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) return null;
 
-            EventRollResult roll = EventRoller.Roll(_library.Stories, snapshot, () => UnityEngine.Random.value);
+            AtlasEventRules rules;
+            try
+            {
+                if (_sandboxRules == null) _sandboxRules = AtlasEventRules.Load();
+                rules = _sandboxRules;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Events] 沙盘摇取被拒绝：AtlasEventRules 加载失败 —— {ex.Message}");
+                return null;
+            }
+
+            var sandboxStories = StoriesFor(true);
+            var loadedIds = new HashSet<string>();
+            for (int i = 0; i < sandboxStories.Count; i++)
+                loadedIds.Add(sandboxStories[i].StoryId);
+
+            AtlasEventCandidateSnapshot mapSnapshot;
+            string error;
+            try
+            {
+                if (!AtlasEventCandidates.TryRead(
+                        journey,
+                        radius,
+                        rules,
+                        new HashSet<string>(),
+                        loadedIds,
+                        out mapSnapshot,
+                        out error))
+                {
+                    Debug.LogWarning($"[Events] 沙盘摇取被拒绝：地图候选查询失败 —— {error}");
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Events] 沙盘摇取被拒绝：地图候选查询异常 —— {ex.Message}");
+                return null;
+            }
+
+            var eligibleIds = new HashSet<string>();
+            var statuses = new List<string>();
+            for (int i = 0; i < mapSnapshot.decisions.Length; i++)
+            {
+                AtlasEventDecision decision = mapSnapshot.decisions[i];
+                if (decision == null) continue;
+                if (decision.status == "GeographyEligible") eligibleIds.Add(decision.storyId);
+                else statuses.Add($"{decision.storyId}={decision.status}");
+            }
+
+            var eligibleStories = new List<EventStory>();
+            for (int i = 0; i < sandboxStories.Count; i++)
+            {
+                EventStory story = sandboxStories[i];
+                if (story != null && eligibleIds.Contains(story.StoryId)) eligibleStories.Add(story);
+            }
+
+            if (eligibleStories.Count == 0)
+            {
+                Debug.LogWarning($"[Events] 沙盘摇取被拒绝：没有 GeographyEligible 故事。{string.Join(", ", statuses)}");
+                return null;
+            }
+
+            var evidenceByStory = new Dictionary<string, AtlasEventEvidence>();
+            for (int i = 0; i < mapSnapshot.decisions.Length; i++)
+            {
+                AtlasEventDecision decision = mapSnapshot.decisions[i];
+                if (decision == null || decision.status != "GeographyEligible") continue;
+                if (decision.evidence == null || decision.evidence.Length == 0) continue;
+                evidenceByStory[decision.storyId] = decision.evidence[0];
+            }
+
+            return RollStories(sourceNodeId, snapshot, eligibleStories,
+                story => evidenceByStory.TryGetValue(story.StoryId, out AtlasEventEvidence place) ? place : null,
+                mapSnapshot.worldId);
+        }
+
+        /// <summary>从候选里剔除本图已经摇过的事件；纯函数，便于自检。</summary>
+        public static List<EventStory> ExcludeDrawn(IReadOnlyList<EventStory> stories, ICollection<string> drawn)
+        {
+            var remaining = new List<EventStory>(stories != null ? stories.Count : 0);
+            if (stories == null) return remaining;
+            for (int i = 0; i < stories.Count; i++)
+            {
+                EventStory candidate = stories[i];
+                if (candidate == null || string.IsNullOrEmpty(candidate.StoryId)) continue;
+                if (drawn != null && drawn.Contains(candidate.StoryId)) continue;
+                remaining.Add(candidate);
+            }
+            return remaining;
+        }
+
+        private bool CanRollAnother()
+        {
+            int pending = CountPending();
+            if (_maxConcurrentEvents > 0 && pending >= _maxConcurrentEvents)
+            {
+                Debug.LogWarning($"[Events] 摇取被拒绝：同时存在的事件已达上限 {_maxConcurrentEvents} 条（当前 {pending} 条）。");
+                return false;
+            }
+            return true;
+        }
+
+        private IReadOnlyList<EventStory> StoriesFor(bool sandbox)
+        {
+            EventStorySource specific = sandbox
+                ? EventStorySource.Sandbox
+                : EventStorySource.Exploration;
+            var result = new List<EventStory>();
+            for (int i = 0; i < _library.Stories.Count; i++)
+            {
+                EventStory story = _library.Stories[i];
+                if (story != null && (story.Source == EventStorySource.Common || story.Source == specific))
+                    result.Add(story);
+            }
+            return result;
+        }
+
+        private string RollStories(string sourceNodeId, EventWorldSnapshot snapshot,
+                                   IReadOnlyList<EventStory> stories,
+                                   Func<EventStory, AtlasEventEvidence> placeSelector = null,
+                                   string eventWorldId = null)
+        {
+            // 同一张地图里已经摇出来的事件不再进池；抽完就明确报"已抽完"，不悄悄重复。
+            IReadOnlyList<EventStory> pool = stories;
+            if (stories != null && _drawnStoryIds.Count > 0)
+            {
+                List<EventStory> remaining = ExcludeDrawn(stories, _drawnStoryIds);
+                if (remaining.Count == 0)
+                {
+                    if (!_drawnExhaustedLogged)
+                    {
+                        _drawnExhaustedLogged = true;
+                        Debug.Log($"[Events] 本图可摇事件已抽完（{_drawnStoryIds.Count} 条），不再重复抽取。");
+                    }
+                    return null;
+                }
+                pool = remaining;
+            }
+
+            EventRollResult roll = EventRoller.Roll(pool, snapshot, () => UnityEngine.Random.value);
 
             if (!roll.HasHit)
             {
@@ -423,11 +644,20 @@ namespace Snowrail.Events
                 return null;
             }
 
+            AtlasEventEvidence place = placeSelector != null ? placeSelector(roll.Story) : null;
+            if (placeSelector != null && place == null)
+            {
+                Debug.LogWarning($"[Events] 摇取失败：选中「{roll.Story.StoryId}」但没有可绑定的地点 evidence。");
+                return null;
+            }
+
             Debug.Log($"[Events] 摇取：{snapshot} → 候选 {roll.IncludedCount}/{roll.Candidates.Count}，" +
                       $"总权重 {roll.TotalWeight:0.##}，选中「{roll.Story.DisplayNameOrId}」" +
                       $"（w={HitWeight(roll):0.##} = {EventWeightCalculator.Describe(roll.Story.RollingWeight, snapshot)}）");
 
-            return Publish(roll.Story.StoryId, sourceNodeId);
+            string published = PublishInternal(roll.Story.StoryId, sourceNodeId, DefaultTimeToLiveSeconds, place, eventWorldId);
+            if (!string.IsNullOrEmpty(published)) _drawnStoryIds.Add(roll.Story.StoryId);
+            return published;
         }
 
         /// <summary>只算不发：给调试菜单 / 事件预览用。</summary>
@@ -441,7 +671,7 @@ namespace Snowrail.Events
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) { failed.Reason = "取不到世界状态（GameState 缺失）。"; return failed; }
 
-            return EventRoller.Roll(_library.Stories, snapshot, () => UnityEngine.Random.value);
+            return EventRoller.Roll(StoriesFor(false), snapshot, () => UnityEngine.Random.value);
         }
 
         private static float HitWeight(EventRollResult roll)
@@ -549,7 +779,7 @@ namespace Snowrail.Events
                 return false;
             }
 
-            // 引擎接受了才真出牌（顺序反过来的话，校验没过时玩家的牌已经被横置了）
+            // 引擎接受了才真出牌（顺序反过来的话，校验没过时玩家的牌已经被动了）
             if (playedCards != null && playedCards.Count > 0) PlayResponseCards(playedCards);
 
             StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
@@ -562,6 +792,8 @@ namespace Snowrail.Events
                     Debug.Log($"[Events] 事件 {instanceId} 走到模块 {runtime.CurrentModuleId}" +
                               $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）" +
                               $"：{runtime.Describe()}");
+                    // 落到 Node 就继续自动走（Node 不需要玩家操作）
+                    AutoAdvanceNodes(runtime);
                     break;
 
                 case StoryAdvanceResult.Finished:
@@ -578,6 +810,7 @@ namespace Snowrail.Events
                     break;
             }
 
+            EnsureTable(runtime);
             MarkChanged();
             return true;
         }
@@ -609,7 +842,11 @@ namespace Snowrail.Events
                 return false;
             }
 
-            GrantCards(cardIds);
+            GrantCards(runtime, cardIds);
+
+            // ★ 没被选走的候选留在桌上。必须在 Advance 之前：一推进 CurrentModule 就换人，
+            //   读不到 Settlement.Offers；而 EnsureTable 紧接着会用 Offers.Clear()。
+            KeepLeftovers(runtime);
 
             // A3：结算完继续走出口；只有没有出口才收尾
             StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
@@ -620,6 +857,8 @@ namespace Snowrail.Events
                     SyncTemporaryActions();
                     Debug.Log($"[Events] 结算完成（{instanceId}），走到模块 {runtime.CurrentModuleId}" +
                               $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）：{runtime.Describe()}");
+                    // 结算后的模块也可能是 Node ⇒ 继续自动走
+                    AutoAdvanceNodes(runtime);
                     break;
 
                 case StoryAdvanceResult.Finished:
@@ -636,12 +875,63 @@ namespace Snowrail.Events
                     break;
             }
 
+            EnsureTable(runtime);
             MarkChanged();
             return true;
         }
 
-        /// <summary>把选中的牌造成实物塞进手牌（找不到图纸 ⇒ 报错跳过，绝不静默）。</summary>
-        private void GrantCards(IReadOnlyList<string> cardIds)
+        /// <summary>
+        /// 结算完：**没被选走的候选留在桌上**（`Zone → Table`），按步存进 <see cref="TableCards.Settled"/>。
+        /// ★ 靠“Zone 还是不是 Pickable”分出没选的 —— <see cref="GrantCards"/> 已经把选中的挪成 `Hand` 了。
+        /// </summary>
+        private void KeepLeftovers(StoryRuntime runtime)
+        {
+            if (runtime == null) return;
+
+            TableCards table = GetTableCards(runtime.InstanceId);
+            if (table == null || table.Offers.Count == 0) return;
+
+            int stepIndex = runtime.Steps != null ? runtime.Steps.Count - 1 : -1;
+            if (stepIndex < 0) return;
+
+            var settlement = runtime.CurrentModule as Settlement;
+            var hand = Services.Hand;
+            List<TableCards.OfferRecord> kept = null;
+
+            for (int i = 0; i < table.Offers.Count; i++)
+            {
+                CardInstance card = table.Offers[i];
+                if (card == null || card.Zone != CardZone.Pickable) continue;
+
+                int source = i < table.OfferSources.Count ? table.OfferSources[i] : 0;
+                SettlementKind kind = SettlementKind.Reward;
+                if (settlement != null && settlement.Offers != null &&
+                    source >= 0 && source < settlement.Offers.Count && settlement.Offers[source] != null)
+                {
+                    kind = settlement.Offers[source].Kind;
+                }
+
+                if (hand != null) hand.MoveToZone(card, CardZone.Table);
+                else card.Zone = CardZone.Table;
+
+                if (kept == null) kept = new List<TableCards.OfferRecord>();
+                kept.Add(new TableCards.OfferRecord { Kind = kind, OfferIndex = source, Card = card });
+
+                // ★ 顺手从候选里摘掉（null 占位，保住下标对齐）。
+                //   万一 Advance 没走成、模块没换，EnsureTable 会提前 return **不清** Offers，
+                //   不摘的话这几张会又被当候选画一遍。
+                table.Offers[i] = null;
+            }
+
+            if (kept != null) table.Settled[stepIndex] = kept;
+        }
+
+        /// <summary>
+        /// 把选中的牌收进手牌。
+        /// ★ 优先把**桌面上那张实物**挪进 `Hand`（同图纸两张也能分清、带上它自己的运行时状态）；
+        ///   桌面上找不到（比如 Debug 菜单直接给 id）才退回按图纸造一张。
+        /// </summary>
+        private void GrantCards(StoryRuntime runtime, IReadOnlyList<string> cardIds)
         {
             if (cardIds == null || cardIds.Count == 0) return;
 
@@ -652,9 +942,20 @@ namespace Snowrail.Events
                 return;
             }
 
+            TableCards table = runtime != null ? GetTableCards(runtime.InstanceId) : null;
+
             for (int i = 0; i < cardIds.Count; i++)
             {
                 string id = cardIds[i];
+
+                CardInstance onTable = FindPickable(table, id);
+                if (onTable != null)
+                {
+                    if (!hand.MoveToZone(onTable, CardZone.Hand))
+                        Debug.LogWarning($"[Events] 结算的《{id}》收不进手牌，先留在牌桌上。");
+                    continue;
+                }
+
                 CardData data = LookupCard(id);
                 if (data == null)
                 {
@@ -663,6 +964,22 @@ namespace Snowrail.Events
                 }
                 hand.Add(data);
             }
+        }
+
+        /// <summary>
+        /// 桌面候选里找一张同图纸、**还没被拿过**的实物（`Zone == Pickable`）。
+        /// ★ 已拿走的会变成 `Hand`，所以重复 id 也不会取到同一张。
+        /// </summary>
+        private static CardInstance FindPickable(TableCards table, string cardDataId)
+        {
+            if (table == null || string.IsNullOrEmpty(cardDataId)) return null;
+
+            for (int i = 0; i < table.Offers.Count; i++)
+            {
+                CardInstance card = table.Offers[i];
+                if (card != null && card.Zone == CardZone.Pickable && card.Id == cardDataId) return card;
+            }
+            return null;
         }
 
         /// <summary>兼容旧入口：领单栏的一张（= <see cref="Settle"/> 的单张转发）。</summary>
@@ -674,7 +991,15 @@ namespace Snowrail.Events
                 return false;
             }
 
-            return Settle(instanceId, new[] { cardDataId }, out string reason);
+            // 先看桌上有没有这张候选（有就走实物，保证拿到的就是摆着的那张）
+            CardInstance onTable = FindPickable(GetTableCards(instanceId), cardDataId);
+            if (onTable == null)
+            {
+                Debug.LogWarning($"[Events] ClaimReward 被忽略：桌面上没有可领的《{cardDataId}》。");
+                return false;
+            }
+
+            return Settle(instanceId, new[] { onTable.Data != null ? onTable.Data.Id : cardDataId }, out string reason);
         }
 
         /// <summary>结算某条事件（收尾）。</summary>
@@ -747,7 +1072,29 @@ namespace Snowrail.Events
 
         public void OnRegister(GameManager manager) { }
 
-        public void OnSceneChanged(GameSceneId from, GameSceneId to) { }
+        public void OnSceneChanged(GameSceneId from, GameSceneId to)
+        {
+            // 进入一张新地图（探险图 / 沙盘）时清空记录；同一张地图内不再重复摇同一事件。
+            if (to == GameSceneId.Exploration || to == GameSceneId.MainMap)
+                ResetDrawnStoryHistory("进入 " + to);
+        }
+
+        /// <summary>清空"本图已摇过的事件"记录：换图或主动重开时调用。</summary>
+        public void ResetDrawnStoryHistory(string reason = null)
+        {
+            if (_drawnStoryIds.Count == 0)
+            {
+                _drawnExhaustedLogged = false;
+                return;
+            }
+            Debug.Log($"[Events] 清空已摇事件记录（{_drawnStoryIds.Count} 条）" +
+                      (string.IsNullOrEmpty(reason) ? "。" : "：" + reason + "。"));
+            _drawnStoryIds.Clear();
+            _drawnExhaustedLogged = false;
+        }
+
+        /// <summary>当前地图已经摇过的事件数（调试/验收用）。</summary>
+        public int DrawnStoryCount => _drawnStoryIds.Count;
 
         /// <summary>
         /// ★ 开链：来源节点 id + 指定剧情。
@@ -918,6 +1265,57 @@ namespace Snowrail.Events
             return count;
         }
 
+        /// <summary>
+        /// Node 模块只是"看到了什么"，不需要玩家操作 ⇒ 自动锁定并往前走，
+        /// 一直走到需要玩家的模块（Demand / Settlement）或剧情结束。
+        /// ★ 每一轮都重新问 <see cref="StoryRuntime.CurrentModule"/>，所以 Node 连着 Node 也会一路走完。
+        /// </summary>
+        private void AutoAdvanceNodes(StoryRuntime runtime)
+        {
+            // 防御：剧情只有几十个模块，64 步足够；真的绕成环也会在 Advance 的 maxSteps 里先被拦下
+            for (int guard = 0; guard < 64; guard++)
+            {
+                if (runtime == null || runtime.Status != EventStatus.Responding) return;
+
+                EventModule module = runtime.CurrentModule;
+                if (module == null || module.Kind != ModuleKind.Node) return;
+
+                StoryRespondResult outcome = _engine.Respond(runtime, null, LookupCard, out string why);
+                if (outcome != StoryRespondResult.Accepted)
+                {
+                    Debug.LogWarning($"[Events] 自动推进节点失败（{runtime.InstanceId}）：{why}（{outcome}）");
+                    return;
+                }
+
+                StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
+                                                             out ModuleExit taken, out string info);
+                switch (advance)
+                {
+                    case StoryAdvanceResult.Moved:
+                        SyncTemporaryActions();
+                        Debug.Log($"[Events] 事件 {runtime.InstanceId} 自动走过节点 → {runtime.CurrentModuleId}" +
+                                  $"（{(string.IsNullOrEmpty(taken?.Label) ? "无条件" : $"「{taken.Label}」")}）");
+                        EnsureTable(runtime);
+                        continue;
+
+                    case StoryAdvanceResult.Finished:
+                        Resolve(runtime, info ?? "剧情结束");
+                        return;
+
+                    case StoryAdvanceResult.TooDeep:
+                        Debug.LogWarning($"[Events] 事件 {runtime.InstanceId} 步数超限，强制收尾：{info}");
+                        Resolve(runtime, "步数超限");
+                        return;
+
+                    default:
+                        Debug.LogWarning($"[Events] 事件 {runtime.InstanceId} 自动推进中断（{advance}）：{info}");
+                        return;
+                }
+            }
+
+            Debug.LogWarning($"[Events] 事件 {runtime.InstanceId} 连续自动推进超过 64 步，停下来了（剧情可能绕成环）。");
+        }
+
         /// <summary>让某条事件成为焦点（原来那条停靠）。</summary>
         private void Activate(StoryRuntime runtime)
         {
@@ -942,6 +1340,7 @@ namespace Snowrail.Events
             runtime.Status = EventStatus.Published;
             runtime.Touch();   // 回到 Published，无操作计时从头算（不然一停下就被清理）
 
+            ReleasePickable(runtime.InstanceId);
             SyncTemporaryActions();
             Debug.Log($"[Events] 事件 {runtime.InstanceId} 停靠回待处理（焦点让给别人，临时行动牌已收回）。");
         }
@@ -954,6 +1353,8 @@ namespace Snowrail.Events
             runtime.ResolvedSeconds = 0f;
             if (_focusedId == runtime.InstanceId) _focusedId = null;
 
+            // ★ 只收槽位：牌桌上的历史要留着（UI 会"事件结束后不清空牌桌"）
+            ReleasePickable(runtime.InstanceId);
             SyncTemporaryActions();
             Services.UI?.ShowSettlement(runtime.InstanceId);
 
@@ -965,6 +1366,7 @@ namespace Snowrail.Events
         {
             if (runtime == null) return;
 
+            ReleaseTable(runtime);
             _instances.Remove(runtime);
             _byId.Remove(runtime.InstanceId);
         }
@@ -979,7 +1381,192 @@ namespace Snowrail.Events
 
             _byId.Clear();
             _snapshotCache.Clear();
+            _tableCards.Clear();
             _focusedId = null;
+        }
+
+        // =====================================================================
+        //  内部：牌桌（桌上每张牌都是一个 CardInstance，Zone = Pickable / Table）
+        //  设计见 Assets/Scripts/UI/Plan/2026-11-06-牌桌卡牌实例化.md
+        // =====================================================================
+
+        /// <summary>槽位里那张牌 + 它从哪个分区拖出来的（取回时回原分区）。</summary>
+        public struct SlotEntry
+        {
+            public CardInstance Card;
+            public CardZone Origin;
+        }
+
+        /// <summary>
+        /// 一条事件的牌桌。三类牌分开存 —— 渲染时定位方式完全不同，
+        /// 一个扁平 List 定不了位（见设计文档 A3）。
+        /// </summary>
+        public sealed class TableCards
+        {
+            /// <summary>history 下标 → 那一步的节点牌。
+            /// ★ 用下标而不是 List：demand / settlement 步骤不产生节点牌，按顺序取一定错位。</summary>
+            public readonly Dictionary<int, CardInstance> Nodes = new Dictionary<int, CardInstance>();
+
+            /// <summary>槽位号 → 未确认的回应牌。只装**当前模块**的。</summary>
+            public readonly Dictionary<int, SlotEntry> Slots = new Dictionary<int, SlotEntry>();
+
+            /// <summary>当前结算模块的候选牌，先栏后张（= SettlementOffer.Cards 展平）。
+            /// ★ 找不到图纸的候选也要占一个 null 位，否则下标错位。</summary>
+            public readonly List<CardInstance> Offers = new List<CardInstance>();
+
+            /// <summary>与 <see cref="Offers"/> 下标对齐：那张候选来自第几栏（= Settlement.Offers 的下标）。</summary>
+            public readonly List<int> OfferSources = new List<int>();
+
+            /// <summary>结算后留在桌上的一张候选（没被玩家选走的）。</summary>
+            public struct OfferRecord
+            {
+                /// <summary>来自奖励栏还是惩罚栏 —— 决定画在箭头上方还是下方。</summary>
+                public SettlementKind Kind;
+
+                /// <summary>来自第几栏（同栏的两张之间不画栏间隔）。</summary>
+                public int OfferIndex;
+
+                /// <summary>那张牌的实物（`Zone` 已经是 `Table`）。</summary>
+                public CardInstance Card;
+            }
+
+            /// <summary>history 下标 → 这一步结算完留在桌上的候选。
+            /// ★ 和 <see cref="Nodes"/> 一个道理：按步存，不给 List 下标。</summary>
+            public readonly Dictionary<int, List<OfferRecord>> Settled =
+                new Dictionary<int, List<OfferRecord>>();
+
+            /// <summary>上次建桶时的模块 id。变了才重造 Slots / Offers。</summary>
+            public string ModuleId;
+        }
+
+        private readonly Dictionary<string, TableCards> _tableCards = new Dictionary<string, TableCards>();
+
+        /// <summary>读牌桌（没建过返回 null）。</summary>
+        public TableCards GetTableCards(string instanceId)
+        {
+            if (string.IsNullOrEmpty(instanceId)) return null;
+            return _tableCards.TryGetValue(instanceId, out TableCards table) ? table : null;
+        }
+
+        private TableCards TableOf(string instanceId, bool create)
+        {
+            TableCards table = GetTableCards(instanceId);
+            if (table != null || !create) return table;
+
+            table = new TableCards();
+            _tableCards[instanceId] = table;
+            return table;
+        }
+
+        /// <summary>
+        /// 幂等 + 自愈：① 扫 history 补节点牌；② 当前模块变了就重置 Slots / 重造 Offers。
+        /// ★ 在所有会改变状态的地方、<see cref="MarkChanged"/> 之前调一次，
+        ///   不依赖"进入模块"这个时机（AutoAdvanceNodes 一次可能跳好几个 node）。
+        /// </summary>
+        private void EnsureTable(StoryRuntime runtime)
+        {
+            if (runtime == null || runtime.Status == EventStatus.Resolved) return;
+
+            TableCards table = TableOf(runtime.InstanceId, true);
+            if (table == null) return;
+
+            // ① 补节点牌（第 i 步 → Nodes[i]）
+            IReadOnlyList<StoryStep> history = runtime.Steps;
+            if (history != null)
+            {
+                for (int i = 0; i < history.Count; i++)
+                {
+                    if (table.Nodes.ContainsKey(i)) continue;
+                    if (history[i] == null || string.IsNullOrEmpty(history[i].CardId)) continue;
+
+                    CardData data = LookupCard(history[i].CardId);
+                    if (data == null)
+                    {
+                        Debug.LogError($"[Events] 节点牌 {history[i].CardId}（第 {i} 步）在 CardCatalog 里找不到。");
+                        continue;
+                    }
+                    table.Nodes[i] = CardInstance.From(data, CardZone.Table, null);
+                }
+            }
+
+            // ② 模块变了 → 槽位作废、候选重造
+            string moduleId = runtime.CurrentModuleId;
+            if (string.Equals(table.ModuleId, moduleId)) return;
+
+            ReturnSlots(table);
+            table.Offers.Clear();
+            table.OfferSources.Clear();
+            table.ModuleId = moduleId;
+
+            if (runtime.CurrentModule is Settlement settlement) BuildOffers(table, settlement);
+        }
+
+        /// <summary>按 offer 顺序造候选。★ 找不到图纸也占一个 null 位，保证下标与 Cards[] 对齐。</summary>
+        private void BuildOffers(TableCards table, Settlement settlement)
+        {
+            if (settlement == null || settlement.Offers == null) return;
+
+            for (int o = 0; o < settlement.Offers.Count; o++)
+            {
+                SettlementOffer offer = settlement.Offers[o];
+                if (offer == null || offer.Cards == null) continue;
+
+                for (int c = 0; c < offer.Cards.Length; c++)
+                {
+                    table.OfferSources.Add(o);        // ★ 与 Offers 下标对齐：这张来自第几栏
+                    CardData data = LookupCard(offer.Cards[c]);
+                    if (data == null)
+                    {
+                        Debug.LogError($"[Events] 结算候选 {offer.Cards[c]} 在 CardCatalog 里找不到。");
+                        table.Offers.Add(null);
+                        continue;
+                    }
+                    table.Offers.Add(CardInstance.From(data, CardZone.Pickable, null));
+                }
+            }
+        }
+
+        /// <summary>把槽位里的牌放回它们各自的原分区（`Pickable → Origin`）。</summary>
+        private void ReturnSlots(TableCards table)
+        {
+            if (table == null || table.Slots.Count == 0) return;
+
+            var hand = Services.Hand;
+            foreach (KeyValuePair<int, SlotEntry> pair in table.Slots)
+            {
+                CardInstance card = pair.Value.Card;
+                if (card == null) continue;
+
+                if (hand != null) hand.MoveToZone(card, pair.Value.Origin);
+                else card.Zone = pair.Value.Origin;
+            }
+            table.Slots.Clear();
+        }
+
+        /// <summary>
+        /// 收摊：只把槽位里没确认的牌放回原分区，**不动** `Nodes` / `Offers`。
+        /// 关窗、停靠、换事件时调；结算候选跟模块同生命周期，不在这里丢。
+        /// </summary>
+        public void ReleasePickable(string instanceId)
+        {
+            ReturnSlots(GetTableCards(instanceId));
+        }
+
+        /// <summary>
+        /// 整桌摘出注册表：槽位里的牌回原分区。
+        /// ★ **不清 `Nodes` / `Settled`** —— 事件结束后窗口还开着，玩家还要接着读这条链；
+        ///   UI 手里那份引用要能继续画出节点牌和结算留下的牌。
+        ///   这里只把注册表里的条目摘掉，没人再引用它时自然被 GC。
+        /// </summary>
+        private void ReleaseTable(StoryRuntime runtime)
+        {
+            if (runtime == null) return;
+
+            TableCards table = GetTableCards(runtime.InstanceId);
+            if (table == null) return;
+
+            ReturnSlots(table);
+            _tableCards.Remove(runtime.InstanceId);
         }
 
         // =====================================================================
@@ -1036,11 +1623,30 @@ namespace Snowrail.Events
         /// <summary>把玩家拖进来的实物牌分配成"哪个槽位放了哪张图纸"。任一放不下就整体拒绝。</summary>
         private bool TryAssignSlots(ResponseDemand demand, IReadOnlyList<CardInstance> playedCards,
                                     List<Snowrail.Events.EventSlotPlacement> placements, out string error)
+            => TryAssignSlots(demand, playedCards, LookupCard, placements, out error);
+
+        /// <summary>静态版本：槽位分配 + 统一校验，便于自检（不依赖运行中的事件系统）。</summary>
+        public static bool TryAssignSlots(ResponseDemand demand, IReadOnlyList<CardInstance> playedCards,
+                                            Func<string, CardData> lookupCard,
+                                            List<Snowrail.Events.EventSlotPlacement> placements, out string error)
         {
             error = null;
             placements.Clear();
 
-            if (playedCards == null || playedCards.Count == 0) return true;   // 空回应合法
+            if (demand == null || demand.Slots == null || demand.Slots.Count == 0)
+            {
+                if (playedCards == null || playedCards.Count == 0) return true;
+                error = "这个模块没有可回应的槽位。";
+                return false;
+            }
+
+            if (playedCards == null || playedCards.Count == 0)
+            {
+                // 空回应只在"没有必填槽位"时合法；具体漏了哪个槽位交给统一校验报。
+                // ★ 之前这里只要存在必填槽位就无条件拒绝，导致"放了牌也报还没放牌"。
+                error = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
+                return error == null;
+            }
 
             var used = new HashSet<int>();
 
@@ -1082,10 +1688,16 @@ namespace Snowrail.Events
                 });
             }
 
-            return true;
+            // 分配完再统一校验：必填槽位是否填满、牌是否被槽位接受。
+            // 与 UI / 引擎共用 EventSlots.ValidatePlacements，避免三套规则打架。
+            error = EventSlots.ValidatePlacements(demand.Slots, placements, lookupCard);
+            if (error == null) return true;
+
+            placements.Clear();
+            return false;
         }
 
-        /// <summary>真的把玩家的牌打出去（横置）。</summary>
+        /// <summary>真的把玩家的牌打出去。</summary>
         private static void PlayResponseCards(IReadOnlyList<CardInstance> playedCards)
         {
             var hand = Services.Hand;
@@ -1169,19 +1781,158 @@ namespace Snowrail.Events
         }
 
         /// <summary>
-        /// <c>g.xxx</c> 世界快照。没接入的 key 返回 None ⇒ 条件不成立。
-        /// ★ 现在接入的是 region / terrain / hour / hand；
-        ///   party、injured、trainHp、bodyTemp 等 GameState 里没现成字段的，等对应系统就位再添。
+        /// <c>g.xxx</c> 世界快照 / <c>char.xxx</c> 角色数值。认不出的 key 返回 None ⇒ 条件不成立。
+        /// ★ 收到的是**完整路径**（StoryExpressionContext 不再剥前缀），这里按前缀分流。
+        /// ★ 现在接入的是 g.region / g.terrain / g.hour / g.hand 与 char.* 的五个字段；
+        ///   party、injured、trainHp 等 GameState 里没现成字段的，等对应系统就位再添。
         /// </summary>
         private ExprValue GlobalFact(string key)
         {
-            switch (key)
+            if (string.IsNullOrEmpty(key)) return ExprValue.None;
+
+            if (key.StartsWith("g.", StringComparison.Ordinal))
             {
-                case "region": return ExprValue.FromStr(CurrentRegion().ToString());
-                case "terrain": return ExprValue.FromStr(CurrentTerrain().ToString());
-                case "hour": return ExprValue.FromInt(Mathf.FloorToInt(CurrentHourOfDay()));
-                case "hand": return ExprValue.FromList(HandCardIds());
-                default: return ExprValue.None;
+                switch (key.Substring(2))
+                {
+                    case "region": return ExprValue.FromStr(CurrentRegion().ToString());
+                    case "terrain": return ExprValue.FromStr(CurrentTerrain().ToString());
+                    case "hour": return ExprValue.FromInt(Mathf.FloorToInt(CurrentHourOfDay()));
+                    case "hand": return ExprValue.FromList(HandCardIds());
+                    default: return ExprValue.None;
+                }
+            }
+
+            if (EventStateTargets.IsStateKey(key))
+            {
+                if (!EventStateTargets.TryResolve(key, out EventStatField field)) return ExprValue.None;
+
+                CharacterState character = CurrentControlledCharacter();
+                if (character == null) return ExprValue.None;
+
+                // ★ 事件侧整数语义：读侧 FloorToInt（29.9 → 29，跌破阈值立即成立）。
+                return ExprValue.FromInt(Mathf.FloorToInt(ReadStat(character, field)));
+            }
+
+            return ExprValue.None;
+        }
+
+        // =====================================================================
+        //  效果 → GameState（char.*）
+        // =====================================================================
+
+        /// <summary>没有操控角色的警告只打一次（别每条效果刷一行）。</summary>
+        private bool _warnedNoCharacter;
+
+        /// <summary>本数组里是否有角色"刚死"（写完后统一补发 CharacterDied）。</summary>
+        private bool _deathPending;
+
+        /// <summary>
+        /// 把一条 <c>char.*</c> 效果写进玩家当前操控的角色。
+        /// 返回 true = 已经处理（写成功，或"认得出是 char.* 但内容不合法，已报警"）。
+        /// ★ 越界由 CharacterState 的属性夹取，这里不自己 clamp；日志打夹取后的值。
+        /// </summary>
+        private bool ApplyToGameState(EventEffect effect, StoryRuntime runtime)
+        {
+            if (effect == null || !EventStateTargets.IsStateKey(effect.Key)) return false;
+
+            if (!EventStateTargets.TryResolve(effect.Key, out EventStatField field))
+            {
+                Debug.LogWarning($"[Events] {effect.Key} 跳过：字段不认识（可用：{EventStateTargets.DescribeFields()}）。");
+                return true;   // 已经报警，别让引擎再报一次"目标不认识"
+            }
+
+            if (!EventStateTargets.TryParseOp(effect.Op, out EventStatOp op))
+            {
+                Debug.LogWarning($"[Events] {effect.Key} 跳过：op 不认识（{effect.Op}）。");
+                return true;
+            }
+
+            if (!EventStateTargets.TryParseInteger(effect.Value, out int amount))
+            {
+                Debug.LogWarning($"[Events] {effect.Key} 跳过：value 不是整数（{effect.Value}）。");
+                return true;
+            }
+
+            CharacterState character = CurrentControlledCharacter();
+            if (character == null)
+            {
+                if (!_warnedNoCharacter)
+                {
+                    _warnedNoCharacter = true;
+                    Debug.LogWarning("[Events] char.* 效果跳过：当前没有操控角色（ControlledCharacter 为空）。");
+                }
+                return true;
+            }
+
+            bool wasAlive = character.IsAlive;
+
+            float value = op == EventStatOp.Add
+                ? ReadStat(character, field) + amount
+                : amount;
+
+            WriteStat(character, field, value);
+
+            // ★ 打夹取之后的值：内容写着 150、实际记 100 时要看得出来
+            float applied = ReadStat(character, field);
+            Debug.Log($"[Events] {effect.Key} {EventStateTargets.DescribeOp(op)} {amount} → " +
+                      applied.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+
+            if (wasAlive && !character.IsAlive) _deathPending = true;
+            return true;
+        }
+
+        /// <summary>
+        /// 一个效果数组写完后调一次：通知 UI 重画，并在"刚死"时补发 CharacterDied。
+        /// ★ 复用已有的 GameEvents.CharacterChanged —— 剖面 HUD 就在订阅它，不新增事件。
+        /// ★ CharacterDied 目前没有订阅者：先把信号发出来，切人/结算后续再接。
+        /// </summary>
+        private void NotifyCharacterChanged()
+        {
+            CharacterState character = CurrentControlledCharacter();
+            if (character == null) return;
+
+            GameEvents.RaiseCharacterChanged(character);
+
+            if (_deathPending)
+            {
+                _deathPending = false;
+                GameEvents.RaiseCharacterDied(character);
+            }
+        }
+
+        private static CharacterState CurrentControlledCharacter()
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null) return null;
+            return manager.State.ControlledCharacter;
+        }
+
+        private static float ReadStat(CharacterState character, EventStatField field)
+        {
+            if (character == null) return 0f;
+
+            switch (field)
+            {
+                case EventStatField.Health: return character.Health;
+                case EventStatField.Satiety: return character.Satiety;
+                case EventStatField.Hydration: return character.Hydration;
+                case EventStatField.BodyTemperature: return character.BodyTemperature;
+                case EventStatField.Spirit: return character.Spirit;
+                default: return 0f;
+            }
+        }
+
+        private static void WriteStat(CharacterState character, EventStatField field, float value)
+        {
+            if (character == null) return;
+
+            switch (field)
+            {
+                case EventStatField.Health: character.Health = value; break;
+                case EventStatField.Satiety: character.Satiety = value; break;
+                case EventStatField.Hydration: character.Hydration = value; break;
+                case EventStatField.BodyTemperature: character.BodyTemperature = value; break;
+                case EventStatField.Spirit: character.Spirit = value; break;
             }
         }
 

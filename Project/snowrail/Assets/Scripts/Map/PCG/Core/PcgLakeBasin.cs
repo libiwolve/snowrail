@@ -24,7 +24,7 @@ namespace Snowrail.Map.PCG
         {
             if (data == null || data.Cells == null || set == null) return;
 
-            float margin = Mathf.Max(0f, set.lakeShoreMargin);
+            float margin = Mathf.Max(0f, set.water.lakeShoreMargin);
             int n = data.Cells.Length;
             var visited = new bool[n];
             var queue = new Queue<int>();

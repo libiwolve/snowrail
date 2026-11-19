@@ -24,6 +24,9 @@ namespace Snowrail.Events.EditorTools
         /// <summary>资产必须放在这个路径，运行时才会被 Resources.Load 找到。</summary>
         private const string CatalogAssetPath = "Assets/Resources/EventData/CardCatalog.asset";
 
+        /// <summary>供批量导入/生成工具调用；行为和菜单「Snowrail/重建卡牌索引」完全一致。</summary>
+        public static void RebuildCatalog() => Rebuild();
+
         [MenuItem("Snowrail/重建卡牌索引", false, 30)]
         private static void Rebuild()
         {

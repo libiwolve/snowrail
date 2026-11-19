@@ -35,12 +35,27 @@ namespace Snowrail.Exploration
 
         [Header("地图板（R01）")]
         [Tooltip("必须和 MapPlate_Parchment 的尺寸、中心一致。")]
-        [SerializeField] private float _mapWidth = 11.5f;
-        [SerializeField] private float _mapLength = 18f;
+        [SerializeField] private float _mapWidth = 25.46f;
+        [SerializeField] private float _mapLength = 16.26f;
         [SerializeField] private float _mapCenterZ = -1.6f;
 
         [Header("约束规则（R01–R10，详见 Docs/探险地形生成规则.md）")]
         [SerializeField] private ExpeditionTerrainRules _rules = ExpeditionTerrainRules.Default();
+
+        [Header("下车点建筑")]
+        [Tooltip("留空则从 Resources/Expedition/LandingArt 读；复用沙盘建筑模块 prefab。")]
+        [SerializeField] private ExpeditionLandingArt _landingArt;
+
+        [Header("沙盘事实地表")]
+        [Tooltip("留空读取 Resources/Expedition/SurfaceArt；必须包含全部 13 种地表。")]
+        [SerializeField] private ExpeditionSurfaceArt _surfaceArt;
+        [Tooltip("按沙盘地区使用环境地物；关闭可查看旧通用素材。") ]
+        [SerializeField] private bool _useBiomeEnvironment = true;
+        [Tooltip("留空读取 Resources/Expedition/EnvironmentArt；沙漠素材仅备用。") ]
+        [SerializeField] private ExpeditionEnvironmentArt _environmentArt;
+        public int EnvironmentPropCount { get; private set; }
+        [Tooltip("独立预览用的真实沙盘快照；正式下车上下文优先。")]
+        [SerializeField] private TextAsset _previewContext;
 
         [Header("美术资源（Terrain 套图，8 张）")]
         [SerializeField] private Texture2D _snowTexture;
@@ -64,6 +79,11 @@ namespace Snowrail.Exploration
         [SerializeField] private Texture2D[] _poiSprites;
         [SerializeField] private Texture2D[] _poiLabels;
         [SerializeField] private bool _showPoi = true;
+
+        [Header("事件地标 3D（可选，优先于 2D 插画）")]
+        [Tooltip("留空则从 Resources/Expedition/EventLandmarks 读；顺序需与 ExpeditionPoiKinds 一致。")]
+        [SerializeField] private ExpeditionPoiArt _poiArt;
+        [SerializeField] private bool _use3DPoi = true;
 
         [Header("表现")]
         [Tooltip("进入场景后把镜头对准起点；Civ 式相机仍然可以自由平移。")]
@@ -272,13 +292,24 @@ namespace Snowrail.Exploration
             int seed = ResolveSeed();
 
             // 规划器负责：节点 → 地形 → 道具 → 校验（硬约束不过就换种子重试，R10）
-            _plan = ExpeditionMapPlanner.Build(seed, _rules, out _report);
+            // ★ 有下车上下文时，地形/水陆/聚落一律来自沙盘事实；拿不到上下文才退回随机预览。
+            var context = ExpeditionContextSlot.Current;
+            if(context==null && _previewContext!=null)
+                context=Snowrail.Map.PCG.PcgExplorationContext.FromJson(_previewContext.text);
+            if (context != null)
+                _plan = ExpeditionMapPlanner.Build(context, _rules, out _report);
+            else
+                _plan = ExpeditionMapPlanner.Build(seed, _rules, out _report);
             if (_plan == null)
             {
-                Debug.LogError("[PCG] 规划失败：没有任何可用结果。");
+                Debug.LogError("[PCG] 规划失败：" + (_report != null ? _report.Summary() : "没有可用结果"));
                 return;
             }
 
+            if (context != null && (_report == null || !_report.Passed))
+            {
+                Debug.LogError("[PCG] 沙盘地理校验失败，停止生成。");return;
+            }
             _specs.Clear();
             _specs.AddRange(_plan.Nodes);
             _nodeBiomes = _plan.NodeBiomes;
@@ -309,6 +340,93 @@ namespace Snowrail.Exploration
             ScatterProps();
             PlaceFeatures();
             PlaceDrifts();
+            BuildFogOfWar();
+            BuildLandingBuildings();
+        }
+
+        /// <summary>
+        /// 下车点建筑：复用沙盘里现成的建筑模块 prefab，摆在起点节点附近。
+        /// 荒野下车（快照里没有任何地点）不硬造房子；素材清单放 Resources/Expedition/LandingArt。
+        /// </summary>
+        private void BuildLandingBuildings()
+        {
+            if (_plan == null) return;
+            var context = ExpeditionContextSlot.Current;
+            if (context == null || context.Area == null) return;
+
+            var art = _landingArt != null ? _landingArt
+                : Resources.Load<ExpeditionLandingArt>("Expedition/LandingArt");
+            if (art == null || art.buildings == null || art.buildings.Length == 0)
+            {
+                if (_verboseLog) Debug.Log("[PCG] 下车点建筑：没有素材清单，跳过。", this);
+                return;
+            }
+
+            // 附近没有聚落/工业地点 = 荒野：不摆建筑。
+            int scaleRank = 0;
+            var places = context.Area.Places;
+            if (places == null || places.Count == 0) return;
+            for (int i = 0; i < places.Count; i++)
+            {
+                var place = places[i];
+                if (place == null) continue;
+                switch (place.Scale)
+                {
+                    case "City": scaleRank = Mathf.Max(scaleRank, 4); break;
+                    case "Town": scaleRank = Mathf.Max(scaleRank, 3); break;
+                    case "Village": scaleRank = Mathf.Max(scaleRank, 2); break;
+                    case "Hamlet": scaleRank = Mathf.Max(scaleRank, 1); break;
+                    default: scaleRank = Mathf.Max(scaleRank, 1); break;
+                }
+            }
+            if (scaleRank <= 0) return;
+
+            int si = _plan.IndexOfStart();
+            if (si < 0) return;
+            float sx = _specs[si].X, sz = _specs[si].Z;
+
+            int count = Mathf.Clamp(scaleRank, 1, Mathf.Max(1, art.maxBuildings));
+            var root = new GameObject("Landing_Buildings");
+            root.transform.SetParent(transform, false);
+            var rng = new System.Random(_plan.Seed);
+            for (int i = 0; i < count; i++)
+            {
+                var prefab = art.buildings[rng.Next(art.buildings.Length)];
+                if (prefab == null) continue;
+                float angle = (float)((i + 0.5f) / count * Mathf.PI * 2f + rng.NextDouble() * 0.5);
+                float radius = Mathf.Lerp(art.minRadius, art.maxRadius, (float)rng.NextDouble());
+                var go = Instantiate(prefab, root.transform);
+                go.name = "Landing_" + prefab.name;
+                go.transform.localPosition = new Vector3(
+                    sx + Mathf.Cos(angle) * radius, 0.02f, sz + _mapCenterZ + Mathf.Sin(angle) * radius);
+                // 同样保留 prefab 自带的轴向转换，只叠加 yaw。
+                var prefabRotation = go.transform.localRotation;
+                go.transform.localRotation = Quaternion.Euler(0f, art.randomYaw ? (float)rng.NextDouble() * 360f : 180f, 0f) * prefabRotation;
+                go.transform.localScale = Vector3.one * art.scale;
+            }
+            if (_verboseLog)
+                Debug.Log("[PCG] 下车点建筑：" + count + " 栋（附近聚落规模档 " + scaleRank + "）。", this);
+        }
+
+        /// <summary>
+        /// 战争迷雾：所有纸面 decal 都在 y≈0.03，迷雾 quad 抬到 0.12，能盖住树/POI/名牌/连线；
+        /// 棋子（≈0.28）在雾上方，仍然可见。初始视野 = 起点 + 相邻 1 格。
+        /// </summary>
+        private void BuildFogOfWar()
+        {
+            var graph = GetComponent<ExplorationGraph>();
+            var system = GetComponent<ExplorationSystem>();
+            if (graph == null)
+            {
+                Debug.LogWarning("[PCG] 迷雾跳过：找不到 ExplorationGraph。", this);
+                return;
+            }
+
+            var fog = GetComponent<ExpeditionFogOfWar>();
+            if (fog == null) fog = gameObject.AddComponent<ExpeditionFogOfWar>();
+            fog.Initialize(_rules.Node.MapWidth, _rules.Node.MapLength, _mapCenterZ, graph, system);
+            if (_verboseLog)
+                Debug.Log("[PCG] 迷雾：初始视野=起点+相邻1格；已访问节点/走过的边常亮。", this);
         }
 
         /// <summary>
@@ -566,10 +684,19 @@ namespace Snowrail.Exploration
         /// </summary>
         private void BuildNodePoi(Transform root)
         {
-            if (!_showPoi || _poiSprites == null || _poiSprites.Length < ExpeditionArtMetrics.PoiCount) return;
-            var quad = PropQuad();
+            if (!_showPoi) return;
+
+            // 3D 地标优先；素材缺失时回退到旧的 2D 插画路径，不阻塞出图。
+            var poiArt = _poiArt != null ? _poiArt
+                : Resources.Load<ExpeditionPoiArt>("Expedition/EventLandmarks");
+            bool use3D = _use3DPoi && poiArt != null && poiArt.prefabs != null
+                && poiArt.prefabs.Length >= ExpeditionArtMetrics.PoiCount;
+            bool use2D = _poiSprites != null && _poiSprites.Length >= ExpeditionArtMetrics.PoiCount;
+            if (!use3D && !use2D) return;
+
+            var quad = use2D ? PropQuad() : null;
             var labelQuad = CenteredQuad();
-            int spawned = 0;
+            int spawned3D = 0, spawned2D = 0;
 
             for (int i = 0; i < _specs.Count; i++)
             {
@@ -578,11 +705,24 @@ namespace Snowrail.Exploration
                 //   生成器只负责摆，不再自己按序号轮换。
                 int kind = _plan != null && _plan.NodePoi != null && i < _plan.NodePoi.Length
                     ? _plan.NodePoi[i] : ExpeditionPoiKinds.Camp;
+                bool endpoint = s.IsStart || s.IsGoal;
+
+                // 3D 地标：模型只负责表现，事件类型仍来自 plan.NodePoi。
+                GameObject prefab = use3D && kind >= 0 && kind < poiArt.prefabs.Length
+                    ? poiArt.prefabs[kind] : null;
+                if (prefab != null)
+                {
+                    SpawnPoi3D(root, s, prefab, endpoint, poiArt);
+                    BuildPoiLabel(root, s, kind, labelQuad);
+                    spawned3D++;
+                    continue;
+                }
+
+                if (!use2D) continue;
                 if (kind < 0 || kind >= _poiSprites.Length) kind = ExpeditionPoiKinds.Camp;
                 var tex = _poiSprites[kind];
                 if (tex == null) continue;
 
-                bool endpoint = s.IsStart || s.IsGoal;
                 float h = endpoint ? ExpeditionLandmarks.PoiHeightEndpoint : ExpeditionLandmarks.PoiHeightNormal;
                 var art = ExpeditionArtMetrics.Poi(kind);
                 float w = h * art.CanvasAspect;
@@ -604,27 +744,70 @@ namespace Snowrail.Exploration
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
 
-                if (_poiLabels != null && kind < _poiLabels.Length && _poiLabels[kind] != null)
-                {
-                    var lab = _poiLabels[kind];
-                    var lgo = new GameObject("PoiLabel_" + s.Id);
-                    lgo.transform.SetParent(root, false);
-                    lgo.transform.localPosition = new Vector3(s.X, ExpeditionLandmarks.LabelY,
-                                                              s.Z + ExpeditionLandmarks.LabelOffsetZ + _mapCenterZ);
-                    lgo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    lgo.transform.localScale = new Vector3(
-                        ExpeditionLandmarks.LabelWidth, ExpeditionLandmarks.LabelHeight, 1f);
-                    lgo.AddComponent<MeshFilter>().sharedMesh = labelQuad;
-                    var lmr = lgo.AddComponent<MeshRenderer>();
-                    // 名牌是「图上标注」，永远在最上层（被树挡住就没法读）
-                    lmr.sharedMaterial = SpriteMaterial(lab, MarkerQueue + 20);
-                    lmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    lmr.receiveShadows = false;
-                }
-                spawned++;
+                BuildPoiLabel(root, s, kind, labelQuad);
+                spawned2D++;
             }
 
-            if (_verboseLog) Debug.Log("[PCG] POI 地标 " + spawned + " 个。");
+            if (_verboseLog) Debug.Log("[PCG] POI 地标：3D " + spawned3D + " 个 / 2D " + spawned2D + " 个。");
+        }
+
+        /// <summary>地名牌：永远平贴在最上层，3D/2D 共用。</summary>
+        private void BuildPoiLabel(Transform root, ExpeditionNodeSpec s, int kind, Mesh labelQuad)
+        {
+            if (_poiLabels == null || kind < 0 || kind >= _poiLabels.Length || _poiLabels[kind] == null) return;
+            var lab = _poiLabels[kind];
+            var lgo = new GameObject("PoiLabel_" + s.Id);
+            lgo.transform.SetParent(root, false);
+            lgo.transform.localPosition = new Vector3(s.X, ExpeditionLandmarks.LabelY,
+                                                      s.Z + ExpeditionLandmarks.LabelOffsetZ + _mapCenterZ);
+            lgo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            lgo.transform.localScale = new Vector3(
+                ExpeditionLandmarks.LabelWidth, ExpeditionLandmarks.LabelHeight, 1f);
+            lgo.AddComponent<MeshFilter>().sharedMesh = labelQuad;
+            var lmr = lgo.AddComponent<MeshRenderer>();
+            // 名牌是「图上标注」，永远在最上层（被树挡住就没法读）
+            lmr.sharedMaterial = SpriteMaterial(lab, MarkerQueue + 20);
+            lmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lmr.receiveShadows = false;
+        }
+
+        /// <summary>
+        /// 摆一座 3D 地标：x = 节点 x，z = POI 基线 + 模型深度/2；根节点落在地表高度 0。
+        /// 端点统一按 1.85/1.40 放大，不按事件类型另写比例。
+        /// </summary>
+        private void SpawnPoi3D(Transform root, ExpeditionNodeSpec s, GameObject prefab, bool endpoint, ExpeditionPoiArt art)
+        {
+            var go = Instantiate(prefab, root);
+            go.name = "Poi3D_" + s.Id;
+            // ★ prefab 自带 FBX 的轴向转换（Z-up → Y-up），**不能重置成 identity**，
+            //   否则模型会躺平在纸面上。这里只叠加绕世界的 yaw。
+            var prefabRotation = go.transform.localRotation;
+            float yaw = art.yaw180 ? 180f : 0f;
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * prefabRotation;
+            float depth = MeasurePrefabDepth(go);
+            float pz = s.Z + ExpeditionLandmarks.PoiBaseOffsetZ;
+            go.transform.localPosition = new Vector3(s.X, 0f, pz + depth * 0.5f + _mapCenterZ);
+            float scale = endpoint
+                ? ExpeditionLandmarks.PoiHeightEndpoint / ExpeditionLandmarks.PoiHeightNormal
+                : 1f;
+            scale *= art.normalScale;
+            go.transform.localScale = new Vector3(scale, scale, scale);
+        }
+
+        /// <summary>用实例的渲染包围盒量深度（调用方先量后缩放，保证比例正确）。</summary>
+        private static float MeasurePrefabDepth(GameObject instance)
+        {
+            var renderers = instance.GetComponentsInChildren<Renderer>(true);
+            bool has = false;
+            Bounds bounds = new Bounds();
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var r = renderers[i];
+                if (r == null) continue;
+                if (!has) { bounds = r.bounds; has = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            return has ? bounds.size.z : 0.8f;
         }
 
         /// <summary>道具/POI 的 z 分桶（南边后画，保证“近的盖住远的”）。</summary>
@@ -681,8 +864,26 @@ namespace Snowrail.Exploration
         // ==================================================================
         //  ⑤ 地形叠加层（R03/R04）
         // ==================================================================
+        private void BuildContextTerrain()
+        {
+            var art=_surfaceArt!=null?_surfaceArt:Resources.Load<ExpeditionSurfaceArt>("Expedition/SurfaceArt");
+            if(art==null)throw new System.InvalidOperationException("缺少沙盘多地形素材表 SurfaceArt");
+            PreparePaperPixels();
+            var texture=ExpeditionSurfaceBaker.Bake(_plan,art,_rules.Bake.BakeWidth,_rules.Bake.BakeHeight,SamplePaper);
+            if(_bakedTerrain!=null){if(Application.isPlaying)Destroy(_bakedTerrain);else DestroyImmediate(_bakedTerrain);}
+            _bakedTerrain=texture;
+            var mr=EnsureTerrainLayer();var material=SpriteMaterial(texture,TerrainQueue);
+            if(material.HasProperty("_ZTest"))material.SetInt("_ZTest",(int)UnityEngine.Rendering.CompareFunction.Always);
+            mr.sharedMaterial=material;
+            if(_verboseLog)Debug.Log("[PCG] 沙盘事实地表已烘焙：13 类素材，未知区域留白，山水不重掷。");
+        }
+
         private void BuildTerrain()
         {
+            if (_plan.ContextDriven)
+            {
+                BuildContextTerrain();return;
+            }
             var swBake = System.Diagnostics.Stopwatch.StartNew();
             if (_snowTexture == null || _forestTexture == null)
             {
@@ -1067,6 +1268,12 @@ namespace Snowrail.Exploration
         private void ScatterProps()
         {
             var root = Child("Props");
+            EnvironmentPropCount = 0;
+            if (_plan.ContextDriven && _useBiomeEnvironment)
+            {
+                ScatterEnvironment(root);
+                return;
+            }
             var props = _plan.Props;
             int spawned = 0;
 
@@ -1223,6 +1430,25 @@ namespace Snowrail.Exploration
             tex.SetPixels32(px);
             tex.Apply(false, false);
             return tex;
+        }
+
+        private void ScatterEnvironment(Transform root)
+        {
+            var art = _environmentArt != null ? _environmentArt : Resources.Load<ExpeditionEnvironmentArt>("Expedition/EnvironmentArt");
+            if (art == null)
+            {
+                Debug.LogError("[探险地物] 缺少 EnvironmentArt 素材配置，请运行导入环境地物菜单。");
+                return;
+            }
+            var props = ExpeditionEnvironmentField.Generate(_plan, art.Rules(), art.attempts, art.maximum, art.gap);
+            foreach (var p in props)
+            {
+                var entry = art.entries[p.Entry];
+                SpawnFeatureSprite(root, entry.texture, p.X, p.Z, p.Height,
+                    PropQueueBase + Bucket(p.Z), p.Flip);
+            }
+            EnvironmentPropCount = props.Count;
+            if (_verboseLog) Debug.Log("[探险地物] 按地区放置 " + props.Count + " 件；沙漠备用未散布。");
         }
 
         private void SpawnFeatureSprite(Transform parent, Texture2D tex, float x, float z,
