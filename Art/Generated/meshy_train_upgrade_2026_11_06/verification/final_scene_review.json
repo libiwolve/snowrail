@@ -1,0 +1,40 @@
+{
+  "editor": "Unity 2022.3.62f3",
+  "scene": "Assets/Scenes/TrainBlockout.unity",
+  "scene_saved": true,
+  "play_mode_stopped": true,
+  "run_in_background_restored": false,
+  "missing_scripts": 0,
+  "missing_materials": 0,
+  "console_errors": 0,
+  "wheel_count": 40,
+  "buffer_faces": 8,
+  "locomotives": [
+    {
+      "name": "FrontLocomotive_Meshy",
+      "lod_triangles": [
+        451267,
+        27242
+      ]
+    },
+    {
+      "name": "RearLocomotive_Meshy",
+      "lod_triangles": [
+        451267,
+        27242
+      ]
+    }
+  ],
+  "interior_references_crate_prefab": true,
+  "captures": [
+    "locomotive_closeup.png",
+    "train_overview.png",
+    "wheels_closeup.png",
+    "interior_crate_view.png"
+  ],
+  "limitations": [
+    "Close-up LOD retains dense source geometry; target-hardware profiling was not performed.",
+    "Surrounding environment remains a blockout."
+  ],
+  "note": "Unity serializes blank YAML fields with trailing spaces; the scene diff whitespace check reports those fields."
+}

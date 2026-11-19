@@ -1,0 +1,23 @@
+Snowrail sleeping survivor sprite v1
+Generation method: built-in image_gen; one framing correction pass.
+Style reference: Project/snowrail/Assets/Art/Interior/carriage_cutaway_v2.png
+Selected output: Project/snowrail/Assets/Art/Interior/survivor_sleeping_v1.png
+Selected generated source: /Users/torres/.codex/generated_images/01a11efb-8dd4-7f11-8884-b8ba90148900/exec-e6a70785-7456-4423-bc7a-4af8f010a382.png
+Export: generated 1983x793. The visible silhouette above alpha 1/255 occupied y200-692. Cropped exterior padding to x0-1983,y199-695 (1983x496), preserving the visible figure; resized to exactly 1600x400 with macOS sips. Alpha retained; original generated file retained.
+Visual QA: inspected final saved PNG. Single survivor asleep on their side, capped head and small pillow at left, patched grey-blue blanket concealing torso and legs. Irregular dark outlines and paper highlights match the reference direction. No bed, mattress, floor, cast shadow, text, UI or watermark observed. Figure fills almost the complete 4:1 canvas with outline intact. Not integrated or tested in Unity. The generator can leave sparse alpha 1/255 residue in nominally clear exterior areas; no opaque backdrop.
+
+INITIAL GENERATION PROMPT
+Use case: stylized-concept. Asset type: production 2D game sprite, a single isolated sleeping survivor, ready to layer on a bunk in-game.
+Input image 1 is STYLE REFERENCE ONLY: match its ink contour thickness, cold grey-blue patched wool, muted aged-paper highlights and flat side view. Do not include its carriage, furniture or room. This is ONE character sprite with pillow and blanket only.
+
+Single transparent PNG sprite for Snowrail, matching the attached carriage's Don't Starve-inspired ink style: a bundled-up survivor asleep lying on their side under a heavy patched wool blanket, seen in flat side view, head with a knitted cap on a small pillow at the left, body a lumpy blanket shape. Thick irregular dark ink outline, sparse crosshatching, flat cold grey-blue wool, aged paper highlights, no baked night shading. WIDE 4:1 canvas (1600x400), figure fills the canvas edge to edge, no bed, no mattress, no floor, no shadow. Truly transparent background. No text, UI or watermark.
+
+Export exactly 1600 pixels wide by 400 pixels high, aspect ratio 4:1. Compose the horizontal sleeping silhouette for this wide, shallow canvas: small capped head resting on the small pillow at the far LEFT, elongated covered torso and bent legs extending to the RIGHT. Closed eye, relaxed sleeping expression. The entire contour must remain intact, filling nearly the whole canvas with only a tiny transparent breathing margin. The pillow is only beneath the head; no long cushion, bed or mattress under the body. Blanket conceals the body as a gently irregular lumpy shape with sewn patches and simple sparse ink folds. No floor line, no contact shadow, no backdrop, no glass, no painted checkerboard or black background. Actual alpha-zero PNG transparency everywhere outside the silhouette. Broad flat neutral daylight color areas, no gradient lighting or vignette.
+
+CORRECTION PROMPT (FINAL)
+Use case: precise-object-edit. Edit this isolated sleeping survivor sprite only to correct its very wide 4:1 framing. Keep the same sleeping person, closed eye, knitted cap, small left-side pillow, cold slate-grey-blue patched wool blanket, thick irregular ink outline, sparse hatching, aged-paper highlights, flat neutral daytime tones, genuine transparent background and no bed/mattress/floor/shadow/text.
+
+The previous file was 1983x793 with a silhouette approximately 1980x550. The REQUIRED final sprite is 1600x400 (4:1), edge-to-edge. Recompose the actual figure into a slimmer, elongated 4:1 silhouette: slightly reduce the pillow/head height and lower the blanket humps, preserving believable proportions and the side-sleeping pose. Keep the full outline uncut. No vertical squashing of the face. Head stays at left, blanket-covered body extends right. Actual occupied silhouette height must be at most one quarter of occupied silhouette width.
+
+Export exactly 1600x400 with the whole figure using almost the entire rectangle. If the image canvas remains the original 1983x793 dimensions, put ALL visible opaque content inside a horizontal band x8-1975,y157-637 (a 1967x480 bounding box centered vertically); the top and bottom outside that band must be completely alpha-zero so a clean 4:1 export can remove only transparent padding. No new elements. The foreground sprite alone must have a roughly 4:1 width-to-height ratio, not just a wide canvas around a tall subject. Do not draw a bounding box.
+

@@ -1,0 +1,112 @@
+SNOWRAIL — FROZEN SWITCH — CONCEPT ILLUSTRATION
+Date: 2026-10-19
+Tool: Codex built-in image_gen (no CLI/API fallback).
+Delivery: clean portrait PNG, 1120 x 1400 pixels, exact 4:5.
+Selected native output: /Users/torres/.codex/generated_images/01a15389-ab63-7a32-a842-0c47e4652c94/exec-415f8a85-9e27-4888-9e95-7969a5d1f75c.png
+Native dimensions: 1122 x 1402; export normalized to 1120 x 1400.
+Project context: design.md world setting and Assets/Docs/CardList.md event_frozen_switch. The user's current flat-illustration pipeline takes precedence over the older 3D/texture styling guide.
+Selected lineage: text-only generation -> flattening edit -> crop-clearance edit.
+No A-type style reference image was supplied. The selected base was text-only. Each edit referenced exactly one preceding illustration. Numeric reference weights are not exposed by the built-in tool.
+An earlier shape-reference draft was rejected because it inherited excessive surface detail; it is not the base for the selected image.
+
+BASE GENERATION PROMPT
+2D graphic illustration, art by Daisuke Richard,
+bold dark thick contour lines, hard flat solid color blocks,
+simplified geometric shapes, minimal hard-edged block shading,
+almost no gradients, limited muted retro color palette,
+collage-like layered composition, sticker cutout graphic style,
+clean vector-like appearance, no brush texture, no canvas grain
+
+Fixed negative prompt (things to avoid):
+photorealistic, 3D render, watercolor, oil painting,
+soft gradient, realistic lighting, bloom, glow, volumetric light,
+detailed fabric texture, detailed metal texture,
+blurry background, painterly brush strokes, noisy texture,
+complex shadow, cinematic shading
+
+Use case: stylized-concept.
+Create ONE extremely flat Japanese graphic illustration for Snowrail, a frozen post-apocalyptic railway survival game. Scene concept: a railway mechanic frees a frozen switch while his train waits. This description is metadata, never draw a title.
+Portrait 4:5, requested size 1536 x 1920.
+
+STYLE IS THE HIGHEST PRIORITY:
+This must look like a clean screen-printed editorial graphic, drawn from big outlined sticker shapes. Uniform bold BLACK outlines on the train, human, tools, snowbanks and mountains. Use eight solid color inks only. Each object has one base fill and at most one small hard-edged shadow shape. Broad simplified shapes, restrained interior lines. Absolutely smooth flat color interiors. No modeling, no bevels, no tiny chipped surfaces, no fur fibers, no cloth weave, no patchwork grid, no rivet arrays, no three-dimensional facets. The snow is a few giant smooth cutout shapes. The mountains are three or four overlapping graphic polygons. Strong negative space and distinctive asymmetrical editorial composition.
+
+SCENE MODULE:
+A quiet icy railway on a broad snowfield, two distant simple mountain silhouettes and a few tiny conifers. Muted cold blue sky, warm off-white snow, deep teal scenery. Use very few large background shapes.
+all elements simplified into flat graphic sticker shapes,
+bold black outline, hard solid color blocks,
+no realistic texture, no soft shading, no gradient
+
+CHARACTER MODULE:
+ONE adult grey-bearded railway mechanic crouching by the frozen points. A hooded blue-grey parka with one smooth cream collar shape, brown belt with two simple pouches, mittens and heavy boots. Short grey beard shown as one graphic shape; simplified readable face. He holds ONE large simple wrench at the switch. A tiny amber rectangle on his chest represents a kerosene lantern; flat fill, no glow. Keep the character's entire silhouette visible with room around his head, hands, wrench and boots. Draw him as a flat editorial character, not a shaded game character or realistic portrait.
+all elements simplified into flat graphic sticker shapes,
+bold black outline, hard solid color blocks,
+no realistic texture, no soft shading, no gradient
+
+OBJECT MODULE:
+ONE compact steam locomotive and ONE short attached passenger carriage waiting behind him, drawn primarily in a flat side view, with very shallow perspective. Large circle wheels, one round boiler, one chimney, three large blank windows on the carriage, and one broad snow cap. Dark teal and muted brown solid fills. A small cloud of steam drawn as one solid cream scalloped cutout, entirely inside the safe area. Train engineering is heavily abstracted, no ornamental detail. One simple black-outlined railway switch lever beside the mechanic. Two clear rails through the snow.
+all elements simplified into flat graphic sticker shapes,
+bold black outline, hard solid color blocks,
+no realistic texture, no soft shading, no gradient
+
+COMPOSITION AND CROP SAFETY:
+The compact train spans the upper-middle of the illustration, with the crouching mechanic and lever below it as the foreground focus. Make the train and mechanic moderate in scale, surrounded by broad open snowy negative space. The locomotive, carriage, steam cloud, mechanic, wrench and switch must ALL fit entirely within x=16%-84% and y=16%-84% of the canvas. Nothing essential may touch the outer 10% on any side. Give the steam cloud generous sky above it and the mechanic generous snow below his boots. Background rail lines and snow may continue to the edges. The safe area is normal continuous scenery, never a blank rectangular mat. No framing device.
+
+PALETTE:
+Eight flat inks maximum: black, deep teal, dusty cold blue, slate grey, desaturated dark brown, snow cream, muted light blue-grey and a tiny amber accent on the lantern. Keep all color regions strictly uniform; no atmospheric gradients.
+
+DELIVERY:
+Only a clean continuous illustration. No lettering, text, numerals, marks, labels, logos, watermark or signature. No enclosing border, paper grain, surface texture, distressing, presentation sheet, inset panel, color swatch or mockup. No extra characters. No realistic highlights. No soft shadows. The image must remain legible as a small thumbnail.
+
+FLATTENING EDIT PROMPT (reference: exec-74e3a2c3-749c-4b4e-992f-4c7d57839f6d.png)
+2D graphic illustration, art by Daisuke Richard,
+bold dark thick contour lines, hard flat solid color blocks,
+simplified geometric shapes, minimal hard-edged block shading,
+almost no gradients, limited muted retro color palette,
+collage-like layered composition, sticker cutout graphic style,
+clean vector-like appearance, no brush texture, no canvas grain
+
+Fixed negative prompt:
+photorealistic, 3D render, watercolor, oil painting,
+soft gradient, realistic lighting, bloom, glow, volumetric light,
+detailed fabric texture, detailed metal texture,
+blurry background, painterly brush strokes, noisy texture,
+complex shadow, cinematic shading
+
+EDIT THE PROVIDED ILLUSTRATION into a strictly FLAT VECTOR-STYLE GRAPHIC. Keep this exact Snowrail scene, one mechanic crouching at the railway switch holding a wrench, one waiting steam locomotive and one carriage, hood and beard, lantern, mountain backdrop and snow. Preserve the scene's story and color families, and keep all subjects complete.
+
+The correction is GLOBAL FLATTENING: remove ALL remaining gradients, tonal mottling, dimensional roundness, lighting falloff and realistic shading from EVERY surface, including the SKY, mountains, locomotive boiler, windows, wheels, face, coat, boots, snow and rails. Fill the entire sky with ONE EXACT SOLID BLUE COLOR from edge to edge. Use exactly uniform solid fills for snow and mountains. Give every subject no more than two flat fills separated by a crisp hard edge. The train boiler should read as a graphic teal rectangle and circle, not a shaded cylinder. The cream snow should be one perfectly uniform fill, with only a few separate solid blue cutout shadows. Convert coat folds into a few bold angular ink marks and solid cutout shapes. Keep the contour lines BLACK and thick. Make the image resemble a clean layered vinyl sticker illustration with about eight uniform ink colors, NOT a painted or rendered scene. Only antialiasing at boundaries is permitted.
+
+all elements simplified into flat graphic sticker shapes,
+bold black outline, hard solid color blocks,
+no realistic texture, no soft shading, no gradient
+
+Preserve a PORTRAIT 4:5 canvas. Keep the whole locomotive, carriage, steam cloud, person, wrench and switch at least 10% of the image width or height away from each canvas edge; reduce the core subjects slightly together if necessary. Background snow and rail lines continue naturally to the edges. No text, letters, numbers, labels, logos, signature, watermark, border, inset, presentation graphics, paper surface, grain or distressed effects. No extra characters or objects. Only deliver the finished clean illustration.
+
+CROP-CLEARANCE EDIT PROMPT (reference: exec-6df0c9a1-8e1b-4951-b3fd-f6d8d3d902e5.png)
+2D graphic illustration, art by Daisuke Richard,
+bold dark thick contour lines, hard flat solid color blocks,
+simplified geometric shapes, minimal hard-edged block shading,
+almost no gradients, limited muted retro color palette,
+collage-like layered composition, sticker cutout graphic style,
+clean vector-like appearance, no brush texture, no canvas grain
+
+Fixed negative prompt:
+photorealistic, 3D render, watercolor, oil painting,
+soft gradient, realistic lighting, bloom, glow, volumetric light,
+detailed fabric texture, detailed metal texture,
+blurry background, painterly brush strokes, noisy texture,
+complex shadow, cinematic shading
+
+Final production correction of this Snowrail illustration: provide substantially MORE CROP CLEARANCE around the locomotive, carriage, steam cloud, mechanic, wrench and railway switch.
+
+Keep the same narrative and the same single continuous 4:5 portrait scene. REDRAW the entire central group smaller, at approximately 80% of its current size, centered on the canvas. The complete train including its rear bumper, front snowplow and steam must now fit inside x=18%-82%, y=18%-53%. The crouching mechanic and switch must fit inside x=22%-82%, y=48%-82%. Extend the existing sky and snow naturally around the group. Background rails may continue to the bottom and side edges. Do not put a rectangle, mat, rim, stripe or border around the illustration.
+
+Keep the mechanic's grey beard, blue-grey parka, cream collar, brown mittens, boots and pouches, tiny amber chest lantern and one wrench. Keep one locomotive and one short carriage. Keep the switch lever visibly connected to the rails. No additional subjects or props.
+
+all elements simplified into flat graphic sticker shapes,
+bold black outline, hard solid color blocks,
+no realistic texture, no soft shading, no gradient
+
+Render in STRICT uniform flat color areas, with black bold contour lines. Use muted dusty cold blue for the sky, deep teal for the train, slate blue for the coat, dark brown, snowy cream and one tiny amber accent. Make the whole sky one uniform dusty blue fill; no visible gradient or light source. Every fill is uniform. One hard-edged separate shadow block is allowed; no tonal falloff, hatching, grains, fibers or surface detail. Reduce brightness/saturation of the blue relative to the reference so the palette stays muted and retro. No text, marks, letters, numbers, logo, watermark, signature, border, paper surface or presentation material. Output one clean illustration, exactly 4:5 if possible.
+

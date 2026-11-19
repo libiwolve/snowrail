@@ -1,0 +1,458 @@
+{
+  "scene": "Assets/Scenes/TrainBlockout.unity",
+  "checks": {
+    "forwardFramesAdvance": true,
+    "forwardHeadMoves": true,
+    "forwardWheelsFollow": true,
+    "reverseFramesAdvance": true,
+    "reverseHeadMoves": true,
+    "reverseWheelsFollow": true,
+    "stoppedFramesAdvance": true,
+    "stoppedTrainStaysStill": true,
+    "stoppedWheelsStayStill": true,
+    "fortyWheels": true,
+    "consoleErrors": 0
+  },
+  "snapshots": {
+    "forwardA": {
+      "frame": 3469,
+      "time": 8.393581,
+      "head": 33.6543655,
+      "speed": 4,
+      "cars": [
+        {
+          "name": "FrontLocomotive_Meshy",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            1.48153162,
+            0,
+            11.7063684
+          ],
+          "travel": 31.34909,
+          "angle": 347.6232,
+          "wheels": 8
+        },
+        {
+          "name": "Train_Tender",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            8.766941,
+            0,
+            11.3487415
+          ],
+          "travel": 32.464,
+          "angle": 128.0261,
+          "wheels": 8
+        },
+        {
+          "name": "Train_PassengerCar",
+          "id": "passenger-01",
+          "reversed": false,
+          "position": [
+            15.5028439,
+            0,
+            10.5162439
+          ],
+          "travel": 31.6834221,
+          "angle": 29.72526,
+          "wheels": 8
+        },
+        {
+          "name": "Train_BunkCar",
+          "id": "bunks",
+          "reversed": false,
+          "position": [
+            21.57256,
+            0,
+            6.94556332
+          ],
+          "travel": 32.1452026,
+          "angle": 87.87593,
+          "wheels": 8
+        },
+        {
+          "name": "RearLocomotive_Meshy",
+          "id": "reverse-locomotive",
+          "reversed": true,
+          "position": [
+            22.3309841,
+            0,
+            0.00575649738
+          ],
+          "travel": -32.73761,
+          "angle": 197.523849,
+          "wheels": 8
+        }
+      ]
+    },
+    "forwardB": {
+      "frame": 7907,
+      "time": 18.45242,
+      "head": 73.88975,
+      "speed": 4,
+      "cars": [
+        {
+          "name": "FrontLocomotive_Meshy",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -19.0346718,
+            0,
+            -5.335695
+          ],
+          "travel": 69.45838,
+          "angle": 106.524185,
+          "wheels": 8
+        },
+        {
+          "name": "Train_Tender",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -23.4392376,
+            0,
+            0.06702602
+          ],
+          "travel": 72.02555,
+          "angle": 69.8166656,
+          "wheels": 8
+        },
+        {
+          "name": "Train_PassengerCar",
+          "id": "passenger-01",
+          "reversed": false,
+          "position": [
+            -22.4720154,
+            0,
+            6.13739
+          ],
+          "travel": 71.25323,
+          "angle": 332.550476,
+          "wheels": 8
+        },
+        {
+          "name": "Train_BunkCar",
+          "id": "bunks",
+          "reversed": false,
+          "position": [
+            -16.7244186,
+            0,
+            10.2288532
+          ],
+          "travel": 71.72202,
+          "angle": 31.58787,
+          "wheels": 8
+        },
+        {
+          "name": "RearLocomotive_Meshy",
+          "id": "reverse-locomotive",
+          "reversed": true,
+          "position": [
+            -8.534646,
+            0,
+            11.3654
+          ],
+          "travel": -71.19451,
+          "angle": 34.8643074,
+          "wheels": 8
+        }
+      ]
+    },
+    "reverseA": {
+      "frame": 13903,
+      "time": 32.2242,
+      "head": 47.3314438,
+      "speed": -4,
+      "cars": [
+        {
+          "name": "FrontLocomotive_Meshy",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -12.1559448,
+            0,
+            10.9922962
+          ],
+          "travel": 45.01408,
+          "angle": 268.3662,
+          "wheels": 8
+        },
+        {
+          "name": "Train_Tender",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -4.88549137,
+            0,
+            11.6216974
+          ],
+          "travel": 46.13378,
+          "angle": 49.4005356,
+          "wheels": 8
+        },
+        {
+          "name": "Train_PassengerCar",
+          "id": "passenger-01",
+          "reversed": false,
+          "position": [
+            1.90433276,
+            0,
+            11.7234659
+          ],
+          "travel": 45.3449059,
+          "angle": 310.041931,
+          "wheels": 8
+        },
+        {
+          "name": "Train_BunkCar",
+          "id": "bunks",
+          "reversed": false,
+          "position": [
+            9.686647,
+            0,
+            11.2703609
+          ],
+          "travel": 45.2022133,
+          "angle": 292.0561,
+          "wheels": 8
+        },
+        {
+          "name": "RearLocomotive_Meshy",
+          "id": "reverse-locomotive",
+          "reversed": true,
+          "position": [
+            17.74877,
+            0,
+            9.754626
+          ],
+          "travel": -44.7317,
+          "angle": 127.2104,
+          "wheels": 8
+        }
+      ]
+    },
+    "reverseB": {
+      "frame": 24431,
+      "time": 58.1274071,
+      "head": -56.28137,
+      "speed": -4,
+      "cars": [
+        {
+          "name": "FrontLocomotive_Meshy",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -23.2320747,
+            0,
+            2.08912683
+          ],
+          "travel": -54.96005,
+          "angle": 279.1374,
+          "wheels": 8
+        },
+        {
+          "name": "Train_Tender",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -21.1798744,
+            0,
+            8.224036
+          ],
+          "travel": -55.4314651,
+          "angle": 219.833923,
+          "wheels": 8
+        },
+        {
+          "name": "Train_PassengerCar",
+          "id": "passenger-01",
+          "reversed": false,
+          "position": [
+            -15.1257248,
+            0,
+            10.5890884
+          ],
+          "travel": -54.3255119,
+          "angle": 359.0678,
+          "wheels": 8
+        },
+        {
+          "name": "Train_BunkCar",
+          "id": "bunks",
+          "reversed": false,
+          "position": [
+            -7.38419771,
+            0,
+            11.45204
+          ],
+          "travel": -54.463604,
+          "angle": 341.6488,
+          "wheels": 8
+        },
+        {
+          "name": "RearLocomotive_Meshy",
+          "id": "reverse-locomotive",
+          "reversed": true,
+          "position": [
+            0.900722146,
+            0,
+            11.716361
+          ],
+          "travel": 54.0097923,
+          "angle": 321.2174,
+          "wheels": 8
+        }
+      ]
+    },
+    "stopA": {
+      "frame": 26708,
+      "time": 63.5799866,
+      "head": -66.80348,
+      "speed": 0,
+      "cars": [
+        {
+          "name": "FrontLocomotive_Meshy",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -18.3991966,
+            0,
+            9.436767
+          ],
+          "travel": -64.29164,
+          "angle": 184.061386,
+          "wheels": 8
+        },
+        {
+          "name": "Train_Tender",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -11.4477434,
+            0,
+            11.11054
+          ],
+          "travel": -65.75969,
+          "angle": 359.242676,
+          "wheels": 8
+        },
+        {
+          "name": "Train_PassengerCar",
+          "id": "passenger-01",
+          "reversed": false,
+          "position": [
+            -4.666416,
+            0,
+            11.6044865
+          ],
+          "travel": -64.8386,
+          "angle": 115.204086,
+          "wheels": 8
+        },
+        {
+          "name": "Train_BunkCar",
+          "id": "bunks",
+          "reversed": false,
+          "position": [
+            3.11920047,
+            0,
+            11.67922
+          ],
+          "travel": -64.97468,
+          "angle": 98.0328,
+          "wheels": 8
+        },
+        {
+          "name": "RearLocomotive_Meshy",
+          "id": "reverse-locomotive",
+          "reversed": true,
+          "position": [
+            11.3936529,
+            0,
+            11.0835457
+          ],
+          "travel": 64.52463,
+          "angle": 205.300278,
+          "wheels": 8
+        }
+      ]
+    },
+    "stopB": {
+      "frame": 29876,
+      "time": 70.5834656,
+      "head": -66.80348,
+      "speed": 0,
+      "cars": [
+        {
+          "name": "FrontLocomotive_Meshy",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -18.3991966,
+            0,
+            9.436767
+          ],
+          "travel": -64.29164,
+          "angle": 184.061386,
+          "wheels": 8
+        },
+        {
+          "name": "Train_Tender",
+          "id": "locomotive",
+          "reversed": false,
+          "position": [
+            -11.4477434,
+            0,
+            11.11054
+          ],
+          "travel": -65.75969,
+          "angle": 359.242676,
+          "wheels": 8
+        },
+        {
+          "name": "Train_PassengerCar",
+          "id": "passenger-01",
+          "reversed": false,
+          "position": [
+            -4.666416,
+            0,
+            11.6044865
+          ],
+          "travel": -64.8386,
+          "angle": 115.204086,
+          "wheels": 8
+        },
+        {
+          "name": "Train_BunkCar",
+          "id": "bunks",
+          "reversed": false,
+          "position": [
+            3.11920047,
+            0,
+            11.67922
+          ],
+          "travel": -64.97468,
+          "angle": 98.0328,
+          "wheels": 8
+        },
+        {
+          "name": "RearLocomotive_Meshy",
+          "id": "reverse-locomotive",
+          "reversed": true,
+          "position": [
+            11.3936529,
+            0,
+            11.0835457
+          ],
+          "travel": 64.52463,
+          "angle": 205.300278,
+          "wheels": 8
+        }
+      ]
+    }
+  },
+  "wheelSource": "Procedural circular Unity meshes; wheel rotation based on actual travel.",
+  "locomotiveSource": "Meshy image-to-3d 01a1b037-8cd5-7097-b9ea-c2430cafea51, remesh 01a1b039-86e1-703a-a1a0-37b334c6ae28"
+}

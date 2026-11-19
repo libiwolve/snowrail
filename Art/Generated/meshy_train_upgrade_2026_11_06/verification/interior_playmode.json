@@ -1,0 +1,40 @@
+{
+  "scene": "Assets/Scenes/Interior3D.unity",
+  "frame_start": {
+    "playing": true,
+    "frame": 9871,
+    "time": 14.2586145,
+    "carriage": "passenger-01",
+    "player": [
+      0.0,
+      0.0799997449,
+      -15.2000008
+    ],
+    "runInBackground": true
+  },
+  "frame_end": {
+    "frame": 35121,
+    "time": 52.41394
+  },
+  "checks": {
+    "frame": 17838,
+    "time": 25.54239,
+    "storageEvent": "storage",
+    "message": "The supply locker. Crates, rope and tins.",
+    "collisionBlocked": true,
+    "playerX": -0.3766076,
+    "crateRightFace": -0.736607552,
+    "crateSize": [
+      0.826784849,
+      0.450000018,
+      0.633682251
+    ],
+    "materialShaders": [
+      "Universal Render Pipeline/Lit"
+    ]
+  },
+  "console_errors_after_checks": 0,
+  "prompt": "E  Open \u00b7 Storage crate",
+  "interaction_test": "Invoked the same Interior3DSystem.Interact handler used by E, observed storage event; prompt checked in live player update.",
+  "screenshot": "interior_crate_view.png"
+}

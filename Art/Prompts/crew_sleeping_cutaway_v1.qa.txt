@@ -1,0 +1,10 @@
+Snowrail crew sleeping carriage cutaway v1 — validation
+Method: built-in image_gen with carriage_cutaway_v2.png as the style reference, followed by one correction pass. The correction raised the roof and removed most excess props.
+Selected native generated image: 1983x793 RGBA PNG.
+Final file: Project/snowrail/Assets/Art/Interior/crew_sleeping_cutaway_v1.png
+Final export: 2000x800 RGBA PNG, 8-bit, non-interlaced. Resized to the requested dimensions with macOS sips. Original generated file retained.
+Visual check: exactly three empty wooden bunks (two left, one right), thin mattresses with slate-blue wool, a closed pot-bellied stove with a tiny amber glint, a straight pipe, one transparent window, timber walls, outer posts, boots and hanging clothing. No people, wheels, undercarriage, scenery inside the window, readable text, UI or watermark observed.
+Alpha check, final export: window interior x770-990,y235-325 has 19,793 of 19,800 pixels at alpha 0; remaining 7 pixels alpha 1/255. Exterior top sample x150-1850,y0-30 has 50,927 of 51,000 pixels at alpha 0; remaining 73 pixels alpha 1/255. Exterior bottom x100-1900,y790-800 is entirely alpha 0. Nominally transparent areas therefore have minor near-zero alpha residue; no opaque window fill.
+Remaining deviations: the strict fractional layout is not fully met. Roof beam is approximately y5.5%-12.5% rather than y4%-10%. Window frame is approximately x36%-52%,y24%-45% rather than x34%-48%,y20%-44%. Left bunks extend to about x34% rather than x30%, and the upper bunk sits slightly lower than requested. Stove body begins near y50% rather than y42%, while its base is near y89% rather than y86%. Right bunk is slightly left of the requested x70% start. The wool drapes over the mattress edges instead of forming compact folded stacks. Metal and timber retain some textured tonal shading rather than perfectly flat fill.
+Status: saved candidate, visually checked and alpha-sampled. Strict production layout still needs correction. No Unity scene or importer changes; not tested in gameplay.
+

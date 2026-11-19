@@ -1,0 +1,58 @@
+{
+  "status": "integrated_and_verified_in_unity",
+  "reference": "references/locomotive_body_v2.png",
+  "image_model": "built-in imagegen",
+  "generation": {
+    "model_type": "standard",
+    "ai_model": "meshy-7.1",
+    "geometry_resolution": "2k",
+    "should_texture": true,
+    "enable_pbr": true,
+    "texture_resolution": "4k",
+    "target_formats": [
+      "glb",
+      "fbx"
+    ],
+    "estimated_credits": 35
+  },
+  "optimization": {
+    "resource": "remesh",
+    "target_polycount": 30000,
+    "estimated_credits": 5
+  },
+  "estimated_total_credits": 40,
+  "user_approved_credit_limit": 40,
+  "resource": "image-to-3d",
+  "generation_task_id": "01a1b037-8cd5-7097-b9ea-c2430cafea51",
+  "remesh_task_id": "01a1b039-86e1-703a-a1a0-37b334c6ae28",
+  "generation_consumed_credits": 35,
+  "remesh_consumed_credits": 5,
+  "actual_total_credits": 40,
+  "unity_files": {
+    "model.fbx": "Assets/Art/Meshes/SnowrailLocomotiveBodyV2.fbx",
+    "texture.0.base_color": "Assets/Textures/SnowrailLocomotiveBodyV2_BaseColor.png",
+    "texture.0.metallic": "Assets/Textures/SnowrailLocomotiveBodyV2_Metallic.png",
+    "texture.0.roughness": "Assets/Textures/SnowrailLocomotiveBodyV2_Roughness.png",
+    "texture.0.normal": "Assets/Textures/SnowrailLocomotiveBodyV2_Normal.png"
+  },
+  "close_up_lod_files": {
+    "model.fbx": "Assets/Art/Meshes/SnowrailLocomotiveBodyV2_High.fbx",
+    "texture.0.base_color": "Assets/Textures/SnowrailLocomotiveBodyV2_High_BaseColor.png",
+    "texture.0.metallic": "Assets/Textures/SnowrailLocomotiveBodyV2_High_Metallic.png",
+    "texture.0.roughness": "Assets/Textures/SnowrailLocomotiveBodyV2_High_Roughness.png",
+    "texture.0.normal": "Assets/Textures/SnowrailLocomotiveBodyV2_High_Normal.png"
+  },
+  "optimized_triangles": 27242,
+  "high_detail_triangles": 451508,
+  "unity_lod_triangles": [
+    451267,
+    27242
+  ],
+  "lod_screen_relative_heights": [
+    0.45,
+    0.025
+  ],
+  "prefab": "Assets/Prefabs/Train/Finished/Train_LocomotiveV2.prefab",
+  "scene": "Assets/Scenes/TrainBlockout.unity",
+  "review": "Front and rear locomotive bodies face outward. Round wheels and connected buffers are authored in Unity. LOD0 retains the dense source mesh for close views; target-hardware performance has not been profiled."
+}

@@ -1,0 +1,77 @@
+{
+  "asset": "TrainStorageCrate",
+  "description": "Closed wooden train storage crate with weathered gray-brown planks and dark iron corner straps",
+  "reference_image": "Art/Generated/props/train_storage_crate_v1.png",
+  "resource": "image-to-3d",
+  "task_id": "01a1b02c-8bd8-7650-acff-c729cd0cbecc",
+  "parent_task_id": null,
+  "operation_id": "snowrail-train-storage-crate-v1-20261106",
+  "status": "SUCCEEDED",
+  "request": {
+    "model_type": "smart-topology",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 500,
+    "should_texture": true,
+    "texture_model": "meshy-n1",
+    "enable_pbr": false,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb",
+      "fbx"
+    ],
+    "auto_size": true,
+    "origin_at": "bottom",
+    "multi_view_thumbnails": true
+  },
+  "estimated_credits": 15,
+  "estimate_source": "https://docs.meshy.ai/en/api/pricing",
+  "estimate_checked_on": "2026-11-06",
+  "consumed_credits": 15,
+  "intended_unity_model": "Project/snowrail/Assets/Art/Meshes/TrainStorageCrate.fbx",
+  "actual_triangle_count": 496,
+  "unity": {
+    "model": "Project/snowrail/Assets/Art/Meshes/TrainStorageCrate.fbx",
+    "material": "Project/snowrail/Assets/Materials/TrainStorageCrate.mat",
+    "base_color_texture": "Project/snowrail/Assets/Textures/TrainStorageCrate_BaseColor.png",
+    "shader": "Universal Render Pipeline/Lit",
+    "import_scale": 0.75,
+    "dimensions_meters_width_height_depth": [
+      0.826785028,
+      0.450000107,
+      0.633682519
+    ],
+    "origin": "bottom center (as exported by Meshy)",
+    "source_material": "Material.001",
+    "asset_guids": {
+      "model": "232003b3511e44ffb56f31ae4d1ba9cc",
+      "material": "b9af2228de8f47168c5da310ff6d5663",
+      "base_color_texture": "51991ba58ef54d60b8c707740e2c6034"
+    },
+    "prefab": "Project/snowrail/Assets/Prefabs/Interior3D/TrainStorageCrate.prefab"
+  },
+  "validation": {
+    "model_formats_read": "GLB and FBX successfully imported in Blender",
+    "triangles": 496,
+    "uv_layers": 1,
+    "texture_dimensions": [
+      2048,
+      2048
+    ],
+    "vertex_normal_uv_values_all_finite": true,
+    "degenerate_index_triangles": 0,
+    "boundary_edges_after_position_welding": 0,
+    "edges_with_over_two_incident_faces": 0,
+    "visual_review": "Meshy front/back/right rendered views and a locally rendered three-quarter view; complete closed crate with wooden boards and metal corner straps",
+    "unity_editor_import_tested": true,
+    "play_mode_tested": true,
+    "playmode_record": "Art/Generated/meshy_train_upgrade_2026_11_06/verification/interior_playmode.json"
+  },
+  "source_glb": "Art/Generated/props/meshy_output/train_storage_crate_v1_2026-11-06/TrainStorageCrate.glb",
+  "meshy_metadata_sidecar": "Art/Generated/props/meshy_output/train_storage_crate_v1_2026-11-06/TrainStorageCrate_meta.json",
+  "rendered_preview": "Art/Generated/props/meshy_output/train_storage_crate_v1_2026-11-06/previews/TrainStorageCrate_render.png",
+  "sha256": {
+    "Project/snowrail/Assets/Art/Meshes/TrainStorageCrate.fbx": "46d84d0e0fb1a18cc6b9aab2a872dadfd4ff85812e2dd67c59f4245432563c38",
+    "Project/snowrail/Assets/Textures/TrainStorageCrate_BaseColor.png": "b4cb85849fbbc43ae157840b02b9754a027937c0461bd26fef408372cb237b1f",
+    "Project/snowrail/Assets/Materials/TrainStorageCrate.mat": "8c198ce2d71178d5d653b62951c21b8cb4c2bf4c04fbb10aecab9439c19693e8"
+  }
+}
