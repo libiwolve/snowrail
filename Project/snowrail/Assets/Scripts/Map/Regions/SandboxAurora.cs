@@ -27,6 +27,7 @@ namespace Snowrail.Map.Regions {
    material.SetColor("_PaperAuroraHigh",ColorSpace(profile.auroraHigh));
   }
   public void Draw(Camera camera,CommandBuffer command,float viewOpacity=1){
+   if(camera.orthographic)viewOpacity*=profile.mapAuroraOpacity*Mathf.SmoothStep(0,1,Mathf.InverseLerp(profile.mapAuroraReveal.x,profile.mapAuroraReveal.y,camera.orthographicSize));
    if(opacity*viewOpacity<=.001f)return;
    block.SetFloat("_AuroraOpacity",opacity*viewOpacity);
    foreach(var ribbon in ribbons)command.DrawMesh(ribbon.sharedMesh,ribbon.transform.localToWorldMatrix,ribbon.GetComponent<Renderer>().sharedMaterial,0,0,block);

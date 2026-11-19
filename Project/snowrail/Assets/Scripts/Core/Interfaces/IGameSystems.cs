@@ -131,8 +131,8 @@ namespace Snowrail.Core
 
         /// <summary>
         /// 移动到某个节点（内部应按"每次行动消耗相同时间"扣时间与资源）。
-        /// ★ 到达节点后**不要自己处理事件** —— 调 Services.Events.StartChain(nodeId)。
-        ///   （策划 2026-09-17 定：事件是独立的一环，探险只管走格。）
+        /// ★ 首次到达非初始节点后**不要自己处理事件** —— 由探险系统调用 Services.Events.StartChain(nodeId)。
+        ///   每个节点在本次探险中最多触发一次；初始节点和回访节点不触发事件。
         /// </summary>
         void MoveToNode(string nodeId);
 

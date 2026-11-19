@@ -17,14 +17,15 @@ Shader "Snowrail/Expedition/War Cloud Volume"
 
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="AlphaTest+550" "RenderPipeline"="UniversalPipeline" }
+        Tags { "RenderType"="Transparent" "Queue"="Transparent+30" "RenderPipeline"="UniversalPipeline" }
+        Blend SrcAlpha OneMinusSrcAlpha
 
         Pass
         {
             Name "CloudVolume"
             Tags { "LightMode"="UniversalForward" }
             Cull Back
-            ZWrite On
+            ZWrite Off
             ZTest LEqual
 
             HLSLPROGRAM
@@ -75,11 +76,6 @@ Shader "Snowrail/Expedition/War Cloud Volume"
                 return output;
             }
 
-            float ScreenNoise(float2 position)
-            {
-                return frac(sin(dot(floor(position), float2(12.9898, 78.233))) * 43758.5453);
-            }
-
             half4 Frag(Varyings input) : SV_Target
             {
                 // 云层高于地图：沿当前相机视线投回 Y=0，再采样揭雾范围。
@@ -101,11 +97,9 @@ Shader "Snowrail/Expedition/War Cloud Volume"
                 float erosion = SAMPLE_TEXTURE2D(_ErosionTex, sampler_ErosionTex, erosionUV).r;
                 float edge = saturate(coverage - (erosion - 0.5) * _EdgeSoftness);
 
-                // 实体云用屏幕抖动消散，保留 ZWrite 和正确的相互遮挡。
-                // 抖动只作用在边缘带（edge 0→0.35），云内部保持实心，避免整片出现噪点。
+                // 透明过渡消除硬裁切产生的屏幕噪点，让揭雾边缘融入云团。
                 float visible = saturate(1.0 - edge) * _FogOpacity;
-                float feather = smoothstep(0.0, 0.35, edge);
-                clip(visible - ScreenNoise(input.positionCS.xy) * feather - 0.001);
+                clip(visible - 0.003);
 
                 float3 normalWS = normalize(input.normalWS);
                 float key = saturate(dot(normalWS, normalize(float3(-0.35, 0.85, 0.42))));
@@ -117,7 +111,7 @@ Shader "Snowrail/Expedition/War Cloud Volume"
                 float3 viewDir = normalize(_WorldSpaceCameraPos - input.positionWS);
                 float rim = pow(1.0 - saturate(dot(normalWS, viewDir)), 3.0);
                 color += rim * 0.035;
-                return half4(color, 1);
+                return half4(color, visible);
             }
             ENDHLSL
         }

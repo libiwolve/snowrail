@@ -17,10 +17,13 @@ namespace Snowrail.Exploration
         [Min(0.35f)] public float cellDepth = 0.80f;
         [Range(2, 8)] public int chunkCells = 4;
         public int layoutSeed = 20261118;
+        [Range(0f, 1f)] public float positionJitter = 0.58f;
 
         [Header("高度")]
-        [Tooltip("云底高于当前地图最高 Renderer 的安全距离（含 3D 地标与下车建筑）。")]
+        [Tooltip("云底高于地形表面的距离；树木和地标可自然穿出雾层。")]
         [Min(0.05f)] public float baseClearance = 0.45f;
+        [Tooltip("镜头变平时额外抬高云层的距离；俯视时回落到基础高度。")]
+        [Min(0f)] public float shallowViewLift = 0.85f;
         [Tooltip("没有任何可测量模型时的最低云底。")]
         [Min(0f)] public float fallbackBaseY = 2.2f;
 
@@ -53,7 +56,7 @@ namespace Snowrail.Exploration
             }
             if (cloudShader == null || !cloudShader.isSupported)
                 throw new InvalidOperationException("3D 战争云层缺少受支持的着色器。");
-            if (cellWidth <= 0f || cellDepth <= 0f || baseClearance < 0.05f)
+            if (cellWidth <= 0f || cellDepth <= 0f || baseClearance < 0.05f || shallowViewLift < 0f)
                 throw new InvalidOperationException("云层布局间距或云底安全距离无效。");
             if (horizontalScaleMax < horizontalScaleMin || heightScaleMax < heightScaleMin)
                 throw new InvalidOperationException("云团缩放范围无效。");

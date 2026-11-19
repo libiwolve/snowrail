@@ -16,6 +16,10 @@ Shader "Snowrail/Sandbox Aurora Curtain" {
   float wave=sin(a.uv.x*17+sin(_AuroraTime))*3+sin(a.uv.x*39-_AuroraTime*.7)*1.4;
   p.z+=wave*(.3+a.uv.y);p.y+=sin(a.uv.x*21+_AuroraTime*.5)*1.8;
   o.world=TransformObjectToWorld(p);o.position=TransformWorldToHClip(o.world);o.uv=a.uv;
+  // Orthographic cartography has a short ground-detail near plane. The high
+  // world-space curtain may sit above that plane; extend only its draw range,
+  // preserving the terrain camera, shadow cascades and perspective cabin lens.
+  if(unity_OrthoParams.w>.5)o.position.z=clamp(o.position.z,.00001*o.position.w,.99999*o.position.w);
   #if UNITY_REVERSED_Z
    o.position.z=max(o.position.z,.00001*o.position.w);
   #else
@@ -38,7 +42,7 @@ Shader "Snowrail/Sandbox Aurora Curtain" {
   float height=smoothstep(0,.045,y)*(1-smoothstep(.30,.98,y));
   float folds=.65+.35*sin(x*25+sin(x*53+_AuroraTime)+_AuroraTime*.6);
   float ribs=.55+.45*pow(.5+.5*sin(x*480+sin(x*60-_AuroraTime)*3),2);
-  float nearFade=smoothstep(8,24,-TransformWorldToView(i.world).z);
+  float nearFade=unity_OrthoParams.w>.5?1:smoothstep(8,24,-TransformWorldToView(i.world).z);
   float3 tint=lerp(_AuroraLow.rgb,_AuroraHigh.rgb,smoothstep(.18,.72,y));
   return half4(tint,edge*height*folds*ribs*nearFade*_AuroraOpacity);
  }
