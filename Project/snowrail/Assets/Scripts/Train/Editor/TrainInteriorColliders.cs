@@ -279,7 +279,7 @@ namespace Snowrail.TrainVisuals.EditorTools
         }
 
         /// <summary>Bounds of every active mesh under <paramref name="content"/>, expressed in <paramref name="space"/>.</summary>
-        private static bool RendererBounds(Transform space, Transform content, out Bounds bounds)
+        internal static bool RendererBounds(Transform space, Transform content, out Bounds bounds)
         {
             bounds = default;
             bool any = false;
