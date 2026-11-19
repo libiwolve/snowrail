@@ -31,10 +31,12 @@ namespace Snowrail.Map.Regions
             if(!Visible||decision<0)return;
             GUILayout.BeginArea(Bounds(),panel);
             GUILayout.Label("前方岔路",label);
-            GUILayout.Label("请选择行驶方向。未选择时，列车会在道岔前停稳等候。",small);
+            journey.FindDecision(out float remaining);
+            GUILayout.Label("行驶中可更改去向；错过选择窗口就沿当前道岔方向继续。",small);
+            GUILayout.Label("距锁定约 "+Mathf.Max(0,remaining).ToString("0")+" m",small);
             scroll=GUILayout.BeginScrollView(scroll);
             for(int i=0;i<journey.ChoiceCount(decision);i++){
-                string text=(journey.ChoiceSelected(decision,i)?"✓ ":"")+journey.ChoiceName(decision,i)+"\n"+journey.ChoiceStatus(decision,i);
+                string text=(journey.ChoiceSelected(decision,i)?"当前方向 · ":"")+journey.ChoiceName(decision,i)+"\n"+journey.ChoiceStatus(decision,i);
                 if(GUILayout.Button(text,button,GUILayout.MinHeight(58))&&journey.Choose(decision,i)){
                     answeredKey=key;requested=false;
                 }

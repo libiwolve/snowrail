@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51bb5b8af46f4a6f9bae7297406f224d, type: 3}
+  m_Name: Discoveries
+  m_EditorClassIdentifier:
+  enabledDiscoveries: 1
+  eventUI: {fileID: 6511020740652173124, guid: f82e83e496cf20e44b028c6598bea169, type: 3}
+  handUI: {fileID: 814748405662827119, guid: 30d45d63d538edf4e891c218ce2414ab, type: 3}
+  queryRadiusCells: 12
+  scanSeconds: 1
+  cardSpacingSeconds: 6
+  timeToLive: 0
+  sourceKinds:
+  - trace
+  - household
+  - spring
+  - impact
+  - report

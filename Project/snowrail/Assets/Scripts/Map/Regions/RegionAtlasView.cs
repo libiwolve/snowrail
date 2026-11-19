@@ -10,6 +10,9 @@ namespace Snowrail.Map.Regions
         public RegionAtlasJourney journey;public Camera mapCamera,windowCamera;
         [HideInInspector] public bool drivePlaceholderWindow=true;
         public bool WindowInputFocused{get;private set;}
+        public bool MapInputActive{get;private set;}=true;
+        public void SetMapInputActive(bool active){MapInputActive=active;WindowInputFocused=!active;dragging=false;}
+        public bool EventTableOpen{get;set;}
         [Tooltip("启用后以四区总览开场；默认在车旁看清六边形。")]
         public bool startInOverview;
         public bool follow=true,atlasOpen;public float nearSize=23;
@@ -23,6 +26,9 @@ namespace Snowrail.Map.Regions
         public bool showNearbyRecordHint=true;
         int manualLeg=-1;
         bool routeNotesOpen;
+        bool holdPreviewTime,timePreviewHeld;
+        int timeSliderControl;
+        const string TimePreviewReason="sandbox-time-preview";
         Vector2 notesScroll;
         AtlasMapFraming framing;RegionAtlasPlan framedPlan;
         bool overview;float renderedSize;SandboxAtmosphereProfile chartWeather;
@@ -30,31 +36,46 @@ namespace Snowrail.Map.Regions
         public Bounds tabletopBounds;
         public float closeSize=3.2f,zoomPerNotch=.18f;
         public float MaximumSize=>tabletopBounds.size.sqrMagnitude>1?Mathf.Max(tabletopBounds.extents.x/mapCamera.aspect,tabletopBounds.extents.z)*1.15f:120;
-        public void Zoom(float notches){overview=false;nearSize=Mathf.Clamp(nearSize*Mathf.Exp(-notches*zoomPerNotch),closeSize,MaximumSize);}
+        public void Zoom(float notches){if(overview)BeginPan(PanPlane);nearSize=Mathf.Clamp(nearSize*Mathf.Exp(-notches*zoomPerNotch),closeSize,MaximumSize);}
         public void FollowTrain(){overview=false;follow=true;if(weatherVisibility)nearSize=Mathf.Max(closeSize,3.5f);}
         public void ShowTable(){nearSize=MaximumSize;overview=false;follow=true;}
         readonly SandboxRouteCard routeCard=new SandboxRouteCard();
         AtlasDiscoveryOverlay discovery;
         public SandboxChartView Chart{get;private set;}
         readonly HashSet<string> confirmedPlaces=new HashSet<string>(System.StringComparer.Ordinal);
+        public System.Collections.Generic.IReadOnlyCollection<string> ConfirmedPlaces=>confirmedPlaces;
         // The caller owns confirmation persistence and passes the same full IDs to AtlasEventCandidates.
         public void SetConfirmedPlaces(ISet<string> fullPlaceIds){
             confirmedPlaces.Clear();if(fullPlaceIds!=null)confirmedPlaces.UnionWith(fullPlaceIds);
             Chart?.Data.SetConfirmedPlaces(confirmedPlaces);
         }
-        GUIStyle panel;Texture2D panelBackground;
+        GUIStyle panel,timeToggle,weatherButton;Texture2D panelBackground;
+        static readonly Snowrail.Core.WeatherType[] previewWeathers=(Snowrail.Core.WeatherType[])System.Enum.GetValues(typeof(Snowrail.Core.WeatherType));
+        static readonly string[] previewWeatherLabels=System.Array.ConvertAll(previewWeathers,SandboxAtmosphereProfile.WeatherLabel);
         Vector3 focus;GUIStyle label,button,small;
         bool dragging;Vector2 dragPointer;Rect controlsBounds;
+        Plane PanPlane=>new Plane(Vector3.up,new Vector3(0,Chart!=null?Chart.PlaneHeight:journey.cars[0].position.y,0));
+        void BeginPan(Plane plane){
+            if(follow||overview){var middle=mapCamera.ViewportPointToRay(new Vector3(.5f,.5f));if(plane.Raycast(middle,out float dm))focus=middle.GetPoint(dm);}
+            // Overview has its own rendered scale. Carry it into manual browsing instead of restoring the old close-up size.
+            if(overview){nearSize=mapCamera.orthographicSize;renderedSize=nearSize;}
+            overview=false;follow=false;
+        }
+        void PanWithKeys(Vector3 move){
+            if(move.sqrMagnitude<=0||!drivePlaceholderWindow&&WindowInputFocused)return;
+            BeginPan(PanPlane);focus+=move*nearSize*Time.unscaledDeltaTime;
+        }
         public void PanBetween(Vector2 previous,Vector2 current){
-            var plane=new Plane(Vector3.up,new Vector3(0,Chart!=null?Chart.PlaneHeight:journey.cars[0].position.y,0));
+            if(previous==current)return;
+            var plane=PanPlane;
             var a=mapCamera.ScreenPointToRay(previous);var b=mapCamera.ScreenPointToRay(current);
             if(!plane.Raycast(a,out float da)||!plane.Raycast(b,out float db))return;
-            if(follow||overview){var middle=mapCamera.ViewportPointToRay(new Vector3(.5f,.5f));if(plane.Raycast(middle,out float dm))focus=middle.GetPoint(dm);}
-            overview=false;follow=false;focus+=a.GetPoint(da)-b.GetPoint(db);
+            BeginPan(plane);focus+=a.GetPoint(da)-b.GetPoint(db);
         }
         void DragPointer(Vector2 position,bool pressed,bool held){
             if(pressed){WindowInputFocused=!drivePlaceholderWindow&&windowCamera&&windowCamera.enabled&&windowCamera.pixelRect.Contains(position);dragging=mapCamera.pixelRect.Contains(position)&&!OverMapUI(position);}
-            if(dragging&&held)PanBetween(dragPointer,position);
+            // Include the release frame: a quick drag can move and release between two Updates.
+            if(dragging&&!pressed)PanBetween(dragPointer,position);
             if(!held)dragging=false;dragPointer=position;
         }
         bool OverMapUI(Vector2 position){
@@ -69,28 +90,31 @@ namespace Snowrail.Map.Regions
             if(!weatherVisibility&&discovery==null&&journey&&journey.world.Plan!=null&&journey.world.profile.discoveryFog&&journey.world.profile.discoveryOverlay)
                 discovery=new AtlasDiscoveryOverlay(journey.world,mapCamera,journey.world.profile.discoveryOverlay);
         }
-        void OnDisable(){discovery?.Dispose();discovery=null;}
-        void OnDestroy(){Chart?.Dispose();Chart=null;if(panelBackground)Destroy(panelBackground);}
+        void OnDisable(){HoldTimePreview(false);holdPreviewTime=false;discovery?.Dispose();discovery=null;if(journey&&journey.world)journey.world.RevisitKnownCell(null,null);}
+        public void ReleaseCartography(){Chart?.Dispose();Chart=null;}
+        void OnDestroy(){ReleaseCartography();if(panelBackground)Destroy(panelBackground);}
         void LateUpdate()
         {
             if(!journey||journey.world.Plan==null)return;
             PrepareDiscoveryOverlay();
             if(journey.Convoy)routeCard.Tick(journey,routeNoticeSeconds);
 #if ENABLE_INPUT_SYSTEM
-            if(Mouse.current!=null){var mouse=Mouse.current;var pointer=mouse.position.ReadValue();if(mouse.leftButton.wasPressedThisFrame)dragPointer=pointer;DragPointer(pointer,mouse.leftButton.wasPressedThisFrame,mouse.leftButton.isPressed);}
+            if(MapInputActive){
             if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverMapUI(Mouse.current.position.ReadValue())){Zoom(Mouse.current.scroll.ReadValue().y/120f);}
             if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
                 if(k.homeKey.wasPressedThisFrame)FollowTrain();
                 var move=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
-                if(move.sqrMagnitude>0&&(drivePlaceholderWindow||!WindowInputFocused)){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}}
+                PanWithKeys(move);}
+            }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if(Input.GetMouseButtonDown(0))dragPointer=Input.mousePosition;DragPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
+            if(MapInputActive){
             if(Mathf.Abs(Input.mouseScrollDelta.y)>.01f&&!OverMapUI(Input.mousePosition))Zoom(Input.mouseScrollDelta.y);
             if(Input.GetKeyDown(KeyCode.Home))FollowTrain();
             if(Input.GetKeyDown(KeyCode.O))overview=!overview;
             if(Input.GetKeyDown(KeyCode.M))ToggleAtlas();if(Input.GetKeyDown(KeyCode.N))ToggleNotes();
             var move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
-            if(move.sqrMagnitude>0&&(drivePlaceholderWindow||!WindowInputFocused)){overview=false;follow=false;focus+=move*nearSize*Time.unscaledDeltaTime;}
+            PanWithKeys(move);
+            }
 #endif
             var plan=journey.world.Plan;
             float size=nearSize;
@@ -106,7 +130,13 @@ namespace Snowrail.Map.Regions
             if(!follow&&!overview)focus=framed;
             if(drivePlaceholderWindow&&windowCamera){var car=journey.cars[0];WindowPose(car.position,car.rotation,out var eye,out var look);
                 windowCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look));}
-            if(weatherVisibility)UpdateCartography();
+            if(weatherVisibility){
+                UpdateCartography();
+                // Hold the same map coordinate under the camera as relief gives way to flat paper.
+                float transfer=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,.65f,Chart.Blend));
+                mapCamera.transform.position+=Vector3.up*((Chart.PlaneHeight-framed.y)*transfer);
+                journey.world.RevisitKnownCell(!follow&&!overview&&Chart.CanBrowseModels?(Vector3?)framed:null,Chart.Data);
+            }
         }
         public void UpdateCartography(){
             if(!journey||journey.world.Plan==null)return;
@@ -136,18 +166,28 @@ namespace Snowrail.Map.Regions
         void OnGUI()
         {
             if(!journey||journey.world.Memory==null)return;
+            // Read each pointer event's own position. Frame polling loses the press origin when a quick drag lands in one frame.
+            var pointer=Event.current;
+            if(MapInputActive&&pointer.button==0&&(pointer.type==EventType.MouseDown||pointer.type==EventType.MouseDrag||pointer.type==EventType.MouseUp)){
+                bool captured=dragging;
+                DragPointer(new Vector2(pointer.mousePosition.x,Screen.height-pointer.mousePosition.y),pointer.type==EventType.MouseDown,pointer.type!=EventType.MouseUp);
+                if(captured||dragging)pointer.Use();
+            }
             if(label==null){var f=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);label=new GUIStyle(GUI.skin.label){font=f,fontSize=18,wordWrap=true};button=new GUIStyle(GUI.skin.button){font=f,fontSize=18};small=new GUIStyle(label){fontSize=15};}
             if(panel==null){
                 panelBackground=new Texture2D(1,1){name="路线面板背景"};panelBackground.SetPixel(0,0,new Color(.12f,.16f,.18f,.96f));panelBackground.Apply();
                 panel=new GUIStyle(GUI.skin.box);panel.normal.background=panelBackground;
             }
+            if(!MapInputActive){DrawDriving();if(!EventTableOpen)routeCard.Draw(journey,panel,label,button,small);return;}
             var world=journey.world;
             button.wordWrap=true;
+            if(EventTableOpen){HoldTimePreview(holdPreviewTime);DrawDriving();return;}
             GUILayout.BeginArea(new Rect(12,12,Mathf.Min(330,Screen.width-24),Mathf.Max(100,Screen.height-200)));
             GUILayout.BeginVertical(panel);
             GUILayout.Label("沙盘 · "+world.Plan.regions[world.CurrentRegion].name,label);
             var weatherState=Snowrail.Core.GameManager.Instance?.State.World;
             if(weatherState!=null)GUILayout.Label(SandboxAtmosphereProfile.WeatherLabel(weatherState.Weather)+"  ·  "+Mathf.FloorToInt(weatherState.HourOfDay).ToString("00")+":"+Mathf.FloorToInt(weatherState.HourOfDay%1*60).ToString("00"),small);
+            if(weatherState!=null){DrawTimePreview(weatherState);DrawWeatherPreview(weatherState);}
             if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
             if(journey.MayVisitMine&&GUILayout.Button("驶入矿场装车线",button))journey.VisitMine();
             if(journey.MinePhase!=MineVisitPhase.Main)
@@ -161,6 +201,7 @@ namespace Snowrail.Map.Regions
             GUILayout.BeginHorizontal();
             if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
             if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
+            if(weatherVisibility&&GUILayout.Button("整桌",button))ShowTable();
             if(GUILayout.Button("地区总览",button))ToggleAtlas();
             if(GUILayout.Button("路况笔记",button))ToggleNotes();GUILayout.EndHorizontal();
             var visible=journey.VisibleRouteRecord;
@@ -173,8 +214,49 @@ namespace Snowrail.Map.Regions
             GUILayout.Label("左键拖图 · 滚轮缩放 · Home 跟车 · M 总览 · N 路况",small);
             bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（参考站间约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
+            else if(world.PreparingRevisit)GUILayout.Label("正在展开已走过的路段…",small);
             GUILayout.EndVertical();if(Event.current.type==EventType.Repaint){var bounds=GUILayoutUtility.GetLastRect();controlsBounds=new Rect(bounds.x+12,bounds.y+12,bounds.width,bounds.height);}GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
             DrawDriving();routeCard.Draw(journey,panel,label,button,small);
+        }
+        void DrawTimePreview(Snowrail.Core.WorldState world){
+            GUILayout.Label("时间预览 · 当天 00:00—23:59",small);
+            int previousControl=GUIUtility.hotControl;
+            GUI.SetNextControlName("SandboxTimeSlider");
+            GUIStyle slider=GUI.skin.horizontalSlider,thumb=GUI.skin.horizontalSliderThumb;
+            bool changed=GUI.changed;GUI.changed=false;
+            float minute=GUILayout.HorizontalSlider(world.TotalMinutes%1440,0,1439,slider,thumb,GUILayout.Height(22));
+            if(GUI.changed)SetTimeOfDay(Mathf.RoundToInt(minute));
+            GUI.changed|=changed;
+            if(GUIUtility.hotControl!=0&&GUIUtility.hotControl!=previousControl)timeSliderControl=GUIUtility.hotControl;
+            bool draggingTime=timeSliderControl!=0&&GUIUtility.hotControl==timeSliderControl;
+            if(!draggingTime)timeSliderControl=0;
+            if(timeToggle==null)timeToggle=new GUIStyle(GUI.skin.toggle){font=small.font,fontSize=small.fontSize};
+            holdPreviewTime=GUILayout.Toggle(holdPreviewTime,"暂停时钟（方便观察光影）",timeToggle);
+            HoldTimePreview(holdPreviewTime||draggingTime);
+        }
+        void DrawWeatherPreview(Snowrail.Core.WorldState world){
+            GUILayout.Label("天气预览",small);
+            if(weatherButton==null)weatherButton=new GUIStyle(GUI.skin.button){font=small.font,fontSize=small.fontSize,wordWrap=false};
+            int current=System.Array.IndexOf(previewWeathers,world.Weather);
+            int selected=GUILayout.SelectionGrid(current,previewWeatherLabels,4,weatherButton,GUILayout.Height(60));
+            if(selected!=current&&selected>=0&&selected<previewWeathers.Length)SetPreviewWeather(previewWeathers[selected]);
+        }
+        // Use the existing world-weather authority so the map, cabin and weather instrument agree.
+        public void SetPreviewWeather(Snowrail.Core.WeatherType weather){
+            var manager=Snowrail.Core.GameManager.Instance;
+            if(manager!=null&&System.Array.IndexOf(previewWeathers,weather)>=0)manager.SetWeather(weather);
+        }
+        // Sandbox preview seeks within the current day. It is not elapsed travel or survival simulation.
+        public void SetTimeOfDay(int minute){
+            var world=Snowrail.Core.GameManager.Instance?.State.World;if(world==null)return;
+            int next=world.TotalMinutes-world.TotalMinutes%1440+Mathf.Clamp(minute,0,1439);
+            if(next==world.TotalMinutes)return;
+            world.TotalMinutes=next;
+            Snowrail.Core.GameEvents.RaiseTimeAdvanced(world.DayCount,world.HourOfDay);
+        }
+        void HoldTimePreview(bool held){
+            if(timePreviewHeld==held)return;
+            Snowrail.Core.GameManager.Instance?.SetTimePause(held,TimePreviewReason);timePreviewHeld=held;
         }
         void DrawDriving(){
             GUILayout.BeginArea(new Rect(12,Screen.height-172,Mathf.Min(360,Screen.width-24),160),panel);
@@ -187,7 +269,7 @@ namespace Snowrail.Map.Regions
             GUI.enabled=journey.Convoy&&!journey.IsStationary;
             if(GUILayout.Button("停车",button,GUILayout.Height(48)))journey.SetDriving(false);
             GUI.enabled=true;GUILayout.EndHorizontal();
-            GUILayout.Label("停车会滑行减速；未选路会在岔口前等候。",small);
+            GUILayout.Label("停车会滑行减速；错过选路沿原定方向继续。",small);
             GUILayout.EndArea();
         }
         void ToggleAtlas(){atlasOpen=!atlasOpen;if(atlasOpen)routeNotesOpen=false;}

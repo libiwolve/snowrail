@@ -8,10 +8,16 @@ namespace Snowrail.Map.Regions
     // Knowledge is deliberately separate from the network's physical hazards.
     public static class AtlasNetworkReports
     {
+        // Select has always saved the hazard identity in the report key; old read reports
+        // therefore identify one obstruction even when several lie on the same edge.
+        internal static string ReportId(string hazardId)=>"network-report-"+hazardId;
+        internal static bool KnowsHazard(AtlasJourneyMemory memory,string hazardId,string reportId)=>
+            memory.witnessedNetworkHazards?.Contains(hazardId)==true||memory.readNetworkReports?.Contains(reportId)==true;
+
         // Player-facing consumers get only confirmed knowledge; false means unverified, never clear.
         public static bool KnownObstruction(RegionAtlasWorld world,string nodeId,string outgoingEdgeId){
             var h=CorridorHazard(world.Plan.railNetwork,nodeId,outgoingEdgeId);
-            return h!=null&&world.Memory.knownNetworkEdges.Contains(h.edgeId);
+            return h!=null&&KnowsHazard(world.Memory,h.id,ReportId(h.id));
         }
         public static AtlasNetworkHazard CorridorHazard(AtlasRailNetwork network,string nodeId,string edgeId){
             var visited=new HashSet<string>();
@@ -59,7 +65,7 @@ namespace Snowrail.Map.Regions
                             if(report!=null)break;
                         }
                         if(report==null)continue;
-                        report.id="network-report-"+hazard.id;report.junctionNodeId=decision.nodeId;
+                        report.id=ReportId(hazard.id);report.junctionNodeId=decision.nodeId;
                         report.approachEdgeId=decision.incomingEdgeId;report.outgoingEdgeId=edgeId;report.hazardEdgeId=hazard.edgeId;
                         report.siteId=network.nodes.Single(n=>n.id==decision.nodeId).siteId;
                         result.Add(report);covered.Add(hazard.id);plan.reports=result.ToArray();

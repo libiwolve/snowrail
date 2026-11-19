@@ -9,7 +9,7 @@ namespace Snowrail.Map.Regions
         public void Apply(SandboxCarAppearance appearance)
         {
             if(appearance==null||!appearance.prefab)return;
-            if(visualRoot){visualRoot.gameObject.SetActive(false);Destroy(visualRoot.gameObject);}
+            if(visualRoot){visualRoot.gameObject.SetActive(false);if(Application.isPlaying)Destroy(visualRoot.gameObject);else DestroyImmediate(visualRoot.gameObject);}
             foreach(string name in new[]{"Body","覆雪车顶"}){
                 var placeholder=transform.Find(name);if(placeholder)placeholder.gameObject.SetActive(false);
             }

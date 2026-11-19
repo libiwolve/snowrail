@@ -53,6 +53,7 @@ namespace Snowrail.Cards
         private RectTransform _surfaceParent;
         private bool _fullscreen;
         private bool _dirty = true;
+        private readonly CardStageMaterials _materials = new CardStageMaterials();
         private Vector2Int _size;
         private readonly List<Renderer> _all = new List<Renderer>();
 
@@ -157,6 +158,7 @@ namespace Snowrail.Cards
 
         private void OnDestroy()
         {
+            _materials.Dispose();
             Camera.onPreCull -= CullFromOtherCameras;
 
             if (_slot >= 0)
@@ -273,6 +275,7 @@ namespace Snowrail.Cards
         public void Track(Transform card)
         {
             if (card == null) return;
+            _materials.Track(card);
 
             _baseHeights[card] = MeasureHeight(card);
 
@@ -287,6 +290,7 @@ namespace Snowrail.Cards
         public void Untrack(Transform card)
         {
             if (card == null) return;
+            _materials.Untrack(card);
             _baseHeights.Remove(card);
             SetDirty();
         }

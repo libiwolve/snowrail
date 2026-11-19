@@ -11,7 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 658c7434379728a42b3bbd29ce9d187e, type: 3}
   m_Name: Atmosphere
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
+  nightSky: {fileID: 11400000, guid: de15d8b3e75f4b599163588197c48aeb, type: 2}
+  trainEffects: {fileID: 11400000, guid: 80c5a22c081e41b2bb60247678931e30, type: 2}
   visibilityShader: {fileID: 4800000, guid: db4cbc3347a9e3f41856763d157cfb52, type: 3}
   particleShader: {fileID: 4800000, guid: 141e8b69c72c7fd438aaa8eaeb66bd2f, type: 3}
   lampShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
@@ -1364,10 +1366,15 @@ MonoBehaviour:
     - {x: -1.3500001, y: 1.5000001, z: -2.9099994}
     - {x: -1.3500001, y: 8.399999, z: -2.9099994}
     - {x: -4.0160007, y: 3.649999, z: 0.72800034}
-  visibilityCells: 2
+  visibilityCells: 5
+  forwardVisibility: 0.55
   clearCore: 0.58
   dayHaze: {r: 0.38, g: 0.51, b: 0.63, a: 1}
   nightHaze: {r: 0.035, g: 0.065, b: 0.13, a: 1}
+  sunlightIntensity: 1.1
+  nightFillIntensity: 0.08
+  nightFillColor: {r: 0.4, g: 0.55, b: 0.85, a: 1}
+  ambientTint: {r: 0.98, g: 1, b: 0.9324324, a: 1}
   weatherVisibility:
   - 1.2
   - 1
@@ -1379,16 +1386,72 @@ MonoBehaviour:
   - 1.1
   snowfall:
   - 0
-  - 110
+  - 160
   - 350
   - 650
   - 160
   - 15
   - 10
   - 10
-  lightSnowSize: {x: 0.05, y: 0.12}
-  heavySnowSize: {x: 0.08, y: 0.2}
+  lightSnowSize: {x: 0.035, y: 0.09}
+  heavySnowSize: {x: 0.055, y: 0.13}
+  hailSize: {x: 0.025, y: 0.055}
+  iceFogFallSpeed: 0.12
+  snowFlutter: 0.65
+  mapSnowFlakeScale: 1
+  windowSnowFlakeScale: 0.55
+  windowSnowMaxScreenSize: 0.012
+  windowSnowNearFade: 0.6
+  windowSnowStreak: 0.025
+  snowstormSpeed: 1.6
+  blizzardSpeed: 2.2
+  mapForegroundShare: 0.05
+  mapForegroundSlip: 3
+  mapForegroundSize: 2.5
+  mapSnowSpeed: 2
+  mapForegroundReferenceSize: 5
   snowTexture: {fileID: 2800000, guid: 481213c487bab6543ae41d501ec927cc, type: 3}
+  snowWeatherTint:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.88, g: 0.92, b: 0.98, a: 1}
+  - {r: 0.8, g: 0.86, b: 0.94, a: 1}
+  - {r: 0.94, g: 0.97, b: 1, a: 1}
+  - {r: 0.86, g: 0.9, b: 0.94, a: 1}
+  - {r: 0.9, g: 0.98, b: 0.96, a: 1}
+  - {r: 0.92, g: 0.95, b: 1, a: 1}
+  snowDayWhiteness: 0.4
+  snowBrightness: 0.86
+  snowNightAmbient: 0.45
+  snowLocalLightResponse: 0.18
+  nightSnowWeatherStrength: 0.35
+  trainSnowSlip: 0.65
+  windowSnowHeight: 1.5
+  windSnow: 1
+  windSnowBudgetShare: 0.035
+  windSnowSize: {x: 0.26, y: 0.78}
+  windSnowWidth: 0.28
+  windSnowFlutter: 0.2
+  windSnowOpacity: 0.12
+  windSnowByWeather:
+  - 0
+  - 0.12
+  - 0.65
+  - 1
+  - 0.15
+  - 0.05
+  - 0
+  - 0
+  snowExtinction:
+  - 0
+  - 0.025
+  - 0.07
+  - 0.12
+  - 0.04
+  - 0.1
+  - 0.003
+  - 0.003
+  weatherTransitionSeconds: 2
   weatherInstrument: {fileID: 4482960070297080849, guid: 97ab944b07a027341b2be2f570016cee,
     type: 3}
   cloudShadowByWeather:
@@ -1400,10 +1463,10 @@ MonoBehaviour:
   - 0.05
   - 0.25
   - 0.3
-  snowSpan: 18
+  snowSpan: 2.8
   snowParticleBudget: 3600
   mapSnowBudgetShare: 0.65
-  mapSnowPadding: 6
+  mapSnowPadding: 2
   snowVolumeHeight: 8
   showAtmosphericFog: 0
   showDiscoveryCover: 0
@@ -1412,9 +1475,10 @@ MonoBehaviour:
   rememberedHaze: 0.18
   airSaturation: 0.62
   cloudOpacity: 0.065
-  cloudScale: 8
-  cloudSpeed: 0.15
-  windowDetailRadii: 14
+  cloudScale: 5
+  cloudSpeed: 0.4
+  windowDetailRadii: 5.6
+  windowSnowClearDistance: 2.5
   maintainedEdgeIds:
   - edge-0
   - edge-1
@@ -1444,5 +1508,14 @@ MonoBehaviour:
   maintainedApproachLength: 24
   nearbyPointLights: 8
   lampColor: {r: 1, g: 0.58, b: 0.22, a: 1}
+  lampGlowIntensity: 1
+  lampHeight: 2.2
+  lampLensSize: {x: 0.14, y: 0.14, z: 0.14}
+  lampHoodOverhang: 0.07
   closeSize: 3.2
   zoomPerNotch: 0.18
+  sunDiscDegrees: 0.7
+  sunHalo: 0.018
+  horizonLight: 0.28
+  windowDistanceBlend: 0.6
+  windowTerrainRelief: 1
