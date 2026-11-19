@@ -81,6 +81,7 @@ namespace Snowrail.EditorTools
             }
 
             var art = AssetDatabase.LoadAssetAtPath<ExpeditionCloudArt>(ArtPath);
+            bool createdArt = art == null;
             if (art == null)
             {
                 art = ScriptableObject.CreateInstance<ExpeditionCloudArt>();
@@ -93,12 +94,21 @@ namespace Snowrail.EditorTools
             SetRepeat(AssetDatabase.LoadAssetAtPath<TextureImporter>(ErosionTexPath), false);
             art.surfaceTex = AssetDatabase.LoadAssetAtPath<Texture2D>(SurfaceTexPath);
             art.erosionTex = AssetDatabase.LoadAssetAtPath<Texture2D>(ErosionTexPath);
-            art.baseClearance = 0.45f;
-            art.fallbackBaseY = 2.2f;
-            art.surfaceTiling = 0.35f;
-            art.driftSpeed = 0.015f;
-            art.erosionTiling = 0.55f;
-            art.edgeSoftness = 0.14f;
+            if (createdArt)
+            {
+                art.cellWidth = 1.25f;
+                art.cellDepth = 0.90f;
+                art.positionJitter = 0.92f;
+                art.baseClearance = 0.45f;
+                art.shallowViewLift = 0.85f;
+                art.fallbackBaseY = 2.2f;
+                art.surfaceTiling = 0.35f;
+                art.driftSpeed = 0.015f;
+                art.erosionTiling = 0.55f;
+                art.edgeSoftness = 0.22f;
+                art.horizontalScaleMin = 1.25f;
+                art.horizontalScaleMax = 1.85f;
+            }
             EditorUtility.SetDirty(art);
             art.Validate();
             AssetDatabase.SaveAssets();

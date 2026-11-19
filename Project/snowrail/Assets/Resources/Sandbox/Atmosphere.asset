@@ -11,11 +11,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 658c7434379728a42b3bbd29ce9d187e, type: 3}
   m_Name: Atmosphere
-  m_EditorClassIdentifier:
-  trainEffects: {fileID: 11400000, guid: 80c5a22c081e41b2bb60247678931e30, type: 2}
+  m_EditorClassIdentifier: 
   visibilityShader: {fileID: 4800000, guid: db4cbc3347a9e3f41856763d157cfb52, type: 3}
   particleShader: {fileID: 4800000, guid: 141e8b69c72c7fd438aaa8eaeb66bd2f, type: 3}
   lampShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  trainEffects: {fileID: 11400000, guid: 80c5a22c081e41b2bb60247678931e30, type: 2}
   cottageWindows: {fileID: 11400000, guid: 46a55ec0f3a7ce6498d4ea948b83750c, type: 2}
   buildingWindows: {fileID: 11400000, guid: 01bf4ee5314156847842c0acd2823b06, type: 2}
   windowShapes:
@@ -1373,6 +1373,11 @@ MonoBehaviour:
   sunlightIntensity: 1.1
   nightFillIntensity: 0.08
   nightFillColor: {r: 0.4, g: 0.55, b: 0.85, a: 1}
+  sunDiscDegrees: 0.7
+  sunHalo: 0.018
+  horizonLight: 0.28
+  windowDistanceBlend: 0.6
+  windowTerrainRelief: 1
   ambientTint: {r: 0.98, g: 1, b: 0.9324324, a: 1}
   weatherVisibility:
   - 1.2
@@ -1410,6 +1415,10 @@ MonoBehaviour:
   mapSnowSpeed: 2
   mapForegroundReferenceSize: 5
   snowTexture: {fileID: 2800000, guid: 481213c487bab6543ae41d501ec927cc, type: 3}
+  snowDayWhiteness: 0.4
+  snowBrightness: 0.86
+  snowNightAmbient: 0.45
+  snowLocalLightResponse: 0.18
   snowWeatherTint:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 1, g: 1, b: 1, a: 1}
@@ -1419,10 +1428,6 @@ MonoBehaviour:
   - {r: 0.86, g: 0.9, b: 0.94, a: 1}
   - {r: 0.9, g: 0.98, b: 0.96, a: 1}
   - {r: 0.92, g: 0.95, b: 1, a: 1}
-  snowDayWhiteness: 0.4
-  snowBrightness: 0.86
-  snowNightAmbient: 0.45
-  snowLocalLightResponse: 0.18
   nightSnowWeatherStrength: 0.35
   trainSnowSlip: 0.65
   windowSnowHeight: 1.5
@@ -1451,6 +1456,7 @@ MonoBehaviour:
   - 0.003
   - 0.003
   weatherTransitionSeconds: 2
+  windowSnowClearDistance: 2.5
   weatherInstrument: {fileID: 4482960070297080849, guid: 97ab944b07a027341b2be2f570016cee,
     type: 3}
   cloudShadowByWeather:
@@ -1477,7 +1483,6 @@ MonoBehaviour:
   cloudScale: 5
   cloudSpeed: 0.4
   windowDetailRadii: 5.6
-  windowSnowClearDistance: 2.5
   maintainedEdgeIds:
   - edge-0
   - edge-1
@@ -1513,8 +1518,3 @@ MonoBehaviour:
   lampHoodOverhang: 0.07
   closeSize: 3.2
   zoomPerNotch: 0.18
-  sunDiscDegrees: 0.7
-  sunHalo: 0.018
-  horizonLight: 0.28
-  windowDistanceBlend: 0.6
-  windowTerrainRelief: 1

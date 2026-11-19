@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Snowrail.Core;
 using Snowrail.Events;
@@ -21,6 +22,7 @@ namespace Snowrail.Exploration
         private bool _isExploring;
         private bool _isMoving;
         private string _pendingArrivalNodeId;
+        private readonly HashSet<string> _eventAssignedNodeIds = new HashSet<string>();
 
         public string SystemName => "Exploration";
         public bool IsExploring => _isExploring;
@@ -88,6 +90,8 @@ namespace Snowrail.Exploration
             CancelPendingArrival();
             _isExploring = true;
             _currentNodeId = _graph.StartNodeId;
+            _eventAssignedNodeIds.Clear();
+            if (!string.IsNullOrEmpty(_currentNodeId)) _eventAssignedNodeIds.Add(_currentNodeId);
             TotalMoveTimeSpentMinutes = 0;
             // 新一次探险 = 新地图：清空"本图已摇过的事件"，同一张图内不再重复抽同一事件。
             if (Services.Events is EventSystem events) events.ResetDrawnStoryHistory("进入新探险");
@@ -165,7 +169,7 @@ namespace Snowrail.Exploration
                 Invoke(nameof(CompleteArrival), _arrivalFallbackSeconds);
         }
 
-        /// <summary>棋子补间到达节点后调用；只有当前待到达节点匹配时才发布事件。</summary>
+        /// <summary>棋子补间到达节点后调用；首次到达的非初始节点才发布事件，每个节点每次探险最多一次。</summary>
         public void NotifyPawnArrived(string nodeId)
         {
             if (!_isExploring || !_isMoving) return;
@@ -187,6 +191,11 @@ namespace Snowrail.Exploration
             _pendingArrivalNodeId = null;
 
             if (string.IsNullOrEmpty(nodeId)) return;
+            if (!_eventAssignedNodeIds.Add(nodeId))
+            {
+                Debug.Log($"[Exploration] Arrived at {nodeId}; event already assigned in this expedition, skipping.", this);
+                return;
+            }
             Debug.Log($"[Exploration] Arrived at {nodeId}; publishing event now.", this);
 
             if (Services.Events != null)

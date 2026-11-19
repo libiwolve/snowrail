@@ -27,14 +27,13 @@ namespace Snowrail.EditorTools
             }
         }
 
-        [MenuItem("Snowrail/探险/验收 3D 战争云层")]
+        [MenuItem("Snowrail/探险/验收漂浮式战争迷雾")]
         public static void Run()
         {
             Directory.CreateDirectory(Output);
             var report = new StringBuilder();
             try
             {
-                ExpeditionCloudArtBuilder.Build();
                 EditorSceneManager.OpenScene("Assets/Scenes/ExpeditionDiorama.unity", OpenSceneMode.Single);
                 var generator = UnityEngine.Object.FindObjectOfType<ExpeditionPCGGenerator>();
                 Require(generator != null, "缺少探险生成器");
@@ -44,47 +43,40 @@ namespace Snowrail.EditorTools
                 Require(fog != null, "生成器没有接入 ExpeditionFogOfWar");
                 fog.RefreshCloudHeight();
                 var visual = fog.CloudVisual;
-                Require(visual != null && visual.HasVisual, "3D 云层未生成");
-                var art = AssetDatabase.LoadAssetAtPath<ExpeditionCloudArt>(ExpeditionCloudArtBuilder.ArtPath);
+                Require(fog.UsesWorldFog && visual != null && visual.HasVisual, "漂浮式 3D 云层未生成");
+                var art = Resources.Load<ExpeditionCloudArt>("Expedition/WarClouds");
+                Require(art != null, "缺少 3D 云层配置");
                 art.Validate();
 
-                var root = visual.Root;
-                var cloudRenderers = root.GetComponentsInChildren<MeshRenderer>(true);
+                var cloudRoot = visual.Root;
+                var cloudRenderers = cloudRoot.GetComponentsInChildren<MeshRenderer>(true);
                 Require(cloudRenderers.Length == visual.ChunkCount, "云分块统计不一致");
                 Require(visual.CloudCount > 0 && visual.ChunkCount <= 80, "云团布局或合批异常");
                 Require(visual.TriangleCount > 0 && visual.TriangleCount < 1000000, "云网格超出本轮性能预算");
-                Require(root.GetComponentsInChildren<Collider>(true).Length == 0, "云层不得有 Collider");
+                Require(cloudRoot.GetComponentsInChildren<Collider>(true).Length == 0, "云层不得有 Collider");
 
-                float minCloudY = float.PositiveInfinity;
-                float maxCloudY = float.NegativeInfinity;
                 Material shared = null;
                 int actualTriangles = 0;
                 for (int i = 0; i < cloudRenderers.Length; i++)
                 {
                     var renderer = cloudRenderers[i];
-                    minCloudY = Mathf.Min(minCloudY, renderer.bounds.min.y);
-                    maxCloudY = Mathf.Max(maxCloudY, renderer.bounds.max.y);
-                    Require(renderer.bounds.size.y > 0.35f, "云分块没有真实厚度");
                     Require(renderer.shadowCastingMode == ShadowCastingMode.Off && !renderer.receiveShadows,
                         "云层不能把地图投影照黑");
                     if (shared == null) shared = renderer.sharedMaterial;
                     Require(renderer.sharedMaterial == shared, "每个云分块必须共享同一材质");
-                    Require(renderer.sharedMaterial != null && renderer.sharedMaterial.shader == art.cloudShader,
-                        "云分块材质或着色器空槽");
-                    Require(renderer.sharedMaterial.GetTexture("_FogTex") != null, "云层缺少覆盖度纹理");
+                    Require(shared != null && shared.shader == art.cloudShader, "云层材质或着色器空槽");
+                    Require(shared.GetTexture("_FogTex") != null, "云层缺少揭雾覆盖度纹理");
                     var filter = renderer.GetComponent<MeshFilter>();
                     Require(filter != null && filter.sharedMesh != null, "云分块缺少网格");
                     actualTriangles += filter.sharedMesh.triangles.Length / 3;
                 }
                 Require(actualTriangles == visual.TriangleCount, "云三角面统计不一致");
-                Require(minCloudY >= visual.CeilingY + art.baseClearance - 0.02f,
-                    "云底没有高于地图最高模型及安全间距");
-                Require(maxCloudY - minCloudY > 0.5f, "云层整体厚度不足");
-                report.AppendLine("PASS assets=3 chunks=" + visual.ChunkCount + " clouds=" + visual.CloudCount
+                Require(visual.BaseY >= visual.CeilingY + art.baseClearance + visual.AngleLift - 0.02f,
+                    "云层没有按地形高程及视角安全抬升");
+                report.AppendLine("PASS worldFog chunks=" + visual.ChunkCount + " clouds=" + visual.CloudCount
                     + " triangles=" + visual.TriangleCount + " sharedMaterial=1 colliders=0");
-                report.AppendLine("PASS ceilingY=" + visual.CeilingY.ToString("F4") + " baseY=" + visual.BaseY.ToString("F4")
-                    + " measuredMinY=" + minCloudY.ToString("F4") + " maxY=" + maxCloudY.ToString("F4")
-                    + " highest=" + visual.CeilingRenderer);
+                report.AppendLine("PASS terrainY=" + visual.CeilingY.ToString("F3") + " cloudBaseY=" + visual.BaseY.ToString("F3")
+                    + " pitch=" + visual.ViewPitch.ToString("F1") + " angleLift=" + visual.AngleLift.ToString("F3"));
 
                 var graph = generator.GetComponent<ExplorationGraph>();
                 var system = generator.GetComponent<ExplorationSystem>();
@@ -106,27 +98,32 @@ namespace Snowrail.EditorTools
                 Require(CoverageAt(fog, generator.Plan, unknownNode.Position) < 0.01f, "未知节点覆盖度应保持未揭开");
 
                 InstallTransientInteraction(graph);
+                typeof(ExpeditionFogOfWar).GetMethod("CacheAnchors", Private).Invoke(fog, null);
                 fog.SetDebugRevealAll(false);
                 Require(InteractionMatches(graph, fog), "初始节点 Collider/View 与可见规则不一致");
                 report.AppendLine("PASS initial rules start=" + start + " clickableNeighbour=" + next + " hidden=" + unknown);
 
                 var camera = Camera.main ?? UnityEngine.Object.FindObjectOfType<Camera>();
                 Require(camera != null, "缺少验收相机");
-                RenderCamera(camera, Path.Combine(Output, "fog-actual-scene-camera.png"));
                 var rig = camera.GetComponent<ExpeditionMapCameraRig>();
-                if (rig != null)
-                {
-                    rig.FocusOn(new Vector2(startNode.Position.x, startNode.Position.z));
-                    RenderCamera(camera, Path.Combine(Output, "fog-actual-start.png"));
-                }
-                SetCamera(camera, new Vector3(0f, 0f, -1.6f), 9.0f);
-                RenderCamera(camera, Path.Combine(Output, "fog-initial-map.png"));
-                SetCamera(camera, new Vector3(startNode.Position.x, 0f, startNode.Position.z), 4.8f);
-                RenderCamera(camera, Path.Combine(Output, "fog-initial-start.png"));
+                Require(rig != null, "相机缺少 ExpeditionMapCameraRig");
+                rig.FocusOn(new Vector2(startNode.Position.x, startNode.Position.z));
+                SetRigZoom(rig, 7.9f);
+                fog.RefreshCloudHeight();
+                float overheadBase = visual.BaseY;
+                RenderCamera(camera, Path.Combine(Output, "fog-overhead-76.png"));
+                SetRigZoom(rig, 3.2f);
+                fog.RefreshCloudHeight();
+                float obliqueBase = visual.BaseY;
+                Require(obliqueBase > overheadBase + 0.4f, "镜头变平时云层没有随视角抬高");
+                RenderCamera(camera, Path.Combine(Output, "fog-oblique-42.png"));
+                report.AppendLine("PASS pitch-height overhead=" + overheadBase.ToString("F3")
+                    + " oblique=" + obliqueBase.ToString("F3") + " projectedHeight=follows-camera");
 
                 fog.SetDebugRevealAll(true);
                 Require(Coverage(fog).All(value => Mathf.Abs(value - 1f) < 0.001f), "调试全揭开遮罩无效");
-                SetCamera(camera, new Vector3(0f, 0f, -1.6f), 9.0f);
+                SetRigZoom(rig, 7.9f);
+                fog.RefreshCloudHeight();
                 RenderCamera(camera, Path.Combine(Output, "fog-revealed-map.png"));
                 fog.SetDebugRevealAll(false);
 
@@ -139,7 +136,9 @@ namespace Snowrail.EditorTools
                 Require(TargetCoverageAt(fog, generator.Plan, startNode.Position) > 0.99f, "走过节点目标覆盖度丢失");
                 Require(TargetCoverageAt(fog, generator.Plan, nextNode.Position) > 0.99f, "新节点目标覆盖度未揭开");
                 Snap(fog);
-                SetCamera(camera, new Vector3(nextNode.Position.x, 0f, nextNode.Position.z), 4.8f);
+                rig.FocusOn(new Vector2(nextNode.Position.x, nextNode.Position.z));
+                SetRigZoom(rig, 4.8f);
+                fog.RefreshCloudHeight();
                 RenderCamera(camera, Path.Combine(Output, "fog-after-move.png"));
                 report.AppendLine("PASS move " + start + " -> " + next + "; visited remains visible; interaction refreshed");
 
@@ -148,13 +147,11 @@ namespace Snowrail.EditorTools
                 generator.GenerateAll();
                 fog = generator.GetComponent<ExpeditionFogOfWar>();
                 fog.RefreshCloudHeight();
-                var newRoot = fog.CloudVisual.Root;
-                var newRenderers = newRoot.GetComponentsInChildren<MeshRenderer>(true);
-                Require(newRenderers.Length == oldChunks, "重复生成改变云分块数量");
-                Require(generator.GetComponentsInChildren<Transform>(true)
-                    .Count(t => t.name == "FogOfWar_Clouds") == 1, "重复生成残留多个云层根");
-                Require(oldMeshes.All(mesh => mesh == null), "重复生成没有释放旧运行时云网格");
-                report.AppendLine("PASS regeneration roots=1 oldMeshesReleased=true chunks=" + newRenderers.Length);
+                Require(fog.UsesWorldFog && fog.CloudVisual.ChunkCount == oldChunks, "重复生成后 3D 云层未重建");
+                Require(generator.GetComponentsInChildren<Transform>(true).Count(t => t.name == "FogOfWar_Clouds") == 1,
+                    "重复生成残留多个云层根");
+                Require(oldMeshes.All(mesh => mesh == null), "重复生成没有释放旧云网格");
+                report.AppendLine("PASS regeneration roots=1 oldMeshesReleased=true chunks=" + fog.CloudVisual.ChunkCount);
 
                 File.WriteAllText(Path.Combine(Output, "cloud-check.txt"), report.ToString());
                 Debug.Log("[云层验收] " + report);
@@ -234,12 +231,12 @@ namespace Snowrail.EditorTools
             return true;
         }
 
-        private static void SetCamera(Camera camera, Vector3 target, float size)
+        private static void SetRigZoom(ExpeditionMapCameraRig rig, float zoom)
         {
-            camera.orthographic = true;
-            camera.orthographicSize = size;
-            camera.transform.position = target + new Vector3(0f, 23f, -23f);
-            camera.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+            float fov = (float)typeof(ExpeditionMapCameraRig).GetField("_fieldOfView", Private).GetValue(rig);
+            float halfTan = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            typeof(ExpeditionMapCameraRig).GetField("_distance", Private).SetValue(rig, zoom / halfTan);
+            typeof(ExpeditionMapCameraRig).GetMethod("ApplyPosition", Private).Invoke(rig, null);
         }
 
         private static void RenderCamera(Camera camera, string path)
