@@ -20,6 +20,9 @@ Shader "Snowrail/Journey Art"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "JourneyLighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _HazeColor;
@@ -47,6 +50,70 @@ Shader "Snowrail/Journey Art"
                 float haze=smoothstep(_HazeStart,_HazeEnd,distance(_WorldSpaceCameraPos,i.positionWS));
                 haze*=.78*(1-unity_OrthoParams.w);
                 return half4(lerp(color,_HazeColor.rgb,haze),1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="DepthNormals" }
+            ZWrite On
+            HLSLPROGRAM
+            #pragma vertex NormalVert
+            #pragma fragment NormalFrag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _HazeColor;
+                float _HazeStart, _HazeEnd, _TreeTintEnabled, _TreeInstancesEnabled, _ForestLodNearWeight;
+            CBUFFER_END
+            struct A { float4 positionOS:POSITION; float3 normalOS:NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 positionCS:SV_POSITION; float3 normalWS:TEXCOORD0; };
+            V NormalVert(A a)
+            {
+                UNITY_SETUP_INSTANCE_ID(a);
+                V o;o.positionCS=TransformObjectToHClip(a.positionOS.xyz);o.normalWS=TransformObjectToWorldNormal(a.normalOS);return o;
+            }
+            half4 NormalFrag(V i):SV_Target
+            {
+                float coverage=frac(52.9829189*frac(dot(floor(i.positionCS.xy),float2(.06711056,.00583715))));
+                clip(_ForestLodNearWeight-coverage);
+                float3 normal=normalize(i.normalWS);
+                #if defined(_GBUFFER_NORMALS_OCT)
+                normal=PackFloat2To888(saturate(PackNormalOctQuadEncode(normal)*.5+.5));
+                #endif
+                return half4(normal,0);
+            }
+            ENDHLSL
+        }
+        // Weather and distance effects must read the tree surface, not terrain behind it.
+        // Match the visible pass's instancing and LOD coverage in the URP depth prepass.
+        Pass
+        {
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On ColorMask R
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _HazeColor;
+                float _HazeStart, _HazeEnd, _TreeTintEnabled, _TreeInstancesEnabled, _ForestLodNearWeight;
+            CBUFFER_END
+            struct A { float4 positionOS:POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 positionCS:SV_POSITION; };
+            V DepthVert(A a)
+            {
+                UNITY_SETUP_INSTANCE_ID(a);
+                V o;o.positionCS=TransformObjectToHClip(a.positionOS.xyz);return o;
+            }
+            half4 DepthFrag(V i):SV_Target
+            {
+                float coverage=frac(52.9829189*frac(dot(floor(i.positionCS.xy),float2(.06711056,.00583715))));
+                clip(_ForestLodNearWeight-coverage);
+                return 0;
             }
             ENDHLSL
         }

@@ -63,10 +63,69 @@ namespace Snowrail.Map.Regions
                     }
                 }
             }
+            BuildBuriedTips(plan,profile,region,field,root);
             iron.Build("运输网络 · 断口两侧撕裂钢轨",root,profile.routeDamage.rust);
             wood.Build("运输网络 · 断枕残片",root,profile.routeDamage.charredWood);
             rock.Build("运输网络 · 坍塌岩块与残桥墩",root,profile.landscape.rock);
             snow.Build("塌方石上的残雪",root,profile.landscape.snow);
+        }
+        // Initial regions can contain baked meshes shared with older maps. Leave those
+        // intact and add this small pair of meshes once, just as on a streamed region.
+        internal static void BuildBuriedTips(RegionAtlasPlan plan,RegionAtlasProfile profile,int region,RegionAtlasField field,Transform root){
+            const string steelName="核坑边缘 · 掀起的残轨";
+            if(!plan.UsesRailNetwork||!profile.routeDamage||!profile.routeDamage.exposedCraterRails||!profile.routeDamage.showRemains)return;
+            foreach(var gap in plan.railNetwork.hazards){
+                if(gap.kind!=AtlasNetworkHazardKind.NuclearGap)continue;
+                string label="核坑残轨 ["+gap.id+"]";
+                bool present=false;foreach(Transform child in root)if(child.name==label){present=true;break;}
+                if(present)continue;
+                AtlasMesh iron=null,wood=null;
+                var edge=System.Array.Find(plan.railNetwork.edges,e=>e.id==gap.edgeId);
+                for(int side=0;side<2;side++){
+                    float arc=side==0?gap.fromArc:gap.toArc;var tip=AtlasRailGeometry.At(edge.points,arc);
+                    if(!plan.Coordinates(tip,out int owner,out _,out _)||owner!=region||field.HeightAt(tip)<=tip.y+.12f)continue;
+                    if(iron==null){iron=new AtlasMesh();wood=new AtlasMesh();}
+                    CraterRailEnds(edge,arc,side==1,field,iron,wood);
+                }
+                if(iron==null)continue;
+                var holder=new GameObject(label).transform;holder.SetParent(root,false);
+                iron.Build(steelName,holder,profile.routeDamage.rust);
+                wood.Build("核坑边缘 · 悬挂断枕",holder,profile.routeDamage.charredWood);
+            }
+        }
+        // The blast heaves only the last sleepers on surviving track. Sample the real
+        // terraces at each rail, keeping both tips on this bank and clear of the stopping train.
+        static void CraterRailEnds(AtlasRailEdge edge,float tipArc,bool reverse,RegionAtlasField field,AtlasMesh iron,AtlasMesh wood){
+            float direction=reverse?-1:1;
+            Vector3 Rail(float along,float across,float lift,float bend){
+                float a=tipArc+along*direction;
+                var p=AtlasRailGeometry.At(edge.points,a);
+                var t=AtlasRailGeometry.At(edge.points,a+.1f)-AtlasRailGeometry.At(edge.points,a-.1f);
+                p+=Vector3.Cross(Vector3.up,t).normalized*across;
+                p.y=Mathf.Lerp(p.y+.05f,Mathf.Max(p.y+.05f,field.HeightAt(p)+lift),bend);
+                return p;
+            }
+            foreach(int side in new[]{-1,1}){
+                float gauge=side*.38f;bool peeled=(side>0)!=reverse;
+                var a=Rail(-5.6f,gauge,0,0);var b=Rail(-4.5f,gauge,.13f,1);
+                var c=Rail(-3.15f,gauge+side*.06f,.29f,1);
+                var d=Rail(-1.95f,gauge+side*(peeled?.24f:.11f),peeled?.52f:.30f,1);
+                var tip=Rail(peeled?-.56f:-1.14f,gauge+side*(peeled?.42f:.20f),peeled?.64f:.27f,1);
+                // A broad foot and narrow web keep the torn section recognisable beside the timber.
+                // Overlap at each kink like a folded length of rail.
+                RailSection(a,b);RailSection(b,c);RailSection(c,d);RailSection(d,tip);
+            }
+            void RailSection(Vector3 a,Vector3 b){
+                var delta=b-a;var turn=Quaternion.LookRotation(delta);
+                var mid=(a+b)*.5f;var up=turn*Vector3.up;float length=delta.magnitude+.015f;
+                iron.Box(mid-up*.045f,new Vector3(.13f,.025f,length),turn);
+                iron.Box(mid,new Vector3(.034f,.08f,length),turn);
+                iron.Box(mid+up*.047f,new Vector3(.09f,.035f,length),turn);
+            }
+            // One sleeper still connects the pair; one broken half hangs from the outside rail.
+            Beam(wood,Rail(-3.30f,-.65f,.15f,1),Rail(-3.14f,.68f,.16f,1),.18f);
+            float loose=reverse?-1:1;
+            Beam(wood,Rail(-2.08f,loose*.32f,.53f,1),Rail(-1.88f,loose*.95f,.24f,1),.17f);
         }
         static void Chunk(AtlasMesh mesh,Vector3 p,float radius,float height,float yaw){
             for(int i=0;i<6;i++){

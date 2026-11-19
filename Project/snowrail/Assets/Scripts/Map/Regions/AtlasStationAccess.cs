@@ -38,7 +38,13 @@ namespace Snowrail.Map.Regions
 
         internal static HashSet<int> Entrance(RegionAtlasPlan plan, AtlasSite site, Vector3[] line,
             Func<int,int,int,RegionCell> sample)
+            =>Entrance(plan,site,line,sample,out _);
+
+        // A null sample means loading is pending, not that the ground is impassable.
+        internal static HashSet<int> Entrance(RegionAtlasPlan plan, AtlasSite site, Vector3[] line,
+            Func<int,int,int,RegionCell> sample,out bool complete)
         {
+            complete=true;bool missing=false;
             float hex = plan.hexRadius;
             var port = AtlasRailGeometry.At(line, RegionAtlasPlan.ClosestArc(line, site.railPosition));
             var found = new HashSet<int>();
@@ -59,7 +65,7 @@ namespace Snowrail.Map.Regions
             var stands = new HashSet<int>((plan.turnouts ?? Array.Empty<AtlasTurnout>()).Select(t => t.centerCell));
             bool reached = false;
             Visit(center, null);
-            while (queue.Count > 0)
+            while (queue.Count > 0&&!missing)
             {
                 var at = queue.Dequeue();
                 int side = (at.y & 1) == 0 ? -1 : 1;
@@ -67,12 +73,13 @@ namespace Snowrail.Map.Regions
                     new Vector2Int(side,-1),new Vector2Int(0,1),new Vector2Int(side,1)})
                     Visit(at + d, heights[at]);
             }
-            if (!reached) found.Clear();
+            complete=!missing;
+            if (!reached||missing) found.Clear();
             return found;
 
             void Visit(Vector2Int cell, float? previous)
             {
-                if (cell.x < 0 || cell.y < 0 || cell.x >= width || cell.y >= plan.regionRows * plan.cellRows ||
+                if (missing || cell.x < 0 || cell.y < 0 || cell.x >= width || cell.y >= plan.regionRows * plan.cellRows ||
                     heights.ContainsKey(cell)) return;
                 int ri = cell.y / plan.cellRows * plan.regionColumns + cell.x / plan.cellColumns;
                 int c = cell.x % plan.cellColumns, r = cell.y % plan.cellRows, id = cell.y * width + cell.x;
@@ -81,6 +88,7 @@ namespace Snowrail.Map.Regions
                 float t = Mathf.Clamp01(Vector2.Dot(delta, segment) / Mathf.Max(.0001f, segment.sqrMagnitude));
                 if ((delta - t * segment).sqrMagnitude > 4 * hex * hex || plan.InRailGap(p) || stands.Contains(id)) return;
                 var f = sample(ri,c,r);
+                if(f==null){missing=true;return;}
                 if (f.water || (previous.HasValue && Mathf.Abs(f.height - previous.Value) > hex) ||
                     !string.IsNullOrEmpty(f.traceId) || !string.IsNullOrEmpty(f.springId) ||
                     !string.IsNullOrEmpty(f.sanctuaryId) || f.sanctuaryRoad || f.sanctuaryRidge ||

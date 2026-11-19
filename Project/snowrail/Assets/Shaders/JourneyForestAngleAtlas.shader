@@ -8,7 +8,10 @@ Shader "Snowrail/Journey Forest Angle Atlas"
  #pragma vertex Vert
  #pragma fragment Frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
- #include "JourneyLighting.hlsl"
+ #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "JourneyLighting.hlsl"
  TEXTURE2D_ARRAY(_Views); SAMPLER(sampler_Views); TEXTURE2D_ARRAY(_Depths); SAMPLER(sampler_Depths);
  TEXTURE2D_ARRAY(_Normals); SAMPLER(sampler_Normals);
  float _Cutoff,_PaletteDepths,_TreeTintEnabled,_ForestLodNearWeight,_Relight;
@@ -54,5 +57,3 @@ Shader "Snowrail/Journey Forest Angle Atlas"
  ENDHLSL
  } }
 }
-
-

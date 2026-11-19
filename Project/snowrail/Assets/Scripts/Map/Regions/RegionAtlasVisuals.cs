@@ -82,7 +82,8 @@ namespace Snowrail.Map.Regions
             Sites(plan,profile,data.index,root);yield return null;
             AtlasTraceView.Build(plan,profile,data.index,root);yield return null;
             // Bound each native CombineMeshes call as well as managed preparation; no tree is omitted.
-            for(int first=0;first<plan.cellRows;first+=4){var forest=AtlasForestView.BuildIncremental(plan,profile,data,first,root,4);while(forest.MoveNext())yield return forest.Current;yield return null;}
+            int forestRows=profile.forest.BatchRows;
+            for(int first=0;first<plan.cellRows;first+=forestRows){var forest=AtlasForestView.BuildIncremental(plan,profile,data,first,root,forestRows);while(forest.MoveNext())yield return forest.Current;yield return null;}
         }
         // Only the higher frozen cell owns this face; leave the rock exposed below its bed.
         static void RiverIceEdge(AtlasMesh face,AtlasMesh lip,Vector3 a,Vector3 b,float bottom){

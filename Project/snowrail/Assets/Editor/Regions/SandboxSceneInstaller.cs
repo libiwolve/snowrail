@@ -45,6 +45,7 @@ namespace Snowrail.ArtTools.Regions {
    }
    profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/RegionAtlasV02/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/RegionAtlasV02/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);profile.Validate();EditorUtility.SetDirty(profile);atmosphere.profile=profile;
    Directory.CreateDirectory(Path.GetDirectoryName(Cache));AssetDatabase.Refresh();
+   SandboxForestCache.Refresh(world);
    if(!PrefabUtility.SaveAsPrefabAsset(holder,Cache))throw new IOException("沙盘本地缓存保存失败。");
    EditorSceneManager.OpenScene(PcgLocalSandbox.TemplatePath);
    scene=EditorSceneManager.GetActiveScene();

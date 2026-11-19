@@ -12,8 +12,12 @@ namespace Snowrail.Map.Regions {
   readonly UniversalAdditionalCameraData cameraData;readonly CameraOverrideOption priorDepth;
   Texture2D known;byte[] pixels;bool[] visited;int consumed;
   readonly float priorFar;readonly SandboxWindowHorizon horizon;
-  public SandboxWeatherView(Camera camera,SandboxAtmosphereProfile profile,RegionAtlasWorld world,bool window){
+  readonly SandboxClouds clouds;
+  readonly int fogPass,skyPass,airPass;
+  internal SandboxWeatherView(Camera camera,SandboxAtmosphereProfile profile,RegionAtlasWorld world,bool window,SandboxClouds clouds){
+   this.clouds=clouds;
    this.profile=profile;this.camera=camera;this.world=world;this.window=window;material=new Material(profile.visibilityShader);
+   fogPass=material.FindPass("DiscoveryFog");skyPass=material.FindPass("Sky");airPass=material.FindPass("SnowAir");
    triangle=new Mesh{name="天气可见度全屏三角"};triangle.vertices=new[]{new Vector3(-1,-1),new Vector3(3,-1),new Vector3(-1,3)};triangle.triangles=new[]{0,1,2};triangle.bounds=new Bounds(Vector3.zero,Vector3.one*10000);
    cameraData=camera.GetUniversalAdditionalCameraData();priorDepth=cameraData.requiresDepthOption;cameraData.requiresDepthTexture=true;
    var p=world.Plan;material.SetVector("_WorldRect",new Vector4(-p.hexRadius,-p.hexRadius,p.Width*p.regionColumns,p.Depth*p.regionRows));
@@ -25,7 +29,7 @@ namespace Snowrail.Map.Regions {
     pixels=new byte[width*height];known=new Texture2D(width,height,TextureFormat.R8,false,true){name="已揭示沙盘格",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
     known.LoadRawTextureData(pixels);known.Apply(false,false);material.SetTexture("_KnownCells",known);visited=new bool[p.regions.Length];}
    if(window){priorFar=camera.farClipPlane;horizon=new SandboxWindowHorizon(p);material.SetTexture("_Ridge",horizon.Texture);windowPass=new WindowFogPass(this);RenderPipelineManager.beginCameraRendering+=EnqueueWindow;}
-   else CameraCaptureBridge.AddCaptureAction(camera,Draw);
+   else {CameraCaptureBridge.AddCaptureAction(camera,Draw);}
   }
   void SyncMemory(){
    var p=world.Plan;var m=world.Memory;bool changed=false;double now=Time.realtimeSinceStartupAsDouble;
@@ -44,15 +48,24 @@ namespace Snowrail.Map.Regions {
      if(pixels[item.index]!=ink){pixels[item.index]=ink;changed=true;}if(ink==255)fading.RemoveAt(j);}}
    if(changed){known.LoadRawTextureData(pixels);known.Apply(false,false);}
   }
-  public void SetWeather(Vector3 center,float radius,Color haze,float floor,Snowrail.Core.WeatherType weather=Snowrail.Core.WeatherType.LightSnow){
+  public void SetWeather(Vector3 center,float radius,Color haze,float floor,Snowrail.Core.WeatherType weather=Snowrail.Core.WeatherType.LightSnow,Light sun=null,Vector4? appearance=null,float sunlight=0){
+   var look=appearance??profile.WeatherAppearance(weather);
    if(window){camera.farClipPlane=Mathf.Max(32,radius*profile.windowDetailRadii);horizon.Update(camera.transform.position,camera.farClipPlane);}
    material.SetVector("_Train",new Vector4(center.x,center.y,center.z,radius));material.SetFloat("_Floor",floor);
    material.SetFloat("_MistTime",(float)(Time.realtimeSinceStartupAsDouble%8192));
-   material.SetFloat("_ShadowFactor",profile.cloudShadowByWeather[Mathf.Clamp((int)weather,0,7)]);
+   material.SetFloat("_ShadowFactor",look.y);
+   material.SetVector("_SnowAir",new Vector4(center.y-2,center.y+profile.snowVolumeHeight,look.x,profile.windowSnowClearDistance));
+   material.SetVector("_CloudSun",sun?-sun.transform.forward:new Vector3(.35f,.7f,.2f));
    material.SetColor("_Haze",QualitySettings.activeColorSpace==ColorSpace.Linear?haze.linear:haze);
+   var direction=sun?-sun.transform.forward:Vector3.up;
+   material.SetVector("_SkySun",new Vector4(direction.x,direction.y,direction.z,sunlight));
+   var sunColor=sun?sun.color:Color.white;material.SetColor("_SkySunColor",QualitySettings.activeColorSpace==ColorSpace.Linear?sunColor.linear:sunColor);
+   material.SetVector("_SkyShape",new Vector4(profile.sunDiscDegrees*Mathf.Deg2Rad,profile.sunHalo,profile.horizonLight,Mathf.Lerp(.06f,1,Mathf.Clamp01(look.y))));
+   material.SetVector("_WindowDistance",new Vector4(camera.farClipPlane*.3f,camera.farClipPlane*.95f,profile.windowDistanceBlend*Mathf.SmoothStep(0,1,Mathf.Clamp01(sunlight/.3f)),0));
+   material.SetFloat("_TerrainRelief",profile.windowTerrainRelief?1:0);
   }
   void Draw(RenderTargetIdentifier target,CommandBuffer cmd){
-   if(!world||world.Memory==null||(!profile.showDiscoveryCover&&profile.cloudOpacity<=0))return;
+   if(!world||world.Memory==null)return;
    if(!window&&profile.showDiscoveryCover)SyncMemory();
    float scale=UniversalRenderPipeline.asset?UniversalRenderPipeline.asset.renderScale:1;
    var rect=new Rect(0,0,Mathf.Max(1,(int)(camera.scaledPixelWidth*scale)),Mathf.Max(1,(int)(camera.scaledPixelHeight*scale)));
@@ -61,14 +74,17 @@ namespace Snowrail.Map.Regions {
    material.SetVector("_Eye",camera.transform.position);
    material.SetMatrix("_InverseViewProjection",(GL.GetGPUProjectionMatrix(camera.projectionMatrix,true)*camera.worldToCameraMatrix).inverse);
    cmd.SetRenderTarget(target,RenderBufferLoadAction.Load,RenderBufferStoreAction.Store);cmd.SetViewport(rect);
-   if(profile.cloudOpacity>0&&(camera.cullingMask&~(1<<30))!=0)cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,1);
-   if(profile.showDiscoveryCover)cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,0);
+   if((camera.cullingMask&~(1<<30))!=0){clouds?.DrawShadow(cmd,material,triangle);cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,airPass);}
+   if(profile.showDiscoveryCover)cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,fogPass);
+   if((camera.cullingMask&~(1<<30))!=0)clouds?.Draw(camera,cmd);
   }
   // Draw the window haze after opaque depth is ready, before world snow is depth-tested against the scenery.
   void EnqueueWindow(ScriptableRenderContext context,Camera renderingCamera){
    if(renderingCamera==camera)cameraData.scriptableRenderer.EnqueuePass(windowPass);
   }
   sealed class WindowFogPass:ScriptableRenderPass {
+   static readonly int reliefDistance=Shader.PropertyToID("_SandboxReliefDistance");
+   static readonly int useReliefDistance=Shader.PropertyToID("_SandboxUseReliefDistance");
    readonly SandboxWeatherView owner;
    public WindowFogPass(SandboxWeatherView owner){this.owner=owner;renderPassEvent=RenderPassEvent.BeforeRenderingTransparents-1;ConfigureInput(ScriptableRenderPassInput.Depth);}
    public override void Execute(ScriptableRenderContext context,ref RenderingData data){
@@ -76,13 +92,32 @@ namespace Snowrail.Map.Regions {
     var mat=owner.material;mat.SetFloat("_ShowTable",0);mat.SetVector("_Eye",cd.camera.transform.position);
     mat.SetMatrix("_InverseViewProjection",(cd.GetGPUProjectionMatrix()*cd.GetViewMatrix()).inverse);
     var cmd=CommandBufferPool.Get("车窗天空与云影");
-    cmd.DrawMesh(owner.triangle,Matrix4x4.identity,mat,0,2);
-    if(owner.profile.cloudOpacity>0)cmd.DrawMesh(owner.triangle,Matrix4x4.identity,mat,0,1);
-    if(owner.profile.showAtmosphericFog)cmd.DrawMesh(owner.triangle,Matrix4x4.identity,mat,0,0);
+    cmd.DrawMesh(owner.triangle,Matrix4x4.identity,mat,0,owner.skyPass);
+    if(owner.profile.windowTerrainRelief)owner.horizon.DrawRelief(cmd,mat);
+    owner.clouds?.DrawShadow(cmd,mat,owner.triangle);
+    // Far relief lives outside the detail camera's clip distance. Keep its distance
+    // separate from scene depth so it occludes clouds without changing snow or haze.
+    bool cloudOcclusion=owner.profile.windowTerrainRelief&&owner.clouds!=null;
+    if(cloudOcclusion){
+     var descriptor=cd.cameraTargetDescriptor;descriptor.colorFormat=RenderTextureFormat.RFloat;
+     descriptor.depthBufferBits=0;descriptor.msaaSamples=1;descriptor.useMipMap=false;descriptor.autoGenerateMips=false;
+     cmd.GetTemporaryRT(reliefDistance,descriptor,FilterMode.Point);
+     cmd.SetRenderTarget(reliefDistance);cmd.ClearRenderTarget(false,true,Color.white);
+     cmd.SetViewport(new Rect(0,0,descriptor.width,descriptor.height));
+     owner.horizon.DrawRelief(cmd,mat,"CloudReliefDistance");
+     CoreUtils.SetRenderTarget(cmd,cd.renderer.cameraColorTargetHandle,cd.renderer.cameraDepthTargetHandle);
+     cmd.SetGlobalTexture(reliefDistance,new RenderTargetIdentifier(reliefDistance));
+    }
+    cmd.SetGlobalFloat(useReliefDistance,cloudOcclusion?1:0);
+    owner.clouds?.Draw(cd.camera,cmd);
+    cmd.SetGlobalFloat(useReliefDistance,0);
+    if(cloudOcclusion)cmd.ReleaseTemporaryRT(reliefDistance);
+    cmd.DrawMesh(owner.triangle,Matrix4x4.identity,mat,0,owner.airPass);
+    if(owner.profile.showAtmosphericFog)cmd.DrawMesh(owner.triangle,Matrix4x4.identity,mat,0,owner.fogPass);
     context.ExecuteCommandBuffer(cmd);CommandBufferPool.Release(cmd);
    }
   }
-  public void Dispose(){if(window){RenderPipelineManager.beginCameraRendering-=EnqueueWindow;if(camera)camera.farClipPlane=priorFar;horizon.Dispose();}else if(!ReferenceEquals(camera,null))CameraCaptureBridge.RemoveCaptureAction(camera,Draw);if(cameraData)cameraData.requiresDepthOption=priorDepth;if(known)Release(known);Release(material);Release(triangle);}
+  public void Dispose(){if(window){RenderPipelineManager.beginCameraRendering-=EnqueueWindow;if(camera)camera.farClipPlane=priorFar;horizon.Dispose();}else if(!ReferenceEquals(camera,null)){CameraCaptureBridge.RemoveCaptureAction(camera,Draw);}if(cameraData)cameraData.requiresDepthOption=priorDepth;if(known)Release(known);Release(material);Release(triangle);}
   static void Release(UnityEngine.Object o){if(Application.isPlaying)UnityEngine.Object.Destroy(o);else UnityEngine.Object.DestroyImmediate(o);}
  }
 }

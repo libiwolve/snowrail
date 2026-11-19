@@ -54,18 +54,30 @@ namespace Snowrail.Map.Regions
     public static class AtlasEventCandidates
     {
         public static bool TryRead(RegionAtlasJourney journey,int radius,AtlasEventRules rules,
-            ISet<string> confirmedPlaceIds,ISet<string> loadedStoryIds,out AtlasEventCandidateSnapshot snapshot,out string error){
+            ISet<string> confirmedPlaceIds,ISet<string> loadedStoryIds,out AtlasEventCandidateSnapshot snapshot,out string error)
+            =>TryRead(journey,radius,rules,confirmedPlaceIds,loadedStoryIds,out snapshot,out error,false);
+
+        // Opt in only for live polling; the existing explicit query contract stays synchronous.
+        public static bool TryRead(RegionAtlasJourney journey,int radius,AtlasEventRules rules,
+            ISet<string> confirmedPlaceIds,ISet<string> loadedStoryIds,out AtlasEventCandidateSnapshot snapshot,out string error,bool residentOnly){
             snapshot=null;
             if(!journey||!journey.world||journey.cars==null||journey.cars.Length==0||!journey.cars[0]){error="TrainPositionUnavailable";return false;}
-            return TryRead(journey.world,journey.cars[0].position,radius,rules,confirmedPlaceIds,loadedStoryIds,out snapshot,out error);
+            return TryRead(journey.world,journey.cars[0].position,radius,rules,confirmedPlaceIds,loadedStoryIds,out snapshot,out error,residentOnly);
         }
         public static bool TryRead(RegionAtlasWorld world,Vector3 point,int radius,AtlasEventRules rules,
-            ISet<string> confirmedPlaceIds,ISet<string> loadedStoryIds,out AtlasEventCandidateSnapshot snapshot,out string error){
+            ISet<string> confirmedPlaceIds,ISet<string> loadedStoryIds,out AtlasEventCandidateSnapshot snapshot,out string error)
+            =>TryRead(world,point,radius,rules,confirmedPlaceIds,loadedStoryIds,out snapshot,out error,false);
+
+        public static bool TryRead(RegionAtlasWorld world,Vector3 point,int radius,AtlasEventRules rules,
+            ISet<string> confirmedPlaceIds,ISet<string> loadedStoryIds,out AtlasEventCandidateSnapshot snapshot,out string error,bool residentOnly){
             snapshot=null;error=null;
             if(!world){error="WorldUnavailable";return false;}
             if(rules==null){error="RulesUnavailable";return false;}rules.Validate();
-            if(!RegionAtlasExploration.TryReadArea(world,point,radius,out var area,out error))return false;
+            if(!RegionAtlasExploration.TryReadArea(world,point,radius,residentOnly,out var area,out error))return false;
             var plan=world.Plan;var sources=new List<Source>();
+            // Local exploration memory is authoritative even when the old fog renderer is disabled.
+            // Keep the legacy whole-map mode only for worlds without localized knowledge.
+            bool unrestricted=!world.Memory.localizedKnowledge&&!world.profile.discoveryFog;
             foreach(var place in area.Places){
                 string local=place.PlaceId.Substring(plan.worldId.Length+1),kind=null,key="";
                 switch(place.Kind){
@@ -78,17 +90,20 @@ namespace Snowrail.Map.Regions
                     case "route-report":kind="report";break;
                 }
                 if(kind!=null&&place.FootprintCellsInArea.Count>0)sources.Add(new Source{kind=kind,key=key,id=place.PlaceId,position=place.MapLocalCenter,
-                    reported=kind=="hazard"&&plan.railNetwork.hazards.Any(h=>h.id==local&&world.Memory.knownNetworkEdges.Contains(h.edgeId)),
-                    revealed=!world.profile.discoveryFog||place.FootprintCellsInArea.Any(id=>area.Cells.Any(c=>c.CellId==id&&c.Explored))});
+                    reported=kind=="hazard"&&AtlasNetworkReports.KnowsHazard(world.Memory,local,AtlasNetworkReports.ReportId(local)),
+                    revealed=unrestricted||place.FootprintCellsInArea.Any(id=>area.Cells.Any(c=>c.CellId==id&&c.Explored))});
             }
             // Reuse the actual visible rock placement rule, not a generic mountain/resource label.
             foreach(var cell in area.Cells){
                 if(!plan.Coordinates(cell.MapLocalCenter,out int ri,out int x,out int z))continue;
-                var data=world.LoadFacts(ri);var c=data.cells[z*plan.cellColumns+x];
+                AtlasRegionData data;
+                if(residentOnly){if(!world.TryResidentFacts(ri,out data)){error=RegionAtlasExploration.FactsPending;return false;}}
+                else data=world.LoadFacts(ri);
+                var c=data.cells[z*plan.cellColumns+x];
                 var accent=AtlasSceneryView.At(plan,world.profile,data,world.Field,c);
                 if(accent!=AtlasAccent.RidgeStone&&accent!=AtlasAccent.RiverGravel)continue;
                 sources.Add(new Source{kind="stones",key=accent.ToString(),id=plan.worldId+"/scenery-stones-"+cell.CellId,
-                    position=cell.MapLocalCenter,revealed=!world.profile.discoveryFog||cell.Explored});
+                    position=cell.MapLocalCenter,revealed=unrestricted||cell.Explored});
             }
             snapshot=new AtlasEventCandidateSnapshot{worldId=plan.worldId,areaId=area.AreaId,requested=point,radiusCells=radius,
                 decisions=rules.rules.Select(rule=>{

@@ -49,15 +49,24 @@ namespace Snowrail.Map.Regions
 
         // Geography has no dependency on an exploration visit, paper projection or train stop.
         public static bool TryReadArea(RegionAtlasWorld world,Vector3 requested,int radius,out PcgLocalAreaSnapshot area,out string error)
+            =>TryReadArea(world,requested,radius,false,out area,out error);
+
+        internal const string FactsPending="RegionFactsPending";
+        // Runtime discovery must wait for the normal incremental loader, including station dependencies.
+        internal static bool TryReadArea(RegionAtlasWorld world,Vector3 requested,int radius,bool residentOnly,out PcgLocalAreaSnapshot area,out string error)
         {
             area=null;error=null;world.Initialize();var plan=world.Plan;
+            RegionCell Sample(int ri,int c,int r)=>residentOnly
+                ?world.TryResidentCell(ri,c,r,out var cell)?cell:null
+                :world.LoadFacts(ri).cells[r*plan.cellColumns+c];
             if(!TryLocate(plan,requested,radius,out int centerRegion,out int col,out int row,out error))return false;
             int gr=plan.regions[centerRegion].z*plan.cellRows+row,gc=plan.regions[centerRegion].x*plan.cellColumns+col;
             int q=gc-(gr-(gr&1))/2;var cells=new List<CellWire>();
             var damagedCells=new Dictionary<string,List<int>>(StringComparer.Ordinal);
             for(int dr=-radius;dr<=radius;dr++)for(int dq=Mathf.Max(-radius,-dr-radius);dq<=Mathf.Min(radius,-dr+radius);dq++)
                 if(TryAddress(plan,q+dq,gr+dr,out int ri,out int c,out int r,out int id)){
-                    var fact=world.LoadFacts(ri).cells[r*plan.cellColumns+c];var center=plan.CellPosition(ri,c,r,fact.height);
+                    var fact=Sample(ri,c,r);if(fact==null){error=FactsPending;return false;}
+                    var center=plan.CellPosition(ri,c,r,fact.height);
                     var neighbours=new List<int>();foreach(var direction in Directions)
                         if(TryAddress(plan,q+dq+direction.x,gr+dr+direction.y,out _,out _,out _,out int ni))neighbours.Add(ni);
                     bool rail=world.Field.RailDistance(center)<1&&AtlasTunnels.Cap(plan,ri,c,r)==null;
@@ -93,7 +102,10 @@ namespace Snowrail.Map.Regions
             if(!string.IsNullOrEmpty(origin.placeId))rejection|=PcgLocationRejection.Occupied;
             if(Mathf.Abs(requested.y-origin.mapLocalCenter.y)>4)rejection|=PcgLocationRejection.AboveOrBelowGround;
             foreach(var direction in Directions)if(TryAddress(plan,q+direction.x,gr+direction.y,out int ri,out int c,out int r,out _))
-                if(Mathf.Abs(world.LoadFacts(ri).cells[r*plan.cellColumns+c].height-origin.mapLocalCenter.y)>plan.hexRadius)rejection|=PcgLocationRejection.GroundDiscontinuity;
+            {
+                var fact=Sample(ri,c,r);if(fact==null){error=FactsPending;return false;}
+                if(Mathf.Abs(fact.height-origin.mapLocalCenter.y)>plan.hexRadius)rejection|=PcgLocationRejection.GroundDiscontinuity;
+            }
             var places=new List<PlaceWire>();
             foreach(var tunnel in plan.tunnels??Array.Empty<AtlasRailTunnel>()){
                 var ids=cells.Where(c=>Array.BinarySearch(tunnel.footprint,c.cellId)>=0).Select(c=>c.cellId).ToArray();if(ids.Length==0)continue;
@@ -123,7 +135,8 @@ namespace Snowrail.Map.Regions
                 var line=AtlasStationAccess.ServingLine(plan,site.id);
                 float reach=AtlasTracePlanner.Horizontal(site.position,site.railPosition)+4*plan.hexRadius;
                 if(line!=null && cells.Any(c=>string.IsNullOrEmpty(c.placeId)&&AtlasTracePlanner.Horizontal(c.mapLocalCenter,site.position)<=reach)){
-                    var entrance=AtlasStationAccess.Entrance(world,site,line);
+                    var entrance=AtlasStationAccess.Entrance(plan,site,line,Sample,out bool complete);
+                    if(!complete){error=FactsPending;return false;}
                     foreach(var cell in cells)if(string.IsNullOrEmpty(cell.placeId)&&entrance.Contains(cell.cellId)){
                         cell.placeId=id;cell.region="Settlement";
                     }
