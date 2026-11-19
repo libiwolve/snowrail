@@ -256,6 +256,11 @@ namespace Snowrail.Cards
             return true;
         }
 
+        /// <summary>
+        /// 按图纸 id 丢弃一张牌。
+        /// 当前实现仍移入 DiscardPile（旧逻辑）；按当前设计，弃牌应直接删除 CardInstance，
+        /// DiscardPile 仅保留字段兼容，不再接收新弃牌。
+        /// </summary>
         public void Discard(string cardId)
         {
             ClearFailure();
@@ -284,8 +289,9 @@ namespace Snowrail.Cards
         }
 
         /// <summary>
-        /// 丢弃只允许从 Hand、Temporary、DrawPile 移入 DiscardPile。
-        /// Backpack/DiscardPile 的实例不能再移出，以免破坏装备标签或弃牌生命周期。
+        /// 丢弃指定实物。
+        /// 当前实现仍移入 DiscardPile（旧逻辑）；按当前设计，弃牌 = 从原分区移除并删除实例，
+        /// 不进入 DiscardPile。DiscardPile 暂时保留只为兼容旧数据。
         /// </summary>
         public bool DiscardInstance(CardInstance instance)
         {
@@ -368,6 +374,10 @@ namespace Snowrail.Cards
             if (changed) NotifyChanged(CardZone.Temporary);
         }
 
+        /// <summary>
+        /// 事件结束时收回全部临时行动牌。
+        /// 当前实现仍移入 DiscardPile（旧逻辑）；按当前设计应直接删除，不再进入弃牌堆。
+        /// </summary>
         public void RecycleTemporary()
         {
             ClearFailure();

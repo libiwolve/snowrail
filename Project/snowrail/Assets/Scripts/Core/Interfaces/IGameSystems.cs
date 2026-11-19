@@ -164,6 +164,10 @@ namespace Snowrail.Core
         /// <summary>★ 按**实物**打出/使用一张手牌（UI 拖拽、事件回应走这条）。重复图纸 id 不会打错牌。</summary>
         bool TryPlayInstance(CardInstance instance);
 
+        /// <summary>
+        /// 按图纸 id 丢弃一张牌。
+        /// 当前旧实现会移入 DiscardPile；按当前设计弃牌应直接删除，DiscardPile 仅保留兼容。
+        /// </summary>
         void Discard(string cardId);
 
         /// <summary>★ 按**实物**丢弃一张牌（与 <see cref="Discard"/> 同理，重复图纸 id 不会丢错牌）。</summary>
@@ -267,7 +271,10 @@ namespace Snowrail.Core
         /// </remarks>
         void Respond(IReadOnlyList<CardInstance> playedCards);
 
-        /// <summary>领取奖励（三选一之后）。toCharacterId 为空 = 进公共手牌。</summary>
+        /// <summary>
+        /// 领取奖励（三选一之后）。
+        /// toCharacterId 为空 = 当前操控角色（迁移中；当前实现仍走全局手牌，待改为按角色发放）。
+        /// </summary>
         void ClaimReward(string cardDataId, string toCharacterId = null);
 
         /// <summary>结束当前事件链并结算（策划书 11：加入结算画面）。</summary>

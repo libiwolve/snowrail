@@ -350,9 +350,17 @@ namespace Snowrail.Core
     public class CardZones
     {
         public List<CardInstance> Hand;
+
+        // 保留字段，兼容旧数据；当前设计不再使用抽牌堆，新代码不要写入。
         public List<CardInstance> DrawPile;
+
+        // 保留字段，兼容旧数据；当前设计弃牌 = 直接删除，新代码不要写入。
+        // 旧实现仍会把弃牌放进来，后续统一改为删除。
         public List<CardInstance> DiscardPile;
+
         public List<CardInstance> Backpack;
+
+        // 事件临时行动牌；保留。事件结束时按新设计应删除，不再转入弃牌堆。
         public List<CardInstance> Temporary;
 
         public CardZones()
