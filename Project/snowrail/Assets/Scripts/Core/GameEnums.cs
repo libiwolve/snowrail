@@ -109,7 +109,7 @@ namespace Snowrail.Core
         private static readonly Dictionary<GameSceneId, string> SceneNames = new Dictionary<GameSceneId, string>
         {
             { GameSceneId.IntroCabin, "intro-cabin" },
-            { GameSceneId.InteriorCutaway, "Interior" },
+            { GameSceneId.InteriorCutaway, "Interior3D" },
             { GameSceneId.MainMap, "SandboxMap" },
             { GameSceneId.Exploration, "ExpeditionDiorama" }
         };
