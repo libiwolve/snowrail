@@ -81,19 +81,6 @@ namespace Snowrail.Intro
 
             // 本局已经演过开场（从别的场景切回来），或者调试强制显示 ⇒ 立刻放出来。
             if (_showWithoutMove || IntroCabinSceneView.HasPlayedIntroMove) Reveal();
-
-            // Map's Disembark button sent us here: play the door sequence once the arrival fade is done.
-            if (PlayOnArrival) StartCoroutine(PlayWhenArrived());
-        }
-
-        /// <summary>Set before switching to intro-cabin (e.g. SandboxMap's Disembark button) to play the door sequence on arrival.</summary>
-        public static bool PlayOnArrival;
-
-        private System.Collections.IEnumerator PlayWhenArrived()
-        {
-            PlayOnArrival = false;
-            while (Services.Director != null && Services.Director.IsTransitioning) yield return null;
-            OnClick();
         }
 
         private void OnMoveFinished()

@@ -104,17 +104,9 @@ namespace Snowrail.UI
         //  TODO（列车/UI 同学）：Train 接上 ITrainSystem 并广播 GameEvents.TrainStopped 后，
         //    把上面的 Update 轮询换成订阅，把本文件的 Update 删掉。
         // ---------------------------------------------------------------------
-        // Disembark = back to the cabin, play the door sequence (IntroOutroDirector), which then loads Exploration.
         public void OnClick()
         {
-            var director = Snowrail.Core.Services.Director;
-            if (director == null)
-            {
-                Debug.LogWarning($"[UI] {name}: no ICameraDirector (SceneFlowManager), can't disembark.");
-                return;
-            }
-            Snowrail.Intro.IntroCabinDisembarkButton.PlayOnArrival = true;
-            director.RequestSwitch(Snowrail.Core.GameSceneId.IntroCabin, Color.black);
+            Debug.Log($"[UI] {name}：点了「下车探险」，功能还没实现（TODO：由外出探险的同学填）。");
         }
     }
 }
