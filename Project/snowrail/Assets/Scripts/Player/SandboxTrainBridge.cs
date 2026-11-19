@@ -248,13 +248,13 @@ namespace Snowrail.Player
                 yield return new WaitForSeconds(1f);
                 if (car == null || player == null) yield break;
 
-                Debug.Log(string.Format("[橋接][診斷] {0}s：玩家 {1} / 車廂「{2}」{3} / 距離 {4:0.00} 公尺 / 玩家 y={5:0.00}",
-                    i + 1,
-                    player.position.ToString("0.0"),
-                    car.name,
-                    car.position.ToString("0.0"),
-                    Vector3.Distance(player.position, car.position),
-                    player.position.y));
+                // Debug.Log(string.Format("[橋接][診斷] {0}s：玩家 {1} / 車廂「{2}」{3} / 距離 {4:0.00} 公尺 / 玩家 y={5:0.00}",
+                //     i + 1,
+                //     player.position.ToString("0.0"),
+                //     car.name,
+                //     car.position.ToString("0.0"),
+                //     Vector3.Distance(player.position, car.position),
+                //     player.position.y));
             }
         }
 

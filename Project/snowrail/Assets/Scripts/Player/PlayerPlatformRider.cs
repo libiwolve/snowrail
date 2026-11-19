@@ -201,8 +201,8 @@ namespace Snowrail.Player
                 nextStartupLog = Time.time + 1f;
                 float movedThisSecond = (pPos - lastStartupPos).magnitude;
                 lastStartupPos = pPos;
-                Debug.Log(string.Format("[載具] 平台「{0}」這 1 秒位移 {1:0.00} 公尺；玩家離平台 {2:0.00} 公尺",
-                    platform.name, movedThisSecond, Vector3.Distance(transform.position, pPos)));
+                // Debug.Log(string.Format("[載具] 平台「{0}」這 1 秒位移 {1:0.00} 公尺；玩家離平台 {2:0.00} 公尺",
+                //     platform.name, movedThisSecond, Vector3.Distance(transform.position, pPos)));
             }
         }
     }

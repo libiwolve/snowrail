@@ -32376,9 +32376,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1871153330857207662}
+  - component: {fileID: 4963064163865871818}
+  - component: {fileID: 7502889782547357732}
   m_Layer: 0
   m_Name: Stove
-  m_TagString: Untagged
+  m_TagString: Interactable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -32424,6 +32426,43 @@ Transform:
   - {fileID: 2438519676403019117}
   m_Father: {fileID: 4211425975477507997}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 90}
+--- !u!114 &4963064163865871818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900856517276758989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b12688f68f7361046a2563c34ef3a5f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: 
+  massage: stove
+  notShowOutline: 0
+  logInteractions: 1
+--- !u!65 &7502889782547357732
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900856517276758989}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.005, y: 0.01, z: 0.01}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1906411332833241005
 GameObject:
   m_ObjectHideFlags: 0
@@ -45029,9 +45068,11 @@ GameObject:
   m_Component:
   - component: {fileID: 5020372804728989879}
   - component: {fileID: 6023766676212056688}
+  - component: {fileID: 1330259359912570934}
+  - component: {fileID: 5746958644300659061}
   m_Layer: 0
   m_Name: maindoor
-  m_TagString: Untagged
+  m_TagString: Interactable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -45081,6 +45122,49 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1330259359912570934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026254336679633170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88312ae28da04daeb6878c3b999b5943, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: 
+  massage: 
+  notShowOutline: 0
+  logInteractions: 1
+  target: {fileID: 7812909645082497572}
+  toggle: 1
+  setActiveTo: 1
+  promptOn: "\u6309 E \u6253\u958B"
+  promptOff: "\u6309 E \u95DC\u4E0A"
+  blockWhenActive: 0
+--- !u!65 &5746958644300659061
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026254336679633170}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.01035262, y: 0.0026444374, z: 0.019824782}
+  m_Center: {x: -0.0049013733, y: 0.00012512518, z: 0.009509167}
 --- !u!1 &3039581923593052284
 GameObject:
   m_ObjectHideFlags: 0
@@ -46812,10 +46896,14 @@ MonoBehaviour:
   - {x: 216.50635, y: 4.469813, z: 90}
   - {x: 217.37238, y: 4.5050025, z: 91.5}
   - {x: 218.2384, y: 4.5647244, z: 93}
+  curveFileName: 
+  curvePathId: 
   liftY: 0.06
+  strictSignature: 1
   sampleStep: 0.5
   blend: 1
   verticalSmooth: 6
+  debugCurve: 1
   showLine: 0
   lineColor: {r: 0.3, g: 0.26, b: 0.22, a: 1}
 --- !u!1 &3259429314933192702
