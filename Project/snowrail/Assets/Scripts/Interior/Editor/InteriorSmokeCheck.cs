@@ -76,7 +76,6 @@ namespace Snowrail.Interior.EditorTools
             var oldWeather = world.Weather;
             var oldHex = world.CurrentHex;
             var oldMotion = state.Train.Motion;
-            bool oldFlow = manager.TimeFlowing;
             var originalMap = Services.Map;
             var map = new CheckMap();
             var clicks = new List<string>();
@@ -94,7 +93,7 @@ namespace Snowrail.Interior.EditorTools
             bool passed = false;
             try
             {
-                manager.TimeFlowing = false;
+                manager.SetTimePause(true, "t3-check");
                 Services.Register<IMapSystem>(map);
                 state.Train.Motion = TrainMotion.Stopped;
                 manager.SetScene(GameSceneId.MainMap);
@@ -110,24 +109,24 @@ namespace Snowrail.Interior.EditorTools
                 Require(clicks.Count == 0, "Hidden scene must not emit hotspot events.");
 
                 // Change the MAIN scene's world, then enter. No local time field is adjusted.
-                world.HourOfDay = 12f;
+                SetHour(world, 12f);
                 GameEvents.RaiseWorldChanged(world);
                 interior.EnterCarriage("passenger-01");
                 float noonAlpha = shade.color.a;
                 Color noonSky = sky.color;
                 interior.LeaveCarriage();
-                world.HourOfDay = 0f;
+                SetHour(world, 0f);
                 GameEvents.RaiseWorldChanged(world);
                 interior.EnterCarriage("passenger-01");
                 Require(shade.color.a > noonAlpha + 0.3f && sky.color != noonSky, "Midnight changes lighting and sky.");
                 Require(!Read<GameObject>(so, "_sun").activeSelf && Read<GameObject>(so, "_moon").activeSelf,
                     "Midnight shows the moon instead of the sun.");
 
-                world.HourOfDay = 12f;
+                SetHour(world, 12f);
                 GameEvents.RaiseTimeAdvanced(world.DayCount, world.HourOfDay);
                 Require(Mathf.Approximately(shade.color.a, noonAlpha), "TimeAdvanced refreshes lighting.");
-                world.HourOfDay = 23.99f;
-                manager.TickTime(1f);
+                SetHour(world, 23.99f);
+                manager.AdvanceMinutes(2);
                 Require(world.HourOfDay < 1f && world.DayCount == oldDay + 1, "Real GameManager clock crosses midnight.");
                 Require(shade.color.a > noonAlpha + 0.3f, "Clock tick alone darkens cutaway.");
 
@@ -171,7 +170,7 @@ namespace Snowrail.Interior.EditorTools
                     interior.enabled = false;
                     Require(Services.Interior == null, "Disabled service unregisters.");
                     float disabledAlpha = shade.color.a;
-                    world.HourOfDay = i % 2 == 0 ? 12f : 0f;
+                    SetHour(world, i % 2 == 0 ? 12f : 0f);
                     GameEvents.RaiseWorldChanged(world);
                     Require(Mathf.Approximately(shade.color.a, disabledAlpha), "Disabled component unsubscribes.");
                     interior.enabled = true;
@@ -201,7 +200,7 @@ namespace Snowrail.Interior.EditorTools
                 try
                 {
                     state.Train.ReverseLocomotiveUnlocked = false;
-                    world.HourOfDay = 0f;
+                    SetHour(world, 0f);
                     world.CurrentHex = new HexCoord(1, 0);
                     Services.Register<IMapSystem>(map);
                     GameEvents.RaiseWorldChanged(world);
@@ -293,12 +292,11 @@ namespace Snowrail.Interior.EditorTools
                 interior.HotspotClicked -= onClick;
                 if (originalMap != null) Services.Register<IMapSystem>(originalMap);
                 else Services.Unregister<IMapSystem>();
-                world.HourOfDay = oldHour;
-                world.DayCount = oldDay;
+                world.TotalMinutes = (oldDay - 1) * 1440 + Mathf.RoundToInt(oldHour * 60f);
                 world.Weather = oldWeather;
                 world.CurrentHex = oldHex;
                 state.Train.Motion = oldMotion;
-                manager.TimeFlowing = oldFlow;
+                manager.SetTimePause(false, "t3-check");
                 manager.SetScene(oldScene);
                 curtain.SetActive(wasCurtainClosed);
                 GameEvents.RaiseWorldChanged(world);
@@ -362,8 +360,15 @@ namespace Snowrail.Interior.EditorTools
             public bool TryGetWorldPosition(HexCoord hex, out float x, out float y, out float z)
             { x = y = z = 0f; return false; }
             public int GetResources(HexCoord hex) => 0;
-            public bool HasResource(HexCoord hex, ResourceKind kind) => false;
-            public int GetResourceAmount(HexCoord hex, ResourceKind kind) => 0;
+            public string[] ResourceIds => Array.Empty<string>();
+            public int ResourceIndexOf(string resourceId) => -1;
+            public bool HasResource(HexCoord hex, string resourceId) => false;
+            public int GetResourceAmount(HexCoord hex, string resourceId) => 0;
+        }
+
+        private static void SetHour(WorldState world, float hour)
+        {
+            world.TotalMinutes = (world.DayCount - 1) * 1440 + Mathf.FloorToInt(Mathf.Repeat(hour, 24f) * 60f);
         }
     }
 }

@@ -71,7 +71,7 @@ namespace Snowrail.Interior
         private void SetHour(float hour)
         {
             var world = GameManager.Instance.State.World;
-            world.HourOfDay = hour;
+            world.TotalMinutes = (world.DayCount - 1) * 1440 + Mathf.RoundToInt(Mathf.Repeat(hour, 24f) * 60f);
             GameEvents.RaiseWorldChanged(world);
         }
 
@@ -144,7 +144,9 @@ namespace Snowrail.Interior
 
         // This interior-only fixture has no generated map resource layer.
         public int GetResources(HexCoord hex) => 0;
-        public bool HasResource(HexCoord hex, ResourceKind kind) => false;
-        public int GetResourceAmount(HexCoord hex, ResourceKind kind) => 0;
+        public string[] ResourceIds => Array.Empty<string>();
+        public int ResourceIndexOf(string resourceId) => -1;
+        public bool HasResource(HexCoord hex, string resourceId) => false;
+        public int GetResourceAmount(HexCoord hex, string resourceId) => 0;
     }
 }
