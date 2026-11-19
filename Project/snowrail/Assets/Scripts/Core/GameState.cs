@@ -150,6 +150,9 @@ namespace Snowrail.Core
         /// <summary>已装备的牌（装备后挂在角色卡上，以"标签条"形式显示，策划书 7.1）。构造时建空表。</summary>
         public List<CardInstance> Equipped;
 
+        /// <summary>角色自己的卡牌分区；多角色后 Hand/Backpack/Temporary 等都从这里取。</summary>
+        public CharacterCards Cards;
+
         /// <summary>★ 建角必须显式传全参数（没有默认值）。Equipped 由构造函数建空表。</summary>
         public CharacterState(string id, string displayName, Profession profession,
                               float health, float satiety, float hydration, float bodyTemperature,
@@ -167,6 +170,7 @@ namespace Snowrail.Core
             IsOnTrain = isOnTrain;
             BackpackCapacity = backpackCapacity;
             Equipped = new List<CardInstance>();
+            Cards = new CharacterCards();
         }
 
         /// <summary>死亡判定：生命值 或 体温 清零 → 死亡。</summary>
@@ -373,6 +377,70 @@ namespace Snowrail.Core
         }
     }
 
+    /// <summary>某个角色自己的卡牌分区。字段继承 CardZones，便于逐步迁移旧代码。</summary>
+    [Serializable]
+    public sealed class CharacterCards : CardZones
+    {
+    }
+
+    public enum FacilityKind
+    {
+        Warehouse,
+        Workbench,
+        Stove,
+    }
+
+    /// <summary>设施本体公共数据；不是 MonoBehaviour。</summary>
+    [Serializable]
+    public abstract class FacilityState
+    {
+        public string FacilityId;
+        public FacilityKind Kind;
+    }
+
+    [Serializable]
+    public sealed class WarehouseState : FacilityState
+    {
+        public List<CardInstance> Cards = new List<CardInstance>();
+        public int Capacity;
+        public CardKind[] AllowedKinds;
+    }
+
+    [Serializable]
+    public sealed class WorkbenchState : FacilityState
+    {
+        public List<CardInstance> Slots = new List<CardInstance>();
+        public int SlotCount;
+    }
+
+    [Serializable]
+    public sealed class StoveState : FacilityState
+    {
+        public float RemainingFuelSeconds;
+    }
+
+    [Serializable]
+    public sealed class FacilityStateSet
+    {
+        public WarehouseState Warehouse = new WarehouseState
+        {
+            FacilityId = "train.warehouse",
+            Kind = FacilityKind.Warehouse,
+        };
+
+        public WorkbenchState Workbench = new WorkbenchState
+        {
+            FacilityId = "train.workbench",
+            Kind = FacilityKind.Workbench,
+        };
+
+        public StoveState Stove = new StoveState
+        {
+            FacilityId = "train.stove",
+            Kind = FacilityKind.Stove,
+        };
+    }
+
     /// <summary>探索进度 / 迷雾 / 线索。构造函数里显式建空表。</summary>
     [Serializable]
     public class ProgressState
@@ -427,7 +495,7 @@ namespace Snowrail.Core
         public WorldState World;
         public TrainState Train;
         public ResourceState Resources;
-        public CardZones Cards;
+        public FacilityStateSet Facilities;
         public ProgressState Progress;
         /// <summary>当前所在场景（由 GameManager.SetScene 维护）。</summary>
         public GameSceneId CurrentScene;
@@ -483,7 +551,7 @@ namespace Snowrail.Core
             Resources = new ResourceState(
                 food: 10f, water: 10f, fuel: 10f, material: 0f, currency: 0f);
 
-            Cards = new CardZones();
+            Facilities = new FacilityStateSet();
             Progress = new ProgressState();
 
             CurrentScene = GameSceneId.Boot;
