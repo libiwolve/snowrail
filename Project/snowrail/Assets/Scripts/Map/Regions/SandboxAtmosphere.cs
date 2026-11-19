@@ -23,12 +23,14 @@ namespace Snowrail.Map.Regions {
   }
   static float HorizontalDistance(Vector3 a,Vector3 b){var d=a-b;return d.x*d.x+d.z*d.z;}
   RegionAtlasView view;Light sun,priorSun;SandboxWeatherView mapWeather,windowWeather;SandboxNightLights lamps;
-  Camera boundWindow;bool boundPlaceholder;SandboxCabinView cabin;
+  Camera boundWindow;bool boundPlaceholder,boundSharedSky;SandboxCabinView cabin;SandboxWindowEnvironment boundEnvironment;
   float nextReveal;SandboxLocalSnow snow;Material boardMaterial;Color oldAmbient;AmbientMode oldMode;float oldIntensity;bool oldFog;
   static readonly Color DayAmbient=new Color(.49f,.58f,.69f);
   static readonly int JourneyAmbient=Shader.PropertyToID("_JourneyAmbient");Vector4 oldJourneyAmbient;
-  bool ownsEnvironment;SandboxTrainEffects trainEffects;
+  bool ownsEnvironment;SandboxTrainEffects trainEffects;Transform effectsHead;
   Vector4 weatherAppearance;bool weatherAppearanceReady;SandboxClouds clouds;
+  float skyClarity,auroraVisibility,moonlightStrength;
+  SandboxAurora aurora;
   void Start(){InitializePresentation();Refresh(true);}
   void InitializePresentation(){
    if(snow!=null)return;
@@ -46,7 +48,8 @@ namespace Snowrail.Map.Regions {
    var cloudProfile=Resources.Load<SandboxCloudProfile>(SandboxCloudProfile.ResourcePath);
    if(!cloudProfile)throw new System.InvalidOperationException("缺少 Sandbox/Clouds 立体云配置。");
    clouds=new SandboxClouds(transform,cloudProfile);
-   if(profile.trainEffects)trainEffects=new SandboxTrainEffects(Journey.cars[0],profile.trainEffects);
+   if(profile.nightSky){aurora=new SandboxAurora(transform,profile.nightSky);clouds.Aurora=aurora;}
+   SyncTrainEffects();
    mapWeather=new SandboxWeatherView(view.mapCamera,profile,Journey.world,false,clouds);
   }
   void Update(){if(Journey)Refresh(false);}
@@ -67,6 +70,11 @@ namespace Snowrail.Map.Regions {
    float radius=profile.Radius(Journey.world.Plan.hexRadius,Weather);
    VisibilityRadius=instant?radius:Mathf.Lerp(VisibilityRadius,radius,1-Mathf.Exp(-Time.unscaledDeltaTime*2));
    var light=IntroLightingProfile.Evaluate(Hour);Night=1-Mathf.SmoothStep(0,1,light.SunIntensity*2);
+   if(profile.nightSky){
+    skyClarity=Mathf.Lerp(skyClarity,profile.nightSky.ClearSky(Weather),weatherBlend);
+    auroraVisibility=Mathf.Lerp(auroraVisibility,Weather==WeatherType.Aurora?1:0,weatherBlend);
+    moonlightStrength=Mathf.Lerp(moonlightStrength,Weather==WeatherType.MoonlitNight?profile.nightSky.moonlitMoonlight:profile.nightSky.clearMoonlight,weatherBlend);
+   }
    // Same cold day/night palette as intro, without changing its driver or the global clock.
    Haze=HazeAt(profile,light,Night);
    view.Chart?.SetWeather(Weather,Haze,profile.airSaturation,Night,MapFloor);
@@ -75,6 +83,12 @@ namespace Snowrail.Map.Regions {
    profile.DirectionalLight(light,out var sunColor,out float sunIntensity);sun.color=sunColor;
    sun.intensity=sunIntensity*weatherAppearance.w;
    var direction=new Vector3(light.SunDirX,light.SunDirY,light.SunDirZ);if(direction.sqrMagnitude>.001f)sun.transform.rotation=Quaternion.LookRotation(-direction);
+   if(profile.nightSky){
+    float moonlight=profile.nightSky.Night(Hour)*skyClarity*moonlightStrength;
+    sun.color=Color.Lerp(sun.color,profile.nightSky.moonColor,moonlight/Mathf.Max(.001f,sun.intensity+moonlight));sun.intensity+=moonlight;
+    var moonDirection=profile.nightSky.MoonDirection(Hour);
+    if(moonlight>0)sun.transform.rotation=Quaternion.LookRotation(-Vector3.Slerp(direction.normalized,moonDirection,profile.nightSky.Night(Hour)));
+   }
    sun.shadows=LightShadows.Soft;
    RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;
    RenderSettings.ambientLight=profile.AmbientLight(light);RenderSettings.ambientIntensity=1;
@@ -83,20 +97,29 @@ namespace Snowrail.Map.Regions {
    var ambient=RenderSettings.ambientLight.linear;var day=DayAmbient.linear;
    Shader.SetGlobalVector(JourneyAmbient,new Vector4(.36f*ambient.r/day.r,.40f*ambient.g/day.g,.44f*ambient.b/day.b,1));
    view.mapCamera.clearFlags=CameraClearFlags.SolidColor;view.mapCamera.backgroundColor=Haze;
-   // Our Evan adapter owns its sky just like the fallback camera. A supplied camera keeps its own setup.
-   if(view.windowCamera&&(view.drivePlaceholderWindow||cabin&&cabin.Camera==view.windowCamera)){view.windowCamera.clearFlags=CameraClearFlags.SolidColor;view.windowCamera.backgroundColor=Haze;}
    if(instant||Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;profile.RevealAroundTrain(Journey.world,Center,Journey.cars[0].position,Journey.cars[0].forward,VisibilityRadius);}
    mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,Weather,sun,weatherAppearance,light.SunIntensity);windowWeather?.SetWeather(Center,VisibilityRadius,Haze,MapFloor,Weather,sun,weatherAppearance,light.SunIntensity);
+   mapWeather.SetNightSky(Hour,skyClarity);windowWeather?.SetNightSky(Hour,skyClarity);
+   SyncTrainEffects();
    trainEffects?.Tick(profile,VisibilityRadius,Journey.Convoy?Journey.Convoy.CurrentSpeed:0,Night,previewDelta);
    lamps.Tick(Night,view.Chart?.Data);snow.SetWeather(Center,Journey.cars[0].forward,Weather,Night,previewDelta,Journey.Convoy?Journey.Convoy.CurrentSpeed:0,Hour);
    clouds.Tick(Center,Weather,Haze,Night,Application.isPlaying?Time.unscaledDeltaTime:previewDelta);
+   aurora?.Tick(Center,Hour,auroraVisibility,Application.isPlaying?Time.unscaledDeltaTime:previewDelta);
+  }
+  void SyncTrainEffects(){
+   var head=Journey.cars[0];if(!profile.trainEffects||effectsHead==head&&trainEffects!=null)return;
+   trainEffects?.Dispose();effectsHead=head;trainEffects=new SandboxTrainEffects(head,profile.trainEffects);
   }
   void SyncWindowCamera(){
-   if(boundWindow==view.windowCamera&&boundPlaceholder==view.drivePlaceholderWindow)return;
+   var environment=view.windowCamera?view.windowCamera.GetComponent<SandboxWindowEnvironment>():null;
+   bool shared=environment&&environment.isActiveAndEnabled&&environment.sharedSky;
+   if(boundWindow==view.windowCamera&&boundPlaceholder==view.drivePlaceholderWindow&&boundEnvironment==environment&&boundSharedSky==shared)return;
    windowWeather?.Dispose();windowWeather=null;boundWindow=view.windowCamera;boundPlaceholder=view.drivePlaceholderWindow;
+   boundEnvironment=environment;boundSharedSky=shared;
    cabin=Journey.GetComponentInChildren<SandboxCabinView>();snow?.SetCabin(cabin);
-   // Supplied cameras own their sky, lens and clipping. Shared world lights/weather remain available.
-   if(boundWindow&&(boundPlaceholder||cabin&&cabin.Camera==boundWindow))windowWeather=new SandboxWeatherView(boundWindow,profile,Journey.world,true,clouds);
+   snow?.SetWindowEnvironment(environment);
+   // External sky remains untouched unless the camera explicitly opts in.
+   if(boundWindow&&(shared||boundPlaceholder||cabin&&cabin.Camera==boundWindow))windowWeather=new SandboxWeatherView(boundWindow,profile,Journey.world,true,clouds);
    snow?.SetWindowCamera(boundWindow);
   }
   // Rebuild only the cloud pool and its camera bindings; keep journey knowledge and snow alive.
@@ -107,6 +130,7 @@ namespace Snowrail.Map.Regions {
    source.Validate();
    mapWeather?.Dispose();windowWeather?.Dispose();clouds.Dispose();
    clouds=new SandboxClouds(transform,source);
+   clouds.Aurora=aurora;
    mapWeather=new SandboxWeatherView(view.mapCamera,profile,Journey.world,false,clouds);windowWeather=null;boundWindow=null;
    if(view.Chart!=null)view.Chart.Clouds=clouds;
    SyncWindowCamera();
@@ -122,7 +146,7 @@ namespace Snowrail.Map.Regions {
    boardMaterial=new Material(profile.lampShader);boardMaterial.SetColor("_BaseColor",new Color(.32f,.4f,.48f));mesh.Build("未加载地理的沙盘底纸",transform,boardMaterial);
   }
   void OnDestroy()=>ReleasePresentation();
-  public void ReleasePresentation(){trainEffects?.Dispose();trainEffects=null;mapWeather?.Dispose();windowWeather?.Dispose();lamps?.Dispose();snow?.Dispose();clouds?.Dispose();clouds=null;mapWeather=windowWeather=null;lamps=null;snow=null;
+  public void ReleasePresentation(){aurora?.Dispose();aurora=null;trainEffects?.Dispose();trainEffects=null;mapWeather?.Dispose();windowWeather?.Dispose();lamps?.Dispose();snow?.Dispose();clouds?.Dispose();clouds=null;mapWeather=windowWeather=null;lamps=null;snow=null;
    if(boardMaterial){if(Application.isPlaying)Destroy(boardMaterial);else DestroyImmediate(boardMaterial);boardMaterial=null;}
    if(ownsEnvironment){RenderSettings.sun=priorSun;RenderSettings.ambientLight=oldAmbient;RenderSettings.ambientMode=oldMode;RenderSettings.ambientIntensity=oldIntensity;RenderSettings.fog=oldFog;Shader.SetGlobalVector(JourneyAmbient,oldJourneyAmbient);ownsEnvironment=false;}}
  }

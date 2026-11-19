@@ -47,6 +47,7 @@ namespace Snowrail.Map.Regions {
   }
   void Update(){if(driver)driver.convoy=journey.Convoy;}
   public void SetExterior(bool exterior)=>driver.Switch(exterior?CameraModeSwitcher.Mode.Exterior:CameraModeSwitcher.Mode.Character);
+  internal void SetCameraOwnership(bool active){if(Camera)Camera.enabled=active;if(driver)driver.enabled=active;}
   void OnDestroy(){if(entry&&entry.windowCamera==Camera)entry.SetWindowCamera(null);}
  }
 }

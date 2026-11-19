@@ -9,6 +9,7 @@ namespace Snowrail.Map.Regions {
   public const string ResourcePath="Sandbox/Atmosphere";
   public Shader visibilityShader,particleShader,lampShader;
   public SandboxTrainEffectsProfile trainEffects;
+  public SandboxNightSkyProfile nightSky;
   public AtlasCottageWearProfile cottageWindows;
   public AtlasBuildingWearProfile buildingWindows;
   [HideInInspector] public SandboxWindowShape[] windowShapes=Array.Empty<SandboxWindowShape>();

@@ -12,9 +12,30 @@ namespace Snowrail.Map.Regions {
   [Tooltip("拖入组员控制的 Camera。沙盘仅设置右下窗口；留空按 Cabin 配置接 Evan 车厢视角，关闭 Cabin 后用占位镜头。")]
   public Camera windowCamera;
   public RegionAtlasJourney Journey{get;private set;}
+  public bool CabinPrimary=>windowSlot!=null&&windowSlot.CabinPrimary;
+  public event Action<bool> CabinFocusChanged;
   RegionAtlasView view;SandboxWindowCameraSlot windowSlot;Camera appliedWindow;bool deskLayoutApplied;
-  public void SetWindowCamera(Camera camera){if(windowSlot!=null)windowSlot.Bind(camera);windowCamera=camera;appliedWindow=camera;}
-  void ApplyWindowCamera(){if(windowSlot==null)return;windowSlot.Bind(windowCamera);appliedWindow=windowCamera;}
+  public void SetWindowCamera(Camera camera){
+   if(windowSlot!=null)windowSlot.Bind(camera);windowCamera=camera;appliedWindow=camera;
+   var fallback=Journey?Journey.GetComponentInChildren<SandboxCabinView>():null;
+   if(fallback)fallback.SetCameraOwnership(camera==fallback.Camera);
+  }
+  public void SetWindowCamera(Camera camera,bool sharedSky){
+   if(camera){var environment=camera.GetComponent<SandboxWindowEnvironment>()??camera.gameObject.AddComponent<SandboxWindowEnvironment>();environment.sharedSky=sharedSky;environment.enabled=true;}
+   SetWindowCamera(camera);
+  }
+  // Layout and input focus only. Both cameras and the journey keep updating.
+  public void SetCabinPrimary(bool value){if(windowSlot==null||CabinPrimary==value)return;windowSlot.SetCabinPrimary(value);CabinFocusChanged?.Invoke(value);}
+  public void TogglePrimaryView()=>SetCabinPrimary(!CabinPrimary);
+  void OnGUI(){
+   if(windowSlot==null||!view||view.EventTableOpen)return;
+   var inset=windowSlot.InsetPixels;var rect=new Rect(inset.x,Screen.height-inset.yMax,inset.width,inset.height);
+   int oldDepth=GUI.depth;GUI.depth=-1000;
+   if(GUI.Button(rect,GUIContent.none,GUIStyle.none))TogglePrimaryView();
+   GUI.Box(new Rect(rect.x,rect.y,rect.width,24),CabinPrimary?"沙盘 · 点击切回主画面":"车内 · 点击放大");
+   GUI.depth=oldDepth;
+  }
+  void ApplyWindowCamera(){if(windowSlot!=null)SetWindowCamera(windowCamera);}
   void LateUpdate(){if(windowSlot!=null&&(appliedWindow!=windowCamera||!view.windowCamera))ApplyWindowCamera();}
   void Awake(){
    var prefab=Resources.Load<GameObject>(ContentPath);
