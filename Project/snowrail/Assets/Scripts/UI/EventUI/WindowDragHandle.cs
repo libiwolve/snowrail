@@ -22,6 +22,7 @@ namespace Snowrail.UI
     public sealed class WindowDragHandle : MonoBehaviour, IDragHandler
     {
         private RectTransform _target;
+        private Canvas _canvas;
 
         /// <summary>要移动的节点（窗口根）。代码新建结构时调一次。</summary>
         public void Configure(RectTransform target) => _target = target;
@@ -49,9 +50,14 @@ namespace Snowrail.UI
             RectTransform target = Target;
             if (target == null) return;
 
-            // ★ EventUI 的 Canvas 是 Constant Pixel Size（scaleFactor = 1）
-            //   ⇒ 屏幕像素 == 本地单位，可以直接加 delta。
-            target.anchoredPosition += eventData.delta;
+            // ★ 2026-11-17：EventUI 的 Canvas 已从 ConstantPixelSize 改成
+            //   ScaleWithScreenSize(1920×1080, match 0.5)（和 InteriorUI 统一口径）。
+            //   所以屏幕像素 ≠ 本地单位，必须除以 scaleFactor，否则分辨率越高窗口跑得越快。
+            //   1080p 下 scaleFactor = 1，行为和以前完全一致。
+            if (_canvas == null) _canvas = GetComponentInParent<Canvas>();
+            float scale = _canvas != null && _canvas.scaleFactor > 0f ? _canvas.scaleFactor : 1f;
+
+            target.anchoredPosition += eventData.delta / scale;
         }
     }
 }

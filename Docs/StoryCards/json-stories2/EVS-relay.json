@@ -1,0 +1,197 @@
+{
+  "storyId": "EVS-relay",
+  "displayName": "失联中继站",
+  "entryModuleId": "NOD-relay-find",
+  "rollingWeight": {
+    "base": 1.0,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "LightSnow": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0,
+      "Hail": 1.0,
+      "IceFog": 1.0,
+      "Aurora": 1.0,
+      "MoonlitNight": 1.0
+    },
+    "regions": {
+      "Unassigned": 1.0,
+      "Mine": 1.0,
+      "Geothermal": 1.0,
+      "OldIndustrial": 1.0,
+      "Greenhouse": 1.0,
+      "Settlement": 1.0,
+      "Ruins": 1.0,
+      "Wilderness": 1.0,
+      "ArkApproach": 1.0
+    }
+  },
+  "varsInt": {},
+  "modules": [
+    {
+      "id": "NOD-relay-find",
+      "kind": "node",
+      "label": "失联中继站",
+      "card": "EVT-relay",
+      "exits": [
+        {
+          "to": "DMD-relay-probe"
+        }
+      ]
+    },
+    {
+      "id": "DMD-relay-probe",
+      "kind": "demand",
+      "label": "查线、撬门还是走",
+      "tempCards": [
+        "ACT-check",
+        "ACT-pry",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-pry",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "工具包（可选）",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-relay-shed",
+          "label": "顺馈线查",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -2
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "NOD-relay-shed",
+          "label": "撬门 + 工具包",
+          "when": "slot0 == \"ACT-pry\" && slot1 == \"ITM-toolkit\""
+        },
+        {
+          "to": "NOD-relay-shed",
+          "label": "撬门 · 开了",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-relay-collapse",
+          "label": "撬门 · 檐口塌",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -3
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-relay-shed",
+      "kind": "node",
+      "label": "站房里",
+      "card": "EVT-relay-shed",
+      "exits": [
+        {
+          "to": "STL-relay-shed"
+        }
+      ]
+    },
+    {
+      "id": "STL-relay-shed",
+      "kind": "settlement",
+      "label": "发报台与货架",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-toolkit",
+            "ITM-fuel",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-relay-collapse",
+      "kind": "settlement",
+      "label": "檐口塌了",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

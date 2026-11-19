@@ -1,0 +1,288 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d660facc9ab4c43f484e7bc6a11879bd, type: 3}
+  m_Name: EnvironmentArt
+  m_EditorClassIdentifier: 
+  entries:
+  - id: Env_Snow_Drift_v1
+    displayName: "\u79EF\u96EA\u98CE\u5806"
+    biome: 0
+    habitat: 0
+    texture: {fileID: 2800000, guid: c8c9120ca6e1c47b98f202100fd9c48c, type: 3}
+    height: 0.9
+    weight: 1
+    density: 0.065
+    enabled: 1
+  - id: Env_Snow_Boulder_v1
+    displayName: "\u8986\u96EA\u5B64\u77F3"
+    biome: 0
+    habitat: 0
+    texture: {fileID: 2800000, guid: df80edfb80f064b45a5b7f7e476ab86f, type: 3}
+    height: 0.85
+    weight: 1
+    density: 0.065
+    enabled: 1
+  - id: Env_Pine_Tree_v1
+    displayName: "\u8986\u96EA\u5E38\u7EFF\u9488\u53F6\u6811"
+    biome: 1
+    habitat: 0
+    texture: {fileID: 2800000, guid: 5d1997a33f12249b68ff9ae8f90aad08, type: 3}
+    height: 1.65
+    weight: 3
+    density: 0.3
+    enabled: 1
+  - id: Env_Pine_Snag_v1
+    displayName: "\u9488\u53F6\u6797\u67AF\u7ACB\u6728"
+    biome: 1
+    habitat: 0
+    texture: {fileID: 2800000, guid: 980b8c792f57040a897a173da8107391, type: 3}
+    height: 0.9
+    weight: 1
+    density: 0.3
+    enabled: 1
+  - id: Env_Larch_Tree_v1
+    displayName: "\u51AC\u5B63\u843D\u53F6\u677E"
+    biome: 2
+    habitat: 0
+    texture: {fileID: 2800000, guid: 0fce2bea2ee3c4a739a23ec36a9a9f29, type: 3}
+    height: 1.55
+    weight: 3
+    density: 0.3
+    enabled: 1
+  - id: Env_Larch_Log_v1
+    displayName: "\u843D\u53F6\u677E\u5012\u6728"
+    biome: 2
+    habitat: 0
+    texture: {fileID: 2800000, guid: 69af6408f849b4f84bf8b40e67aec228, type: 3}
+    height: 0.65
+    weight: 1
+    density: 0.3
+    enabled: 1
+  - id: Env_Birch_Tree_v1
+    displayName: "\u767D\u6866\u758F\u679D"
+    biome: 3
+    habitat: 0
+    texture: {fileID: 2800000, guid: ff382c75ae45c4d2a991580526cfa1ec, type: 3}
+    height: 1.5
+    weight: 3
+    density: 0.3
+    enabled: 1
+  - id: Env_Birch_Log_v1
+    displayName: "\u767D\u6866\u5012\u6728"
+    biome: 3
+    habitat: 0
+    texture: {fileID: 2800000, guid: c0159b6f667da4f9f91c28b02058a55b, type: 3}
+    height: 0.6
+    weight: 1
+    density: 0.3
+    enabled: 1
+  - id: Env_Maple_Tree_v1
+    displayName: "\u9614\u53F6\u67AB\u6811\u51AC\u679D"
+    biome: 4
+    habitat: 0
+    texture: {fileID: 2800000, guid: 5430338c60e434d069fdf77b261ac24c, type: 3}
+    height: 1.55
+    weight: 3
+    density: 0.3
+    enabled: 1
+  - id: Env_Maple_Stump_v1
+    displayName: "\u9614\u53F6\u6811\u6839\u6869"
+    biome: 4
+    habitat: 0
+    texture: {fileID: 2800000, guid: 69d968d12977447c9968613ce5371e6f, type: 3}
+    height: 0.65
+    weight: 1
+    density: 0.3
+    enabled: 1
+  - id: Env_Gravel_Scree_v1
+    displayName: "\u788E\u77F3\u5761\u79EF\u5806"
+    biome: 5
+    habitat: 0
+    texture: {fileID: 2800000, guid: df4d07dee8aed468b9299b8c03296804, type: 3}
+    height: 1
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Gravel_Outcrop_v1
+    displayName: "\u5C42\u72B6\u5CA9\u9732\u5934"
+    biome: 5
+    habitat: 0
+    texture: {fileID: 2800000, guid: 11e339c8079404fffab5fc08998ae463, type: 3}
+    height: 1.1
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Wind_Sastrugi_v1
+    displayName: "\u98CE\u8680\u96EA\u810A"
+    biome: 6
+    habitat: 0
+    texture: {fileID: 2800000, guid: 412c46e207ad749c9a8678069787a2bc, type: 3}
+    height: 1.05
+    weight: 1
+    density: 0.09
+    enabled: 1
+  - id: Env_Wind_Rock_v1
+    displayName: "\u98CE\u8680\u88F8\u5CA9"
+    biome: 6
+    habitat: 0
+    texture: {fileID: 2800000, guid: 4be04a0f991914cd7afcd626c2558b11, type: 3}
+    height: 0.85
+    weight: 1
+    density: 0.09
+    enabled: 1
+  - id: Env_Glacier_Serac_v1
+    displayName: "\u51B0\u5DDD\u51B0\u5854"
+    biome: 7
+    habitat: 0
+    texture: {fileID: 2800000, guid: 911b0f99cd6944163b70fe606c2b8d1c, type: 3}
+    height: 1.7
+    weight: 1
+    density: 0.09
+    enabled: 1
+  - id: Env_Glacier_Ridge_v1
+    displayName: "\u88C2\u9699\u51B0\u810A"
+    biome: 7
+    habitat: 0
+    texture: {fileID: 2800000, guid: 58b20db827d204c9ea81719f0b6c356f, type: 3}
+    height: 1.25
+    weight: 1
+    density: 0.09
+    enabled: 1
+  - id: Env_Bog_Hummock_v1
+    displayName: "\u6CE5\u70AD\u82D4\u85D3\u58A9"
+    biome: 8
+    habitat: 0
+    texture: {fileID: 2800000, guid: 15957cf5a96f248e8b2543227891e86c, type: 3}
+    height: 0.8
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Bog_Sedge_v1
+    displayName: "\u51BB\u6CBC\u838E\u8349\u4E1B"
+    biome: 8
+    habitat: 0
+    texture: {fileID: 2800000, guid: 01ebb8baeaae746278b55faebc69ff42, type: 3}
+    height: 0.6
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Tundra_Mound_v1
+    displayName: "\u82D4\u539F\u51BB\u80C0\u4F4E\u4E18"
+    biome: 9
+    habitat: 0
+    texture: {fileID: 2800000, guid: 5f4825d2c12cd4457869747a5e05f0ff, type: 3}
+    height: 1.05
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Tundra_DwarfBirch_v1
+    displayName: "\u82D4\u539F\u77EE\u6866\u5C0F\u6811"
+    biome: 9
+    habitat: 0
+    texture: {fileID: 2800000, guid: 4bfa4ffde22d84e9688b75f91c7d564a, type: 3}
+    height: 0.85
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Tundra_DwarfWillow_v1
+    displayName: "\u82D4\u539F\u530D\u5310\u77EE\u67F3"
+    biome: 9
+    habitat: 0
+    texture: {fileID: 2800000, guid: 71f6074f172bf489ab28236ae5592a8f, type: 3}
+    height: 0.55
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Geothermal_Sinter_v1
+    displayName: "\u7845\u534E\u77FF\u7269\u7ED3\u58F3"
+    biome: 10
+    habitat: 0
+    texture: {fileID: 2800000, guid: a652719dfffaf40698ea02c9eca12cb4, type: 3}
+    height: 0.95
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Geothermal_Vent_v1
+    displayName: "\u5730\u70ED\u55B7\u6C14\u5B54\u5CA9\u7EC4"
+    biome: 10
+    habitat: 0
+    texture: {fileID: 2800000, guid: 46c03f02826de4ffabe5bc3f3a487143, type: 3}
+    height: 0.9
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Water_Driftwood_v1
+    displayName: "\u5CB8\u8FB9\u6F02\u6728"
+    biome: 11
+    habitat: 1
+    texture: {fileID: 2800000, guid: 00d683183ddc54dc487caab480940be1, type: 3}
+    height: 0.65
+    weight: 1
+    density: 0.08
+    enabled: 1
+  - id: Env_Water_Reeds_v1
+    displayName: "\u5CB8\u8FB9\u67AF\u82A6\u82C7"
+    biome: 11
+    habitat: 1
+    texture: {fileID: 2800000, guid: bc8c327f3073e450480837b2d2dc2d0f, type: 3}
+    height: 0.75
+    weight: 1
+    density: 0.08
+    enabled: 1
+  - id: Env_Water_Iceberg_v1
+    displayName: "\u51B0\u5DDD\u6C34\u57DF\u6D6E\u51B0\u5C71"
+    biome: 11
+    habitat: 2
+    texture: {fileID: 2800000, guid: e4984da19be4c4856a29706ca2bdca2d, type: 3}
+    height: 1.5
+    weight: 1
+    density: 0.08
+    enabled: 1
+  - id: Env_Settlement_Rubble_v1
+    displayName: "\u805A\u843D\u6B8B\u5899\u74E6\u783E"
+    biome: 12
+    habitat: 0
+    texture: {fileID: 2800000, guid: 737870a77771d49ada5693a785d74a15, type: 3}
+    height: 0.85
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Settlement_Fence_v1
+    displayName: "\u805A\u843D\u7834\u6728\u6805\u680F"
+    biome: 12
+    habitat: 0
+    texture: {fileID: 2800000, guid: f6ca28337e04f43c29b2dd45ee2aa40b, type: 3}
+    height: 0.9
+    weight: 1
+    density: 0.15
+    enabled: 1
+  - id: Env_Desert_Barchan_v1
+    displayName: "\u65B0\u6708\u5F62\u6C99\u4E18"
+    biome: 255
+    habitat: 3
+    texture: {fileID: 2800000, guid: b797cc9fd188446b29ce568a1021f3a4, type: 3}
+    height: 1.15
+    weight: 1
+    density: 0.15
+    enabled: 0
+  - id: Env_Desert_Nebkha_v1
+    displayName: "\u704C\u4E1B\u6C99\u5806"
+    biome: 255
+    habitat: 3
+    texture: {fileID: 2800000, guid: 84bd59157be72446b8f4963b84b1085c, type: 3}
+    height: 0.8
+    weight: 1
+    density: 0.15
+    enabled: 0
+  attempts: 1800
+  maximum: 100
+  gap: 0.16

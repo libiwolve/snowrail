@@ -102,7 +102,7 @@ namespace Snowrail.Core
     /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
     /// ★ 2026-10-24：Exploration → `ExpeditionDiorama`（运行时 PCG：节点 + 地形 + 道具，
     ///   见 Scripts/Exploration/ExpeditionPCGGenerator.cs 与 Docs/探险地形生成规则.md）。
-    ///   `ExpeditionMap3D` 是旧版整图 FBX，`ExplorationP0` 是无美术原型，都可直接开场景调，但不再作为切场景目标。
+    ///   旧版 `ExpeditionMap3D`（整图 FBX）与 `ExplorationP0`（无美术原型）已于 2026-11-17 移除，只保留运行时 PCG 的 `ExpeditionDiorama`。
     /// </summary>
     public static class GameSceneCatalog
     {
@@ -165,7 +165,7 @@ namespace Snowrail.Core
     /// ★ id 命名约定（CardData.Id 一律带前缀，一眼就能看出牌是什么类型）：
     ///     <c>EVT-xxx</c> 事件牌　　<c>ITM-xxx</c> 物品牌　　<c>ACT-xxx</c> 行动牌
     ///     <c>CMB-xxx</c> 战斗牌　　<c>EQP-xxx</c> 装备牌　　<c>CHR-xxx</c> 人物牌
-    ///     <c>LOC-xxx</c> 地点牌　　<c>EFX-xxx</c> 效果牌
+    ///     <c>LOC-xxx</c> 地点牌　　<c>EFT-xxx</c> 效果牌
     /// </summary>
     public enum CardKind
     {
@@ -176,7 +176,7 @@ namespace Snowrail.Core
         Equipment = 4,  // 装备牌 —— id 前缀 EQP-（装备时移入背包，角色卡上加标签条）
         Character = 5,  // 人物牌 —— id 前缀 CHR-（角色/NPC，外出时作为"棋子"）
         Location = 6,   // 地点牌 —— id 前缀 LOC-（翻开表示"这是什么地方"）
-        Effect = 7      // 效果牌 —— id 前缀 EFX-（buff/debuff）
+        Effect = 7      // 效果牌 —— id 前缀 EFT-（buff/debuff）
     }
 
     /// <summary>

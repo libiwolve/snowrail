@@ -12,16 +12,18 @@ namespace Snowrail.Map.Regions
             if(plan?.railNetwork==null||memory?.knownNetworkEdges==null)return result;
             foreach(string id in memory.knownNetworkEdges.Distinct()){
                 var edge=plan.railNetwork.edges.FirstOrDefault(e=>e.id==id);if(edge==null)continue;
-                var report=plan.reports.FirstOrDefault(r=>r.hazardEdgeId==id&&memory.readNetworkReports?.Contains(r.id)==true);
-                if(report!=null){result.Add(AtlasNetworkReports.Text(plan,report));continue;}
-                var hazards=plan.railNetwork.hazards.Where(h=>h.edgeId==id).ToArray();
-                // Old knowledge records identify an edge, not the particular observed obstruction.
-                // Do not enumerate unseen damage if a future map has several hazards on one edge.
-                if(hazards.Length!=1){result.Add("现场观察 · 这条线路存在阻断，具体位置未记录。");continue;}
-                var h=hazards[0];
-                var point=AtlasRailGeometry.At(edge.points,(h.fromArc+h.toArc)*.5f);
-                if(!plan.Coordinates(point,out int region,out _,out _))throw new InvalidOperationException("已发现的断路位置不在地图内。");
-                result.Add(plan.regions[region].name+" · 现场观察\n"+Observed(h.kind)+"。这条线路不能穿越。");
+                bool exact=false;
+                foreach(var h in plan.railNetwork.hazards.Where(h=>h.edgeId==id)){
+                    string key=AtlasNetworkReports.ReportId(h.id);
+                    if(!AtlasNetworkReports.KnowsHazard(memory,h.id,key))continue;
+                    var report=memory.readNetworkReports?.Contains(key)==true?Array.Find(plan.reports,r=>r.id==key):null;
+                    exact=true;
+                    if(report!=null){result.Add(AtlasNetworkReports.Text(plan,report));continue;}
+                    var point=AtlasRailGeometry.At(edge.points,(h.fromArc+h.toArc)*.5f);
+                    if(!plan.Coordinates(point,out int region,out _,out _))throw new InvalidOperationException("已发现的断路位置不在地图内。");
+                    result.Add(plan.regions[region].name+" · 现场观察\n"+Observed(h.kind)+"。这条线路不能穿越。");
+                }
+                if(!exact)result.Add("旧路况 · 这条线路存在阻断，具体位置未记录。");
             }
             return result;
         }

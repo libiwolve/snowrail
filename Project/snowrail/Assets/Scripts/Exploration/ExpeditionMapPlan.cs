@@ -89,6 +89,15 @@ namespace Snowrail.Exploration
 
         public List<ExpeditionNodeSpec> Nodes = new List<ExpeditionNodeSpec>();
         public ExpeditionBiome[] NodeBiomes = new ExpeditionBiome[0];
+        /// <summary>沙盘事实给出的主题地形（13 值，与 Grid 同分辨率）；seed-only 模式为空。</summary>
+        public byte[] Theme = new byte[0];
+        /// <summary>本图是否由 PcgExplorationContext 驱动（false = 旧的随机预览）。</summary>
+        public bool ContextDriven;
+        public int[] SourceCellIds = new int[0];
+        public float[] SourceHeights = new float[0];
+        public bool[] HeightKnown = new bool[0];
+        /// <summary>每颗节点的沙盘主题地形；seed-only 模式为空。</summary>
+        public ExpeditionBiome[] NodeTheme = new ExpeditionBiome[0];
         /// <summary>每颗节点的 POI 种类（ExpeditionPoiKinds），表现层与禁放区共用。</summary>
         public byte[] NodePoi = new byte[0];
         /// <summary>节点地标占位（令牌 / POI 建筑墨迹 / 名牌），道具与山湖按它避让。</summary>
@@ -113,6 +122,16 @@ namespace Snowrail.Exploration
         }
 
         public bool IsForest(float x, float z) => BiomeAt(x, z) == ExpeditionBiome.Forest;
+
+        /// <summary>沙盘主题地形；没有上下文时退回结构 biome。</summary>
+        public ExpeditionBiome ThemeAt(float x, float z)
+        {
+            if (Theme == null || Theme.Length == 0 || GridW <= 0 || GridH <= 0) return BiomeAt(x, z);
+            int gx = (int)((x + MapWidth * 0.5f) / MapWidth * GridW);
+            int gy = (int)((z + MapLength * 0.5f) / MapLength * GridH);
+            if (x < -MapWidth/2 || z < -MapLength/2 || gx < 0 || gx >= GridW || gy < 0 || gy >= GridH) return ExpeditionBiome.Unknown;
+            return (ExpeditionBiome)Theme[gy * GridW + gx];
+        }
 
         public ExpeditionFeatureKind FeatureAt(float x, float z)
         {

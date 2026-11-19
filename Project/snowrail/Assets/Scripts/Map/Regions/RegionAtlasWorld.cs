@@ -15,6 +15,8 @@ namespace Snowrail.Map.Regions
     {
         public string worldId;public int version;public bool[] visited;public int[] choices;
         public bool localizedKnowledge;public List<string> knownCells=new List<string>();
+        public List<string> announcedDiscoveries=new List<string>();
+        public List<AtlasEventEvidence> pendingDiscoveries=new List<AtlasEventEvidence>();
         public bool returning,hasJourney;public float progress;
         public int retreatLeg=-1;
         public MineVisitPhase mineVisit;
@@ -22,16 +24,18 @@ namespace Snowrail.Map.Regions
         public List<AtlasPlaceChange> placeChanges=new List<AtlasPlaceChange>();
         public List<AtlasNetworkChoice> networkChoices=new List<AtlasNetworkChoice>();
         public List<string> knownNetworkEdges=new List<string>();
+        public List<string> witnessedNetworkHazards=new List<string>();
         public List<string> readNetworkReports=new List<string>();
         public int networkRetreatDecision=-1;
     }
     public sealed class RegionAtlasWorld : MonoBehaviour
     {
+        static readonly Unity.Profiling.ProfilerMarker saveMarker=new Unity.Profiling.ProfilerMarker("Snowrail.World.Save");
         public RegionAtlasProfile profile;public TextAsset document;
         public AtlasInitialRegion[] initialRegions;
         public bool persist=true;
         public bool useLocalVisibility;
-        readonly HashSet<string> knownCells=new HashSet<string>();
+        readonly HashSet<(int region,int col,int row)> knownCells=new HashSet<(int,int,int)>();
         [HideInInspector] public string saveNamespace="";
         public Material fogMaterial;
         public RegionAtlasPlan Plan{get;private set;}
@@ -48,6 +52,9 @@ namespace Snowrail.Map.Regions
         readonly Dictionary<int,GameObject> fog=new Dictionary<int,GameObject>();
         readonly Queue<int> pending=new Queue<int>();
         HashSet<int> wanted=new HashSet<int>();int building=-1,suspended=-1,priority=-1;bool initialized;
+        // One optional close-view region, outside the train's residency and priority queue.
+        int revisit=-1,failedRevisit=-1;float revisitAfter;
+        public bool PreparingRevisit=>revisit>=0&&!visuals.ContainsKey(revisit)&&failedRevisit!=revisit;
         public string SaveDirectory=>Path.Combine(Application.persistentDataPath,"RegionAtlas"+saveNamespace,Plan.worldId);
         public void Initialize()
         {
@@ -65,8 +72,17 @@ namespace Snowrail.Map.Regions
                     (m.returning||!m.hasJourney||m.retreatLeg!=-1||!(Plan.mineSidings?.Length==1))))
                     throw new InvalidDataException("矿区行程与当前线路不匹配。");Memory=m;}
             if(!persist&&Application.isPlaying)Memory=SandboxSessionMemory.Read(Plan.worldId)??Memory;
-            if(Memory.knownCells==null)Memory.knownCells=new List<string>();foreach(var cell in Memory.knownCells)knownCells.Add(cell);
+            if(Memory.knownCells==null)Memory.knownCells=new List<string>();
+            foreach(var cell in Memory.knownCells){
+                if(cell==null)continue;var parts=cell.Split(':');
+                // Keep the existing wire format and exact identity semantics; parse only once on load.
+                if(parts.Length==3&&int.TryParse(parts[0],out int region)&&int.TryParse(parts[1],out int col)&&int.TryParse(parts[2],out int row)&&cell==region+":"+col+":"+row)
+                    knownCells.Add((region,col,row));
+            }
+            if(Memory.announcedDiscoveries==null)Memory.announcedDiscoveries=new List<string>();
+            if(Memory.pendingDiscoveries==null)Memory.pendingDiscoveries=new List<AtlasEventEvidence>();
             if(Plan.UsesRailNetwork){
+                if(Memory.witnessedNetworkHazards==null)Memory.witnessedNetworkHazards=new List<string>();
                 if(Memory.readNetworkReports==null)Memory.readNetworkReports=new List<string>();
                 if(Memory.networkChoices==null||Memory.knownNetworkEdges==null||Memory.networkRetreatDecision< -1||Memory.networkRetreatDecision>=Memory.networkChoices.Count)
                     throw new InvalidDataException("网络行程存档缺少选择或折返位置。");
@@ -93,7 +109,8 @@ namespace Snowrail.Map.Regions
             else{d=Field.Generate(index);if(persist)WriteAtomic(path,JsonUtility.ToJson(d));}
             data[index]=d;return d;
         }
-        // Cartography may read resident facts without triggering an entire region generation.
+        internal bool TryResidentFacts(int index,out AtlasRegionData facts)=>data.TryGetValue(index,out facts);
+        // Live readers may inspect resident facts without triggering an entire region generation.
         public bool TryResidentCell(int index,int col,int row,out RegionCell cell){
             cell=null;if(!data.TryGetValue(index,out var d)||col<0||row<0||col>=Plan.cellColumns||row>=Plan.cellRows)return false;
             cell=d.cells[row*Plan.cellColumns+col];return true;
@@ -109,8 +126,26 @@ namespace Snowrail.Map.Regions
             var r=Plan.regions[index];wanted=new HashSet<int>();
             foreach(var other in Plan.regions)if(Mathf.Abs(other.x-r.x)<=profile.prepareRadius&&Mathf.Abs(other.z-r.z)<=profile.prepareRadius)wanted.Add(other.index);
             foreach(int n in wanted)if(!visuals.ContainsKey(n)&&building!=n&&suspended!=n&&!pending.Contains(n))pending.Enqueue(n);
-            foreach(int old in visuals.Keys.ToArray())if(!wanted.Contains(old)){
-                Destroy(visuals[old]);visuals.Remove(old);data.Remove(old);VisualRevision++;}
+            foreach(int old in visuals.Keys.ToArray())if(!wanted.Contains(old)&&old!=revisit)DropVisual(old);
+        }
+        void DropVisual(int index){
+            if(!visuals.TryGetValue(index,out var root))return;
+            root.SetActive(false);Destroy(root);visuals.Remove(index);data.Remove(index);VisualRevision++;
+        }
+        internal void RevisitKnownCell(Vector3? focus,SandboxChartData chart){
+            int next=-1;
+            if(focus.HasValue&&chart!=null&&chart.Contains(focus.Value)&&Plan.Coordinates(focus.Value,out int ri,out _,out _))next=ri;
+            if(revisit==next)return;
+            int old=revisit;revisit=next;failedRevisit=-1;revisitAfter=Time.unscaledTime+.3f;
+            if(old>=0&&!wanted.Contains(old))DropVisual(old);
+        }
+        static void DiscardPartial(GameObject root){
+            // Unity doesn't send OnDestroy to components that have never been active.
+            foreach(var owner in root.GetComponentsInChildren<AtlasGeneratedMeshOwner>(true)){
+                if(!owner.transient)continue;var filter=owner.GetComponent<MeshFilter>();
+                if(filter&&filter.sharedMesh){Destroy(filter.sharedMesh);owner.transient=false;}
+            }
+            Destroy(root);
         }
         public bool ReadyAt(Vector3 p)=>Plan.Coordinates(p,out int i,out _,out _)&&visuals.ContainsKey(i);
         public void Prioritize(Vector3 position){
@@ -128,7 +163,7 @@ namespace Snowrail.Map.Regions
                     AtlasRegionData facts=null;var generate=Field.GenerateIncremental(index,d=>facts=d);
                     while(generate.MoveNext())yield return generate.Current;
                     if(!data.ContainsKey(index))data[index]=facts;
-                    if(persist)WriteAtomic(path,JsonUtility.ToJson(data[index]));
+                    if(persist&&wanted.Contains(index))WriteAtomic(path,JsonUtility.ToJson(data[index]));
                 }
                 yield return null;
             }
@@ -138,32 +173,37 @@ namespace Snowrail.Map.Regions
         IEnumerator Prepare()
         {
             GameObject parkedRoot=null;IEnumerator parkedTask=null;
-            while(true){if(pending.Count==0&&suspended<0){yield return null;continue;}
+            while(true){
+                bool browsing=pending.Count==0&&suspended<0;
+                if(browsing&&(!PreparingRevisit||Time.unscaledTime<revisitAfter)){yield return null;continue;}
                 // At most one neighbour is suspended. Resume its existing meshes and iterator rather than rebuilding it.
                 bool resume=suspended>=0&&(priority==suspended||!pending.Contains(priority));
-                int index=resume?suspended:pending.Dequeue();
+                int index=browsing?revisit:resume?suspended:pending.Dequeue();
                 if(priority>=0&&index!=priority&&pending.Contains(priority)){
                     pending.Enqueue(index);var rest=pending.Where(n=>n!=priority).ToArray();pending.Clear();foreach(int n in rest)pending.Enqueue(n);index=priority;
                 }
-                if(!wanted.Contains(index)||visuals.ContainsKey(index)){
-                    if(resume){Destroy(parkedRoot);parkedRoot=null;parkedTask=null;suspended=-1;if(!visuals.ContainsKey(index))data.Remove(index);}continue;
+                if((!wanted.Contains(index)&&index!=revisit)||visuals.ContainsKey(index)){
+                    if(resume){DiscardPartial(parkedRoot);parkedRoot=null;parkedTask=null;suspended=-1;if(!visuals.ContainsKey(index))data.Remove(index);}continue;
                 }building=index;
                 GameObject go=null;IEnumerator task=null;
                 try{if(resume){go=parkedRoot;task=parkedTask;parkedRoot=null;parkedTask=null;suspended=-1;}
                     else{go=new GameObject(Plan.regions[index].name+" ["+Plan.regions[index].id+"]");go.transform.SetParent(transform,false);go.SetActive(false);task=BuildRegion(index,go.transform);}}
-                catch(Exception e){Failure=e.Message;Debug.LogException(e);building=-1;yield break;}
-                bool more=true;int steps=0;var slice=System.Diagnostics.Stopwatch.StartNew();
+                catch(Exception e){Debug.LogException(e);building=-1;if(go)DiscardPartial(go);
+                    if(browsing&&!wanted.Contains(index)){failedRevisit=index;continue;}Failure=e.Message;yield break;}
+                bool more=true,complete=false;int steps=0;var slice=System.Diagnostics.Stopwatch.StartNew();
                 while(more){
-                    if(!wanted.Contains(index))break;
+                    if(!wanted.Contains(index)&&(index!=revisit||pending.Count>0))break;
                     if(suspended<0&&priority>=0&&priority!=index&&pending.Contains(priority)){
                         suspended=index;parkedRoot=go;parkedTask=task;break;
                     }
-                    try{more=task.MoveNext();}catch(Exception e){Failure=e.Message;Debug.LogException(e);more=false;}
+                    try{more=task.MoveNext();complete=!more;}catch(Exception e){
+                        if(browsing&&!wanted.Contains(index))failedRevisit=index;else Failure=e.Message;
+                        Debug.LogException(e);more=false;}
                     // An empty/cheap layer is a checkpoint, not an obligation to spend a whole frame waiting.
                     if(more&&(task.Current!=null||++steps>=8||slice.Elapsed.TotalMilliseconds>=3)){yield return task.Current;steps=0;slice.Restart();}}
                 if(suspended==index){building=-1;continue;}
-                if(Failure!=null){Destroy(go);if(parkedRoot)Destroy(parkedRoot);suspended=-1;building=-1;yield break;}
-                if(wanted.Contains(index)){visuals[index]=go;VisualRevision++;go.SetActive(true);}else{Destroy(go);data.Remove(index);}
+                if(Failure!=null){DiscardPartial(go);if(parkedRoot)DiscardPartial(parkedRoot);suspended=-1;building=-1;yield break;}
+                if(complete&&(wanted.Contains(index)||index==revisit)){visuals[index]=go;VisualRevision++;go.SetActive(true);}else{DiscardPartial(go);data.Remove(index);}
                 building=-1;yield return null;
             }
         }
@@ -183,19 +223,27 @@ namespace Snowrail.Map.Regions
         public void RecordRouteObservation(int leg,int choice)
         {if(leg<0||leg>=Plan.legs.Length||choice<0||choice>2)throw new ArgumentOutOfRangeException();string id=Plan.legs[leg].id+":"+choice;
             if(!Memory.knownRoutes.Contains(id)){Memory.knownRoutes.Add(id);Save();}}
-        public bool IsKnown(int region,int col,int row)=>knownCells.Contains(region+":"+col+":"+row)||!Memory.localizedKnowledge&&Memory.visited[region];
-        public void Reveal(Vector3 center,float radius){
+        public bool IsKnown(int region,int col,int row)=>knownCells.Contains((region,col,row))||!Memory.localizedKnowledge&&Memory.visited[region];
+        public static bool InRevealCone(Vector3 point,Vector3 origin,float radius,Vector3 forward,float angle){
+            var delta=point-origin;float distance=delta.magnitude;
+            return distance<=radius&&(distance<.001f||Vector3.Dot(delta/distance,forward.normalized)>=Mathf.Cos(angle*.5f*Mathf.Deg2Rad));
+        }
+        public void Reveal(Vector3 center,float radius,Vector3? beamDirection=null,float beamAngle=180){
             if(!useLocalVisibility||!Plan.Coordinates(center,out int index,out int col,out int row))return;
             int reach=Mathf.CeilToInt(radius/(Plan.hexRadius*1.5f))+2;
             foreach(var r in Plan.regions){if(!data.ContainsKey(r.index)||Vector2.Distance(new Vector2(r.origin.x+Plan.Width*.5f,r.origin.z+Plan.Depth*.5f),new Vector2(center.x,center.z))>Mathf.Max(Plan.Width,Plan.Depth)+radius)continue;
                 int localCol=col+(Plan.regions[index].x-r.x)*Plan.cellColumns,localRow=row+(Plan.regions[index].z-r.z)*Plan.cellRows;
                 for(int z=Mathf.Max(0,localRow-reach);z<=Mathf.Min(Plan.cellRows-1,localRow+reach);z++)for(int x=Mathf.Max(0,localCol-reach);x<=Mathf.Min(Plan.cellColumns-1,localCol+reach);x++){
                     var p=Plan.CellPosition(r.index,x,z,0);if(new Vector2(p.x-center.x,p.z-center.z).sqrMagnitude>radius*radius)continue;
-                    string key=r.index+":"+x+":"+z;if(knownCells.Add(key))Memory.knownCells.Add(key);
+                    if(beamDirection.HasValue){p.y=data[r.index].cells[z*Plan.cellColumns+x].height+.1f;if(!InRevealCone(p,center,radius,beamDirection.Value,beamAngle))continue;}
+                    if(knownCells.Add((r.index,x,z)))Memory.knownCells.Add(r.index+":"+x+":"+z);
                 }
             }
         }
-        public void Save(){SandboxSessionMemory.Save(this);if(persist&&Memory!=null)WriteAtomic(Path.Combine(SaveDirectory,"journey.json"),JsonUtility.ToJson(Memory,true));}
+        public void Save(){using(saveMarker.Auto()){
+            SandboxSessionMemory.Save(this);
+            if(persist&&Memory!=null)WriteAtomic(Path.Combine(SaveDirectory,"journey.json"),JsonUtility.ToJson(Memory,true));
+        }}
         public static void WriteAtomic(string path,string text)
         {Directory.CreateDirectory(Path.GetDirectoryName(path));string temporary=path+".tmp";File.WriteAllText(temporary,text);if(File.Exists(path))File.Replace(temporary,path,path+".bak");else File.Move(temporary,path);}
         void OnApplicationQuit(){Save();}

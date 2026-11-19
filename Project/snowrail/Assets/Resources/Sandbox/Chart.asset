@@ -13,13 +13,32 @@ MonoBehaviour:
   m_Name: Chart
   m_EditorClassIdentifier:
   shader: {fileID: 4800000, guid: e229fcdb6a684363a749a583da2449f7, type: 3}
-  blendStart: 10
-  paperOnly: 12
-  switchSeconds: 0.24
-  paper: {r: 0.78, g: 0.77, b: 0.68, a: 1}
-  unknownBackground: {r: 0.80, g: 0.84, b: 0.85, a: 1}
-  ink: {r: 0.19, g: 0.24, b: 0.23, a: 1}
-  fiber: 0.28
-  enabledChart: 1
-  railTextureWidth: 2048
   legend: {fileID: 2800000, guid: 8ae5002f3ee34eaa9729c1c1c7b517f6, type: 3}
+  railTextureWidth: 2048
+  blendStart: 20
+  paperOnly: 26
+  switchSeconds: 0.5
+  paper: {r: 0.87, g: 0.77, b: 0.59, a: 1}
+  ink: {r: 0.24, g: 0.18, b: 0.12, a: 1}
+  paperStock: {fileID: 2800000, guid: 2b33d40b401d84909bed1dbb8dea4a2e, type: 3}
+  woodlandInk: 1.08
+  reliefInk: 1.14
+  woodlandSpacing: 1.65
+  paperAge: 0.84
+  signRadiusPixels: 9
+  unknownBackground: {r: 0.8, g: 0.84, b: 0.85, a: 1}
+  nearBoundaryWidth: 1.15
+  shelterBaseFade: 0.45
+  snowAirOpacity: 0
+  snowZoomRange: {x: 4, y: 22}
+  snowZoomOpacity:
+  - 0
+  - 0.22
+  - 0.56
+  - 0.72
+  - 0.32
+  - 0.4
+  - 0
+  - 0
+  fiber: 0.65
+  enabledChart: 1

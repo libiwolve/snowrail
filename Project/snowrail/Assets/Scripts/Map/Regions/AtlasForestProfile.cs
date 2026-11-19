@@ -24,6 +24,9 @@ namespace Snowrail.Map.Regions
         [Header("运行时分批合并")]
         [Tooltip("每次原生网格合并的顶点预算；不改变树木数量、位置或材质。单个源网格不拆开。")]
         [Range(16000,120000)] public int combineVertexBudget=60000;
+        [Tooltip("林带按此边长的格子片区合并，避免车窗看到一角就绘制整条树林；不改变树木摆放。")]
+        [Range(4,16)] public int combineCellSpan=8;
+        public int BatchRows=>Mathf.Clamp(combineCellSpan,4,16);
 
         public AtlasForestPatchSettings PatchSnapshot()=>enabledLayer&&groupedWoodland?JsonUtility.FromJson<AtlasForestPatchSettings>(JsonUtility.ToJson(patches)):null;
 

@@ -11,7 +11,7 @@
 //
 // 【END-end】
 //   `ToModuleId == ModuleExit.EndModuleId` 是显式结束，不需要真实模块。
-//   不再支持 `to:null`，也不再有 fallback。
+//   不再支持 `to:null`；兜底用显式 `Fallback = true` 的出口。
 //
 // 【为什么没有 RequiredSlotIndex / RequiredCardId】
 //   旧字段是“按下标指槽位”的特化写法，重排槽位就会把箭头打歪。
@@ -44,6 +44,12 @@ namespace Snowrail.Events
         /// 多个条件同时成立就写成 <c>a &amp;&amp; b</c>；任一成立写成 <c>a || b</c>。
         /// </summary>
         public string Condition;
+
+        /// <summary>
+        /// 兜底出口：只有在本模块没有任何普通出口可走时才参与选择。
+        /// ★ 普通出口条件不成立（例如带了动作但缺少物品）时，不会卡死在“所有出口都不成立”。
+        /// </summary>
+        public bool Fallback;
 
         /// <summary>这条出口被选中**之后**执行的效果（有序、后者覆盖前者）。</summary>
         public List<EventEffect> OnTake = new List<EventEffect>();

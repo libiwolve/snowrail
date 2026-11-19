@@ -62,6 +62,8 @@ namespace Snowrail.Exploration
             }
             transform.position = target;
             _moveRoutine = null;
+            if (_system != null)
+                _system.NotifyPawnArrived(nodeId);
         }
     }
 }

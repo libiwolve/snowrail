@@ -23,6 +23,9 @@ Shader "Snowrail/Packed Snow Lane"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "JourneyLighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _SnowColor, _PackedColor, _TrackColor, _HazeColor;

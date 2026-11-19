@@ -22,7 +22,8 @@ namespace Snowrail.Map.Regions
         public static IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,int first,Transform root,int rowCount=16)
         {
             var timer=System.Diagnostics.Stopwatch.StartNew();
-            var batches=new Dictionary<Material,List<CombineInstance>>();var region=plan.regions[data.index];
+            int span=profile.forest.BatchRows;
+            var batches=new Dictionary<(Material material,int column,int row),List<CombineInstance>>();var region=plan.regions[data.index];
             var templates=new Dictionary<GameObject,(MeshFilter[] filters,Bounds bounds)>();
             for(int row=first;row<Mathf.Min(first+rowCount,plan.cellRows);row++)for(int col=0;col<plan.cellColumns;col++){
                 if((col&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
@@ -46,7 +47,8 @@ namespace Snowrail.Map.Regions
                 var matrix=Matrix4x4.TRS(position,Quaternion.Euler(0,windForm==0?turn*360:bearing,0),Vector3.one*scale)*Matrix4x4.Translate(new Vector3(0,-bounds.min.y,0));
                 foreach(var filter in filters){var materials=filter.GetComponent<Renderer>().sharedMaterials;
                     for(int sub=0;sub<filter.sharedMesh.subMeshCount;sub++){
-                        var mat=materials[Mathf.Min(sub,materials.Length-1)];if(!batches.TryGetValue(mat,out var list)){list=new List<CombineInstance>();batches[mat]=list;}
+                        var mat=materials[Mathf.Min(sub,materials.Length-1)];var key=(mat,col/span,row/span);
+                        if(!batches.TryGetValue(key,out var list)){list=new List<CombineInstance>();batches[key]=list;}
                         list.Add(new CombineInstance{mesh=filter.sharedMesh,subMeshIndex=sub,transform=matrix*prefab.transform.worldToLocalMatrix*filter.transform.localToWorldMatrix});
                     }
                 }
@@ -59,8 +61,8 @@ namespace Snowrail.Map.Regions
                     do{vertices+=batch.Value[cursor++].mesh.vertexCount;}
                     while(cursor<batch.Value.Count&&vertices+batch.Value[cursor].mesh.vertexCount<=budget);
                     yield return null;
-                    var name="地区群落林带 "+first+" · "+part++;var mesh=new Mesh{name=name,indexFormat=IndexFormat.UInt32};
-                    mesh.CombineMeshes(batch.Value.GetRange(start,cursor-start).ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach(name,root,batch.Key,mesh);
+                    var name="地区群落林带 "+batch.Key.column+","+batch.Key.row+" · "+part++;var mesh=new Mesh{name=name,indexFormat=IndexFormat.UInt32};
+                    mesh.CombineMeshes(batch.Value.GetRange(start,cursor-start).ToArray(),true,true);mesh.RecalculateBounds();AtlasMesh.Attach(name,root,batch.Key.material,mesh);
                 }
             }
         }

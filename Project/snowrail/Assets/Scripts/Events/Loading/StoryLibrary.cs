@@ -25,7 +25,7 @@ namespace Snowrail.Events
     public sealed class StoryLibrary
     {
         /// <summary>剧情 JSON 的默认 Resources 目录。</summary>
-        public const string DefaultResourceFolder = "EventData";
+        public const string DefaultResourceFolder = "EventData/Common";
 
         private readonly List<EventStory> _stories = new List<EventStory>();
         private readonly Dictionary<string, EventStory> _byId = new Dictionary<string, EventStory>();
@@ -95,14 +95,23 @@ namespace Snowrail.Events
         /// 卡牌索引。传了就额外跑 <see cref="EventStoryValidator"/>（卡牌 id 存在性、出口目标、变量声明……）；
         /// **校验有错的剧情整份丢弃**，不进入库（配错的剧情不该“能跑但行为诡异”）。
         /// </param>
-        public static StoryLibrary LoadFromResources(string folder = DefaultResourceFolder, CardCatalog cards = null)
+        public void Merge(StoryLibrary other)
+        {
+            if (other == null) return;
+            for (int i = 0; i < other._errors.Count; i++) ReportError(other._errors[i]);
+            for (int i = 0; i < other._warnings.Count; i++) ReportWarning(other._warnings[i]);
+            for (int i = 0; i < other._stories.Count; i++) Add(other._stories[i]);
+            _stories.Sort((a, b) => string.CompareOrdinal(a.StoryId, b.StoryId));
+        }
+
+        public static StoryLibrary LoadFromResources(string folder = DefaultResourceFolder, CardCatalog cards = null, EventStorySource source = EventStorySource.Common, bool required = true)
         {
             var library = new StoryLibrary();
 
             TextAsset[] assets = Resources.LoadAll<TextAsset>(folder);
             if (assets == null || assets.Length == 0)
             {
-                library.ReportError($"Resources/{folder} 下没有找到任何剧情 JSON（.json 会被导入成 TextAsset）。");
+                if (required) library.ReportError($"Resources/{folder} 下没有找到任何剧情 JSON（.json 会被导入成 TextAsset）。");
                 return library;
             }
 
@@ -126,6 +135,8 @@ namespace Snowrail.Events
                     for (int e = 0; e < errors.Count; e++) library.ReportError(errors[e]);
                     continue;
                 }
+
+                story.Source = source;
 
                 if (cards != null)
                 {

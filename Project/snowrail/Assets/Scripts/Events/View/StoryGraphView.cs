@@ -28,6 +28,9 @@ namespace Snowrail.Events
         /// <summary>现在能不能走（本模块尚未完成 / 条件不成立时为 false）。</summary>
         public bool Available;
 
+        /// <summary>兜底出口：只在没有普通出口时引擎内部使用，UI 不应把它当成玩家选项。</summary>
+        public bool IsFallback;
+
         /// <summary>走不了的原因（人话，可直接当 tooltip）。能走时为 null。</summary>
         public string BlockedReason;
     }
@@ -66,6 +69,17 @@ namespace Snowrail.Events
 
         /// <summary>事件节点出示的卡牌 id（其它模块为 null）。UI 自己 LookupCard 找贴图/模型。</summary>
         public string CardId;
+
+        // 沙盘地点绑定（探险事件为空）。
+        public bool HasEventPlace;
+        public string EventWorldId;
+        public string EventPlaceId;
+        public string EventSourceKind;
+        public string EventSourceKey;
+        public string EventKnowledge;
+        public float EventPlaceX;
+        public float EventPlaceY;
+        public float EventPlaceZ;
 
         public IReadOnlyList<StorySlotView> Slots = Array.Empty<StorySlotView>();
         public IReadOnlyList<StoryExitView> Exits = Array.Empty<StoryExitView>();

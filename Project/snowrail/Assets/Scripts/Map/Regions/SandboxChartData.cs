@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Profiling;
 namespace Snowrail.Map.Regions {
  // Textures contain disclosed cells only. Camera position is deliberately not an input.
  public sealed class SandboxChartData:IDisposable {
@@ -9,10 +10,17 @@ namespace Snowrail.Map.Regions {
   struct RailSpan {public Vector3 a,b;}
   readonly Dictionary<Vector2Int,List<RailSpan>> railSegments=new Dictionary<Vector2Int,List<RailSpan>>();
   const float RailBucket=12;
-  struct Landmark { public int index;public byte kind; }
+  struct Landmark { public int index;public byte kind;public Vector3 position; }
   readonly Dictionary<string,Landmark> landmarks=new Dictionary<string,Landmark>(StringComparer.Ordinal);
-  readonly HashSet<string> observed=new HashSet<string>(StringComparer.Ordinal),confirmed=new HashSet<string>(StringComparer.Ordinal);
+  readonly Dictionary<string,int> observed=new Dictionary<string,int>(StringComparer.Ordinal);
+  readonly HashSet<string> confirmed=new HashSet<string>(StringComparer.Ordinal);
   readonly HashSet<int> marked=new HashSet<int>(),recorded=new HashSet<int>();bool markersDirty;
+  // Co-located crater and broken line are independent observations, not competing cell colours.
+  const byte Gap=4,Crater=6;
+  readonly List<Landmark> structures=new List<Landmark>();
+  readonly Dictionary<int,int> signs=new Dictionary<int,int>();
+  readonly List<(string local,string full,string report)> hazardKeys=new List<(string,string,string)>();
+  readonly HashSet<string> knownHazards=new HashSet<string>(StringComparer.Ordinal);
   readonly HashSet<string> reported=new HashSet<string>();
   readonly Queue<int> pending=new Queue<int>();int consumed,legacyRegion,legacyCell;
   readonly List<(int index,double time)> developing=new List<(int,double)>();bool restoring=true;
@@ -35,21 +43,39 @@ namespace Snowrail.Map.Regions {
     for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++){var key=new Vector2Int(x,z);
      if(!railSegments.TryGetValue(key,out var list)){list=new List<RailSpan>();railSegments[key]=list;}list.Add(span);}
    }
-   foreach(var s in plan.sites)Register(s.id,s.position,1);
-   foreach(var s in plan.traces)Register(s.id,s.position,s.ruleId=="snow-buried-house"||s.ruleId=="water-intake"?(byte)2:(byte)5);
+   foreach(var s in plan.sites)Register(s.id,s.position,SettlementSign(s.scale));
+   foreach(var s in plan.traces)Register(s.id,s.position,TraceSign(s.ruleId));
    foreach(var s in plan.springs)Register(s.id,s.position,3);
-   foreach(var s in plan.sanctuaries)Register(s.id,s.position,1);
-   foreach(var s in plan.impacts)Register(s.id,s.position,2);
+   foreach(var s in plan.sanctuaries)Register(s.id,s.position,7);
+   foreach(var s in plan.impacts)Register(s.id,s.position,Crater);
    foreach(var s in plan.reports)Register(s.id,s.position,5);
    foreach(var s in plan.routeDamage)Register(s.id,s.position,4);
    if(plan.UsesRailNetwork)foreach(var hazard in plan.railNetwork.hazards){
+    hazardKeys.Add((hazard.id,plan.worldId+"/"+hazard.id,AtlasNetworkReports.ReportId(hazard.id)));
     var edge=Array.Find(plan.railNetwork.edges,e=>e.id==hazard.edgeId);
     if(edge!=null)Register(hazard.id,AtlasRailGeometry.At(edge.points,(hazard.fromArc+hazard.toArc)*.5f),4);
    }
   }
-  void Register(string id,Vector3 p,byte kind){int i=Index(p);if(i>=0)landmarks[plan.worldId+"/"+id]=new Landmark{index=i,kind=kind};}
+  // A point symbol communicates the known settlement scale, never its unrevealed street plan.
+  static byte SettlementSign(string scale)=>scale=="City"?(byte)10:scale=="Town"?(byte)9:scale=="Village"?(byte)8:(byte)7;
+  static byte TraceSign(string rule)=>rule=="rail-shelter"?(byte)11:
+   rule=="snow-buried-house"?(byte)12:rule=="water-intake"?(byte)13:(byte)5;
+  void Register(string id,Vector3 p,byte kind){int i=Index(p);if(i>=0)landmarks[plan.worldId+"/"+id]=new Landmark{index=i,kind=kind,position=p};}
   internal bool HasPlace(string fullPlaceId)=>fullPlaceId!=null&&landmarks.ContainsKey(fullPlaceId);
-  public bool KnowsPlace(string fullPlaceId)=>fullPlaceId!=null&&(observed.Contains(fullPlaceId)||confirmed.Contains(fullPlaceId));
+  public bool KnowsPlace(string fullPlaceId)=>fullPlaceId!=null&&(observed.ContainsKey(fullPlaceId)||confirmed.Contains(fullPlaceId)||knownHazards.Contains(fullPlaceId));
+  // The first visible footprint cell identifies a small structure, even when its centre
+  // remains outside the explored terrain. External reports do not reveal model silhouettes.
+  internal byte ObservedPlaceOpacity(string id)=>observed.TryGetValue(id,out int index)?cells[index].a:(byte)0;
+  internal int SettledCellCount=>recorded.Count-developing.Count;
+  internal bool FullyMapped(Bounds bounds){
+   // Include the neighbours used by the shader's edge fade and the odd-row half-cell offset.
+   float dx=plan.hexRadius*Mathf.Sqrt(3),dz=plan.hexRadius*1.5f;
+   int left=Mathf.FloorToInt(bounds.min.x/dx)-2,right=Mathf.CeilToInt(bounds.max.x/dx)+2;
+   int bottom=Mathf.FloorToInt(bounds.min.z/dz)-2,top=Mathf.CeilToInt(bounds.max.z/dz)+2;
+   if(left<0||bottom<0||right>=Width||top>=Height)return false;
+   for(int z=bottom;z<=top;z++)for(int x=left;x<=right;x++)if(cells[z*Width+x].a!=255)return false;
+   return true;
+  }
   // Replace the caller-owned confirmation snapshot. No fog, save, or event state is modified.
   // Unknown IDs (including another world's IDs) are ignored; null clears only external confirmations.
   public void SetConfirmedPlaces(ISet<string> fullPlaceIds){
@@ -57,20 +83,45 @@ namespace Snowrail.Map.Regions {
    if(fullPlaceIds!=null)foreach(var id in fullPlaceIds)if(id!=null&&landmarks.ContainsKey(id))next.Add(id);
    if(confirmed.SetEquals(next))return;confirmed.Clear();confirmed.UnionWith(next);markersDirty=true;
   }
-  void Observe(string localId){if(!string.IsNullOrEmpty(localId)){
-   string id=plan.worldId+"/"+localId;if(landmarks.ContainsKey(id)&&observed.Add(id))markersDirty=true;
+  void Observe(string localId,int index){if(!string.IsNullOrEmpty(localId)){
+   string id=plan.worldId+"/"+localId;if(landmarks.ContainsKey(id)&&!observed.ContainsKey(id)){observed.Add(id,index);markersDirty=true;}
   }}
   void UpdateMarkers(){
-   foreach(int i in marked)cells[i].b=0;marked.Clear();
+   foreach(int i in marked)cells[i].b=0;marked.Clear();signs.Clear();structures.Clear();
    foreach(var pair in landmarks){if(!KnowsPlace(pair.Key))continue;int i=pair.Value.index;
+    if(pair.Value.kind==Gap||pair.Value.kind==Crater){signs.TryGetValue(i,out int flags);signs[i]=flags|(pair.Value.kind==Gap?2:1);continue;}
+    if(pair.Value.kind>=7){structures.Add(pair.Value);continue;}
     cells[i].b=Math.Max(cells[i].b,pair.Value.kind);marked.Add(i);
    }markersDirty=false;MarkerRevision++;
+  }
+  internal void WritePaperSigns(Mesh mesh){
+   mesh.Clear();int count=signs.Count+structures.Count;if(count==0)return;
+   var anchors=new Vector3[count*4];var glyph=new List<Vector3>(anchors.Length);var triangles=new int[count*6];int n=0;
+   foreach(var pair in signs){
+    int x=pair.Key%Width,z=pair.Key/Width;var p=new Vector3((x+.5f*(z&1))*Mathf.Sqrt(3),0,z*1.5f)*plan.hexRadius;
+    Add(p,pair.Value);
+   }
+   foreach(var place in structures)Add(place.position,place.kind);
+   void Add(Vector3 p,int kind){
+    for(int j=0;j<4;j++){anchors[4*n+j]=p;glyph.Add(new Vector3((j&1)*2-1,(j>>1)*2-1,kind));}
+    int a=4*n,t=6*n++;triangles[t]=a;triangles[t+1]=a+1;triangles[t+2]=a+2;triangles[t+3]=a+2;triangles[t+4]=a+1;triangles[t+5]=a+3;
+   }
+   mesh.vertices=anchors;mesh.SetUVs(0,glyph);mesh.triangles=triangles;
   }
   int Index(Vector3 p){if(!plan.Coordinates(p,out int ri,out int x,out int z))return -1;return Index(ri,x,z);}
   int Index(int ri,int x,int z){var r=plan.regions[ri];return (r.z*plan.cellRows+z)*Width+r.x*plan.cellColumns+x;}
   public bool Contains(Vector3 p){int i=Index(p);return i>=0&&recorded.Contains(i);}
-  public void Tick(){
+  static readonly ProfilerMarker tickMarker=new ProfilerMarker("Snowrail.Chart.Tick");
+  static readonly ProfilerMarker cellsUpload=new ProfilerMarker("Snowrail.Chart.UploadCells");
+  static readonly ProfilerMarker railsUpload=new ProfilerMarker("Snowrail.Chart.UploadRails");
+  public void Tick()=>Tick(true);
+  internal void Tick(bool needsPaperRails){
+   using var scope=tickMarker.Auto();
    var m=world.Memory;
+   foreach(var h in hazardKeys){
+    bool known=AtlasNetworkReports.KnowsHazard(m,h.local,h.report);
+    if(known?knownHazards.Add(h.full):knownHazards.Remove(h.full))markersDirty=true;
+   }
    while(consumed<m.knownCells.Count){var k=m.knownCells[consumed++].Split(':');
     if(k.Length==3&&int.TryParse(k[0],out int ri)&&int.TryParse(k[1],out int x)&&int.TryParse(k[2],out int z)&&ri>=0&&ri<plan.regions.Length&&x>=0&&x<plan.cellColumns&&z>=0&&z<plan.cellRows)pending.Enqueue(Index(ri,x,z));}
    // Legacy fully explored regions are processed incrementally, not generated in one frame.
@@ -104,16 +155,18 @@ namespace Snowrail.Map.Regions {
     // Same occupied-cell precedence as RegionAtlasExploration; station associations do not discover buildings.
     Observe(!string.IsNullOrEmpty(cell.siteId)?cell.siteId:!string.IsNullOrEmpty(cell.traceId)?cell.traceId:
      !string.IsNullOrEmpty(cell.springId)?cell.springId:!string.IsNullOrEmpty(cell.sanctuaryId)?cell.sanctuaryId:
-     !string.IsNullOrEmpty(cell.impactId)?cell.impactId:!string.IsNullOrEmpty(cell.reportId)?cell.reportId:cell.routeDamageId);
-    if(plan.UsesRailNetwork){var gap=AtlasRailNetworkDamage.At(plan.railNetwork,plan.CellPosition(ri,x,z,cell.height));if(gap!=null)Observe(gap.id);}
+     !string.IsNullOrEmpty(cell.impactId)?cell.impactId:!string.IsNullOrEmpty(cell.reportId)?cell.reportId:cell.routeDamageId,i);
+    if(plan.UsesRailNetwork){var gap=AtlasRailNetworkDamage.At(plan.railNetwork,plan.CellPosition(ri,x,z,cell.height));if(gap!=null)Observe(gap.id,i);}
     recorded.Add(i);changed=true;
     RecordRail(i,plan.CellPosition(ri,x,z,0));
     if(timer.Elapsed.TotalMilliseconds>1.5)break;
    }
    bool uploadCells=changed||markersDirty;
    if(markersDirty)UpdateMarkers();
-   if(uploadCells){Cells.SetPixels32(cells);Cells.Apply(false);}
-   if(railDirty){Rails.LoadRawTextureData(rails);Rails.Apply(false);railDirty=false;}
+   if(uploadCells){using var upload=cellsUpload.Auto();Cells.SetPixels32(cells);Cells.Apply(false);}
+   // Continue writing both ink channels while driving. Only publish the accumulated image
+   // when the camera is changing to paper or already displaying it.
+   if(railDirty&&needsPaperRails){using var upload=railsUpload.Auto();Rails.LoadRawTextureData(rails);Rails.Apply(false);railDirty=false;}
    if(pending.Count==0)restoring=false;
   }
   static int Bucket(float coordinate)=>Mathf.FloorToInt(coordinate/RailBucket);

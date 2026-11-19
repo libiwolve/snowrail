@@ -92,6 +92,22 @@ namespace Snowrail.Exploration
                 }
             }
 
+            if (plan.ContextDriven)
+            {
+                for (int i=0;i<nodes.Count;i++)
+                {
+                    if (plan.NodeTheme[i] == ExpeditionBiome.Unknown || plan.NodeTheme[i] == ExpeditionBiome.Water)
+                        v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,nodes[i].Id+" 位于水面或无快照区域"));
+                    int bad=0;
+                    ForEachCellInDisc(plan,nodes[i].X,nodes[i].Z,rules.Node.StandRadius,
+                        delegate(int idx,float x,float z) {
+                            if(plan.Theme[idx]==(byte)ExpeditionBiome.Unknown || plan.Theme[idx]==(byte)ExpeditionBiome.Water)bad++;
+                        });
+                    if(bad>0)v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,nodes[i].Id+" 站台跨越水域/未知边界"));
+                }
+                return; // Nodes do not paint a clearing over the source biome.
+            }
+
             // 站台：半径内必须全是自己的 biome
             for (int i = 0; i < nodes.Count; i++)
             {
@@ -107,6 +123,17 @@ namespace Snowrail.Exploration
                 {
                     v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,
                         nodes[i].Id + " 的站台被地形边界切到（" + bad + "/" + total + " 格不是自己的 biome）"));
+                }
+            }
+
+            // 沙盘事实模式：节点落在水面上必须报出来（水面不能站人，也不许被填成雪原）
+            if (plan.ContextDriven && plan.NodeTheme != null)
+            {
+                for (int i = 0; i < nodes.Count && i < plan.NodeTheme.Length; i++)
+                {
+                    if (plan.NodeTheme[i] != ExpeditionBiome.Water) continue;
+                    v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,
+                        nodes[i].Id + " 落在水面上（沙盘事实）：需要改下车点或缩小可玩范围，不能填湖"));
                 }
             }
 
@@ -149,6 +176,8 @@ namespace Snowrail.Exploration
         private static void ValidateMapFrame(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
                                              List<ExpeditionRuleViolation> v)
         {
+            // 沙盘事实模式：纸边雪带是「凭空造世界」时的设计规则，和现实地貌冲突时不得反过来改写地形。
+            if (plan.ContextDriven) return;
             float halfW = plan.MapWidth * 0.5f;
             float halfL = plan.MapLength * 0.5f;
             float band = rules.Biome.EdgeSnowBand;
@@ -176,6 +205,8 @@ namespace Snowrail.Exploration
         private static void ValidateDistribution(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
                                                  List<ExpeditionRuleViolation> v)
         {
+            // 沙盘事实模式：林地占比由沙盘决定，规则里的 30–46% 目标不再适用。
+            if (plan.ContextDriven) return;
             float share = plan.ForestShare();
             if (share < rules.Biome.MinForestShare || share > rules.Biome.MaxForestShare)
             {
@@ -215,6 +246,20 @@ namespace Snowrail.Exploration
             {
                 v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Features, "特征层为空"));
                 return;
+            }
+
+            if (plan.ContextDriven)
+            {
+                if(plan.SourceCellIds.Length!=plan.Grid.Length || plan.Theme.Length!=plan.Grid.Length)
+                    v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Features,"缺少沙盘地理来源网格"));
+                else for(int i=0;i<plan.Theme.Length;i++)
+                {
+                    bool unknown=plan.Theme[i]==(byte)ExpeditionBiome.Unknown;
+                    bool water=plan.Theme[i]==(byte)ExpeditionBiome.Water;
+                    if(unknown!=(plan.SourceCellIds[i]<0) || water!=(plan.Feature[i]==2))
+                    { v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Features,"水域/未知区域与来源不一致"));break; }
+                }
+                return; // No invented mountain/lake quotas or flat endpoint clearings.
             }
 
             int n = plan.Feature.Length;
@@ -478,14 +523,25 @@ namespace Snowrail.Exploration
                 }
             }
 
-            if (cabin == 0) v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Props, "缺少小屋（营地锚点）"));
+            if (cabin == 0 && !plan.ContextDriven) v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Props, "缺少小屋（营地锚点）"));
             if (cabin > 1) v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Props, "小屋不止一间"));
-            if (trees < p.MinTrees)
+            // 沙盘事实模式：树只能长在真实林地里；林地少时不能拿「30–46% 林地」的数量下限判失败。
+            int minTrees = p.MinTrees;
+            if (plan.ContextDriven)
+            {
+                float forestShare = plan.ForestShare();
+                double ratio = rules.Biome.TargetForestShare > 0.001f
+                    ? Math.Min(1.0, forestShare / rules.Biome.TargetForestShare)
+                    : 1.0;
+                minTrees = (int)Math.Round(p.MinTrees * ratio);
+            }
+            // 沙盘事实模式里树数量是表现问题，不是地理契约问题：只扣分，不阻止出图。
+            if (trees < minTrees)
                 v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Vegetation,
-                    "树太少：" + trees + " < " + p.MinTrees));
+                    "树太少：" + trees + " < " + minTrees, !plan.ContextDriven));
             if (trees > p.MaxTrees)
                 v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Vegetation,
-                    "树太多：" + trees + " > " + p.MaxTrees));
+                    "树太多：" + trees + " > " + p.MaxTrees, !plan.ContextDriven));
             if (rocks < p.MinRocks || rocks > p.MaxRocks)
             {
                 // 岩石数量只扣分，不阻止出图

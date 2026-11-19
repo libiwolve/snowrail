@@ -3,11 +3,9 @@ using UnityEngine;
 namespace Snowrail.Exploration
 {
     /// <summary>
-    /// Turns the ExpeditionMap3D art scene into a playable board at runtime.
-    /// Node positions are read from the Blender landmark anchors (BP_N_&lt;id&gt;_Top)
-    /// so the FBX model is the single source of truth for layout; the graph only
-    /// owns topology (ids, names, neighbours). Click targets are sphere colliders
-    /// added to the landmark anchors, and the pawn is the 3D explorer card.
+    /// 把「有节点锚点的探险场景」接成可玩棋盘（当前由 ExpeditionDioramaBuilder 生成时挂上；
+    /// 旧版 ExpeditionMap3D 已于 2026-11-17 移除）。节点位置读锚点 BP_N_&lt;id&gt;_Top，
+    /// 图只负责拓扑（id/名字/邻居）；锚点加球碰撞体当点击目标，棋子是 ExplorerToken。
     /// </summary>
     [DefaultExecutionOrder(-8400)]
     [DisallowMultipleComponent]

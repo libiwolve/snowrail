@@ -55,6 +55,17 @@ public string ModuleId;
         public readonly EventStory Story;
         public readonly string SourceNodeId;
 
+        // ── 沙盘地点绑定（只读；探险事件保持空）────────────────────────
+        public bool HasEventPlace;
+        public string EventWorldId;
+        public string EventPlaceId;
+        public string EventSourceKind;
+        public string EventSourceKey;
+        public string EventKnowledge;
+        public float EventPlaceX;
+        public float EventPlaceY;
+        public float EventPlaceZ;
+
         // ── 生命周期（旧的 EventRuntime 也带着这几项）────────────────────
         //  Published  = 排队等玩家处理（★ 只有这一阶段累计无操作时间）
         //  Responding = 正在处理（全局唯一，占用手牌临时区）
@@ -146,6 +157,21 @@ public string ModuleId;
             SourceNodeId = sourceNodeId;
             TimeToLive = timeToLive;
             StoryVars.LoadFrom(story.Vars);
+        }
+
+        /// <summary>发布时写入沙盘地点；只读，不随模块推进变化。</summary>
+        public void SetEventPlace(string worldId, string placeId, string sourceKind,
+                                  string sourceKey, string knowledge, float x, float y, float z)
+        {
+            HasEventPlace = true;
+            EventWorldId = worldId;
+            EventPlaceId = placeId;
+            EventSourceKind = sourceKind;
+            EventSourceKey = sourceKey;
+            EventKnowledge = knowledge;
+            EventPlaceX = x;
+            EventPlaceY = y;
+            EventPlaceZ = z;
         }
 
         // ── 移动位置（只给 StoryEngine 调）──────────────────────────────

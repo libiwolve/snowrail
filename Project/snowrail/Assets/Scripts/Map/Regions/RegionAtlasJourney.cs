@@ -44,6 +44,28 @@ namespace Snowrail.Map.Regions
         public bool NearMineTurnout=>Convoy&&mine!=null&&MinePhase==MineVisitPhase.Main&&!Returning&&
             Convoy.Progress>=mine.availableFrom&&Convoy.Progress<mine.splitAt&&!Convoy.Stopped;
         public int NextDecision=>FindDecision(out _);
+        // The switch keeps a deterministic alignment. It does not know whether a route is safe.
+        public string DefaultExit(AtlasNetworkDecision decision){
+            var network=world.Plan.railNetwork;
+            var heading=string.IsNullOrEmpty(decision.incomingEdgeId)?
+                (network.entryLead.Last()-network.entryLead[network.entryLead.Length-2]).normalized:
+                -AtlasNetworkNavigation.ExitDirection(network,decision.nodeId,decision.incomingEdgeId);
+            return decision.options.OrderByDescending(id=>Vector3.Dot(heading,AtlasNetworkNavigation.ExitDirection(network,decision.nodeId,id)))
+                .ThenBy(id=>id,StringComparer.Ordinal).First();
+        }
+        void PrepareDefaultExit(){
+            if(!NetworkMode||Returning||NetworkRoute.end!=AtlasNetworkEnd.Decision)return;
+            // Extend well before the mover's terminal braking zone and region prefetch boundary.
+            float lead=Mathf.Max(60,Speed()*world.profile.regionLeadSeconds+20);
+            if(NetworkRoute.stopArc-Convoy.Progress>lead)return;
+            float at=Convoy.Progress;
+            for(int n=0;n<16&&NetworkRoute.end==AtlasNetworkEnd.Decision&&NetworkRoute.stopArc-at<=lead;n++){
+                var decision=NetworkRoute.decisions.Last();
+                world.Memory.networkChoices=AtlasNetworkNavigation.Choose(world.Memory.networkChoices,decision,DefaultExit(decision));
+                NetworkRoute=AtlasNetworkNavigation.Build(world.Plan.railNetwork,world.Memory.networkChoices,world.profile.routeRules.stopBeforeGap);
+            }
+            Install(at);world.Save();
+        }
         public int FindDecision(out float distanceBeforeLock)
         {
             if(NetworkMode){
@@ -189,12 +211,19 @@ namespace Snowrail.Map.Regions
         void Update()
         {
             if(!Convoy)return;
+            PrepareDefaultExit();
             if(MinePhase!=MineVisitPhase.Main&&AtMineStop){
                 if(MinePhase==MineVisitPhase.IntoMine){if(!Paused){Paused=true;Remember();world.Save();}}
                 else if(!Paused&&MinePhase==MineVisitPhase.ClearSwitch)SetMinePhase(MineVisitPhase.IntoMine,mine.StartInbound(Convoy.Progress,CarSpan),true);
                 else if(!Paused&&MinePhase==MineVisitPhase.BackToMain)SetMinePhase(MineVisitPhase.Main,mine.Rejoin(Convoy.Progress),false);
             }else if(MinePhase==MineVisitPhase.Main&&Convoy.Stopped&&!Returning){
-                if(NetworkMode){if(NetworkRoute.end==AtlasNetworkEnd.Obstruction&&!world.Memory.knownNetworkEdges.Contains(NetworkRoute.blockedEdgeId)){world.Memory.knownNetworkEdges.Add(NetworkRoute.blockedEdgeId);world.Save();}}
+                if(NetworkMode){
+                    if(NetworkRoute.end==AtlasNetworkEnd.Obstruction&&!world.Memory.witnessedNetworkHazards.Contains(NetworkRoute.hazardId)){
+                        world.Memory.witnessedNetworkHazards.Add(NetworkRoute.hazardId);
+                        if(!world.Memory.knownNetworkEdges.Contains(NetworkRoute.blockedEdgeId))world.Memory.knownNetworkEdges.Add(NetworkRoute.blockedEdgeId);
+                        world.Save();
+                    }
+                }
                 else{int terminal=world.Plan.TerminatedLeg(world.Memory.choices);if(terminal>=0)world.RecordRouteObservation(terminal,world.Memory.choices[terminal]);}
             }
             world.Observe(cars[0].position);float speed=Speed();
