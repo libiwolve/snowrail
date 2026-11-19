@@ -6,6 +6,7 @@ using Snowrail.Core;
 namespace Snowrail.Map.Regions {
  // A bounded pool on a drifting world grid: both cameras see the same prefab instances.
  internal sealed class SandboxClouds:IDisposable {
+  internal SandboxAurora Aurora{get;set;}
   readonly SandboxCloudProfile profile;readonly Transform root;readonly Transform[] clouds;readonly Renderer[][] renderers;
   // Layout changes apply when the pool is recreated; asset edits cannot resize live arrays.
   readonly int gridRadius;

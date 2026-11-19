@@ -13,6 +13,7 @@ Shader "Snowrail/SandboxChart" {
  TEXTURE2D(_Legend);SAMPLER(sampler_Legend);float4 _LegendViewport,_LegendOrigin;
  float4 _ChartRect,_ChartGrid,_Paper,_Ink,_Train,_UnknownBackground;
  float4 _LandscapeInks,_NearWeather;
+ float4 _PaperAurora,_PaperAuroraLow,_PaperAuroraHigh;
  float _ChartBlend,_PlaneY,_Fiber,_Far,_TableVisible,_MapBackingHeight;
  TEXTURE2D(_ShelterOutline);SAMPLER(sampler_ShelterOutline);float _HasShelterOutline;
  float4x4 _InverseViewProjection;
@@ -219,6 +220,20 @@ Shader "Snowrail/SandboxChart" {
   if(ruin){ink=max(ink,stroke(p,float2(.2,-.15),float2(.45,-.05),.025));ink=max(ink,stroke(p,float2(.28,-.3),float2(.48,-.2),.02));}
   return ink;
  }
+ float3 auroraPaper(float3 paper,float2 world){
+  if(_PaperAurora.x<=.0001)return paper;
+  // Broad world-anchored folds: weather only, with no undisclosed landscape input.
+  float2 p=mul(float2x2(.94,-.34,.34,.94),world)/max(20,_PaperAurora.y);
+  float phase=p.y+sin(p.x*2.1+_PaperAurora.z*.35)*.35+sin(p.x*4.7-_PaperAurora.z*.2)*.1;
+  float band=pow(.5+.5*cos(phase*6.28318-_PaperAurora.z*.18),5);
+  float fringe=pow(.5+.5*cos((phase+.17)*6.28318-_PaperAurora.z*.18),9);
+  float fold=.7+.3*sin(p.x*5+_PaperAurora.z*.4);
+  // Tint the paper stock before drawing ink: rail strokes, labels and icons remain readable.
+  float3 green=paper*float3(.36,.82,.75)+_PaperAuroraLow.rgb*.20;
+  float3 violet=paper*float3(.73,.58,.89)+_PaperAuroraHigh.rgb*.20;
+  paper=lerp(paper,green,band*fold*_PaperAurora.x);
+  return lerp(paper,violet,fringe*fold*_PaperAurora.x*.55);
+ }
  half4 Frag(O i):SV_Target{
   float3 origin=ComputeWorldSpacePosition(i.uv,.8,_InverseViewProjection);
   float3 other=ComputeWorldSpacePosition(i.uv,.2,_InverseViewProjection);
@@ -264,6 +279,7 @@ Shader "Snowrail/SandboxChart" {
   // The near view returned above. Develop paper texture only once the models have faded.
   float3 paper=_Paper.rgb;
   if(_ChartBlend>.5)paper=lerp(paper,paperStock(p.xz),smoothstep(.5,1,_ChartBlend));
+  paper=lerp(paper,auroraPaper(paper,p.xz),smoothstep(.35,1,_ChartBlend));
   // Empty paper is deliberately independent of terrain/landmark truth.
   float grid=min(abs(frac(p.x/24)-.5),abs(frac(p.z/24)-.5));
   float3 color=lerp(paper,_Ink.rgb,smoothstep(.018,0,grid)*.035);

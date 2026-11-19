@@ -45,7 +45,7 @@ namespace Snowrail.Gameplay
             if (!Enabled) return;
             if (scene.name != SandboxSceneName) return;
 
-            CameraModeSwitcher.EnsureInScene();
+            // Runtime sandbox bridge creates its camera after the train is ready.
 
             // ★ 新沙盤（main 的版本）整個世界是執行期生成的，列車是 RegionAtlasJourney 建出來的，
             //   場景裡沒有 [列车]、也沒有 spawn player point。這種情況交給 SandboxTrainBridge 接，
@@ -56,6 +56,7 @@ namespace Snowrail.Gameplay
                 return;
             }
 
+            CameraModeSwitcher.EnsureInScene();
             if (!SpawnPlayerOnEnter) return;
 
             PlayerSpawner spawner = PlayerSpawner.EnsureInScene();

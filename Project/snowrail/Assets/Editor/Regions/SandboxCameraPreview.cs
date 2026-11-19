@@ -112,8 +112,14 @@ namespace Snowrail.ArtTools.Regions {
    }catch(Exception e){Clear();SessionState.SetBool(Key,false);Debug.LogException(e);}
   }
   static void RenderSelected(){
-   UpdateView();var cam=cameraChoice==2&&table?.InstrumentCamera?table.InstrumentCamera:cameraChoice==1?view.windowCamera:view.mapCamera;var target=cam.targetTexture;var rect=cam.rect;
-   try{cam.targetTexture=frame;cam.rect=new Rect(0,0,1,1);cam.Render();}finally{cam.targetTexture=target;cam.rect=rect;}
+   UpdateView();var cam=cameraChoice==3&&table?.InstrumentCamera?table.InstrumentCamera:cameraChoice==1||cameraChoice==2?view.windowCamera:view.mapCamera;
+   var target=cam.targetTexture;var rect=cam.rect;var pos=cam.transform.position;var rot=cam.transform.rotation;float fov=cam.fieldOfView;
+   try{
+    // Inspect the high sky outside the cabin, without altering Evan's runtime camera or anchor.
+    if(cameraChoice==2){var direction=profile.nightSky?profile.nightSky.MoonDirection(0):new Vector3(.2f,.55f,1).normalized;
+     cam.transform.SetPositionAndRotation(journey.cars[0].position+Vector3.up*4,Quaternion.LookRotation(direction));cam.fieldOfView=80;}
+    cam.targetTexture=frame;cam.rect=new Rect(0,0,1,1);cam.Render();
+   }finally{cam.targetTexture=target;cam.rect=rect;cam.transform.SetPositionAndRotation(pos,rot);cam.fieldOfView=fov;}
   }
   static void RefreshClouds(){
    if(!Available||!atmosphere)return;
@@ -126,7 +132,7 @@ namespace Snowrail.ArtTools.Regions {
    else if(!view){EditorGUILayout.HelpBox("没有找到本机地图缓存。请使用 Snowrail → 沙盘 → 打开当前沙盘，完成加载后再预览。",MessageType.Info);}
    else{
     GUILayout.BeginHorizontal();GUILayout.Label("沙盘相机预览 · 编辑状态",EditorStyles.boldLabel);if(GUILayout.Button("收起",GUILayout.Width(48))){SessionState.SetBool(Key,false);}GUILayout.EndHorizontal();
-    GUILayout.BeginHorizontal();int selected=GUILayout.Toolbar(cameraChoice,table?.InstrumentCamera?new[]{"沙盘","车窗","天气球"}:new[]{"沙盘","车窗"});
+    GUILayout.BeginHorizontal();int selected=GUILayout.Toolbar(cameraChoice,table?.InstrumentCamera?new[]{"沙盘","车窗","夜空","天气球"}:new[]{"沙盘","车窗","夜空"});
     if(selected!=cameraChoice){cameraChoice=selected;RenderSelected();}
     var w=(WeatherType)EditorGUILayout.Popup((int)weather,WeatherNames,GUILayout.Width(72));if(w!=weather){weather=w;RenderSelected();}GUILayout.EndHorizontal();
     var rect=GUILayoutUtility.GetRect(230,139,GUILayout.ExpandWidth(true));if(frame)GUI.DrawTexture(rect,frame,ScaleMode.ScaleToFit,false);
