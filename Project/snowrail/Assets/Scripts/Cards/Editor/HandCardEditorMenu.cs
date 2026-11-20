@@ -117,7 +117,7 @@ namespace Snowrail.Cards.EditorTools
                 sb.AppendLine($"      settings={(settings != null ? settings.name : "null")} " +
                               $"left={(left != null ? left.name : "null")} right={(right != null ? right.name : "null")} " +
                               $"cardRoot={(cardRoot != null ? cardRoot.name : "null")} dropZones={dropZones}");
-                sb.AppendLine($"      hand={(Services.Hand != null ? Services.Hand.Hand.Count.ToString() : "no system")} " +
+                sb.AppendLine($"      hand={(Services.Hand != null ? Services.Hand.GetHandWithTemporary(ControlledCharacterId()).Count.ToString() : "no system")} " +
                               $"cardRootChildren={(cardRoot != null ? cardRoot.childCount : -1)} " +
                               $"cardRootWidth={(cardRoot != null ? cardRoot.rect.width : -1f):0.#}");
 
@@ -131,6 +131,13 @@ namespace Snowrail.Cards.EditorTools
         // ---------------------------------------------------------------------
         //  共用
         // ---------------------------------------------------------------------
+        private static string ControlledCharacterId()
+        {
+            return GameManager.Instance != null && GameManager.Instance.State != null
+                ? GameManager.Instance.State.ControlledCharacterId
+                : null;
+        }
+
         private static void Deal(int count)
         {
             if (!Application.isPlaying)
@@ -143,6 +150,13 @@ namespace Snowrail.Cards.EditorTools
             if (hand == null)
             {
                 Debug.LogWarning("[Cards] 手牌系统还没注册。");
+                return;
+            }
+            string characterId = ControlledCharacterId();
+            var handList = hand.GetHandList(characterId);
+            if (handList == null)
+            {
+                Debug.LogWarning("[Cards] 当前角色没有手牌列表。");
                 return;
             }
 
@@ -158,10 +172,10 @@ namespace Snowrail.Cards.EditorTools
             {
                 var data = catalog.Cards[i % catalog.Count];
                 if (data == null) continue;
-                if (hand.Add(data, CardZone.Hand) != null) added++;
+                if (hand.Create(data, handList, CardZone.Hand) != null) added++;
             }
 
-            Debug.Log($"[Cards] 测试发牌：+{added} 张，当前手牌 {hand.Hand.Count} 张。");
+            Debug.Log($"[Cards] 测试发牌：+{added} 张，当前手牌 {handList.Count} 张。");
         }
 
         private static HandCardHud FindHud(out string where)

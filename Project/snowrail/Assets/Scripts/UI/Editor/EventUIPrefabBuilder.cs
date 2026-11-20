@@ -4,7 +4,7 @@
 //
 //  ★ 生成什么：Assets/Prefabs/UI/EventUI.prefab
 //      根节点「EventUI」= Canvas(ScreenSpaceOverlay, sortingOrder 110)
-//			     + GraphicRaycaster + CanvasScaler(Constant Pixel Size)
+//			     + GraphicRaycaster + CanvasScaler（实际 prefab：ScaleWithScreenSize 1920×1080）
 //			     + EventPileView
 //			     ├─ [Pile]             ← 右上角事件牌堆（卡片运行时生成）
 //			     └─ [EventTableWindow] ← 牌桌窗口（Panel / TitleBar / Viewport / Table / Footer）
@@ -14,8 +14,8 @@
 //    EventPileView / EventTableWindowView 两端都是幂等的（有就用、没有才建），
 //    所以旧预制体（只有一层）照样能跑，不会重复生成。
 //
-//  ★ Canvas 用 Constant Pixel Size（和 InteriorUI 一致）：
-//    这样字号就是真实像素，不会因为 Game 视图分辨率小而整体缩小（"字太小看不清"的元凶）。
+//  ★ 实际 EventUI.prefab 使用 ScaleWithScreenSize(1920×1080, match 0.5)（和 InteriorUI 一致）；
+//    下面的 builder 仍写 ConstantPixelSize，尚未同步，不能按 builder 当前代码判断 prefab 的实际缩放。
 //
 //  ★ 怎么用：生成后**直接把 EventUI.prefab 拖进需要的场景**（场景里只多一个 PrefabInstance，
 //    是引用不是复制，预制体改了会自动跟）。
@@ -59,7 +59,7 @@ namespace Snowrail.UI.EditorTools
             go.AddComponent<GraphicRaycaster>();    // 有它才收得到点击
 
             var scaler = go.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;   // ★ 和 InteriorUI 一致
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;   // TODO: prefab 实际是 ScaleWithScreenSize，builder 尚未同步
             scaler.scaleFactor = 1f;
 
             var pile = go.AddComponent<EventPileView>();

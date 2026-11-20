@@ -1060,7 +1060,21 @@ namespace Snowrail.Events
         /// · 回应需求：按槽位白名单分配
         /// · 结算节点：这里只接受空放（= 不要，继续）；真要选牌走 <see cref="Settle"/>
         /// </summary>
-        public bool Respond(string instanceId, IReadOnlyList<CardInstance> playedCards)
+        public bool Respond(string instanceId, string characterId, IReadOnlyList<CardInstance> playedCards)
+        {
+            string previous = _respondingCharacterId;
+            _respondingCharacterId = ResolveRespondCharacter(characterId);
+            try
+            {
+                return RespondInternal(instanceId, playedCards);
+            }
+            finally
+            {
+                _respondingCharacterId = previous;
+            }
+        }
+
+        private bool RespondInternal(string instanceId, IReadOnlyList<CardInstance> playedCards)
         {
             SyncClock();
 
@@ -1110,7 +1124,8 @@ namespace Snowrail.Events
             }
 
             // 引擎接受了才真出牌（顺序反过来的话，校验没过时玩家的牌已经被动了）
-            if (playedCards != null && playedCards.Count > 0) PlayResponseCards(playedCards);
+            if (playedCards != null && playedCards.Count > 0)
+                PlayResponseCards(playedCards, CurrentRespondCharacterId());
 
             StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
                                                          out ModuleExit taken, out string info);
@@ -1151,6 +1166,12 @@ namespace Snowrail.Events
         /// </summary>
         public bool Settle(string instanceId, IReadOnlyList<string> cardIds, out string reason)
         {
+            return SettleInternal(instanceId, cardIds, null, out reason);
+        }
+
+        private bool SettleInternal(string instanceId, IReadOnlyList<string> cardIds,
+                                    string characterId, out string reason)
+        {
             reason = null;
             SyncClock();
 
@@ -1172,7 +1193,7 @@ namespace Snowrail.Events
                 return false;
             }
 
-            GrantCards(runtime, cardIds);
+            GrantCards(runtime, cardIds, characterId);
 
             // ★ 没被选走的候选留在桌上。必须在 Advance 之前：一推进 CurrentModule 就换人，
             //   读不到 Settlement.Offers；而 EnsureTable 紧接着会用 Offers.Clear()。
@@ -1225,7 +1246,6 @@ namespace Snowrail.Events
             if (stepIndex < 0) return;
 
             var settlement = runtime.CurrentModule as Settlement;
-            var hand = Services.Hand;
             List<TableCards.OfferRecord> kept = null;
 
             for (int i = 0; i < table.Offers.Count; i++)
@@ -1241,8 +1261,8 @@ namespace Snowrail.Events
                     kind = settlement.Offers[source].Kind;
                 }
 
-                if (hand != null) hand.MoveToZone(card, CardZone.Table);
-                else card.Zone = CardZone.Table;
+                // 牌桌上的牌不在角色列表里，直接标记为 Table 记录。
+                card.Zone = CardZone.Table;
 
                 if (kept == null) kept = new List<TableCards.OfferRecord>();
                 kept.Add(new TableCards.OfferRecord { Kind = kind, OfferIndex = source, Card = card });
@@ -1261,7 +1281,7 @@ namespace Snowrail.Events
         /// ★ 优先把**桌面上那张实物**挪进 `Hand`（同图纸两张也能分清、带上它自己的运行时状态）；
         ///   桌面上找不到（比如 Debug 菜单直接给 id）才退回按图纸造一张。
         /// </summary>
-        private void GrantCards(StoryRuntime runtime, IReadOnlyList<string> cardIds)
+        private void GrantCards(StoryRuntime runtime, IReadOnlyList<string> cardIds, string characterId)
         {
             if (cardIds == null || cardIds.Count == 0) return;
 
@@ -1269,6 +1289,14 @@ namespace Snowrail.Events
             if (hand == null)
             {
                 Debug.LogError("[Events] 结算要发牌，但手牌系统没注册 —— 这些牌丢了。");
+                return;
+            }
+
+            string targetCharacterId = ResolveRewardCharacter(characterId);
+            var targetHand = hand.GetHandList(targetCharacterId);
+            if (targetHand == null)
+            {
+                Debug.LogError("[Events] 结算要发牌，但目标角色没有手牌列表 —— 这些牌丢了。");
                 return;
             }
 
@@ -1281,7 +1309,8 @@ namespace Snowrail.Events
                 CardInstance onTable = FindPickable(table, id);
                 if (onTable != null)
                 {
-                    if (!hand.MoveToZone(onTable, CardZone.Hand))
+                    onTable.OwnerCharacterId = targetCharacterId;
+                    if (!hand.Move(onTable, null, targetHand, CardZone.Hand))
                         Debug.LogWarning($"[Events] 结算的《{id}》收不进手牌，先留在牌桌上。");
                     continue;
                 }
@@ -1292,8 +1321,19 @@ namespace Snowrail.Events
                     Debug.LogError($"[Events] 结算要发的卡 {id} 在 CardCatalog 里找不到（检查卡牌索引）。");
                     continue;
                 }
-                hand.Add(data);
+                hand.Create(data, targetHand, CardZone.Hand);
             }
+        }
+
+        private static string ResolveRewardCharacter(string requested)
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null) return null;
+            if (!string.IsNullOrEmpty(requested) &&
+                manager.State.Characters != null &&
+                manager.State.Characters.Get(requested) != null)
+                return requested;
+            return manager.State.ControlledCharacterId;
         }
 
         /// <summary>
@@ -1329,7 +1369,7 @@ namespace Snowrail.Events
                 return false;
             }
 
-            return Settle(instanceId, new[] { onTable.Data != null ? onTable.Data.Id : cardDataId }, out string reason);
+            return SettleInternal(instanceId, new[] { onTable.Data != null ? onTable.Data.Id : cardDataId }, toCharacterId, out string reason);
         }
 
         /// <summary>结算某条事件（收尾）。</summary>
@@ -1459,8 +1499,8 @@ namespace Snowrail.Events
             }
         }
 
-        /// <summary>按钮式回应：对当前焦点事件提交。</summary>
-        public void Respond(IReadOnlyList<CardInstance> playedCards)
+        /// <summary>按钮式回应：指定回应角色，空 = 当前操控角色。</summary>
+        public void RespondAs(string characterId, IReadOnlyList<CardInstance> playedCards)
         {
             SyncClock();
 
@@ -1471,7 +1511,7 @@ namespace Snowrail.Events
                 return;
             }
 
-            Respond(runtime.InstanceId, playedCards);
+            Respond(runtime.InstanceId, characterId, playedCards);
         }
 
         /// <summary>兼容旧入口：领焦点事件结算栏里的某一张（作用于**当前焦点实例**）。</summary>
@@ -1867,8 +1907,23 @@ namespace Snowrail.Events
                 CardInstance card = pair.Value.Card;
                 if (card == null) continue;
 
-                if (hand != null) hand.MoveToZone(card, pair.Value.Origin);
-                else card.Zone = pair.Value.Origin;
+                CardZone origin = pair.Value.Origin;
+                if (hand == null)
+                {
+                    card.Zone = origin;
+                    continue;
+                }
+
+                var target = origin == CardZone.Hand
+                    ? hand.GetHandList(card.OwnerCharacterId)
+                    : origin == CardZone.Temporary
+                        ? hand.GetTemporaryList(card.OwnerCharacterId)
+                        : origin == CardZone.Backpack
+                            ? hand.GetBackpackList(card.OwnerCharacterId)
+                            : null;
+
+                if (target != null) hand.Move(card, null, target, origin);
+                else card.Zone = origin;
             }
             table.Slots.Clear();
         }
@@ -2028,7 +2083,7 @@ namespace Snowrail.Events
         }
 
         /// <summary>真的把玩家的牌打出去。</summary>
-        private static void PlayResponseCards(IReadOnlyList<CardInstance> playedCards)
+        private void PlayResponseCards(IReadOnlyList<CardInstance> playedCards, string characterId)
         {
             var hand = Services.Hand;
             if (hand == null || playedCards == null) return;
@@ -2036,12 +2091,15 @@ namespace Snowrail.Events
             for (int i = 0; i < playedCards.Count; i++)
             {
                 if (playedCards[i] == null) continue;
-                hand.TryPlayInstance(playedCards[i]);
+                hand.TryPlayInstance(characterId, playedCards[i]);
             }
         }
 
         /// <summary>当前已插进手牌的那一批临时牌（拼接后的 id 串；空串 = 没插）。</summary>
         private string _temporarySetKey = string.Empty;
+
+        /// <summary>本次回应指定的角色；空 = 当前操控角色。只在一段 Respond 调用期间有效。</summary>
+        private string _respondingCharacterId;
 
         /// <summary>
         /// 临时行动牌只该在「焦点事件处于 ResponseDemand 且未结算」期间存在，
@@ -2064,7 +2122,8 @@ namespace Snowrail.Events
             if (string.Equals(key, _temporarySetKey, System.StringComparison.Ordinal)) return;
 
             // 先把上一批收回（换了模块 / 结束 / 让出焦点都走这条）
-            hand.RecycleTemporary();
+            string characterId = CurrentRespondCharacterId();
+            hand.RecycleTemporary(characterId);
             _temporarySetKey = key;
 
             if (key.Length == 0) return;
@@ -2081,7 +2140,7 @@ namespace Snowrail.Events
                 cards.Add(card);
             }
 
-            if (cards.Count > 0) hand.AddTemporary(cards);
+            if (cards.Count > 0) hand.AddTemporary(characterId, cards);
         }
 
         // =====================================================================
@@ -2230,11 +2289,35 @@ namespace Snowrail.Events
             }
         }
 
-        private static CharacterState CurrentControlledCharacter()
+        private CharacterState CurrentControlledCharacter()
         {
             var manager = GameManager.Instance;
             if (manager == null || manager.State == null) return null;
-            return manager.State.ControlledCharacter;
+
+            string id = !string.IsNullOrEmpty(_respondingCharacterId)
+                ? _respondingCharacterId
+                : manager.State.ControlledCharacterId;
+            CharacterState character = manager.State.Characters != null
+                ? manager.State.Characters.Get(id)
+                : null;
+            return character ?? manager.State.ControlledCharacter;
+        }
+
+        private static string ResolveRespondCharacter(string requested)
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null) return null;
+            if (!string.IsNullOrEmpty(requested) &&
+                manager.State.Characters != null &&
+                manager.State.Characters.Get(requested) != null)
+                return requested;
+            return manager.State.ControlledCharacterId;
+        }
+
+        private string CurrentRespondCharacterId()
+        {
+            CharacterState character = CurrentControlledCharacter();
+            return character != null ? character.Id : null;
         }
 
         private static float ReadStat(CharacterState character, EventStatField field)
@@ -2266,15 +2349,17 @@ namespace Snowrail.Events
             }
         }
 
-        private static IReadOnlyList<string> HandCardIds()
+        private IReadOnlyList<string> HandCardIds()
         {
             var hand = Services.Hand;
-            if (hand == null || hand.Hand == null) return System.Array.Empty<string>();
+            CharacterState character = CurrentControlledCharacter();
+            var cards = hand != null ? hand.GetHandList(character != null ? character.Id : null) : null;
+            if (cards == null) return System.Array.Empty<string>();
 
-            var list = new List<string>(hand.Hand.Count);
-            for (int i = 0; i < hand.Hand.Count; i++)
+            var list = new List<string>(cards.Count);
+            for (int i = 0; i < cards.Count; i++)
             {
-                CardInstance card = hand.Hand[i];
+                CardInstance card = cards[i];
                 if (card != null && card.Data != null && !string.IsNullOrEmpty(card.Data.Id)) list.Add(card.Data.Id);
             }
             return list;

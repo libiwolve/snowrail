@@ -32545,8 +32545,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1871153330857207662}
-  - component: {fileID: 4963064163865871818}
   - component: {fileID: 7502889782547357732}
+  - component: {fileID: 5854495132958627240}
   m_Layer: 0
   m_Name: Stove
   m_TagString: Interactable
@@ -32595,22 +32595,6 @@ Transform:
   - {fileID: 2438519676403019117}
   m_Father: {fileID: 4211425975477507997}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 90}
---- !u!114 &4963064163865871818
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1900856517276758989}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b12688f68f7361046a2563c34ef3a5f9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  id: 
-  massage: stove
-  notShowOutline: 0
-  logInteractions: 1
 --- !u!65 &7502889782547357732
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -32632,6 +32616,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.005, y: 0.01, z: 0.01}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5854495132958627240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900856517276758989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13aa1a7ce884c478b7e3d3336752c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: 
+  massage: Stove
+  notShowOutline: 0
+  logInteractions: 1
+  facilityId: train.stove
 --- !u!1 &1906411332833241005
 GameObject:
   m_ObjectHideFlags: 0
@@ -34678,6 +34679,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6477134898157361195}
   - component: {fileID: 5618318275527809672}
+  - component: {fileID: 6174996633695456489}
   m_Layer: 0
   m_Name: StorageCabinet
   m_TagString: Untagged
@@ -34728,6 +34730,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9500002, y: 0.38, z: 1.0449998}
   m_Center: {x: 0.0000002682209, y: 0.1899995, z: 0.52249986}
+--- !u!114 &6174996633695456489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2214540883577497111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed306f27ea44889ae5b82330207afbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: 
+  massage: Storage
+  notShowOutline: 0
+  logInteractions: 1
+  facilityId: train.warehouse
 --- !u!1 &2216045080007955362
 GameObject:
   m_ObjectHideFlags: 0

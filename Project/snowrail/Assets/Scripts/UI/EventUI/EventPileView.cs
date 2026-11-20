@@ -14,8 +14,8 @@
 //      · 预制体：Assets/Prefabs/UI/EventUI.prefab（菜单 Tools/Snowrail/生成 EventUI 预制体）
 //      · 哪个场景需要事件 UI，就把这个预制体拖进那个场景的 Canvas 层（= 一个 PrefabInstance，引用而非复制）
 //      · 编辑模式在 Hierarchy 里看得见、能直接摆位置、Inspector 里能调参
-//      · 预制体里的 Canvas 用 **Constant Pixel Size**（和 InteriorUI 一致）⇒ 字号 = 真实像素，
-//        不会因为 Game 视图分辨率小而整体缩小
+//      · 预制体里的 Canvas 用 **ScaleWithScreenSize(1920×1080, match 0.5)**（和 InteriorUI 一致），
+//        布局按参考分辨率缩放，不会因为 Game 视图分辨率变化而丢失位置
 //    逻辑那层（Snowrail.Events.EventSystem）**仍是全局常驻** —— 事件列表要跨场景存活。
 //
 //  ★ 2026-10-22 删掉了 `EventUIHost`（场景里挂个空节点 + 拖预制体引用，运行时 LoadUIPrefab）。
