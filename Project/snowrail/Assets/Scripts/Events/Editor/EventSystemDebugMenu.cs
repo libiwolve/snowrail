@@ -122,19 +122,23 @@ namespace Snowrail.Events.EditorTools
                 return;
             }
 
+            string characterId = GameManager.Instance != null && GameManager.Instance.State != null
+                ? GameManager.Instance.State.ControlledCharacterId
+                : null;
+
             // ★ 先问图：这个节点要不要回应。不要回应（槽位为空）就直接提交"空回应"往前走。
             var view = registry.GetView(focused.InstanceId);
             if (view != null && view.Slots.Count == 0)
             {
                 Debug.Log("[Events][Debug] 当前节点没有回应槽位，直接按「空回应」往前走。");
-                registry.Respond(focused.InstanceId, new List<CardInstance>());
+                registry.Respond(focused.InstanceId, characterId, new List<CardInstance>());
                 return;
             }
 
             // 临时行动牌和普通手牌在同一个只读视图里，靠 CardInstance.Zone 区分。
             // ★ 传的是 CardInstance 实物：CardInstance 没有自己的 id，只有图纸 id，认实物才不会打错牌。
             var played = new List<CardInstance>();
-            var hand = Services.Hand?.Hand;
+            var hand = Services.Hand?.GetHandWithTemporary(characterId);
             if (hand != null)
             {
                 for (int i = 0; i < hand.Count; i++)
@@ -152,7 +156,7 @@ namespace Snowrail.Events.EditorTools
                 Debug.LogWarning("[Events][Debug] 手牌里没有临时行动牌（手牌系统可能未实现），本次按“空回应”推进。");
             }
 
-            if (!registry.Respond(focused.InstanceId, played))
+            if (!registry.Respond(focused.InstanceId, characterId, played))
             {
                 Debug.LogWarning($"[Events][Debug] 回应被拒绝（{focused.InstanceId} 当前 {focused.Status}），原因见上面那条警告。");
             }

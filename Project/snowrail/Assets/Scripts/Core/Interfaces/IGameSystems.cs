@@ -149,67 +149,78 @@ namespace Snowrail.Core
     //              拖拽/使用/丢弃、手感打磨；
     //              对外只暴露下面几个动作 + OnHandChanged，别人不碰表现层。
     // =========================================================================
+    public interface IFacilitySystem : IGameSystem
+    {
+        WarehouseState Warehouse { get; }
+        WorkbenchState Workbench { get; }
+        StoveState Stove { get; }
+
+        FacilityState Find(string facilityId);
+
+        bool TryStore(string characterId, CardInstance card, out string reason);
+        bool TryTake(string characterId, CardInstance card, out string reason);
+        bool TryAddFuel(string characterId, CardInstance card, out string reason);
+        bool TryTakeFuel(string characterId, CardInstance card, out string reason);
+        void TickStove(float gameMinutes);
+        void NotifyChanged(FacilityState state);
+
+        event Action<FacilityState> Changed;
+    }
+
     public interface IHandCardSystem : IGameSystem
     {
-        /// <summary>往某个分区加一张牌（按"图纸"造一张"实物"）。返回造出来的那张。</summary>
-        CardInstance Add(CardData data, CardZone zone = CardZone.Hand, string ownerId = null);
+        string LastFailure { get; }
+        /// <summary>角色当前手牌列表（直接持有，读取/移动都用它）。</summary>
+        List<CardInstance> GetHandList(string characterId);
 
-        /// <summary>尝试打出/使用一张手牌。返回 false 表示当前不能打（例如未满足条件）。</summary>
-        /// <remarks>
-        /// ⚠️ 这是**按图纸 id** 找牌：同一张图纸有多张实物时，打的是第一张"可用"的。
-        /// 要精确到玩家手上的**某一张实物**（拖拽、事件回应），用 <see cref="TryPlayInstance"/>。
-        /// </remarks>
-        bool TryPlay(string cardId);
+        /// <summary>手牌 + 临时行动牌的只读合并视图（给 HUD 显示用）。</summary>
+        IReadOnlyList<CardInstance> GetHandWithTemporary(string characterId);
 
-        /// <summary>★ 按**实物**打出/使用一张手牌（UI 拖拽、事件回应走这条）。重复图纸 id 不会打错牌。</summary>
-        bool TryPlayInstance(CardInstance instance);
+        /// <summary>角色当前背包列表。</summary>
+        List<CardInstance> GetBackpackList(string characterId);
 
-        void Discard(string cardId);
+        /// <summary>角色当前临时行动牌列表。</summary>
+        List<CardInstance> GetTemporaryList(string characterId);
 
-        /// <summary>★ 按**实物**丢弃一张牌（与 <see cref="Discard"/> 同理，重复图纸 id 不会丢错牌）。</summary>
-        bool DiscardInstance(CardInstance instance);
+        /// <summary>按图纸造一张实物并放进指定列表。</summary>
+        CardInstance Create(CardData data, List<CardInstance> to, CardZone zone);
 
-        /// <summary>
-        /// ★ 这张**实物**现在是否还在玩家手上 —— 判定范围是 `Hand` / `Temporary` / `Pickable`。
-        /// 事件系统在替玩家出牌前用它挡住"牌已经不在手上"的调用，避免悄悄打错或悄悄吞掉。
-        /// ★ 为什么算上 `Pickable`：回应牌拖进槽位时已经从手牌移出、变成 `Pickable`，
-        ///   但玩家还没按确认 —— 它依旧“在玩家手上”。
-        /// </summary>
-        bool IsInHand(CardInstance instance);
+        /// <summary>把实物从一个列表移到另一个列表；from 可为 null（牌桌上的无列表牌）。</summary>
+        bool Move(CardInstance card, List<CardInstance> from,
+                  List<CardInstance> to, CardZone toZone);
 
-        /// <summary>
-        /// ★ 把一张已经存在的实物挪到另一个分区（不销毁、不重造）。
-        /// 全工程**唯一**改 <see cref="CardInstance.Zone"/> 的入口：
-        /// 旧分区移除 → 改 Zone → （目标是玩家侧分区才）加入新列表 → 发通知。
-        /// ★ 目标是 <see cref="CardZone.Pickable"/> / <see cref="CardZone.Table"/> 时**只改字段**，
-        ///   不进任何列表 —— 牌桌上的牌由事件系统的桶持有。
-        /// </summary>
-        bool MoveToZone(CardInstance instance, CardZone zone);
+        /// <summary>把牌移到 Pickable / Table；这两个分区由事件系统持有，没有目标列表。</summary>
+        bool MoveToTable(CardInstance card, CardZone zone);
 
-        /// <summary>装备：从手牌移入背包，并在角色卡上加"标签条"。</summary>
-        bool MoveToBackpack(string cardId, string characterId);
+        /// <summary>从指定列表移除并删除实物。</summary>
+        bool Discard(CardInstance card, List<CardInstance> from);
 
-        /// <summary>★ 事件系统用：插入临时行动牌（事件结束后由系统收回）。</summary>
-        void AddTemporary(IReadOnlyList<CardData> datas);
+        /// <summary>装备：从角色手牌移入背包，并同步 Equipped。</summary>
+        bool Equip(CardInstance card, string characterId);
 
-        /// <summary>★ 事件系统用：收回所有临时行动牌。</summary>
-        void RecycleTemporary();
+        /// <summary>按图纸 id 打出指定角色的第一张可用手牌。</summary>
+        bool TryPlay(string characterId, string cardId);
 
-        /// <summary>当前手牌（只读快照）。</summary>
-        IReadOnlyList<CardInstance> Hand { get; }
+        /// <summary>按实物打出指定角色的手牌。</summary>
+        bool TryPlayInstance(string characterId, CardInstance instance);
 
-        /// <summary>
-        /// 在普通手牌（<c>GameState.Cards.Hand</c>）内调整顺序：把 <paramref name="card"/> 挪到第
-        /// <paramref name="insertIndex"/> 个位置（0 = 最前，Count = 最后）。
-        /// ★ 只动 Hand，不动 Temporary（临时行动牌固定排在后面）；顺序真的变了才返回 true。
-        /// </summary>
-        bool MoveInHand(CardInstance card, int insertIndex);
+        /// <summary>这张实物是否在该角色的 Hand / Temporary / Pickable 中。</summary>
+        bool IsInHand(string characterId, CardInstance instance);
 
-        /// <summary>按 id 找一张手牌（找不到返回 null）。</summary>
-        CardInstance FindInHand(string cardId);
+        /// <summary>插入事件临时行动牌。</summary>
+        void AddTemporary(string characterId, IReadOnlyList<CardData> datas);
 
-        /// <summary>任何分区变化都会触发。</summary>
-        event Action OnHandChanged;
+        /// <summary>收回并删除事件临时行动牌。</summary>
+        void RecycleTemporary(string characterId);
+
+        /// <summary>在角色普通手牌内调整顺序。</summary>
+        bool MoveInHand(string characterId, CardInstance card, int insertIndex);
+
+        /// <summary>按 id 找角色手牌。</summary>
+        CardInstance FindInHand(string characterId, string cardId);
+
+        /// <summary>某个具体列表发生变化；UI 用它精确刷新。</summary>
+        event Action<List<CardInstance>> CardsChanged;
     }
 
     // =========================================================================
@@ -265,9 +276,13 @@ namespace Snowrail.Core
         /// （<c>GameState.cs</c> 里 <c>CardInstance.Id</c> 返回的就是 <c>Data.Id</c>），
         /// 一旦退化成字符串，同图纸的多张牌就再也分不出玩家放的是哪一张了。
         /// </remarks>
-        void Respond(IReadOnlyList<CardInstance> playedCards);
+        /// <summary>指定回应角色；为空时使用当前操控角色。</summary>
+        void RespondAs(string characterId, IReadOnlyList<CardInstance> playedCards);
 
-        /// <summary>领取奖励（三选一之后）。toCharacterId 为空 = 进公共手牌。</summary>
+        /// <summary>
+        /// 领取奖励（三选一之后）。
+        /// toCharacterId 为空 = 当前操控角色（迁移中；当前实现仍走全局手牌，待改为按角色发放）。
+        /// </summary>
         void ClaimReward(string cardDataId, string toCharacterId = null);
 
         /// <summary>结束当前事件链并结算（策划书 11：加入结算画面）。</summary>

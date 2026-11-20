@@ -142,7 +142,8 @@ namespace Snowrail.Events
         /// 对**指定的**那条事件提交回应：playedCards 是玩家放进"箭头上方槽位"的手牌**实物**。
         /// 出牌由事件系统内部完成（调 Services.Hand.TryPlayInstance），调用方不用自己出牌。
         /// </summary>
-        bool Respond(string instanceId, IReadOnlyList<CardInstance> playedCards);
+        /// <summary>指定回应角色；为空时使用当前操控角色。</summary>
+        bool Respond(string instanceId, string characterId, IReadOnlyList<CardInstance> playedCards);
 
         /// <summary>
         /// 结算选牌（结算模块唯一的提交入口）。
