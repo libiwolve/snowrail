@@ -149,8 +149,27 @@ namespace Snowrail.Core
     //              拖拽/使用/丢弃、手感打磨；
     //              对外只暴露下面几个动作 + OnHandChanged，别人不碰表现层。
     // =========================================================================
+    public interface IFacilitySystem : IGameSystem
+    {
+        WarehouseState Warehouse { get; }
+        WorkbenchState Workbench { get; }
+        StoveState Stove { get; }
+
+        FacilityState Find(string facilityId);
+
+        bool TryStore(string characterId, CardInstance card, out string reason);
+        bool TryTake(string characterId, CardInstance card, out string reason);
+        bool TryAddFuel(string characterId, CardInstance card, out string reason);
+        bool TryTakeFuel(string characterId, CardInstance card, out string reason);
+        void TickStove(float gameMinutes);
+        void NotifyChanged(FacilityState state);
+
+        event Action<FacilityState> Changed;
+    }
+
     public interface IHandCardSystem : IGameSystem
     {
+        string LastFailure { get; }
         /// <summary>角色当前手牌列表（直接持有，读取/移动都用它）。</summary>
         List<CardInstance> GetHandList(string characterId);
 

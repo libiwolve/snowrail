@@ -153,14 +153,21 @@ namespace Snowrail.Cards
             if (to == null) return Fail("移动失败：目标列表为空。");
             if (from != null && ReferenceEquals(from, to)) return true;
 
-            CharacterState character = FindCharacterForList(to);
-            if (character == null) return Fail("移动失败：目标列表不属于任何角色。");
+            bool facilityTarget = toZone == CardZone.Storage ||
+                                  toZone == CardZone.Workbench ||
+                                  toZone == CardZone.Stove;
+            CharacterState character = null;
+            if (!facilityTarget)
+            {
+                character = FindCharacterForList(to);
+                if (character == null) return Fail("移动失败：目标列表不属于任何角色。");
+
+                CharacterCards targetZones = EnsureZones(character);
+                if (GetList(targetZones, toZone) != to)
+                    return Fail($"移动失败：目标列表与分区 {toZone} 不一致。");
+            }
 
             CharacterState sourceCharacter = from != null ? FindCharacterForList(from) : null;
-            CharacterCards zones = EnsureZones(character);
-            if (GetList(zones, toZone) != to)
-                return Fail($"移动失败：目标列表与分区 {toZone} 不一致。");
-
             CardZone fromZone = card.Zone;
             if (from != null && !from.Remove(card))
                 return Fail("移动失败：牌不在源列表中。");
@@ -168,15 +175,16 @@ namespace Snowrail.Cards
             if (to.Contains(card)) return Fail("移动失败：目标列表已有这张牌。");
 
             card.Zone = toZone;
-            card.OwnerCharacterId = character.Id;
+            card.OwnerCharacterId = facilityTarget ? null : character.Id;
             to.Add(card);
 
             if (sourceCharacter != null && sourceCharacter.Equipped != null &&
                 sourceCharacter.Cards != null && from == sourceCharacter.Cards.Backpack)
                 sourceCharacter.Equipped.Remove(card);
 
-            if (character.Equipped != null)
+            if (!facilityTarget && character != null && character.Equipped != null)
             {
+                CharacterCards zones = EnsureZones(character);
                 if (to == zones.Backpack)
                 {
                     if (!character.Equipped.Contains(card)) character.Equipped.Add(card);
@@ -187,6 +195,7 @@ namespace Snowrail.Cards
                 }
             }
 
+            if (from != null) NotifyListChanged(from);
             NotifyListChanged(to);
             NotifyChanged(fromZone, toZone);
             return true;

@@ -403,20 +403,22 @@ namespace Snowrail.Core
     {
         public List<CardInstance> Cards = new List<CardInstance>();
         public int Capacity;
-        public CardKind[] AllowedKinds;
+        public CardKind[] AllowedKinds = { CardKind.Item, CardKind.Equipment };
     }
 
     [Serializable]
     public sealed class WorkbenchState : FacilityState
     {
-        public List<CardInstance> Slots = new List<CardInstance>();
-        public int SlotCount;
+        public List<CardInstance> Slots = new List<CardInstance>(new CardInstance[9]);
+        public int SlotCount = 9;
     }
 
     [Serializable]
     public sealed class StoveState : FacilityState
     {
-        public float RemainingFuelSeconds;
+        public List<CardInstance> FuelSlot = new List<CardInstance>();
+        public float RemainingFuelGameMinutes;
+        public float CooldownGameMinutes;
     }
 
     [Serializable]

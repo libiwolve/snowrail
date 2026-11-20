@@ -166,7 +166,16 @@ namespace Snowrail.Core
         /// 摆在牌桌上、**已经定死、只作记录**的牌（节点牌、确认出牌之后的回应牌）。
         /// ★ 同样不在 GameState 的分区里。
         /// </summary>
-        Table = 6
+        Table = 6,
+
+        /// <summary>设施仓库。</summary>
+        Storage = 7,
+
+        /// <summary>工作台九宫格。</summary>
+        Workbench = 8,
+
+        /// <summary>火炉待燃槽位。</summary>
+        Stove = 9
     }
 
     /// <summary>卡牌大类。策划书 7.1 的六类 + 战斗牌。</summary>
