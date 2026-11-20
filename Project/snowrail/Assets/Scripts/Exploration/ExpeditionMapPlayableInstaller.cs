@@ -31,7 +31,22 @@ namespace Snowrail.Exploration
 
         private void Start()
         {
-            if (_graph.Nodes.Count == 0) _graph.BuildDefaultGraph();
+            var generator = GetComponent<ExpeditionPCGGenerator>();
+            if (generator != null &&
+                (generator.Plan == null || generator.Report == null || !generator.Report.Passed))
+            {
+                Debug.LogError("[ExpeditionMap] PCG 地图尚未通过生成校验，停止用旧默认图启动棋盘。", this);
+                return;
+            }
+            if (_graph.Nodes.Count == 0)
+            {
+                if (generator != null)
+                {
+                    Debug.LogError("[ExpeditionMap] PCG 没有写入节点，停止启动棋盘。", this);
+                    return;
+                }
+                _graph.BuildDefaultGraph();
+            }
             InstallNodeInteraction();
             EnsurePawn();
             EnsureMainCamera();

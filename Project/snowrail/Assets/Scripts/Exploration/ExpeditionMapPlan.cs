@@ -100,6 +100,13 @@ namespace Snowrail.Exploration
         public ExpeditionBiome[] NodeTheme = new ExpeditionBiome[0];
         /// <summary>每颗节点的 POI 种类（ExpeditionPoiKinds），表现层与禁放区共用。</summary>
         public byte[] NodePoi = new byte[0];
+        /// <summary>按节点预先分配的事件。地图表现和到达后的发布共用这份结果。</summary>
+        public string[] NodeEventStoryIds = new string[0];
+        public string[] NodeEventNames = new string[0];
+        public string[][] NodeEventCandidateStoryIds = new string[0][];
+        public int NodeEventAssignmentVariant;
+        public bool EventAssignmentValid = true;
+        public string EventAssignmentError;
         /// <summary>节点地标占位（令牌 / POI 建筑墨迹 / 名牌），道具与山湖按它避让。</summary>
         public List<ExpeditionLandmarkSpec> Landmarks = new List<ExpeditionLandmarkSpec>();
         public byte[] Grid = new byte[0];

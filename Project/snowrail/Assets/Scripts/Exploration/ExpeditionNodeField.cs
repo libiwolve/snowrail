@@ -393,6 +393,19 @@ namespace Snowrail.Exploration
             {
                 if (nodes[i].IsStart) start = i;
                 if (nodes[i].IsGoal) goal = i;
+                if (nodes[i].Links == null)
+                {
+                    reason = nodes[i].Id + " 缺少连线列表";
+                    return false;
+                }
+                foreach (int linkedNode in nodes[i].Links)
+                {
+                    if (linkedNode < 0 || linkedNode >= nodes.Count)
+                    {
+                        reason = nodes[i].Id + " 的连线目标索引越界：" + linkedNode;
+                        return false;
+                    }
+                }
             }
             if (start < 0) { reason = "没有起点"; return false; }
             if (goal < 0) { reason = "没有终点"; return false; }

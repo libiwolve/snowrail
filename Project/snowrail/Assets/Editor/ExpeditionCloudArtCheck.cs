@@ -66,6 +66,8 @@ namespace Snowrail.EditorTools
                     Require(renderer.sharedMaterial == shared, "每个云分块必须共享同一材质");
                     Require(shared != null && shared.shader == art.cloudShader, "云层材质或着色器空槽");
                     Require(shared.GetTexture("_FogTex") != null, "云层缺少揭雾覆盖度纹理");
+                    Require(shared.GetTexture("_HeightTex") != null && shared.GetFloat("_HasHeightTex") > 0.5f,
+                        "云层揭雾投影没有使用沙盘地形高度");
                     var filter = renderer.GetComponent<MeshFilter>();
                     Require(filter != null && filter.sharedMesh != null, "云分块缺少网格");
                     actualTriangles += filter.sharedMesh.triangles.Length / 3;

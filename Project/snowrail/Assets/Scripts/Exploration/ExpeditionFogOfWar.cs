@@ -111,7 +111,8 @@ namespace Snowrail.Exploration
             Hook();
             CacheAnchors();
 
-            string current = system != null && !string.IsNullOrEmpty(system.CurrentNodeId)
+            string current = system != null && !string.IsNullOrEmpty(system.CurrentNodeId) &&
+                             graph != null && graph.TryGetNode(system.CurrentNodeId, out _)
                 ? system.CurrentNodeId
                 : (graph != null ? graph.StartNodeId : null);
             ResetForExpedition(current);
@@ -267,15 +268,15 @@ namespace Snowrail.Exploration
             if (_system == null) return;
             _system.ExpeditionEntered -= OnExpeditionEntered;
             _system.ExpeditionEntered += OnExpeditionEntered;
-            _system.NodeMoved -= OnNodeMoved;
-            _system.NodeMoved += OnNodeMoved;
+            _system.NodeArrived -= OnNodeArrived;
+            _system.NodeArrived += OnNodeArrived;
         }
 
         private void Unhook()
         {
             if (_system == null) return;
             _system.ExpeditionEntered -= OnExpeditionEntered;
-            _system.NodeMoved -= OnNodeMoved;
+            _system.NodeArrived -= OnNodeArrived;
         }
 
         private void OnExpeditionEntered(string nodeId)
@@ -283,7 +284,7 @@ namespace Snowrail.Exploration
             ResetForExpedition(nodeId);
         }
 
-        private void OnNodeMoved(string from, string to)
+        private void OnNodeArrived(string from, string to)
         {
             if (!string.IsNullOrEmpty(from)) _visited.Add(from);
             if (!string.IsNullOrEmpty(to))
@@ -541,7 +542,7 @@ namespace Snowrail.Exploration
         {
             float r = _revealRadius;
             float soft = Mathf.Max(0.02f, _revealSoftness);
-            float halfW = _mapWidth * 0.5f, halfL = _mapLength * 0.5f;
+            float halfW = _mapWidth * 0.5f, halfL = _mapLength * 0.5f;   // 像素↔世界换算要用
 
             Vector2 c = WorldToPixel(worldX, worldZ);
             float rPixX = (r + soft) / _mapWidth * (_textureWidth - 1);
@@ -574,32 +575,43 @@ namespace Snowrail.Exploration
             ExplorationNodeDefinition a, b;
             if (!_graph.TryGetNode(aId, out a) || !_graph.TryGetNode(bId, out b)) return;
 
-            Vector2 pa = WorldToPixel(a.Position.x, a.Position.z);
-            Vector2 pb = WorldToPixel(b.Position.x, b.Position.z);
-            float half = _edgeRevealWidth * 0.5f / _mapWidth * _textureWidth;
-            float soft = _revealSoftness / _mapWidth * _textureWidth;
+            // ★ 距离统一在世界空间算：纹理不是方形（512×328），按像素算会让纵向宽度变窄。
+            float ax = a.Position.x, az = a.Position.z;
+            float bx = b.Position.x, bz = b.Position.z;
+            Vector2 pa = WorldToPixel(ax, az);
+            Vector2 pb = WorldToPixel(bx, bz);
+            float half = _edgeRevealWidth * 0.5f;
+            float soft = Mathf.Max(0.02f, _revealSoftness);
+            float reach = half + soft;
+            float padX = reach / _mapWidth * (_textureWidth - 1);
+            float padY = reach / _mapLength * (_textureHeight - 1);
 
-            Vector2 dir = pb - pa;
-            float len = dir.magnitude;
-            if (len < 0.001f) { RevealCircle(a.Position.x, a.Position.z); return; }
-            Vector2 n = dir / len;
+            float dxw = bx - ax, dzw = bz - az;
+            float lenW = Mathf.Sqrt(dxw * dxw + dzw * dzw);
+            if (lenW < 0.001f) { RevealCircle(ax, az); return; }
 
-            int x0 = Mathf.FloorToInt(Mathf.Min(pa.x, pb.x) - half - soft);
-            int x1 = Mathf.CeilToInt(Mathf.Max(pa.x, pb.x) + half + soft);
-            int y0 = Mathf.FloorToInt(Mathf.Min(pa.y, pb.y) - half - soft);
-            int y1 = Mathf.CeilToInt(Mathf.Max(pa.y, pb.y) + half + soft);
+            int x0 = Mathf.FloorToInt(Mathf.Min(pa.x, pb.x) - padX);
+            int x1 = Mathf.CeilToInt(Mathf.Max(pa.x, pb.x) + padX);
+            int y0 = Mathf.FloorToInt(Mathf.Min(pa.y, pb.y) - padY);
+            int y1 = Mathf.CeilToInt(Mathf.Max(pa.y, pb.y) + padY);
+
+            float halfW = _mapWidth * 0.5f, halfL = _mapLength * 0.5f;
+            float invLen2 = 1f / (lenW * lenW);
 
             for (int y = y0; y <= y1; y++)
             {
                 if (y < 0 || y >= _textureHeight) continue;
+                float wz = (y / (float)(_textureHeight - 1)) * _mapLength + _mapCenterZ - halfL;
                 for (int x = x0; x <= x1; x++)
                 {
                     if (x < 0 || x >= _textureWidth) continue;
+                    float wx = (x / (float)(_textureWidth - 1)) * _mapWidth - halfW;
+                    float t = Mathf.Clamp01(((wx - ax) * dxw + (wz - az) * dzw) * invLen2);
+                    float qx = ax + dxw * t, qz = az + dzw * t;
+                    float ddx = wx - qx, ddz = wz - qz;
                     int idx = y * _textureWidth + x;
-                    Vector2 p = new Vector2(x, y);
-                    float t = Mathf.Clamp01(Vector2.Dot(p - pa, n) / len);
-                    Vector2 q = pa + n * (t * len);
-                    float d = (p - q).magnitude + (_cloud[idx] - 0.5f) * soft * 1.6f;
+                    float d = Mathf.Sqrt(ddx * ddx + ddz * ddz)
+                        + (_cloud[idx] - 0.5f) * soft * 1.6f;
                     float cov = 1f - SmoothStep(half, half + soft, d);
                     if (cov <= 0f) continue;
                     RevealPixel(idx, cov);

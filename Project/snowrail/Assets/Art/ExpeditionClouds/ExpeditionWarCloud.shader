@@ -3,6 +3,8 @@ Shader "Snowrail/Expedition/War Cloud Volume"
     Properties
     {
         _FogTex("揭雾覆盖度", 2D) = "black" {}
+        _HeightTex("地表高度", 2D) = "black" {}
+        [HideInInspector] _HasHeightTex("使用地表高度", Float) = 0
         _CloudTex("云面纹理", 2D) = "gray" {}
         _ErosionTex("消散噪声", 2D) = "gray" {}
         _MapRect("地图 XZ 范围", Vector) = (-12.73, -9.73, 25.46, 16.26)
@@ -37,6 +39,8 @@ Shader "Snowrail/Expedition/War Cloud Volume"
 
             TEXTURE2D(_FogTex);
             SAMPLER(sampler_FogTex);
+            TEXTURE2D(_HeightTex);
+            SAMPLER(sampler_HeightTex);
             TEXTURE2D(_CloudTex);
             SAMPLER(sampler_CloudTex);
             TEXTURE2D(_ErosionTex);
@@ -47,6 +51,7 @@ Shader "Snowrail/Expedition/War Cloud Volume"
                 float4 _FogColor;
                 float4 _FogShadow;
                 float _FogOpacity;
+                float _HasHeightTex;
                 float _CloudTiling;
                 float _DriftSpeed;
                 float _ErosionTiling;
@@ -78,13 +83,21 @@ Shader "Snowrail/Expedition/War Cloud Volume"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                // 云层高于地图：沿当前相机视线投回 Y=0，再采样揭雾范围。
-                // 这样斜视时云洞仍对准节点，而不是向北漂移一个云高的距离。
+                // 云层高于地图：沿当前视线投到真实地表高度，再采样揭雾范围。
                 float3 ray = input.positionWS - _WorldSpaceCameraPos;
                 if (unity_OrthoParams.w > 0.5)
                     ray = -UNITY_MATRIX_V._m02_m12_m22;
                 float down = max(0.05, -ray.y);
                 float2 groundXZ = input.positionWS.xz + ray.xz * (input.positionWS.y / down);
+                if (_HasHeightTex > 0.5)
+                {
+                    float2 heightUV = saturate((groundXZ - _MapRect.xy) / _MapRect.zw);
+                    float groundY = SAMPLE_TEXTURE2D(_HeightTex, sampler_HeightTex, heightUV).r;
+                    groundXZ = input.positionWS.xz + ray.xz * ((input.positionWS.y - groundY) / down);
+                    heightUV = saturate((groundXZ - _MapRect.xy) / _MapRect.zw);
+                    groundY = SAMPLE_TEXTURE2D(_HeightTex, sampler_HeightTex, heightUV).r;
+                    groundXZ = input.positionWS.xz + ray.xz * ((input.positionWS.y - groundY) / down);
+                }
                 float2 fogUV = (groundXZ - _MapRect.xy) / _MapRect.zw;
                 float coverage = SAMPLE_TEXTURE2D(_FogTex, sampler_FogTex, fogUV).r;
 
@@ -95,10 +108,11 @@ Shader "Snowrail/Expedition/War Cloud Volume"
                 // 消散：用絮状噪声把覆盖度边缘揉碎；雾边界随覆盖度缓动 + 噪声漂移一起变化。
                 float2 erosionUV = groundXZ * _ErosionTiling + _Time.y * _DriftSpeed * 0.6;
                 float erosion = SAMPLE_TEXTURE2D(_ErosionTex, sampler_ErosionTex, erosionUV).r;
-                float edge = saturate(coverage - (erosion - 0.5) * _EdgeSoftness);
+                float noisyCoverage = coverage + (erosion - 0.5) * _EdgeSoftness;
+                float revealed = smoothstep(0.10, 0.10 + _EdgeSoftness, noisyCoverage);
 
-                // 透明过渡消除硬裁切产生的屏幕噪点，让揭雾边缘融入云团。
-                float visible = saturate(1.0 - edge) * _FogOpacity;
+                // 噪声只塑造揭雾边缘，完全揭开的地面不会残留薄雾。
+                float visible = (1.0 - revealed) * _FogOpacity;
                 clip(visible - 0.003);
 
                 float3 normalWS = normalize(input.normalWS);

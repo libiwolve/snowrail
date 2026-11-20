@@ -43,7 +43,7 @@ namespace Snowrail.EditorTools
             if (rig != null)
             {
                 var rso = new SerializedObject(rig);
-                rso.FindProperty("_perspective").boolValue = false;
+                rso.FindProperty("_perspective").boolValue = true;   // 与沙盘一致：Perspective FOV22
                 rso.ApplyModifiedPropertiesWithoutUndo();
             }
 

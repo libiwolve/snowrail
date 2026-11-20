@@ -52,14 +52,16 @@ namespace Snowrail.Exploration
             for(int layer=0;layer<cfg.Layers;layer++)
                 if(!nodes.Exists(n=>n.Layer==layer))return new List<ExpeditionNodeSpec>();
             ExpeditionNodeField.Reconnect(nodes,cfg);
+            float corridorHalfWidth = Mathf.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth);
             var links=new List<int>[nodes.Count];
             for(int i=0;i<nodes.Count;i++)
             {
                 links[i]=new List<int>();
                 foreach(int j in nodes[i].Links)
-                    if(ExpeditionContextSurface.LandSegment(context,nodes[i].X,nodes[i].Z,nodes[j].X,nodes[j].Z))links[i].Add(j);
+                    if(ExpeditionContextSurface.LandSegment(context,nodes[i].X,nodes[i].Z,
+                            nodes[j].X,nodes[j].Z,corridorHalfWidth))links[i].Add(j);
             }
-            // Retain only nodes on a directed start-to-goal path; never add a bridge over water.
+            // Keep only nodes on a directed start-to-goal route after terrain clearance.
             var from=new bool[nodes.Count];var to=new bool[nodes.Count];
             for(int i=0;i<nodes.Count;i++)
             {

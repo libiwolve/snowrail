@@ -108,7 +108,7 @@ namespace Snowrail.Exploration
             {
                 ExpeditionFeatureSpec fallback;
                 if (TryFallbackMountain(nodes, feature, features, w, h, mapWidth, mapLength,
-                                        fr, landmarks, ref rng, height, out fallback))
+                                        fr, rules, landmarks, ref rng, height, out fallback))
                 {
                     Stamp(height, feature, w, h, halfW, halfL, mapWidth, mapLength, fallback,
                           ExpeditionFeatureKind.Mountain, fr.MountainHeightBoost, fr.WaterLevel);
@@ -141,7 +141,11 @@ namespace Snowrail.Exploration
             AddDrifts(grid, feature, height, nodes, features, drifts,
                       w, h, mapWidth, mapLength, fr, rules, landmarks, ref rng);
 
-            // ⑤ 兜底：节点站台 / 起点终点空地里不允许有山湖（万一候选筛选漏了）
+            // ⑤ 路径是可通行的硬走廊：山/湖不能跨过节点连线。
+            //    树和石会在 PropField 中复用同一条走廊规则，这里先清掉地形特征。
+            CarveLinkCorridors(feature, height, nodes, w, h, mapWidth, mapLength, rules);
+
+            // ⑥ 兜底：节点站台 / 起点终点空地里不允许有山湖（万一候选筛选漏了）
             CarveNodeClears(feature, height, nodes, w, h, mapWidth, mapLength, rules);
         }
 
@@ -341,6 +345,8 @@ namespace Snowrail.Exploration
                 if (baseX + quadW * 0.5f > halfW - inset) continue;
                 if (baseZ < -halfL + inset) continue;
                 if (baseZ + quad > halfL - inset) continue;
+                if (SpriteRectHitsLink(nodes, baseX - quadW * 0.5f, baseX + quadW * 0.5f,
+                                       baseZ, baseZ + quad, rules.Link.HalfWidth)) continue;
 
                 float amp = rng.Range(fr.DriftHeightMin, fr.DriftHeightMax);
                 int painted = StampDrift(height, w, h, halfW, halfL, mapWidth, mapLength, x, z, rx, rz, rot, amp);
@@ -419,12 +425,15 @@ namespace Snowrail.Exploration
 
                 if (HitsNode(nodes, x, z, rx, rz, rot, fr.NodeClearance)) continue;
                 if (HitsEndpoint(nodes, x, z, rx, rz, rot, fr.NodeClearance, rules)) continue;
+                if (HitsLinkCorridor(nodes, x, z, rx, rz,
+                                     rules.Prop.LinkCorridorHalfWidth + 0.15f)) continue;
                 if (HitsFeature(existing, x, z, rx, rz, fr.FeatureSpacing)) continue;
 
                 // 贴图占位：墨迹矩形不压节点令牌 / 不出纸边，否则换一张图或换位置
                 ExpeditionFeatureSpec fitted;
                 if (!TryFitSprite(kind, x, z, rx, rz, rot, mapWidth, mapLength, fr, landmarks, out fitted))
                     continue;
+                if (FeatureSpriteHitsLink(fitted, nodes, rules.Prop.LinkCorridorHalfWidth + 0.15f)) continue;
 
                 // 山偏边缘、湖偏低地；再加一点随机，避免总是同一个角
                 float edge = Math.Min(Math.Min(x + halfW, halfW - x), Math.Min(z + halfL, halfL - z));
@@ -530,7 +539,7 @@ namespace Snowrail.Exploration
         private static bool TryFallbackMountain(
             IList<ExpeditionNodeSpec> nodes, byte[] feature, List<ExpeditionFeatureSpec> existing,
             int w, int h, float mapWidth, float mapLength, ExpeditionFeatureRules fr,
-            List<ExpeditionLandmarkSpec> landmarks, ref Lcg rng, float[] height,
+            ExpeditionTerrainRules rules, List<ExpeditionLandmarkSpec> landmarks, ref Lcg rng, float[] height,
             out ExpeditionFeatureSpec best)
         {
             best = default(ExpeditionFeatureSpec);
@@ -558,10 +567,13 @@ namespace Snowrail.Exploration
                     float rz = rx * 0.7f;
                     float rot = rng.Range(0f, (float)Math.PI);
                     if (HitsNode(nodes, x, z, rx, rz, rot, 0.2f)) continue;
+                    if (HitsLinkCorridor(nodes, x, z, rx, rz,
+                                         rules.Prop.LinkCorridorHalfWidth + 0.15f)) continue;
 
                     ExpeditionFeatureSpec fitted;
                     if (!TryFitSprite(ExpeditionFeatureKind.Mountain, x, z, rx, rz, rot,
                                       mapWidth, mapLength, fr, landmarks, out fitted)) continue;
+                    if (FeatureSpriteHitsLink(fitted, nodes, rules.Prop.LinkCorridorHalfWidth + 0.15f)) continue;
 
                     if (minNode > bestDist)
                     {
@@ -666,6 +678,120 @@ namespace Snowrail.Exploration
                     }
                 }
             }
+        }
+
+        private static void CarveLinkCorridors(byte[] feature, float[] height,
+                                               IList<ExpeditionNodeSpec> nodes,
+                                               int w, int h, float mapWidth, float mapLength,
+                                               ExpeditionTerrainRules rules)
+        {
+            if (feature == null || height == null || nodes == null) return;
+            float halfW = mapWidth * 0.5f, halfL = mapLength * 0.5f;
+            float clear = Math.Max(0.05f, rules.Prop.LinkCorridorHalfWidth);
+            for (int y = 0; y < h; y++)
+            {
+                float z = -halfL + (y + 0.5f) / h * mapLength;
+                for (int x = 0; x < w; x++)
+                {
+                    int idx = y * w + x;
+                    if (feature[idx] == 0) continue;
+                    float wx = -halfW + (x + 0.5f) / w * mapWidth;
+                    if (DistanceToLink(nodes, wx, z) > clear) continue;
+                    feature[idx] = 0;
+                    height[idx] = Math.Min(height[idx], 0.24f);
+                }
+            }
+        }
+
+        private static bool HitsLinkCorridor(IList<ExpeditionNodeSpec> nodes,
+                                             float x, float z, float rx, float rz, float corridorClear)
+        {
+            // The feature stamp has a 20% irregular edge wobble. Keep that full
+            // footprint outside the corridor, including at every rotation.
+            float radius = (float)Math.Sqrt(rx * rx + rz * rz) * 1.2f + Math.Max(0.05f, corridorClear);
+            return DistanceToLink(nodes, x, z) < radius;
+        }
+
+        private static bool FeatureSpriteHitsLink(ExpeditionFeatureSpec feature,
+                                                  IList<ExpeditionNodeSpec> nodes,
+                                                  float corridorClear)
+        {
+            ExpeditionArtInfo art = feature.Kind == ExpeditionFeatureKind.Mountain
+                ? ExpeditionArtMetrics.Mountain(feature.SpriteIndex)
+                : ExpeditionArtMetrics.Lake();
+            float width = feature.QuadHeight * art.CanvasAspect;
+            float radius = (float)Math.Sqrt(width * width + feature.QuadHeight * feature.QuadHeight) * 0.5f;
+            float centerX = feature.BaseX;
+            float centerZ = feature.BaseZ + feature.QuadHeight * 0.5f;
+            return DistanceToLink(nodes, centerX, centerZ) < radius + Math.Max(0.05f, corridorClear);
+        }
+
+        private static bool SpriteRectHitsLink(IList<ExpeditionNodeSpec> nodes,
+                                               float minX, float maxX, float minZ, float maxZ,
+                                               float lineHalfWidth)
+        {
+            float expand = Math.Max(0f, lineHalfWidth);
+            minX -= expand; maxX += expand;
+            minZ -= expand; maxZ += expand;
+            for (int a = 0; a < nodes.Count; a++)
+            {
+                if (nodes[a].Links == null) continue;
+                for (int k = 0; k < nodes[a].Links.Length; k++)
+                {
+                    int b = nodes[a].Links[k];
+                    if (b <= a || b >= nodes.Count) continue;
+                    if (SegmentIntersectsRect(nodes[a].X, nodes[a].Z, nodes[b].X, nodes[b].Z,
+                                              minX, maxX, minZ, maxZ)) return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool SegmentIntersectsRect(float ax, float az, float bx, float bz,
+                                                  float minX, float maxX, float minZ, float maxZ)
+        {
+            float tMin = 0f, tMax = 1f;
+            float dx = bx - ax, dz = bz - az;
+            return Clip(-dx, ax - minX, ref tMin, ref tMax) &&
+                   Clip(dx, maxX - ax, ref tMin, ref tMax) &&
+                   Clip(-dz, az - minZ, ref tMin, ref tMax) &&
+                   Clip(dz, maxZ - az, ref tMin, ref tMax);
+        }
+
+        private static bool Clip(float p, float q, ref float tMin, ref float tMax)
+        {
+            if (Math.Abs(p) < 0.000001f) return q >= 0f;
+            float t = q / p;
+            if (p < 0f)
+            {
+                if (t > tMax) return false;
+                if (t > tMin) tMin = t;
+            }
+            else
+            {
+                if (t < tMin) return false;
+                if (t < tMax) tMax = t;
+            }
+            return true;
+        }
+
+        private static float DistanceToLink(IList<ExpeditionNodeSpec> nodes, float x, float z)
+        {
+            float best = float.MaxValue;
+            if (nodes == null) return best;
+            for (int a = 0; a < nodes.Count; a++)
+            {
+                if (nodes[a].Links == null) continue;
+                for (int k = 0; k < nodes[a].Links.Length; k++)
+                {
+                    int b = nodes[a].Links[k];
+                    if (b <= a || b >= nodes.Count) continue;
+                    float d = DistanceToSegment(x, z, nodes[a].X, nodes[a].Z,
+                                                nodes[b].X, nodes[b].Z);
+                    if (d < best) best = d;
+                }
+            }
+            return best;
         }
 
         // ------------------------------------------------------------------

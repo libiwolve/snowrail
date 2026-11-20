@@ -50,6 +50,17 @@ namespace Snowrail.Exploration
             => context.TrySample(new Vector2(x,z), out var cell)
                 && cell.SurfaceKnown && ExpeditionBiomeCatalog.FromSandboxCell(cell) != ExpeditionBiome.Water;
 
+        public static bool IsWalkable(PcgExplorationContext context, float x, float z)
+        {
+            if (context == null || !context.TrySample(new Vector2(x, z), out var cell) || !cell.SurfaceKnown)
+                return false;
+
+            ExpeditionBiome biome = ExpeditionBiomeCatalog.FromSandboxCell(cell);
+            if (biome == ExpeditionBiome.Water) return false;
+            if (cell.Terrain == "Mountain") return false;
+            return biome != ExpeditionBiome.GravelSlope && biome != ExpeditionBiome.WindRidge;
+        }
+
         public static bool CanStand(PcgExplorationContext context, float x, float z, float radius)
         {
             if (!IsLand(context,x,z)) return false;
@@ -62,14 +73,41 @@ namespace Snowrail.Exploration
             return true;
         }
 
-        public static bool LandSegment(PcgExplorationContext context, float ax, float az, float bx, float bz)
+        public static bool LandSegment(PcgExplorationContext context, float ax, float az, float bx, float bz,
+                                      float corridorHalfWidth = 0f)
         {
+            if (context == null || context.Area == null) return false;
+            corridorHalfWidth = Mathf.Max(0f, corridorHalfWidth);
             float length = Mathf.Sqrt((bx-ax)*(bx-ax)+(bz-az)*(bz-az));
-            float step = Mathf.Max(0.01f, Mathf.Min(0.12f, context.Area.CellWidth * context.PaperUnitsPerMapUnit * 0.2f));
-            int count = Mathf.Max(1, Mathf.CeilToInt(length / step));
-            for (int i=0;i<=count;i++)
-                if (!IsLand(context,Mathf.Lerp(ax,bx,(float)i/count),Mathf.Lerp(az,bz,(float)i/count))) return false;
-            return true; // Abstract land connection only; does not claim slope/ice/bridge walkability.
+            float sampleStep = Mathf.Max(0.01f,
+                Mathf.Min(0.12f, context.Area.CellWidth * context.PaperUnitsPerMapUnit * 0.18f));
+            int alongCount = Mathf.Max(1, Mathf.CeilToInt(length / sampleStep));
+            int acrossCount = 0;
+            if (corridorHalfWidth > 0.001f)
+            {
+                acrossCount = Mathf.Max(2, Mathf.CeilToInt(corridorHalfWidth * 2f / sampleStep));
+                if ((acrossCount & 1) == 0) acrossCount++;
+            }
+            float dx = bx - ax, dz = bz - az;
+            float invLength = length > 0.001f ? 1f / length : 0f;
+            float normalX = -dz * invLength, normalZ = dx * invLength;
+
+            for (int i = 0; i <= alongCount; i++)
+            {
+                float t = i / (float)alongCount;
+                float centerX = Mathf.Lerp(ax, bx, t);
+                float centerZ = Mathf.Lerp(az, bz, t);
+                for (int j = 0; j <= acrossCount; j++)
+                {
+                    float lateral = acrossCount == 0
+                        ? 0f
+                        : Mathf.Lerp(-corridorHalfWidth, corridorHalfWidth, j / (float)acrossCount);
+                    if (!IsWalkable(context,
+                            centerX + normalX * lateral,
+                            centerZ + normalZ * lateral)) return false;
+                }
+            }
+            return true;
         }
 
         public static void FilterProps(ExpeditionMapPlan plan, PcgExplorationContext context)

@@ -107,6 +107,58 @@ namespace Snowrail.EditorTools
             }
         }
 
+        [MenuItem("Snowrail/探险/预览地貌覆盖（四种上下文）")]
+        public static void RunBiomes()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene("Assets/Scenes/ExpeditionDiorama.unity", OpenSceneMode.Single);
+
+            var gen = Object.FindObjectOfType<ExpeditionPCGGenerator>();
+            if (gen == null) throw new System.InvalidOperationException("探险场景缺少 ExpeditionPCGGenerator");
+            var worldArt = AssetDatabase.LoadAssetAtPath<ExpeditionWorldArt>(ExpeditionWorldArtBuilder.Path);
+            if (worldArt == null) { ExpeditionWorldArtBuilder.Build(); worldArt = AssetDatabase.LoadAssetAtPath<ExpeditionWorldArt>(ExpeditionWorldArtBuilder.Path); }
+
+            var so = new SerializedObject(gen);
+            var cam = Camera.main != null ? Camera.main : Object.FindObjectOfType<Camera>();
+            if (cam == null) throw new System.InvalidOperationException("场景缺少相机");
+            cam.orthographic = false;
+            cam.fieldOfView = 22f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.10f, 0.12f, 0.16f);
+
+            var rt = new RenderTexture(1600, 1000, 24) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            try
+            {
+                var guids = AssetDatabase.FindAssets("t:TextAsset", new[] { "Assets/Art/ExpeditionTerrainContexts" });
+                var names = new System.Collections.Generic.List<string>();
+                foreach (var g in guids) names.Add(Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)));
+                names.Sort(System.StringComparer.Ordinal);
+                foreach (string name in names)
+                {
+                    var ctx = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Art/ExpeditionTerrainContexts/" + name + ".json");
+                    if (ctx == null) continue;
+                    ExpeditionContextSlot.Clear();
+                    so.FindProperty("_previewContext").objectReferenceValue = ctx;
+                    so.FindProperty("_worldArt").boolValue = true;
+                    so.FindProperty("_worldArtAsset").objectReferenceValue = worldArt;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    gen.EditorAutoBindArt();
+                    gen.GenerateAll();
+                    var fog = Object.FindObjectOfType<ExpeditionFogOfWar>();
+                    if (fog != null) fog.SetDebugRevealAll(true);
+                    Shoot(cam, rt, Path.Combine(Root, "Docs/探险图沙盘化-" + name + ".png"),
+                          new Vector3(0f, 0f, -1.6f), 48f, 42f);
+                    Debug.Log($"[探险世界] 地貌预览：{name}");
+                }
+            }
+            finally
+            {
+                rt.Release();
+                Object.DestroyImmediate(rt);
+            }
+        }
+
         static void Shoot(Camera cam, RenderTexture rt, string path, Vector3 target, float pitchDeg, float dist)
         {
             float pitch = pitchDeg * Mathf.Deg2Rad;
