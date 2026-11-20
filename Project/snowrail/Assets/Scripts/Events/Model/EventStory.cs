@@ -15,11 +15,93 @@
 // 【入口只有一个】EntryModuleId。旧模型靠"入口节点 + IsEntry 标记"可以有多个入口，
 //   新模型一个剧情一条链，只有一个入口。
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using Snowrail.Core;
 
 namespace Snowrail.Events
 {
+    /// <summary>某份剧情可出现的地图与现场事实约束。</summary>
+    [Serializable]
+    public sealed class EventGeographyConstraint
+    {
+        public string MapType;
+        public string[] AllowedBiomes = Array.Empty<string>();
+        public string[] AllowedLandmarkKinds = Array.Empty<string>();
+        public string[] RequiredPropKinds = Array.Empty<string>();
+        public string RequiredFeature;
+        public float RequiredPropRadius = 2.5f;
+        public bool RequiresContext;
+
+        public bool AllowsMapType(string mapType)
+        {
+            return !string.IsNullOrWhiteSpace(MapType) &&
+                   string.Equals(MapType, mapType, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public bool Matches(string mapType, string biome, string landmarkKind, string feature,
+                            IList<string> nearbyProps, bool contextDriven, out string reason)
+        {
+            reason = null;
+            if (!AllowsMapType(mapType))
+            {
+                reason = "MapTypeMismatch";
+                return false;
+            }
+            if (RequiresContext && !contextDriven)
+            {
+                reason = "RequiresSandboxContext";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(biome) ||
+                string.Equals(biome, "Unknown", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(biome, "Water", StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "UnsupportedNodeBiome";
+                return false;
+            }
+            if (AllowedBiomes != null && AllowedBiomes.Length > 0 && !Contains(AllowedBiomes, biome))
+            {
+                reason = "BiomeMismatch";
+                return false;
+            }
+            if (AllowedLandmarkKinds != null && AllowedLandmarkKinds.Length > 0 &&
+                !Contains(AllowedLandmarkKinds, landmarkKind))
+            {
+                reason = "LandmarkMismatch";
+                return false;
+            }
+            if (!string.IsNullOrEmpty(RequiredFeature) &&
+                !string.Equals(RequiredFeature, feature, StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "FeatureMismatch";
+                return false;
+            }
+            if (RequiredPropKinds != null && RequiredPropKinds.Length > 0 && !Intersects(RequiredPropKinds, nearbyProps))
+            {
+                reason = "RequiredPropMissing";
+                return false;
+            }
+            return true;
+        }
+
+        private static bool Contains(string[] values, string value)
+        {
+            if (values == null || string.IsNullOrEmpty(value)) return false;
+            for (int i = 0; i < values.Length; i++)
+                if (string.Equals(values[i], value, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        private static bool Intersects(string[] required, IList<string> actual)
+        {
+            if (actual == null) return false;
+            for (int i = 0; i < actual.Count; i++)
+                if (Contains(required, actual[i])) return true;
+            return false;
+        }
+    }
+
     /// <summary>一份剧本：模块平铺表 + 入口 + 剧情级状态 + 上场筛选。</summary>
     public enum EventStorySource
     {
@@ -46,6 +128,9 @@ namespace Snowrail.Events
         /// ★ 这是**唯一**的筛选/权重配置；旧的 allowedRegions / allowedTerrains 已删除。
         /// </summary>
         public EventRollingWeight RollingWeight = new EventRollingWeight();
+
+        /// <summary>缺省时不参与按探险节点抽取，旧剧情仍可由原入口运行。</summary>
+        public EventGeographyConstraint Geography;
 
         /// <summary>
         /// 剧情级状态**初值**。运行期会复制一份到 EventRuntime.StoryVars，

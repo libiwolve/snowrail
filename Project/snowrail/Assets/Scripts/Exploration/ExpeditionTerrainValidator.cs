@@ -24,11 +24,38 @@ namespace Snowrail.Exploration
         {
             var v = new List<ExpeditionRuleViolation>();
             if (plan == null || plan.Nodes == null || plan.Nodes.Count == 0
-                || plan.Grid == null || plan.Grid.Length == 0)
+                || plan.Grid == null || plan.Grid.Length == 0
+                || plan.GridW <= 0 || plan.GridH <= 0
+                || !FinitePositive(plan.MapWidth) || !FinitePositive(plan.MapLength))
             {
                 v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "没有生成结果（节点或网格为空）"));
                 return v;
             }
+
+            bool linksValid = ValidateLinkStructure(plan.Nodes, v);
+            long expectedGridLength = (long)plan.GridW * plan.GridH;
+            if (expectedGridLength > int.MaxValue || expectedGridLength != plan.Grid.Length)
+            {
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness,
+                    "地形网格长度错误（实际 " + plan.Grid.Length + "，预期 " + expectedGridLength + "）"));
+                return v;
+            }
+
+            if (plan.Rules != null && !HasCompleteRules(plan.Rules))
+            {
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "地形规则缺少必需配置段"));
+                return v;
+            }
+
+            if (!ValidateArrayShapes(plan, v))
+            {
+                string graphReason;
+                if (linksValid && !ExpeditionNodeField.Validate(plan.Nodes, out graphReason))
+                    v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand, "图结构无效：" + graphReason));
+                return v;
+            }
+
+            if (!ValidateNodeCoordinates(plan.Nodes, v)) return v;
 
             var rules = plan.Rules ?? ExpeditionTerrainRules.Default();
 
@@ -39,6 +66,145 @@ namespace Snowrail.Exploration
             ValidateLinks(plan, rules, v);
             ValidateProps(plan, rules, v);
             return v;
+        }
+
+        private static bool HasCompleteRules(ExpeditionTerrainRules rules)
+        {
+            return rules.Node != null && rules.Biome != null && rules.Prop != null &&
+                   rules.Feature != null && rules.Link != null && rules.Bake != null &&
+                   rules.Generation != null;
+        }
+
+        private static bool ValidateLinkStructure(IList<ExpeditionNodeSpec> nodes,
+                                                  List<ExpeditionRuleViolation> violations)
+        {
+            bool valid = true;
+            if (nodes == null) return false;
+            var adjacency = new HashSet<int>[nodes.Count];
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                adjacency[i] = new HashSet<int>();
+                int[] links = nodes[i].Links;
+                if (links == null)
+                {
+                    violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                        nodes[i].Id + " 缺少连线数组"));
+                    valid = false;
+                    continue;
+                }
+
+                for (int k = 0; k < links.Length; k++)
+                {
+                    int target = links[k];
+                    if (target < 0 || target >= nodes.Count)
+                    {
+                        violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                            nodes[i].Id + " 的连线目标索引越界：" + target));
+                        valid = false;
+                        continue;
+                    }
+                    if (target == i)
+                    {
+                        violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                            nodes[i].Id + " 存在自环"));
+                        valid = false;
+                        continue;
+                    }
+                    if (!adjacency[i].Add(target))
+                    {
+                        violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                            nodes[i].Id + " 重复连接 " + nodes[target].Id));
+                        valid = false;
+                    }
+                }
+            }
+
+            return valid;
+        }
+
+        private static bool ValidateArrayShapes(ExpeditionMapPlan plan, List<ExpeditionRuleViolation> violations)
+        {
+            bool valid = true;
+            int cellCount = plan.Grid.Length;
+            int nodeCount = plan.Nodes.Count;
+
+            RequireLength(plan.Feature, cellCount, "地形特征网格", violations, ref valid);
+            RequireLength(plan.Height, cellCount, "高度网格", violations, ref valid);
+            RequireLength(plan.NodeBiomes, nodeCount, "节点结构地形", violations, ref valid);
+
+            if (plan.ContextDriven)
+            {
+                RequireLength(plan.Theme, cellCount, "沙盘主题地形网格", violations, ref valid);
+                RequireLength(plan.SourceCellIds, cellCount, "沙盘来源格网", violations, ref valid);
+                RequireLength(plan.SourceHeights, cellCount, "沙盘来源高度网格", violations, ref valid);
+                RequireLength(plan.HeightKnown, cellCount, "沙盘高度有效网格", violations, ref valid);
+                RequireLength(plan.NodeTheme, nodeCount, "沙盘节点地形", violations, ref valid);
+            }
+
+            RequireLength(plan.NodePoi, nodeCount, "节点地标种类", violations, ref valid);
+
+            if (plan.Features == null)
+            {
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "山湖特征列表为空"));
+                valid = false;
+            }
+            if (plan.Drifts == null)
+            {
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "雪痕列表为空"));
+                valid = false;
+            }
+            if (plan.Props == null)
+            {
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "道具列表为空"));
+                valid = false;
+            }
+            if (plan.Landmarks == null)
+            {
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "节点地标列表为空"));
+                valid = false;
+            }
+            else if (plan.Landmarks.Count != nodeCount)
+            {
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness,
+                    "节点地标列表长度错误（实际 " + plan.Landmarks.Count + "，预期 " + nodeCount + "）"));
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        private static void RequireLength<T>(T[] values, int expected, string label,
+                                             List<ExpeditionRuleViolation> violations, ref bool valid)
+        {
+            if (values != null && values.Length == expected) return;
+            int actual = values == null ? -1 : values.Length;
+            violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness,
+                label + "长度错误（实际 " + actual + "，预期 " + expected + "）"));
+            valid = false;
+        }
+
+        private static bool FinitePositive(float value)
+        {
+            return value > 0f && !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static bool Finite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static bool ValidateNodeCoordinates(IList<ExpeditionNodeSpec> nodes,
+                                                     List<ExpeditionRuleViolation> violations)
+        {
+            bool valid = true;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (Finite(nodes[i].X) && Finite(nodes[i].Z)) continue;
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,
+                    nodes[i].Id + " 坐标不是有限数值"));
+                valid = false;
+            }
+            return valid;
         }
 
         // ------------------------------------------------------------------
@@ -94,10 +260,18 @@ namespace Snowrail.Exploration
 
             if (plan.ContextDriven)
             {
+                bool hasNodeTheme = plan.NodeTheme != null && plan.NodeTheme.Length == nodes.Count;
+                bool hasThemeGrid = plan.Theme != null && plan.Theme.Length == plan.Grid.Length;
+                if (!hasNodeTheme)
+                    v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand, "沙盘节点缺少地形事实"));
+                if (!hasThemeGrid)
+                    v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand, "沙盘站台缺少地形网格"));
+
                 for (int i=0;i<nodes.Count;i++)
                 {
-                    if (plan.NodeTheme[i] == ExpeditionBiome.Unknown || plan.NodeTheme[i] == ExpeditionBiome.Water)
+                    if (hasNodeTheme && (plan.NodeTheme[i] == ExpeditionBiome.Unknown || plan.NodeTheme[i] == ExpeditionBiome.Water))
                         v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,nodes[i].Id+" 位于水面或无快照区域"));
+                    if (!hasThemeGrid) continue;
                     int bad=0;
                     ForEachCellInDisc(plan,nodes[i].X,nodes[i].Z,rules.Node.StandRadius,
                         delegate(int idx,float x,float z) {
@@ -109,6 +283,11 @@ namespace Snowrail.Exploration
             }
 
             // 站台：半径内必须全是自己的 biome
+            if (plan.NodeBiomes == null || plan.NodeBiomes.Length != nodes.Count)
+            {
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand, "节点缺少结构地形数据"));
+                return;
+            }
             for (int i = 0; i < nodes.Count; i++)
             {
                 byte want = (byte)(plan.NodeBiomes[i] == ExpeditionBiome.Forest ? 1 : 0);
@@ -242,6 +421,11 @@ namespace Snowrail.Exploration
         private static void ValidateFeatures(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
                                              List<ExpeditionRuleViolation> v)
         {
+            if (plan.Features == null || plan.Drifts == null)
+            {
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "山湖或雪痕列表为空"));
+                return;
+            }
             if (plan.Feature == null || plan.Feature.Length < plan.Grid.Length)
             {
                 v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Features, "特征层为空"));
@@ -250,7 +434,8 @@ namespace Snowrail.Exploration
 
             if (plan.ContextDriven)
             {
-                if(plan.SourceCellIds.Length!=plan.Grid.Length || plan.Theme.Length!=plan.Grid.Length)
+                if (plan.SourceCellIds == null || plan.Theme == null ||
+                    plan.SourceCellIds.Length != plan.Grid.Length || plan.Theme.Length != plan.Grid.Length)
                     v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Features,"缺少沙盘地理来源网格"));
                 else for(int i=0;i<plan.Theme.Length;i++)
                 {
@@ -379,8 +564,232 @@ namespace Snowrail.Exploration
                             break;
                         }
                     }
+
+                    ValidateLinkLandmarks(plan, rules, a, b, v);
+                    ValidateLinkTerrain(plan, rules, a, b, v);
+                    ValidateLinkVisualFeatures(plan, rules, a, b, v);
+
+                    // The same corridor must stay clear of every generated prop.
+                    if (plan.Props == null)
+                    {
+                        v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "缺少路径道具数据"));
+                        continue;
+                    }
+                    for (int propIndex = 0; propIndex < plan.Props.Count; propIndex++)
+                    {
+                        ExpeditionPropSpec prop = plan.Props[propIndex];
+                        float footprint = ExpeditionPropField.FootprintHalfWidth(prop.Kind, prop.Height);
+                        float distance = DistanceToSegment(prop.X, prop.Z, ax, az, bx, bz);
+                        if (distance < ExpeditionPropField.CorridorClearance(rules, footprint))
+                        {
+                            v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                                plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的路径被 " + prop.Kind + " 阻挡"));
+                            break;
+                        }
+                    }
                 }
             }
+        }
+
+        private static void ValidateLinkLandmarks(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
+                                                  int a, int b, List<ExpeditionRuleViolation> violations)
+        {
+            if (plan.Landmarks == null || plan.Landmarks.Count == 0) return;
+            float ax = plan.Nodes[a].X, az = plan.Nodes[a].Z;
+            float bx = plan.Nodes[b].X, bz = plan.Nodes[b].Z;
+            float dx = bx - ax, dz = bz - az;
+            float length = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (length <= 0.001f) return;
+            float trim = Math.Min(rules.Link.EndTrim, length * 0.4f);
+            float ux = dx / length, uz = dz / length;
+            float startX = ax + ux * trim, startZ = az + uz * trim;
+            float endX = bx - ux * trim, endZ = bz - uz * trim;
+
+            for (int i = 0; i < plan.Landmarks.Count; i++)
+            {
+                ExpeditionLandmarkSpec landmark = plan.Landmarks[i];
+                if (landmark.NodeId == plan.Nodes[a].Id || landmark.NodeId == plan.Nodes[b].Id)
+                    continue;
+                float gap = ExpeditionLandmarks.PropRectGap + rules.Link.HalfWidth;
+                bool hitsPoi = SegmentIntersectsRect(startX, startZ, endX, endZ,
+                    landmark.PoiCenterX - landmark.PoiHalfWidth - gap,
+                    landmark.PoiCenterX + landmark.PoiHalfWidth + gap,
+                    landmark.PoiBaseZ - gap, landmark.PoiTopZ + gap);
+                bool hitsLabel = SegmentIntersectsRect(startX, startZ, endX, endZ,
+                    landmark.LabelCenterX - landmark.LabelHalfWidth - gap,
+                    landmark.LabelCenterX + landmark.LabelHalfWidth + gap,
+                    landmark.LabelCenterZ - landmark.LabelHalfHeight - gap,
+                    landmark.LabelCenterZ + landmark.LabelHalfHeight + gap);
+                if (!hitsPoi && !hitsLabel) continue;
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                    plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的路径穿过节点 " + landmark.NodeId + " 的事件地标"));
+                return;
+            }
+        }
+
+        private static void ValidateLinkVisualFeatures(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
+                                                       int a, int b, List<ExpeditionRuleViolation> violations)
+        {
+            if (plan.ContextDriven || plan.Feature == null || plan.Features == null || plan.Drifts == null) return;
+            float ax = plan.Nodes[a].X, az = plan.Nodes[a].Z;
+            float bx = plan.Nodes[b].X, bz = plan.Nodes[b].Z;
+            float gap = rules.Link.HalfWidth;
+            float dx = bx - ax, dz = bz - az;
+            float length = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (length <= 0.001f) return;
+            float trim = Math.Min(rules.Link.EndTrim, length * 0.4f);
+            float ux = dx / length, uz = dz / length;
+            ax += ux * trim; az += uz * trim;
+            bx -= ux * trim; bz -= uz * trim;
+
+            for (int i = 0; i < plan.Features.Count; i++)
+            {
+                ExpeditionFeatureSpec feature = plan.Features[i];
+                ExpeditionArtInfo art = feature.Kind == ExpeditionFeatureKind.Mountain
+                    ? ExpeditionArtMetrics.Mountain(feature.SpriteIndex)
+                    : ExpeditionArtMetrics.Lake();
+                float halfWidth = art.FootprintHalfWidth(feature.QuadHeight);
+                float inkHeight = art.InkWorldHeight(feature.QuadHeight);
+                if (!SegmentIntersectsRect(ax, az, bx, bz,
+                        feature.BaseX - halfWidth - gap, feature.BaseX + halfWidth + gap,
+                        feature.BaseZ - gap, feature.BaseZ + inkHeight + gap)) continue;
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                    plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的路径穿过山/湖视觉范围"));
+                return;
+            }
+
+            for (int i = 0; i < plan.Drifts.Count; i++)
+            {
+                ExpeditionDriftSpec drift = plan.Drifts[i];
+                ExpeditionArtInfo art = ExpeditionArtMetrics.Drift(drift.SpriteIndex);
+                float halfWidth = drift.QuadHeight * art.CanvasAspect * 0.5f;
+                if (!SegmentIntersectsRect(ax, az, bx, bz,
+                        drift.BaseX - halfWidth - gap, drift.BaseX + halfWidth + gap,
+                        drift.BaseZ - gap, drift.BaseZ + drift.QuadHeight + gap)) continue;
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                    plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的路径穿过雪堆视觉范围"));
+                return;
+            }
+        }
+
+        private static bool SegmentIntersectsRect(float ax, float az, float bx, float bz,
+                                                  float minX, float maxX, float minZ, float maxZ)
+        {
+            float tMin = 0f, tMax = 1f;
+            float dx = bx - ax, dz = bz - az;
+            if (!Clip(-dx, ax - minX, ref tMin, ref tMax) ||
+                !Clip(dx, maxX - ax, ref tMin, ref tMax) ||
+                !Clip(-dz, az - minZ, ref tMin, ref tMax) ||
+                !Clip(dz, maxZ - az, ref tMin, ref tMax)) return false;
+            return tMin <= tMax;
+        }
+
+        private static bool Clip(float p, float q, ref float tMin, ref float tMax)
+        {
+            if (Math.Abs(p) < 0.000001f) return q >= 0f;
+            float t = q / p;
+            if (p < 0f)
+            {
+                if (t > tMax) return false;
+                if (t > tMin) tMin = t;
+            }
+            else
+            {
+                if (t < tMin) return false;
+                if (t < tMax) tMax = t;
+            }
+            return true;
+        }
+
+        private static void ValidateLinkTerrain(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
+                                                int a, int b, List<ExpeditionRuleViolation> violations)
+        {
+            if (plan.Feature == null) return;
+            if (plan.ContextDriven)
+            {
+                ValidateContextLinkTerrain(plan, rules, a, b, violations);
+                return;
+            }
+            float halfW = plan.MapWidth * 0.5f, halfL = plan.MapLength * 0.5f;
+            float clearance = Math.Max(0f, Math.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth));
+            for (int y = 0; y < plan.GridH; y++)
+            {
+                float z = -halfL + (y + 0.5f) / plan.GridH * plan.MapLength;
+                for (int x = 0; x < plan.GridW; x++)
+                {
+                    int index = y * plan.GridW + x;
+                    if (index >= plan.Feature.Length || plan.Feature[index] == 0) continue;
+                    float wx = -halfW + (x + 0.5f) / plan.GridW * plan.MapWidth;
+                    if (DistanceToSegment(wx, z, plan.Nodes[a].X, plan.Nodes[a].Z,
+                                          plan.Nodes[b].X, plan.Nodes[b].Z) >= clearance) continue;
+                    violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                        plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的路径走廊穿过山/湖地形"));
+                    return;
+                }
+            }
+        }
+
+        private static void ValidateContextLinkTerrain(ExpeditionMapPlan plan, ExpeditionTerrainRules rules,
+                                                        int a, int b, List<ExpeditionRuleViolation> violations)
+        {
+            if (plan.Theme == null || plan.Theme.Length != plan.Grid.Length ||
+                plan.Feature == null || plan.Feature.Length < plan.Grid.Length)
+            {
+                violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                    "沙盘路径缺少可验证的地形事实"));
+                return;
+            }
+
+            float ax = plan.Nodes[a].X, az = plan.Nodes[a].Z;
+            float bx = plan.Nodes[b].X, bz = plan.Nodes[b].Z;
+            float dx = bx - ax, dz = bz - az;
+            float length = (float)Math.Sqrt(dx * dx + dz * dz);
+            float clearance = Math.Max(0f, Math.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth));
+            float cellStep = Math.Min(plan.MapWidth / plan.GridW, plan.MapLength / plan.GridH);
+            float sampleStep = Math.Max(0.01f, cellStep * 0.5f);
+            int alongCount = Math.Max(1, (int)Math.Ceiling(length / sampleStep));
+            int acrossCount = clearance <= 0.001f
+                ? 0
+                : Math.Max(2, (int)Math.Ceiling(clearance * 2f / sampleStep));
+            if ((acrossCount & 1) == 0) acrossCount++;
+            float normalX = length > 0.001f ? -dz / length : 0f;
+            float normalZ = length > 0.001f ? dx / length : 0f;
+
+            for (int i = 0; i <= alongCount; i++)
+            {
+                float t = i / (float)alongCount;
+                float centerX = ax + dx * t;
+                float centerZ = az + dz * t;
+                for (int j = 0; j <= acrossCount; j++)
+                {
+                    float lateral = acrossCount == 0
+                        ? 0f
+                        : -clearance + 2f * clearance * j / acrossCount;
+                    float x = centerX + normalX * lateral;
+                    float z = centerZ + normalZ * lateral;
+                    if (ContextTerrainBlocksPath(plan, x, z))
+                    {
+                        violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                            plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的沙盘路径穿过水域、未知区域或阻挡地形"));
+                        return;
+                    }
+                }
+            }
+        }
+
+        private static bool ContextTerrainBlocksPath(ExpeditionMapPlan plan, float x, float z)
+        {
+            float halfW = plan.MapWidth * 0.5f, halfL = plan.MapLength * 0.5f;
+            if (x < -halfW || x >= halfW || z < -halfL || z >= halfL) return true;
+            int gx = (int)((x + halfW) / plan.MapWidth * plan.GridW);
+            int gy = (int)((z + halfL) / plan.MapLength * plan.GridH);
+            if (gx < 0 || gx >= plan.GridW || gy < 0 || gy >= plan.GridH) return true;
+            int index = gy * plan.GridW + gx;
+            if (index < 0 || index >= plan.Theme.Length || index >= plan.Feature.Length) return true;
+            ExpeditionBiome biome = (ExpeditionBiome)plan.Theme[index];
+            return biome == ExpeditionBiome.Unknown || biome == ExpeditionBiome.Water ||
+                   biome == ExpeditionBiome.GravelSlope || biome == ExpeditionBiome.WindRidge ||
+                   plan.Feature[index] == (byte)ExpeditionFeatureKind.Mountain;
         }
 
         // ------------------------------------------------------------------
@@ -388,6 +797,11 @@ namespace Snowrail.Exploration
                                           List<ExpeditionRuleViolation> v)
         {
             var props = plan.Props;
+            if (props == null)
+            {
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "道具列表为空"));
+                return;
+            }
             var p = rules.Prop;
             int cabin = 0, trees = 0, rocks = 0;
             int startIdx = plan.IndexOfStart();
@@ -454,7 +868,7 @@ namespace Snowrail.Exploration
                         s.Kind + " 压到节点清了"));
                 }
                 // 连线走廊
-                if (!ExpeditionPropField.FreeOfCorridor(plan, s.X, s.Z, clearHalf, rules))
+                if (!ExpeditionPropField.FreeOfCorridor(plan, s.X, s.Z, halfW, rules))
                 {
                     v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
                         s.Kind + " 挡住节点连线"));
@@ -555,7 +969,13 @@ namespace Snowrail.Exploration
         // ==================================================================
         public static float Score(ExpeditionMapPlan plan)
         {
-            if (plan == null || plan.Grid == null || plan.Grid.Length == 0) return 999f;
+            if (plan == null || plan.Grid == null || plan.Grid.Length == 0 ||
+                plan.GridW <= 0 || plan.GridH <= 0 ||
+                (long)plan.GridW * plan.GridH != plan.Grid.Length ||
+                plan.Nodes == null || plan.Props == null || plan.NodeBiomes == null ||
+                plan.NodeBiomes.Length != plan.Nodes.Count ||
+                !FinitePositive(plan.MapWidth) || !FinitePositive(plan.MapLength) ||
+                plan.Rules == null || !HasCompleteRules(plan.Rules)) return 999f;
             var rules = plan.Rules ?? ExpeditionTerrainRules.Default();
             var p = rules.Prop;
 
@@ -599,7 +1019,9 @@ namespace Snowrail.Exploration
         // ==================================================================
         public static void FillStats(ExpeditionMapPlan plan, ExpeditionMapReport report)
         {
-            if (plan == null || report == null) return;
+            if (plan == null || report == null || plan.Grid == null || plan.Grid.Length == 0 ||
+                plan.GridW <= 0 || plan.GridH <= 0 ||
+                (long)plan.GridW * plan.GridH != plan.Grid.Length || plan.Props == null) return;
             report.ForestShare = plan.ForestShare();
             report.ForestPatches = Components(plan, 1).Count;
             report.SnowPatches = Components(plan, 0).Count;

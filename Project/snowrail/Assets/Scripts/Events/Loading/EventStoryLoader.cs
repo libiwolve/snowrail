@@ -70,6 +70,7 @@ namespace Snowrail.Events
                 DisplayName = Str(root, "displayName", where, errors),
                 EntryModuleId = Str(root, "entryModuleId", where, errors),
                 RollingWeight = ParseRollingWeight(root, where, errors),
+                Geography = ParseGeography(root, where, errors),
             };
             RejectLegacyFilterFields(root, where, errors);
             result.Vars = ParseVarSet(root, where, errors);
@@ -365,6 +366,33 @@ namespace Snowrail.Events
             weight.ExplicitKeyCount = explicitKeys;
 
             return weight;
+        }
+
+        private static EventGeographyConstraint ParseGeography(JObject root, string where, List<string> errors)
+        {
+            if (root["geography"] == null) return null;
+            if (!(root["geography"] is JObject value))
+            {
+                errors.Add($"{where}.geography：应该是一个对象。");
+                return null;
+            }
+
+            string at = where + ".geography";
+            var constraint = new EventGeographyConstraint
+            {
+                MapType = Str(value, "mapType", at, errors),
+                AllowedBiomes = ParseStringArray(value, "allowedBiomes", at, errors),
+                AllowedLandmarkKinds = ParseStringArray(value, "allowedLandmarkKinds", at, errors),
+                RequiredPropKinds = ParseStringArray(value, "requiredPropKinds", at, errors),
+                RequiredFeature = Str(value, "requiredFeature", at, errors),
+                RequiredPropRadius = FloatOpt(value, "requiredPropRadius", at, errors) ?? 2.5f,
+                RequiresContext = BoolOpt(value, "requiresContext", at, errors) ?? false,
+            };
+            if (string.IsNullOrWhiteSpace(constraint.MapType))
+                errors.Add($"{at}.mapType：必须指定地图类型。");
+            if (constraint.RequiredPropRadius < 0f)
+                errors.Add($"{at}.requiredPropRadius：不能小于 0。");
+            return constraint;
         }
 
         /// <summary>

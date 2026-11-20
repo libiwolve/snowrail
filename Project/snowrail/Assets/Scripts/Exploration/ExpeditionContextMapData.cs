@@ -23,6 +23,7 @@ namespace Snowrail.Exploration
             var cells = new MapCellDto[cols * rows];
             var rawHeights = new float[cells.Length];
             var biomeIndices = new int[cells.Length];
+            var biomeEnums = new ExpeditionBiome[cells.Length];
             float minH = float.MaxValue, maxH = float.MinValue;
 
             for (int row = 0; row < rows; row++)
@@ -65,6 +66,7 @@ namespace Snowrail.Exploration
                         wd = cell != null && cell.HasWater ? 0 : 3,
                     };
                     biomeIndices[i] = BiomeIndexOf(art, biome);
+                    biomeEnums[i] = biome;
                 }
             }
 
@@ -72,7 +74,9 @@ namespace Snowrail.Exploration
             float span = Mathf.Max(0.001f, maxH - minH);
             for (int i = 0; i < cells.Length; i++)
             {
-                cells[i].h = (rawHeights[i] - minH) / span * Mathf.Max(0.1f, art.maxRelief);
+                float baseH = (rawHeights[i] - minH) / span * Mathf.Max(0.1f, art.maxRelief);
+                cells[i].h = Mathf.Clamp(baseH + BiomeDetail(biomeEnums[i], cells[i].x, cells[i].z),
+                                         0f, Mathf.Max(0.1f, art.maxRelief) * 1.25f);
             }
 
             AssignNeighbours(cells, cols, rows, cellW, rowStep);
@@ -92,6 +96,28 @@ namespace Snowrail.Exploration
             for (int i = 0; i < data.Cells.Length && i < biomeIndices.Length; i++)
                 data.Cells[i].Biome = biomeIndices[i];
             return data;
+        }
+
+        /// <summary>按群落在事实高度上叠一层细节起伏（泥炭丘/碎石/风脊/冰面），幅度控制在 ±0.2。</summary>
+        static float BiomeDetail(ExpeditionBiome biome, float x, float z)
+        {
+            float n = Mathf.PerlinNoise(x * 0.75f + 13.1f, z * 0.75f + 7.7f) - 0.5f;
+            switch (biome)
+            {
+                case ExpeditionBiome.PeatBog: return n * 0.36f;
+                case ExpeditionBiome.GravelSlope: return n * 0.30f;
+                case ExpeditionBiome.WindRidge:
+                    float ridge = Mathf.Abs(Mathf.Sin(z * 2.2f + n * 2f));
+                    return (ridge - 0.5f) * 0.26f + n * 0.10f;
+                case ExpeditionBiome.Glacier: return n * 0.10f;
+                case ExpeditionBiome.Tundra: return n * 0.18f;
+                case ExpeditionBiome.Geothermal: return n * 0.22f;
+                case ExpeditionBiome.PineForest:
+                case ExpeditionBiome.LarchForest:
+                case ExpeditionBiome.BirchForest:
+                case ExpeditionBiome.BroadleafForest: return n * 0.12f;
+                default: return n * 0.10f;
+            }
         }
 
         static float ForestWeightOf(ExpeditionMapPlan plan, float px, float pz)
@@ -137,7 +163,14 @@ namespace Snowrail.Exploration
             {
                 if (rules[i] != null && rules[i].name == want) return i;
             }
-            return 0;
+
+            // 雪原/水面/聚落没有对应群落：落到「冻土苔原」，绝不回退到下标 0（那是地热温泉，
+            // 会把这些格子染成青绿色的温泉地，并在上面摆硫华泉眼 —— 之前全图串味的元凶）。
+            for (int i = 0; i < rules.Length; i++)
+            {
+                if (rules[i] != null && rules[i].name == "冻土苔原") return i;
+            }
+            return -1;
         }
 
         static void AssignNeighbours(MapCellDto[] cells, int cols, int rows, float cellW, float rowStep)
