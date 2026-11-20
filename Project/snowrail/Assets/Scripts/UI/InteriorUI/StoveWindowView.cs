@@ -102,7 +102,7 @@ namespace Snowrail.UI
 
             _flameText = NewText(root, "Flame", "火", 80, Color.gray, TextAnchor.MiddleCenter);
             SetRect(_flameText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 120f), new Vector2(140f, 120f));
+                new Vector2(0f, 120f), new Vector2(140f, 140f));
 
             _slotRoot = NewRect("FuelSlot", root);
             SetRect(_slotRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
