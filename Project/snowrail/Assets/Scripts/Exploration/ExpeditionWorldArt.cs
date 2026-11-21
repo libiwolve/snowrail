@@ -37,5 +37,7 @@ namespace Snowrail.Exploration
         public bool tree = true;
         public bool stone = true;
         public bool steam = true;
+        [Tooltip("按群落地被：苔藓/芦苇/冰棱/碎石/草簇/硫华等程序化低模")]
+        public bool biomeCover = true;
     }
 }

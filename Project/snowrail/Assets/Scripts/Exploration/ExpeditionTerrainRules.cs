@@ -176,8 +176,8 @@ namespace Snowrail.Exploration
 
         /// <summary>树与树的最小间距；树根距林地边界的最小距离（不骑边界）。</summary>
         public float TreeSpacing = 0.06f;   // 允许树冠重叠，堆成林块
-        /// <summary>树对节点/连线的清空半径折算：树冠可以遮住路径，树根不会。</summary>
-        public float TreeClearanceScale = 0.45f;
+        /// <summary>树对节点/连线的清空半径折算；完整树冠占位不能进入可通行路径。</summary>
+        public float TreeClearanceScale = 1f;
         public float ForestEdgeMargin = 0.12f;
 
         /// <summary>岩石密度与尺寸。</summary>

@@ -3,7 +3,7 @@
 //  归属：Scripts/Exploration/
 //
 //  为什么单独一层：
-//    POI 插图（营地/木塔/废墟/教堂/补给站/灯塔）不只是装饰，它决定这个节点「像什么」。
+//    POI 插图（含温泉营地）不只是装饰，它决定这个节点「像什么」。
 //    2026-10-26 之前是按序号轮换，结果出现「两座教堂挨着」「营地长在密林里」。
 //    现在改成**地形决定语义**：雪原节点给营地/补给站，林地节点给教堂/废墟，
 //    木塔两边都可能出现（高处的瞭望塔），起点固定营地、终点固定灯塔。
@@ -26,6 +26,12 @@ namespace Snowrail.Exploration
         public const int Chapel = 3;   // 雪顶教堂：林地
         public const int Depot = 4;    // 油罐补给站：雪原上的补给点
         public const int Beacon = 5;   // 灯塔：终点
+        public const int HotSpringCamp = 6; // 温泉池与旧营地：仅实际地热格
+        public const int AbandonedRailcar = 7; // 废弃车厢：对应列车残骸事件
+        public const int AvalancheDeposit = 8;
+        public const int IceCave = 9;
+        public const int BunkerEntrance = 10;
+        public const int LegacyCount = 6;
 
         public static string NameOf(int kind)
         {
@@ -36,8 +42,26 @@ namespace Snowrail.Exploration
                 case Ruins: return "Ruins";
                 case Chapel: return "Chapel";
                 case Depot: return "Depot";
-                default: return "Beacon";
+                case Beacon: return "Beacon";
+                case HotSpringCamp: return "HotSpringCamp";
+                case AbandonedRailcar: return "AbandonedRailcar";
+                case AvalancheDeposit: return "AvalancheDeposit";
+                case IceCave: return "IceCave";
+                case BunkerEntrance: return "BunkerEntrance";
+                default: return string.Empty;
             }
+        }
+
+        public static bool TryKindOf(string name, out int kind)
+        {
+            for (int candidate = Camp; candidate <= BunkerEntrance; candidate++)
+            {
+                if (!string.Equals(NameOf(candidate), name, System.StringComparison.OrdinalIgnoreCase)) continue;
+                kind = candidate;
+                return true;
+            }
+            kind = -1;
+            return false;
         }
     }
 
@@ -55,7 +79,7 @@ namespace Snowrail.Exploration
 
         /// <summary>
         /// 有沙盘上下文时，地标语义先看事实：聚落旁=礼拜堂/补给站，遗迹/工业=废墟，水边=补给，
-        /// 地热=营地/木塔，冰川/雪脊=木塔；没有事实才退回「雪原/林地」两池。
+        /// 地热=温泉营地/营地/木塔，冰川/雪脊=木塔；没有事实才退回「雪原/林地」两池。
         /// </summary>
         public static byte[] Assign(IList<ExpeditionNodeSpec> nodes, ExpeditionBiome[] biomes, int seed,
                                     PcgExplorationContext context)
@@ -95,7 +119,8 @@ namespace Snowrail.Exploration
         private static readonly int[] RuinsPool = { ExpeditionPoiKinds.Ruins, ExpeditionPoiKinds.Tower, ExpeditionPoiKinds.Camp };
         private static readonly int[] WaterPool = { ExpeditionPoiKinds.Depot, ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Tower };
         private static readonly int[] HighPool = { ExpeditionPoiKinds.Tower, ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Ruins };
-        private static readonly int[] GeothermalPool = { ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Tower, ExpeditionPoiKinds.Chapel };
+        private static readonly int[] GeothermalPool =
+            { ExpeditionPoiKinds.HotSpringCamp, ExpeditionPoiKinds.Camp, ExpeditionPoiKinds.Tower };
 
         private static int[] PoolFor(PcgExplorationContext context, ExpeditionNodeSpec node, bool forest)
         {
@@ -104,11 +129,11 @@ namespace Snowrail.Exploration
                 string terrain = cell.Terrain ?? string.Empty;
                 if (terrain == "Ruins" || terrain == "IndustrialSite") return RuinsPool;
                 if (terrain == "Station") return SettlementPool;
-                if (!string.IsNullOrEmpty(cell.PlaceId)) return SettlementPool;
                 if (cell.HasWater || cell.IsLake || cell.IsRiver) return WaterPool;
 
                 var sandboxBiome = ExpeditionBiomeCatalog.FromSandboxCell(cell);
                 if (sandboxBiome == ExpeditionBiome.Geothermal) return GeothermalPool;
+                if (!string.IsNullOrEmpty(cell.PlaceId)) return SettlementPool;
                 if (sandboxBiome == ExpeditionBiome.Glacier || sandboxBiome == ExpeditionBiome.WindRidge
                     || sandboxBiome == ExpeditionBiome.GravelSlope) return HighPool;
             }

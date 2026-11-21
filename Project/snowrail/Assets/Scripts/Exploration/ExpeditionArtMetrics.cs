@@ -77,7 +77,7 @@ namespace Snowrail.Exploration
     /// <summary>当前 Terrain_D 套图的墨迹尺寸表。</summary>
     public static class ExpeditionArtMetrics
     {
-        public const int PoiCount = 6;      // Camp / Tower / Ruins / Chapel / Depot / Beacon
+        public const int PoiCount = 11;     // Camp / Tower / Ruins / Chapel / Depot / Beacon / event-specific landmarks
         public const int MountainCount = 3; // A / B / C
         public const int DriftCount = 3;    // A / B / C
 
@@ -147,6 +147,17 @@ namespace Snowrail.Exploration
                     return new ExpeditionArtInfo(1.0000f, 0.8184f, 0.9336f, 0.0312f, 0.0107f, 0.3984f);
                 case ExpeditionPoiKinds.Depot:     // 油罐补给站
                     return new ExpeditionArtInfo(1.0000f, 0.8926f, 0.6133f, 0.1914f, 0.0010f, 0.3594f);
+                case ExpeditionPoiKinds.HotSpringCamp:
+                    return new ExpeditionArtInfo(1.2000f, 1.1000f, 0.8200f, 0.0200f, 0.0000f, 0.3000f);
+                case ExpeditionPoiKinds.AbandonedRailcar:
+                    return new ExpeditionArtInfo(0.3084f / 1.4f, 0.3084f / 1.4f,
+                        1.1558f / 1.4f, 0f, 0f, 0.58f);
+                case ExpeditionPoiKinds.AvalancheDeposit:
+                    return new ExpeditionArtInfo(1f, 0.843f, 0.686f, 0f, 0f, 0.3f);
+                case ExpeditionPoiKinds.IceCave:
+                    return new ExpeditionArtInfo(1f, 0.93f, 0.629f, 0f, 0f, 0.3f);
+                case ExpeditionPoiKinds.BunkerEntrance:
+                    return new ExpeditionArtInfo(1f, 0.964f, 0.7f, 0f, 0f, 0.3f);
                 default:                            // Beacon 灯塔（瘦高）
                     return new ExpeditionArtInfo(1.0000f, 0.3711f, 0.9609f, 0.0195f, 0.0000f, 0.1172f);
             }
