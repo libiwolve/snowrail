@@ -268,6 +268,30 @@ namespace Snowrail.Interaction
             if (logInteractions)
                 Debug.Log("[互動] 「" + ID + "」播 Timeline「" + _director.playableAsset.name
                     + "」（" + _director.playableAsset.duration.ToString("0.##") + "s）");
+
+            DumpBindingsOnce();
+        }
+
+        /// <summary>
+        /// 印出這條 director 的「每條軌 → 綁到哪個物件」。
+        /// Timeline 綁錯時**不會報錯**，只會安靜地不動或動錯東西，所以必須自己印。
+        /// </summary>
+        private void DumpBindingsOnce()
+        {
+            if (_director == null || _director.playableAsset == null) return;
+
+            var sb = new System.Text.StringBuilder();
+            sb.Append("[互動][綁定] ").Append(_director.playableAsset.name).Append("：\n");
+            foreach (PlayableBinding output in _director.playableAsset.outputs)
+            {
+                UnityEngine.Object bound = _director.GetGenericBinding(output.sourceObject);
+                sb.Append("  · ").Append(output.streamName)
+                  .Append(" → ").Append(bound != null ? bound.name : "（未綁定）")
+                  .Append('\n');
+            }
+            sb.Append("  cameraRig = ").Append(_cameraRig != null ? _cameraRig.name : "（未設定）")
+              .Append("，cameraAnchor = ").Append(_cameraAnchor != null ? _cameraAnchor.name : "（未設定）");
+            Debug.Log(sb.ToString());
         }
 
         /// <summary>中斷演出並放開玩家（除錯／劇情搶斷用）。</summary>
