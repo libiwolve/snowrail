@@ -228,7 +228,9 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 互動偵測器已掛在玩家身上（射線 3 公尺、按 E）。");
             if (playerController != null)
             {
-                playerController.holdRightMouseToLook = true;
+                // ★ 不要用「按住右鍵才轉視角」：那是同學在別的場景用的模式。
+                //   沙盤要的是我們原本的手感：進車內就吃掉游標、直接轉視角，按 ESC 才放開。
+                playerController.holdRightMouseToLook = false;
                 playerController.useGravity = true;      // 我們的 prefab 自帶碰撞體，可以踩
                 playerController.clampToStart = false;   // 不用半徑限制：靠車廂自己的牆
             }
@@ -620,6 +622,13 @@ namespace Snowrail.Player
             if (!view.EventTableOpen && Input.GetKeyDown(toggleViewKey)) entry.TogglePrimaryView();
             bool active = entry.CabinPrimary && !view.EventTableOpen;
             if (active != controlsActive) ApplyInput(active);
+
+            // 沙盤地圖模式：每一幀保證游標是放開的（別的腳本可能又把游標鎖回去）
+            if (!active && Cursor.lockState != CursorLockMode.None)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         public void SetFirstPerson(bool on) { if (entry) entry.SetCabinPrimary(on); }
@@ -637,8 +646,19 @@ namespace Snowrail.Player
             controlsActive = active;
             if (playerController) playerController.SetInputEnabled(active);
             if (interactor) interactor.inputEnabled = active;
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+
+            // ★ 車內（第一人稱）：把游標吃進去，直接轉視角；按 ESC 才放開。
+            //   沙盤地圖／事件表：放開游標，讓 UI 點得到。
+            if (active)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            else
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         void OnDestroy() { if (entry) entry.CabinFocusChanged -= OnCabinFocus; }

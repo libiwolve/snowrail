@@ -226,13 +226,21 @@ namespace Snowrail.Player
             else if (lockCursorOnStart && inputEnabled)
             {
                 if (Input.GetKeyDown(releaseCursorKey) && cursorLocked) SetCursorLocked(false);
-                else if (!cursorLocked && Input.GetMouseButtonDown(0)) SetCursorLocked(true);
+                else if (!cursorLocked && Input.GetMouseButtonDown(0) && !PointerOverUI()) SetCursorLocked(true);
             }
 
             bool canLook = inputEnabled && (holdRightMouseToLook ? cursorLocked : (!lockCursorOnStart || cursorLocked));
             if (canLook) Look(dt);
 
             Move(dt);
+        }
+
+
+        /// <summary>滑鼠是否停在 UI 上（是的話不要用點擊去鎖游標，否則車廂裡的按鈕點不到）。</summary>
+        static bool PointerOverUI()
+        {
+            UnityEngine.EventSystems.EventSystem es = UnityEngine.EventSystems.EventSystem.current;
+            return es != null && es.IsPointerOverGameObject();
         }
 
         void Look(float dt)
