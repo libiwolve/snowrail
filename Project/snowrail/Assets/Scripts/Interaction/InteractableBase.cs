@@ -59,7 +59,7 @@ namespace Snowrail.Interaction
             return null;
         }
 
-        public bool IsNotShowOutline()
+        public virtual bool IsNotShowOutline()
         {
             return notShowOutline;
         }

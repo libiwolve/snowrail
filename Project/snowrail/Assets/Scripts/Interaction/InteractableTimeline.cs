@@ -190,6 +190,16 @@ namespace Snowrail.Interaction
         // ---------------------------------------------------------------------
         //  互動介面
         // ---------------------------------------------------------------------
+        /// <summary>
+        /// 沒有 director（例如五節車共用 prefab，只有 Car_0 放了演出）時**不顯示提示**，
+        /// 避免其他車的門出現「按 E 開門」卻什麼都不會發生。
+        /// </summary>
+        public override bool IsNotShowOutline()
+        {
+            if (notShowOutline) return true;
+            return _director == null;
+        }
+
         public override string IsHasCondition()
         {
             if (_director == null) return "沒有接 Timeline";
