@@ -244,10 +244,8 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 跟隨平台 = " + (spawnCar != null ? spawnCar.name : cars[index].name)
                 + "（生成點的父車廂）");
 
-            entry.CabinFocusChanged += OnCabinFocus;
             Invoke(nameof(DumpUiOnce), 1.5f);
-            SetFirstPerson(startInFirstPerson);
-            OnCabinFocus(entry.CabinPrimary);
+            ApplyView(startInFirstPerson);
 
             StartCoroutine(Diagnose(spawnCar != null ? spawnCar : cars[index], player.transform));
         }
@@ -533,10 +531,43 @@ namespace Snowrail.Player
 
             playerCamera = cam;
 
-            entry.SetWindowCamera(cam, true);
+            SetupFullScreenCameras(cam);
             SandboxTrainWeather.Bind(cam, cars, gangways != null ? gangways.links : null);
 
             return cam;
+        }
+
+        /// <summary>
+        /// ★ 不再使用同學的「右下小窗」：回到我們原本的兩個全屏視角
+        ///   （車內＝我們的相機全屏；沙盤地圖＝mapCamera 全屏）。
+        ///   這裡把 ① 小窗換手機制停掉（SandboxSceneEntry）
+        ///   ② 小窗相機（windowCamera）關掉　③ mapCamera 恢復全屏。
+        /// </summary>
+        void SetupFullScreenCameras(Camera cam)
+        {
+            if (entry != null)
+            {
+                entry.enabled = false;
+                Debug.Log("[橋接] 已停用 SandboxSceneEntry（不再使用右下小窗）。");
+            }
+
+            if (view != null)
+            {
+                view.drivePlaceholderWindow = false;
+                if (view.mapCamera != null)
+                {
+                    view.mapCamera.rect = new Rect(0f, 0f, 1f, 1f);
+                    view.mapCamera.depth = 0f;
+                }
+                if (view.windowCamera != null && view.windowCamera != cam)
+                {
+                    view.windowCamera.rect = new Rect(0f, 0f, 1f, 1f);
+                    view.windowCamera.enabled = false;
+                }
+            }
+
+            cam.rect = new Rect(0f, 0f, 1f, 1f);
+            cam.depth = 2f;
         }
 
 
@@ -618,28 +649,52 @@ namespace Snowrail.Player
         void Update()
         {
             WatchConvoy();
-            if (!entry || !playerController) return;
-            if (!view.EventTableOpen && Input.GetKeyDown(toggleViewKey)) entry.TogglePrimaryView();
-            bool active = entry.CabinPrimary && !view.EventTableOpen;
+            if (!playerController) return;
+            if (Input.GetKeyDown(toggleViewKey)) ApplyView(!firstPerson);
+
+            bool active = firstPerson && (view == null || !view.EventTableOpen);
             if (active != controlsActive) ApplyInput(active);
 
             // 沙盤地圖模式：每一幀保證游標是放開的（別的腳本可能又把游標鎖回去）
-            if (!active && Cursor.lockState != CursorLockMode.None)
+            if (!firstPerson && Cursor.lockState != CursorLockMode.None)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
         }
 
-        public void SetFirstPerson(bool on) { if (entry) entry.SetCabinPrimary(on); }
-
-        void OnCabinFocus(bool on)
+        /// <summary>
+        /// 兩個全屏視角（回到我們原本的做法，沒有右下小窗）：
+        ///   cabin=true  → 車內第一人稱：我們的相機全屏、吃掉游標
+        ///   cabin=false → 沙盤地圖：mapCamera 全屏、放開游標、地圖 UI 可點
+        /// Tab 切換。
+        /// </summary>
+        public void ApplyView(bool cabin)
         {
-            firstPerson = on;
-            if (switcher != null && switcher.CurrentMode != CameraModeSwitcher.Mode.Character)
+            firstPerson = cabin;
+
+            if (playerCamera != null) playerCamera.enabled = cabin;
+
+            if (view != null)
+            {
+                view.enabled = !cabin;                                    // 地圖的輸入與 IMGUI UI 一起關/開
+                if (view.mapCamera != null) view.mapCamera.enabled = !cabin;
+                if (view.windowCamera != null && view.windowCamera != playerCamera)
+                    view.windowCamera.enabled = false;                     // 小窗相機永久關掉
+            }
+
+            if (cabin && switcher != null && switcher.CurrentMode != CameraModeSwitcher.Mode.Character)
                 switcher.Switch(CameraModeSwitcher.Mode.Character);
-            ApplyInput(on && !view.EventTableOpen);
+
+            ApplyUiForMode(cabin);
+            ApplyInput(cabin);
         }
+
+        /// <summary>（保留給外部呼叫）切到車內／沙盤。</summary>
+        public void SetFirstPerson(bool on) { ApplyView(on); }
+
+        /// <summary>舊的焦點事件（SandboxSceneEntry 已停用，這裡只做相容）。</summary>
+        void OnCabinFocus(bool on) { ApplyView(on); }
 
         /// <summary>
         /// 車內／沙盤兩套 UI 的顯示切換。
@@ -678,7 +733,9 @@ namespace Snowrail.Player
             if (entry == null) return;
             if (entry.startButton != null && startButtonWasActive) entry.startButton.gameObject.SetActive(true);
             if (entry.stopButton != null && stopButtonWasActive) entry.stopButton.gameObject.SetActive(true);
-            // 下車按鈕交給 SandboxSceneEntry.Update 每幀自己判斷（IsStationary）
+            // entry 已停用，所以「下車」按鈕的判斷改由我們接手（原本是 SandboxSceneEntry.Update 每幀做）
+            if (entry.disembarkButton != null)
+                entry.disembarkButton.SetActive(journey != null && journey.IsStationary);
         }
 
         void ApplyUiForMode(bool cabin)
