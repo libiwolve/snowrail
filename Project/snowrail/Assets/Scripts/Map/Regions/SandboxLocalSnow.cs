@@ -13,7 +13,9 @@ namespace Snowrail.Map.Regions {
   readonly SandboxChartProfile chart;
   readonly SandboxAtmosphereProfile profile;readonly Volume map,window,mapWind,windowWind,mapForeground;
   Vector3 train,travelVelocity;WeatherType weather;Color snowColor;bool ready;SandboxCabinView cabin;
+  SandboxWindowEnvironment environment;readonly Matrix4x4[] snowSpaces=new Matrix4x4[SandboxWindowEnvironment.MaxSnowSpaces];int snowSpaceCount;
   float lastMapRender=float.NegativeInfinity,lastWindowRender=float.NegativeInfinity;
+  Vector3 windowSize;double windowBoundsTime=-1;
   public SandboxLocalSnow(Transform parent,SandboxAtmosphereProfile profile,Camera mapCamera,Camera windowCamera,RegionAtlasWorld world){
    this.profile=profile;this.mapCamera=mapCamera;this.windowCamera=windowCamera;this.world=world;
    chart=Resources.Load<SandboxChartProfile>(SandboxChartProfile.ResourcePath);maps[mapCamera]=this;
@@ -45,25 +47,56 @@ namespace Snowrail.Map.Regions {
    }
   }
   static bool Idle(Camera camera,float lastRender)=>(!camera||!camera.isActiveAndEnabled)&&Time.unscaledTime-lastRender>.5f;
-  public void SetWindowCamera(Camera camera){if(windowCamera==camera)return;window.Suspend();windowWind?.Suspend();windowCamera=camera;}
+  public void SetWindowCamera(Camera camera){if(windowCamera==camera)return;window.Suspend();windowWind?.Suspend();windowCamera=camera;windowBoundsTime=-1;}
   public void SetCabin(SandboxCabinView value){cabin=value;}
+  public void SetWindowEnvironment(SandboxWindowEnvironment value){environment=value;}
+  void UpdateSnowSpaces(){
+   snowSpaceCount=0;
+   if(environment){if(environment.isActiveAndEnabled)snowSpaceCount=environment.WriteSnowSpaces(snowSpaces);}
+   else if(cabin&&cabin.Cabin){snowSpaces[0]=SandboxWindowEnvironment.ToUnitBox(cabin.Cabin,cabin.profile.dryCenter,cabin.profile.dryHalfSize);snowSpaceCount=1;}
+  }
   void Begin(ScriptableRenderContext context,Camera camera)=>Prepare(camera);
   void Prepare(Camera camera){
    using var sample=prepareMarker.Auto();
    if(!ready)return;
+   if(camera!=mapCamera&&camera!=windowCamera)return;
+   UpdateSnowSpaces();
    if(camera==mapCamera){
     lastMapRender=Time.unscaledTime;
     if((camera.cullingMask&~(1<<30))==0){map.Suspend();mapWind?.Suspend();mapForeground.Suspend();return;}
     var bounds=MapBounds();bool afterChart=chart&&chart.enabledChart;
-    mapForeground.Update(ForegroundBounds(),weather,snowColor,camera,travelVelocity,cabin,afterChart);
-    map.Update(bounds,weather,snowColor,camera,travelVelocity,cabin,afterChart);
-    mapWind?.Update(bounds,weather,snowColor,camera,travelVelocity,cabin,afterChart);
+    mapForeground.Update(ForegroundBounds(),weather,snowColor,camera,travelVelocity,snowSpaces,snowSpaceCount,afterChart);
+    map.Update(bounds,weather,snowColor,camera,travelVelocity,snowSpaces,snowSpaceCount,afterChart);
+    mapWind?.Update(bounds,weather,snowColor,camera,travelVelocity,snowSpaces,snowSpaceCount,afterChart);
    }else if(camera==windowCamera){
     lastWindowRender=Time.unscaledTime;
-    var bounds=new Bounds(camera.transform.position,new Vector3(profile.snowSpan,profile.windowSnowHeight,profile.snowSpan));
-    window.Update(bounds,weather,snowColor,camera,travelVelocity,cabin);
-    windowWind?.Update(bounds,weather,snowColor,camera,travelVelocity,cabin);
+    var bounds=WindowBounds(camera.transform.position);
+    window.Update(bounds,weather,snowColor,camera,travelVelocity,snowSpaces,snowSpaceCount);
+    windowWind?.Update(bounds,weather,snowColor,camera,travelVelocity,snowSpaces,snowSpaceCount);
    }
+  }
+  Bounds WindowBounds(Vector3 eye){
+   var target=WindowSnowSize(eye,snowSpaces,snowSpaceCount,profile.snowSpan,profile.windowSnowHeight);
+   double now=Time.realtimeSinceStartupAsDouble;
+   // Player motion across a doorway must not resize/reseed the field in one frame.
+   windowSize=windowBoundsTime<0?target:Vector3.Lerp(windowSize,target,1-Mathf.Exp(-(float)(now-windowBoundsTime)/.25f));
+   windowBoundsTime=now;return new Bounds(eye,windowSize);
+  }
+  internal static Vector3 WindowSnowSize(Vector3 eye,Matrix4x4[] spaces,int count,float span,float height){
+   var half=new Vector3(span*.5f,height*.5f,span*.5f);
+   for(int i=0;i<count;i++){
+    var local=spaces[i].MultiplyPoint3x4(eye);
+    if(Mathf.Max(Mathf.Abs(local.x),Mathf.Abs(local.y),Mathf.Abs(local.z))>1)continue;
+    // Only the occupied cabin/gangway: cover its exterior on every side, not the
+    // entire consist. Reuse its existing oriented dry box, including model scale.
+    var toWorld=spaces[i].inverse;
+    for(int corner=0;corner<8;corner++){
+     var offset=toWorld.MultiplyPoint3x4(new Vector3((corner&1)==0?-1:1,(corner&2)==0?-1:1,(corner&4)==0?-1:1))-eye;
+     half.x=Mathf.Max(half.x,Mathf.Abs(offset.x)+span*.5f);
+     half.z=Mathf.Max(half.z,Mathf.Abs(offset.z)+span*.5f);
+    }
+   }
+   return half*2;
   }
   Bounds ForegroundBounds(){
    // A separate shallow world-space volume near the overhead lens, not a screen overlay.
@@ -114,13 +147,12 @@ namespace Snowrail.Map.Regions {
     if(windSnow){renderer.renderMode=ParticleSystemRenderMode.Stretch;renderer.velocityScale=.25f;renderer.lengthScale=1.2f;renderer.maxParticleSize=.12f;}
     material.SetFloat("_SnowNearFade",windSnow?.55f:0);
    }
-   public void Update(Bounds bounds,WeatherType weather,Color tint,Camera camera,Vector3 velocity,SandboxCabinView cabin,bool afterChart=false){
+   public void Update(Bounds bounds,WeatherType weather,Color tint,Camera camera,Vector3 velocity,Matrix4x4[] spaces,int spaceCount,bool afterChart=false){
     bool storm=weather==WeatherType.Blizzard||weather==WeatherType.Snowstorm;float stormScale=weather==WeatherType.Blizzard?profile.blizzardSpeed:weather==WeatherType.Snowstorm?profile.snowstormSpeed:1;float wind=(storm?1.25f:.30f)*stormScale;
     bool reseed=!started||Vector3.Distance(previous.center,bounds.center)>Mathf.Min(bounds.size.x,bounds.size.z)*.3f||bounds.size.sqrMagnitude>previous.size.sqrMagnitude*1.8f;
     snow.transform.position=bounds.center;var shape=snow.shape;shape.scale=bounds.size;
     material.SetFloat("_SnowAfterChart",afterChart?1:0);
-    material.SetFloat("_HasCabin",cabin&&cabin.Cabin?1:0);
-    if(cabin&&cabin.Cabin){material.SetMatrix("_WorldToCabin",cabin.Cabin.worldToLocalMatrix);material.SetVector("_CabinCenter",cabin.profile.dryCenter);material.SetVector("_CabinHalf",cabin.profile.dryHalfSize);}
+    material.SetInt("_SnowDryCount",spaceCount);if(spaceCount>0)material.SetMatrixArray("_SnowDrySpaces",spaces);
     material.SetVector("_SnowPatch",new Vector4(bounds.center.x,bounds.center.z,bounds.extents.x,bounds.extents.z));material.SetFloat("_SnowEdge",camera.orthographic?profile.mapSnowPadding:.3f);
     material.SetVector("_SnowVertical",new Vector4(bounds.min.y,bounds.max.y,camera.orthographic?0:.15f,0));
     var eye=camera.transform.position;material.SetVector("_SnowCamera",new Vector4(eye.x,eye.y,eye.z,1));

@@ -19,11 +19,10 @@ namespace Snowrail.Player
     ///   4. 沙盤原本的佔位車廂關掉（不留兩列車）；
     ///   5. 玩家生在我們某一節車廂裡，用 prefab 自帶的碰撞體走動（我們 prefab 有 125 個 BoxCollider）。
     ///
-    /// 相機兩個視角（Tab 切）：
-    ///   - 車內第一人稱：我們的全屏相機、滑鼠鎖定；
-    ///   - 沙盤地圖：沙盤的 `mapCamera`、滑鼠放開可點 UI。
-    ///   右下角小地圖（車窗視角）永久關閉。
+    /// 点击右下窗口或 Tab 交换主次视图；两台相机持续显示。
+    /// 车内按住右键转头，松开可点击小地图；沙盘拥有窗口布局与天气。
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     public sealed class SandboxTrainBridge : MonoBehaviour
     {
         /// <summary>總開關（程式裡可關）。</summary>
@@ -69,12 +68,14 @@ namespace Snowrail.Player
         public KeyCode toggleViewKey = KeyCode.Tab;
 
         [Tooltip("一進沙盤就從車內第一人稱開始。")]
-        public bool startInFirstPerson = true;
+        public bool startInFirstPerson = false;
 
         [Header("其他")]
         [Tooltip("幾秒內等不到沙盤列車就放棄。")]
         public float waitSeconds = 20f;
 
+        SandboxSceneEntry entry;
+        bool controlsActive;
         RegionAtlasJourney journey;
         RegionAtlasView view;
         Camera playerCamera;
@@ -92,7 +93,7 @@ namespace Snowrail.Player
         Transform spawnPointRef;
         Transform playerRoot;
         CharacterController playerControllerCc;
-        float carSpacing = 3.75f;
+        float carSpacing = 3.75f, bodyLength;
 
         bool firstPerson = true;
 
@@ -153,6 +154,7 @@ namespace Snowrail.Player
         IEnumerator Start()
         {
             ApplyConfig();
+            entry = Object.FindObjectOfType<SandboxSceneEntry>();
             Debug.Log("[橋接] 等沙盤世界與列車生成…");
 
             float deadline = Time.time + waitSeconds;
@@ -197,9 +199,14 @@ namespace Snowrail.Player
             Transform car = cars[index];
             spawnPointRef = spawnPoint;
 
+            // Retire only the old sandbox adapter; retain teammate movement and camera control.
+            var fallback = journey.GetComponentInChildren<SandboxCabinView>();
+            if (fallback) fallback.gameObject.SetActive(false);
             Camera camera = PrepareCamera();
             switcher = CameraModeSwitcher.EnsureInScene();
             switcher.targetCamera = camera;
+            switcher.trainRoot = trainRoot;
+            switcher.convoy = convoy;
             switcher.allowHotkey = false;            // Tab 由橋接管（要一起處理滑鼠）
 
             PlayerSpawner spawner = PlayerSpawner.EnsureInScene();
@@ -221,6 +228,7 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 互動偵測器已掛在玩家身上（射線 3 公尺、按 E）。");
             if (playerController != null)
             {
+                playerController.holdRightMouseToLook = true;
                 playerController.useGravity = true;      // 我們的 prefab 自帶碰撞體，可以踩
                 playerController.clampToStart = false;   // 不用半徑限制：靠車廂自己的牆
             }
@@ -235,7 +243,9 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 跟隨平台 = " + (spawnCar != null ? spawnCar.name : cars[index].name)
                 + "（生成點的父車廂）");
 
+            entry.CabinFocusChanged += OnCabinFocus;
             SetFirstPerson(startInFirstPerson);
+            OnCabinFocus(entry.CabinPrimary);
 
             StartCoroutine(Diagnose(spawnCar != null ? spawnCar : cars[index], player.transform));
         }
@@ -304,6 +314,10 @@ namespace Snowrail.Player
                 Debug.Log("[橋接] 列車 prefab 來自 TrainConsist：" + kit.trainPrefab.name);
 
             GameObject instance = Object.Instantiate(prefab);
+            // The prefab carries its review-scene mover. The sandbox journey is
+            // the sole movement authority; never leave a second Update driving these cars.
+            foreach (var mover in instance.GetComponentsInChildren<TrainConvoy>(true)) mover.enabled = false;
+            foreach (var track in instance.GetComponentsInChildren<TrainRailTrack>(true)) track.enabled = false;
             trainRoot = instance.transform;
             instance.name = "列車（我們的 prefab）";
             if (!Mathf.Approximately(trainScale, 1f))
@@ -336,8 +350,9 @@ namespace Snowrail.Player
                 Debug.LogWarning("[橋接] 量到的車長只有 " + measured.ToString("0.00") + " 公尺（不太對）：改用 3.19 公尺");
                 measured = 3.19f;
             }
-            float gapExtra = kit != null ? kit.carGap : carGapExtra;
-            carSpacing = Mathf.Max(1f, measured * 1.18f + gapExtra);
+            bodyLength = measured;
+            float gapExtra = kit != null ? (kit.carGap > 0 ? kit.carGap : Mathf.Clamp(measured * .18f, .35f, 1.5f)) : measured * .18f + carGapExtra;
+            carSpacing = Mathf.Max(1f, measured + gapExtra);
             Debug.Log(string.Format("[橋接] 車長 {0:0.00} 公尺 → 車距 {1:0.00} 公尺（含額外 {2:0.00}）",
                 measured, carSpacing, gapExtra));
 
@@ -352,11 +367,12 @@ namespace Snowrail.Player
             convoy = journey.Convoy;
             convoy.cars = cars;
             convoy.carSpacing = carSpacing;
-            convoy.bogieHalf = Mathf.Clamp(carSpacing * 0.45f, 0.3f, 3f);
+            convoy.bogieHalf = kit != null && kit.bogieHalfOverride > 0 ? kit.bogieHalfOverride : measured * .48f;
             convoy.startOffset = Mathf.Clamp(
                 carSpacing * (cars.Length - 1) + convoy.bogieHalf + 1f,
                 0f, Mathf.Max(0f, convoy.track.Length - 2f));
-            convoy.Place();
+            if (!journey.RestoredJourney) convoy.SetProgress(convoy.startOffset);
+            else convoy.Place();
             Physics.SyncTransforms();   // ★ 剛搬完位置，先讓物理引擎同步，不然射線打不到新位置
 
             // 讓旅程（路線記錄、窗景取點）也認這幾節車
@@ -401,12 +417,12 @@ namespace Snowrail.Player
                     if (kit.gangwaySleeveMaterial != null) gangways.sleeveMaterial = kit.gangwaySleeveMaterial;
                 }
 
-                gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
+                gangways.Bind(convoy, gangways.links, bodyLength);
 
                 // prefab 的 lift = 1.3（那是舊模型的比例）；用在我們的車上會讓過道浮到車頂上方，
                 // 看起來就像「沒生成」。歸零讓它落在兩節車的接縫中間。
                 gangways.lift = 0f;
-                gangways.tuck = 0f;
+                gangways.tuck = kit != null ? kit.gangwayTuck : .12f;
                 gangways.minSpan = 0.05f;
 
                 gangways.Place();
@@ -421,7 +437,7 @@ namespace Snowrail.Player
                 }
 
                 Debug.Log(string.Format("[橋接] 過道已綁定：{0} 段（車長 {1:0.00} 公尺）",
-                    gangways.links != null ? gangways.links.Length : 0, carSpacing / 1.18f));
+                    gangways.links != null ? gangways.links.Length : 0, bodyLength));
             }
             else
             {
@@ -437,29 +453,8 @@ namespace Snowrail.Player
         /// <summary>量一節車廂的長度（只用真的有在畫的 Renderer；量不到就用 3.19 公尺）。</summary>
         static float MeasureCarLength(Transform car)
         {
-            Renderer[] renderers = car.GetComponentsInChildren<Renderer>(true);
-            bool has = false;
-            Bounds b = new Bounds(car.position, Vector3.zero);
-
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                Renderer r = renderers[i];
-                if (r == null) continue;
-                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
-                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
-                if (r.bounds.size.sqrMagnitude < 1e-6f) continue;
-
-                if (!has) { b = r.bounds; has = true; }
-                else b.Encapsulate(r.bounds);
-            }
-
-            if (!has) return 3.19f;
-
-            // 轉到車廂的區域座標量 Z 長度
-            Vector3 min = car.InverseTransformPoint(b.min);
-            Vector3 max = car.InverseTransformPoint(b.max);
-            float length = Mathf.Abs(max.z - min.z);
-            return length > 0.3f ? length : 3.19f;
+            return SandboxTrainWeather.TryMeasure(car, car.Find("Body") ?? car, out var bounds)
+                ? bounds.size.z * Mathf.Abs(car.lossyScale.z) : 3.19f;
         }
 
         // ────────────────────────────────────────────────────────────
@@ -536,12 +531,8 @@ namespace Snowrail.Player
 
             playerCamera = cam;
 
-            // 小地圖不要了
-            if (view != null && view.windowCamera != null)
-            {
-                view.windowCamera.enabled = false;
-                Debug.Log("[橋接] 已關閉右下角小地圖／車窗視角。");
-            }
+            entry.SetWindowCamera(cam, true);
+            SandboxTrainWeather.Bind(cam, cars, gangways != null ? gangways.links : null);
 
             return cam;
         }
@@ -586,9 +577,12 @@ namespace Snowrail.Player
                 progress, trackLength));
 
             convoy = live;
+            // Journey may reverse this shared array for retreat; never restore the old direction.
+            cars = journey.cars;
             convoy.cars = cars;
+            if (switcher) switcher.convoy = convoy;
             convoy.carSpacing = carSpacing;
-            convoy.bogieHalf = Mathf.Clamp(carSpacing * 0.45f, 0.3f, 3f);
+            convoy.bogieHalf = journey.bogieHalf;
 
             journey.cars = cars;
             journey.spacing = carSpacing;
@@ -600,25 +594,18 @@ namespace Snowrail.Player
             Physics.SyncTransforms();
 
             // 玩家跟著搬到新車廂（先關 CC，避免阻擋瞬移）
-            if (!sameObject && playerRoot != null && spawnPointRef != null)
-            {
-                Vector3 target = spawnPointRef.position;
-                if (playerControllerCc != null) playerControllerCc.enabled = false;
-                playerRoot.position = target;
-                if (playerControllerCc != null) playerControllerCc.enabled = true;
-                Physics.SyncTransforms();
-                Debug.Log("[橋接] 換線：玩家已搬回生成點 " + target.ToString("0.00"));
-            }
+            // Rebuilding a route keeps the same car transforms and player position.
+            // The existing platform rider carries the player; do not teleport to spawn.
 
             if (rider != null)
             {
                 rider.convoy = convoy;
-                rider.Bind(spawnCar != null ? spawnCar : cars[0]);
+                // Preserve the current ridden car, including after walking through a gangway.
             }
 
             if (gangways != null && gangways.isActiveAndEnabled)
             {
-                gangways.Bind(convoy, gangways.links, carSpacing / 1.18f);
+                gangways.Bind(convoy, gangways.links, bodyLength);
                 gangways.Place();
             }
 
@@ -628,43 +615,33 @@ namespace Snowrail.Player
         }
         void Update()
         {
-            if (Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
-
-            // 地圖模式：每一幀都保證游標是放開的（別的腳本可能又把游標鎖回去）
             WatchConvoy();
-
-            if (!firstPerson && Cursor.lockState != CursorLockMode.None)
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
+            if (!entry || !playerController) return;
+            if (!view.EventTableOpen && Input.GetKeyDown(toggleViewKey)) entry.TogglePrimaryView();
+            bool active = entry.CabinPrimary && !view.EventTableOpen;
+            if (active != controlsActive) ApplyInput(active);
         }
 
-        /// <summary>true = 車內第一人稱（鎖滑鼠）；false = 沙盤地圖（放滑鼠、凍住玩家）。</summary>
-        public void SetFirstPerson(bool on)
+        public void SetFirstPerson(bool on) { if (entry) entry.SetCabinPrimary(on); }
+
+        void OnCabinFocus(bool on)
         {
             firstPerson = on;
-
-            if (playerCamera != null) playerCamera.enabled = on;
-
-            if (view != null)
-            {
-                if (view.mapCamera != null) view.mapCamera.enabled = !on;
-                view.enabled = !on;
-                if (view.windowCamera != null) view.windowCamera.enabled = false;
-            }
-
-            if (on && switcher != null) switcher.Switch(CameraModeSwitcher.Mode.Character);
-            if (playerController != null) playerController.SetInputEnabled(on);
-            if (interactor != null) interactor.inputEnabled = on;   // 地圖模式不偵測互動
-
-            Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !on;
-
-            Debug.Log(on
-                ? "[橋接] → 車內第一人稱（滑鼠鎖定；" + toggleViewKey + " 回地圖）"
-                : "[橋接] → 沙盤地圖（玩家凍住、滑鼠放開；" + toggleViewKey + " 回車內）");
+            if (switcher != null && switcher.CurrentMode != CameraModeSwitcher.Mode.Character)
+                switcher.Switch(CameraModeSwitcher.Mode.Character);
+            ApplyInput(on && !view.EventTableOpen);
         }
+
+        void ApplyInput(bool active)
+        {
+            controlsActive = active;
+            if (playerController) playerController.SetInputEnabled(active);
+            if (interactor) interactor.inputEnabled = active;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        void OnDestroy() { if (entry) entry.CabinFocusChanged -= OnCabinFocus; }
 
         static Transform FindNamed(Transform root, string name)
         {

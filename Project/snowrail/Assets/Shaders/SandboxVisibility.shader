@@ -134,6 +134,7 @@ Shader "Snowrail/SandboxVisibility" {
  #pragma vertex FarVert
  #pragma fragment Sky
  #pragma target 3.5
+ #include "SandboxNightSky.hlsl"
  O FarVert(V v){O o=Vert(v);o.vertex.z=UNITY_RAW_FAR_CLIP_VALUE;return o;}
  half4 Sky(O i):SV_Target {
   float3 ray=normalize(ComputeWorldSpacePosition(i.uv,.5,_InverseViewProjection)-_Eye.xyz);
@@ -152,6 +153,7 @@ Shader "Snowrail/SandboxVisibility" {
   float disc=smoothstep(cos(_SkyShape.x),cos(_SkyShape.x*.8),alignment);
   float glow=pow(saturate(alignment),18)*_SkyShape.y;
   float3 sky=_Haze.rgb*(1+horizon)+_SkySunColor.rgb*(disc*.65+glow)*daylight*_SkyShape.w;
+  sky+=celestialSky(ray);
   return half4(lerp(sky,ridgeColor,mask*(1-_TerrainRelief)),1);
  }
  ENDHLSL
@@ -229,3 +231,5 @@ Shader "Snowrail/SandboxVisibility" {
  }
  }
 }
+
+

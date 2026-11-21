@@ -35,16 +35,26 @@ namespace Snowrail.Exploration
         [SerializeField] private float _edgeMargin = 4f;
 
         [Header("相机姿态")]
-        [Tooltip("俯角（度）。文明 VI 式 45°。")]
+        [Tooltip("初始俯角（度）；缩放后由近景/远景俯角插值。")]
         [SerializeField] private float _pitch = 45f;
 
-        [Tooltip("相机沿视线后退的距离（正交下只影响裁剪与遮挡排序，不影响缩放）。")]
+        [Header("相机（对齐沙盘 RegionAtlasView）")]
+        [Tooltip("与沙盘一致的透视相机，使用 FOV 22。")]
+        [SerializeField] private bool _perspective = true;
+        [SerializeField] private float _fieldOfView = 22f;
+        [Tooltip("近景/远景俯角，按缩放插值（沙盘 42→76）")]
+        [SerializeField] private float _nearPitch = 42f;
+        [SerializeField] private float _farPitch = 76f;
+        [Tooltip("正交模式的相机距离下限。")]
+        [SerializeField] private float _minDistance = 30f;
+
+        [Tooltip("相机沿视线后退的距离；透视模式下决定缩放。")]
         [SerializeField] private float _distance = 31.1f;
 
         [Header("缩放（滚轮）")]
-        [Tooltip("最小正交尺寸（越小越近）。")]
+        [Tooltip("最小等效视野半高（越小越近）。")]
         [SerializeField] private float _minZoom = 3.2f;   // 再近地形烘焙就跟不上了
-        [Tooltip("最大正交尺寸（默认 5.3 = 一屏看全）。")]
+        [Tooltip("最大等效视野半高（默认 5.3 = 一屏看全）。")]
         [SerializeField] private float _maxZoom = 7.9f;
         [Tooltip("一格滚轮的缩放比例。")]
         [SerializeField] private float _zoomStep = 0.12f;
@@ -104,6 +114,7 @@ namespace Snowrail.Exploration
 
         /// <summary>当前平移速度（世界单位/秒，仅 XZ）—— 调试用。</summary>
         public Vector3 PanVelocity => _velocity;
+        public float CurrentPitch => _pitch;
 
         // ---------------------------------------------------------------------
         private void Awake()
@@ -115,6 +126,17 @@ namespace Snowrail.Exploration
         private void Start()
         {
             if (_cam == null) { enabled = false; return; }
+            if (_perspective)
+            {
+                _cam.orthographic = false;
+                _cam.fieldOfView = _fieldOfView;
+            }
+            else
+            {
+                // 沙盘相机是正交；场景相机可能被别的窗口存成透视，这里强制回正交。
+                _cam.orthographic = true;
+                _cam.orthographicSize = Mathf.Clamp(_cam.orthographicSize, _minZoom, _maxZoom);
+            }
             _target = transform.position - Offset();
             _velocity = Vector3.zero;          // 开局不留惯性
             // 开局先夹一次，保证不会一进来就在地图外面
@@ -149,13 +171,30 @@ namespace Snowrail.Exploration
             float scroll = Input.mouseScrollDelta.y;
             if (_cam != null && Mathf.Abs(scroll) > 0.01f)
             {
-                float size = _cam.orthographicSize;
-                float next = Mathf.Clamp(size * (1f - scroll * _zoomStep), _minZoom, _maxZoom);
-                if (!Mathf.Approximately(next, size))
+                if (_perspective)
                 {
-                    _cam.orthographicSize = next;
-                    ClampTarget();
-                    ApplyPosition();
+                    // 透视：滚轮改距离；把正交时代的 zoom 范围换算成等效距离区间
+                    float halfTan = Mathf.Max(0.05f, Mathf.Tan(_fieldOfView * 0.5f * Mathf.Deg2Rad));
+                    float dMin = _minZoom / halfTan;
+                    float dMax = _maxZoom / halfTan;
+                    float next = Mathf.Clamp(_distance * (1f - scroll * _zoomStep), dMin, dMax);
+                    if (!Mathf.Approximately(next, _distance))
+                    {
+                        _distance = next;
+                        ClampTarget();
+                        ApplyPosition();
+                    }
+                }
+                else
+                {
+                    float size = _cam.orthographicSize;
+                    float next = Mathf.Clamp(size * Mathf.Exp(-scroll * 0.18f), _minZoom, _maxZoom);
+                    if (!Mathf.Approximately(next, size))
+                    {
+                        _cam.orthographicSize = next;
+                        ClampTarget();
+                        ApplyPosition();
+                    }
                 }
             }
 
@@ -243,9 +282,13 @@ namespace Snowrail.Exploration
         /// </summary>
         private void ClampTarget()
         {
-            float size = _cam.orthographicSize;
+            float size = _perspective
+                ? _distance * Mathf.Tan(_fieldOfView * 0.5f * Mathf.Deg2Rad)
+                : _cam.orthographicSize;
             float aspect = _cam.aspect;
-            float sin = Mathf.Max(0.05f, Mathf.Sin(_pitch * Mathf.Deg2Rad));
+            float t = Mathf.InverseLerp(_minZoom, _maxZoom, size);
+            float pitch = Mathf.Lerp(_nearPitch, _farPitch, t);
+            float sin = Mathf.Max(0.05f, Mathf.Sin(pitch * Mathf.Deg2Rad));
 
             float halfVisX = size * aspect;
             float halfVisZ = size / sin;
@@ -280,7 +323,7 @@ namespace Snowrail.Exploration
             return Mathf.Clamp(value, lo, hi);
         }
 
-        /// <summary>注视点 + 45° 俯角的相机偏移。俯角恒定，所以位置永远由注视点唯一决定。</summary>
+        /// <summary>按当前俯角和距离计算相机相对注视点的偏移。</summary>
         private Vector3 Offset()
         {
             float pitch = _pitch * Mathf.Deg2Rad;
@@ -289,8 +332,28 @@ namespace Snowrail.Exploration
 
         private void ApplyPosition()
         {
-            transform.position = _target + Offset();
-            transform.rotation = Quaternion.Euler(_pitch, 0f, 0f);
+            float distance;
+            float size;
+            if (_perspective)
+            {
+                float halfTan = Mathf.Max(0.05f, Mathf.Tan(_fieldOfView * 0.5f * Mathf.Deg2Rad));
+                _distance = Mathf.Clamp(_distance, _minZoom / halfTan, _maxZoom / halfTan);
+                distance = _distance;
+                size = distance * halfTan;
+            }
+            else
+            {
+                size = _cam.orthographicSize;
+                distance = Mathf.Max(_minDistance, size * 3f);
+                _distance = distance;
+            }
+
+            float t = Mathf.InverseLerp(_minZoom, _maxZoom, size);
+            float pitch = Mathf.Lerp(_nearPitch, _farPitch, t);
+            _pitch = pitch;
+
+            var rotation = Quaternion.Euler(pitch, 0f, 0f);
+            transform.SetPositionAndRotation(_target - rotation * Vector3.forward * distance, rotation);
         }
 
         // ---------------------------------------------------------------------

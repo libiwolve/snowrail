@@ -16,6 +16,21 @@ namespace Snowrail.EditorTools
         static string Root=>System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../../.."));
         static string Output=>System.IO.Path.Combine(Root,"Art/Generated/ExpeditionTerrain");
         static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
+
+        [MenuItem("Snowrail/探险/验证路径地形与植被净空")]
+        public static void CheckPathClearance()
+        {
+            string contextPath = System.IO.Path.Combine(Root, "Docs/Examples/ExplorationContextV1/timber-approach.json");
+            var context = PcgExplorationContext.FromJson(File.ReadAllText(contextPath));
+            ExpeditionTerrainRules rules = ExpeditionTerrainRules.Default();
+            ExpeditionMapPlan plan = ExpeditionMapPlanner.Build(context, rules, out ExpeditionMapReport report);
+            Require(plan != null && report != null && report.Passed, "沙盘上下文路径地图生成失败：" + report?.Summary());
+            AssertFacts(context, plan);
+            AssertContextPathValidatorRejectsMountain(plan);
+            AssertWorldArtPathMask(context, plan);
+            Debug.Log("[探险路径净空] PASS context=timber-approach，山体验证拒绝、树/石/灌木净空通过。");
+        }
+
         [MenuItem("Snowrail/探险/验证沙盘地形与多地表")]
         public static void Run()
         {
@@ -37,6 +52,11 @@ namespace Snowrail.EditorTools
                     }
                     Require(plan!=null&&result.Passed,name+": "+result.Summary());
                     AssertFacts(context,plan);
+                    if (name == "timber-approach")
+                    {
+                        AssertContextPathValidatorRejectsMountain(plan);
+                        AssertWorldArtPathMask(context, plan);
+                    }
                     var repeated=ExpeditionMapPlanner.Build(context,rules,out var again);
                     Require(repeated!=null&&again.Passed,"重复生成失败");
                     Require(plan.Theme.SequenceEqual(repeated.Theme)&&plan.SourceHeights.SequenceEqual(repeated.SourceHeights),"重复生成改变地理");
@@ -96,9 +116,98 @@ namespace Snowrail.EditorTools
                 var n=plan.Nodes[i];Require(context.TrySample(new Vector2(n.X,n.Z),out var cell),"节点落在快照外");
                 Require(plan.NodeTheme[i]==ExpeditionBiomeCatalog.FromSandboxCell(cell),"节点/起终点地形不符");
                 Require(ExpeditionContextSurface.CanStand(context,n.X,n.Z,plan.Rules.Node.StandRadius),"节点站台落水或范围外");
-                foreach(int j in n.Links)Require(ExpeditionContextSurface.LandSegment(context,n.X,n.Z,plan.Nodes[j].X,plan.Nodes[j].Z),"连线跨水或未知区域");
+                float corridor = Mathf.Max(plan.Rules.Prop.LinkCorridorHalfWidth, plan.Rules.Link.HalfWidth);
+                foreach(int j in n.Links)Require(ExpeditionContextSurface.LandSegment(context,n.X,n.Z,
+                    plan.Nodes[j].X,plan.Nodes[j].Z,corridor),"连线跨水、未知区域或阻挡地形");
             }
             Require(plan.Features.Count==0&&plan.Drifts.Count==0,"上下文图仍使用随机山湖/雪堆");
+        }
+
+        private static void AssertContextPathValidatorRejectsMountain(ExpeditionMapPlan plan)
+        {
+            int from = -1, to = -1;
+            float longest = 0f;
+            for (int i = 0; i < plan.Nodes.Count; i++)
+            {
+                int[] links = plan.Nodes[i].Links;
+                if (links == null) continue;
+                for (int j = 0; j < links.Length; j++)
+                {
+                    int target = links[j];
+                    if (target <= i || target >= plan.Nodes.Count) continue;
+                    float dx = plan.Nodes[target].X - plan.Nodes[i].X;
+                    float dz = plan.Nodes[target].Z - plan.Nodes[i].Z;
+                    float length = dx * dx + dz * dz;
+                    if (length <= longest) continue;
+                    longest = length;
+                    from = i;
+                    to = target;
+                }
+            }
+            Require(from >= 0 && to >= 0, "缺少可测试的沙盘路径");
+
+            ExpeditionNodeSpec a = plan.Nodes[from], b = plan.Nodes[to];
+            float x = Mathf.Lerp(a.X, b.X, 0.5f);
+            float z = Mathf.Lerp(a.Z, b.Z, 0.5f);
+            int gx = Mathf.Clamp((int)((x + plan.MapWidth * 0.5f) / plan.MapWidth * plan.GridW), 0, plan.GridW - 1);
+            int gy = Mathf.Clamp((int)((z + plan.MapLength * 0.5f) / plan.MapLength * plan.GridH), 0, plan.GridH - 1);
+            int index = gy * plan.GridW + gx;
+            byte previousTheme = plan.Theme[index];
+            byte previousFeature = plan.Feature[index];
+            try
+            {
+                plan.Theme[index] = (byte)ExpeditionBiome.GravelSlope;
+                plan.Feature[index] = (byte)ExpeditionFeatureKind.Mountain;
+                bool rejected = ExpeditionTerrainValidator.Validate(plan).Any(violation =>
+                    violation.RuleId == ExpeditionRuleId.Links && violation.Message.Contains("沙盘路径"));
+                Require(rejected, "Validator 接受了穿过山地的沙盘路径");
+            }
+            finally
+            {
+                plan.Theme[index] = previousTheme;
+                plan.Feature[index] = previousFeature;
+            }
+        }
+
+        private static void AssertWorldArtPathMask(PcgExplorationContext context, ExpeditionMapPlan plan)
+        {
+            var worldArt = Resources.Load<ExpeditionWorldArt>("Expedition/ExpeditionWorld");
+            Require(worldArt != null, "缺少探险沙盘美术配置");
+            MapData data = ExpeditionContextMapData.Build(context, plan, worldArt, out _, out _);
+            var paths = new List<Vector3[]>();
+            for (int i = 0; i < plan.Nodes.Count; i++)
+            {
+                int[] links = plan.Nodes[i].Links;
+                if (links == null) continue;
+                for (int j = 0; j < links.Length; j++)
+                {
+                    int target = links[j];
+                    if (target <= i || target >= plan.Nodes.Count) continue;
+                    paths.Add(new[]
+                    {
+                        new Vector3(plan.Nodes[i].X, 0f, plan.Nodes[i].Z),
+                        new Vector3(plan.Nodes[target].X, 0f, plan.Nodes[target].Z),
+                    });
+                }
+            }
+            Require(paths.Count > 0, "沙盘节点没有连线");
+
+            PcgClearanceSettings clearance = worldArt.settings != null ? worldArt.settings.clearance : null;
+            bool destroyClearance = clearance == null;
+            if (destroyClearance) clearance = ScriptableObject.CreateInstance<PcgClearanceSettings>();
+            try
+            {
+                PcgPlacementMask mask = PcgPlacementMask.ForPaths(data, clearance, paths);
+                Vector3[] path = paths[0];
+                float x = (path[0].x + path[1].x) * 0.5f;
+                float z = (path[0].z + path[1].z) * 0.5f;
+                Require(mask.Blocks(x, z, true, 0.92f), "路径净空允许树冠放在路径上");
+                Require(mask.Blocks(x, z, false, 0.20f), "路径净空允许石块/灌木放在路径上");
+            }
+            finally
+            {
+                if (destroyClearance) UnityEngine.Object.DestroyImmediate(clearance);
+            }
         }
         [MenuItem("Snowrail/探险/生成沙盘地形验收场景")]
         public static void BuildPreview()

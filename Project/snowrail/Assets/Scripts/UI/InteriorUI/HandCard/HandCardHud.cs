@@ -6,7 +6,7 @@
 //   - 不再按名字搜索场景容器：面板/卡牌容器/投放区/拖拽层全部走 [SerializeField] 显式引用；
 //   - 运行时**只生成卡牌视图**，其余 UI（面板、投放区、拖拽层）都在 Editor 里摆好。
 //
-// 数据仍然只有一份（GameState.Cards.Hand，由持久的 HandCardSystem 维护），
+// 数据仍然只有一份（CharacterState.Cards.Hand，由持久的 HandCardSystem 维护），
 // 所以切场景不会复制或清空手牌；想在新场景显示手牌，在那个场景里再放一份本节点即可。
 //
 // 节点结构（在 Editor 里摆）：
@@ -263,15 +263,20 @@ namespace Snowrail.UI
             UnbindHand();
             _hand = next;
             if (_hand == null) return;
-            _hand.OnHandChanged += RefreshCards;
+            _hand.CardsChanged += OnCardsChanged;
             _isBound = true;
         }
 
         private void UnbindHand()
         {
-            if (_hand != null) _hand.OnHandChanged -= RefreshCards;
+            if (_hand != null) _hand.CardsChanged -= OnCardsChanged;
             _hand = null;
             _isBound = false;
+        }
+
+        private void OnCardsChanged(List<CardInstance> _)
+        {
+            RefreshCards();
         }
 
         private void SetDropZonesVisible(bool visible)
@@ -290,7 +295,7 @@ namespace Snowrail.UI
             var root = CardRoot;
             if (root == null) return;
 
-            var cards = _hand != null ? _hand.Hand : null;
+            var cards = _hand != null ? _hand.GetHandWithTemporary(ResolveCharacterId()) : null;
             if (cards == null)
             {
                 ClearViews();
@@ -398,8 +403,8 @@ namespace Snowrail.UI
             // 两条路都走"实物重载"：TryPlay(string) 是按图纸 id 找第一张可用的，
             // 同图纸有多张时会打错牌（玩家点的是右边那张、打出的却是左边那张）。
             bool ok = system != null
-                ? system.TryPlayInstance(card)
-                : (_hand != null && _hand.TryPlayInstance(card));
+                ? system.TryPlayInstance(ResolveCharacterId(), card)
+                : (_hand != null && _hand.TryPlayInstance(ResolveCharacterId(), card));
             if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}");
         }
 
@@ -521,7 +526,7 @@ namespace Snowrail.UI
             if (!root.rect.Contains(local)) return;   // 拖到 UI 外 = 取消
 
             _layoutView.MarkUserInteracted();
-            _hand.MoveInHand(view.Card, _layoutView.ComputeInsertIndex(local.x, _views));
+            _hand.MoveInHand(ResolveCharacterId(), view.Card, _layoutView.ComputeInsertIndex(local.x, _views));
         }
 
         private void OnDropRequested(HandCardView view, HandCardDropAction action,
@@ -540,13 +545,13 @@ namespace Snowrail.UI
             switch (action)
             {
                 case HandCardDropAction.Play:
-                    accepted = system.TryPlayInstance(view.Card);
+                    accepted = system.TryPlayInstance(ResolveCharacterId(), view.Card);
                     break;
                 case HandCardDropAction.Discard:
-                    accepted = system.DiscardInstance(view.Card);
+                    accepted = DiscardCard(system, view.Card);
                     break;
                 case HandCardDropAction.Equip:
-                    accepted = system.MoveToBackpack(view.Card, ResolveCharacterId());
+                    accepted = system.Equip(view.Card, ResolveCharacterId());
                     break;
             }
 
@@ -555,6 +560,16 @@ namespace Snowrail.UI
                 _droppedThisDrag = true;
                 RefreshCards();
             }
+        }
+
+        private bool DiscardCard(HandCardSystem system, CardInstance card)
+        {
+            if (system == null || card == null) return false;
+            string characterId = ResolveCharacterId();
+            var hand = system.GetHandList(characterId);
+            if (hand != null && hand.Contains(card)) return system.Discard(card, hand);
+            var temporary = system.GetTemporaryList(characterId);
+            return temporary != null && temporary.Contains(card) && system.Discard(card, temporary);
         }
 
         private string ResolveCharacterId()

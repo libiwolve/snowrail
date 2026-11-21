@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Snowrail.Map.PCG;
 
 namespace Snowrail.Exploration
 {
@@ -28,9 +29,15 @@ namespace Snowrail.Exploration
         private GameObject _root;
         private Material _material;
         private ExpeditionCloudArt _art;
+        private Texture2D _heightTexture;
+        private float _buildBaseY;
+        private MapData _mapData;
+        private Transform _worldRoot;
 
         public float CeilingY { get; private set; }
         public float BaseY { get; private set; }
+        public float ViewPitch { get; private set; }
+        public float AngleLift { get; private set; }
         public string CeilingRenderer { get; private set; }
         public int CloudCount { get; private set; }
         public int ChunkCount { get; private set; }
@@ -40,9 +47,12 @@ namespace Snowrail.Exploration
 
         public void Build(Transform owner, float mapWidth, float mapLength, float mapCenterZ,
                           Texture2D coverage, int renderQueue, Color color, Color shadow,
-                          float opacity, ExpeditionCloudArt overrideArt)
+                          float opacity, ExpeditionCloudArt overrideArt, MapData mapData,
+                          Transform worldRoot, float viewPitch)
         {
             Clear();
+            _mapData = mapData;
+            _worldRoot = worldRoot;
             _art = overrideArt != null
                 ? overrideArt
                 : Resources.Load<ExpeditionCloudArt>("Expedition/WarClouds");
@@ -52,9 +62,20 @@ namespace Snowrail.Exploration
             if (coverage == null)
                 throw new MissingReferenceException("3D 云层缺少揭雾覆盖度纹理。");
 
-            CeilingY = MeasureCeiling(owner, out string highest);
-            CeilingRenderer = highest;
-            BaseY = Mathf.Max(_art.fallbackBaseY, CeilingY + _art.baseClearance);
+            if (_mapData != null && _worldRoot != null)
+            {
+                var terrainTop = _worldRoot.TransformPoint(new Vector3(0f, _mapData.MaxHeight, 0f));
+                CeilingY = owner.InverseTransformPoint(terrainTop).y;
+                CeilingRenderer = "MapData.MaxHeight";
+            }
+            else
+            {
+                float worldCeiling = MeasureCeiling(owner, out string highest);
+                CeilingY = owner.InverseTransformPoint(new Vector3(owner.position.x, worldCeiling, owner.position.z)).y;
+                CeilingRenderer = highest;
+            }
+            UpdateBaseForPitch(viewPitch, false);
+            _buildBaseY = BaseY;
 
             Transform parent = owner.Find("[PCG Generated]");
             _root = new GameObject("FogOfWar_Clouds");
@@ -67,6 +88,9 @@ namespace Snowrail.Exploration
             _material.SetColor("_FogColor", color);
             _material.SetColor("_FogShadow", shadow);
             _material.SetFloat("_FogOpacity", opacity);
+            _heightTexture = BuildHeightTexture(mapWidth, mapLength, mapCenterZ);
+            _material.SetTexture("_HeightTex", _heightTexture);
+            _material.SetFloat("_HasHeightTex", _heightTexture != null ? 1f : 0f);
             if (_art.surfaceTex != null) _material.SetTexture("_CloudTex", _art.surfaceTex);
             if (_art.erosionTex != null) _material.SetTexture("_ErosionTex", _art.erosionTex);
             _material.SetFloat("_CloudTiling", _art.surfaceTiling);
@@ -87,8 +111,8 @@ namespace Snowrail.Exploration
                 {
                     float x = -mapWidth * 0.5f + ix * _art.cellWidth;
                     float z = mapCenterZ - mapLength * 0.5f + iz * _art.cellDepth;
-                    x += ((float)random.NextDouble() - 0.5f) * _art.cellWidth * 0.24f;
-                    z += ((float)random.NextDouble() - 0.5f) * _art.cellDepth * 0.24f;
+                    x += ((float)random.NextDouble() - 0.5f) * _art.cellWidth * _art.positionJitter;
+                    z += ((float)random.NextDouble() - 0.5f) * _art.cellDepth * _art.positionJitter;
                     float yaw = (float)random.NextDouble() * 360f;
                     float horizontal = Mathf.Lerp(_art.horizontalScaleMin, _art.horizontalScaleMax,
                         (float)random.NextDouble());
@@ -113,13 +137,78 @@ namespace Snowrail.Exploration
             foreach (var pair in chunks) CreateChunk(pair.Key, pair.Value);
             ChunkCount = chunks.Count;
             Debug.Log("[云层] Blender 云团=" + CloudCount + "，分块=" + ChunkCount
-                + "，三角面=" + TriangleCount + "，地图最高 Y=" + CeilingY.ToString("F3")
-                + "（" + CeilingRenderer + "），云底 Y=" + BaseY.ToString("F3") + "。", owner);
+                + "，三角面=" + TriangleCount + "，地形高程=" + CeilingY.ToString("F3")
+                + "（" + CeilingRenderer + "），视角=" + ViewPitch.ToString("F1")
+                + "°，抬升=" + AngleLift.ToString("F2") + "，云底 Y=" + BaseY.ToString("F3")
+                + "，地形高度贴图=" + (_heightTexture != null ? "已接入" : "平面兜底") + "。", owner);
+        }
+
+        private Texture2D BuildHeightTexture(float mapWidth, float mapLength, float mapCenterZ)
+        {
+            if (_mapData == null || _mapData.Cells == null || _mapData.Cells.Length == 0) return null;
+
+            int width = Mathf.Clamp(_mapData.Cols * 4, 32, 256);
+            int height = Mathf.Clamp(_mapData.Rows * 4, 24, 192);
+            var pixels = new float[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float worldZ = mapCenterZ - mapLength * 0.5f + (y + 0.5f) / height * mapLength;
+                for (int x = 0; x < width; x++)
+                {
+                    float worldX = -mapWidth * 0.5f + (x + 0.5f) / width * mapWidth;
+                    float localX = worldX;
+                    float localZ = worldZ - mapCenterZ;
+                    if (_worldRoot != null)
+                    {
+                        Vector3 local = _worldRoot.InverseTransformPoint(new Vector3(worldX, 0f, worldZ));
+                        localX = local.x;
+                        localZ = local.z;
+                    }
+
+                    float localHeight = ExpeditionWorldBuilder.HeightAt(_mapData, localX, localZ);
+                    pixels[y * width + x] = _worldRoot != null
+                        ? _worldRoot.TransformPoint(new Vector3(localX, localHeight, localZ)).y
+                        : localHeight;
+                }
+            }
+
+            var texture = new Texture2D(width, height, TextureFormat.RFloat, false, true)
+            {
+                name = "ExpeditionFogTerrainHeight",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            texture.SetPixelData(pixels, 0);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        public void SetViewPitch(float pitch)
+        {
+            if (!HasVisual || Mathf.Abs(pitch - ViewPitch) < 0.05f) return;
+            UpdateBaseForPitch(pitch, true);
+        }
+
+        private void UpdateBaseForPitch(float pitch, bool moveRoot)
+        {
+            ViewPitch = Mathf.Clamp(pitch, 0f, 89f);
+            float shallow = Mathf.InverseLerp(76f, 42f, ViewPitch);
+            AngleLift = _art.shallowViewLift * shallow;
+            float terrainClearance = CeilingY + _art.baseClearance + AngleLift;
+            BaseY = _mapData != null && _worldRoot != null
+                ? terrainClearance
+                : Mathf.Max(_art.fallbackBaseY, terrainClearance);
+            if (moveRoot && _root != null)
+            {
+                var position = _root.transform.localPosition;
+                position.y = BaseY - _buildBaseY;
+                _root.transform.localPosition = position;
+            }
         }
 
         public bool RequiresHigherBase(Transform owner)
         {
-            return HasVisual && MeasureCeiling(owner, out _) > CeilingY + 0.01f;
+            return HasVisual && _mapData == null && MeasureCeiling(owner, out _) > CeilingY + 0.01f;
         }
 
         public float MeasureCeiling(Transform owner, out string highest)
@@ -224,11 +313,16 @@ namespace Snowrail.Exploration
             _meshes.Clear();
             if (_material != null) DestroyObject(_material);
             _material = null;
+            if (_heightTexture != null) DestroyObject(_heightTexture);
+            _heightTexture = null;
             if (_root != null) DestroyObject(_root);
             _root = null;
             CloudCount = 0;
             ChunkCount = 0;
             TriangleCount = 0;
+            _mapData = null;
+            _worldRoot = null;
+            AngleLift = 0f;
         }
 
         private static void DestroyObject(Object value)

@@ -78,6 +78,9 @@ namespace Snowrail.Player
         [Tooltip("進 Play 就鎖住游標（像一般 FPS）。")]
         public bool lockCursorOnStart = true;
 
+        [Tooltip("沙盘双视图：按住右键转头，松开即可点击小窗和卡牌。其他场景默认沿用左键锁定。足部移动仍使用 WASD。") ]
+        public bool holdRightMouseToLook;
+
         [Tooltip("按這個鍵放開游標。")]
         public KeyCode releaseCursorKey = KeyCode.Escape;
 
@@ -164,7 +167,7 @@ namespace Snowrail.Player
             // ★ 一定要在 Start 記：Awake 的時候生成器還沒把我們 SetParent 到車廂底下
             RebaseStart();
 
-            if (lockCursorOnStart) SetCursorLocked(true);
+            if (lockCursorOnStart && !holdRightMouseToLook && inputEnabled) SetCursorLocked(true);
         }
 
         void OnDisable()
@@ -193,7 +196,7 @@ namespace Snowrail.Player
                 CurrentSpeed = 0f;
                 SetCursorLocked(false);
             }
-            else if (lockCursorOnStart)
+            else if (lockCursorOnStart && !holdRightMouseToLook)
             {
                 SetCursorLocked(true);
             }
@@ -219,13 +222,14 @@ namespace Snowrail.Player
             // ★ 只有「玩家可以操作」時才處理游標鎖定。
             //   否則在 UI 模式（inputEnabled = false，例如沙盤地圖要點按鈕）底下，
             //   一次點擊就會被這裡重新鎖住游標 → 按鈕永遠點不到。
-            if (lockCursorOnStart && inputEnabled)
+            if (holdRightMouseToLook) SetCursorLocked(inputEnabled && Input.GetMouseButton(1));
+            else if (lockCursorOnStart && inputEnabled)
             {
                 if (Input.GetKeyDown(releaseCursorKey) && cursorLocked) SetCursorLocked(false);
                 else if (!cursorLocked && Input.GetMouseButtonDown(0)) SetCursorLocked(true);
             }
 
-            bool canLook = inputEnabled && (!lockCursorOnStart || cursorLocked);
+            bool canLook = inputEnabled && (holdRightMouseToLook ? cursorLocked : (!lockCursorOnStart || cursorLocked));
             if (canLook) Look(dt);
 
             Move(dt);

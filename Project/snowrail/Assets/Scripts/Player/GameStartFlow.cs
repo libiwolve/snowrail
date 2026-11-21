@@ -111,8 +111,8 @@ namespace Snowrail.Gameplay
         /// <summary>場景就緒之後：建立相機系統 → 生成玩家。玩家／相機都靠 public 接口，不靠場景參考。</summary>
         void BeginSandbox()
         {
-            if (ensureCameraSystem)
-                CameraModeSwitcher.EnsureInScene();
+            bool runtimeSandbox = SandboxTrainBridge.Enabled && Object.FindObjectOfType<Snowrail.Map.Regions.SandboxSceneEntry>() != null;
+            if (ensureCameraSystem && !runtimeSandbox) CameraModeSwitcher.EnsureInScene();
 
             if (!spawnPlayerOnLoad) return;
 
@@ -122,6 +122,8 @@ namespace Snowrail.Gameplay
             if (playerConfig != null) spawner.SetConfig(playerConfig);
             if (playerPrefab != null) spawner.SetPlayerPrefab(playerPrefab);
 
+            // Keep the configured spawner; the bridge spawns once the cars are placed.
+            if (runtimeSandbox) return;
             GameObject player = spawner.SpawnPlayer();
             if (player == null)
                 Debug.LogWarning("[開始遊戲] 玩家沒有生成（看上面 [玩家] 的警告：多半是 Sandbox 裡還沒有 [列车] 或生成點）。");

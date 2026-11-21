@@ -21,6 +21,9 @@ namespace Snowrail.Core
         /// <summary>事件牌堆 + 小牌桌窗口（<c>EventUI.prefab</c>）。盖在常规 UI 上。</summary>
         public const int EventUI = 110;
 
+        /// <summary>车厢设施窗口（<c>InteractWindowUI.prefab</c>）。</summary>
+        public const int FacilityWindow = 115;
+
         /// <summary>
         /// 拖拽中的手牌（<c>HandCardHud.DragLayer</c> 的嵌套 Canvas）。
         /// 必须高于 <see cref="EventUI"/>，否则拖着牌经过牌桌时会被面板盖住看不见。

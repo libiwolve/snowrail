@@ -9,6 +9,7 @@ namespace Snowrail.Map.Regions {
   public const string ResourcePath="Sandbox/Atmosphere";
   public Shader visibilityShader,particleShader,lampShader;
   public SandboxTrainEffectsProfile trainEffects;
+  public SandboxNightSkyProfile nightSky;
   public AtlasCottageWearProfile cottageWindows;
   public AtlasBuildingWearProfile buildingWindows;
   [HideInInspector] public SandboxWindowShape[] windowShapes=Array.Empty<SandboxWindowShape>();
@@ -102,7 +103,7 @@ namespace Snowrail.Map.Regions {
   [Tooltip("顺序沿用天气枚举。浓厚雪云压低方向性云影，天空云层独立保留。")]
   public float[] cloudShadowByWeather={1f,.65f,.15f,.05f,.2f,.05f,.25f,.3f};
   [Header("世界空间降雪：覆盖近景，预算固定")]
-  [Tooltip("列车窗外雪层宽度；沙盘雪层按实际镜头覆盖范围计算。")][Min(2)] public float snowSpan=2.8f;
+  [Tooltip("室外镜头雪层宽度；位于车厢内时，在当前车体边缘外各保留一半宽度。沙盘按实际镜头覆盖范围计算。")][Min(2)] public float snowSpan=2.8f;
   [Range(1600,6000)] public int snowParticleBudget=3600;
   [Tooltip("总预算中供沙盘镜头使用的比例，其余留给车窗。")][Range(.3f,.8f)] public float mapSnowBudgetShare=.65f;
   [Tooltip("镜头覆盖范围之外的雪带，用于隐藏粒子场边缘。")][Min(2)] public float mapSnowPadding=2;

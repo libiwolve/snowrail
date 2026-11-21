@@ -10,6 +10,8 @@ namespace Snowrail.Map.Regions
         public RegionAtlasJourney journey;public Camera mapCamera,windowCamera;
         [HideInInspector] public bool drivePlaceholderWindow=true;
         public bool WindowInputFocused{get;private set;}
+        public bool MapInputActive{get;private set;}=true;
+        public void SetMapInputActive(bool active){MapInputActive=active;WindowInputFocused=!active;dragging=false;}
         public bool EventTableOpen{get;set;}
         [Tooltip("启用后以四区总览开场；默认在车旁看清六边形。")]
         public bool startInOverview;
@@ -97,18 +99,22 @@ namespace Snowrail.Map.Regions
             PrepareDiscoveryOverlay();
             if(journey.Convoy)routeCard.Tick(journey,routeNoticeSeconds);
 #if ENABLE_INPUT_SYSTEM
+            if(MapInputActive){
             if(Mouse.current!=null&&Mathf.Abs(Mouse.current.scroll.ReadValue().y)>.1f&&!OverMapUI(Mouse.current.position.ReadValue())){Zoom(Mouse.current.scroll.ReadValue().y/120f);}
             if(Keyboard.current!=null){var k=Keyboard.current;if(k.oKey.wasPressedThisFrame)overview=!overview;if(k.mKey.wasPressedThisFrame)ToggleAtlas();if(k.nKey.wasPressedThisFrame)ToggleNotes();
                 if(k.homeKey.wasPressedThisFrame)FollowTrain();
                 var move=new Vector3((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),0,(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
                 PanWithKeys(move);}
+            }
 #elif ENABLE_LEGACY_INPUT_MANAGER
+            if(MapInputActive){
             if(Mathf.Abs(Input.mouseScrollDelta.y)>.01f&&!OverMapUI(Input.mousePosition))Zoom(Input.mouseScrollDelta.y);
             if(Input.GetKeyDown(KeyCode.Home))FollowTrain();
             if(Input.GetKeyDown(KeyCode.O))overview=!overview;
             if(Input.GetKeyDown(KeyCode.M))ToggleAtlas();if(Input.GetKeyDown(KeyCode.N))ToggleNotes();
             var move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
             PanWithKeys(move);
+            }
 #endif
             var plan=journey.world.Plan;
             float size=nearSize;
@@ -162,7 +168,7 @@ namespace Snowrail.Map.Regions
             if(!journey||journey.world.Memory==null)return;
             // Read each pointer event's own position. Frame polling loses the press origin when a quick drag lands in one frame.
             var pointer=Event.current;
-            if(pointer.button==0&&(pointer.type==EventType.MouseDown||pointer.type==EventType.MouseDrag||pointer.type==EventType.MouseUp)){
+            if(MapInputActive&&pointer.button==0&&(pointer.type==EventType.MouseDown||pointer.type==EventType.MouseDrag||pointer.type==EventType.MouseUp)){
                 bool captured=dragging;
                 DragPointer(new Vector2(pointer.mousePosition.x,Screen.height-pointer.mousePosition.y),pointer.type==EventType.MouseDown,pointer.type!=EventType.MouseUp);
                 if(captured||dragging)pointer.Use();
@@ -172,6 +178,7 @@ namespace Snowrail.Map.Regions
                 panelBackground=new Texture2D(1,1){name="路线面板背景"};panelBackground.SetPixel(0,0,new Color(.12f,.16f,.18f,.96f));panelBackground.Apply();
                 panel=new GUIStyle(GUI.skin.box);panel.normal.background=panelBackground;
             }
+            if(!MapInputActive){DrawDriving();if(!EventTableOpen)routeCard.Draw(journey,panel,label,button,small);return;}
             var world=journey.world;
             button.wordWrap=true;
             if(EventTableOpen){HoldTimePreview(holdPreviewTime);DrawDriving();return;}

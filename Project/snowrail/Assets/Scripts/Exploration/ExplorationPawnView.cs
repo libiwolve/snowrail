@@ -11,6 +11,8 @@ namespace Snowrail.Exploration
         // P0 behaviour (hovering above the disc centre); art scenes offset the
         // pawn to the front rim so it stays clear of landmark geometry.
         [SerializeField] private Vector3 _groundOffset = new Vector3(0f, 0.65f, 0f);
+        [Tooltip("跳棋式跳动高度（米）；0 = 直线滑行")]
+        [SerializeField] private float _hopHeight = 0.45f;
         private ExplorationSystem _system;
         private Coroutine _moveRoutine;
 
@@ -57,7 +59,10 @@ namespace Snowrail.Exploration
             while (elapsed < _moveDuration)
             {
                 elapsed += Time.deltaTime;
-                transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(elapsed / _moveDuration));
+                float t = Mathf.Clamp01(elapsed / _moveDuration);
+                Vector3 flat = Vector3.Lerp(start, target, t);
+                if (_hopHeight > 0.001f) flat.y += Mathf.Sin(t * Mathf.PI) * _hopHeight;
+                transform.position = flat;
                 yield return null;
             }
             transform.position = target;

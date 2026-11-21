@@ -27,7 +27,9 @@
 // =============================================================================
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Snowrail.Core;
+using Snowrail.Exploration;
 using Snowrail.Map.Regions;
 using UnityEngine;
 
@@ -454,8 +456,8 @@ namespace Snowrail.Events
         }
 
         /// <summary>
-        /// ★ 摇事件：遍历全部剧情，按 权重 = d × 区域 × 时段 × 天气 抽一份并发布（**不抢焦点**）。
-        /// 这是唯一公开的"摇"入口：其他系统要随机事件都调它。
+        /// ★ 无地图上下文的通用摇取：仅使用未声明 geography 的旧剧情，按区域 / 时段 / 天气权重抽取（**不抢焦点**）。
+        /// 有地图事实的节点应走对应地图入口，其他系统要随机旧剧情可调它。
         /// 摇不到（库空 / 全 0 权重 / 并发满 / 取不到世界状态）返回 null，原因进日志。
         /// </summary>
         public string RollEvent(string sourceNodeId = null)
@@ -467,12 +469,11 @@ namespace Snowrail.Events
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) return null;
 
-            return RollStories(sourceNodeId, snapshot, StoriesFor(false));
+            return RollStories(sourceNodeId, snapshot, StoriesForUnmappedRoll());
         }
 
         /// <summary>
-        /// 沙盘抽取：调用方只传当前 journey 和查询半径；资格、权重、发布都在这里完成。
-        /// 旧 RollEvent(string) 完全不动。
+        /// 沙盘抽取：候选资格由 AtlasEventRules 和剧情地图类型共同决定，再按权重发布到地点。
         /// </summary>
         public string RollEvent(string sourceNodeId, RegionAtlasJourney journey, int radius)
         {
@@ -550,7 +551,9 @@ namespace Snowrail.Events
             for (int i = 0; i < sandboxStories.Count; i++)
             {
                 EventStory story = sandboxStories[i];
-                if (story != null && eligibleIds.Contains(story.StoryId)) eligibleStories.Add(story);
+                if (story == null || !eligibleIds.Contains(story.StoryId)) continue;
+                if (story.Geography != null && !story.Geography.AllowsMapType("Sandbox")) continue;
+                eligibleStories.Add(story);
             }
 
             if (eligibleStories.Count == 0)
@@ -571,6 +574,323 @@ namespace Snowrail.Events
             return RollStories(sourceNodeId, snapshot, eligibleStories,
                 story => evidenceByStory.TryGetValue(story.StoryId, out AtlasEventEvidence place) ? place : null,
                 mapSnapshot.worldId);
+        }
+
+        /// <summary>探险节点抽取：按剧情声明的地图、地形和地标约束筛选，再沿用原权重。</summary>
+        public string StartExpeditionNodeEvent(string sourceNodeId, ExpeditionMapPlan plan)
+        {
+            SyncClock();
+            if (!EnsureReady() || plan == null || plan.Nodes == null) return null;
+            if (!CanRollAnother()) return null;
+
+            int nodeIndex = -1;
+            for (int i = 0; i < plan.Nodes.Count; i++)
+            {
+                if (!string.Equals(plan.Nodes[i].Id, sourceNodeId, StringComparison.Ordinal)) continue;
+                nodeIndex = i;
+                break;
+            }
+            if (nodeIndex < 0)
+            {
+                Debug.LogWarning($"[Events] 探险节点抽取被拒绝：找不到节点 {sourceNodeId}。");
+                return null;
+            }
+
+            if (plan.NodeEventStoryIds == null || nodeIndex >= plan.NodeEventStoryIds.Length ||
+                string.IsNullOrEmpty(plan.NodeEventStoryIds[nodeIndex]))
+            {
+                Debug.LogError($"[Events] 探险地图节点 {sourceNodeId} 没有生成阶段分配的剧情，拒绝发布。");
+                return null;
+            }
+
+            EventStory assigned = _library.FindStory(plan.NodeEventStoryIds[nodeIndex]);
+            if (assigned == null)
+            {
+                Debug.LogError($"[Events] 探险节点 {sourceNodeId} 的预分配剧情不存在于 StoryLibrary。");
+                return null;
+            }
+            if (!TryMatchExpeditionNode(assigned, plan, nodeIndex,
+                    out AtlasEventEvidence assignedEvidence, out string reason))
+            {
+                Debug.LogError($"[Events] 探险节点 {sourceNodeId} 的预分配剧情无法匹配当前地图：{reason}。");
+                return null;
+            }
+
+            string published = PublishInternal(assigned.StoryId, sourceNodeId,
+                DefaultTimeToLiveSeconds, assignedEvidence, "expedition-" + plan.Seed);
+            if (string.IsNullOrEmpty(published)) return null;
+            _drawnStoryIds.Add(assigned.StoryId);
+
+            StoryRuntime active = ActiveInstance;
+            if (active == null) Activate(Get(published));
+            else Debug.Log($"[Events] 探险节点事件 {published} 已排队（当前处理中的是 {active.InstanceId}）。");
+            return published;
+        }
+
+        private static bool TryMatchExpeditionNode(EventStory story, ExpeditionMapPlan plan, int nodeIndex,
+                                                    out AtlasEventEvidence evidence, out string reason)
+        {
+            evidence = null;
+            reason = "NoGeographyRule";
+            if (story == null || story.Geography == null || nodeIndex < 0 || nodeIndex >= plan.Nodes.Count)
+                return false;
+
+            ExpeditionBiome biome = plan.NodeTheme != null && nodeIndex < plan.NodeTheme.Length
+                ? plan.NodeTheme[nodeIndex]
+                : plan.NodeBiomes != null && nodeIndex < plan.NodeBiomes.Length
+                    ? plan.NodeBiomes[nodeIndex]
+                    : ExpeditionBiome.Unknown;
+            if (biome == ExpeditionBiome.Unknown || biome == ExpeditionBiome.Water)
+            {
+                reason = "UnsupportedNodeBiome";
+                return false;
+            }
+
+            ExpeditionNodeSpec node = plan.Nodes[nodeIndex];
+            int poi = plan.NodePoi != null && nodeIndex < plan.NodePoi.Length ? plan.NodePoi[nodeIndex] : -1;
+            string poiKind = ExpeditionPoiKinds.NameOf(poi);
+            ExpeditionFeatureKind feature = plan.FeatureAt(node.X, node.Z);
+            var nearbyProps = new List<string>();
+            ExpeditionPropSpec closestRequiredProp = default;
+            bool foundRequiredProp = false;
+            float propRadiusSquared = story.Geography.RequiredPropRadius * story.Geography.RequiredPropRadius;
+            float closestPropDistance = float.PositiveInfinity;
+            if (plan.Props != null && story.Geography.RequiredPropKinds != null)
+            {
+                for (int i = 0; i < plan.Props.Count; i++)
+                {
+                    ExpeditionPropSpec prop = plan.Props[i];
+                    float dx = prop.X - node.X;
+                    float dz = prop.Z - node.Z;
+                    float distance = dx * dx + dz * dz;
+                    if (distance > propRadiusSquared) continue;
+                    string propKind = prop.Kind.ToString();
+                    if (!nearbyProps.Contains(propKind)) nearbyProps.Add(propKind);
+                    if (!story.Geography.RequiredPropKinds.Any(required =>
+                            string.Equals(required, propKind, StringComparison.OrdinalIgnoreCase)) ||
+                        distance >= closestPropDistance) continue;
+                    closestPropDistance = distance;
+                    closestRequiredProp = prop;
+                    foundRequiredProp = true;
+                }
+            }
+
+            string[] nearbyPropKinds = nearbyProps.ToArray();
+            if (!story.Geography.Matches("Expedition", biome.ToString(), poiKind, feature.ToString(),
+                    nearbyPropKinds, plan.ContextDriven, out reason))
+                return false;
+
+            string nodeId = string.IsNullOrEmpty(node.Id) ? "N" + (nodeIndex + 1).ToString("D2") : node.Id;
+            Vector3 position = new Vector3(node.X, plan.HeightAt(node.X, node.Z), node.Z);
+            string sourceKey = poiKind + ":" + biome + ":" + feature;
+            string placeId = "node/" + nodeId;
+            if (foundRequiredProp && story.Geography.RequiredPropKinds.Length > 0)
+            {
+                position = new Vector3(closestRequiredProp.X, plan.HeightAt(closestRequiredProp.X, closestRequiredProp.Z), closestRequiredProp.Z);
+                sourceKey += ":" + closestRequiredProp.Kind;
+                placeId += "/prop/" + closestRequiredProp.Kind;
+            }
+
+            evidence = new AtlasEventEvidence
+            {
+                storyId = story.StoryId,
+                placeId = placeId,
+                sourceKind = "expedition-node",
+                sourceKey = sourceKey,
+                knowledge = "RevealedArea",
+                position = position,
+                loadedStory = true,
+            };
+            reason = null;
+            return true;
+        }
+
+        /// <summary>生成阶段分配真实剧情和允许的地标。失败会让本次地图尝试重掷。</summary>
+        public bool AssignExpeditionNodeEvents(ExpeditionMapPlan plan)
+        {
+            SyncClock();
+            if (!EnsureReady() || plan == null || plan.Nodes == null) return false;
+            EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
+            if (!stateReady) return false;
+            int count = plan.Nodes.Count;
+            plan.NodeEventStoryIds = new string[count];
+            plan.NodeEventNames = new string[count];
+            plan.NodeEventCandidateStoryIds = new string[count][];
+            plan.NodeEventAssignmentVariant = 0;
+            plan.NodePoi = new byte[count];
+            IReadOnlyList<EventStory> stories = StoriesFor(false);
+            var candidatesByNode = new List<EventStory>[count];
+            for (int nodeIndex = 0; nodeIndex < count; nodeIndex++)
+            {
+                var candidates = candidatesByNode[nodeIndex] = new List<EventStory>();
+                ExpeditionBiome biome = NodeBiome(plan, nodeIndex);
+                if (biome == ExpeditionBiome.Unknown || biome == ExpeditionBiome.Water) return false;
+                for (int i = 0; i < stories.Count; i++)
+                {
+                    EventStory story = stories[i];
+                    if (!CanAssignStoryToNode(story, biome, plan.ContextDriven, snapshot)) continue;
+                    candidates.Add(story);
+                }
+                if (candidates.Count == 0) return false;
+                candidates.Sort((left, right) =>
+                {
+                    double leftPriority = WeightedAssignmentPriority(plan.Seed, nodeIndex, left, snapshot);
+                    double rightPriority = WeightedAssignmentPriority(plan.Seed, nodeIndex, right, snapshot);
+                    int compare = leftPriority.CompareTo(rightPriority);
+                    return compare != 0 ? compare : string.CompareOrdinal(left.StoryId, right.StoryId);
+                });
+                var ids = new string[candidates.Count];
+                for (int i = 0; i < candidates.Count; i++) ids[i] = candidates[i].StoryId;
+                plan.NodeEventCandidateStoryIds[nodeIndex] = ids;
+            }
+
+            return ApplyExpeditionEventAssignment(plan, candidatesByNode, 0);
+        }
+
+        /// <summary>后置地标/道具校验失败时，推进到下一个不重复的候选剧情组合。</summary>
+        public bool AdvanceExpeditionNodeEventAssignment(ExpeditionMapPlan plan)
+        {
+            if (!EnsureReady() || plan == null || plan.Nodes == null ||
+                plan.NodeEventCandidateStoryIds == null ||
+                plan.NodeEventCandidateStoryIds.Length != plan.Nodes.Count)
+                return false;
+
+            int nextVariant = plan.NodeEventAssignmentVariant + 1;
+            if (nextVariant >= 128) return false;
+            var candidatesByNode = new List<EventStory>[plan.Nodes.Count];
+            for (int i = 0; i < candidatesByNode.Length; i++)
+            {
+                candidatesByNode[i] = new List<EventStory>();
+                string[] ids = plan.NodeEventCandidateStoryIds[i];
+                if (ids == null) return false;
+                for (int j = 0; j < ids.Length; j++)
+                {
+                    EventStory story = _library.FindStory(ids[j]);
+                    if (story != null) candidatesByNode[i].Add(story);
+                }
+                if (candidatesByNode[i].Count == 0) return false;
+                EventWorldSnapshot snapshot = CaptureSnapshot(out bool ready);
+                if (!ready) return false;
+                int nodeIndex = i;
+                candidatesByNode[i].Sort((left, right) =>
+                {
+                    double leftPriority = WeightedAssignmentPriority(plan.Seed, nodeIndex, left, snapshot);
+                    double rightPriority = WeightedAssignmentPriority(plan.Seed, nodeIndex, right, snapshot);
+                    int compare = leftPriority.CompareTo(rightPriority);
+                    return compare != 0 ? compare : string.CompareOrdinal(left.StoryId, right.StoryId);
+                });
+            }
+            return ApplyExpeditionEventAssignment(plan, candidatesByNode, nextVariant);
+        }
+
+        private static bool ApplyExpeditionEventAssignment(ExpeditionMapPlan plan,
+            List<EventStory>[] candidatesByNode, int variant)
+        {
+            var nodeOrder = new List<int>(candidatesByNode.Length);
+            for (int i = 0; i < candidatesByNode.Length; i++) nodeOrder.Add(i);
+            nodeOrder.Sort((a, b) =>
+            {
+                int byOptions = candidatesByNode[a].Count.CompareTo(candidatesByNode[b].Count);
+                return byOptions != 0 ? byOptions : a.CompareTo(b);
+            });
+            var selectedByNode = new EventStory[candidatesByNode.Length];
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            for (int orderIndex = 0; orderIndex < nodeOrder.Count; orderIndex++)
+            {
+                int nodeIndex = nodeOrder[orderIndex];
+                List<EventStory> candidates = candidatesByNode[nodeIndex];
+                if (candidates == null || candidates.Count == 0) return false;
+
+                int start = variant % candidates.Count;
+                EventStory selected = null;
+                for (int offset = 0; offset < candidates.Count; offset++)
+                {
+                    EventStory candidate = candidates[(start + offset) % candidates.Count];
+                    if (used.Contains(candidate.StoryId)) continue;
+                    selected = candidate;
+                    break;
+                }
+                if (selected == null) selected = candidates[start];
+                selectedByNode[nodeIndex] = selected;
+                used.Add(selected.StoryId);
+            }
+
+            for (int nodeIndex = 0; nodeIndex < candidatesByNode.Length; nodeIndex++)
+            {
+                EventStory selected = selectedByNode[nodeIndex];
+                string[] kinds = selected.Geography.AllowedLandmarkKinds;
+                var validKinds = new List<int>();
+                for (int k = 0; k < kinds.Length; k++)
+                    if (ExpeditionPoiKinds.TryKindOf(kinds[k], out int poiKind)) validKinds.Add(poiKind);
+                if (validKinds.Count == 0) return false;
+
+                int poi = validKinds[0];
+                plan.NodePoi[nodeIndex] = (byte)poi;
+                plan.NodeEventStoryIds[nodeIndex] = selected.StoryId;
+                plan.NodeEventNames[nodeIndex] = selected.DisplayNameOrId;
+            }
+            plan.NodeEventAssignmentVariant = variant;
+            return true;
+        }
+
+        /// <summary>在地形特征、道具都生成后验证必需现场事实。</summary>
+        public bool ValidateExpeditionNodeEvents(ExpeditionMapPlan plan)
+        {
+            if (plan == null || plan.NodeEventStoryIds == null || plan.NodeEventStoryIds.Length != plan.Nodes.Count)
+                return false;
+            for (int i = 0; i < plan.Nodes.Count; i++)
+            {
+                EventStory story = _library.FindStory(plan.NodeEventStoryIds[i]);
+                if (!TryMatchExpeditionNode(story, plan, i, out _, out _)) return false;
+            }
+            return true;
+        }
+
+        private static ExpeditionBiome NodeBiome(ExpeditionMapPlan plan, int nodeIndex)
+        {
+            return plan.NodeTheme != null && nodeIndex < plan.NodeTheme.Length
+                ? plan.NodeTheme[nodeIndex]
+                : plan.NodeBiomes != null && nodeIndex < plan.NodeBiomes.Length
+                    ? plan.NodeBiomes[nodeIndex]
+                    : ExpeditionBiome.Unknown;
+        }
+
+        private static bool CanAssignStoryToNode(EventStory story, ExpeditionBiome biome, bool contextDriven,
+            EventWorldSnapshot snapshot)
+        {
+            if (story == null || story.Geography == null ||
+                !story.Geography.AllowsMapType("Expedition") ||
+                story.Geography.AllowedLandmarkKinds == null || story.Geography.AllowedLandmarkKinds.Length == 0)
+                return false;
+            if (story.Geography.RequiresContext && !contextDriven) return false;
+            if (!(EventWeightCalculator.Calc(story.RollingWeight, snapshot) > 0f)) return false;
+            if (story.Geography.AllowedBiomes == null || story.Geography.AllowedBiomes.Length == 0 ||
+                !story.Geography.AllowedBiomes.Contains(biome.ToString(), StringComparer.OrdinalIgnoreCase))
+                return false;
+            for (int i = 0; i < story.Geography.AllowedLandmarkKinds.Length; i++)
+                if (ExpeditionPoiKinds.TryKindOf(story.Geography.AllowedLandmarkKinds[i], out _)) return true;
+            return false;
+        }
+
+        private static double WeightedAssignmentPriority(int seed, int nodeIndex,
+                                                         EventStory story, EventWorldSnapshot snapshot)
+        {
+            float weight = EventWeightCalculator.Calc(story.RollingWeight, snapshot);
+            if (!(weight > 0f)) return double.PositiveInfinity;
+            unchecked
+            {
+                uint hash = 2166136261u ^ (uint)seed ^ (uint)(nodeIndex + 1) * 0x9E3779B9u;
+                for (int i = 0; i < story.StoryId.Length; i++)
+                {
+                    hash ^= story.StoryId[i];
+                    hash *= 16777619u;
+                }
+                hash ^= hash >> 16;
+                hash *= 0x7FEB352Du;
+                hash ^= hash >> 15;
+                double sample = ((hash & 0xFFFFFFu) + 1d) / 16777217d;
+                return -Math.Log(sample) / weight;
+            }
         }
 
         /// <summary>从候选里剔除本图已经摇过的事件；纯函数，便于自检。</summary>
@@ -611,6 +931,16 @@ namespace Snowrail.Events
                 if (story != null && (story.Source == EventStorySource.Common || story.Source == specific))
                     result.Add(story);
             }
+            return result;
+        }
+
+        private IReadOnlyList<EventStory> StoriesForUnmappedRoll()
+        {
+            IReadOnlyList<EventStory> stories = StoriesFor(false);
+            var result = new List<EventStory>(stories.Count);
+            for (int i = 0; i < stories.Count; i++)
+                if (stories[i] != null && stories[i].Geography == null)
+                    result.Add(stories[i]);
             return result;
         }
 
@@ -671,7 +1001,7 @@ namespace Snowrail.Events
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) { failed.Reason = "取不到世界状态（GameState 缺失）。"; return failed; }
 
-            return EventRoller.Roll(StoriesFor(false), snapshot, () => UnityEngine.Random.value);
+            return EventRoller.Roll(StoriesForUnmappedRoll(), snapshot, () => UnityEngine.Random.value);
         }
 
         private static float HitWeight(EventRollResult roll)
@@ -730,7 +1060,21 @@ namespace Snowrail.Events
         /// · 回应需求：按槽位白名单分配
         /// · 结算节点：这里只接受空放（= 不要，继续）；真要选牌走 <see cref="Settle"/>
         /// </summary>
-        public bool Respond(string instanceId, IReadOnlyList<CardInstance> playedCards)
+        public bool Respond(string instanceId, string characterId, IReadOnlyList<CardInstance> playedCards)
+        {
+            string previous = _respondingCharacterId;
+            _respondingCharacterId = ResolveRespondCharacter(characterId);
+            try
+            {
+                return RespondInternal(instanceId, playedCards);
+            }
+            finally
+            {
+                _respondingCharacterId = previous;
+            }
+        }
+
+        private bool RespondInternal(string instanceId, IReadOnlyList<CardInstance> playedCards)
         {
             SyncClock();
 
@@ -780,7 +1124,8 @@ namespace Snowrail.Events
             }
 
             // 引擎接受了才真出牌（顺序反过来的话，校验没过时玩家的牌已经被动了）
-            if (playedCards != null && playedCards.Count > 0) PlayResponseCards(playedCards);
+            if (playedCards != null && playedCards.Count > 0)
+                PlayResponseCards(playedCards, CurrentRespondCharacterId());
 
             StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
                                                          out ModuleExit taken, out string info);
@@ -821,6 +1166,12 @@ namespace Snowrail.Events
         /// </summary>
         public bool Settle(string instanceId, IReadOnlyList<string> cardIds, out string reason)
         {
+            return SettleInternal(instanceId, cardIds, null, out reason);
+        }
+
+        private bool SettleInternal(string instanceId, IReadOnlyList<string> cardIds,
+                                    string characterId, out string reason)
+        {
             reason = null;
             SyncClock();
 
@@ -842,7 +1193,7 @@ namespace Snowrail.Events
                 return false;
             }
 
-            GrantCards(runtime, cardIds);
+            GrantCards(runtime, cardIds, characterId);
 
             // ★ 没被选走的候选留在桌上。必须在 Advance 之前：一推进 CurrentModule 就换人，
             //   读不到 Settlement.Offers；而 EnsureTable 紧接着会用 Offers.Clear()。
@@ -895,7 +1246,6 @@ namespace Snowrail.Events
             if (stepIndex < 0) return;
 
             var settlement = runtime.CurrentModule as Settlement;
-            var hand = Services.Hand;
             List<TableCards.OfferRecord> kept = null;
 
             for (int i = 0; i < table.Offers.Count; i++)
@@ -911,8 +1261,8 @@ namespace Snowrail.Events
                     kind = settlement.Offers[source].Kind;
                 }
 
-                if (hand != null) hand.MoveToZone(card, CardZone.Table);
-                else card.Zone = CardZone.Table;
+                // 牌桌上的牌不在角色列表里，直接标记为 Table 记录。
+                card.Zone = CardZone.Table;
 
                 if (kept == null) kept = new List<TableCards.OfferRecord>();
                 kept.Add(new TableCards.OfferRecord { Kind = kind, OfferIndex = source, Card = card });
@@ -931,7 +1281,7 @@ namespace Snowrail.Events
         /// ★ 优先把**桌面上那张实物**挪进 `Hand`（同图纸两张也能分清、带上它自己的运行时状态）；
         ///   桌面上找不到（比如 Debug 菜单直接给 id）才退回按图纸造一张。
         /// </summary>
-        private void GrantCards(StoryRuntime runtime, IReadOnlyList<string> cardIds)
+        private void GrantCards(StoryRuntime runtime, IReadOnlyList<string> cardIds, string characterId)
         {
             if (cardIds == null || cardIds.Count == 0) return;
 
@@ -939,6 +1289,14 @@ namespace Snowrail.Events
             if (hand == null)
             {
                 Debug.LogError("[Events] 结算要发牌，但手牌系统没注册 —— 这些牌丢了。");
+                return;
+            }
+
+            string targetCharacterId = ResolveRewardCharacter(characterId);
+            var targetHand = hand.GetHandList(targetCharacterId);
+            if (targetHand == null)
+            {
+                Debug.LogError("[Events] 结算要发牌，但目标角色没有手牌列表 —— 这些牌丢了。");
                 return;
             }
 
@@ -951,7 +1309,8 @@ namespace Snowrail.Events
                 CardInstance onTable = FindPickable(table, id);
                 if (onTable != null)
                 {
-                    if (!hand.MoveToZone(onTable, CardZone.Hand))
+                    onTable.OwnerCharacterId = targetCharacterId;
+                    if (!hand.Move(onTable, null, targetHand, CardZone.Hand))
                         Debug.LogWarning($"[Events] 结算的《{id}》收不进手牌，先留在牌桌上。");
                     continue;
                 }
@@ -962,8 +1321,19 @@ namespace Snowrail.Events
                     Debug.LogError($"[Events] 结算要发的卡 {id} 在 CardCatalog 里找不到（检查卡牌索引）。");
                     continue;
                 }
-                hand.Add(data);
+                hand.Create(data, targetHand, CardZone.Hand);
             }
+        }
+
+        private static string ResolveRewardCharacter(string requested)
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null) return null;
+            if (!string.IsNullOrEmpty(requested) &&
+                manager.State.Characters != null &&
+                manager.State.Characters.Get(requested) != null)
+                return requested;
+            return manager.State.ControlledCharacterId;
         }
 
         /// <summary>
@@ -999,7 +1369,7 @@ namespace Snowrail.Events
                 return false;
             }
 
-            return Settle(instanceId, new[] { onTable.Data != null ? onTable.Data.Id : cardDataId }, out string reason);
+            return SettleInternal(instanceId, new[] { onTable.Data != null ? onTable.Data.Id : cardDataId }, toCharacterId, out string reason);
         }
 
         /// <summary>结算某条事件（收尾）。</summary>
@@ -1129,8 +1499,8 @@ namespace Snowrail.Events
             }
         }
 
-        /// <summary>按钮式回应：对当前焦点事件提交。</summary>
-        public void Respond(IReadOnlyList<CardInstance> playedCards)
+        /// <summary>按钮式回应：指定回应角色，空 = 当前操控角色。</summary>
+        public void RespondAs(string characterId, IReadOnlyList<CardInstance> playedCards)
         {
             SyncClock();
 
@@ -1141,7 +1511,7 @@ namespace Snowrail.Events
                 return;
             }
 
-            Respond(runtime.InstanceId, playedCards);
+            Respond(runtime.InstanceId, characterId, playedCards);
         }
 
         /// <summary>兼容旧入口：领焦点事件结算栏里的某一张（作用于**当前焦点实例**）。</summary>
@@ -1537,8 +1907,23 @@ namespace Snowrail.Events
                 CardInstance card = pair.Value.Card;
                 if (card == null) continue;
 
-                if (hand != null) hand.MoveToZone(card, pair.Value.Origin);
-                else card.Zone = pair.Value.Origin;
+                CardZone origin = pair.Value.Origin;
+                if (hand == null)
+                {
+                    card.Zone = origin;
+                    continue;
+                }
+
+                var target = origin == CardZone.Hand
+                    ? hand.GetHandList(card.OwnerCharacterId)
+                    : origin == CardZone.Temporary
+                        ? hand.GetTemporaryList(card.OwnerCharacterId)
+                        : origin == CardZone.Backpack
+                            ? hand.GetBackpackList(card.OwnerCharacterId)
+                            : null;
+
+                if (target != null) hand.Move(card, null, target, origin);
+                else card.Zone = origin;
             }
             table.Slots.Clear();
         }
@@ -1698,7 +2083,7 @@ namespace Snowrail.Events
         }
 
         /// <summary>真的把玩家的牌打出去。</summary>
-        private static void PlayResponseCards(IReadOnlyList<CardInstance> playedCards)
+        private void PlayResponseCards(IReadOnlyList<CardInstance> playedCards, string characterId)
         {
             var hand = Services.Hand;
             if (hand == null || playedCards == null) return;
@@ -1706,12 +2091,15 @@ namespace Snowrail.Events
             for (int i = 0; i < playedCards.Count; i++)
             {
                 if (playedCards[i] == null) continue;
-                hand.TryPlayInstance(playedCards[i]);
+                hand.TryPlayInstance(characterId, playedCards[i]);
             }
         }
 
         /// <summary>当前已插进手牌的那一批临时牌（拼接后的 id 串；空串 = 没插）。</summary>
         private string _temporarySetKey = string.Empty;
+
+        /// <summary>本次回应指定的角色；空 = 当前操控角色。只在一段 Respond 调用期间有效。</summary>
+        private string _respondingCharacterId;
 
         /// <summary>
         /// 临时行动牌只该在「焦点事件处于 ResponseDemand 且未结算」期间存在，
@@ -1734,7 +2122,8 @@ namespace Snowrail.Events
             if (string.Equals(key, _temporarySetKey, System.StringComparison.Ordinal)) return;
 
             // 先把上一批收回（换了模块 / 结束 / 让出焦点都走这条）
-            hand.RecycleTemporary();
+            string characterId = CurrentRespondCharacterId();
+            hand.RecycleTemporary(characterId);
             _temporarySetKey = key;
 
             if (key.Length == 0) return;
@@ -1751,7 +2140,7 @@ namespace Snowrail.Events
                 cards.Add(card);
             }
 
-            if (cards.Count > 0) hand.AddTemporary(cards);
+            if (cards.Count > 0) hand.AddTemporary(characterId, cards);
         }
 
         // =====================================================================
@@ -1900,11 +2289,35 @@ namespace Snowrail.Events
             }
         }
 
-        private static CharacterState CurrentControlledCharacter()
+        private CharacterState CurrentControlledCharacter()
         {
             var manager = GameManager.Instance;
             if (manager == null || manager.State == null) return null;
-            return manager.State.ControlledCharacter;
+
+            string id = !string.IsNullOrEmpty(_respondingCharacterId)
+                ? _respondingCharacterId
+                : manager.State.ControlledCharacterId;
+            CharacterState character = manager.State.Characters != null
+                ? manager.State.Characters.Get(id)
+                : null;
+            return character ?? manager.State.ControlledCharacter;
+        }
+
+        private static string ResolveRespondCharacter(string requested)
+        {
+            var manager = GameManager.Instance;
+            if (manager == null || manager.State == null) return null;
+            if (!string.IsNullOrEmpty(requested) &&
+                manager.State.Characters != null &&
+                manager.State.Characters.Get(requested) != null)
+                return requested;
+            return manager.State.ControlledCharacterId;
+        }
+
+        private string CurrentRespondCharacterId()
+        {
+            CharacterState character = CurrentControlledCharacter();
+            return character != null ? character.Id : null;
         }
 
         private static float ReadStat(CharacterState character, EventStatField field)
@@ -1936,15 +2349,17 @@ namespace Snowrail.Events
             }
         }
 
-        private static IReadOnlyList<string> HandCardIds()
+        private IReadOnlyList<string> HandCardIds()
         {
             var hand = Services.Hand;
-            if (hand == null || hand.Hand == null) return System.Array.Empty<string>();
+            CharacterState character = CurrentControlledCharacter();
+            var cards = hand != null ? hand.GetHandList(character != null ? character.Id : null) : null;
+            if (cards == null) return System.Array.Empty<string>();
 
-            var list = new List<string>(hand.Hand.Count);
-            for (int i = 0; i < hand.Hand.Count; i++)
+            var list = new List<string>(cards.Count);
+            for (int i = 0; i < cards.Count; i++)
             {
-                CardInstance card = hand.Hand[i];
+                CardInstance card = cards[i];
                 if (card != null && card.Data != null && !string.IsNullOrEmpty(card.Data.Id)) list.Add(card.Data.Id);
             }
             return list;

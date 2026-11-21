@@ -1,9 +1,16 @@
 {
   "storyId": "EVS-stones",
-  "displayName": "石堆事件",
+  "displayName": "石堆",
   "entryModuleId": "NOD-stone-find",
 
   "rollingWeight": { "base": 1 },
+  "geography": {
+    "mapType": "Expedition",
+    "allowedBiomes": ["GravelSlope", "WindRidge", "Glacier", "Tundra"],
+    "allowedLandmarkKinds": ["Ruins"],
+    "requiredPropKinds": ["Rock", "RockB"],
+    "requiredPropRadius": 3.5
+  },
 
   "modules": [
     {

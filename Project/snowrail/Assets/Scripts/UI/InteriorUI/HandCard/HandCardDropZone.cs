@@ -67,6 +67,27 @@ namespace Snowrail.UI
 
         public void OnDrop(PointerEventData eventData)
         {
+            if (eventData != null && eventData.pointerDrag != null)
+            {
+                var warehouseCard = eventData.pointerDrag.GetComponent<WarehouseCardView>();
+                if (warehouseCard != null)
+                {
+                    var target = GetComponentInParent<WarehouseHandDropTarget>();
+                    if (target != null) target.Accept(warehouseCard);
+                    SetHovered(false);
+                    return;
+                }
+
+                var stoveCard = eventData.pointerDrag.GetComponent<StoveFuelCardView>();
+                if (stoveCard != null)
+                {
+                    var stoveTarget = GetComponentInParent<WarehouseHandDropTarget>();
+                    if (stoveTarget != null) stoveTarget.AcceptStove(stoveCard);
+                    SetHovered(false);
+                    return;
+                }
+            }
+
             var card = eventData != null && eventData.pointerDrag != null
                 ? eventData.pointerDrag.GetComponent<HandCardView>()
                 : null;

@@ -644,9 +644,10 @@ function drawProp(g, p){
   g.font = '600 10.5px "Microsoft YaHei",sans-serif';
   const label = { lamp:'煤油灯 · 光源', clock:'钟表 · 时间', thermo:'温度计 · 热量', ball:'天气球 · 天气' }[p.id];
   const tw = g.measureText(label).width;
-  g.fillStyle='rgba(232,222,198,0.88)'; g.fillRect(b.sx-tw/2-4, b.sy+s*0.35, tw+8, 14);
-  g.strokeStyle=rgba(S.cInk,0.35); g.lineWidth=1; g.strokeRect(b.sx-tw/2-4, b.sy+s*0.35, tw+8, 14);
-  g.fillStyle=S.cInk; g.fillText(label, b.sx-tw/2, b.sy+s*0.35+11);
+  const labelX = clamp(b.sx-tw/2, 4, W-tw-4);
+  g.fillStyle='rgba(232,222,198,0.88)'; g.fillRect(labelX-4, b.sy+s*0.35, tw+8, 14);
+  g.strokeStyle=rgba(S.cInk,0.35); g.lineWidth=1; g.strokeRect(labelX-4, b.sy+s*0.35, tw+8, 14);
+  g.fillStyle=S.cInk; g.fillText(label, labelX, b.sy+s*0.35+11);
   g.restore();
 }
 

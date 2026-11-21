@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Snowrail.Core;
 using Snowrail.Events;
@@ -21,6 +22,8 @@ namespace Snowrail.Exploration
         private bool _isExploring;
         private bool _isMoving;
         private string _pendingArrivalNodeId;
+        private string _previousNodeId;
+        private readonly HashSet<string> _eventAssignedNodeIds = new HashSet<string>();
 
         public string SystemName => "Exploration";
         public bool IsExploring => _isExploring;
@@ -38,6 +41,8 @@ namespace Snowrail.Exploration
         public int TotalMoveTimeSpentMinutes { get; private set; }
         public ExplorationGraph Graph => _graph;
         public event Action<string, string> NodeMoved;
+        /// <summary>棋子真正到达节点（补间结束/兜底触发）后才发；雾、时间、访客记录都跟这个走。</summary>
+        public event Action<string, string> NodeArrived;
         public event Action<string> ExpeditionEntered;
         public event Action ExpeditionExited;
 
@@ -88,6 +93,9 @@ namespace Snowrail.Exploration
             CancelPendingArrival();
             _isExploring = true;
             _currentNodeId = _graph.StartNodeId;
+            _eventAssignedNodeIds.Clear();
+            // 起点只作为落脚点，不抽取事件（自检 ExplorationBoardingCheck 的约定）。
+            _eventAssignedNodeIds.Add(_currentNodeId);
             TotalMoveTimeSpentMinutes = 0;
             // 新一次探险 = 新地图：清空"本图已摇过的事件"，同一张图内不再重复抽同一事件。
             if (Services.Events is EventSystem events) events.ResetDrawnStoryHistory("进入新探险");
@@ -101,8 +109,20 @@ namespace Snowrail.Exploration
                     GameManager.Instance.SetScene(GameSceneId.Exploration);
             }
             ExpeditionEntered?.Invoke(_currentNodeId);
+            var generator = GetComponent<ExpeditionPCGGenerator>();
+            if (generator != null && generator.Plan != null)
+                PublishAssignedNodeEvent(_currentNodeId, generator.Plan);
             Debug.Log($"[Exploration] Entered P0 expedition at {_currentNodeId}.", this);
             return true;
+        }
+
+        /// <summary>生成器晚于场景入口运行时，在地图与事件分配就绪后触发起点事件。</summary>
+        public void NotifyExpeditionMapGenerated(ExpeditionMapPlan plan)
+        {
+            if (!_isExploring || plan == null || _graph == null ||
+                string.IsNullOrEmpty(_graph.StartNodeId) || _currentNodeId != _graph.StartNodeId)
+                return;
+            PublishAssignedNodeEvent(_currentNodeId, plan);
         }
 
         public void MoveToNode(string nodeId)
@@ -135,24 +155,11 @@ namespace Snowrail.Exploration
                 return;
             }
 
+            // ★ 位置/时间/访问记录都等棋子真正到达再落账（见 CompleteArrival）：
+            //   否则雾会提前揭开、时间也会在跳棋动画播完前扣掉。
             string previous = _currentNodeId;
-            _currentNodeId = nodeId;
-            TotalMoveTimeSpentMinutes += _moveTimeCostMinutes;
-            // 节点之间走路要真的消耗全局时间（GameManager.AdvanceMinutes 是唯一入口；
-            // 不受 IsAuto / IsPaused 影响，事件节点自身的时间另由 StoryEngine 加）。
-            if (_moveTimeCostMinutes > 0)
-            {
-                var clock = _manager != null ? _manager : GameManager.Instance;
-                if (clock != null) clock.AdvanceMinutes(_moveTimeCostMinutes);
-                else Debug.LogWarning("[Exploration] 找不到 GameManager，移动时间没有推进全局时钟。", this);
-            }
-            var state = _manager != null ? _manager.State : GameManager.Instance != null ? GameManager.Instance.State : null;
-            if (state != null)
-            {
-                if (state.Progress != null && !state.Progress.VisitedNodes.Contains(nodeId))
-                    state.Progress.VisitedNodes.Add(nodeId);
-            }
-            Debug.Log($"[Exploration] Move {previous} -> {nodeId}, fixed time cost = {_moveTimeCostMinutes} game minutes, total = {TotalMoveTimeSpentMinutes}.", this);
+            _previousNodeId = previous;
+            Debug.Log($"[Exploration] Move {previous} -> {nodeId} 开始，到达后扣 {_moveTimeCostMinutes} 分钟。", this);
 
             // ★ 事件不再在点击/改状态这一瞬间发布：先让棋子走完（NodeMoved 驱动
             //   ExplorationPawnView 的补间），到达后再由 NotifyPawnArrived 发布。
@@ -165,7 +172,7 @@ namespace Snowrail.Exploration
                 Invoke(nameof(CompleteArrival), _arrivalFallbackSeconds);
         }
 
-        /// <summary>棋子补间到达节点后调用；只有当前待到达节点匹配时才发布事件。</summary>
+        /// <summary>棋子补间到达节点后调用；首次到达的非初始节点才发布事件，每个节点每次探险最多一次。</summary>
         public void NotifyPawnArrived(string nodeId)
         {
             if (!_isExploring || !_isMoving) return;
@@ -187,10 +194,49 @@ namespace Snowrail.Exploration
             _pendingArrivalNodeId = null;
 
             if (string.IsNullOrEmpty(nodeId)) return;
+
+            // 到达才算数：当前位置、移动耗时、访问记录、雾的可见集合统一在这里更新。
+            string previous = _previousNodeId;
+            _currentNodeId = nodeId;
+            NodeArrived?.Invoke(previous, nodeId);
+
+            TotalMoveTimeSpentMinutes += _moveTimeCostMinutes;
+            if (_moveTimeCostMinutes > 0)
+            {
+                var clock = _manager != null ? _manager : GameManager.Instance;
+                if (clock != null) clock.AdvanceMinutes(_moveTimeCostMinutes);
+                else Debug.LogWarning("[Exploration] 找不到 GameManager，移动时间没有推进全局时钟。", this);
+            }
+            var state = _manager != null ? _manager.State : GameManager.Instance != null ? GameManager.Instance.State : null;
+            if (state != null && state.Progress != null && !state.Progress.VisitedNodes.Contains(nodeId))
+                state.Progress.VisitedNodes.Add(nodeId);
+            if (_eventAssignedNodeIds.Contains(nodeId))
+            {
+                Debug.Log($"[Exploration] Arrived at {nodeId}; event already assigned in this expedition, skipping.", this);
+                return;
+            }
             Debug.Log($"[Exploration] Arrived at {nodeId}; publishing event now.", this);
 
-            if (Services.Events != null)
-                Services.Events.StartChain(nodeId);
+            PublishAssignedNodeEvent(nodeId, GetComponent<ExpeditionPCGGenerator>()?.Plan);
+            // 到过即视为"本节点已处理"：没有事件系统/剧情缺失时也不反复抽取。
+            _eventAssignedNodeIds.Add(nodeId);
+        }
+
+        private void PublishAssignedNodeEvent(string nodeId, ExpeditionMapPlan plan)
+        {
+            if (string.IsNullOrEmpty(nodeId) || _eventAssignedNodeIds.Contains(nodeId)) return;
+            if (Services.Events is EventSystem eventSystem)
+            {
+                if (plan == null)
+                {
+                    Debug.Log($"[Exploration] 节点 {nodeId} 等待事件地图生成完成。", this);
+                    return;
+                }
+                string instanceId = eventSystem.StartExpeditionNodeEvent(nodeId, plan);
+                if (!string.IsNullOrEmpty(instanceId)) _eventAssignedNodeIds.Add(nodeId);
+            }
+            else if (Services.Events != null)
+                Debug.LogWarning($"[Exploration] 到达 {nodeId}，事件系统不支持地形约束抽取，本节点不抽事件。", this);
             else
                 Debug.Log($"[Exploration] 到达 {nodeId}，但事件桥未注册（TODO）。", this);
         }
@@ -205,6 +251,13 @@ namespace Snowrail.Exploration
         public void ExitExpedition()
         {
             if (!_isExploring) return;
+
+            // 事件链进行中不允许离开，否则未结算的事件会留在状态里。
+            if (Services.Events != null && Services.Events.InChain)
+            {
+                Debug.LogWarning("[Exploration] 上车被拒绝：还有事件没有结算。", this);
+                return;
+            }
 
             // 只有初始节点才能上车：其他节点（以及走到一半时）拒绝，状态不变。
             if (_requireStartNodeToBoard)

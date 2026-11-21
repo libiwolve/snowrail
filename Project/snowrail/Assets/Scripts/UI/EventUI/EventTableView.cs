@@ -336,8 +336,24 @@ namespace Snowrail.UI
             if (card == null) return false;
 
             var hand = Services.Hand;
-            if (hand != null) return hand.MoveToZone(card, zone);
+            if (hand == null)
+            {
+                card.Zone = zone;
+                return true;
+            }
 
+            if (zone == CardZone.Pickable || zone == CardZone.Table)
+                return hand.MoveToTable(card, zone);
+
+            var target = zone == CardZone.Hand
+                ? hand.GetHandList(card.OwnerCharacterId)
+                : zone == CardZone.Temporary
+                    ? hand.GetTemporaryList(card.OwnerCharacterId)
+                    : zone == CardZone.Backpack
+                        ? hand.GetBackpackList(card.OwnerCharacterId)
+                        : null;
+
+            if (target != null) return hand.Move(card, null, target, zone);
             card.Zone = zone;
             return true;
         }
@@ -432,7 +448,10 @@ namespace Snowrail.UI
             //   不清的话会把刚确认的牌当成"没确认"退回原分区。
             if (table != null) table.Slots.Clear();
 
-            if (_registry.Respond(_instanceId, cards))
+            string characterId = GameManager.Instance != null && GameManager.Instance.State != null
+                ? GameManager.Instance.State.ControlledCharacterId
+                : null;
+            if (_registry.Respond(_instanceId, characterId, cards))
             {
                 // 确认出牌 ⇒ 牌从 Pickable 变成 Table（留在桌上当记录）
                 for (int i = 0; i < cards.Count; i++) MoveCard(cards[i], CardZone.Table);

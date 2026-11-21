@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b232d5ce31b949bbb96c3d4602c3338c, type: 3}
+  m_Name: NightSky
+  m_EditorClassIdentifier:
+  starBrightness: 0.45
+  starDensity: 0.035
+  moonRadiusDegrees: 0.7
+  moonBrightness: 0.65
+  moonHalo: 0.025
+  moonColor: {r: 0.65, g: 0.76, b: 0.91, a: 1}
+  moonAzimuth: 25
+  moonElevation: 32
+  clearMoonlight: 0.055
+  moonlitMoonlight: 0.14
+  auroraPrefab: {fileID: 8464840572519815436, guid: ded521626cbe8144caf3f933bc01a79f,
+    type: 3}
+  auroraAltitude: 110
+  auroraFollowSeconds: 30
+  auroraLow: {r: 0.26, g: 0.84, b: 0.56, a: 1}
+  auroraHigh: {r: 0.56, g: 0.34, b: 0.72, a: 1}
+  auroraBrightness: 0.68
+  auroraSpeed: 0.018
+  mapAuroraReveal: {x: 12, y: 22}
+  mapAuroraOpacity: 0.42
+  paperAuroraStrength: 0.48
+  paperAuroraScale: 110

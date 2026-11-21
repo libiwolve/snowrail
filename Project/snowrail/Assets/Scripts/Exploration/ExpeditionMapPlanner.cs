@@ -2,7 +2,7 @@
 //  ExpeditionMapPlanner.cs —— 一次完整规划的入口（纯算法）
 //  归属：Scripts/Exploration/
 //
-//  顺序（用户口径，不要改）：节点 → 地形 → 道具 → 校验。
+//  顺序：节点 → 地形事实 → 事件分配 → 事件地标 → 特征/道具 → 全量校验。
 //
 //  失败策略（R10）：
 //    硬约束不过 → 换一个派生种子重来（最多 MaxAttempts 次）；
@@ -23,6 +23,16 @@ namespace Snowrail.Exploration
         /// <summary>按规则生成一张地图；report 永远非空（失败时 Passed=false + 违规列表）。</summary>
         public static ExpeditionMapPlan Build(int seed, ExpeditionTerrainRules rules,
                                               out ExpeditionMapReport report)
+            => Build(seed, rules, null, null, out report);
+
+        public static ExpeditionMapPlan Build(int seed, ExpeditionTerrainRules rules,
+            Func<ExpeditionMapPlan, bool> assignEvents, Func<ExpeditionMapPlan, bool> validateEvents,
+            out ExpeditionMapReport report)
+            => Build(seed, rules, assignEvents, validateEvents, null, out report);
+
+        public static ExpeditionMapPlan Build(int seed, ExpeditionTerrainRules rules,
+            Func<ExpeditionMapPlan, bool> assignEvents, Func<ExpeditionMapPlan, bool> validateEvents,
+            Func<ExpeditionMapPlan, bool> advanceEvents, out ExpeditionMapReport report)
         {
             if (rules == null) rules = ExpeditionTerrainRules.Default();
             rules.Sanitize();
@@ -35,9 +45,12 @@ namespace Snowrail.Exploration
             for (int attempt = 0; attempt < attempts; attempt++)
             {
                 int attemptSeed = Mix(seed, attempt);
-                var plan = BuildOnce(attemptSeed, attempt, rules);
+                var plan = BuildOnceCore(attemptSeed, attempt, rules, null,
+                    assignEvents, validateEvents, advanceEvents);
 
                 var rep = new ExpeditionMapReport { Seed = attemptSeed, Attempt = attempt };
+                if (!plan.EventAssignmentValid)
+                    rep.Violations.Add(new ExpeditionRuleViolation("Events", plan.EventAssignmentError ?? "节点缺少匹配事件"));
                 var violations = ExpeditionTerrainValidator.Validate(plan);
                 rep.Violations.AddRange(violations);
                 rep.Passed = rep.HardViolationCount == 0;
@@ -71,7 +84,10 @@ namespace Snowrail.Exploration
             => BuildOnceCore(seed, attempt, rules, context);
 
         private static ExpeditionMapPlan BuildOnceCore(int seed, int attempt, ExpeditionTerrainRules rules,
-                                                       PcgExplorationContext context)
+                                                       PcgExplorationContext context,
+                                                       Func<ExpeditionMapPlan, bool> assignEvents = null,
+                                                       Func<ExpeditionMapPlan, bool> validateEvents = null,
+                                                       Func<ExpeditionMapPlan, bool> advanceEvents = null)
         {
             if (rules == null) rules = ExpeditionTerrainRules.Default();
             rules.Sanitize();
@@ -124,28 +140,52 @@ namespace Snowrail.Exploration
             else
             {
                 plan.NodeBiomes = ExpeditionTerrainField.AssignNodeBiomes(seed, plan.Nodes, rules);
+                plan.Grid = ExpeditionTerrainField.BuildBiomeGrid(plan.Nodes, plan.NodeBiomes,
+                    plan.GridW, plan.GridH, plan.MapWidth, plan.MapLength, seed, rules);
             }
-            // 地标语义跟着地形走（雪原=营地/补给站，林地=教堂/废墟），
-            // 一出来就把「令牌 / 建筑墨迹 / 名牌」的占位算好，后面地形/道具都按它避让（R13）。
-            plan.NodePoi = ExpeditionPoiField.Assign(plan.Nodes, plan.NodeBiomes, seed, context);
-            plan.Landmarks = ExpeditionLandmarks.Build(plan.Nodes, plan.NodeBiomes, plan.NodePoi, rules);
 
-            if (context == null)
+            if (assignEvents != null)
             {
-                plan.Grid = ExpeditionTerrainField.BuildBiomeGrid(plan.Nodes,plan.NodeBiomes,
-                    plan.GridW,plan.GridH,plan.MapWidth,plan.MapLength,seed,rules);
-                byte[] feature;float[] height;
-                ExpeditionFeatureField.Build(plan.Nodes,plan.Grid,plan.GridW,plan.GridH,
-                    plan.MapWidth,plan.MapLength,seed,rules,plan.Landmarks,
-                    out feature,out height,plan.Features,plan.Drifts);
-                plan.Feature=feature;plan.Height=height;
+                plan.EventAssignmentValid = assignEvents(plan);
+                if (!plan.EventAssignmentValid)
+                {
+                    plan.EventAssignmentError = "节点缺少可分配的真实地理事件";
+                    return plan;
+                }
+            }
+            else
+            {
+                plan.NodePoi = ExpeditionPoiField.Assign(plan.Nodes, plan.NodeBiomes, seed, context);
             }
 
-            plan.Props = ExpeditionPropField.Generate(
-                plan.Nodes, plan.Grid, plan.Feature, plan.GridW, plan.GridH,
-                plan.MapWidth, plan.MapLength,
-                seed, rules, plan.Landmarks);
-            if (context != null) ExpeditionContextSurface.FilterProps(plan,context);
+            while (true)
+            {
+                // 事件先选择地标语义，再创建其禁放区，后续山湖和道具都以事件地点避让。
+                plan.Landmarks = ExpeditionLandmarks.Build(plan.Nodes, plan.NodeBiomes, plan.NodePoi, rules);
+
+                if (context == null)
+                {
+                    byte[] feature;
+                    float[] height;
+                    ExpeditionFeatureField.Build(plan.Nodes, plan.Grid, plan.GridW, plan.GridH,
+                        plan.MapWidth, plan.MapLength, seed, rules, plan.Landmarks,
+                        out feature, out height, plan.Features, plan.Drifts);
+                    plan.Feature = feature;
+                    plan.Height = height;
+                }
+
+                plan.Props = ExpeditionPropField.Generate(
+                    plan.Nodes, plan.Grid, plan.Feature, plan.GridW, plan.GridH,
+                    plan.MapWidth, plan.MapLength, seed, rules, plan.Landmarks);
+                if (context != null) ExpeditionContextSurface.FilterProps(plan, context);
+
+                if (validateEvents == null || validateEvents(plan)) break;
+                if (advanceEvents != null && advanceEvents(plan)) continue;
+
+                plan.EventAssignmentValid = false;
+                plan.EventAssignmentError = "候选事件的地形特征或必需近邻道具均未满足";
+                break;
+            }
 
             return plan;
         }
@@ -156,6 +196,16 @@ namespace Snowrail.Exploration
         /// </summary>
         public static ExpeditionMapPlan Build(PcgExplorationContext context, ExpeditionTerrainRules rules,
                                               out ExpeditionMapReport report)
+            => Build(context, rules, null, null, out report);
+
+        public static ExpeditionMapPlan Build(PcgExplorationContext context, ExpeditionTerrainRules rules,
+            Func<ExpeditionMapPlan, bool> assignEvents, Func<ExpeditionMapPlan, bool> validateEvents,
+            out ExpeditionMapReport report)
+            => Build(context, rules, assignEvents, validateEvents, null, out report);
+
+        public static ExpeditionMapPlan Build(PcgExplorationContext context, ExpeditionTerrainRules rules,
+            Func<ExpeditionMapPlan, bool> assignEvents, Func<ExpeditionMapPlan, bool> validateEvents,
+            Func<ExpeditionMapPlan, bool> advanceEvents, out ExpeditionMapReport report)
         {
             if (rules == null) rules = ExpeditionTerrainRules.Default();
             rules.Sanitize();
@@ -180,9 +230,12 @@ namespace Snowrail.Exploration
             for (int attempt = 0; attempt < attempts; attempt++)
             {
                 int attemptSeed = Mix(seed, attempt);
-                var plan = BuildOnce(attemptSeed, attempt, rules, context);
+                var plan = BuildOnceCore(attemptSeed, attempt, rules, context,
+                    assignEvents, validateEvents, advanceEvents);
 
                 var rep = new ExpeditionMapReport { Seed = attemptSeed, Attempt = attempt };
+                if (!plan.EventAssignmentValid)
+                    rep.Violations.Add(new ExpeditionRuleViolation("Events", plan.EventAssignmentError ?? "节点缺少匹配事件"));
                 var violations = ExpeditionTerrainValidator.Validate(plan);
                 rep.Violations.AddRange(violations);
                 rep.Passed = rep.HardViolationCount == 0;
