@@ -82,6 +82,7 @@ namespace Snowrail.Player
         CameraModeSwitcher switcher;
         PlayerFirstPerson playerController;
         Snowrail.Interaction.PlayerInteractor interactor;
+        GameObject cabinHud;
         TrainConvoy convoy;
         Transform[] cars;
         Transform trainRoot;
@@ -243,6 +244,7 @@ namespace Snowrail.Player
                 + "（生成點的父車廂）");
 
             entry.CabinFocusChanged += OnCabinFocus;
+            Invoke(nameof(DumpUiOnce), 1.5f);
             SetFirstPerson(startInFirstPerson);
             OnCabinFocus(entry.CabinPrimary);
 
@@ -638,11 +640,54 @@ namespace Snowrail.Player
             ApplyInput(on && !view.EventTableOpen);
         }
 
+        /// <summary>
+        /// 車內／沙盤兩套 UI 的顯示切換。
+        /// 同學的 InteriorUI 是「車內 HUD（手牌、狀態）」，它一掛進場景就會一直顯示；
+        /// 沙盤地圖模式的 UI 由 RegionAtlasView 自己畫（MapInputActive 控制）。
+        /// 這裡只做一件事：**沙盤地圖模式下把車內 HUD 收起來**，避免兩套 UI 疊在一起。
+        /// </summary>
+        void ApplyUiForMode(bool cabin)
+        {
+            if (cabinHud == null) cabinHud = FindRoot("InteriorUI");
+            if (cabinHud != null && cabinHud.activeSelf != cabin) cabinHud.SetActive(cabin);
+        }
+
+        static GameObject FindRoot(string name)
+        {
+            UnityEngine.SceneManagement.Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+                if (roots[i] != null && roots[i].name == name) return roots[i];
+            return null;
+        }
+
+        /// <summary>開場印一次畫面上有哪些東西，方便對照「誰彈出來了」。</summary>
+        void DumpUiOnce()
+        {
+            var sb = new System.Text.StringBuilder("[橋接][UI] 場景根物件：\n");
+            GameObject[] roots = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                GameObject go = roots[i];
+                if (go == null) continue;
+                Canvas[] cs = go.GetComponentsInChildren<Canvas>(true);
+                sb.Append("  · ").Append(go.name)
+                  .Append("（active=").Append(go.activeInHierarchy ? "1" : "0")
+                  .Append("，Canvas ").Append(cs.Length).Append(" 個");
+                for (int k = 0; k < cs.Length && k < 3; k++)
+                    sb.Append("｜").Append(cs[k].name).Append(" order=").Append(cs[k].sortingOrder)
+                      .Append(cs[k].gameObject.activeInHierarchy ? "" : "(停用)");
+                sb.Append("）\n");
+            }
+            Debug.Log(sb.ToString());
+        }
+
         void ApplyInput(bool active)
         {
             controlsActive = active;
             if (playerController) playerController.SetInputEnabled(active);
             if (interactor) interactor.inputEnabled = active;
+            ApplyUiForMode(active);
 
             // ★ 車內（第一人稱）：把游標吃進去，直接轉視角；按 ESC 才放開。
             //   沙盤地圖／事件表：放開游標，讓 UI 點得到。
