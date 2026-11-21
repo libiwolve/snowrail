@@ -108,6 +108,13 @@ namespace Snowrail.Interaction
         [Tooltip("自動對位時要不要一起轉水平方向（Y 軸）。")]
         [SerializeField] private bool _alignYawToo = true;
 
+        [Header("平走修正（沙盤的列車會隨坡度俯仰）")]
+        [Tooltip("★ 沙盤的列車會跟著軌道坡度『點頭』（TrainConvoy.followSlope），"
+                 + "所以 clip 裡明明平走的位移，在世界座標看起來會往斜上方。\n"
+                 + "勾起來 = 演出期間把運鏡換算到『只有水平朝向』的基底，走路就真的平。\n"
+                 + "prefab 裡拉進度條看不出這個問題（那時列車是平的），只有 Play 沙盤才看得到。")]
+        [SerializeField] private bool _levelCameraToWorld = true;
+
         CameraModeSwitcher _cameraOwned;
 
         // ---------------------------------------------------------------------
@@ -405,8 +412,41 @@ namespace Snowrail.Interaction
             _cameraOwned = null;
         }
 
+        /// <summary>
+        /// 演出期間把「clip 的 local 位移」換算到**只有水平朝向（yaw）**的基底，
+        /// 這樣列車隨坡度俯仰時，鏡頭仍然是平的往前走。
+        /// 必須在 LateUpdate 做：PlayableDirector 在 Update 推進，這裡才拿得到當幀的值。
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (!_playing || _cameraAnchor == null || !_levelCameraToWorld) return;
+
+            CameraModeSwitcher switcher = _cameraOwned != null ? _cameraOwned : CameraModeSwitcher.EnsureInScene();
+            if (switcher == null || switcher.targetCamera == null) return;
+
+            Transform rig = _cameraRig != null ? _cameraRig : _cameraAnchor.parent;   // clip 驅動的那顆（CabinShake）
+            if (rig == null) return;
+
+            Transform basis = rig.parent;                                             // 車廂（會隨坡度俯仰）
+            Vector3 basisPos = basis != null ? basis.position : rig.position;
+            Quaternion yaw = basis != null
+                ? Quaternion.Euler(0f, basis.eulerAngles.y, 0f)
+                : Quaternion.Euler(0f, rig.eulerAngles.y, 0f);
+
+            // rig 的 local（clip 寫的）＋ anchor 自己的 local offset
+            Vector3 pos = basisPos + yaw * rig.localPosition;
+            Quaternion rot = yaw * rig.localRotation;
+
+            pos += rot * _cameraAnchor.localPosition;
+            rot = rot * _cameraAnchor.localRotation;
+
+            switcher.targetCamera.transform.SetPositionAndRotation(pos, rot);
+        }
+
         private void Finish()
-        {            if (!_playing) return;
+        {
+
+            if (!_playing) return;
             _playing = false;
             _readyAt = Time.time + _cooldownSeconds;
 
