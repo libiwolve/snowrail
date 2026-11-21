@@ -3,13 +3,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
 namespace Snowrail.UI
 {
     /// <summary>仓库网格里的单张卡：负责拖出仓库，拖到手牌区由 HandAreaDropZone 接收。</summary>
     [DisallowMultipleComponent]
     public sealed class WarehouseCardView : MonoBehaviour,
-        IBeginDragHandler, IDragHandler, IEndDragHandler
+        IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         private static readonly Dictionary<CardData, Sprite> FaceCache = new Dictionary<CardData, Sprite>();
 
@@ -74,12 +75,19 @@ namespace Snowrail.UI
             }
         }
 
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData != null && eventData.button == PointerEventData.InputButton.Left)
+                CardSfx.PlayClick(_card != null ? _card.Data : null);
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (_card == null || _dragLayer == null || eventData == null) return;
             _dragging = true;
             _originalParent = transform.parent;
             _originalIndex = transform.GetSiblingIndex();
+            CardSfx.PlayDrag(_card != null ? _card.Data : null);
             transform.SetParent(_dragLayer, true);
             transform.SetAsLastSibling();
             _group.blocksRaycasts = false;

@@ -64,6 +64,7 @@ namespace Snowrail.UI
         {
             if (_dragging || eventData == null || eventData.button != PointerEventData.InputButton.Left)
                 return;
+            CardSfx.PlayClick(_card != null ? _card.Data : null);
             PointerClicked?.Invoke(this, eventData);
         }
 
@@ -86,6 +87,7 @@ namespace Snowrail.UI
             _dragging = true;
             _originalParent = transform.parent;
             _originalSiblingIndex = transform.GetSiblingIndex();
+            CardSfx.PlayDrag(_card != null ? _card.Data : null);
             BeginDragRequested?.Invoke(this, eventData);
         }
 

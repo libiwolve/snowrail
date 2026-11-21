@@ -58,6 +58,13 @@ namespace Snowrail.Core
         [Tooltip("效果数值（先占位，等数值同学定）")]
         public int Value = 0;
 
+        [Header("音效")]
+        [Tooltip("点击这张牌时播放。留空 = 不播。")]
+        public AudioClip ClickSfx;
+
+        [Tooltip("开始拖拽这张牌时播放。留空 = 不播。")]
+        public AudioClip DragSfx;
+
         /// <summary>校验：id 是否填了。策划配错时能早点发现。</summary>
         public bool IsValid => !string.IsNullOrWhiteSpace(Id);
     }
