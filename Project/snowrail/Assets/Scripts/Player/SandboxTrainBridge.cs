@@ -228,9 +228,6 @@ namespace Snowrail.Player
             Debug.Log("[橋接] 互動偵測器已掛在玩家身上（射線 3 公尺、按 E）。");
             if (playerController != null)
             {
-                // ★ 不要用「按住右鍵才轉視角」：那是同學在別的場景用的模式。
-                //   沙盤要的是我們原本的手感：進車內就吃掉游標、直接轉視角，按 ESC 才放開。
-                playerController.holdRightMouseToLook = false;
                 playerController.useGravity = true;      // 我們的 prefab 自帶碰撞體，可以踩
                 playerController.clampToStart = false;   // 不用半徑限制：靠車廂自己的牆
             }

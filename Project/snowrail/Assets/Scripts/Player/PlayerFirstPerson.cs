@@ -78,8 +78,9 @@ namespace Snowrail.Player
         [Tooltip("進 Play 就鎖住游標（像一般 FPS）。")]
         public bool lockCursorOnStart = true;
 
-        [Tooltip("沙盘双视图：按住右键转头，松开即可点击小窗和卡牌。其他场景默认沿用左键锁定。足部移动仍使用 WASD。") ]
-        public bool holdRightMouseToLook;
+        // ⛔ 不要加「按住右鍵才轉視角」這類模式（2026-11-21 已移除全專案相關程式）。
+        //    本專案的手感就是：進車內吃掉游標、滑鼠直接轉視角；按 releaseCursorKey（ESC）才放開，
+        //    放開後點 UI 不會被搶回鎖定（見 Update 的 PointerOverUI 判斷）。
 
         [Tooltip("按這個鍵放開游標。")]
         public KeyCode releaseCursorKey = KeyCode.Escape;
@@ -167,7 +168,7 @@ namespace Snowrail.Player
             // ★ 一定要在 Start 記：Awake 的時候生成器還沒把我們 SetParent 到車廂底下
             RebaseStart();
 
-            if (lockCursorOnStart && !holdRightMouseToLook && inputEnabled) SetCursorLocked(true);
+            if (lockCursorOnStart && inputEnabled) SetCursorLocked(true);
         }
 
         void OnDisable()
@@ -196,7 +197,7 @@ namespace Snowrail.Player
                 CurrentSpeed = 0f;
                 SetCursorLocked(false);
             }
-            else if (lockCursorOnStart && !holdRightMouseToLook)
+            else if (lockCursorOnStart)
             {
                 SetCursorLocked(true);
             }
@@ -222,14 +223,13 @@ namespace Snowrail.Player
             // ★ 只有「玩家可以操作」時才處理游標鎖定。
             //   否則在 UI 模式（inputEnabled = false，例如沙盤地圖要點按鈕）底下，
             //   一次點擊就會被這裡重新鎖住游標 → 按鈕永遠點不到。
-            if (holdRightMouseToLook) SetCursorLocked(inputEnabled && Input.GetMouseButton(1));
-            else if (lockCursorOnStart && inputEnabled)
+            if (lockCursorOnStart && inputEnabled)
             {
                 if (Input.GetKeyDown(releaseCursorKey) && cursorLocked) SetCursorLocked(false);
                 else if (!cursorLocked && Input.GetMouseButtonDown(0) && !PointerOverUI()) SetCursorLocked(true);
             }
 
-            bool canLook = inputEnabled && (holdRightMouseToLook ? cursorLocked : (!lockCursorOnStart || cursorLocked));
+            bool canLook = inputEnabled && (!lockCursorOnStart || cursorLocked);
             if (canLook) Look(dt);
 
             Move(dt);
