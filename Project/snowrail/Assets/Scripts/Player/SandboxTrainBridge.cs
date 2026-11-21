@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using Snowrail.CameraSystem;
 using Snowrail.Gameplay;
@@ -378,6 +379,18 @@ namespace Snowrail.Player
 
             // 讓旅程（路線記錄、窗景取點）也認這幾節車
             journey.cars = cars;
+
+            // ★ 動畫保險：prefab 裡的 PlayableDirector 一律「不要自動播、先停住」，
+            //   避免一生成就自己演、或五節車一起演（Timeline 只在 Car_2 放，這裡再壓一次）。
+            PlayableDirector[] directors = instance.GetComponentsInChildren<PlayableDirector>(true);
+            for (int i = 0; i < directors.Length; i++)
+            {
+                if (directors[i] == null) continue;
+                directors[i].playOnAwake = false;
+                directors[i].Stop();
+            }
+            if (directors.Length > 0)
+                Debug.Log("[橋接] 列車上有 " + directors.Length + " 個 PlayableDirector：已設成不自動播放並停住。");
 
             // ★ 把「編組參數」也寫回旅程：沙盤在換線／岔路時會**重建整個 TrainConvoy**
             //   （RegionAtlasJourney.Install() → new GameObject + AddComponent<TrainConvoy>），

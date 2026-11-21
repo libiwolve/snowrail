@@ -41,6 +41,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
+using Snowrail.CameraSystem;
 using Snowrail.Player;
 
 namespace Snowrail.Interaction
@@ -78,6 +79,20 @@ namespace Snowrail.Interaction
 
         [Tooltip("勾 = 演出期間也關掉互動射線（提示字會消失，防止演出中被另一個物件搶走按鍵）。")]
         [SerializeField] private bool _lockInteractor = true;
+
+        // ---------------------------------------------------------------------
+        //  運鏡
+        // ---------------------------------------------------------------------
+        [Header("運鏡（可留空 = 不接管相機）")]
+        [Tooltip("演出期間讓相機貼在這顆節點上（通常是 prefab 裡的 CabinShake/ShotCamera）。\n"
+                 + "留空 = 不接管相機，只播動畫、玩家留在第一人稱。\n"
+                 + "★ 一定要填「空節點」，不要填真的 Camera —— Camera 由 CameraModeSwitcher 搬，填了會被它蓋。")]
+        [SerializeField] private Transform _cameraAnchor;
+
+        [Tooltip("演出結束後，相機回到玩家第一人稱（正常都該勾）。")]
+        [SerializeField] private bool _restoreCameraOnFinish = true;
+
+        CameraModeSwitcher _cameraOwned;
 
         // ---------------------------------------------------------------------
         //  結束後
@@ -167,6 +182,7 @@ namespace Snowrail.Interaction
             if (_playing)
             {
                 _playing = false;
+                EndCameraOverride();
                 UnlockPlayer();
             }
         }
@@ -207,6 +223,7 @@ namespace Snowrail.Interaction
             _used = true;
 
             LockPlayer(interactor);
+            BeginCameraOverride();
             if (_restoreOnFinish) Capture();
 
             Restart();
@@ -286,13 +303,42 @@ namespace Snowrail.Interaction
                 Finish();
         }
 
-        private void Finish()
+        // ---------------------------------------------------------------------
+        //  運鏡接管
+        // ---------------------------------------------------------------------
+        /// <summary>演出開始：讓 CameraModeSwitcher 把相機貼到 _cameraAnchor。</summary>
+        private void BeginCameraOverride()
         {
-            if (!_playing) return;
+            if (_cameraAnchor == null) return;
+
+            CameraModeSwitcher switcher = CameraModeSwitcher.EnsureInScene();
+            if (switcher == null) return;
+
+            switcher.BeginOverride(_cameraAnchor);
+            _cameraOwned = switcher;
+
+            if (logInteractions)
+                Debug.Log("[互動] 「" + ID + "」接管相機 → " + _cameraAnchor.name);
+        }
+
+        /// <summary>演出結束／中斷：把相機還給 CameraModeSwitcher。</summary>
+        private void EndCameraOverride()
+        {
+            if (_cameraOwned != null && _restoreCameraOnFinish)
+            {
+                _cameraOwned.EndOverride();
+                if (logInteractions) Debug.Log("[互動] 「" + ID + "」交還相機。");
+            }
+            _cameraOwned = null;
+        }
+
+        private void Finish()
+        {            if (!_playing) return;
             _playing = false;
             _readyAt = Time.time + _cooldownSeconds;
 
             if (_restoreOnFinish) Restore();
+            EndCameraOverride();
             UnlockPlayer();
 
             if (logInteractions) Debug.Log("[互動] 「" + ID + "」演出結束。");
