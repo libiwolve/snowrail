@@ -1,0 +1,459 @@
+// =============================================================================
+//  InteractableTimeline.cs —— 【對著桌子按 E → 播一條 Timeline】
+//  歸屬：Scripts/Interaction/     掛在哪：車廂裡那個可互動的物件（桌子、抽屜、儀表）
+//
+//  它只做四件事（演出內容完全由 Timeline 決定，本腳本不看內容）：
+//    ① 把「按 E」接到一條 PlayableDirector（＝一條 .playable）上。
+//    ② 演出期間**鎖住玩家輸入** —— 不然你會一邊看抽屜打開、一邊用 WASD 走開。
+//    ③ 演出結束解鎖，並把輸入狀態**還原成進場前的樣子**（不是硬設成 true）。
+//    ④ 可選：播完把被動到的物件還原到演出前（抽屜要留著打開就別勾）。
+//
+//  ---------------------------------------------------------------------------
+//  ★ 為什麼這支在「會動的列車」上不會壞
+//
+//    Timeline 只動**車廂的子物體**（桌、杯、抽屜）—— 那是局部座標，車開到哪都對。
+//    玩家**不是**車廂子物體（他留在世界座標，由 `PlayerPlatformRider` 每幀補平台位移），
+//    所以本腳本**絕不動玩家的 transform**，只關它的 input。
+//
+//    這是一條紀律：一動玩家的世界座標，列車開走時玩家就會被釘在原地
+//    （Timeline 每幀把他寫回同一個世界座標，而車已經跑掉了）。
+//    要動身體，只能動玩家底下的手臂／身體節點，不能動根。
+//
+//  ★ 還原用**局部座標**快照，不是世界座標
+//
+//    世界座標快照在列車移動後會把物件拉回「舊的世界位置」—— 物件會直接飛出車廂。
+//    車廂子物體只認 localPosition / localRotation / localScale，這三個才是它「相對於車」的樣子。
+//
+//  ★ 起播一律走 Restart()（Stop → time=0 → Evaluate → Play）
+//
+//    `PlayableDirector.Play()` 是**續播**：只要這條 Timeline 播過一次，時間就停在片尾，
+//    再按 E 等於「從結尾播」—— Console 有 log、時間也在走，就是**沒有任何動作**。
+//    同一個坑見 `Scripts/Intro/MapIntroDirector.cs:222-249`（2026-10-13 實測）。
+//
+//  ★ 一條 Timeline 一個 director
+//
+//    綁定（哪條軌道對哪個物件）是存在**場景的 PlayableDirector** 上的，不在 .playable 裡。
+//    所以不要想「一個 director 換 playableAsset 演很多段」—— 換完綁定就空了。
+//    要做三段互動，就在車廂裡放三個物件、各掛一個 director。
+// =============================================================================
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
+using Snowrail.Player;
+
+namespace Snowrail.Interaction
+{
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Snowrail/互動/互動觸發 Timeline (InteractableTimeline)")]
+    public sealed class InteractableTimeline : InteractableBase
+    {
+        // ---------------------------------------------------------------------
+        //  演出
+        // ---------------------------------------------------------------------
+        [Header("演出")]
+        [Tooltip("要播的 PlayableDirector（＝一條 .playable）。\n"
+                 + "留空 = 自動找本物件上的 PlayableDirector。\n"
+                 + "★ 一條 Timeline 配一個 director，不要共用。")]
+        [SerializeField] private PlayableDirector _director;
+
+        [Tooltip("演出中再按 E 不理它（避免連按把時間軸一直重播）。")]
+        [SerializeField] private bool _blockWhilePlaying = true;
+
+        [Tooltip("勾 = 只能演一次，之後提示變「已看過」。不勾 = 每次按都重播（除錯時好用）。")]
+        [SerializeField] private bool _playOnce = false;
+
+        [Tooltip("演出結束後，隔多久才能再互動（秒）。防手殘連按同一個鍵。")]
+        [Range(0f, 2f)]
+        [SerializeField] private float _cooldownSeconds = 0.25f;
+
+        // ---------------------------------------------------------------------
+        //  玩家
+        // ---------------------------------------------------------------------
+        [Header("演出期間")]
+        [Tooltip("勾 = 演出期間關掉 WASD 與視角（玩家站著看）。\n"
+                 + "不勾 = 玩家可以邊走邊看（適合「只是動一下杯子」這種小演出）。")]
+        [SerializeField] private bool _lockPlayerInput = true;
+
+        [Tooltip("勾 = 演出期間也關掉互動射線（提示字會消失，防止演出中被另一個物件搶走按鍵）。")]
+        [SerializeField] private bool _lockInteractor = true;
+
+        // ---------------------------------------------------------------------
+        //  結束後
+        // ---------------------------------------------------------------------
+        [Header("結束後")]
+        [Tooltip("勾 = 播完把被 Timeline 動過的物件**還原**到演出前的姿勢。\n"
+                 + "★ 抽屜／蓋子這種「要留著打開」的別勾；鏡頭搖一下、杯子晃一下這種就勾。")]
+        [SerializeField] private bool _restoreOnFinish = false;
+
+        [Tooltip("額外要還原的物件（綁定自動收集不到時才需要填）。\n"
+                 + "留空 = 只還原這條 Timeline 上有綁定的那些物件。")]
+        [SerializeField] private Transform[] _extraRestoreTargets = new Transform[0];
+
+        // ---------------------------------------------------------------------
+        //  提示
+        // ---------------------------------------------------------------------
+        [Header("提示")]
+        [Tooltip("平常看向它時顯示的字。")]
+        [SerializeField] private string _prompt = "按 E 查看";
+
+        [Tooltip("演出中顯示的字（玩家通常看不到，因為射線關了）。")]
+        [SerializeField] private string _promptPlaying = "演出中…";
+
+        [Tooltip("只能演一次、且演過之後顯示的字。")]
+        [SerializeField] private string _promptUsed = "已看過";
+
+        // ---------------------------------------------------------------------
+        //  運行態
+        // ---------------------------------------------------------------------
+        private bool _playing;
+        private bool _used;
+        private bool _suppressStopped;
+        private float _readyAt;
+        private int _playFrame;
+
+        private PlayerFirstPerson _fp;
+        private PlayerInteractor _interactor;
+        private bool _hadFpInput = true;
+        private bool _hadInteractorInput = true;
+        private bool _locked;
+
+        private readonly List<Transform> _restoreTargets = new List<Transform>();
+        private readonly List<Vector3> _snapLocalPos = new List<Vector3>();
+        private readonly List<Quaternion> _snapLocalRot = new List<Quaternion>();
+        private readonly List<Vector3> _snapLocalScale = new List<Vector3>();
+
+        // ---------------------------------------------------------------------
+        //  對外
+        // ---------------------------------------------------------------------
+        /// <summary>這條演出正在播。</summary>
+        public bool IsPlaying { get { return _playing; } }
+
+        /// <summary>這條演出已經演過（配合「只能一次」）。</summary>
+        public bool HasPlayed { get { return _used; } }
+
+        /// <summary>給編輯器檢查工具用（唯讀）。</summary>
+        public PlayableDirector Director { get { return _director; } }
+        public bool RestoreOnFinish { get { return _restoreOnFinish; } }
+
+        /// <summary>演出播完時通知（UI／音效／存檔可以接這裡）。</summary>
+        public event Action<InteractableTimeline> finished;
+
+        // ---------------------------------------------------------------------
+        //  生命週期
+        // ---------------------------------------------------------------------
+        protected override string DefaultMassage
+        {
+            get { return _playOnce && _used ? _promptUsed : _prompt; }
+        }
+
+        private void Awake()
+        {
+            if (_director == null) _director = GetComponent<PlayableDirector>();
+        }
+
+        private void OnEnable()
+        {
+            if (_director == null) _director = GetComponent<PlayableDirector>();
+            if (_director != null) _director.stopped += OnDirectorStopped;
+        }
+
+        private void OnDisable()
+        {
+            if (_director != null) _director.stopped -= OnDirectorStopped;
+
+            // 演出中途被停用（換場景／物件被關）⇒ 至少把玩家放開，別把人鎖死
+            if (_playing)
+            {
+                _playing = false;
+                UnlockPlayer();
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        //  互動介面
+        // ---------------------------------------------------------------------
+        public override string IsHasCondition()
+        {
+            if (_director == null) return "沒有接 Timeline";
+            if (_director.playableAsset == null) return "Timeline 是空的";
+            if (_director.playableAsset.duration <= 0.0) return "Timeline 長度是 0";
+
+            // Loop 的演出永遠不會結束 ⇒ `stopped` 不會來 ⇒ 玩家會被鎖死。
+            if (_director.extrapolationMode == DirectorWrapMode.Loop)
+                return "Timeline 設成循環播放（會鎖住玩家）";
+
+            if (_playing && _blockWhilePlaying) return _promptPlaying;
+            if (_playOnce && _used) return _promptUsed;
+            if (Time.time < _readyAt) return "等一下";
+            return null;
+        }
+
+        protected override void OnInteract(GameObject interactor)
+        {
+            if (_playOnce && _used) return;
+            Play(interactor);
+        }
+
+        /// <summary>
+        /// 播這條演出。**演出與觸發解耦** —— 劇情、按鈕、走近觸發都可以直接呼叫。
+        /// </summary>
+        public void Play(GameObject interactor = null)
+        {
+            if (_director == null || _director.playableAsset == null) return;
+            if (_playing && _blockWhilePlaying) return;
+
+            _used = true;
+
+            LockPlayer(interactor);
+            if (_restoreOnFinish) Capture();
+
+            Restart();
+
+            _playing = true;
+            _playFrame = Time.frameCount;
+
+            if (logInteractions)
+                Debug.Log("[互動] 「" + ID + "」播 Timeline「" + _director.playableAsset.name
+                    + "」（" + _director.playableAsset.duration.ToString("0.##") + "s）");
+        }
+
+        /// <summary>中斷演出並放開玩家（除錯／劇情搶斷用）。</summary>
+        public void StopNow()
+        {
+            if (_director != null)
+            {
+                _suppressStopped = true;
+                _director.Stop();
+                _suppressStopped = false;
+            }
+            if (_playing) Finish();
+        }
+
+        /// <summary>給劇情／除錯用：把「已演過」清掉，可以再演一次。</summary>
+        public void ResetUsed()
+        {
+            _used = false;
+            _readyAt = 0f;
+        }
+
+        /// <summary>右鍵就能演一次（不進 Play 模式沒意義，只是方便測）。</summary>
+        [ContextMenu("演一次")]
+        public void PlayFromContextMenu()
+        {
+            if (!Application.isPlaying)
+            {
+                Debug.LogWarning("[互動] 「" + ID + "」的演出要在 **Play 模式**下才有意義。");
+                return;
+            }
+            Play();
+        }
+
+        // ---------------------------------------------------------------------
+        //  起播
+        // ---------------------------------------------------------------------
+        /// <summary>
+        /// 從頭起播。**不能只呼叫 Play()** —— 那是續播，播過一次之後時間停在片尾，
+        /// 再按等於「從結尾播」，看起來就是完全沒反應（同 MapIntroDirector 的坑）。
+        /// </summary>
+        private void Restart()
+        {
+            _suppressStopped = true;
+            _director.Stop();          // 這一步才會把時間歸零
+            _director.time = 0.0;      // 雙保險
+            _director.Evaluate();      // 先把第 0 幀擺上，免得舊姿勢閃一幀
+            _suppressStopped = false;
+            _director.Play();
+        }
+
+        private void OnDirectorStopped(PlayableDirector d)
+        {
+            if (_suppressStopped) return;   // 是我們自己 Stop 的，不是演完
+            Finish();
+        }
+
+        /// <summary>
+        /// 安全網：不依賴 `stopped` 事件（不同播放模式／時間軸被外部停掉時事件不一定會來）。
+        /// 每幀確認 director 還在不在播，不在就收尾。重複呼叫是安全的。
+        /// </summary>
+        private void Update()
+        {
+            if (!_playing) return;
+            if (Time.frameCount <= _playFrame) return;      // 起播那一幀不要誤判
+
+            if (_director == null || _director.state != PlayState.Playing)
+                Finish();
+        }
+
+        private void Finish()
+        {
+            if (!_playing) return;
+            _playing = false;
+            _readyAt = Time.time + _cooldownSeconds;
+
+            if (_restoreOnFinish) Restore();
+            UnlockPlayer();
+
+            if (logInteractions) Debug.Log("[互動] 「" + ID + "」演出結束。");
+
+            Action<InteractableTimeline> handler = finished;
+            if (handler != null) handler(this);
+        }
+
+        // ---------------------------------------------------------------------
+        //  鎖玩家 / 還原玩家
+        // ---------------------------------------------------------------------
+        /// <summary>
+        /// 關掉玩家的輸入。**只關 input，不動 transform** ——
+        /// 玩家的位置歸 `PlayerPlatformRider` 管（它每幀要把車廂位移補給玩家）。
+        /// 這裡若順手寫一下 transform，列車開走時人就會被釘在原地。
+        /// </summary>
+        private void LockPlayer(GameObject interactor)
+        {
+            if (!_lockPlayerInput && !_lockInteractor) return;
+            if (_locked) return;
+
+            GameObject source = interactor != null ? interactor : FindPlayerObject();
+            if (source == null) return;
+
+            if (_lockPlayerInput)
+            {
+                _fp = source.GetComponent<PlayerFirstPerson>();
+                if (_fp == null) _fp = source.GetComponentInChildren<PlayerFirstPerson>(true);
+                if (_fp != null)
+                {
+                    _hadFpInput = _fp.inputEnabled;
+                    _fp.SetInputEnabled(false);
+                }
+            }
+
+            if (_lockInteractor)
+            {
+                _interactor = source.GetComponent<PlayerInteractor>();
+                if (_interactor == null) _interactor = source.GetComponentInChildren<PlayerInteractor>(true);
+                if (_interactor != null)
+                {
+                    _hadInteractorInput = _interactor.inputEnabled;
+                    _interactor.inputEnabled = false;
+                }
+            }
+
+            _locked = true;
+        }
+
+        /// <summary>
+        /// 放開玩家。**還原成進場前的值**，不是硬設 true ——
+        /// 如果演出被觸發時玩家本來就因為 UI 模式而鎖著，硬解鎖會把 UI 模式一起解掉。
+        /// </summary>
+        private void UnlockPlayer()
+        {
+            if (!_locked) return;
+
+            if (_fp != null) _fp.SetInputEnabled(_hadFpInput);
+            if (_interactor != null) _interactor.inputEnabled = _hadInteractorInput;
+
+            _fp = null;
+            _interactor = null;
+            _locked = false;
+        }
+
+        private static GameObject FindPlayerObject()
+        {
+            PlayerFirstPerson fp = FindObjectOfType<PlayerFirstPerson>();
+            return fp != null ? fp.gameObject : null;
+        }
+
+        // ---------------------------------------------------------------------
+        //  姿勢快照 / 還原（★ 只認局部座標）
+        // ---------------------------------------------------------------------
+        private void Capture()
+        {
+            _restoreTargets.Clear();
+            _snapLocalPos.Clear();
+            _snapLocalRot.Clear();
+            _snapLocalScale.Clear();
+
+            CollectBoundTransforms(_restoreTargets);
+
+            if (_extraRestoreTargets != null)
+            {
+                for (int i = 0; i < _extraRestoreTargets.Length; i++)
+                {
+                    Transform t = _extraRestoreTargets[i];
+                    if (t != null && !_restoreTargets.Contains(t)) _restoreTargets.Add(t);
+                }
+            }
+
+            for (int i = 0; i < _restoreTargets.Count; i++)
+            {
+                Transform t = _restoreTargets[i];
+                _snapLocalPos.Add(t.localPosition);
+                _snapLocalRot.Add(t.localRotation);
+                _snapLocalScale.Add(t.localScale);
+            }
+        }
+
+        /// <summary>
+        /// 把這條 Timeline 上有綁定的物件收進來。
+        /// 綁定是「軌道 → 場景物件」的對應，存在 PlayableDirector 上，所以從 outputs 反查。
+        /// </summary>
+        private void CollectBoundTransforms(List<Transform> into)
+        {
+            if (_director == null || _director.playableAsset == null) return;
+
+            foreach (PlayableBinding binding in _director.playableAsset.outputs)
+            {
+                TrackAsset track = binding.sourceObject as TrackAsset;
+                if (track == null) continue;
+
+                UnityEngine.Object bound = _director.GetGenericBinding(track);
+                Transform tr = ToTransform(bound);
+                if (tr != null && !into.Contains(tr)) into.Add(tr);
+            }
+        }
+
+        private static Transform ToTransform(UnityEngine.Object obj)
+        {
+            if (obj == null) return null;
+            Transform tr = obj as Transform;
+            if (tr != null) return tr;
+            GameObject go = obj as GameObject;
+            if (go != null) return go.transform;
+            Component comp = obj as Component;
+            return comp != null ? comp.transform : null;
+        }
+
+        /// <summary>
+        /// 回到演出前。★ 只寫局部座標：這物件是車廂的子物體，
+        /// 寫世界座標等於「把它釘回列車出發時的位置」—— 車早就開走了。
+        /// </summary>
+        private void Restore()
+        {
+            for (int i = 0; i < _restoreTargets.Count; i++)
+            {
+                Transform t = _restoreTargets[i];
+                if (t == null) continue;
+
+                t.localPosition = _snapLocalPos[i];
+                t.localRotation = _snapLocalRot[i];
+                t.localScale = _snapLocalScale[i];
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        //  自檢
+        // ---------------------------------------------------------------------
+        /// <summary>一行摘要（面板／檢查工具用）。</summary>
+        public string OneLine()
+        {
+            string asset = _director != null && _director.playableAsset != null
+                ? _director.playableAsset.name + " " + _director.playableAsset.duration.ToString("0.##") + "s"
+                : "★ 沒接 Timeline";
+
+            return ID + " → " + asset
+                + (_playOnce ? "／只能一次" : "／可重播")
+                + (_restoreOnFinish ? "／播完還原" : "／播完保留");
+        }
+    }
+}
