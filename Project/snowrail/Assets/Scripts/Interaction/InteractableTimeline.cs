@@ -113,9 +113,10 @@ namespace Snowrail.Interaction
                  + "所以 clip 裡明明平走的位移，在世界座標看起來會往斜上方。\n"
                  + "勾起來 = 演出期間把運鏡換算到『只有水平朝向』的基底，走路就真的平。\n"
                  + "prefab 裡拉進度條看不出這個問題（那時列車是平的），只有 Play 沙盤才看得到。")]
-        [SerializeField] private bool _levelCameraToWorld = true;
+        [SerializeField] private bool _levelCameraToWorld;   // 預設關：先量測再決定要不要開
 
         CameraModeSwitcher _cameraOwned;
+        float _nextCamLog;
 
         // ---------------------------------------------------------------------
         //  結束後
@@ -417,8 +418,36 @@ namespace Snowrail.Interaction
         /// 這樣列車隨坡度俯仰時，鏡頭仍然是平的往前走。
         /// 必須在 LateUpdate 做：PlayableDirector 在 Update 推進，這裡才拿得到當幀的值。
         /// </summary>
+        /// <summary>
+        /// 診斷用：演出期間每 0.5 秒印一次「clip 時間 / 本地位移 / 車廂世界座標 / 相機世界座標」。
+        /// 用來分辨「斜上」是 clip 的本地位移在飄，還是列車本身在世界裡爬坡。
+        /// </summary>
+        private void LogCameraSample()
+        {
+            if (!_playing || _cameraAnchor == null || _director == null) return;
+            if (Time.unscaledTime < _nextCamLog) return;
+            _nextCamLog = Time.unscaledTime + 0.5f;
+
+            Transform rig = _cameraRig != null ? _cameraRig : _cameraAnchor.parent;
+            Transform basis = rig != null ? rig.parent : null;
+            Camera cam = Camera.main;
+
+            Debug.Log(string.Format(
+                "[運鏡量測] t={0:0.00}s | clip.local=({1:0.000}, {2:0.000}, {3:0.000}) | 車廂 world y={4:0.000} pitchX={5:0.0} | 相機 world=({6:0.000}, {7:0.000}, {8:0.000})",
+                _director.time,
+                rig != null ? rig.localPosition.x : 0f,
+                rig != null ? rig.localPosition.y : 0f,
+                rig != null ? rig.localPosition.z : 0f,
+                basis != null ? basis.position.y : 0f,
+                basis != null ? Mathf.DeltaAngle(0f, basis.eulerAngles.x) : 0f,
+                cam != null ? cam.transform.position.x : 0f,
+                cam != null ? cam.transform.position.y : 0f,
+                cam != null ? cam.transform.position.z : 0f));
+        }
+
         private void LateUpdate()
         {
+            LogCameraSample();
             if (!_playing || _cameraAnchor == null || !_levelCameraToWorld) return;
 
             CameraModeSwitcher switcher = _cameraOwned != null ? _cameraOwned : CameraModeSwitcher.EnsureInScene();
