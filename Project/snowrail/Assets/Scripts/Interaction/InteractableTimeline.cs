@@ -92,6 +92,22 @@ namespace Snowrail.Interaction
         [Tooltip("演出結束後，相機回到玩家第一人稱（正常都該勾）。")]
         [SerializeField] private bool _restoreCameraOnFinish = true;
 
+        [Header("運鏡起始位置（解決「相機跑到車外」）")]
+        [Tooltip("clip 驅動的那顆節點（通常是 CabinShake）。留空 = 用 Camera Anchor 的父節點。\n"
+                 + "★ 動畫曲線寫的是它的 local 值，所以它的父節點就是「整段動畫的原點」。")]
+        [SerializeField] private Transform _cameraRig;
+
+        [Tooltip("你希望「演出第 0 幀」時相機在哪裡（例如門前、人眼高度的一個空節點）。\n"
+                 + "填了並勾下面的自動對位，播放時會把整條路徑平移/旋轉，讓相機從這裡開始。")]
+        [SerializeField] private Transform _cameraAlignTo;
+
+        [Tooltip("勾 = 每次播放前自動把整條運鏡路徑對到 Camera Align To（座標 + 水平朝向）。\n"
+                 + "不勾 = 用你在 prefab 裡手動調好的 CabinShakeOffset。")]
+        [SerializeField] private bool _alignCameraOnPlay;
+
+        [Tooltip("自動對位時要不要一起轉水平方向（Y 軸）。")]
+        [SerializeField] private bool _alignYawToo = true;
+
         CameraModeSwitcher _cameraOwned;
 
         // ---------------------------------------------------------------------
@@ -316,10 +332,57 @@ namespace Snowrail.Interaction
         // ---------------------------------------------------------------------
         //  運鏡接管
         // ---------------------------------------------------------------------
+        /// <summary>
+        /// 把整條運鏡路徑對到 <see cref="_cameraAlignTo"/>：
+        /// clip 每幀只寫 `_cameraRig` 的 local，所以**移動它的父節點**＝整段動畫一起平移/旋轉。
+        /// </summary>
+        private void AlignCameraRig()
+        {
+            if (_director == null || _cameraAnchor == null || _cameraAlignTo == null) return;
+
+            Transform rig = _cameraRig != null ? _cameraRig : _cameraAnchor.parent;
+            if (rig == null) return;
+            Transform root = rig.parent != null ? rig.parent : rig;
+
+            // 1) 先把演出擺到第 0 幀，量出相機目前落在哪
+            _director.Stop();
+            _director.time = 0;
+            _director.Evaluate();
+
+            Vector3 have = _cameraAnchor.position;
+            Quaternion haveRot = _cameraAnchor.rotation;
+
+            // 2) 先轉水平方向（繞目前的相機位置轉，才不會把相機甩出去）
+            if (_alignYawToo)
+            {
+                float deltaYaw = Mathf.DeltaAngle(haveRot.eulerAngles.y, _cameraAlignTo.eulerAngles.y);
+                if (Mathf.Abs(deltaYaw) > 0.01f)
+                {
+                    root.RotateAround(have, Vector3.up, deltaYaw);
+                    _director.Evaluate();
+                    have = _cameraAnchor.position;
+                }
+            }
+
+            // 3) 再平移
+            Vector3 delta = _cameraAlignTo.position - _cameraAnchor.position;
+            root.position += delta;
+
+            _director.Evaluate();
+
+            if (logInteractions)
+                Debug.Log(string.Format("[互動] 「{0}」運鏡對位：{1} 平移 ({2:0.00}, {3:0.00}, {4:0.00})、"
+                    + "相機現在 ({5:0.00}, {6:0.00}, {7:0.00})",
+                    ID, root.name, delta.x, delta.y, delta.z,
+                    _cameraAnchor.position.x, _cameraAnchor.position.y, _cameraAnchor.position.z));
+        }
+
         /// <summary>演出開始：讓 CameraModeSwitcher 把相機貼到 _cameraAnchor。</summary>
         private void BeginCameraOverride()
         {
             if (_cameraAnchor == null) return;
+
+            if (_alignCameraOnPlay) AlignCameraRig();
 
             CameraModeSwitcher switcher = CameraModeSwitcher.EnsureInScene();
             if (switcher == null) return;
