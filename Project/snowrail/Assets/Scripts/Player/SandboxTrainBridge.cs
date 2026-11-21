@@ -241,6 +241,7 @@ namespace Snowrail.Player
             if (rider == null) rider = player.AddComponent<PlayerPlatformRider>();
             rider.convoy = convoy;
             rider.Bind(spawnCar != null ? spawnCar : cars[index]);
+            EnsureAudioListener(player.transform);
             Debug.Log("[橋接] 跟隨平台 = " + (spawnCar != null ? spawnCar.name : cars[index].name)
                 + "（生成點的父車廂）");
 
@@ -532,9 +533,33 @@ namespace Snowrail.Player
             playerCamera = cam;
 
             SetupFullScreenCameras(cam);
+
+            // ★ 以前 `entry.SetWindowCamera(cam, true)` 會順便幫相機加 SandboxWindowEnvironment；
+            //   我們不再走那條路，所以自己加，否則 SandboxTrainWeather.Bind 會 NRE。
+            var environment = cam.GetComponent<SandboxWindowEnvironment>();
+            if (environment == null) environment = cam.gameObject.AddComponent<SandboxWindowEnvironment>();
+            environment.sharedSky = true;
+            environment.enabled = true;
+
             SandboxTrainWeather.Bind(cam, cars, gangways != null ? gangways.links : null);
 
             return cam;
+        }
+
+        /// <summary>
+        /// 場上一定要有一個 AudioListener。
+        /// 以前是「小窗相機」身上那個在充當；我們把相機全屏化並關掉小窗後就沒有了，
+        /// 所以把聽點掛在玩家身上（子物件、一直啟用，切到沙盤視角也不會靜音）。
+        /// </summary>
+        void EnsureAudioListener(Transform player)
+        {
+            if (Object.FindObjectOfType<AudioListener>() != null) return;
+
+            var go = new GameObject("[音訊聽點]");
+            go.transform.SetParent(player, false);
+            go.transform.localPosition = Vector3.zero;
+            go.AddComponent<AudioListener>();
+            Debug.Log("[橋接] 場上沒有 AudioListener，已在玩家身上補一個。");
         }
 
         /// <summary>
