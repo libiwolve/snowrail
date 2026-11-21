@@ -83,6 +83,7 @@ namespace Snowrail.Player
         PlayerFirstPerson playerController;
         Snowrail.Interaction.PlayerInteractor interactor;
         GameObject cabinHud;
+        bool startButtonWasActive, stopButtonWasActive, capturedMapButtons;
         TrainConvoy convoy;
         Transform[] cars;
         Transform trainRoot;
@@ -646,10 +647,55 @@ namespace Snowrail.Player
         /// 沙盤地圖模式的 UI 由 RegionAtlasView 自己畫（MapInputActive 控制）。
         /// 這裡只做一件事：**沙盤地圖模式下把車內 HUD 收起來**，避免兩套 UI 疊在一起。
         /// </summary>
+        /// <summary>
+        /// 車內模式下把「沙盤地圖的操作按鈕」（開車／關車／下車）收起來。
+        /// 那些按鈕屬於地圖視角，人在車廂裡時不該看到；
+        /// SandboxSceneEntry.Update 每幀會依 Journey.IsStationary 重設「下車」按鈕，
+        /// 所以這裡放在 LateUpdate 才壓得住。
+        /// </summary>
+        void LateUpdate()
+        {
+            if (controlsActive) HideMapButtons();
+        }
+
+        void HideMapButtons()
+        {
+            if (entry == null) return;
+            HideIfActive(entry.startButton);
+            HideIfActive(entry.stopButton);
+            if (entry.disembarkButton != null && entry.disembarkButton.activeSelf)
+                entry.disembarkButton.SetActive(false);
+        }
+
+        static void HideIfActive(UnityEngine.UI.Button b)
+        {
+            if (b != null && b.gameObject.activeSelf) b.gameObject.SetActive(false);
+        }
+
+        /// <summary>回到地圖視角時，把被我們收起來的按鈕還原成原本的樣子。</summary>
+        void RestoreMapButtons()
+        {
+            if (entry == null) return;
+            if (entry.startButton != null && startButtonWasActive) entry.startButton.gameObject.SetActive(true);
+            if (entry.stopButton != null && stopButtonWasActive) entry.stopButton.gameObject.SetActive(true);
+            // 下車按鈕交給 SandboxSceneEntry.Update 每幀自己判斷（IsStationary）
+        }
+
         void ApplyUiForMode(bool cabin)
         {
+            if (!capturedMapButtons && entry != null)
+            {
+                capturedMapButtons = true;
+                if (entry.startButton != null) startButtonWasActive = entry.startButton.gameObject.activeSelf;
+                if (entry.stopButton != null) stopButtonWasActive = entry.stopButton.gameObject.activeSelf;
+            }
+
             if (cabinHud == null) cabinHud = FindRoot("InteriorUI");
             if (cabinHud != null && cabinHud.activeSelf != cabin) cabinHud.SetActive(cabin);
+
+            // 沙盤地圖的「開車／關車／下車」按鈕：車內收起來，回地圖還原
+            if (cabin) HideMapButtons();
+            else RestoreMapButtons();
         }
 
         static GameObject FindRoot(string name)
