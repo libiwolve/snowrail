@@ -566,13 +566,26 @@ namespace Snowrail.Player
         /// </summary>
         void EnsureAudioListener(Transform player)
         {
-            if (Object.FindObjectOfType<AudioListener>() != null) return;
+            // 场上可能有一个 disabled 的占位相机听点：FindObjectOfType 仍会找到它，
+            // 但它不出声。必须确认真有一个 active + enabled 的 AudioListener。
+            AudioListener[] listeners = Object.FindObjectsOfType<AudioListener>(true);
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                if (listeners[i] != null && listeners[i].isActiveAndEnabled) return;
+            }
+
+            AudioListener existing = player != null ? player.GetComponentInChildren<AudioListener>(true) : null;
+            if (existing != null)
+            {
+                existing.enabled = true;
+                return;
+            }
 
             var go = new GameObject("[音訊聽點]");
             go.transform.SetParent(player, false);
             go.transform.localPosition = Vector3.zero;
             go.AddComponent<AudioListener>();
-            Debug.Log("[橋接] 場上沒有 AudioListener，已在玩家身上補一個。");
+            Debug.Log("[橋接] 場上沒有啟用的 AudioListener，已在玩家身上補一個。");
         }
 
         /// <summary>
