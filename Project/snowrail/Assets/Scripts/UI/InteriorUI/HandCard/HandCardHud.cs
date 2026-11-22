@@ -238,6 +238,7 @@ namespace Snowrail.UI
 
         private void OnDestroy()
         {
+            UnbindHand();
             _layoutView?.Dispose();
             _modelPresenter.Dispose();
 

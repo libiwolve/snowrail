@@ -7,6 +7,9 @@ namespace Snowrail.Map.Regions {
  // The formal scene stays SandboxMap. Cached geography is content, never a second gameplay scene.
  [DefaultExecutionOrder(-1000)] public sealed class SandboxSceneEntry:MonoBehaviour {
   public const string ContentPath="SandboxLocalContent/World";
+  static bool returnToCabinOnNextSandbox;
+  public static void RequestCabinOnNextSandbox()=>returnToCabinOnNextSandbox=true;
+  public static bool ConsumeCabinIntent(){bool value=returnToCabinOnNextSandbox;returnToCabinOnNextSandbox=false;return value;}
   public Transform tabletop;
   public UnityEngine.UI.Button startButton,stopButton;
   public GameObject disembarkButton;

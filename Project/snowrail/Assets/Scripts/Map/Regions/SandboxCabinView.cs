@@ -1,6 +1,7 @@
 using System.Linq;
 using UnityEngine;
 using Snowrail.CameraSystem;
+using Snowrail.Facilities;
 namespace Snowrail.Map.Regions {
  // Adapter for Evan's unchanged camera driver. The supplied external-camera slot still takes precedence.
  [DefaultExecutionOrder(150)] public sealed class SandboxCabinView:MonoBehaviour {
@@ -15,6 +16,8 @@ namespace Snowrail.Map.Regions {
    var bridge=CreatePresentation(journey,profile);bridge.entry=entry;var go=bridge.gameObject;
    bridge.driver=go.AddComponent<CameraModeSwitcher>();bridge.driver.targetCamera=bridge.Camera;bridge.driver.characterTarget=bridge.eye;bridge.driver.firstPersonAnchor=bridge.eye;
    bridge.driver.trainRoot=journey.transform;bridge.driver.focusCar=profile.focusCar;
+   var table=bridge.Cabin.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name.StartsWith("table_"));
+   if(table&&!table.GetComponent<SandboxTableInteractable>())table.gameObject.AddComponent<SandboxTableInteractable>();
    go.SetActive(true);entry.SetWindowCamera(bridge.Camera);return bridge;
   }
   // Editor previews reuse the visual, scaled lights, lens and eye without starting Evan's input driver.

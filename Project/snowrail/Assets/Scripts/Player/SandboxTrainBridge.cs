@@ -99,6 +99,7 @@ namespace Snowrail.Player
         float carSpacing = 3.75f, bodyLength;
 
         bool firstPerson = true;
+        public bool IsFirstPerson => firstPerson;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -247,7 +248,7 @@ namespace Snowrail.Player
                 + "（生成點的父車廂）");
 
             Invoke(nameof(DumpUiOnce), 1.5f);
-            ApplyView(startInFirstPerson);
+            ApplyView(SandboxSceneEntry.ConsumeCabinIntent() || startInFirstPerson);
 
             StartCoroutine(Diagnose(spawnCar != null ? spawnCar : cars[index], player.transform));
         }
@@ -732,6 +733,8 @@ namespace Snowrail.Player
                 if (view.mapCamera != null) view.mapCamera.enabled = !cabin;
                 if (view.windowCamera != null && view.windowCamera != playerCamera)
                     view.windowCamera.enabled = false;                     // 小窗相機永久關掉
+                // Tab / 按钮切回沙盘时回到跟车视角，避免之前拖图把 follow 留在 false。
+                if (!cabin) view.FollowTrain();
             }
 
             if (switcher != null)
