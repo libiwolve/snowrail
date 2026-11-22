@@ -1,29 +1,47 @@
 using UnityEngine;
 using Snowrail.Map.PCG;
+using Snowrail.Map.Regions;
 
 namespace Snowrail.Exploration
 {
     /// <summary>
-    /// 跨场景携带「这次在哪下车」的地图事实：地图场景写入 → 切到探险场景读取 → 离开时清空。
+    /// 跨场景携带“这次在哪下车”的地图事实：地图场景写入 → 切到探险场景读取 → 离开时清空。
     /// 只保存数据对象，不保存 GameObject / Transform，切场景不会失效。
     /// </summary>
     public static class ExpeditionContextSlot
     {
-        public static PcgExplorationContext Current { get; private set; }
+        public static AtlasExplorationBundle Bundle { get; private set; }
+
+        public static PcgExplorationContext Current =>
+            Bundle != null ? Bundle.context : _legacyContext;
+
+        private static PcgExplorationContext _legacyContext;
+
         public static Vector3 LandingWorld { get; private set; }
         public static string SourceNote { get; private set; }
         public static bool HasContext { get { return Current != null; } }
 
+        public static void Set(AtlasExplorationBundle bundle, Vector3 landingWorld, string note = null)
+        {
+            Bundle = bundle;
+            _legacyContext = bundle != null ? bundle.context : null;
+            LandingWorld = landingWorld;
+            SourceNote = note;
+        }
+
+        /// <summary>兼容旧调用；不会保留 Bundle。</summary>
         public static void Set(PcgExplorationContext context, Vector3 landingWorld, string note = null)
         {
-            Current = context;
+            Bundle = null;
+            _legacyContext = context;
             LandingWorld = landingWorld;
             SourceNote = note;
         }
 
         public static void Clear()
         {
-            Current = null;
+            Bundle = null;
+            _legacyContext = null;
             LandingWorld = Vector3.zero;
             SourceNote = null;
         }
