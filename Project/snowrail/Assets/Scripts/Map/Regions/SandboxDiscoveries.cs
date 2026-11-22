@@ -27,7 +27,12 @@ namespace Snowrail.Map.Regions {
    announced.UnionWith(memory.announcedDiscoveries);
    foreach(var pending in memory.pendingDiscoveries)queued.Add(Key(pending));
    // One authored UI, same event registry. Do not introduce a second card/presentation system.
-   if(!FindObjectOfType<Snowrail.UI.EventPileView>()){
+   // UiRoot 已经是场景内正式 UI：即使 EventUI 当前隐藏，也不能再实例化一份旧的 Sandbox 事件 UI。
+   var existingPile = FindObjectOfType<Snowrail.UI.EventPileView>(true);
+   bool hasUiRoot = FindObjectOfType<Snowrail.UI.CardDragLayer>(true) != null;
+   if(existingPile != null){
+    table=existingPile.GetComponentInChildren<Snowrail.UI.EventTableWindowView>(true);
+   }else if(!hasUiRoot){
     ui=Instantiate(profile.eventUI,transform,false);
     ui.GetComponent<UnityEngine.UI.CanvasScaler>().screenMatchMode=UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
     table=ui.GetComponentInChildren<Snowrail.UI.EventTableWindowView>(true);
