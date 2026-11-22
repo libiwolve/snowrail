@@ -10,6 +10,7 @@
 |---|---:|---|
 | 正式故事设计稿 | 22 条 | [`stories/`](stories/) |
 | stories2 故事设计稿 | 17 条 | [`stories2/`](stories2/) |
+| 开头引导故事与美术 | 8 条 + 20 张图 | [`intro/`](intro/) |
 | 正式故事 EventStory JSON | 22 份 | [`json/`](json/) |
 | stories2 EventStory JSON | 17 份 | [`json-stories2/`](json-stories2/) |
 | 第一轮交付卡面 | 93 张 | [`card-faces/`](card-faces/) |
@@ -38,6 +39,7 @@
 - **不包含 Unity 生成物**：`CardData`、Prefab、材质、`CardCatalog`、`EventDeck` 都是可再生成的。
 - **不包含旧卡**：`EVT-discover-bush`、`EVT-rock-pile`、4 张旧 `ACT-*`、`ITM-stone` 不属于这两批故事。
 - **不包含 `EVS-bush` / `EVS-stones` 的 JSON**：它们是旧样例，不在 22 + 17 条内。
+- **开头引导音效不在本备份**：声音资源单独交付，之后接。
 
 ## 以后怎么重新导入
 

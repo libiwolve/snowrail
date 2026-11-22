@@ -61,6 +61,7 @@ namespace Snowrail.Events
         public const string DefaultStoryFolder = StoryLibrary.DefaultResourceFolder;
         public const string ExplorationStoryFolder = "EventData/Exploration";
         public const string SandboxStoryFolder = "EventData/Sandbox";
+        public const string TutorialStoryFolder = "EventData/Tutorial";
 
         /// <summary>卡牌索引在 Resources 里的路径。</summary>
         public const string DefaultCardCatalogPath = CardCatalog.DefaultResourcePath;
@@ -185,6 +186,8 @@ namespace Snowrail.Events
                 ExplorationStoryFolder, _cards, EventStorySource.Exploration, false));
             _library.Merge(StoryLibrary.LoadFromResources(
                 SandboxStoryFolder, _cards, EventStorySource.Sandbox, false));
+            _library.Merge(StoryLibrary.LoadFromResources(
+                TutorialStoryFolder, _cards, EventStorySource.Tutorial, false));
 
             for (int i = 0; i < _library.Warnings.Count; i++)
                 Debug.LogWarning("[Events][剧情提示] " + _library.Warnings[i]);

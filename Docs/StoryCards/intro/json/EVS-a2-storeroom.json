@@ -1,0 +1,295 @@
+{
+  "storyId": "EVS-a2-storeroom",
+  "displayName": "为短途准备",
+  "entryModuleId": "NOD-a2-storeroom",
+  "rollingWeight": {
+    "base": 0.0,
+    "regions": {
+      "*": 0.0
+    }
+  },
+  "varsInt": {
+    "a2_pack_taken": 0,
+    "a2_coal": 0,
+    "a2_kettle_seen": 0,
+    "a2_inspected": 0,
+    "maxSteps": 30
+  },
+  "modules": [
+    {
+      "id": "NOD-a2-storeroom",
+      "kind": "node",
+      "label": "为短途准备",
+      "card": "EVT-a2-storeroom",
+      "exits": [
+        {
+          "to": "DMD-a2-prepare"
+        }
+      ]
+    },
+    {
+      "id": "DMD-a2-prepare",
+      "kind": "demand",
+      "label": "回湖区之前",
+      "tempCards": [
+        "ACT-take",
+        "ACT-check",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-take",
+            "ACT-check",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-a2-pack",
+          "label": "拿取值勤包",
+          "when": "slot0 == \"ACT-take\" && story.a2_pack_taken == 0",
+          "onTake": [
+            {
+              "set": "story.a2_pack_taken",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "DMD-a2-coal",
+          "label": "包已经拿走 · 回墙角看余煤",
+          "when": "slot0 == \"ACT-take\" && story.a2_pack_taken == 1"
+        },
+        {
+          "to": "DMD-a2-coal",
+          "label": "检查余煤",
+          "when": "slot0 == \"ACT-check\" && story.a2_inspected == 0"
+        },
+        {
+          "to": "DMD-a2-kettle",
+          "label": "查看水壶",
+          "when": "slot0 == \"ACT-check\" && story.a2_inspected == 1"
+        },
+        {
+          "to": "END-end",
+          "label": "离开备料间",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-a2-pack",
+      "kind": "settlement",
+      "label": "值勤包",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-water"
+          ],
+          "minPick": 1,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-a2-coal",
+          "label": "背上门后去墙角"
+        }
+      ]
+    },
+    {
+      "id": "DMD-a2-coal",
+      "kind": "demand",
+      "label": "最后一点余煤",
+      "onEnter": [
+        {
+          "set": "story.a2_inspected",
+          "value": 1
+        }
+      ],
+      "tempCards": [
+        "ACT-take",
+        "ACT-warm",
+        "ACT-wait",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-take",
+            "ACT-warm",
+            "ACT-wait",
+            "ACT-back"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-a2-fuel",
+          "label": "留作燃料",
+          "when": "slot0 == \"ACT-take\"",
+          "onTake": [
+            {
+              "set": "story.a2_coal",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "DMD-a2-hotwater",
+          "label": "烧一壶热水",
+          "when": "slot0 == \"ACT-warm\" && \"ITM-water\" in g.hand",
+          "onTake": [
+            {
+              "set": "story.a2_coal",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "to": "DMD-a2-prepare",
+          "label": "水壶里没有干净水 · 回去拿包",
+          "when": "slot0 == \"ACT-warm\" && !(\"ITM-water\" in g.hand)"
+        },
+        {
+          "to": "DMD-a2-prepare",
+          "label": "暂且不动",
+          "when": "slot0 == \"ACT-wait\""
+        },
+        {
+          "to": "DMD-a2-prepare",
+          "label": "放回",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-a2-fuel",
+      "kind": "settlement",
+      "label": "留作燃料",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-coal"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "DMD-a2-hotwater",
+      "kind": "demand",
+      "label": "烧一壶热水",
+      "tempCards": [
+        "ACT-warm",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-warm",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "喝热水",
+          "when": "slot0 == \"ACT-warm\" && \"ITM-water\" in g.hand",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "带走水壶",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "DMD-a2-kettle",
+      "kind": "demand",
+      "label": "空水壶",
+      "onEnter": [
+        {
+          "set": "story.a2_kettle_seen",
+          "value": 1
+        }
+      ],
+      "tempCards": [
+        "ACT-check",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "再看壶底",
+          "when": "slot0 == \"ACT-check\""
+        },
+        {
+          "to": "END-end",
+          "label": "放回水壶",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    }
+  ]
+}

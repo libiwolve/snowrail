@@ -108,6 +108,7 @@ namespace Snowrail.Events
         Common = 0,
         Exploration = 1,
         Sandbox = 2,
+        Tutorial = 3,
     }
 
     public sealed class EventStory
