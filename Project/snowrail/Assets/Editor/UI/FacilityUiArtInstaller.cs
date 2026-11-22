@@ -43,6 +43,7 @@ namespace Snowrail.UI.EditorTools
             new Spec(Root + "Stove/UI_Facility_Flame_Off.png",       1024, 0),
             new Spec(Root + "Stove/UI_Facility_Flame_Glow.png",      1024, 0),
             new Spec(Root + "Stove/UI_Facility_Slot_Empty.png",      1024, 24),
+            new Spec(Root + "Stove/UI_Facility_Slot_Hover.png",      1024, 24),
             new Spec(Root + "Stove/UI_Facility_Slot_Valid.png",      1024, 24),
             new Spec(Root + "Stove/UI_Facility_Slot_Locked.png",     1024, 24),
             new Spec(Root + "Stove/UI_Facility_Bar_Track.png",       1024, 16),
