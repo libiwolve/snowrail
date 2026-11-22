@@ -89,6 +89,12 @@ namespace Snowrail.Events
         public Action StateCommitted;
 
         /// <summary>
+        /// 请求播放音效：参数是（剧情, 剧情音效表 index）。由表现层接 EventSfx.Play。
+        /// ★ 本层保持纯 C#，不直接依赖 Unity AudioSource。
+        /// </summary>
+        public Action<EventStory, int> SfxRequested;
+
+        /// <summary>
         /// 诊断输出（拼错的 key、没声明的变量…）。由 EventSystem 注入 Debug.LogWarning。
         /// ★ 不直接调 Debug：本层保持纯 C#，能脱离引擎单测。
         /// </summary>
@@ -498,6 +504,13 @@ namespace Snowrail.Events
                 if (effect.HasCondition
                     && (ConditionEvaluator == null || !ConditionEvaluator(effect.Condition, runtime)))
                 {
+                    continue;
+                }
+
+                // 音效是 effect 的一种，走现有顺序/条件；不写状态、不推进时间。
+                if (effect.HasSfx)
+                {
+                    SfxRequested?.Invoke(runtime.Story, effect.SfxIndex);
                     continue;
                 }
 

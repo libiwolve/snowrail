@@ -40,6 +40,7 @@ namespace Snowrail.UI
         [SerializeField] private HandCardDropZone[] _dropZones;
         [Tooltip("拖拽层：拖拽中的卡牌临时挂到这里。★ 必须是 Canvas 下铺满全屏的节点。")]
         [SerializeField] private RectTransform _dragLayer;
+        private RectTransform _resolvedDragLayer;
 
         [Tooltip("拖拽层的嵌套 Canvas 排序值。★ 要比牌桌窗口（UISortingOrder.EventUI）高，" +
                  "否则拖着牌经过牌桌时卡片会被面板盖住看不见。默认 UISortingOrder.DragLayer(130)。")]
@@ -95,7 +96,18 @@ namespace Snowrail.UI
         public RectTransform CardRoot => _cardRoot != null ? _cardRoot : Panel;
 
         /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
-        public RectTransform DragLayer => _dragLayer != null ? _dragLayer : CardRoot;
+        public RectTransform DragLayer
+        {
+            get
+            {
+                if (_dragLayer != null) return _dragLayer;
+                if (_resolvedDragLayer != null) return _resolvedDragLayer;
+
+                var service = GetComponentInParent<CardDragLayer>(true);
+                if (service != null) _resolvedDragLayer = service.Layer;
+                return _resolvedDragLayer != null ? _resolvedDragLayer : CardRoot;
+            }
+        }
 
         /// <summary>诊断用：当前手牌的渲染层（见 Card 3D：④ 渲染层诊断）。</summary>
         public CardStageRenderer Stage => _modelPresenter.Stage;
@@ -125,8 +137,8 @@ namespace Snowrail.UI
             _layoutView = new HandCardLayoutView();
             _layoutView.Configure(_layoutSettings, CardRoot, _viewport, _scrollLeft, _scrollRight);
 
-            if (_dragLayer == null)
-                Debug.LogWarning("[Cards] _dragLayer 没拖：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
+            if (DragLayer == null || DragLayer == CardRoot)
+                Debug.LogWarning("[Cards] 找不到拖拽层：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
             else
                 EnsureDragLayerOnTop();
             if (_dropZones == null || _dropZones.Length == 0)
@@ -160,8 +172,10 @@ namespace Snowrail.UI
         /// </summary>
         private void EnsureDragLayerOnTop()
         {
-            var canvas = _dragLayer.GetComponent<Canvas>();
-            if (canvas == null) canvas = _dragLayer.gameObject.AddComponent<Canvas>();
+            RectTransform layer = DragLayer;
+            if (layer == null) return;
+            var canvas = layer.GetComponent<Canvas>();
+            if (canvas == null) canvas = layer.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;          // 脱离父 Canvas 的排序，用自己的 sortingOrder
             canvas.sortingOrder = _dragLayerSortingOrder;
         }

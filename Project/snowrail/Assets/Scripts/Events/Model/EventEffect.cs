@@ -44,11 +44,18 @@ namespace Snowrail.Events
         /// </summary>
         public string ApplyTime;
 
+        /// <summary>
+        /// 播放本剧情音效表的下标：-1 = 不是音效；>=0 = <see cref="EventStory.Sfx"/> 下标。
+        /// ★ 与 Key / ApplyTime 互斥，一条 effect 只做一件事。
+        /// </summary>
+        public int SfxIndex = -1;
+
         /// <summary>这条效果什么时候执行。空 = 必执行。</summary>
         public string Condition;
 
         public bool HasCondition => !string.IsNullOrEmpty(Condition);
         public bool HasKey => !string.IsNullOrEmpty(Key);
         public bool HasApplyTime => !string.IsNullOrEmpty(ApplyTime);
+        public bool HasSfx => SfxIndex >= 0;
     }
 }

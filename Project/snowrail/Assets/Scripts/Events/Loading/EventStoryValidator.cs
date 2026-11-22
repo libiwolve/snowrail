@@ -79,6 +79,7 @@ namespace Snowrail.Events
             ValidateEntry(story, at, report);
             ValidateRollingWeight(story, at, report);
             ValidateGeography(story, at, report);
+            ValidateSfxTable(story, at, report);
 
             for (int i = 0; i < story.Modules.Count; i++)
             {
@@ -98,6 +99,37 @@ namespace Snowrail.Events
         // =====================================================================
         //  id / 入口
         // =====================================================================
+
+        private static void ValidateSfxTable(EventStory story, string at, ValidationReport report)
+        {
+            if (story.Sfx == null) return;
+
+            var seen = new HashSet<string>();
+            for (int i = 0; i < story.Sfx.Count; i++)
+            {
+                string cue = story.Sfx[i];
+                if (string.IsNullOrWhiteSpace(cue))
+                {
+                    report.Error($"{at}.sfx[{i}]：cue id 不能为空。");
+                    continue;
+                }
+                if (!seen.Add(cue))
+                    report.Warning($"{at}.sfx[{i}]：cue「{cue}」重复，复用同一个 index 即可。");
+            }
+        }
+
+        private static void ValidateSfxIndex(EventStory story, int index, string where, ValidationReport report)
+        {
+            if (index < 0) return;
+            if (story.Sfx == null || index >= story.Sfx.Count)
+            {
+                int count = story.Sfx != null ? story.Sfx.Count : 0;
+                report.Error($"{where}.sfxIndex：{index} 越界，本剧情 sfx 只有 {count} 项。");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(story.Sfx[index]))
+                report.Error($"{where}.sfxIndex：{index} 指向空 cue。");
+        }
 
         private static void ValidateModuleIds(EventStory story, string at, ValidationReport report)
         {
@@ -548,6 +580,17 @@ namespace Snowrail.Events
 
                 string ew = $"{where}[{i}]";
                 ValidateCondition(effect.Condition, ew + ".when", report);
+
+                if (effect.HasSfx)
+                {
+                    if (effect.HasKey || effect.HasApplyTime ||
+                        !string.IsNullOrEmpty(effect.Op) || effect.Value != null)
+                    {
+                        report.Error($"{ew}：sfxIndex 不能和 set/op/value/applyTime 同条。");
+                    }
+                    ValidateSfxIndex(story, effect.SfxIndex, ew, report);
+                    continue;
+                }
 
                 if (effect.HasApplyTime)
                 {

@@ -1,0 +1,182 @@
+{
+  "storyId": "EVS-b4-dutyoffice",
+  "displayName": "最后一班车已走",
+  "entryModuleId": "NOD-b4-dutyoffice",
+  "rollingWeight": {
+    "base": 0.0,
+    "regions": {
+      "*": 0.0
+    }
+  },
+  "varsInt": {
+    "b4_roster_read": 0,
+    "b4_radio_heard": 0,
+    "b4_map_read": 0,
+    "b4_note_written": 0,
+    "b4_done": 0,
+    "maxSteps": 30
+  },
+  "modules": [
+    {
+      "id": "NOD-b4-dutyoffice",
+      "kind": "node",
+      "label": "最后一班车已走",
+      "card": "EVT-b4-dutyoffice",
+      "exits": [
+        {
+          "to": "DMD-b4-office"
+        }
+      ]
+    },
+    {
+      "id": "DMD-b4-office",
+      "kind": "demand",
+      "label": "三样东西",
+      "tempCards": [
+        "ACT-read",
+        "ACT-check",
+        "ACT-open",
+        "ACT-share",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-read",
+            "ACT-check",
+            "ACT-open",
+            "ACT-share",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-b4-office",
+          "label": "核对撤离名册",
+          "when": "slot0 == \"ACT-read\"",
+          "onTake": [
+            {
+              "set": "story.b4_roster_read",
+              "value": 1
+            },
+            {
+              "sfxIndex": 0
+            }
+          ]
+        },
+        {
+          "to": "DMD-b4-office",
+          "label": "接通接收机",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "story.b4_radio_heard",
+              "value": 1
+            },
+            {
+              "sfxIndex": 1
+            }
+          ]
+        },
+        {
+          "to": "DMD-b4-office",
+          "label": "展开线路图",
+          "when": "slot0 == \"ACT-open\"",
+          "onTake": [
+            {
+              "set": "story.b4_map_read",
+              "value": 1
+            },
+            {
+              "sfxIndex": 2
+            }
+          ]
+        },
+        {
+          "to": "DMD-b4-office",
+          "label": "写下去向",
+          "when": "slot0 == \"ACT-share\"",
+          "onTake": [
+            {
+              "set": "story.b4_note_written",
+              "value": 1
+            },
+            {
+              "sfxIndex": 3
+            }
+          ]
+        },
+        {
+          "to": "DMD-b4-return",
+          "label": "返回站台",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "DMD-b4-return",
+      "kind": "demand",
+      "label": "这次要走得更远",
+      "tempCards": [
+        "ACT-check",
+        "ACT-enter",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-enter",
+            "ACT-back"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-b4-return",
+          "label": "核对携带",
+          "when": "slot0 == \"ACT-check\""
+        },
+        {
+          "to": "END-end",
+          "label": "返回车上 · 第二次发车",
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "story.b4_done",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "DMD-b4-office",
+          "label": "回值班处",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "sfx": [
+    "Ledger_Read_A",
+    "Radio_Switch",
+    "Paper_Note_A",
+    "Pencil_Write"
+  ]
+}
