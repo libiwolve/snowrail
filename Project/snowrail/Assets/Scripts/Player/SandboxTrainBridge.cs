@@ -734,11 +734,29 @@ namespace Snowrail.Player
                     view.windowCamera.enabled = false;                     // 小窗相機永久關掉
             }
 
-            if (cabin && switcher != null && switcher.CurrentMode != CameraModeSwitcher.Mode.Character)
-                switcher.Switch(CameraModeSwitcher.Mode.Character);
+            if (switcher != null)
+            {
+                // Timeline 的相机接管如果因失败/中断没有正常 EndOverride，
+                // 这里会留下 overrideAnchor；切回 A 时相机会停在门前的演出位姿（C）。
+                if (switcher.HasOverride)
+                {
+                    switcher.EndOverride();
+                    Debug.LogWarning("[橋接] 清理残留的相机 override，避免 Tab 回到错误的机位。");
+                }
+
+                if (cabin) switcher.Switch(CameraModeSwitcher.Mode.Character);
+            }
 
             ApplyUiForMode(cabin);
             ApplyInput(cabin);
+
+            Debug.Log("[橋接][視角] cabin=" + cabin +
+                " mode=" + (switcher != null ? switcher.CurrentMode.ToString() : "无") +
+                " override=" + (switcher != null && switcher.HasOverride) +
+                " eye=" + (switcher != null && switcher.firstPersonAnchor != null
+                    ? switcher.firstPersonAnchor.name : "null") +
+                " playerCam=" + (playerCamera != null && playerCamera.enabled) +
+                " mapCam=" + (view != null && view.mapCamera != null && view.mapCamera.enabled), this);
         }
 
         /// <summary>（保留給外部呼叫）切到車內／沙盤。</summary>

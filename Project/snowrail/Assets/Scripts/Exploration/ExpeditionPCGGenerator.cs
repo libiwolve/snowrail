@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using Snowrail.Core;
 using Snowrail.Events;
+using Snowrail.Map.PCG;
 using UnityEngine;
 
 namespace Snowrail.Exploration
@@ -326,6 +327,26 @@ namespace Snowrail.Exploration
             }
             if(context==null && _previewContext!=null)
                 context=Snowrail.Map.PCG.PcgExplorationContext.FromJson(_previewContext.text);
+            if (context != null && context.Area != null)
+            {
+                int known = 0, water = 0, land = 0, mountain = 0;
+                var cells = context.Area.Cells;
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    var cell = cells[i];
+                    if (cell == null) continue;
+                    if (cell.SurfaceKnown) known++;
+                    if (cell.HasWater || cell.IsLake || cell.IsRiver || cell.Terrain == "Water") water++;
+                    else if (cell.Terrain == "Mountain") mountain++;
+                    else land++;
+                }
+                Debug.Log("[PCG] context area=" + context.Area.AreaId +
+                    " cells=" + cells.Count + " known=" + known +
+                    " land=" + land + " water=" + water + " mountain=" + mountain +
+                    " paperUnits=" + context.PaperUnitsPerMapUnit.ToString("0.000") +
+                    " cellWidth=" + context.Area.CellWidth.ToString("0.000") +
+                    " center=" + context.Area.CenterCell, this);
+            }
             EventSystem eventSystem = EventSystem.Instance;
             if (Application.isPlaying && eventSystem == null)
             {
