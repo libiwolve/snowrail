@@ -749,14 +749,6 @@ namespace Snowrail.Player
 
             ApplyUiForMode(cabin);
             ApplyInput(cabin);
-
-            Debug.Log("[橋接][視角] cabin=" + cabin +
-                " mode=" + (switcher != null ? switcher.CurrentMode.ToString() : "无") +
-                " override=" + (switcher != null && switcher.HasOverride) +
-                " eye=" + (switcher != null && switcher.firstPersonAnchor != null
-                    ? switcher.firstPersonAnchor.name : "null") +
-                " playerCam=" + (playerCamera != null && playerCamera.enabled) +
-                " mapCam=" + (view != null && view.mapCamera != null && view.mapCamera.enabled), this);
         }
 
         /// <summary>（保留給外部呼叫）切到車內／沙盤。</summary>

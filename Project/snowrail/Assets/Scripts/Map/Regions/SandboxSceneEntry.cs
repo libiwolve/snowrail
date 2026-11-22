@@ -105,7 +105,6 @@ namespace Snowrail.Map.Regions {
    // 优先从门的位置下车；车头中心可能落在陡坎/站台边缘，容易 GroundDiscontinuity。
    var landing=doorTimeline!=null?doorTimeline.transform.position:Journey.cars[0].position;
    AtlasExplorationBundle bundle=null;string error=null;
-   Debug.Log("[沙盘] 尝试下车点："+landing.ToString("0.00")+"（"+(doorTimeline!=null?"maindoor":"车头")+"）",this);
    try{
     if(!AtlasExplorationBundle.TryCapture(Journey.world,landing,radius,Vector2.zero,Vector2.up,
       paperUnits,ExpeditionDeparture.ContentRevision,Environment.TickCount&0x7FFFFFFF,out bundle,out error)){
