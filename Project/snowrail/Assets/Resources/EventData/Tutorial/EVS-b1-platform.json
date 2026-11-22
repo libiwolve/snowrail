@@ -19,9 +19,12 @@
       "card": "EVT-b1-platform",
       "exits": [
         {
-          "to": "DMD-b1-arrive"
+          "to": "DMD-b1-arrive",
+          "onTake": []
         }
-      ]
+      ],
+      "onEnter": [],
+      "onResolve": []
     },
     {
       "id": "DMD-b1-arrive",
@@ -70,14 +73,18 @@
         {
           "to": "END-end",
           "label": "走向供暖房",
-          "when": "slot0 == \"ACT-leave\""
+          "when": "slot0 == \"ACT-leave\"",
+          "onTake": []
         },
         {
           "to": "END-end",
           "label": "结束",
-          "fallback": true
+          "fallback": true,
+          "onTake": []
         }
-      ]
+      ],
+      "onEnter": [],
+      "onResolve": []
     }
   ]
 }

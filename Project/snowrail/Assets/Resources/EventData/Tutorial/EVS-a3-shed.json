@@ -10,7 +10,8 @@
   },
   "varsInt": {
     "a3_checked": 0,
-    "a3_ready": 0
+    "a3_ready": 0,
+    "maxSteps": 30
   },
   "modules": [
     {
@@ -56,6 +57,9 @@
             {
               "set": "story.a3_checked",
               "value": 1
+            },
+            {
+              "sfxIndex": 0
             }
           ]
         },
@@ -143,5 +147,8 @@
         }
       ]
     }
+  ],
+  "sfx": [
+    "Ledger_Read_A"
   ]
 }

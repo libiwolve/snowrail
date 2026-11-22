@@ -107,6 +107,11 @@
           "to": "DMD-a2-coal",
           "label": "背上门后去墙角"
         }
+      ],
+      "onResolve": [
+        {
+          "sfxIndex": 0
+        }
       ]
     },
     {
@@ -158,6 +163,9 @@
             {
               "set": "story.a2_coal",
               "value": 2
+            },
+            {
+              "sfxIndex": 1
             }
           ]
         },
@@ -201,6 +209,11 @@
         {
           "to": "END-end",
           "label": "结束"
+        }
+      ],
+      "onResolve": [
+        {
+          "sfxIndex": 2
         }
       ]
     },
@@ -291,5 +304,10 @@
         }
       ]
     }
+  ],
+  "sfx": [
+    "Bag_Pickup_A",
+    "Water_Heat_A",
+    "Coal_Pickup_A"
   ]
 }

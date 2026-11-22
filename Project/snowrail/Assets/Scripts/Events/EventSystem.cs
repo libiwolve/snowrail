@@ -31,6 +31,7 @@ using System.Linq;
 using Snowrail.Core;
 using Snowrail.Exploration;
 using Snowrail.Map.Regions;
+using Snowrail.Audio;
 using UnityEngine;
 
 // ★ 过渡期别名：Snowrail.Events 里还有一个旧的 EventNode（.asset 时代），
@@ -86,6 +87,7 @@ namespace Snowrail.Events
         private CardCatalog _cards;
         private StoryLibrary _library;
         private AtlasEventRules _sandboxRules;
+        private EventContentLoader _contentLoader;
         private StoryEngine _engine;
 
         private readonly List<StoryRuntime> _instances = new List<StoryRuntime>();
@@ -121,9 +123,16 @@ namespace Snowrail.Events
 
             Instance = this;
 
-            var deck = Resources.Load<EventDeckConfig>(DefaultDeckResourcePath);
-            var cards = Resources.Load<CardCatalog>(DefaultCardCatalogPath);
-            Configure(deck, cards);
+            var loader = new EventContentLoader();
+            if (!loader.Load())
+            {
+                for (int i = 0; i < loader.Report.Errors.Count; i++)
+                    Debug.LogError("[Events] " + loader.Report.Errors[i]);
+                Debug.LogError("[Events] 事件内容载入失败，事件系统未初始化。");
+                return;
+            }
+
+            Configure(loader);
         }
 
         private void OnDestroy()
@@ -141,6 +150,31 @@ namespace Snowrail.Events
         // =====================================================================
 
         /// <summary>
+        /// 生产入口：使用 EventContentLoader 一次载入的全部事件资源。
+        /// 旧的 Configure(deck,cards) 保留给编辑器和自检。
+        /// </summary>
+        public void Configure(EventContentLoader loader)
+        {
+            if (loader == null || !loader.IsLoaded)
+            {
+                Debug.LogWarning("[Events] EventContentLoader 未成功载入，事件系统未初始化。");
+                return;
+            }
+
+            if (ReferenceEquals(_contentLoader, loader) && _engine != null) return;   // 幂等
+
+            _contentLoader = loader;
+            EventSfx.SetCatalog(loader.Audio);
+            ConfigureCore(loader.Deck, loader.Cards, loader.Stories, loader.Rules);
+
+            for (int i = 0; i < loader.Report.Warnings.Count; i++)
+                Debug.LogWarning("[Events][载入提示] " + loader.Report.Warnings[i]);
+            for (int i = 0; i < loader.Report.Errors.Count; i++)
+                Debug.LogError("[Events][载入错误] " + loader.Report.Errors[i]);
+            Debug.Log(loader.Report.Summary());
+        }
+
+        /// <summary>
         /// 初始化。★ 保持 public：测试可以拿假牌库 / 假索引把它换掉，不碰 Resources。
         /// </summary>
         /// <param name="deck">牌库（4 个牌池）。必须。</param>
@@ -155,8 +189,17 @@ namespace Snowrail.Events
 
             if (_deck == deck && _cards == cards && _engine != null) return;   // 幂等
 
+            var resolved = cards != null ? cards : Resources.Load<CardCatalog>(DefaultCardCatalogPath);
+            ConfigureCore(deck, resolved, StoryLibrary.LoadAll(resolved), null);
+        }
+
+        private void ConfigureCore(EventDeckConfig deck, CardCatalog cards, StoryLibrary library,
+                                   AtlasEventRules sandboxRules)
+        {
             _deck = deck;
-            _cards = cards != null ? cards : Resources.Load<CardCatalog>(DefaultCardCatalogPath);
+            _cards = cards;
+            _library = library != null ? library : StoryLibrary.LoadAll(cards);
+            _sandboxRules = sandboxRules;
             _clock = Time.realtimeSinceStartup;
             _engine = new StoryEngine();
             _engine.ConditionEvaluator = EvaluateCondition;   // 出口条件：文本表达式
@@ -164,6 +207,7 @@ namespace Snowrail.Events
             _engine.Error = message => Debug.LogError(message);
             _engine.StateApplier = ApplyToGameState;          // char.* 效果 → GameState
             _engine.StateCommitted = NotifyCharacterChanged;  // 一个数组写完 → 通知 UI
+            _engine.SfxRequested = EventSfx.Play;             // effect.sfxIndex → 事件音效
             _engine.TimeCommit = minutes =>
             {
                 var manager = GameManager.Instance;
@@ -179,15 +223,6 @@ namespace Snowrail.Events
                 Debug.LogError($"[Events] 找不到卡牌索引（Assets/Resources/{DefaultCardCatalogPath}.asset）。" +
                                "剧情里的卡牌 id 无法解析 —— 先创建它并跑一次「Snowrail / 重建卡牌索引」。");
             }
-
-            // 载入全部剧情（校验有错的会整份丢弃，问题都记在 library.Errors 里）
-            _library = StoryLibrary.LoadFromResources(DefaultStoryFolder, _cards, EventStorySource.Common, true);
-            _library.Merge(StoryLibrary.LoadFromResources(
-                ExplorationStoryFolder, _cards, EventStorySource.Exploration, false));
-            _library.Merge(StoryLibrary.LoadFromResources(
-                SandboxStoryFolder, _cards, EventStorySource.Sandbox, false));
-            _library.Merge(StoryLibrary.LoadFromResources(
-                TutorialStoryFolder, _cards, EventStorySource.Tutorial, false));
 
             for (int i = 0; i < _library.Warnings.Count; i++)
                 Debug.LogWarning("[Events][剧情提示] " + _library.Warnings[i]);
@@ -206,6 +241,9 @@ namespace Snowrail.Events
 
         /// <summary>剧情库（只读，给调试/UI 用）。</summary>
         public StoryLibrary Library => _library;
+
+        /// <summary>沙盘地点规则；由 EventContentLoader 统一载入。</summary>
+        public AtlasEventRules Rules => _sandboxRules;
 
         /// <summary>全局牌库（调试菜单 / 测试用）。</summary>
         public static EventDeckConfig Deck => Instance != null ? Instance._deck : null;
@@ -500,15 +538,10 @@ namespace Snowrail.Events
             EventWorldSnapshot snapshot = CaptureSnapshot(out bool stateReady);
             if (!stateReady) return null;
 
-            AtlasEventRules rules;
-            try
+            AtlasEventRules rules = _sandboxRules;
+            if (rules == null)
             {
-                if (_sandboxRules == null) _sandboxRules = AtlasEventRules.Load();
-                rules = _sandboxRules;
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"[Events] 沙盘摇取被拒绝：AtlasEventRules 加载失败 —— {ex.Message}");
+                Debug.LogError("[Events] 沙盘摇取被拒绝：EventContentLoader 没有提供 AtlasEventRules。");
                 return null;
             }
 

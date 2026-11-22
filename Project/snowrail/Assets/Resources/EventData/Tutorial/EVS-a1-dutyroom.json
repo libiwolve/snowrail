@@ -68,6 +68,9 @@
             {
               "set": "story.a1_log_read",
               "value": 1
+            },
+            {
+              "sfxIndex": 0
             }
           ]
         },
@@ -112,6 +115,11 @@
         {
           "to": "END-end",
           "label": "结束"
+        }
+      ],
+      "onResolve": [
+        {
+          "sfxIndex": 1
         }
       ]
     },
@@ -189,5 +197,9 @@
         }
       ]
     }
+  ],
+  "sfx": [
+    "Ledger_Read_A",
+    "Chocolate_Pickup_A"
   ]
 }

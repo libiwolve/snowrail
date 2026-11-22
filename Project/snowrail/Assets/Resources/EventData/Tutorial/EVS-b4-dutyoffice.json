@@ -13,7 +13,8 @@
     "b4_radio_heard": 0,
     "b4_map_read": 0,
     "b4_note_written": 0,
-    "b4_done": 0
+    "b4_done": 0,
+    "maxSteps": 30
   },
   "modules": [
     {
@@ -61,6 +62,9 @@
             {
               "set": "story.b4_roster_read",
               "value": 1
+            },
+            {
+              "sfxIndex": 0
             }
           ]
         },
@@ -72,6 +76,9 @@
             {
               "set": "story.b4_radio_heard",
               "value": 1
+            },
+            {
+              "sfxIndex": 1
             }
           ]
         },
@@ -83,6 +90,9 @@
             {
               "set": "story.b4_map_read",
               "value": 1
+            },
+            {
+              "sfxIndex": 2
             }
           ]
         },
@@ -94,6 +104,9 @@
             {
               "set": "story.b4_note_written",
               "value": 1
+            },
+            {
+              "sfxIndex": 3
             }
           ]
         },
@@ -159,5 +172,11 @@
         }
       ]
     }
+  ],
+  "sfx": [
+    "Ledger_Read_A",
+    "Radio_Switch",
+    "Paper_Note_A",
+    "Pencil_Write"
   ]
 }

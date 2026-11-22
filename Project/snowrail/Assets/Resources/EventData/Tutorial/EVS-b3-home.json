@@ -13,7 +13,8 @@
     "b3_note_read": 0,
     "b3_photo_seen": 0,
     "b3_photo_taken": 0,
-    "b3_rod_taken": 0
+    "b3_rod_taken": 0,
+    "maxSteps": 30
   },
   "modules": [
     {
@@ -125,6 +126,11 @@
           "to": "DMD-b3-home",
           "label": "回到屋里"
         }
+      ],
+      "onResolve": [
+        {
+          "sfxIndex": 0
+        }
       ]
     },
     {
@@ -232,6 +238,11 @@
           "to": "DMD-b3-home",
           "label": "回到屋里"
         }
+      ],
+      "onResolve": [
+        {
+          "sfxIndex": 1
+        }
       ]
     },
     {
@@ -296,7 +307,17 @@
           "to": "END-end",
           "label": "结束"
         }
+      ],
+      "onResolve": [
+        {
+          "sfxIndex": 2
+        }
       ]
     }
+  ],
+  "sfx": [
+    "Bag_Pickup_A",
+    "Paper_Note_A",
+    "Rod_Pickup_A"
   ]
 }

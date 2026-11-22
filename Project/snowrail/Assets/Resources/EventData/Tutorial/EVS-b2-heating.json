@@ -10,7 +10,8 @@
   },
   "varsInt": {
     "b2_pipe_seen": 0,
-    "b2_log_read": 0
+    "b2_log_read": 0,
+    "maxSteps": 30
   },
   "modules": [
     {
@@ -65,6 +66,9 @@
             {
               "set": "story.b2_log_read",
               "value": 1
+            },
+            {
+              "sfxIndex": 0
             }
           ]
         },
@@ -154,5 +158,8 @@
         }
       ]
     }
+  ],
+  "sfx": [
+    "Ledger_Read_A"
   ]
 }

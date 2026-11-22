@@ -11,7 +11,8 @@
   "varsInt": {
     "b5_fish_seen": 0,
     "b5_hole_seen": 0,
-    "b5_caught": 0
+    "b5_caught": 0,
+    "maxSteps": 30
   },
   "modules": [
     {
@@ -119,7 +120,12 @@
         {
           "to": "DMD-b5-reel",
           "label": "下钩",
-          "when": "slot0 == \"ACT-bait\" && story.b5_caught == 0"
+          "when": "slot0 == \"ACT-bait\" && story.b5_caught == 0",
+          "onTake": [
+            {
+              "sfxIndex": 0
+            }
+          ]
         },
         {
           "to": "END-end",
@@ -166,6 +172,9 @@
             {
               "set": "story.b5_caught",
               "value": 1
+            },
+            {
+              "sfxIndex": 1
             }
           ]
         },
@@ -202,5 +211,9 @@
         }
       ]
     }
+  ],
+  "sfx": [
+    "Hook_Splash_A",
+    "Fishing_Reel"
   ]
 }

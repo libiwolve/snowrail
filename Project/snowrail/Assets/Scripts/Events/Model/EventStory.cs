@@ -142,6 +142,21 @@ namespace Snowrail.Events
         /// <summary>模块平铺表，靠 <see cref="EventModule.Id"/> 互相引用，不靠下标。</summary>
         public List<EventModule> Modules = new List<EventModule>();
 
+        /// <summary>
+        /// 本剧情允许播放的音效 cue 列表；effect 的 SfxIndex 只能指向这里。
+        /// 纯 POCO 不持有 AudioClip，实际 clip 由 AudioCueCatalog 解析。
+        /// </summary>
+        public List<string> Sfx = new List<string>();
+
+        /// <summary>按 index 读取本剧情的 cue id；越界/空项返回 false。</summary>
+        public bool TryGetSfx(int index, out string cueId)
+        {
+            cueId = null;
+            if (index < 0 || Sfx == null || index >= Sfx.Count) return false;
+            cueId = Sfx[index];
+            return !string.IsNullOrEmpty(cueId);
+        }
+
         // ── 运行时索引（载入后调一次 RebuildIndex）────────────────────────
 
         private Dictionary<string, EventModule> _byId;
