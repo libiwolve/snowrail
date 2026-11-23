@@ -216,6 +216,7 @@ GameObject:
   - component: {fileID: 700664703}
   - component: {fileID: 700664705}
   - component: {fileID: 700664704}
+  - component: {fileID: 700664706}
   m_Layer: 0
   m_Name: MapViewCamera
   m_TagString: MainCamera
@@ -1201,3 +1202,12 @@ SceneRoots:
   - {fileID: 763906032}
   - {fileID: 1184097704}
   - {fileID: 782619863}
+
+--- !u!81 &700664706
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700664702}
+  m_Enabled: 1
