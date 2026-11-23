@@ -3,6 +3,7 @@ using UnityEngine.Playables;
 using UnityEngine.Timeline;
 using Snowrail.Cinematics;
 using Snowrail.Player;
+using Snowrail.CameraSystem;
 
 namespace Snowrail.Interaction
 {
@@ -29,6 +30,14 @@ namespace Snowrail.Interaction
         [Tooltip("提示文字。")]
         public string prompt = "按 E";
 
+        [Header("運鏡（可選：Timeline 有相機動畫時才要填）")]
+        [Tooltip("演出期間相機要貼的空節點（例如 CabinShake/ShotCamera）。\n"
+                 + "留空 = 不接管相機。Timeline 的相機軌要綁這個節點，不是綁真的 Camera。")]
+        public Transform cameraAnchor;
+
+        [Tooltip("演完把相機還給玩家。")]
+        public bool restoreCameraOnFinish = true;
+
         [Header("演完切換視角（可選）")]
         [Tooltip("勾 = 播完自動切車內／沙盤。")]
         public bool switchViewOnFinish;
@@ -51,8 +60,10 @@ namespace Snowrail.Interaction
         {
             if (timeline == null) return;
 
+            BeginCameraOverride();
+
             bool ok = TimelinePlayer.Play(timeline);
-            if (!ok) return;
+            if (!ok) { EndCameraOverride(); return; }
 
             waiting = true;
             CancelInvoke(nameof(Finish));
@@ -62,16 +73,32 @@ namespace Snowrail.Interaction
         void Finish()
         {
             waiting = false;
+            EndCameraOverride();
             if (!switchViewOnFinish) return;
 
             SandboxTrainBridge bridge = Object.FindObjectOfType<SandboxTrainBridge>();
             if (bridge != null) bridge.ApplyView(!switchToSandbox);
         }
 
+        void BeginCameraOverride()
+        {
+            if (cameraAnchor == null) return;
+            CameraModeSwitcher switcher = CameraModeSwitcher.EnsureInScene();
+            if (switcher != null) switcher.BeginOverride(cameraAnchor);
+        }
+
+        void EndCameraOverride()
+        {
+            if (cameraAnchor == null || !restoreCameraOnFinish) return;
+            CameraModeSwitcher switcher = CameraModeSwitcher.EnsureInScene();
+            if (switcher != null && switcher.HasOverride) switcher.EndOverride();
+        }
+
         void OnDisable()
         {
             waiting = false;
             CancelInvoke(nameof(Finish));
+            EndCameraOverride();
         }
     }
 }
