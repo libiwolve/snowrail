@@ -83,7 +83,9 @@ namespace Snowrail.Player
         CameraModeSwitcher switcher;
         PlayerFirstPerson playerController;
         Snowrail.Interaction.PlayerInteractor interactor;
-        GameObject cabinHud;
+        GameObject[] cabinHudParts;
+        /// <summary>UiRoot 底下屬於「車內 HUD」的模組；其餘模組（切換按鈕、事件桌、設施窗、提示窗）兩個視角都要用。</summary>
+        static readonly string[] CabinHudModules = { "StatusBar", "HandCardBar" };
         bool startButtonWasActive, stopButtonWasActive, capturedMapButtons;
         TrainConvoy convoy;
         Transform[] cars;
@@ -706,6 +708,7 @@ namespace Snowrail.Player
 
             bool active = firstPerson && (view == null || !view.EventTableOpen);
             if (active != controlsActive) ApplyInput(active);
+            ApplyCabinHud();   // 事件桌在沙盤視角開／關時 active 不會變，所以每幀自己對一次
 
             // 沙盤地圖模式：每一幀保證游標是放開的（別的腳本可能又把游標鎖回去）
             if (!firstPerson && Cursor.lockState != CursorLockMode.None)
@@ -811,12 +814,40 @@ namespace Snowrail.Player
                 if (entry.stopButton != null) stopButtonWasActive = entry.stopButton.gameObject.activeSelf;
             }
 
-            if (cabinHud == null) cabinHud = FindRoot("InteriorUI");
-            if (cabinHud != null && cabinHud.activeSelf != cabin) cabinHud.SetActive(cabin);
+            ApplyCabinHud();
 
             // 沙盤地圖的「開車／關車／下車」按鈕：車內收起來，回地圖還原
             if (cabin) HideMapButtons();
             else RestoreMapButtons();
+        }
+
+        /// <summary>
+        /// 車內 HUD（狀態列、手牌）只在車內視角、或事件桌打開要出牌時顯示；
+        /// 沙盤地圖視角收起來，否則會和 RegionAtlasView 自己畫的地圖面板疊在一起。
+        /// 2026-11-21 UI 根物件由 InteriorUI 改名為 UiRoot、並放進了兩個視角都要用的模組，
+        /// 所以不能再整個根物件開關：新場景只收 <see cref="CabinHudModules"/>，舊場景（還是 InteriorUI）照舊整個收。
+        /// </summary>
+        void ApplyCabinHud()
+        {
+            if (cabinHudParts == null) cabinHudParts = FindCabinHudParts();   // UI 根物件一開始就在場景裡，找一次就夠
+            bool show = firstPerson || (view != null && view.EventTableOpen);
+            for (int i = 0; i < cabinHudParts.Length; i++)
+                if (cabinHudParts[i] != null && cabinHudParts[i].activeSelf != show) cabinHudParts[i].SetActive(show);
+        }
+
+        static GameObject[] FindCabinHudParts()
+        {
+            var parts = new System.Collections.Generic.List<GameObject>();
+            GameObject legacy = FindRoot("InteriorUI");
+            if (legacy != null) parts.Add(legacy);
+            GameObject root = FindRoot("UiRoot");
+            if (root != null)
+                for (int i = 0; i < CabinHudModules.Length; i++)
+                {
+                    Transform module = root.transform.Find(CabinHudModules[i]);
+                    if (module != null) parts.Add(module.gameObject);
+                }
+            return parts.ToArray();
         }
 
         static GameObject FindRoot(string name)
