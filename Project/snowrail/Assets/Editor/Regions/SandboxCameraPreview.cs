@@ -18,7 +18,7 @@ namespace Snowrail.ArtTools.Regions {
   static SandboxTablePreview table;
   static TrainRailSpline track;static RenderTexture frame;static SandboxAtmosphereProfile profile;
   static readonly string[] WeatherNames={"晴朗","小雪","暴雪","暴风雪","冰雹","冰雾","极光","月夜"};
-  static float zoom=3.5f;
+  static float zoom=3.5f,departureArc;
   static int cameraChoice=1;static WeatherType weather=WeatherType.LightSnow;static float hour=13,travel=4,position=-1;static double next;
   static bool Available=>!Application.isPlaying&&!EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isCompiling&&
    SceneManager.GetActiveScene().path==PcgLocalSandbox.TemplatePath&&UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage()==null;
@@ -39,7 +39,7 @@ namespace Snowrail.ArtTools.Regions {
    var sv=SceneView.lastActiveSceneView??EditorWindow.GetWindow<SceneView>();sv.Show();sv.Focus();if(view)sv.LookAt(journey.cars[0].position,view.mapCamera.transform.rotation,9);}
   static void Ensure(){
    if(rig||!Available)return;
-   var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneInstaller.Cache);if(!prefab)return;
+   var prefab=SandboxDefaultContentSetup.SavedDemo;if(!prefab)return;
    rig=new GameObject("沙盘相机预览（仅编辑器）"){hideFlags=HideFlags.DontSave};
    var content=Object.Instantiate(prefab,rig.transform,false);content.name="本机地图";
    // Cameras also feed Game in edit mode; gameplay scripts and audio stay disabled.
@@ -60,7 +60,10 @@ namespace Snowrail.ArtTools.Regions {
    view.mapCamera.transform.SetParent(rig.transform,true);view.windowCamera.transform.SetParent(rig.transform,true);
    view.mapCamera.name="预览 · 沙盘相机";view.windowCamera.name="预览 · 车窗相机";
    var world=journey.world;world.persist=false;world.useLocalVisibility=true;world.Initialize();
-   var plan=world.Plan;var route=AtlasNetworkNavigation.Build(plan.railNetwork,Array.Empty<AtlasNetworkChoice>(),world.profile.routeRules.stopBeforeGap);
+   var plan=world.Plan;var demo=journey.GetComponent<SandboxDemoJourney>();
+   if(!demo||!demo.config){Clear();return;}
+   var itinerary=SandboxDemoItinerary.Build(plan,demo.config,world.profile.routeRules.stopBeforeGap);
+   var route=itinerary.route;departureArc=itinerary.departureArc;zoom=demo.config.initialMapSize;
    // TrainRailTrack lifts the authoritative curve to rail top before placing the cars.
    track=new TrainRailSpline(route.points.Select(p=>p+Vector3.up*RailCurveContract.RailTopOffset).ToArray(),1,1,0,0,0);
    atmosphere=content.GetComponent<SandboxAtmosphere>();profile=atmosphere.profile;
@@ -68,13 +71,12 @@ namespace Snowrail.ArtTools.Regions {
    if(entry&&entry.tabletop){table=new SandboxTablePreview(rig.transform,entry.tabletop,profile.weatherInstrument);view.tabletopBounds=table.Bounds;}
    view.closeSize=profile.closeSize;
    frame=new RenderTexture(576,324,24){name="沙盘相机实时预览",hideFlags=HideFlags.HideAndDontSave};
-   MarkPreview(rig);
    lastSnow=EditorApplication.timeSinceStartup;position=-1;RenderSelected();
   }
   static void UpdateView(){
    var world=journey.world;
    float radius=profile.Radius(world.Plan.hexRadius,weather);
-   float start=journey.spacing*(journey.cars.Length-1)+journey.bogieHalf+1;
+   float start=departureArc;
    float distance=Mathf.Min(start+travel,track.Length-1);
    if(!Mathf.Approximately(position,distance)){
     for(int i=0;i<journey.cars.Length;i++){
@@ -105,7 +107,6 @@ namespace Snowrail.ArtTools.Regions {
   }
   static void Tick(){
    if(!Available){if(rig)Clear();return;}
-   if(!SessionState.GetBool(Key,true)){if(rig)Clear();return;}
    if(EditorApplication.timeSinceStartup<next)return;next=EditorApplication.timeSinceStartup+1.0/30;
    try{Ensure();if(!rig)return;var sv=SceneView.lastActiveSceneView;var focused=EditorWindow.focusedWindow;
     bool game=focused&&focused.GetType().Name=="GameView";
@@ -133,7 +134,7 @@ namespace Snowrail.ArtTools.Regions {
    if(!SessionState.GetBool(Key,true)){if(GUILayout.Button("显示沙盘相机预览"))Open();}
    else if(!view){EditorGUILayout.HelpBox("没有找到本机地图缓存。请使用 Snowrail → 沙盘 → 打开当前沙盘，完成加载后再预览。",MessageType.Info);}
    else{
-    GUILayout.BeginHorizontal();GUILayout.Label("沙盘相机预览 · 编辑状态",EditorStyles.boldLabel);if(GUILayout.Button("收起",GUILayout.Width(48))){SessionState.SetBool(Key,false);Clear();}GUILayout.EndHorizontal();
+    GUILayout.BeginHorizontal();GUILayout.Label("沙盘相机预览 · 编辑状态",EditorStyles.boldLabel);if(GUILayout.Button("收起",GUILayout.Width(48))){SessionState.SetBool(Key,false);}GUILayout.EndHorizontal();
     GUILayout.BeginHorizontal();int selected=GUILayout.Toolbar(cameraChoice,table?.InstrumentCamera?new[]{"沙盘","车窗","夜空","天气球"}:new[]{"沙盘","车窗","夜空"});
     if(selected!=cameraChoice){cameraChoice=selected;RenderSelected();}
     var w=(WeatherType)EditorGUILayout.Popup((int)weather,WeatherNames,GUILayout.Width(72));if(w!=weather){weather=w;RenderSelected();}GUILayout.EndHorizontal();
@@ -150,10 +151,6 @@ namespace Snowrail.ArtTools.Regions {
     GUILayout.EndHorizontal();
    }
    GUILayout.EndArea();Handles.EndGUI();
-  }
-  static void MarkPreview(GameObject root){
-   if(!root)return;
-   foreach(var t in root.GetComponentsInChildren<Transform>(true))if(t)t.gameObject.hideFlags=HideFlags.DontSave;
   }
   static void Clear(){table?.Dispose();table=null;if(view)view.ReleaseCartography();if(rig)foreach(var mesh in rig.GetComponentsInChildren<AtlasGeneratedMeshOwner>(true))mesh.Release();
    if(atmosphere)atmosphere.ReleasePresentation();atmosphere=null;if(frame){frame.Release();Object.DestroyImmediate(frame);}if(rig)Object.DestroyImmediate(rig);frame=null;rig=null;view=null;journey=null;track=null;cabin=null;}

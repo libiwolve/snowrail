@@ -55,7 +55,7 @@ namespace Snowrail.Exploration
             for (int i = 0; i < data.Cells.Length && placed < max; i++)
             {
                 MapCell c = data.Cells[i];
-                if (c.IsLake || c.IsRiver) continue;
+                if (c.IsLake || c.IsRiver || (data.Placement != null && data.Placement.Blocks(c.X, c.Z, true, 1.2f))) continue;
                 // 最外圈不摆主景：地图边缘会把模型切掉。
                 int col = data.Cols > 0 ? c.Index % data.Cols : -1;
                 int row = data.Cols > 0 ? c.Index / data.Cols : -1;

@@ -29,11 +29,12 @@ Shader "Snowrail/ParchmentPost"
 
             half3 PaletteLUT(half l)
             {
-                // 墨 → 深针叶 → 冷灰 → 雪影 → 雪 → 纸亮
+                // 这条色板现在只负责「12% 的色温统一」，不再替换颜色。
+                // 墨 → 深针叶 → 林地橄榄 → 雪影 → 雪 → 纸亮
                 half3 c0 = half3(0.11, 0.09, 0.08);
-                half3 c1 = half3(0.13, 0.24, 0.27);
-                half3 c2 = half3(0.33, 0.46, 0.47);
-                half3 c3 = half3(0.66, 0.71, 0.68);
+                half3 c1 = half3(0.15, 0.25, 0.21);
+                half3 c2 = half3(0.36, 0.45, 0.34);
+                half3 c3 = half3(0.68, 0.71, 0.64);
                 half3 c4 = half3(0.90, 0.88, 0.77);
                 half3 c5 = half3(0.97, 0.92, 0.79);
 
@@ -76,18 +77,22 @@ Shader "Snowrail/ParchmentPost"
                 half3 col = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb;
                 half lum = dot(col, half3(0.299, 0.587, 0.114));
 
-                // 1) 亮度量化成 N 档色块
+                // 1) 只压亮度阶，不换颜色 —— 色相/饱和度 100% 由材质自己决定。
+                //    这样以后加湖水（蓝）、灯火（暖橙）、极光（青紫）都不会撞调色板的墙，
+                //    出来永远是「原色 × N 档平涂」而不是「被查表替换成某格」。
                 half ql = floor(lum * _Bands + 0.5) / max(_Bands, 1.0);
-                half3 base = PaletteLUT(ql);
+                half ratio = ql / max(lum, 1e-3);
+                ratio = clamp(ratio, 0.35, 2.20);
+                half3 base = saturate(col * ratio);
 
-                // 2) 保留一点原色相（雪仍偏冷、针叶仍偏青）
-                half mx = max(col.r, max(col.g, col.b));
-                half mn = min(col.r, min(col.g, col.b));
-                half sat = (mx - mn) / max(mx, 1e-4);
-                half hk = saturate(sat * 1.6) * 0.45;
-                half3 orig = col / max(mx, 1e-4);
-                half3 tinted = base * (0.55 + 0.45 * orig);
-                base = lerp(base, tinted, hk);
+                // 2) 发光体豁免：亮到接近自发光的东西不压阶（火光/车灯/极光才亮得起来）
+                half emissive = saturate((lum - 0.88) / 0.12);
+                base = lerp(base, col, emissive);
+
+                // 2.5) 极轻的纸调统一（12%）：只把整幅画的色温往纸/针叶那一档拉一点点。
+                //      不想统一就改成 0.0；它不会替换颜色，只是混一点点。
+                half3 paperTone = PaletteLUT(ql);
+                base = lerp(base, base * 0.70 + paperTone * 0.30, 0.12);
 
                 // 3) 墨线（邻域亮度差）
                 // SRP 里的 Texture2D 不会自动带 _TexelSize（那是 UnityCG 的旧机制），

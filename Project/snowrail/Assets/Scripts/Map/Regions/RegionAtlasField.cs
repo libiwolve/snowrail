@@ -122,6 +122,17 @@ namespace Snowrail.Map.Regions
             }
             var tunnelCap=AtlasTunnels.Cap(plan,index,col,row);
             if(tunnelCap!=null){height=tunnelCap.surface;clear=true;}
+            if(plan.opening!=null&&plan.opening.anchors!=null)foreach(var a in plan.opening.anchors){
+                if((a.role=="fence"||a.role=="warning")&&SandboxDemoRouteBuilder.Flat(p,a.position)<a.radius+.5f){clear=true;break;}
+            }
+            if(!clear&&plan.opening!=null&&plan.opening.paths!=null)foreach(var path in plan.opening.paths){
+                foreach(var step in path.points)if(SandboxDemoRouteBuilder.Flat(p,step)<1.15f){clear=true;break;}
+                if(clear)break;
+            }
+            if(!clear&&plan.opening?.lakeAccess!=null)foreach(var flight in plan.opening.lakeAccess.flights){
+                foreach(var step in flight.treads)if(SandboxDemoRouteBuilder.Flat(p,step)<plan.opening.lakeAccess.width*.5f+plan.hexRadius){clear=true;break;}
+                if(clear)break;
+            }
             return new RegionCell{column=col,row=row,routeDamageId=routeDamageId,reportId=reportId,impactId=impactId,impactFloor=impactFloor,sanctuaryId=sanctuaryId,sanctuaryRoad=sanctuaryRoad,sanctuaryRidge=sanctuaryRidge,height=height,groundHeight=water?(river?section.floor:source.bed):height,water=water,springId=springId,frozen=water&&!warm&&source.ice>=2,river=water&&river,moisture=source.moisture,
                 natureCell=source.id,resources=source.resources,resourceAmount=source.amount,biome=source.biome,ice=warm?0:source.ice,terrain=!string.IsNullOrEmpty(impactId)||sanctuaryRidge?0:bank?1:source.terrain,siteId=site?.id??"",traceId=traceId,
                 tree=!clear&&traceId.Length==0&&!gap&&!water&&rail>2.6f&&RegionExpeditionGenerator.Random01(plan.seed,gc,gr,1)<Mathf.Clamp01(profile.landscape.forestChance*source.forest*profile.forest.Density(profile.nature.biome,source.biome)*plan.ForestPatchFactor(p,source.biome)*(site==null?1:fringe?.TreeFactor(p,rail)??0))};

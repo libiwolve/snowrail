@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36246563889c43968aa5b844ec7eff62, type: 3}
+  m_Name: BoardWeather
+  m_EditorClassIdentifier:
+  source: {fileID: 11400000, guid: 0c285dc821c0afb459693f722f9371b7, type: 2}
+  particleBudget: 1100
+  density: 0.8
+  flakeScale: 1.2
+  speed: 0.9
+  height: 5
+  edgePadding: 2
+  boardSnowTint: {r: 0.88, g: 0.92, b: 0.94, a: 1}
+  sourceTintStrength: 0.18

@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8f57ce5e3e4b1e82e89ae1dcf3b956, type: 3}
+  m_Name: LakesideGuidance
+  m_EditorClassIdentifier: 
+  subtitleSeconds: 7
+  voiceVolume: 0.8
+  showRewardFeedback: 1
+  rewardHoldSeconds: 2.2
+  initialObjective: "先看看湖畔站台留下的线索；准备离开时也从这里登车"
+  allCompleteObjective: "准备好后回湖畔站台，点击右下角列车图标登车；也可以继续沿岸探索"
+  openEventHint: "点击场景上的事件卡，查看这个地点的线索"
+  continueHint: "读完后点击牌桌右下角「继续」"
+  openHandHint: "点击左下角卡组，展开金色标签的临时行动牌"
+  settlementHint: "选择要带走的物品，再确认领取"
+  closeTableHint: "本次调查结束。关闭牌桌，继续探索"
+  discoveryHint: "看见了{0}。先停下来，看看接下来往哪走。"
+  completedVisitHint: "本次调查已结束"
+  places:
+  - nodeId: B1
+    objective: "先查看站台留下的线索"
+    completionObjective: "可以沿路去供暖房找线索，也可以先查看居住区"
+    arrival: "没人来接车。先看看他们有没有留下消息。"
+    departure: "沿路看看，供暖房和住处都在这一片。"
+    arrivalVoice: {fileID: 0}
+    departureVoice: {fileID: 0}
+  - nodeId: B2
+    objective: "可以去供暖房查看管线与记录"
+    completionObjective: "可以去住处查看补给与生活痕迹；不必按固定顺序调查"
+    arrival: "管线一直通向屋子。这里的热是什么时候停的？"
+    departure: "记录留在这里了。我还想去住处看看。"
+    arrivalVoice: {fileID: 0}
+    departureVoice: {fileID: 0}
+  - nodeId: B3
+    objective: "可以去住处寻找补给与生活痕迹"
+    completionObjective: "可以去湖岸看看，也可以到值班处查找下一段行程的线索"
+    arrival: "门后还留着生活的痕迹。"
+    departure: "该带的先收好，再看看湖边。"
+    arrivalVoice: {fileID: 0}
+    departureVoice: {fileID: 0}
+  - nodeId: B5
+    objective: "可以沿小路去湖岸观察冰面"
+    completionObjective: "可以去值班处了解去向；准备离开时回湖畔站台"
+    arrival: "风从湖面吹过来。冰下好像还有动静。"
+    departure: "先离开冰边。列车还在站台等着。"
+    arrivalVoice: {fileID: 0}
+    departureVoice: {fileID: 0}
+  - nodeId: B4
+    objective: "可以到值班处查看名册和线路信息"
+    completionObjective: "回湖畔站台登车；还有想看的地方，也可以继续探索"
+    arrival: "接收机和记录还在。也许能知道他们去了哪里。"
+    departure: "把去向记住。想出发，就回站台。"
+    arrivalVoice: {fileID: 0}
+    departureVoice: {fileID: 0}
+  confirmActionHint: 行动牌已放好。点击牌桌右下角「确认出牌」；想换一个行动，可以点槽位里的牌取回。
+  actions:
+  - moduleId: DMD-b1-arrive
+    text: "选择「检查」「读」或「离开」，把行动牌拖进动作槽，再确认。"
+  - moduleId: DMD-b2-heating
+    text: "用「检查」看管路，用「读」看记录；也可以「离开」去别处。"
+  - moduleId: DMD-b2-pipe
+    text: "用「检查」继续查看裂口，或「离开」这段调查。"
+  - moduleId: DMD-b2-log
+    text: "继续「读」，或用「离开」合上记录回到值班桌。"
+  - moduleId: DMD-b3-home
+    text: "用「拿走」带补给、「读」看纸条、「检查」看屋内物件；也可以「离开」。"
+  - moduleId: DMD-b3-note
+    text: "继续「读」，或用「离开」把纸条放回。"
+  - moduleId: DMD-b3-photo
+    text: "用「拿走」带上照片，或用「离开」把它留在柜子上。"
+  - moduleId: DMD-b3-rod
+    text: "用「拿走」带上鱼竿，或用「离开」把它留在这里。"
+  - moduleId: DMD-b4-office
+    text: "用「读」看名册、「检查」试接收机、「打开」看线路图；也可选择其它行动或「离开」。"
+  - moduleId: DMD-b4-return
+    text: "用「检查」核对携带、「进入」结束调查，或「退回」值班处。真正上车要回湖畔站台。"
+  - moduleId: DMD-b5-shore
+    text: "用「检查」观察湖面，再用「读」查看自己的装备；不想停留就「离开」。"
+  - moduleId: DMD-b5-cast
+    text: "将「用食物引」放进动作槽，在这里用于下钩；也可以「离开」。"
+  - moduleId: DMD-b5-reel
+    text: "将「拿走」用于收线；也可以「离开」，结束垂钓。"

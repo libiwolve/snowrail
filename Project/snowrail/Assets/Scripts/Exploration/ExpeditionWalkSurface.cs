@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Snowrail.Exploration
+{
+    public sealed class ExpeditionWalkSurface : MonoBehaviour
+    {
+        ExpeditionWalkGrid grid;
+        float radius, centreZ;
+        Func<float,float,float> ground;
+        Mesh hitMesh, inkMesh;
+        MeshCollider hit;
+        Material ink, routeMaterial;
+        LineRenderer route;
+        Vector2Int[] cellOrder;
+        public void Build(ExpeditionWalkGrid data,float cellRadius,Func<float,float,float> height,float z)
+        {
+            grid=data; radius=cellRadius; ground=height; centreZ=z;
+            cellOrder=grid.Cells.Keys.ToArray();
+            var vertices=new List<Vector3>(); var triangles=new List<int>();
+            foreach (var c in cellOrder)
+            {
+                var centre=grid.Cells[c];
+                for (int i=0;i<6;i++)
+                    Triangle(vertices,triangles,centre,Corner(c,i+1,.96f),Corner(c,i,.96f));
+            }
+            hitMesh=new Mesh { name="Walk cells picking" }; hitMesh.SetVertices(vertices); hitMesh.SetTriangles(triangles,0);
+            hitMesh.RecalculateBounds(); hit=gameObject.AddComponent<MeshCollider>(); hit.sharedMesh=hitMesh;
+            inkMesh=new Mesh {name="Known hex outlines"}; gameObject.AddComponent<MeshFilter>().sharedMesh=inkMesh;
+            ink=new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color=new Color(.38f,.46f,.48f) };
+            gameObject.AddComponent<MeshRenderer>().sharedMaterial=ink;
+            var line=new GameObject("Walking preview"); line.transform.SetParent(transform,false);
+            route=line.AddComponent<LineRenderer>(); route.positionCount=0; route.widthMultiplier=.045f;
+            routeMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit")) {color=new Color(.69f,.57f,.34f)};
+            route.sharedMaterial=routeMaterial; route.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        Vector3 Corner(Vector2Int c,int i,float scale)
+        {
+            float a=(30+60*i)*Mathf.Deg2Rad; var p=grid.Cells[c]+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*radius*scale;
+            if (!grid.Streets.Contains(c)) p.y=ground(p.x,p.z-centreZ)+.045f;
+            else p.y+=.012f;
+            return p;
+        }
+        public void ShowKnown(IEnumerable<Vector2Int> known)
+        {
+            var vertices=new List<Vector3>(); var indices=new List<int>();
+            foreach (var c in known)
+            {
+                if (!grid.Cells.ContainsKey(c) || grid.Streets.Contains(c)) continue;
+                for (int i=0;i<6;i++)
+                {
+                    var a=Corner(c,i,.94f); var b=Corner(c,i+1,.94f);
+                    var ai=Corner(c,i,.92f); var bi=Corner(c,i+1,.92f);
+                    Triangle(vertices,indices,a,b,bi); Triangle(vertices,indices,a,bi,ai);
+                }
+            }
+            inkMesh.Clear(); inkMesh.SetVertices(vertices); inkMesh.SetTriangles(indices,0); inkMesh.RecalculateBounds();
+        }
+        public bool TryHit(Ray ray,out Vector2Int cell)
+        {
+            cell=default;
+            if (!hit.Raycast(ray,out var result,200)) return false;
+            int index=result.triangleIndex/6;
+            if (index<0 || index>=cellOrder.Length) return false;
+            cell=cellOrder[index]; return true;
+        }
+        public void Preview(List<Vector2Int> path,Vector2Int current,int completed=0)
+        {
+            if (path==null || completed>=path.Count) { route.positionCount=0; return; }
+            route.positionCount=path.Count-completed+1; route.SetPosition(0,grid.Cells[current]+Vector3.up*.09f);
+            for (int i=completed;i<path.Count;i++) route.SetPosition(i-completed+1,grid.Cells[path[i]]+Vector3.up*.09f);
+        }
+        static void Triangle(List<Vector3> vertices,List<int> indices,Vector3 a,Vector3 b,Vector3 c)
+        { int n=vertices.Count; vertices.Add(a); vertices.Add(b); vertices.Add(c); indices.Add(n); indices.Add(n+1); indices.Add(n+2); }
+        void OnDestroy() { Destroy(hitMesh); Destroy(inkMesh); Destroy(ink); Destroy(routeMaterial); }
+    }
+}

@@ -107,6 +107,8 @@ namespace Snowrail.Exploration
                 if (view == null) view = anchor.gameObject.AddComponent<ExplorationNodeView>();
                 view.SetTintEnabled(false);
                 view.Configure(node.Id, node.IsStart, node.IsGoal);
+                var marker = transform.Find("[PCG Generated]/NodeMarkers/Marker_" + node.Id);
+                if (marker != null) view.BindHoverMarker(marker);
             }
         }
 
@@ -136,21 +138,30 @@ namespace Snowrail.Exploration
                 existing.GroundOffset = _pawnGroundOffset;
                 return;
             }
-            GameObject pawn = _pawnPrefab != null ? Instantiate(_pawnPrefab) : CreateFallbackPawn();
-            pawn.name = "ExplorerCard_Pawn";
+            bool boardPawn = ExpeditionContextSlot.Station?.Profile.walkEveryCell == true;
+            var traveler = ExpeditionContextSlot.Station?.Profile.travelerPrefab;
+            GameObject pawn = boardPawn ? (traveler ? Instantiate(traveler) : ExpeditionTravelerPawn.Create()) :
+                (_pawnPrefab != null ? Instantiate(_pawnPrefab) : CreateFallbackPawn());
+            pawn.name = boardPawn ? "Explorer_Pawn" : "ExplorerCard_Pawn";
             var view = pawn.GetComponent<ExplorationPawnView>();
             if (view == null) view = pawn.AddComponent<ExplorationPawnView>();
-            view.GroundOffset = _pawnGroundOffset;
+            view.GroundOffset = boardPawn ? Vector3.up * .03f : _pawnGroundOffset;
         }
 
         /// <summary>Primitive stand-in used when the 3D card model is missing.</summary>
         private GameObject CreateFallbackPawn()
         {
-            var pawn = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            pawn.transform.localScale = new Vector3(0.75f, 1.0f, 0.08f);
-            pawn.transform.localRotation = Quaternion.Euler(15f, 0f, 0f);
+            var pawn = new GameObject("FallbackCardRoot");
+            var visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visual.name = "FallbackCardVisual";
+            visual.transform.SetParent(pawn.transform, false);
+            visual.transform.localScale = new Vector3(0.75f, 1.0f, 0.08f);
+            visual.transform.localRotation = Quaternion.Euler(15f, 0f, 0f);
+            // Real card prefabs use a foot pivot. Give the fallback the same contract.
+            var renderer = visual.GetComponent<Renderer>();
+            visual.transform.localPosition = Vector3.up * (pawn.transform.position.y - renderer.bounds.min.y);
             var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            pawn.GetComponent<Renderer>().sharedMaterial = new Material(shader) { color = new Color(0.85f, 0.3f, 0.25f) };
+            renderer.sharedMaterial = new Material(shader) { color = new Color(0.85f, 0.3f, 0.25f) };
             return pawn;
         }
 

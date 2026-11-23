@@ -35,6 +35,20 @@ namespace Snowrail.UI
 
         public int SpawnedCount => _spawned.Count;
 
+        // A read-only position snapshot for the end-of-chain presentation.
+        public bool TryCaptureCard(CardData data, ref int after, out Rect screenRect)
+        {
+            screenRect=default;
+            for(int i=after;i<_proxyCards.Count;i++)
+            {
+                if(_proxyCards[i]!=data || !_proxyRects[i])continue;
+                var corners=new Vector3[4];_proxyRects[i].GetWorldCorners(corners);
+                screenRect=Rect.MinMaxRect(corners[0].x,corners[0].y,corners[2].x,corners[2].y);
+                after=i+1;return true;
+            }
+            return false;
+        }
+
         public void Clear()
         {
             for (int i = 0; i < _spawned.Count; i++)

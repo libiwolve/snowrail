@@ -13,6 +13,15 @@ namespace Snowrail.Map.PCG
     /// </summary>
     public sealed class WaterLayer : IPcgLayer
     {
+        private readonly bool _includeBiomePools;
+
+        // Source-backed exploration already has water facts. A geothermal biome
+        // alone must not paint an additional pool over its walkable land.
+        public WaterLayer(bool includeBiomePools = true)
+        {
+            _includeBiomePools = includeBiomePools;
+        }
+
         public string Name { get { return "水面"; } }
         public bool Enabled { get { return true; } }
 
@@ -94,7 +103,7 @@ namespace Snowrail.Map.PCG
             //   SteamLayer 只管往上冒的气柱（2026-11-06 用户：
             //   「不应该先有地热层然后上面有水才有温泉层」）。
             int steamPond = 0;
-            if (set.biome != null)
+            if (_includeBiomePools && set.biome != null)
             {
                 for (int i = 0; i < data.Cells.Length; i++)
                 {

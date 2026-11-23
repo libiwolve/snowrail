@@ -9,8 +9,10 @@ namespace Snowrail.Map.Regions {
   public SandboxDiscoveryProfile profile;
   public RegionAtlasJourney journey;public RegionAtlasView view;
   AtlasEventRules rules;readonly HashSet<string> queued=new HashSet<string>(StringComparer.Ordinal);
+  AtlasLiveDiscoveryQuery discovery;HashSet<string> sourceKinds;
   readonly HashSet<string> announced=new HashSet<string>(StringComparer.Ordinal);
   readonly HashSet<string> confirmed=new HashSet<string>(StringComparer.Ordinal);
+  SandboxDemoJourney demo;
   float nextScan,nextCard;int known=-1;Vector3 scanned;bool initialized;
   static readonly Unity.Profiling.ProfilerMarker tickMarker=new Unity.Profiling.ProfilerMarker("Snowrail.Discoveries.Tick");
   GameObject ui,handUI;Snowrail.UI.EventTableWindowView table;
@@ -26,6 +28,8 @@ namespace Snowrail.Map.Regions {
    rules=Snowrail.Events.EventSystem.Instance?.Rules;
    if(rules==null)throw new InvalidOperationException("EventContentLoader 没有提供沙盘事件规则。");
    journey.world.Initialize();var memory=journey.world.Memory;
+   demo=journey.GetComponent<SandboxDemoJourney>();
+   discovery=new AtlasLiveDiscoveryQuery(journey.world);sourceKinds=new HashSet<string>(profile.sourceKinds,StringComparer.Ordinal);
    announced.UnionWith(memory.announcedDiscoveries);
    foreach(var pending in memory.pendingDiscoveries)queued.Add(Key(pending));
    // One authored UI, same event registry. Do not introduce a second card/presentation system.
@@ -51,6 +55,7 @@ namespace Snowrail.Map.Regions {
   void Update(){if(!initialized)return;
    if(!table)table=FindObjectOfType<Snowrail.UI.EventTableWindowView>(true);
    bool open=table&&table.gameObject.activeInHierarchy;view.EventTableOpen=open;
+   journey.SetEventStop(open);
    if(handUI&&handUI.activeSelf!=open)handUI.SetActive(open);
    Tick();
   }
@@ -61,15 +66,18 @@ namespace Snowrail.Map.Regions {
    var world=journey.world;var memory=world.Memory;
    if(Time.unscaledTime>=nextScan){
     nextScan=Time.unscaledTime+profile.scanSeconds;
-    var position=journey.cars[0].position;bool knowledgeChanged=known!=memory.knownCells.Count||!confirmed.SetEquals(view.ConfirmedPlaces);
+    var position=journey.cars[0].position;bool kindsChanged=!sourceKinds.SetEquals(profile.sourceKinds);
+    if(kindsChanged){sourceKinds.Clear();sourceKinds.UnionWith(profile.sourceKinds);}
+    bool knowledgeChanged=kindsChanged||known!=memory.knownCells.Count||!confirmed.SetEquals(view.ConfirmedPlaces);
     if(knowledgeChanged||(position-scanned).sqrMagnitude>world.Plan.hexRadius*world.Plan.hexRadius){
      var currentConfirmed=new HashSet<string>(view.ConfirmedPlaces,StringComparer.Ordinal);
      var loaded=new HashSet<string>(events.Library.Stories.Where(s=>s.Source==EventStorySource.Sandbox).Select(s=>s.StoryId));
-     if(AtlasEventCandidates.TryRead(journey,profile.queryRadiusCells,rules,currentConfirmed,loaded,out var snapshot,out var error,residentOnly:true)){
+     if(discovery.TryRead(position,profile.queryRadiusCells,rules,sourceKinds,currentConfirmed,loaded,out var evidence,out var error)){
       known=memory.knownCells.Count;scanned=position;
       confirmed.Clear();confirmed.UnionWith(currentConfirmed);
       bool changed=false;
-      foreach(var place in snapshot.decisions.SelectMany(d=>d.evidence).OrderBy(p=>(p.position-position).sqrMagnitude).ThenBy(p=>p.placeId,StringComparer.Ordinal)){
+      foreach(var place in evidence.OrderBy(p=>(p.position-position).sqrMagnitude).ThenBy(p=>p.placeId,StringComparer.Ordinal)){
+       if(!InDemoFocus(place))continue;
        if(!place.HasUsableStory||!profile.sourceKinds.Contains(place.sourceKind)||place.knowledge=="Unrevealed")continue;
        string key=Key(place);if(announced.Contains(key)||!queued.Add(key))continue;
        memory.pendingDiscoveries.Add(place);changed=true;
@@ -82,6 +90,7 @@ namespace Snowrail.Map.Regions {
    var active=events.ActiveEvents;
    if(events.MaxConcurrentEvents>0&&active.Count(e=>e.Status!=EventStatus.Resolved)>=events.MaxConcurrentEvents)return;
    var candidate=memory.pendingDiscoveries[0];
+   if(!InDemoFocus(candidate)){memory.pendingDiscoveries.RemoveAt(0);queued.Remove(Key(candidate));world.Save();return;}
    var id=events.PublishKnownPlace(world.Plan.worldId,candidate,profile.timeToLive);
    nextCard=Time.unscaledTime+profile.cardSpacingSeconds;
    if(string.IsNullOrEmpty(id)){
@@ -92,6 +101,8 @@ namespace Snowrail.Map.Regions {
    string sent=Key(candidate);announced.Add(sent);memory.announcedDiscoveries.Add(sent);
    memory.pendingDiscoveries.RemoveAt(0);queued.Remove(sent);world.Save();
   }
-  void OnDestroy(){if(view)view.EventTableOpen=false;if(debugPanel&&restoreDebug)debugPanel.enabled=true;if(ui)Destroy(ui);if(handUI)Destroy(handUI);}
+  bool InDemoFocus(AtlasEventEvidence place)=>!demo||!demo.config.focusDemoDiscoveries||(!demo.config.opening&&place.sourceKind=="impact");
+  void OnDisable(){if(journey)journey.SetEventStop(false);}
+  void OnDestroy(){if(journey)journey.SetEventStop(false);if(view)view.EventTableOpen=false;if(debugPanel&&restoreDebug)debugPanel.enabled=true;if(ui)Destroy(ui);if(handUI)Destroy(handUI);}
  }
 }

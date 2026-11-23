@@ -144,13 +144,13 @@ namespace Snowrail.Rendering
                     return;
                 }
 
+                CommandBuffer cmd = CommandBufferPool.Get(k_Name);
+
                 RTHandle target = renderingData.cameraData.renderer.cameraColorTargetHandle;
                 if (target == null)
                 {
                     return;
                 }
-
-                CommandBuffer cmd = CommandBufferPool.Get(k_Name);
 
                 using (new ProfilingScope(cmd, profilingSampler))
                 {
@@ -163,11 +163,10 @@ namespace Snowrail.Rendering
 
                     CoreUtils.SetRenderTarget(cmd, target);
                     cmd.DrawProcedural(Matrix4x4.identity, m_Mat, 0, MeshTopology.Triangles, 3, 1, s_Props);
+
+                    context.ExecuteCommandBuffer(cmd);
                 }
 
-                // Execute after the scope closes, so the profiler's EndSample is in the buffer too
-                // (executing inside the scope left every frame with an unmatched "Parchment Post" BeginSample).
-                context.ExecuteCommandBuffer(cmd);
                 CommandBufferPool.Release(cmd);
             }
 

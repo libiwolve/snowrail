@@ -84,6 +84,8 @@ namespace Snowrail.UI
             gameObject.SetActive(true);
             transform.SetAsLastSibling();   // 牌堆是后建的，不抬就被压住
             SetTimePauseHeld(true);
+            // The response cards must be visible when the player opens an event.
+            FindObjectOfType<HandPanelToggleView>()?.Expand();
             if (Log) Debug.Log("[Events][UI] 牌桌窗口：打开。");
         }
 

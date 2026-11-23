@@ -8,6 +8,7 @@ namespace Snowrail.Map.Regions {
  public sealed class SandboxWeatherView:IDisposable {
   readonly Camera camera;readonly Material material;readonly Mesh triangle;readonly bool window;
   readonly SandboxAtmosphereProfile profile;readonly RegionAtlasWorld world;readonly WindowFogPass windowPass;
+  readonly SandboxChartProfile chart;
   readonly List<(int index,double start)> fading=new List<(int,double)>();double nextUpload;bool firstSync=true;
   readonly UniversalAdditionalCameraData cameraData;readonly CameraOverrideOption priorDepth;
   Texture2D known;byte[] pixels;bool[] visited;int consumed;
@@ -18,6 +19,7 @@ namespace Snowrail.Map.Regions {
   internal SandboxWeatherView(Camera camera,SandboxAtmosphereProfile profile,RegionAtlasWorld world,bool window,SandboxClouds clouds){
    this.clouds=clouds;
    this.profile=profile;this.camera=camera;this.world=world;this.window=window;material=new Material(profile.visibilityShader);
+   if(!window)chart=Resources.Load<SandboxChartProfile>(SandboxChartProfile.ResourcePath);
    fogPass=material.FindPass("DiscoveryFog");skyPass=material.FindPass("Sky");airPass=material.FindPass("SnowAir");
    triangle=new Mesh{name="天气可见度全屏三角"};triangle.vertices=new[]{new Vector3(-1,-1),new Vector3(3,-1),new Vector3(-1,3)};triangle.triangles=new[]{0,1,2};triangle.bounds=new Bounds(Vector3.zero,Vector3.one*10000);
    cameraData=camera.GetUniversalAdditionalCameraData();priorDepth=cameraData.requiresDepthOption;cameraData.requiresDepthTexture=true;
@@ -80,7 +82,9 @@ namespace Snowrail.Map.Regions {
    cmd.SetRenderTarget(target,RenderBufferLoadAction.Load,RenderBufferStoreAction.Store);cmd.SetViewport(rect);
    if((camera.cullingMask&~(1<<30))!=0){clouds?.DrawShadow(cmd,material,triangle);cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,airPass);}
    if(profile.showDiscoveryCover)cmd.DrawMesh(triangle,Matrix4x4.identity,material,0,fogPass);
-   if((camera.cullingMask&~(1<<30))!=0)clouds?.Draw(camera,cmd);
+   // Cartography composites map clouds once, after knowledge concealment. Drawing here
+   // as well doubles their opacity and leaves a second cloud behind the paper transition.
+   if((camera.cullingMask&~(1<<30))!=0&&(!chart||!chart.enabledChart))clouds?.Draw(camera,cmd);
   }
   // Draw the window haze after opaque depth is ready, before world snow is depth-tested against the scenery.
   void EnqueueWindow(ScriptableRenderContext context,Camera renderingCamera){

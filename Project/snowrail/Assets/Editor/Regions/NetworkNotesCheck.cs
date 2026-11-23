@@ -18,7 +18,7 @@ namespace Snowrail.ArtTools.Regions
             var memory=new AtlasJourneyMemory();var notes=new List<string>{plan.worldId};
             Require(AtlasNetworkNotes.Read(plan,memory).Count==0,"尚未发现时泄漏地点。");
             foreach(var hazard in plan.railNetwork.hazards){
-                memory=new AtlasJourneyMemory();memory.knownNetworkEdges.Add(hazard.edgeId);
+                memory=new AtlasJourneyMemory();memory.knownNetworkEdges.Add(hazard.edgeId);memory.witnessedNetworkHazards.Add(hazard.id);
                 string before=JsonUtility.ToJson(memory),facts=JsonUtility.ToJson(plan);
                 var read=AtlasNetworkNotes.Read(plan,memory);Require(read.Count==1,"观察一条线路却返回其他危险。");
                 var edge=plan.railNetwork.edges.Single(e=>e.id==hazard.edgeId);

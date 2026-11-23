@@ -96,6 +96,12 @@ namespace Snowrail.UI
         public IEventRegistry Registry => _registry;
         public int SpawnedCount => _renderer != null ? _renderer.SpawnedCount : 0;
 
+        public bool TryCaptureCardPosition(CardData data,ref int after,out Rect screenRect)
+        {
+            screenRect=default;
+            return _renderer!=null && _renderer.TryCaptureCard(data,ref after,out screenRect);
+        }
+
         /// <summary>能不能对这条事件做操作（一个入口，别在 5 个 handler 里各写一遍）。</summary>
         private bool CanOperate => !_finished && _registry != null && !string.IsNullOrEmpty(_instanceId);
 

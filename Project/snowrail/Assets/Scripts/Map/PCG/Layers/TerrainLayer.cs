@@ -11,6 +11,15 @@ namespace Snowrail.Map.PCG
     /// </summary>
     public sealed class TerrainLayer : IPcgLayer
     {
+        readonly float snowPaletteBlend;
+        public TerrainLayer(float snowPaletteBlend = 0) { this.snowPaletteBlend = Mathf.Clamp01(snowPaletteBlend); }
+        Color32 SurfaceTint(MapCell cell, Color32 original)
+        {
+            if (snowPaletteBlend <= 0 || cell.IsLake || cell.IsRiver) return original;
+            // Presentation only: retain original terrain and biome data.
+            float variation = Mathf.PerlinNoise(cell.X * .16f + 8, cell.Z * .16f + 13);
+            return Color.Lerp(original, Color.Lerp(new Color(.76f,.81f,.82f), new Color(.88f,.91f,.92f), variation), snowPaletteBlend);
+        }
         public string Name { get { return "地形"; } }
         public bool Enabled { get { return true; } }
 
@@ -113,7 +122,7 @@ namespace Snowrail.Map.PCG
                     }
 
                     var one = new MeshBuilder();
-                    one.Tint(TintOf(cell, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx));
+                    one.Tint(SurfaceTint(cell, TintOf(cell, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx)));
                     one.AddHexPrism(cell.X, cell.Z, cell.Height, bottomY, set.terrain.cellRadius, edgeFloor);
                     GameObject go = Attach(cellRoot.transform, "格" + cell.Index, one, shared);
                     if (!set.terrain.terrainCastShadows)
@@ -162,7 +171,7 @@ namespace Snowrail.Map.PCG
                 }
 
                 MeshBuilder bucket = builders[cell.Terrain];
-                bucket.Tint(TintOf(cell, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx));
+                bucket.Tint(SurfaceTint(cell, TintOf(cell, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx)));
                 // ★ 2026-11-03：湖底高度读 PcgLakeBasin 预先算好的 LakeSurface。
                 //   数据侧湖格高度是「水面基准」、比盆外的岸还高 0.3~0.9 米（生成时按盆内最高-0.05 填平），
                 //   直接画出来就是「地上悬河」。压一个全局固定值是偷懒：压少了还悬河、压多了岸壁成悬崖。
@@ -218,7 +227,7 @@ namespace Snowrail.Map.PCG
                     MapCell c = data.Cells[i];
                     int bi = c.Biome;
                     if (bi < 0 || bi >= rc) continue;
-                    Color32 t = TintOf(c, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx);
+                    Color32 t = SurfaceTint(c, TintOf(c, data, slope[i], set.tree.treeMinForest, set.biome, rset, peatIdx, lichenIdx));
                     accR[bi] += t.r; accG[bi] += t.g; accB[bi] += t.b; accN[bi]++;
                 }
                 var sb = new System.Text.StringBuilder("[PCG] 各群落地面色（实际写入顶点的平均值）：\n");

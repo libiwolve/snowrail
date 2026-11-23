@@ -1,8 +1,8 @@
 // =============================================================================
-//  ExpeditionFogOfWar.cs —— 外出探险的漂浮式 3D 战争迷雾
+//  ExpeditionFogOfWar.cs —— 外出探险的沙盘同源深度雾
 //
 //  规则不变：当前 + 相邻 1 格可见；访问过的节点和走过的边永久可见；
-//  未知区域由漂浮在地形上方的 3D 云团覆盖。迷雾不写 GameState。
+//  未知区域复用沙盘可见度着色器遮挡。迷雾不写 GameState。
 // =============================================================================
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,20 +22,26 @@ namespace Snowrail.Exploration
         [Tooltip("云底和背光面的冷灰阴影。")]
         [SerializeField] private Color _fogShadow = new Color(0.68f, 0.75f, 0.84f, 1f);
 
+        [SerializeField] private int _renderQueue = 4000;
+        private ExpeditionCloudLayer _cloudLayer;
+        private ExpeditionMapCameraRig _cameraRig;
+        public ExpeditionCloudLayer CloudVisual => _cloudLayer;
+
         [Header("揭开")]
         [Tooltip("当前/相邻/已访问节点周围揭开的半径（世界单位）。")]
-        [SerializeField] private float _revealRadius = 1.6f;
+        [SerializeField] private float _revealRadius = 2.4f;
         [Tooltip("揭开边缘的柔化宽度（世界单位）。")]
-        [SerializeField] private float _revealSoftness = 0.45f;
+        [SerializeField] private float _revealSoftness = 1.2f;
         [Tooltip("走过的边被揭开的半宽（世界单位）。")]
         [SerializeField] private float _edgeRevealWidth = 0.55f;
         [Tooltip("覆盖度每秒变化量；越小雾散得越慢。")]
         [SerializeField] private float _revealSpeed = 0.8f;
 
         [Header("渲染与遮罩")]
-        [SerializeField] private int _renderQueue = 4000;
         [SerializeField] private int _textureWidth = 512;
         [SerializeField] private int _textureHeight = 328;
+        [Tooltip("探险雾上缘高度、厚度、纹理尺度、地表参考高度；沿用沙盘的雾颜色与流动。")]
+        [SerializeField] private Vector4 _fogAir = new Vector4(8, 1.8f, 3.5f, 1.3f);
 
         private float _mapWidth = 25.46f;
         private float _mapLength = 16.26f;
@@ -43,11 +49,11 @@ namespace Snowrail.Exploration
 
         private ExplorationGraph _graph;
         private ExplorationSystem _system;
-        private ExpeditionCloudLayer _cloudLayer;
+        private ExpeditionVisibilityOverlay _visibility;
+        private ExpeditionBoardView _board;
         private MapData _worldData;
         private Transform _worldRoot;
         private Camera _fogCamera;
-        private ExpeditionMapCameraRig _cameraRig;
         private Texture2D _fogTex;
         private byte[] _maskPixels;
         private float[] _cloud;
@@ -65,7 +71,8 @@ namespace Snowrail.Exploration
         public int DirtyScanPixels { get; private set; }
         public int CoverageWidth => _textureWidth;
         public int CoverageHeight => _textureHeight;
-        public bool UsesWorldFog => _cloudLayer != null && _cloudLayer.HasVisual;
+        public bool UsesWorldFog => _visibility != null || (_cloudLayer != null && _cloudLayer.HasVisual);
+        public bool UsesSandboxVisibility => _visibility != null;
         private const float UploadInterval = 1f / 30f;
         private const int DirtyTile = 16;
         private float _uploadTimer;
@@ -80,12 +87,13 @@ namespace Snowrail.Exploration
         private readonly HashSet<string> _visible = new HashSet<string>();
         private readonly HashSet<string> _clickable = new HashSet<string>();
         private readonly Dictionary<string, Transform> _anchors = new Dictionary<string, Transform>();
+        private readonly Dictionary<string, Renderer[]> _stationLabels = new Dictionary<string, Renderer[]>();
+        private readonly Dictionary<string, Renderer[]> _stationBuildings = new Dictionary<string, Renderer[]>();
+        private readonly Dictionary<Renderer, bool> _buildingRenderState = new Dictionary<Renderer, bool>();
 
         private bool _debugRevealAll;
         private bool _initialized;
 
-        /// <summary>只读实体云层信息，供验收探针记录，不改变迷雾状态。</summary>
-        public ExpeditionCloudLayer CloudVisual => _cloudLayer;
 
         /// <summary>由 ExpeditionPCGGenerator 在生成完节点/锚点后调用。</summary>
         public void Initialize(float mapWidth, float mapLength, float mapCenterZ,
@@ -94,7 +102,7 @@ namespace Snowrail.Exploration
             Initialize(mapWidth, mapLength, mapCenterZ, graph, system, null, null);
         }
 
-        /// <summary>沙盘化探险图提供地表数据，用于把实体云层放在地形上方。</summary>
+        /// <summary>地表与棋盘使用同一份探索覆盖度；雾在相机深度上绘制。</summary>
         public void Initialize(float mapWidth, float mapLength, float mapCenterZ,
                                ExplorationGraph graph, ExplorationSystem system,
                                MapData worldData, Transform worldRoot)
@@ -126,7 +134,6 @@ namespace Snowrail.Exploration
             if (_system == null) _system = Services.Exploration as ExplorationSystem;
 
             if (!_initialized || !HasVisual) BuildVisual();
-            else RefreshCloudHeight();
             ResolveCamera();
             Hook();
             CacheAnchors();
@@ -140,7 +147,9 @@ namespace Snowrail.Exploration
         private void OnDestroy()
         {
             Unhook();
-            if (_cloudLayer != null) _cloudLayer.Clear();
+            RestoreBuildingRenderState();
+            _cloudLayer?.Clear();
+            _visibility?.Dispose(); _visibility = null;
             DestroyResource(_fogTex);
             _fogTex = null;
         }
@@ -148,9 +157,11 @@ namespace Snowrail.Exploration
         private void Update()
         {
             StepCoverage(Time.unscaledDeltaTime, true);
-            if (_cloudLayer != null && _fogCamera != null)
-                _cloudLayer.SetViewPitch(CurrentViewPitch());
+            if (_cloudLayer != null && _fogCamera != null) _cloudLayer.SetViewPitch(CurrentViewPitch());
         }
+
+        private void OnDisable() { if (_visibility != null) _visibility.Enabled = false; }
+        private void OnEnable() { if (_visibility != null) _visibility.Enabled = true; }
 
         /// <summary>
         /// 推进一帧覆盖度缓动；返回本帧真正扫过的像素数。
@@ -234,7 +245,7 @@ namespace Snowrail.Exploration
             return processed;
         }
 
-        private bool HasVisual => _cloudLayer != null && _cloudLayer.HasVisual;
+        private bool HasVisual => _board != null || _visibility != null || (_cloudLayer != null && _cloudLayer.HasVisual);
 
         /// <summary>地形或视角变化时更新实体云层的高度。</summary>
         public void RefreshCloudHeight()
@@ -270,6 +281,8 @@ namespace Snowrail.Exploration
             _system.ExpeditionEntered += OnExpeditionEntered;
             _system.NodeArrived -= OnNodeArrived;
             _system.NodeArrived += OnNodeArrived;
+            _system.CellStepSettled -= OnCellSettled;
+            _system.CellStepSettled += OnCellSettled;
         }
 
         private void Unhook()
@@ -277,7 +290,10 @@ namespace Snowrail.Exploration
             if (_system == null) return;
             _system.ExpeditionEntered -= OnExpeditionEntered;
             _system.NodeArrived -= OnNodeArrived;
+            _system.CellStepSettled -= OnCellSettled;
         }
+
+        private void OnCellSettled(Vector3 position, int minutes) => RefreshNow(false);
 
         private void OnExpeditionEntered(string nodeId)
         {
@@ -324,6 +340,13 @@ namespace Snowrail.Exploration
 
             foreach (var id in _visited) _visible.Add(id);
 
+            if (_system != null && _system.BoardWalk != null)
+            {
+                foreach (var node in _graph.Nodes)
+                    if (_system.BoardWalk.HasSeenNode(node.Id)) _visible.Add(node.Id);
+                CacheAnchorsIfNeeded(); UpdateNodeInteraction();
+                return;
+            }
             _visible.Add(_current);
             _clickable.Add(_current);
             ExplorationNodeDefinition currentDef;
@@ -351,7 +374,7 @@ namespace Snowrail.Exploration
                 _uploadTimer = 0f;
                 ResetDirtyTiles();
             }
-            else _dirty = true;
+            else MarkChangingTiles();
         }
 
         private void CacheAnchorsIfNeeded()
@@ -362,13 +385,28 @@ namespace Snowrail.Exploration
 
         private void CacheAnchors()
         {
+            RestoreBuildingRenderState();
             _anchors.Clear();
+            _stationLabels.Clear();
+            _stationBuildings.Clear();
+            var station = ExpeditionContextSlot.Station;
             var all = GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < all.Length; i++)
             {
                 Transform t = all[i];
                 if (t == null) continue;
                 string name = t.name;
+                if (ExpeditionContextSlot.Station != null && name.StartsWith("PoiLabel_"))
+                    _stationLabels[name.Substring("PoiLabel_".Length)] = t.GetComponentsInChildren<Renderer>(true);
+                if (station != null && name.EndsWith(" · 同源展开"))
+                    foreach (var node in station.Profile.nodes)
+                        if (name == node.anchorId + " · 同源展开")
+                        {
+                            var renderers = t.GetComponentsInChildren<Renderer>(true);
+                            _stationBuildings[node.id] = renderers;
+                            foreach (var renderer in renderers) _buildingRenderState[renderer] = renderer.forceRenderingOff;
+                            break;
+                        }
                 if (!name.StartsWith("BP_N_") || !name.EndsWith("_Top")) continue;
                 string id = name.Substring(5, name.Length - 5 - 4);
                 if (string.IsNullOrEmpty(id)) continue;
@@ -384,6 +422,14 @@ namespace Snowrail.Exploration
         private void UpdateNodeInteraction()
         {
             if (_graph == null) return;
+            // The walking board hides distant information with framing, not disappearing houses.
+            // Labels still describe discovered locations; authored renderer exclusions survive.
+            bool walkingBoard = _system != null && _system.BoardWalk != null;
+            foreach (var building in _stationBuildings)
+                foreach (var renderer in building.Value)
+                    if (renderer != null)
+                        renderer.forceRenderingOff = _buildingRenderState[renderer] ||
+                            (!walkingBoard && !_debugRevealAll && !_visible.Contains(building.Key));
             for (int i = 0; i < _graph.Nodes.Count; i++)
             {
                 var def = _graph.Nodes[i];
@@ -391,24 +437,45 @@ namespace Snowrail.Exploration
                 Transform anchor;
                 if (!_anchors.TryGetValue(def.Id, out anchor) || anchor == null) continue;
 
-                bool clickable = _clickable.Contains(def.Id);
+                bool clickable = _system != null && _system.BoardWalk != null ? false : _clickable.Contains(def.Id);
                 bool visible = _visible.Contains(def.Id);
 
                 if (_nodeColliders.TryGetValue(def.Id, out var col) && col != null) col.enabled = clickable;
                 if (_nodeViews.TryGetValue(def.Id, out var view) && view != null) view.enabled = visible;
+                if (_stationLabels.TryGetValue(def.Id, out var labels))
+                    foreach (var label in labels) if (label != null) label.enabled = visible;
             }
         }
 
+        private void RestoreBuildingRenderState()
+        {
+            foreach (var state in _buildingRenderState)
+                if (state.Key != null) state.Key.forceRenderingOff = state.Value;
+            _buildingRenderState.Clear();
+        }
+
         // =====================================================================
-        //  地面覆盖度与漂浮式实体云层
+        //  地面覆盖度与沙盘同源深度雾
         // =====================================================================
         private void BuildVisual()
         {
             if (_mapWidth <= 0.1f || _mapLength <= 0.1f) return;
+            _visibility?.Dispose(); _visibility = null;
 
             EnsureCoverageBuffers();
             EnsureCoverageTexture();
             if (_cloud == null || _cloud.Length != _coverage.Length) BuildCloud();
+            _board = _worldRoot != null ? _worldRoot.GetComponent<ExpeditionBoardView>() : null;
+            if (_board != null)
+            {
+                _revealRadius = _board.Style.revealRadius; _revealSoftness = _board.Style.revealSoftness;
+                    _board.BindKnowledge(transform.Find("[PCG Generated]") ?? transform, _fogTex,
+                    new Vector4(-_mapWidth * .5f, _mapCenterZ - _mapLength * .5f, _mapWidth, _mapLength));
+                ApplyTexture(); ResetDirtyTiles(); return;
+            }
+            // The close follow view provides the exploration horizon. Keep knowledge
+            // gating for labels/landmarks without a thick blanket over the board.
+            if (_system != null && _system.BoardWalk != null) return;
             ResolveCamera();
             if (_cloudLayer == null) _cloudLayer = new ExpeditionCloudLayer();
             _cloudLayer.Build(transform, _mapWidth, _mapLength, _mapCenterZ, _fogTex,
@@ -448,7 +515,7 @@ namespace Snowrail.Exploration
             _maskPixels = new byte[_textureWidth * _textureHeight];
         }
 
-        /// <summary>云纹只扰动揭雾边缘；可见体积来自真实云团网格。</summary>
+        /// <summary>固定噪声只柔化揭雾边缘，不随时间移动探索边界。</summary>
         private void BuildCloud()
         {
             if (_coverage == null) return;
@@ -520,7 +587,15 @@ namespace Snowrail.Exploration
             {
                 ExplorationNodeDefinition def;
                 if (!_graph.TryGetNode(id, out def) || def == null) continue;
-                RevealCircle(def.Position.x, def.Position.z);
+                var station = ExpeditionContextSlot.Station;
+                float landscapeRadius = _revealRadius;
+                if (station != null)
+                    foreach (var node in station.Profile.nodes)
+                        if (node.id == id && node.landscapeRevealRadius > 0)
+                            landscapeRadius = node.landscapeRevealRadius;
+                RevealCircle(def.Position.x, def.Position.z, landscapeRadius);
+                if (station != null && station.TryGetStreetBuilding(id, out var building, out float radius))
+                    RevealCircle(building.x, building.y + _mapCenterZ, radius + .6f);
             }
 
             ExplorationNodeDefinition cur;
@@ -538,9 +613,9 @@ namespace Snowrail.Exploration
         }
 
         /// <summary>连续揭开节点周围区域，云噪声只轻微侵蚀边缘，不将可见区吸附到格心。</summary>
-        private void RevealCircle(float worldX, float worldZ)
+        private void RevealCircle(float worldX, float worldZ, float radius = -1)
         {
-            float r = _revealRadius;
+            float r = radius > 0 ? radius : _revealRadius;
             float soft = Mathf.Max(0.02f, _revealSoftness);
             float halfW = _mapWidth * 0.5f, halfL = _mapLength * 0.5f;   // 像素↔世界换算要用
 
@@ -560,8 +635,10 @@ namespace Snowrail.Exploration
                     float wx = (x / (float)(_textureWidth - 1)) * _mapWidth - halfW;
                     int idx = y * _textureWidth + x;
                     float dx = wx - worldX, dz = wz - worldZ;
+                    // Noise only erodes the configured soft edge. Negative offsets
+                    // extended beyond this loop's support and were cut into squares.
                     float d = Mathf.Sqrt(dx * dx + dz * dz)
-                        + (_cloud[idx] - 0.5f) * soft * 1.4f;
+                        + Mathf.Max(0f, _cloud[idx] - 0.5f) * soft * 1.4f;
                     float cov = 1f - SmoothStep(r, r + soft, d);
                     if (cov <= 0f) continue;
                     RevealPixel(idx, cov);
@@ -575,12 +652,25 @@ namespace Snowrail.Exploration
             ExplorationNodeDefinition a, b;
             if (!_graph.TryGetNode(aId, out a) || !_graph.TryGetNode(bId, out b)) return;
 
+            var streets = ExpeditionContextSlot.Station?.Streets;
+            var path = streets?.Path(aId, bId);
+            if (path != null)
+            {
+                for (int i = 1; i < path.Length; i++)
+                    RevealSegment(path[i - 1].x, path[i - 1].y + _mapCenterZ,
+                        path[i].x, path[i].y + _mapCenterZ, streets.Radius * 3.5f);
+                return;
+            }
+            RevealSegment(a.Position.x, a.Position.z, b.Position.x, b.Position.z, _edgeRevealWidth);
+        }
+
+        private void RevealSegment(float ax, float az, float bx, float bz, float width)
+        {
+
             // ★ 距离统一在世界空间算：纹理不是方形（512×328），按像素算会让纵向宽度变窄。
-            float ax = a.Position.x, az = a.Position.z;
-            float bx = b.Position.x, bz = b.Position.z;
             Vector2 pa = WorldToPixel(ax, az);
             Vector2 pb = WorldToPixel(bx, bz);
-            float half = _edgeRevealWidth * 0.5f;
+            float half = width * 0.5f;
             float soft = Mathf.Max(0.02f, _revealSoftness);
             float reach = half + soft;
             float padX = reach / _mapWidth * (_textureWidth - 1);
@@ -610,8 +700,9 @@ namespace Snowrail.Exploration
                     float qx = ax + dxw * t, qz = az + dzw * t;
                     float ddx = wx - qx, ddz = wz - qz;
                     int idx = y * _textureWidth + x;
+                    // Keep the capsule inside half + soft, like the node circles.
                     float d = Mathf.Sqrt(ddx * ddx + ddz * ddz)
-                        + (_cloud[idx] - 0.5f) * soft * 1.6f;
+                        + Mathf.Max(0f, _cloud[idx] - 0.5f) * soft * 1.6f;
                     float cov = 1f - SmoothStep(half, half + soft, d);
                     if (cov <= 0f) continue;
                     RevealPixel(idx, cov);
@@ -625,10 +716,24 @@ namespace Snowrail.Exploration
             if (v <= _targetCoverage[idx]) return;
 
             _targetCoverage[idx] = (byte)v;
-            if (_dirtyTiles == null) return;
-            int x = idx % _textureWidth;
-            int y = idx / _textureWidth;
-            _dirtyTiles[(y / DirtyTile) * _dirtyCols + (x / DirtyTile)] = true;
+        }
+
+        private void MarkChangingTiles()
+        {
+            ResetDirtyTiles();
+            _dirty = false;
+            if (_coverage == null || _targetCoverage == null || _dirtyTiles == null) return;
+            // Compare against the displayed mask, once per knowledge change.
+            // RevealPixel only visits nonzero destinations; using it to mark
+            // tiles missed areas becoming fully covered and left square holes.
+            // This also preserves unfinished fades when another arrival occurs.
+            for (int i = 0; i < _coverage.Length; i++)
+            {
+                if (Mathf.Abs(_coverage[i] - _targetCoverage[i] / 255f) < .002f) continue;
+                int x = i % _textureWidth, y = i / _textureWidth;
+                _dirtyTiles[(y / DirtyTile) * _dirtyCols + x / DirtyTile] = true;
+                _dirty = true;
+            }
         }
 
         private void ResetDirtyTiles()

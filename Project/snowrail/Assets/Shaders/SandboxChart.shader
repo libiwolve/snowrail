@@ -12,6 +12,8 @@ Shader "Snowrail/SandboxChart" {
  TEXTURE2D(_PaperStock);SAMPLER(sampler_PaperStock);float _PaperAge;
  TEXTURE2D(_Legend);SAMPLER(sampler_Legend);float4 _LegendViewport,_LegendOrigin;
  float4 _ChartRect,_ChartGrid,_Paper,_Ink,_Train,_UnknownBackground;
+ float4 _DeskLamp,_DeskLampColor;
+ float4 _WeatherGlow,_WeatherGlowColor;
  float4 _LandscapeInks,_NearWeather;
  float4 _PaperAurora,_PaperAuroraLow,_PaperAuroraHigh;
  float _ChartBlend,_PlaneY,_Fiber,_Far,_TableVisible,_MapBackingHeight;
@@ -330,6 +332,10 @@ Shader "Snowrail/SandboxChart" {
    color=lerp(color,paper,fade*backing*.80);
    color=lerp(color,_Ink.rgb,ink*fade);alpha=lerp(alpha,1,fade);
   }
+  float lampFalloff=saturate(pow(saturate(1-distance(p.xz,_DeskLamp.xy)/max(1,_DeskLamp.z)),2)*_DeskLamp.w*3)*modelFade;
+  color=lerp(color,color*float3(1.1,.87,.65)+_DeskLampColor.rgb*.16,lampFalloff);
+  float weatherFalloff=pow(saturate(1-distance(p.xz,_WeatherGlow.xy)/max(1,_WeatherGlow.z)),2)*_WeatherGlow.w*modelFade;
+  color=lerp(color,color*(.65+_WeatherGlowColor.rgb*.35)+_WeatherGlowColor.rgb*.18,weatherFalloff);
   return half4(color,alpha);
  }
  ENDHLSL
@@ -439,7 +445,23 @@ Shader "Snowrail/SandboxChart" {
     p.y=-p.y;
    #endif
    if(i.glyph.z<7.5)home=roofMark(p,float2(0,0),1.65);
-   else if(i.glyph.z>=11){
+   else if(i.glyph.z>=14.5){
+    // A witnessed warning sign, not a mapped crater or a claim of current exposure.
+    float radius=length(p);float aa=max(.035,length(fwidth(p))*.45);
+    float ring=outline(abs(radius-.79),p);
+    float angle=atan2(p.y,p.x);
+    float lobes=smoothstep(0,aa*4,cos(3*(angle-1.5707963)))*smoothstep(.19,.19+aa,radius)*(1-smoothstep(.62,.62+aa,radius));
+    float center=1-smoothstep(.09,.09+aa,radius);
+    home=float2(max(ring,max(lobes,center)),0);
+   }else if(i.glyph.z>=13.5){
+    // Ice-fishing site: fish and line, deliberately no house/roof or reward colour.
+    float body=abs(length((p-float2(.12,-.10))*float2(1.45,2.8))-.66)/2.8;
+    float tail=min(bar(p,float2(-.32,-.10),float2(-.70,.20)),bar(p,float2(-.70,.20),float2(-.70,-.39)));
+    tail=min(tail,bar(p,float2(-.70,-.39),float2(-.32,-.10)));
+    float fishingLine=min(bar(p,float2(.20,.70),float2(.20,.29)),bar(p,float2(.20,.29),float2(.05,.15)));
+    float eye=length(p-float2(.35,-.04));
+    home=float2(max(outline(min(min(body,tail),fishingLine),p),1-smoothstep(.025,.07,eye)),0);
+   }else if(i.glyph.z>=11){
     home=i.glyph.z<11.5?shelterMark(p):ruinMark(p,i.glyph.z<12.5);
    }else{
     float size=i.glyph.z<8.5?1.00:.88;

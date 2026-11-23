@@ -81,7 +81,12 @@ namespace Snowrail.ArtTools.Regions
             foreach(var rule in p.traces.rules){inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(rule));foreach(var prefab in rule.variants)inputs+=AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(prefab)).ToString();}
             foreach(var resource in p.nature.resources.resources)inputs+=File.ReadAllText(AssetDatabase.GetAssetPath(resource));
             using(var sha=System.Security.Cryptography.SHA256.Create())plan.worldId="atlas-v"+plan.version+"-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(inputs))).Replace("-","").Substring(0,12);
-            string folder=local+"/"+plan.worldId;
+            BuildSavedPlan(p,plan,local,output,captured);
+        }
+        internal static void BuildSavedPlan(RegionAtlasProfile p,RegionAtlasPlan plan,string local,string output,Action captured,string cacheKey=null,bool buildInitialRegions=true)
+        {
+            p.Validate();
+            string folder=local+"/"+plan.worldId+(string.IsNullOrEmpty(cacheKey)?"":"-"+cacheKey);
             Directory.CreateDirectory(output);
             if(File.Exists(folder+"/Expedition.unity")){EditorSceneManager.OpenScene(folder+"/Expedition.unity");File.WriteAllText(local+"/latest.txt",folder+"/Expedition.unity");captured();return;}
             if(Directory.Exists(folder))folder+="-"+DateTime.Now.ToString("HHmmss");
@@ -91,7 +96,7 @@ namespace Snowrail.ArtTools.Regions
             var root=new GameObject("[PCG] 地区远征 · 四区样段 / 16区骨架");var world=root.AddComponent<RegionAtlasWorld>();world.profile=p;world.document=AssetDatabase.LoadAssetAtPath<TextAsset>(folder+"/Atlas.json");
             world.fogMaterial=AssetDatabase.LoadAssetAtPath<Material>(Art+"/Fog.mat");
             var initial=new List<AtlasInitialRegion>();var field=new RegionAtlasField(plan,p);
-            foreach(int index in new[]{0,1,p.regionColumns,p.regionColumns+1}){
+            foreach(int index in buildInitialRegions?new[]{0,1,p.regionColumns,p.regionColumns+1}:Array.Empty<int>()){
                 var data=field.Generate(index);string path=folder+"/"+plan.regions[index].id+".json";File.WriteAllText(path,JsonUtility.ToJson(data));AssetDatabase.ImportAsset(path);
                 var regionRoot=new GameObject(plan.regions[index].name+" ["+plan.regions[index].id+"]");regionRoot.transform.SetParent(root.transform,false);
                 var build=RegionAtlasVisuals.Build(plan,p,data,field,regionRoot.transform);while(build.MoveNext()){}

@@ -33,9 +33,14 @@ namespace Snowrail.Map.Regions
             return AtlasAccent.RidgeStone;
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root){
-            if(!profile.scenery.showAccents||plan.regions[data.index].landscapeFacts==null)return;
+            var task=BuildIncremental(plan,profile,data,field,root);while(task.MoveNext()){}
+        }
+        public static System.Collections.IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root){
+            if(!profile.scenery.showAccents||plan.regions[data.index].landscapeFacts==null)yield break;
+            var timer=System.Diagnostics.Stopwatch.StartNew();int scanned=0;
             var ice=new AtlasMesh();var gravel=new AtlasMesh();var crags=new AtlasMesh();var snow=new AtlasMesh();
             foreach(var cell in data.cells){
+                if((scanned++&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 var kind=At(plan,profile,data,field,cell);if(kind==AtlasAccent.None)continue;
                 var p=plan.CellPosition(data.index,cell.column,cell.row,cell.height);var region=plan.regions[data.index];
                 int x=region.x*plan.cellColumns+cell.column,z=region.z*plan.cellRows+cell.row;
@@ -66,8 +71,10 @@ namespace Snowrail.Map.Regions
                     }
                 }
             }
-            ice.Build("湖冰挤压脊",root,profile.scenery.iceEdge);gravel.Build("冷河岸砾",root,profile.scenery.exposedRock);
-            crags.Build("坡地露岩",root,profile.scenery.exposedRock);snow.Build("露岩积雪",root,profile.landscape.snow);
+            ice.Build("湖冰挤压脊",root,profile.scenery.iceEdge);yield return null;
+            gravel.Build("冷河岸砾",root,profile.scenery.exposedRock);yield return null;
+            crags.Build("坡地露岩",root,profile.scenery.exposedRock);yield return null;
+            snow.Build("露岩积雪",root,profile.landscape.snow);
         }
         static void Lens(AtlasMesh mesh,Vector3 p,Quaternion rotation,float rx,float rz,float height,float topScale){
             for(int k=0;k<6;k++){

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39cb693601e9b4893bcd29c7d3c3a8fd, type: 3}
+  m_Name: IndustrialWorld
+  m_EditorClassIdentifier:
+  boardStyle: {fileID: 0}
+  settings: {fileID: 11400000, guid: dc2d748b5d02efd469425ec076b3c91e, type: 2}
+  terrainMaterials:
+  - {fileID: 2100000, guid: 13e147b81f83c92458ade0861cb08570, type: 2}
+  - {fileID: 2100000, guid: ad62a58ae29b47d41b40d845baafeeea, type: 2}
+  - {fileID: 2100000, guid: ba2e580208d3bcf43801e93efa28ea3f, type: 2}
+  - {fileID: 2100000, guid: a357978a3412f104a922120ddb2f4524, type: 2}
+  - {fileID: 2100000, guid: 0ca3a908c46bf8843a11f6fd7e12b00f, type: 2}
+  - {fileID: 2100000, guid: ab38d26f80dbee9429d3db7afc049902, type: 2}
+  waterMaterials:
+  - {fileID: 2100000, guid: 081e94698f481d048a83d7e88581c6c4, type: 2}
+  - {fileID: 2100000, guid: ee96aff0e0f23e0458df2ca18c4a9439, type: 2}
+  - {fileID: 2100000, guid: c00e54765b5dd16438588f67bef6e3ea, type: 2}
+  - {fileID: 2100000, guid: 004efb3db54a4ae3b4035efa1b50d6a0, type: 2}
+  cols: 19
+  rows: 17
+  cellW: 1.7320508
+  treeMinForest: 0.28
+  treeMaxPerCell: 18
+  treeCrownSeparation: 0.9
+  treeGrouping: 0.85
+  treeCrownWidth: 0.72
+  bareDeadTrees: 1
+  maxRelief: 2.4
+  groundPaletteBlend: 0.72
+  groundCellRadius: 0.998
+  terrain: 1
+  lake: 1
+  water: 1
+  snow: 1
+  soil: 0
+  bush: 0
+  tree: 1
+  stone: 1
+  steam: 0
+  biomeCover: 1

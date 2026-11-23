@@ -10,6 +10,13 @@ namespace Snowrail.Exploration
     /// </summary>
     public static class ExpeditionContextSlot
     {
+        public static ExpeditionStationMap Station { get; private set; }
+        public static void SetStation(ExpeditionStationMap station, Vector3 landingWorld)
+        {
+            Set(station.Context, landingWorld, "opening-station");
+            Station = station;
+        }
+
         public static AtlasExplorationBundle Bundle { get; private set; }
 
         public static PcgExplorationContext Current =>
@@ -23,6 +30,7 @@ namespace Snowrail.Exploration
 
         public static void Set(AtlasExplorationBundle bundle, Vector3 landingWorld, string note = null)
         {
+            Station = null;
             Bundle = bundle;
             _legacyContext = bundle != null ? bundle.context : null;
             LandingWorld = landingWorld;
@@ -32,14 +40,17 @@ namespace Snowrail.Exploration
         /// <summary>兼容旧调用；不会保留 Bundle。</summary>
         public static void Set(PcgExplorationContext context, Vector3 landingWorld, string note = null)
         {
+            Station = null;
             Bundle = null;
             _legacyContext = context;
             LandingWorld = landingWorld;
             SourceNote = note;
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Clear()
         {
+            Station = null;
             Bundle = null;
             _legacyContext = null;
             LandingWorld = Vector3.zero;

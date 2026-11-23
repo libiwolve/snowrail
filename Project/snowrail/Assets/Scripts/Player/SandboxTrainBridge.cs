@@ -599,8 +599,8 @@ namespace Snowrail.Player
         {
             if (entry != null)
             {
-                entry.enabled = false;
-                Debug.Log("[橋接] 已停用 SandboxSceneEntry（不再使用右下小窗）。");
+                entry.UseExternalCameraLayout(cam);
+                Debug.Log("[桥接] 相机布局交由列车视角控制，保留下车与天气接线。");
             }
 
             if (view != null)

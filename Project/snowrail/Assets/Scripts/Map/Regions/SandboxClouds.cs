@@ -97,6 +97,7 @@ namespace Snowrail.Map.Regions {
    }
   }
   public void Draw(Camera camera,CommandBuffer command,float opacity=1){
+   if(camera.orthographic)opacity*=profile.MapCloudVisibility(camera.orthographicSize);
    if(opacity<=0)return;
    GeometryUtility.CalculateFrustumPlanes(camera,planes);
    int count=0;

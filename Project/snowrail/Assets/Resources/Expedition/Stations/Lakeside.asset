@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6af113e69fbc4ea7886d5888c8ee7f9a, type: 3}
+  m_Name: Lakeside
+  m_EditorClassIdentifier: 
+  guidance: {fileID: 11400000, guid: 7526d48eb45448759a2a5639e7610e95, type: 2}
+  spawnNodeId: B1
+  contextCards: {fileID: 11400000, guid: 19776550836b43678a8b840c4c9c6516, type: 2}
+  rewardPresentation: {fileID: 11400000, guid: a49a942eab094e3e9fce84c2166eb562, type: 2}
+  boardingNodeId: B1
+  eventAtSpawn: 1
+  nodes:
+  - id: B1
+    snowApron: 0
+    label: "\u6E56\u7554\u7AD9\u53F0"
+    anchorId: platform
+    entryModuleId: NOD-b1-platform
+    neighbours:
+    - B2
+    streetCell: {x: -4, y: -3}
+    buildingOffset: {x: -2.5, y: 1.2}
+    buildingYaw: 0
+    buildingScale: 0.4
+    exteriorPrefab: {fileID: 3878272549467396183, guid: a7924a9356a43e442b7065a89ab442ff,
+      type: 3}
+    exteriorRadius: 1.5
+    landscapeRevealRadius: 0
+  - id: B2
+    label: "\u4F9B\u6696\u6240"
+    anchorId: B2-heating
+    entryModuleId: NOD-b2-heating
+    neighbours:
+    - B1
+    - B3
+    - B4
+    streetCell: {x: -4, y: 0}
+    buildingOffset: {x: 0.5, y: 2}
+    buildingYaw: 0
+    buildingScale: 1.5
+    exteriorPrefab: {fileID: 0}
+    exteriorRadius: 0
+    landscapeRevealRadius: 0
+  - id: B3
+    label: "\u65E7\u5C45"
+    anchorId: B3-home
+    entryModuleId: NOD-b3-home
+    neighbours:
+    - B2
+    - B5
+    streetCell: {x: -1, y: 0}
+    buildingOffset: {x: 2.2, y: -0.5}
+    buildingYaw: 30
+    buildingScale: 1.5
+    exteriorPrefab: {fileID: 0}
+    exteriorRadius: 0
+    landscapeRevealRadius: 0
+  - id: B4
+    label: "\u503C\u5B88\u6240"
+    anchorId: B4-records
+    entryModuleId: NOD-b4-dutyoffice
+    neighbours:
+    - B2
+    streetCell: {x: -6, y: 3}
+    buildingOffset: {x: -2.1, y: 0}
+    buildingYaw: 270
+    buildingScale: 1.5
+    exteriorPrefab: {fileID: 0}
+    exteriorRadius: 0
+    landscapeRevealRadius: 0
+  - id: B5
+    snowApron: 0
+    label: "\u6E56\u5CB8"
+    anchorId: B5-lake
+    entryModuleId: NOD-b5-shore
+    neighbours:
+    - B3
+    streetCell: {x: 1, y: 3}
+    buildingOffset: {x: -0.8, y: 1.8}
+    buildingYaw: 12
+    buildingScale: 0.7
+    exteriorPrefab: {fileID: 374570322449600029, guid: 249ce2c318a1d7c4dbea5312270478c0,
+      type: 3}
+    exteriorRadius: 1
+    landscapeRevealRadius: 3.2
+  useHexStreets: 1
+  walkEveryCell: 1
+  travelerPrefab: {fileID: 0}
+  wayside: {fileID: 11400000, guid: b4e6272bc3df2bd4ea7bb30ef04a939d, type: 2}
+  minutesPerCell: 1
+  sightCells: 2
+  maximumStepHeight: 0.7
+  followViewHalfHeight: 4.6
+  streetRadius: 0.85
+  streetOrigin: {x: 0, y: 0}
+  streetColor: {r: 0.5, g: 0.55, b: 0.57, a: 1}
+  streetRimColor: {r: 0.48, g: 0.54, b: 0.55, a: 1}
+  courtyardColor: {r: 0.84, g: 0.87, b: 0.86, a: 1}
+  streetBevel: 0.055
+  streetStairRise: 0.12
+  streets:
+  - from: B1
+    to: B2
+    cells:
+    - {x: -4, y: -3}
+    - {x: -4, y: -2}
+    - {x: -4, y: -1}
+    - {x: -4, y: 0}
+  - from: B2
+    to: B3
+    cells:
+    - {x: -4, y: 0}
+    - {x: -3, y: 0}
+    - {x: -2, y: 0}
+    - {x: -1, y: 0}
+  - from: B2
+    to: B4
+    cells:
+    - {x: -4, y: 0}
+    - {x: -5, y: 0}
+    - {x: -6, y: 1}
+    - {x: -6, y: 2}
+    - {x: -6, y: 3}
+  - from: B3
+    to: B5
+    cells:
+    - {x: -1, y: 0}
+    - {x: -1, y: 1}
+    - {x: -1, y: 2}
+    - {x: -1, y: 3}
+    - {x: 0, y: 3}
+    - {x: 1, y: 3}
+  footsteps: {fileID: 11400000, guid: db47d2a5fe3d4ab79d83448cfb78d7d6, type: 2}
+  weather: {fileID: 11400000, guid: 78113a4795944726bdc2cf1ebc436e04, type: 2}
+  ambience: {fileID: 11400000, guid: 6c3811ed68f541e1a8dcdedc4ae931ca, type: 2}

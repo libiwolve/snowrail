@@ -20,7 +20,7 @@ namespace Snowrail.Map.Regions
             foreach(var line in plan.RailLines()){
                 // Follow the authoritative bends and gradients instead of straightening river crossings.
                 for(int i=1;i<line.Length;i++){
-                    if((i&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
+                    if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                     var a=line[i-1];var b=line[i];var mid=(a+b)*.5f;
                     if(!Owner(mid)||!WaterAt(plan,field,mid,out _))continue;
                     var rightA=Side(i-1)*cfg.halfWidth;var rightB=Side(i)*cfg.halfWidth;
@@ -33,7 +33,14 @@ namespace Snowrail.Map.Regions
                 }
                 var spline=new TrainRailSpline(line,1,1,0,0,0);
                 List<AtlasLongBridgeView.Span> spans=null;
-                if(cfg.longSpanTrusses){spans=new List<AtlasLongBridgeView.Span>();var task=AtlasLongBridgeView.FindSpansIncremental(plan,field,spline,cfg.longSpanMinimum,spans);while(task.MoveNext())yield return task.Current;timer.Restart();}
+                if(cfg.longSpanTrusses){
+                    spans=new List<AtlasLongBridgeView.Span>();
+                    var task=AtlasLongBridgeView.FindSpansIncremental(plan,field,spline,cfg.longSpanMinimum,spans);
+                    while(task.MoveNext()){yield return task.Current;timer.Restart();}
+                    // A short line can complete without yielding. Keep its elapsed work in this
+                    // slice instead of resetting the budget for every line in the network.
+                    if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
+                }
                 if(spans!=null)AtlasLongBridgeView.Build(plan,cfg,index,spline,spans,steel);
                 for(float arc=0;arc<spline.Length;arc+=cfg.bayLength){
                     if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}

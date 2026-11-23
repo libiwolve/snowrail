@@ -238,6 +238,7 @@ namespace Snowrail.UI
 
         private void OnDestroy()
         {
+            // The hand service survives scene changes; this scene-owned HUD does not.
             UnbindHand();
             _layoutView?.Dispose();
             _modelPresenter.Dispose();
@@ -406,6 +407,7 @@ namespace Snowrail.UI
 
             var view = go.AddComponent<HandCardView>();
             view.Configure(card, Transparent);   // 透明代理：看得见的是 RT 里的 3D 卡
+            go.AddComponent<HandCardRoleCue>().Bind(view);
             SubscribeToView(view);
 
             _modelPresenter.Spawn(view);

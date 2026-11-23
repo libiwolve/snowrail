@@ -31,6 +31,9 @@ namespace Snowrail.Map.Regions
     public sealed class RegionAtlasWorld : MonoBehaviour
     {
         static readonly Unity.Profiling.ProfilerMarker saveMarker=new Unity.Profiling.ProfilerMarker("Snowrail.World.Save");
+        static readonly Unity.Profiling.ProfilerMarker factsMarker=new Unity.Profiling.ProfilerMarker("Snowrail.World.GenerateFactsStep");
+        static readonly Unity.Profiling.ProfilerMarker visualsMarker=new Unity.Profiling.ProfilerMarker("Snowrail.World.BuildVisualStep");
+        static readonly Unity.Profiling.ProfilerMarker activateMarker=new Unity.Profiling.ProfilerMarker("Snowrail.World.ActivateRegion");
         public RegionAtlasProfile profile;public TextAsset document;
         public AtlasInitialRegion[] initialRegions;
         public bool persist=true;
@@ -161,14 +164,14 @@ namespace Snowrail.Map.Regions
                 if(persist&&File.Exists(path))LoadFacts(index);
                 else{
                     AtlasRegionData facts=null;var generate=Field.GenerateIncremental(index,d=>facts=d);
-                    while(generate.MoveNext())yield return generate.Current;
+                    while(true){bool more;using(factsMarker.Auto())more=generate.MoveNext();if(!more)break;yield return generate.Current;}
                     if(!data.ContainsKey(index))data[index]=facts;
                     if(persist&&wanted.Contains(index))WriteAtomic(path,JsonUtility.ToJson(data[index]));
                 }
                 yield return null;
             }
             var visual=RegionAtlasVisuals.Build(Plan,profile,data[index],Field,root);
-            while(visual.MoveNext())yield return visual.Current;
+            while(true){bool more;using(visualsMarker.Auto())more=visual.MoveNext();if(!more)break;yield return visual.Current;}
         }
         IEnumerator Prepare()
         {
@@ -203,7 +206,7 @@ namespace Snowrail.Map.Regions
                     if(more&&(task.Current!=null||++steps>=8||slice.Elapsed.TotalMilliseconds>=3)){yield return task.Current;steps=0;slice.Restart();}}
                 if(suspended==index){building=-1;continue;}
                 if(Failure!=null){DiscardPartial(go);if(parkedRoot)DiscardPartial(parkedRoot);suspended=-1;building=-1;yield break;}
-                if(complete&&(wanted.Contains(index)||index==revisit)){visuals[index]=go;VisualRevision++;go.SetActive(true);}else{DiscardPartial(go);data.Remove(index);}
+                if(complete&&(wanted.Contains(index)||index==revisit)){using(activateMarker.Auto()){visuals[index]=go;VisualRevision++;go.SetActive(true);}}else{DiscardPartial(go);data.Remove(index);}
                 building=-1;yield return null;
             }
         }
@@ -234,6 +237,9 @@ namespace Snowrail.Map.Regions
             foreach(var r in Plan.regions){if(!data.ContainsKey(r.index)||Vector2.Distance(new Vector2(r.origin.x+Plan.Width*.5f,r.origin.z+Plan.Depth*.5f),new Vector2(center.x,center.z))>Mathf.Max(Plan.Width,Plan.Depth)+radius)continue;
                 int localCol=col+(Plan.regions[index].x-r.x)*Plan.cellColumns,localRow=row+(Plan.regions[index].z-r.z)*Plan.cellRows;
                 for(int z=Mathf.Max(0,localRow-reach);z<=Mathf.Min(Plan.cellRows-1,localRow+reach);z++)for(int x=Mathf.Max(0,localCol-reach);x<=Mathf.Min(Plan.cellColumns-1,localCol+reach);x++){
+                    // Knowledge only grows. Avoid redoing positions, terrain reads and beam tests
+                    // for cells already recorded, including overlap between head and carriage views.
+                    if(knownCells.Contains((r.index,x,z)))continue;
                     var p=Plan.CellPosition(r.index,x,z,0);if(new Vector2(p.x-center.x,p.z-center.z).sqrMagnitude>radius*radius)continue;
                     if(beamDirection.HasValue){p.y=data[r.index].cells[z*Plan.cellColumns+x].height+.1f;if(!InRevealCone(p,center,radius,beamDirection.Value,beamAngle))continue;}
                     if(knownCells.Add((r.index,x,z)))Memory.knownCells.Add(r.index+":"+x+":"+z);

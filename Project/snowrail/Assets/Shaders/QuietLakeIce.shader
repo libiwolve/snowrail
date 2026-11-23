@@ -4,6 +4,10 @@ Shader "Snowrail/Quiet Lake Ice"
   _IceColor("Gray blue ice",Color)=(.54,.64,.68,1)
   _FrostColor("Embedded pale frost",Color)=(.72,.78,.79,1)
   _CloudScale("Cloud size in world units",Float)=24
+  _DriftAmount("Wind frost coverage",Range(0,1))=0
+  _DriftBearing("Wind frost bearing",Float)=25
+  _DriftLength("Wind frost length",Float)=20
+  _DriftWidth("Wind frost width",Float)=4
   _FrostAmount("Frost contrast",Range(0,1))=.45
  }
  SubShader {
@@ -18,7 +22,7 @@ Shader "Snowrail/Quiet Lake Ice"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    CBUFFER_START(UnityPerMaterial)
-   half4 _IceColor,_FrostColor;float _CloudScale,_FrostAmount;
+   half4 _IceColor,_FrostColor;float _CloudScale,_FrostAmount,_DriftAmount,_DriftBearing,_DriftLength,_DriftWidth;
    CBUFFER_END
    struct A {float4 p:POSITION;float3 normal:NORMAL;};
    struct V {float4 clip:SV_POSITION;float3 world:TEXCOORD0;half3 normal:TEXCOORD1;};
@@ -32,6 +36,12 @@ Shader "Snowrail/Quiet Lake Ice"
     half3 ice=lerp(_IceColor.rgb,_FrostColor.rgb,frost);
     // Broad cloudy ice, not repeated opaque snow decals or animated open water.
     ice*=.985+.03*Noise(p*3.7+7);
+    // Stable wind-shaped frost embedded in the ice; no scrolling water or extra decals.
+    float angle=radians(_DriftBearing);float2 along=float2(cos(angle),sin(angle)),across=float2(-along.y,along.x);
+    float2 wind=float2(dot(i.world.xz,along)/max(1,_DriftLength),dot(i.world.xz,across)/max(.5,_DriftWidth));
+    float driftNoise=Noise(wind+float2(0,Noise(wind*.31+43)*1.5));
+    float drift=smoothstep(.38,.67,driftNoise)*_DriftAmount;
+    ice=lerp(ice,_FrostColor.rgb,drift);
     // Incomplete fractures in the ice. Irregular cells in world space avoid tiled decals.
     float2 q=i.world.xz/14, cell=floor(q), local=frac(q);float nearest=10, second=10;
     for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){

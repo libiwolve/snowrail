@@ -10,11 +10,16 @@ namespace Snowrail.Map.Regions
     {
         public static string Name(AtlasSite site)=>"屋旁常走的雪院 ["+site.id+"]";
         public static GameObject Build(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,AtlasSite home,Transform root){
+            GameObject result=null;var task=BuildIncremental(plan,p,data,home,root,value=>result=value);
+            while(task.MoveNext()){}return result;
+        }
+        public static System.Collections.IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,AtlasSite home,Transform root,Action<GameObject> completed=null){
             var cfg=p.wildHouseholds;
-            if(!home.inhabitedHousehold||!cfg||!cfg.packedYardSnow||data.index!=home.regionIndex)return null;
+            if(!home.inhabitedHousehold||!cfg||!cfg.packedYardSnow||data.index!=home.regionIndex){completed?.Invoke(null);yield break;}
+            var timer=System.Diagnostics.Stopwatch.StartNew();
             var modules=p.Modules(home);
             var cottage=modules.FirstOrDefault(m=>cfg.hearthOutlets.Any(o=>o.prefab==m.prefab));
-            if(cottage==null)return null;
+            if(cottage==null){completed?.Invoke(null);yield break;}
             Vector2 XZ(Vector3 v)=>new Vector2(v.x,v.z);
             // Both authored occupied cottage facades have their stoop on local -Z.
             // Work in that frame so a rotated module keeps its real front door.
@@ -26,6 +31,8 @@ namespace Snowrail.Map.Regions
             var start=FromHouse(new Vector2(bounds.center.x,bounds.min.z-.05f));
             var obstacles=modules.Where(m=>m!=cottage).Select(AtlasSettlementEdges.ModuleBounds).ToList();
             foreach(var remnant in plan.settlementEdges.Where(e=>e.siteId==home.id))obstacles.Add(new Bounds(remnant.position-home.position,Vector3.one*(2*p.settlementEdges.footprintRadius)));
+            // Separate prefab-bound reads, route evaluation and final upload, including first use.
+            yield return null;timer.Restart();
             float Clearance(Vector2 mark)=>obstacles.Count==0?5:obstacles.Min(b=>Mathf.Sqrt(b.SqrDistance(new Vector3(mark.x,b.center.y,mark.y))));
             var lo=XZ(bounds.min)-Vector2.one*.48f;var hi=XZ(bounds.max)+Vector2.one*.48f;
             var corners=new[]{FromHouse(lo),FromHouse(new Vector2(hi.x,lo.y)),FromHouse(hi),FromHouse(new Vector2(lo.x,hi.y))};
@@ -44,14 +51,17 @@ namespace Snowrail.Map.Regions
                 }
                 if(cost<bestCost){bestCost=cost;best=new List<Vector2>(route);}
             }
-            Candidate();for(int j=0;j<4;j++){Candidate(corners[j]);Candidate(corners[j],corners[(j+1)%4]);Candidate(corners[j],corners[(j+3)%4]);}
-            if(best==null)return null;
+            Candidate();for(int j=0;j<4;j++){
+                Candidate(corners[j]);Candidate(corners[j],corners[(j+1)%4]);Candidate(corners[j],corners[(j+3)%4]);
+                if(timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
+            }
+            if(best==null){completed?.Invoke(null);yield break;}
             var walk=new List<Vector2>{start};for(int j=1;j<best.Count-1;j++){
                 walk.Add(Vector2.MoveTowards(best[j],best[j-1],Mathf.Min(.28f,Vector2.Distance(best[j],best[j-1])*.3f)));
                 walk.Add(Vector2.MoveTowards(best[j],best[j+1],Mathf.Min(.28f,Vector2.Distance(best[j],best[j+1])*.3f)));
             }walk.Add(end);
             var mesh=new AtlasMesh();var region=data.index;
-            if(!plan.Coordinates(home.position,out _,out var col,out var row))return null;
+            if(!plan.Coordinates(home.position,out _,out var col,out var row)){completed?.Invoke(null);yield break;}
             var strips=new List<Vector2[]>();var samplesAlong=new List<Vector2>{start};
             for(int j=1;j<walk.Count;j++){int steps=Mathf.CeilToInt(Vector2.Distance(walk[j-1],walk[j])/.32f);for(int k=1;k<=steps;k++)samplesAlong.Add(Vector2.Lerp(walk[j-1],walk[j],k/(float)steps));}
             Vector2 left=default,right=default;
@@ -64,22 +74,38 @@ namespace Snowrail.Map.Regions
                 float uneven=.045f*Mathf.Sin(1.4f*i+home.natureCell%13);
                 var a=center+normal*(half+uneven);var b=center-normal*(half-uneven);
                 if(i>0)strips.Add(new[]{left,a,b,right});left=a;right=b;
+                if((i&31)==31&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
+            }
+            // Most path strips are far from any given ground hex. Reject disjoint bounds
+            // before allocating clipping polygons; touching bounds still use the exact clipper.
+            var stripBounds=new (Vector2 min,Vector2 max)[strips.Count];
+            for(int i=0;i<strips.Count;i++){
+                var min=strips[i][0];var max=min;
+                foreach(var point in strips[i]){min=Vector2.Min(min,point);max=Vector2.Max(max,point);}
+                stripBounds[i]=(min,max);
             }
             int reach=Mathf.CeilToInt((home.radius+2)/plan.hexRadius)+1;
+            int scanned=0;
             for(int z=Mathf.Max(0,row-reach);z<=Mathf.Min(plan.cellRows-1,row+reach);z++)
             for(int x=Mathf.Max(0,col-reach);x<=Mathf.Min(plan.cellColumns-1,col+reach);x++){
+                if((scanned++&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 var cell=data.cells[z*plan.cellColumns+x];if(cell.water||cell.impactFloor||cell.sanctuaryRoad)continue;
                 var center=plan.CellPosition(region,x,z,cell.groundHeight);var local=XZ(center-home.position);
                 if(local.magnitude>home.radius+2*plan.hexRadius)continue;
                 var hex=new Vector2[6];for(int j=0;j<6;j++){float a=(30+60*j)*Mathf.Deg2Rad;hex[j]=local+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*plan.hexRadius;}
-                foreach(var strip in strips){
-                    var cut=new List<Vector2>(strip);
+                var hexMin=hex[0];var hexMax=hex[0];
+                foreach(var point in hex){hexMin=Vector2.Min(hexMin,point);hexMax=Vector2.Max(hexMax,point);}
+                for(int i=0;i<strips.Count;i++){
+                    var box=stripBounds[i];const float margin=.0001f;
+                    if(box.min.x>hexMax.x+margin||box.max.x<hexMin.x-margin||box.min.y>hexMax.y+margin||box.max.y<hexMin.y-margin)continue;
+                    var cut=new List<Vector2>(strips[i]);
                     for(int j=0;j<6&&cut.Count>0;j++)cut=Clip(cut,hex[j],hex[(j+1)%6]);
                     Vector3 OnSnow(Vector2 pos)=>new Vector3(home.position.x+pos.x,center.y+.014f,home.position.z+pos.y);
                     for(int j=2;j<cut.Count;j++)mesh.Triangle(OnSnow(cut[0]),OnSnow(cut[j-1]),OnSnow(cut[j]));
                 }
             }
-            return mesh.Build(Name(home),root,cfg.packedYardSnow);
+            yield return null;
+            var result=mesh.Build(Name(home),root,cfg.packedYardSnow);completed?.Invoke(result);
         }
         static List<Vector2> Clip(List<Vector2> input,Vector2 a,Vector2 b){
             var output=new List<Vector2>();var last=input[input.Count-1];

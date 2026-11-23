@@ -34,13 +34,48 @@ namespace Snowrail.Exploration
         /// <summary>当前是否允许上车离开探险（UI 可以据此置灰按钮）。</summary>
         public bool CanBoardNow =>
             _isExploring && !_isMoving && _graph != null &&
-            !string.IsNullOrEmpty(_graph.StartNodeId) && _currentNodeId == _graph.StartNodeId;
+            (!_requireStartNodeToBoard || (!string.IsNullOrEmpty(_graph.BoardingNodeId) && _currentNodeId == _graph.BoardingNodeId)) &&
+            (Services.Events == null || !Services.Events.InChain) &&
+            (BoardWalk == null || !BoardWalk.InputBlocked);
         public bool IsMoving => _isMoving;
         public string CurrentNodeId => _currentNodeId;
-        public int MoveTimeCostMinutes => _moveTimeCostMinutes;
+        public int MoveTimeCostMinutes => BoardWalk != null ? BoardWalk.MinutesPerCell : _moveTimeCostMinutes;
         public int TotalMoveTimeSpentMinutes { get; private set; }
         public ExplorationGraph Graph => _graph;
         public event Action<string, string> NodeMoved;
+        public event Action<Vector3, int> CellStepSettled;
+        public ExpeditionBoardWalk BoardWalk { get; private set; }
+        public void BindBoardWalk(ExpeditionBoardWalk board) => BoardWalk = board;
+
+        internal bool BeginCellStep()
+        {
+            if (!_isExploring || _isMoving || (Services.Events != null && Services.Events.InChain)) return false;
+            _isMoving = true;
+            return true;
+        }
+
+        internal void CancelCellStep()
+        {
+            if (BoardWalk != null && string.IsNullOrEmpty(_pendingArrivalNodeId)) _isMoving = false;
+        }
+
+        internal void SettleCellStep(string nodeId, Vector3 position, int minutes)
+        {
+            if (!_isExploring || !_isMoving) return;
+            _isMoving = false;
+            string previous = _currentNodeId;
+            _currentNodeId = nodeId;
+            var clock = _manager != null ? _manager : GameManager.Instance;
+            int settled = clock != null ? Mathf.Max(0, minutes) : 0;
+            if (settled > 0) clock.AdvanceMinutes(settled);
+            TotalMoveTimeSpentMinutes += settled;
+            CellStepSettled?.Invoke(position, settled);
+            if (string.IsNullOrEmpty(nodeId)) return;
+            NodeArrived?.Invoke(previous, nodeId);
+            var progress = clock != null ? clock.State.Progress : null;
+            if (progress != null && !progress.VisitedNodes.Contains(nodeId)) progress.VisitedNodes.Add(nodeId);
+            PublishAssignedNodeEvent(nodeId, GetComponent<ExpeditionPCGGenerator>()?.Plan);
+        }
         /// <summary>棋子真正到达节点（补间结束/兜底触发）后才发；雾、时间、访客记录都跟这个走。</summary>
         public event Action<string, string> NodeArrived;
         public event Action<string> ExpeditionEntered;
@@ -57,6 +92,7 @@ namespace Snowrail.Exploration
         private void OnDestroy()
         {
             CancelInvoke(nameof(CompleteArrival));
+            CancelInvoke(nameof(CheckArrivalFallback));
             if (_manager != null) _manager.UnregisterSystem(this);
             if (ReferenceEquals(Services.Exploration, this)) Services.Unregister<IExplorationSystem>();
         }
@@ -95,7 +131,7 @@ namespace Snowrail.Exploration
             _currentNodeId = _graph.StartNodeId;
             _eventAssignedNodeIds.Clear();
             // 起点只作为落脚点，不抽取事件（自检 ExplorationBoardingCheck 的约定）。
-            _eventAssignedNodeIds.Add(_currentNodeId);
+            if (!_graph.EventAtSpawn) _eventAssignedNodeIds.Add(_currentNodeId);
             TotalMoveTimeSpentMinutes = 0;
             // 新一次探险 = 新地图：清空"本图已摇过的事件"，同一张图内不再重复抽同一事件。
             if (Services.Events is EventSystem events) events.ResetDrawnStoryHistory("进入新探险");
@@ -127,6 +163,7 @@ namespace Snowrail.Exploration
 
         public void MoveToNode(string nodeId)
         {
+            if (BoardWalk != null) { BoardWalk.RequestNode(nodeId); return; }
             if (!_isExploring) { Debug.Log("[Exploration] Move ignored: not exploring.", this); return; }
             if (_isMoving)
             {
@@ -169,7 +206,21 @@ namespace Snowrail.Exploration
 
             // 场景里没有棋子（或棋子被禁用）时，兜底在 fallback 秒后发布，避免永远不触发事件。
             if (_arrivalFallbackSeconds > 0f)
-                Invoke(nameof(CompleteArrival), _arrivalFallbackSeconds);
+                Invoke(nameof(CheckArrivalFallback), _arrivalFallbackSeconds);
+        }
+
+        private void CheckArrivalFallback()
+        {
+            if (!_isMoving) return;
+            // Multi-cell streets take longer than the old single-hop timeout.
+            // A live pawn owns arrival; the fallback is only for a missing view.
+            foreach (var pawn in FindObjectsOfType<ExplorationPawnView>())
+                if (pawn.IsMovingFor(this))
+                {
+                    Invoke(nameof(CheckArrivalFallback), _arrivalFallbackSeconds);
+                    return;
+                }
+            CompleteArrival();
         }
 
         /// <summary>棋子补间到达节点后调用；首次到达的非初始节点才发布事件，每个节点每次探险最多一次。</summary>
@@ -188,6 +239,7 @@ namespace Snowrail.Exploration
         {
             if (!_isMoving) return;
             CancelInvoke(nameof(CompleteArrival));
+            CancelInvoke(nameof(CheckArrivalFallback));
 
             string nodeId = _pendingArrivalNodeId;
             _isMoving = false;
@@ -232,7 +284,9 @@ namespace Snowrail.Exploration
                     Debug.Log($"[Exploration] 节点 {nodeId} 等待事件地图生成完成。", this);
                     return;
                 }
-                string instanceId = eventSystem.StartExpeditionNodeEvent(nodeId, plan);
+                string instanceId = ExpeditionContextSlot.Station != null
+                    ? ExpeditionContextSlot.Station.Publish(nodeId, eventSystem)
+                    : eventSystem.StartExpeditionNodeEvent(nodeId, plan);
                 if (!string.IsNullOrEmpty(instanceId)) _eventAssignedNodeIds.Add(nodeId);
             }
             else if (Services.Events != null)
@@ -244,6 +298,7 @@ namespace Snowrail.Exploration
         private void CancelPendingArrival()
         {
             CancelInvoke(nameof(CompleteArrival));
+            CancelInvoke(nameof(CheckArrivalFallback));
             _isMoving = false;
             _pendingArrivalNodeId = null;
         }
@@ -259,6 +314,13 @@ namespace Snowrail.Exploration
                 return;
             }
 
+            // A settled story can leave its table visible. Match the board's input gate.
+            if (BoardWalk != null && BoardWalk.InputBlocked)
+            {
+                Debug.LogWarning("[Exploration] 上车被拒绝：请先关闭牌桌。", this);
+                return;
+            }
+
             // 只有初始节点才能上车：其他节点（以及走到一半时）拒绝，状态不变。
             if (_requireStartNodeToBoard)
             {
@@ -267,10 +329,10 @@ namespace Snowrail.Exploration
                     Debug.LogWarning("[Exploration] 上车被拒绝：棋子还在移动，到了节点再说。", this);
                     return;
                 }
-                if (_graph != null && !string.IsNullOrEmpty(_graph.StartNodeId) &&
-                    _currentNodeId != _graph.StartNodeId)
+                if (_graph != null && !string.IsNullOrEmpty(_graph.BoardingNodeId) &&
+                    _currentNodeId != _graph.BoardingNodeId)
                 {
-                    Debug.LogWarning($"[Exploration] 上车被拒绝：只有初始节点 '{_graph.StartNodeId}' 能上车，" +
+                    Debug.LogWarning($"[Exploration] 上车被拒绝：只有登车点 '{_graph.BoardingNodeId}' 能上车，" +
                                      $"当前在 '{_currentNodeId}'。", this);
                     return;
                 }

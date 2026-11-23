@@ -39,7 +39,10 @@ Shader "Snowrail/Sandbox Block Cloud" {
      float reliefDistance=SAMPLE_TEXTURE2D(_SandboxReliefDistance,sampler_SandboxReliefDistance,GetNormalizedScreenSpaceUV(i.positionCS.xy)).r*1024;
      clip(reliefDistance+.05-distanceToEye);
     }
-    float nearFade=smoothstep(2,6,distanceToEye);
+    // Orthographic rays start across a plane, not at the camera centre. Fade
+    // before that plane cuts lateral clouds into flat strips while zooming.
+    float nearDistance=lerp(distanceToEye,max(0,-TransformWorldToView(i.positionWS).z-_ProjectionParams.y),unity_OrthoParams.w);
+    float nearFade=smoothstep(2,6,nearDistance);
     // Fade before the actual camera far plane; no cloud wall or near clip slice.
     float farFade=1-smoothstep(_CloudFar*.72,_CloudFar*.94,distanceToEye);
     float shade=.72+.22*saturate(i.normalWS.y)+.10*dot(i.normalWS,float3(.6,0,.8));

@@ -1,6 +1,7 @@
 using UnityEngine;
 using Snowrail.Core;
 using Snowrail.Map.PCG;
+using Snowrail.Map.Regions;
 
 namespace Snowrail.Exploration
 {
@@ -17,6 +18,31 @@ namespace Snowrail.Exploration
         public static bool TryCapture(Vector3 landingWorld, int radiusCells = DefaultRadiusCells,
                                       float dioramaWidth = 25.46f, int visitSeed = 0)
         {
+            // The current regional sandbox and the older bootstrap share context v1.
+            // When a regional world exists, failure must not silently capture another map.
+            var atlas = Object.FindObjectOfType<RegionAtlasWorld>();
+            if (atlas != null)
+            {
+                atlas.Initialize();
+                if (ExpeditionStationMap.TryCapture(atlas, landingWorld, visitSeed, out var station))
+                {
+                    ExpeditionContextSlot.SetStation(station, landingWorld);
+                    return true;
+                }
+                float width = Mathf.Sqrt(3f) * atlas.Plan.hexRadius;
+                float scale = dioramaWidth / Mathf.Max(1f, (2 * radiusCells + 1) * width);
+                if (!AtlasExplorationBundle.TryCapture(atlas, landingWorld, radiusCells,
+                    Vector2.zero, Vector2.up, scale, ContentRevision, visitSeed,
+                    out var captured, out var error) || captured.context == null || !captured.context.MapEntrySuitable)
+                {
+                    Debug.LogWarning("[Expedition] 地区沙盘拒绝下车上下文：" +
+                        (error ?? captured?.context?.Area.Rejection));
+                    return false;
+                }
+                ExpeditionContextSlot.Set(captured, landingWorld, "region-atlas-capture");
+                return true;
+            }
+
             var bootstrap = Object.FindObjectOfType<PcgWorldBootstrap>();
             if (bootstrap == null || !bootstrap.IsReady || bootstrap.LocalArea == null)
             {

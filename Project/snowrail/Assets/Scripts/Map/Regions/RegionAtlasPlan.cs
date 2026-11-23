@@ -55,6 +55,8 @@ namespace Snowrail.Map.Regions
         // Revision gates old JSON: Unity may instantiate an absent nested object.
         public int railNetworkRevision;
         public AtlasRailNetwork railNetwork;
+        // Explicit optional bed support. Empty on existing worlds; does not alter natural ground facts.
+        public string[] supportedRailEdges=Array.Empty<string>();
         public bool UsesRailNetwork=>railNetworkRevision>0;
         public AtlasOverpass[] overpasses=Array.Empty<AtlasOverpass>();
         public AtlasRailTunnel[] tunnels=Array.Empty<AtlasRailTunnel>();
@@ -72,6 +74,8 @@ namespace Snowrail.Map.Regions
         public AtlasTurnout[] turnouts=Array.Empty<AtlasTurnout>();
         public AtlasLinePole[] linePoles=Array.Empty<AtlasLinePole>();
         public AtlasFallout fallout;
+        // Optional authored opening districts; absent in existing everyday worlds.
+        public SandboxOpeningLayout opening;
         public float Width=>cellColumns*Mathf.Sqrt(3)*hexRadius;
         public float Depth=>cellRows*1.5f*hexRadius;
         public Vector3 CellPosition(int index,int col,int row,float height)
