@@ -1,0 +1,1206 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC" at "2026-11-08T02:47:25.9081268Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 25172, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Error: HandshakeResponse reported an error:
+	ResponseCode: 505
+	ResponseStatus: Unsupported protocol version '1.16.2'.
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-PC"
+[Licensing::IpcConnector] LicenseClient-PC channel disconnected successfully.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62" at "2026-11-08T02:47:26.3385387Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 34708, path: "E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              d652869fb83148efb72d2a01daaf66ad
+  Correlation Id:          7bb0b7a410b454bfcb94ce4160b1e228
+  External correlation Id: 413023841723216723
+  Machine Id:              GtQLuzUD1sqQwAjWSwK5y5dRbPw=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-PC-2022.3.62" (connect: 0.00s, validation: 0.57s, handshake: 0.01s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62-notifications" at "2026-11-08T02:47:26.9173617Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/china_unity/release' branch; Version is '2022.3.62f3c1 (1623fc0bbb97) revision 1451004'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.22631) 64bit CoreCountrySpecific' Language: 'zh' Physical Memory: 24367 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-VJJH-7RK7-KDCQ-RKB9-XXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+E:\自己制作的游戏\2022.3.62f3c1\Editor\Unity.exe
+-batchmode
+-force-d3d11
+-quit
+-projectPath
+E:\Desktop\my-project\.unity-riverbend-sandbox
+-executeMethod
+Snowrail.ArtTools.RailWidthTools.Review
+-terraceOutput
+E:\Desktop\my-project\snowrail\美术\轨道收窄-v01
+-logFile
+E:\Desktop\my-project\snowrail\美术\轨道收窄-v01\review.log
+Successfully changed project path to: E:\Desktop\my-project\.unity-riverbend-sandbox
+E:/Desktop/my-project/.unity-riverbend-sandbox
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [215496]  Target information:
+
+Player connection [215496]  * "[IP] 26.194.175.48 [Port] 55505 [Flags] 2 [Guid] 2858104045 [EditorId] 2858104045 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [215496]  * "[IP] 192.168.86.1 [Port] 55505 [Flags] 2 [Guid] 2858104045 [EditorId] 2858104045 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [215496]  * "[IP] 192.168.220.1 [Port] 55505 [Flags] 2 [Guid] 2858104045 [EditorId] 2858104045 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [215496]  * "[IP] 192.168.43.56 [Port] 55505 [Flags] 2 [Guid] 2858104045 [EditorId] 2858104045 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [215496] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [215496] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-163892" after 0.6 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 49 packages:
+  Packages from [https://packages.unity.cn]:
+    com.unity.collab-proxy@2.12.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.ide.rider@3.0.36 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.visualstudio@2.0.22 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.vscode@1.2.5 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.test-framework@1.1.33 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.textmeshpro@3.0.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.ext.nunit@1.0.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+    com.unity.mathematics@1.2.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.searcher@4.9.2 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.searcher@4.9.2)
+  Built-in packages:
+    com.unity.render-pipelines.universal@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 3.37 seconds
+Artifact Garbage Collection - Removed 1 unused hashed content files
+Refreshing native plugins compatible for Editor in 33.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+[Subsystems] Discovering subsystems at path E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Desktop/my-project/.unity-riverbend-sandbox/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.16.1664
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Managed'
+Mono path[1] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56892
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.013622 seconds.
+- Loaded All Assemblies, in  0.310 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.218 seconds
+Domain Reload Profiling: 529ms
+	BeginReloadAssembly (109ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (27ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (52ms)
+	LoadAllAssembliesAndSetupDomain (114ms)
+		LoadAssemblies (109ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (112ms)
+			TypeCache.Refresh (110ms)
+				TypeCache.ScanAssembly (98ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (218ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (181ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (7ms)
+			SetLoadedEditorAssemblies (7ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (2ms)
+			ProcessInitializeOnLoadAttributes (119ms)
+			ProcessInitializeOnLoadMethodAttributes (46ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+DisplayProgressbar: Compiling Scripts
+ExitCode: 4 Duration: 0s149ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+*** Tundra requires additional run (0.10 seconds), 0 items updated, 336 evaluated
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\Tools\netcorerun\netcorerun.exe "E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+ExitCode: 0 Duration: 0s497ms
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+ExitCode: 0 Duration: 2s464ms
+Finished compiling graph: 579 nodes, 8134 flattened edges (6438 ToBuild, 90 ToUse), maximum node priority 557
+[319/576    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[320/576    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[456/576    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[568/576    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[569/576    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[570/576    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 120 defines and 242 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[571/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[572/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[573/576    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 118 defines and 263 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[574/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[575/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (2.42 seconds), 11 items updated, 576 evaluated
+AssetDatabase: script compilation time: 8.458976s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.789 seconds
+Refreshing native plugins compatible for Editor in 3.99 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Editor/RailWidthTools.cs using Guid(107fddcf38c701c4cae04a9a9394bff1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c120185e05966175f60b68d1d97c5c50') in 0.010416 seconds
+Start importing Assets/Scripts/Map/Editor/TrainRailReviewTool.cs using Guid(22b7664a99e03b54386422b17159dc54) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '05153f17ec5e83e5fa696382f883a48a') in 0.002766 seconds
+Start importing Assets/Scripts/Train/TrainRailSpline.cs using Guid(33721e37d2bbc9946bb4ef1e4b460a33) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a9f3a1b11afa3f149e1826cf2ce85af3') in 0.002726 seconds
+Start importing Assets/Editor/RailWidthProfile.cs using Guid(f4252f8a62fb71440945ac1723e40467) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '59a92a4f7774af82fd4ad543a4984c0e') in 0.003778 seconds
+Start importing Assets/Editor/TerraceTownAssets.cs using Guid(3608bfcc5a627324288121a7602fac20) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9f8c0af3c93a1a7b19dbd48f13d89457') in 0.002553 seconds
+Start importing Assets/Editor/TerraceTownIntegration.cs using Guid(870bedf73c2268246bf51a5cc63f8131) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f4477d9d00a85ece79302723a13c4151') in 0.002311 seconds
+Start importing Assets/Scripts/UI/Sandbox/DisembarkButtonView.cs using Guid(7b1c4d9e2a3f46b8a1c05d7e9f2b3804) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '55f0fcac1353136dedfc22956c265fc9') in 0.002659 seconds
+Start importing Assets/Scripts/Train/TrainRailTrack.cs using Guid(4dfa389b786d0f04abf161e4b1969d8e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6b31244172c7958d858c446f1ea6853f') in 0.002542 seconds
+Start importing Assets/Scripts/Train/TrainConvoy.cs using Guid(0ed4b28a52e91de47ae94e4012baa073) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bdc5588c8779d925bc01a5627c9e1995') in 0.003261 seconds
+Refreshing native plugins compatible for Editor in 3.91 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.510 seconds
+Domain Reload Profiling: 3299ms
+	BeginReloadAssembly (185ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (5ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (28ms)
+	RebuildCommonClasses (33ms)
+	RebuildNativeTypeToScriptingClass (13ms)
+	initialDomainReloadingComplete (30ms)
+	LoadAllAssembliesAndSetupDomain (528ms)
+		LoadAssemblies (431ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (210ms)
+			TypeCache.Refresh (176ms)
+				TypeCache.ScanAssembly (161ms)
+			ScanForSourceGeneratedMonoScriptInfo (22ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2511ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2290ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			SetLoadedEditorAssemblies (5ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (34ms)
+			ProcessInitializeOnLoadAttributes (2161ms)
+			ProcessInitializeOnLoadMethodAttributes (85ms)
+			AfterProcessingInitializeOnLoad (2ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (16ms)
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene163.asset using Guid(10e573f19b389a84b9e0caa96102e539) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cfc1d4e80523ea2187c6fd5d8c08cfad') in 0.019198 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene045.asset using Guid(40f840777193fe849aaf57e4a646d73e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '86dda8c6cce0097c72bd152576f6e1e2') in 0.294380 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene185.asset using Guid(403f248a7ab25da4f8386dfee4963b5d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '55834871f3645bb652bd2231d42d4e20') in 0.112471 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene216.asset using Guid(80303e8536a175945bc930aae6477060) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '46f12325017cfc9269a1636c9d3e4ddd') in 0.027357 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene141.asset using Guid(a05b54fb3b6b44b4d9a385cf0ca39dc3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7c4685cf813dcd6363e5bceec6e98e9c') in 0.021790 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene006.asset using Guid(a02f6cd7bd41579438b643434cad90fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9effef4a618b9e8ccfaca1b752ab749e') in 0.155139 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene136.asset using Guid(b03573d8a357c4e46a723760e68ce77d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '318682ebc873c8a7e9d7d9ef745c0f82') in 0.016463 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene195.asset using Guid(b02f0afbeb55e9c4e916d8bb63f7c2c2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9fb49e2080ee57ff92b50f2e96a90c9d') in 0.055660 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene173.asset using Guid(c02aacb1feab4f543bb9c25842f12300) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e19614ab08add05f55b4952a048d43f6') in 0.004879 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene179.asset using Guid(e0d7ec50458d4ec468dcfb3be8ae3a92) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '808949b6e4833df6aa823a3a7254b946') in 0.016073 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene007.asset using Guid(f0976032ff0c3ab4aa3018ec646223f6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '62f5ba0c59f07adb738c1f6c4d1c26d1') in 0.315201 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene043.asset using Guid(014d7060044adcf4d900b60f7cc6007d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '823bf5c6bcb250a269f916dab3caf864') in 0.273887 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene144.asset using Guid(012e1027c3bd8f64e80f74e6438f93b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f0f71bf5580ef1e745b74c0d87855f95') in 0.014590 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene033.asset using Guid(11cc9a13ccd0d26418df6f4c186afda9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'aab3d5be4a5594842cadf89fcfc1214b') in 0.084775 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene153.asset using Guid(512eadee6113586409df729e02ce3e0b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd3ac56ad05fc492df040410441d730a9') in 0.005808 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene054.asset using Guid(615522d0422cb144d8bedf7ad5451bcb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '552a23553a88a24fdbd714b69b5e2577') in 0.029191 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene104.asset using Guid(81fdec2f8d9fc2140a40953cf4fafe54) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a44ee7883b9240a72d6228d1a3161321') in 0.003552 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene039.asset using Guid(811fff1f9c7142d4097f870bc79d9567) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ab2d82d802873efc1b732ec7dd721160') in 0.006616 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene143.asset using Guid(912c17dc55363f64b873a45e626bb001) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6cb84b81db853dbdcccd6ce864f46121') in 0.015520 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene012.asset using Guid(b107965bd65f20b478e65c1cf70b28c4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6734f8eecd2a3c92abe283e6217a5b7e') in 0.006835 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene103.asset using Guid(d1e7a7708afbf2d438003eb224ce6a93) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2787b2d1f550aab8b22dd0166db72a76') in 0.105729 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene070.asset using Guid(12301f985fa325c4e837902f53499061) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b621bae12fde88530ce604c8d996fd52') in 0.065467 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene096.asset using Guid(12e4d18610f8b25419d2345cf20f9673) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bfe1daf9f1ba365d2bbbe260f46e7e04') in 0.018408 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene139.asset using Guid(32422b06f522a964d9821569070914e4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '560d30e8acb354c2899ef1e7655396d4') in 0.052230 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene123.asset using Guid(32b81c62d8f005943bc0bbb122eca79e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cac76ae036df618c23da8ab25705a81a') in 0.304410 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene016.asset using Guid(82a5f52f56755914290c438167db9a06) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '721669a9e667534d4886fa8b61d86d36') in 0.004267 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene199.asset using Guid(82f9b1f01eeeb3f4ea13d98786a57d11) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7f725e9419e929d18c2e57ae3463e4ad') in 0.146556 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene169.asset using Guid(92707c364e5278b48a4ed96382ba8f2d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd0ed8f1a90531ce9a7bf471236da46ad') in 0.035331 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene160.asset using Guid(92a26235274856f4a85690f10b0bd7b9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7753cba74e0f6eb8262bd84e454779e1') in 0.007661 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene124.asset using Guid(a27843b471223894c937eccd0a434339) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ab00878a0195b2455b9fe4fb8560bc6a') in 0.179566 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene044.asset using Guid(b23249518c9a1284791039745b7949c8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4d3c3ff2de21ca503fef4fdb290f9ef5') in 0.053898 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene142.asset using Guid(c2db40c2b57209f4c9c4c3387e7e60bb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1756a3332706e893351d68e08771b15e') in 0.057122 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene052.asset using Guid(c24f2b605e1155040bda1559f65431e2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a90b41b972f06d34916bd5dc2473d436') in 0.016218 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene067.asset using Guid(d28d5b354069acc4ab1c0ef6241a4a9a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '633c0434209f22e59234cf299ca91ef4') in 0.003401 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene066.asset using Guid(13b18583e4a2be34885e0b012025c0a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd371fb57c93406b832d527b2cbccd05b') in 0.011812 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene001.asset using Guid(13a59d60969784e43b32458bbfbe3654) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8ed1855fc05b9eb9a954621f4c64bfc1') in 0.078379 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene008.asset using Guid(236c21804dcd1634d852ad3722c63095) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9f0bea49994b45efe38a29fc383a2c6e') in 0.006646 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene217.asset using Guid(33441e92819a7ce4eb756002c81c167f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd587519496c00ac69cc730984683380f') in 0.044581 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene055.asset using Guid(33b852651ebd74a40b84171234468033) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '233465465c6ec01138213a67b68d50fc') in 0.116448 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene025.asset using Guid(43333e833347b6b4da82f93ff345e17c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1d68f5d5262ec06eff286694e031c72a') in 0.006177 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene050.asset using Guid(437a0d34330388d4a9663b958c78f508) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6b548e46d65377ae8be2a9a82a4a11ad') in 0.126395 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene190.asset using Guid(53630d5bc0671e449a03ebc20837a91e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4b5070df08d4c71f2a4a8161c43c562c') in 0.048552 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene133.asset using Guid(73b9a4123a9f6ff478fb4762ac7dd0c9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9cf736455306eed1b4416f441be78d9d') in 0.007654 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene095.asset using Guid(835df34e8d8c7c941ab03e49efcb476a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'afea26a3095c171f04378c98da9ae3b1') in 0.002665 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene021.asset using Guid(b39250f04f13fa047891afc8742a81f9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '268035d797f47f5a2ab3fde27d4a18f3') in 0.036735 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene065.asset using Guid(b3a4326fbc2ee354ba4f2c0542f23609) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '766774c34c555a4b923536d27cdc92cc') in 0.022922 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene014.asset using Guid(b3681098bd5553f4ab3e724320437261) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bd1ff8b58c275688c6a05cf35a5ca38c') in 0.015880 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene122.asset using Guid(c3f6c04267a5adc418b00dc84c397ebf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9e5433fe430202101727059e3643d22a') in 0.232657 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene047.asset using Guid(c3d92143add74ed4ab959e3d44ef2661) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'de258bbdf71dfb002dbd0510ea9f296e') in 0.071316 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene080.asset using Guid(d3e8f3b6390b8af4482d719a73953436) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'caf409917ae7dfaef31c22fd3d5679f1') in 0.003244 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene073.asset using Guid(d37d61a487da3fa48830687ffa1bc663) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'abc72c3a4eeb26c6f33148098d3f1981') in 0.052634 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene157.asset using Guid(e3a818a5f8031214e90c6b243daa8c80) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e901dceaccd4d326cd6818caa35c25de') in 0.014134 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene171.asset using Guid(e38a21b9a9117de4985da126057942fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8241eac1b1922d86c9d6f2ee224790c5') in 0.017098 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene204.asset using Guid(f3c1565d0a90c464ebcfa619dffdedc0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '20b0b8362909b8fc03a7aef8308c3f0c') in 0.125666 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene174.asset using Guid(048c5b7004312ed4f9fefc20812cfd47) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c72243ced019cf5fc0435964b53345e8') in 0.012890 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene158.asset using Guid(14690a958463e2440921582d714e8c3e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f7cebb02bbb7b1ec918917f0e672d425') in 0.016768 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene114.asset using Guid(24a23301d8a559a40a824537870c8ce6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '09df15d5296ae2f468f8c691f12f07a6') in 0.012247 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene017.asset using Guid(24edee5947bc75841b40d630180ae296) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cac10b1166471190e2030fbbf2ae7b56') in 0.124569 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene087.asset using Guid(34ae0ee17bdcef54db6d2b557c413a2c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '47e75af75e2ae05500a1abf7f577c3e9') in 0.037639 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene223.asset using Guid(44b3ecc229adc524aa1e38c4bb4b13ee) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8d35ea067e5937de0eb595bc57780a27') in 0.072541 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene222.asset using Guid(44da017b918498243bd48a13fbcae61f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '20d7d5179f47a8b1598c578ee429db0f') in 0.062611 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene119.asset using Guid(547de9d1d42f6f842abfa118f264878b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '19bfc8fdb45838c35ba31c0a42dc84a4') in 0.012062 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene152.asset using Guid(64c558652416892489715ceeb2c8fe22) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a5cfb86c9f8e28b411f1d00dfaf4ae07') in 0.009981 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene013.asset using Guid(74e7d27c756c73b4c8f0d47e102c4fb5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5e7ba9f0b79a958892554d53c3832865') in 0.016765 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene135.asset using Guid(8461b6de41bdc0d4e9c414aa50aa7496) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '621ec0d9bde26f8c7a224b55ae248d27') in 0.005817 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene184.asset using Guid(94c5270a1ae8d3749b5c0bd669ee478a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9ab0f8241a5d41e2731e1b87c0f3a4a2') in 0.048550 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene118.asset using Guid(9408d8a18d6e46647ae6a186cad7d2a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6f7171dd0676070c4de89372917a2b11') in 0.005850 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene126.asset using Guid(945f21bf9bc6b7748a06a9d7cde97966) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e7bdc7c42710d299a8d470cee91a3ef1') in 0.071397 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene225.asset using Guid(c4f99a22581743e4297196e9377c9a12) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd2ed1850d899885ff7100a74eca3b8c0') in 0.039710 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene218.asset using Guid(d4861baa52d3c1a40a65cbce8f3f614e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0a81e7270eac8df82431b31b9d39a178') in 0.076708 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene191.asset using Guid(e4a446e48a4b1e147b9bcaee0beb92c4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9a42edb13a4350f1053da09f0fa28759') in 0.035202 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene150.asset using Guid(e49de2069d7229745b9d5523a2b8abdb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'af1b9267c05f98cea926ca930ed7d2c0') in 0.003852 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene188.asset using Guid(056ae3308a1a68842b05b2816f0c8083) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ba84b526e34e67546fc193080e913221') in 0.026110 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene084.asset using Guid(157f15272469ec143ac3efd9c5df7ab6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '36952225faef2e6e5a41b40c0ffe20f6') in 0.003374 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene207.asset using Guid(25606ba78dd42aa44b232249803da2bd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ba1d2ebb2ff394c4384d0ad3de564e58') in 0.003307 seconds
+Start importing Assets/Art/TerraceTown9445/坡台暖院.asset using Guid(251324bb1e4bbcc48b7db02c15f8bffd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '593dc568d279727bbae2550de2b838ea') in 0.015596 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene075.asset using Guid(35c68909807be2f44bd7c59f5035fc0a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '685e337185ad1f71a16a297ff8a253df') in 0.004099 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene167.asset using Guid(3519430b3d47af148bb5011fce3ea99a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '446612aa81ca35672ccbcbd222a902b6') in 0.004651 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene131.asset using Guid(358b468cacd43154c96fc6c483f08690) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '70a4647e11f0d1e67aab3d82c7fdb9f9') in 0.003624 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene088.asset using Guid(45ae5d05c1290284b8d5aad3e679acea) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fd3d1aa151a897b3b37d707745167aea') in 0.005500 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene028.asset using Guid(7526af3c245975e4d9e38e0417957902) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '17f93337235397698e6b41f3d1cfab0b') in 0.007066 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene030.asset using Guid(85d0439da55b418409f5cdd56135ba43) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '752fdade05b5495f5c5636df04b971dc') in 0.051531 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene194.asset using Guid(95c4a6eb4ca73bc4b97c7b7a3413d8db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a7526f2bdab7b792c105a235f5076844') in 0.018405 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene108.asset using Guid(a5fe361cbcf346040b5faeac35414f79) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9b3b2ee7167a408119120b7fab408f40') in 0.046433 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene107.asset using Guid(b5622dd2cd3b03948a9474f94d5ea9f2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '36a215b49b1b2d8e4fa989175de92428') in 0.111963 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene176.asset using Guid(c571f0249fbecd84bafa4ec625bc5daf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'aedfc20c7b585a54bb69d0c813fe3edc') in 0.043206 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene061.asset using Guid(c5a5731e9af1df1488725dca3aa717df) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '315b2ad34dec61f2f5cfca234a3e2773') in 0.041506 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene221.asset using Guid(c597bbd017a3df5499df1b0356fbaa10) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'da8c12e2bdec9ff56db937bc88ca06c0') in 0.018544 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene029.asset using Guid(e5313de4704dc724fa1d32930473179d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b25aca2061cff6caf9150c4b1dc5c301') in 0.070828 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene166.asset using Guid(e5deaef3c599dd34ab7598ab33bd3a9c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3f53e88509938e4e234793a20ac11753') in 0.003476 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene046.asset using Guid(f57e4706b92cda7418be1f802d2659ea) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ddefb46e2bdf044459db750a0394653a') in 0.101372 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene097.asset using Guid(f52fa1f25054eb6489a1b0f1b122b362) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a85757e7ec6c248e9e7ec1d288887989') in 0.036232 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene138.asset using Guid(169bca3416bd4c04680393e35b095ad6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2b7942cb096ee83dcb2fc1ad1cc71e2a') in 0.111400 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene062.asset using Guid(2660d424d78d1bb46af0d0a026942b5e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e735473917fc831828e6c7e66d836783') in 0.028960 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene219.asset using Guid(262f9a076cef2aa4893a70f88e516714) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b8dd6a73c5df40a1891290cd3211c952') in 0.088799 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene149.asset using Guid(46e7ca4d2694f2842b90f97f6d38f9fa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '63ba379c07a67cdd787c1467dd2e36ac') in 0.004482 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene189.asset using Guid(46cc9f04e82fefa439a5681d649ed694) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '26e4eb787a2e1b44d3f141d92cb3f306') in 0.076115 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene049.asset using Guid(56a2abb909c150c4987a8b02acfc5dfc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cee7bd193e8cd0519411251f44c8f718') in 0.005003 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene009.asset using Guid(56be3515ddea380419737f95f030bbd4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6b3a495739efd9e8ea07b1e8599306ae') in 0.032142 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene082.asset using Guid(66e5c219a9371cb42a47c79fc92c2847) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1a40b0d7f6d9d864f08e71873abd9cee') in 0.008123 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene105.asset using Guid(66c8191f643517941b8a061e9667c6af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9a88ab8c18fee46e53cc4810210ec7a5') in 0.027699 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene092.asset using Guid(7613913206bca4247a0b1b91f2b7be76) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1f6bba5fafa8f1909cc8171bdae3b634') in 0.071126 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene077.asset using Guid(765b1951a4007934db8ee4f5b17b5c8e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b0ad2789d8ed37cbe10dbd79d7484fe0') in 0.100581 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene202.asset using Guid(b61d882912db4c84f8ed12af2b19df56) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3ad33928c7fb952f4a83dde998678a71') in 0.113911 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene011.asset using Guid(e620d877218f51745aeff5a9e729902a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3584e0abab2a8e3df72f1c078ad3f0e0') in 0.008481 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene060.asset using Guid(e68f610d5115d2f4c9fb6f0847ac09cc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ca945eebb22b21fcfe5f46d1258adcea') in 0.168061 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene010.asset using Guid(0775114fb6b68f54fb1d1c05fd0acf31) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '36abc4a80133ff0e50da3187d204f4de') in 0.012005 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene015.asset using Guid(075d88c32371673448cde3dbcdabac7a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ac9f6e3b7df1a389f5ad155b70933b69') in 0.008997 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene146.asset using Guid(17933e17413064d41bb4135783875ceb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a1147550f89a366bab66e7b1c1b9426a') in 0.006000 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene068.asset using Guid(171ee9854e527b646b0fefd6b20fd905) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6e1afc7734f3181af91edd51eee51a01') in 0.019163 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene002.asset using Guid(37803978d75ca6541a4f5976c46ca6d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5abf848afae9770e07e90355af3f3693') in 0.024163 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene058.asset using Guid(47088bc961d056e488c663beb06e7e7d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8bd3e0386440c4597658189a0ff9f3dd') in 0.039096 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene210.asset using Guid(b710c2d94ce1b5c43933ee01696cf7d4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3941f0cd15f9c7841fac6a7a91ac1e79') in 0.015526 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene186.asset using Guid(b7b1ec5fdc1e16746bd9d773dd306715) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1f9b24bb1bd8d18146ecb05791d07882') in 0.065426 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene201.asset using Guid(c7e0d8e9a8a4de0469dfa66ffe509ff8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4e9d0f71caf67d88b267bd5e61e38d51') in 0.029541 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene209.asset using Guid(e79996492e0676a42930ec59d2152f29) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6048ba5253075b0ee95906efe12dac3c') in 0.071455 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene140.asset using Guid(e72ba3c2e081fa44eb7bbdadd017895a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a0e025187602d2d044448b642d1bdc60') in 0.111594 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene031.asset using Guid(e7ad6a9bf76e1ff459d528f19d1e05dc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f361f3861efa50ba659df8640d7eb116') in 0.014457 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene022.asset using Guid(28d6e971f8e85aa4789fe5f7d853591e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1fb914248d5b477331dc75fb0b656820') in 0.080017 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene036.asset using Guid(386c935f45e07524bb211d0b032f8e74) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5c157ec93ba923f5aa0bde7180bb4d2b') in 0.068979 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene072.asset using Guid(48134dce0c0450b40adbca5222829788) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '55d1c280caeda950036f29511b21d98e') in 0.038312 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene134.asset using Guid(4899902677062f343818d3d81132a8fc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b160ac58f6ebd73a01ed95adbe67cba7') in 0.003648 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene038.asset using Guid(489e7ee4d37f98a45acf3846b0c10dde) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd29c3af519ab87296499c68b52ab2cda') in 0.013048 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene168.asset using Guid(5801a0cd8571007448c2f25dd5329fe5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c54f59676a1ce58ef236b65a4e180580') in 0.006555 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene098.asset using Guid(58d23be90d726174993cfed33bc46241) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '69adf55cc575950288ab51c0bf5f0a9a') in 0.010719 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene003.asset using Guid(58076d38c29647848a542536deb1deca) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f4f7d7a397670535108b043c98f21a03') in 0.284652 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene206.asset using Guid(68ebeadb9f6e93a4186eb0aa6749308c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '26a27c6ef17da45844f46b21a7d73afb') in 0.038529 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene132.asset using Guid(78697c4809802d64fb93d97efb3473af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'efed84365fa9c739b05b197946fae0e5') in 0.004423 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene000.asset using Guid(98c8e3e882fd2a84db198931acbbb6d6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cb81d5d4c74c4356ddf01fd9eafd9f07') in 0.003656 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene148.asset using Guid(c81dfb5d3d54b514b9582ef2e0b63f07) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '227e27b67ea07503c3979ad2a034ca3b') in 0.006232 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene197.asset using Guid(c83f70030c643264b81df2a4a755f53a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6e41279679d04c5be1ff70a3b66afd21') in 0.149174 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene085.asset using Guid(e8567781b837fa745bd37728d6ba85ee) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '268e73f4e8dbfcb165226cc9ebb650ae') in 0.036697 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene129.asset using Guid(2905219050246ff45ae9aba14e52343f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1e3671618146ac3d6132462b9d68def6') in 0.054737 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene057.asset using Guid(698a65d603b908348aaebe94659ba2fa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b7d4d7edfc5ac821b8d1149491cec43c') in 0.115195 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene213.asset using Guid(795519b4759853c43ae7292e6c28abb2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e70433eec7a5c47c0c5bc5ce90546c60') in 0.012007 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene019.asset using Guid(792942d6f5f9cb443a334c26cdc0ced7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ab34b1f9eda7541fea0e212314520dfb') in 0.018040 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene005.asset using Guid(997459290f29fb94faa894795490d0a6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cdca6c60d9ce23aed727cd1dc8bc24bf') in 0.010740 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene159.asset using Guid(9905928e938e23c47aab88268bd61437) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3541006cb9a7d28076221a874db70dd0') in 0.021357 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene145.asset using Guid(99ba49f316806404d96c1ba13cf519fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '854dc3299604b41eadc471c6fb443223') in 0.010073 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene214.asset using Guid(99ddf60be67261540970386da6e70e04) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5ab000b5f8fc9018b5039dd244c10291') in 0.013264 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene130.asset using Guid(a919691e454fe2e49837da7ac77998d8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b150565a3f638392cec4ec261dab7b14') in 0.016502 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene115.asset using Guid(c936d4e969623ff4bb5da060c6875284) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '286e571cccb2cbd36e3ad93e68bf8d62') in 0.044525 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene109.asset using Guid(d9b78edff815f9846937d7eb940e1fe5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ca700b598774a86a74c172d5ca8ee86a') in 0.050455 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene137.asset using Guid(d9edb9e36efc1aa4d932cb0ac6306a28) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ab957b9e05ebba1a78eb8272e0befb69') in 0.055443 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene076.asset using Guid(e99c5c51182c8af40bdbb7058299c860) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '491dbe4901dcbc7051510ef402f97c82') in 0.004186 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene117.asset using Guid(0add9f00e4028254090078ebf53685d5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '32b7be66e4ee930b4747527fe5d22664') in 0.004572 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene027.asset using Guid(3a47d8d3b73eb12499266ad6f5d012bf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c0f64c9f4c7147085666d3d74d26d1c9') in 0.003337 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene154.asset using Guid(4ad2a134a28759b4ba3be6adb6e8d13b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '10c6bb9d3ac1df23a5d8baf8fb9e80fa') in 0.019073 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene165.asset using Guid(7a60da5e5bc6ac647bd48db1210062dd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7390e698c26fbb817b9ae9b0b830ff42') in 0.020728 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene100.asset using Guid(9ad24afea9e7bf14c8a7badefcd114c6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bf8f9d487835bb84c6d8a57bc4a9ffea') in 0.007441 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene059.asset using Guid(9ae551139fd23cd439a6cefd36619efa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ff74f2095cb3410efbfd7a3c1ea1fd6b') in 0.104233 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene086.asset using Guid(9af6b9092cfce0c4ba92578a3630e7b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9da586bba43310253df8ce3438a0993b') in 0.013323 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene106.asset using Guid(baf0821771ef63e408deff3ccb4421ab) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9a377a78978f254bc5a67912d2806fdb') in 0.062914 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene178.asset using Guid(caa13a001c4cbef4c9020731ceb6af03) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7252c289f2e73656225df6a8a41b9839') in 0.005992 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene198.asset using Guid(ca38d6245651d65488daa615f234f72f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2f6b4734faeb59faf19cd3447b8b2885') in 0.190055 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene023.asset using Guid(caccb498851db5f4f885ead72759c18c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1d0d2c66a0d6153cb710d30c1c72c5d7') in 0.003286 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene090.asset using Guid(0b6804d10e2e46f469180c2af3e7296b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e4885631e0b9622c3d456fc077d5b316') in 0.015218 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene035.asset using Guid(0b2dec361c7627445a454db79131cebe) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0cd50d7db9df1424be0af3592b7919ce') in 0.024479 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene083.asset using Guid(2b14a222c5113a047bc8170d26131809) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '94b79e4fa9734ae5c434eeb93e684cbc') in 0.007973 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene026.asset using Guid(2b883d5c7571a3b4ab9d31bef5231f79) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7b1d8645989dd92a65698a8d8d1978cf') in 0.028820 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene156.asset using Guid(4bf490749b7830c4eaecc7615a82b4ca) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8304f7c7b89873b4e85123dc180e5a00') in 0.004993 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene151.asset using Guid(4bf67f82909ee804aa5c1d7698f4c8db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '06fa8ba11f8353ba670a8267c4f22006') in 0.022304 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene079.asset using Guid(6bbfe29af9b13764ea1e550ea3caa3e7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4dea001a9f5b58a7b2c768b955eac5b2') in 0.046449 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene032.asset using Guid(7bfc7cdeb309aba44bdd3f445dfd7631) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '477bcf3173546e90b1ba6309a81283ad') in 0.047589 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene180.asset using Guid(8bf4def961cfe6b4e96818031d9f8c23) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8dbf5df7bae2f749a30c7629bf5fce28') in 0.045884 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene051.asset using Guid(8b1fe3faa2d17a849976364ca24ec442) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4e62150a1aaed1b0f1a98c1a31f5c68a') in 0.017605 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene074.asset using Guid(cbd03d95d59d6c74a972c13dfd4abea3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b46f9c4d847ee658f89379d1f2556f81') in 0.012247 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene078.asset using Guid(eb467b626abc10b41be79b686c4c23fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '84c948240bb64d1763753017ae4cdaa9') in 0.010642 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene113.asset using Guid(fb49a347c667ee641b4a0153dca94484) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3aa779bafe93cc90a1321ff7ee121256') in 0.003280 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene101.asset using Guid(1c8a2687ac1676c4286dba6a7c767a92) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8a4dd2c70659000ff56f8b9d3f02745b') in 0.005362 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene004.asset using Guid(2c0a01089b0a230499e61833e8548614) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '984dfb3f4bbaeec2f24573bd5ee9a4e5') in 0.023996 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene164.asset using Guid(4c86e2af42586cd43820c4c4f4586f36) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f082f64b35edd63d9284bc2848f7f2ae') in 0.034052 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene040.asset using Guid(5cb25d43767d15a43914605f82549f36) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4e7e89518b79d188e631864daed26ef8') in 0.003345 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene094.asset using Guid(5c73918610aa4da4b9e12a2e1ff3dd65) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e191bb0ea8f17c7d95d444750924e471') in 0.037696 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene024.asset using Guid(7cf19ab424264734dbd071726da13417) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3f4bb8fb967e9d5de9ea94dda7f12b75') in 0.033854 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene064.asset using Guid(7cf35baeea1fa3344a6c6b0db9f38593) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd28d1140e765e5233b64c28f62606b6f') in 0.051038 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene175.asset using Guid(7cbeae8f4ff4376419e6c1ecd1edbc4c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6b9d0c47f55bd6fcf65da74b74006afd') in 0.010807 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene182.asset using Guid(8c480c6a96a2b4b488c6290b0fc450fc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9879bc2828ec01e987fcfaf576b0b968') in 0.017904 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene048.asset using Guid(8cfb3d8abb828dc4f85683aaaf175051) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f6b2bfae5cbb6f1dda568bea289db70b') in 0.010927 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene200.asset using Guid(8c6e4835a31a9a849bd2f770162008da) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b9835b4f54ba3fc3433cde2fccc7bb6b') in 0.038835 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene063.asset using Guid(9c0afd9e891909340b5268b51d630b09) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '47fa3fc221079c18cf90805c5b364c01') in 0.107656 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene089.asset using Guid(acc705989d3f0e5489540e4d5e09f63f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'be43f5aaa05554514b3aa657a2920bde') in 0.005671 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene112.asset using Guid(cc02f90bce77da344b732941ffff6683) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6213302f261a8f8bb52f7c26b5fc2b54') in 0.117335 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene099.asset using Guid(fc98f88907379d740b99fd57f485480c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f0452cdbfc2311ee5d76e7c5c71bf56c') in 0.008496 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene155.asset using Guid(0d88fbaeb4a961e42b422619edbc6e5e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e3a3a87e00b99b67b5951161c72e6690') in 0.014931 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene212.asset using Guid(1d11331b5a3bb3747a31128948e11b3c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '49fc6310b18dc18d818507cb3f448197') in 0.010071 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene111.asset using Guid(2d53c9d81584eb5459aa08a5a108bf75) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ba4ca98a00d93813490dbb588280507a') in 0.032116 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene161.asset using Guid(3d0419203b706a44b9f5fc004f10c427) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '214b68faaba015f24f6ce3436a2a57fc') in 0.020581 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene211.asset using Guid(4d8135f5e7b437b41ac2c86c32903a4e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1c5bc1371bb92f494dba9d6391570de2') in 0.003856 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene162.asset using Guid(6d6ec295d16dbaf459305ac6ac8e2f45) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fb7cf037431900d0e886dd83198dd386') in 0.013517 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene020.asset using Guid(8d23670d1dcb12e4f929312efff5d851) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b74147a7d29ff727d6a77cda2cf2afac') in 0.010521 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene042.asset using Guid(8d8894480f72ce544aa8629afa706e50) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '37005a57a54117ae99b1347f048b2e6c') in 0.164611 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene196.asset using Guid(8ded5819e639aa24e9bd52c80b941484) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'eb4def94dbde7679683bb0dc991631b8') in 0.020858 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene071.asset using Guid(ad94ce219390b8849807c1ad2731644e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '68fd76f31923effb9ecf3dd3185c82fa') in 0.033896 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene192.asset using Guid(ad9953ac2b59a8b48ac44427f0913386) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ce675045456c8adb735fba8345d86bc4') in 0.016920 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene056.asset using Guid(bd8ea6dae2162484c882e419316086a3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '52fed6e0d8c9a6f5893d6e1dcea003fe') in 0.060994 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene177.asset using Guid(bdbff9be40f352a4bb8e6c4685bf7235) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4b7f5db530e988d6e5bbdc3318ce2d78') in 0.005263 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene037.asset using Guid(ddc0cac8f55b3384aa8d76885a25a188) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bd21177db8e7c64830bf36075fbadc94') in 0.030312 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene069.asset using Guid(dd8afad0ff163ac4b94d982081730374) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f54e57e6bc366ac53d7c14be98977601') in 0.104776 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene147.asset using Guid(0ea98fe5a606299459b47efef516fd2c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '72d80b1c217c8ff89adf4c37cd053d40') in 0.009673 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene205.asset using Guid(4e0490ceab0ba6246b24205534654a17) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '52e190f43f415c9de753e92f6b99bcd4') in 0.074520 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene224.asset using Guid(4e0c06808c5bfd544964031f33c1a505) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fba2468ed120c5b1adac67d98f158913') in 0.096531 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene128.asset using Guid(5ef9e8c5ee9872f4c96b6eac6e9f86f0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '59d0778e97c13bd6bf2455e69c568450') in 0.043040 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene187.asset using Guid(ae6c8128414f0d144a55aab3f484a133) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8f11f153c50c12fcc4e9ea26f1ffa5fe') in 0.037081 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene081.asset using Guid(ae7d7df36d80f4943a63c6d9d2804178) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6eb5dfa3b7996826f57244a0842e0977') in 0.013018 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene093.asset using Guid(ceaa655b1a96f3143b815752eef67c1b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '021b33fc223208ea4c79b5c1871dd26c') in 0.003364 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene208.asset using Guid(de24d67f4d964cc4a984b8161f8d592c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e83e25ad3d2ab081a90757f798704a82') in 0.040432 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene102.asset using Guid(0f4276cdfa483a545b6bc0c0927389bd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '53344b7c99479b33c8f90ed7432acb25') in 0.005900 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene215.asset using Guid(1f25f4df53c354e4399d08665e9eac19) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '40082594c377be56dc6ae3733299fbcf') in 0.005955 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene181.asset using Guid(2ffd44c0f26de004fbc4d6f39002c982) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '754a6f3edebc41396f83a11993db8da7') in 0.058386 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene091.asset using Guid(4f92d762387eb6541b77aac5f8c04a31) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8f0307f30448ec077b8b34b8bb71a662') in 0.022665 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene053.asset using Guid(4f5419068fc6f464382fa72495a5676c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '249f0c57172dd4ed788acecb88f6d438') in 0.007447 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene203.asset using Guid(4fae9cf44c4200d428cea436a1eddd37) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1cff5e7c203710edd216dbd8cb7f552d') in 0.146245 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene110.asset using Guid(6fc848b740702534fa03891f5fcd528f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'af0ba8f7ec084f2c957e322abb72d640') in 0.064639 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene220.asset using Guid(6f5b91c8b351c5e4887e3dd0f3dbe1f1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0afc38ee278701450904386d3c7bbcd0') in 0.051481 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene193.asset using Guid(8f419cfca52fd564a85a81490efd8755) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1a42babf7e11c50102baec2b97b1c098') in 0.016443 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene041.asset using Guid(9fa59089b49c9c04285d2647e5c7a25b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2cb915c259f92a10f90cc35ac80e5f84') in 0.033267 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene125.asset using Guid(9fd69d3d065ef84449ac02e90516f753) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e57b5d869187076b56bbceebb4130d35') in 0.064295 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene034.asset using Guid(af76a04ed5ddcac45b1384a5ce580f75) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9f8170e69eeea7a7a433662a03170e3c') in 0.043819 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene121.asset using Guid(cf4f56367501a2b49a4843902ea78ef9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b195321f8d125b70662920e527e0ac83') in 0.142558 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene183.asset using Guid(df003aed47fbd9e47b458051ea9de35b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '872d1cf79807916272870641c8f5133c') in 0.007132 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene018.asset using Guid(dfe153cd0ec8485419a42889d32725b7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8511c1c407677eb3bfcaed678475d889') in 0.071128 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene127.asset using Guid(df13ca99db896d34ea20a227fe162ed2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f68e8c0e624d716f49349be0eb9540ad') in 0.113082 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene172.asset using Guid(df9b28a7938dcd94cad68f938eda3ba2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a175e95d4064314506ae045f034a8c55') in 0.008272 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene116.asset using Guid(ef3d48f55a2a12741bb338237582cdec) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '08af000b448ed7f4cc69c0e0747ac3bb') in 0.053795 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene170.asset using Guid(ff936922268dfb54c9bc6d00c95dc451) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6f158c52484484609e9e9820b148d396') in 0.026249 seconds
+Start importing Assets/Art/TerraceTown9445/Meshes/Scene120.asset using Guid(ff75f5223bd481249b297ea962e0c1d4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '738a4c784548f4a879dc97dd4fa54106') in 0.026452 seconds
+Refreshing native plugins compatible for Editor in 4.14 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=43827d499168e7f48b1bd8983c64bbc6): Total: 27.225 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=9 (actual=9, local cache=0, cache server=0)
+		Asset DB Process Time: managed=15 ms, native=15179 ms
+		Asset DB Callback time: managed=169 ms, native=8 ms
+		Scripting: domain reloads=1, domain reload time=3360 ms, compile time=8461 ms, other=31 ms
+		Project Asset Count: scripts=6457, non-scripts=2632
+		Asset File Changes: new=6, changed=235, moved=1, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.413ms
+	ApplyChangesToAssetFolders: 0.041ms
+	Scan: 1303.552ms
+	OnSourceAssetsModified: 2.780ms
+	GetAllGuidsForCategorization: 1.364ms
+	CategorizeAssets: 214.805ms
+	ImportOutOfDateAssets: 13310.863ms (-5925.786ms without children)
+		ImportManagerImport: 10744.178ms (176.758ms without children)
+			ImportInProcess: 10567.334ms
+			UpdateCategorizedAssets: 0.086ms
+		CompileScripts: 8461.143ms
+		ReloadNativeAssets: 0.048ms
+		UnloadImportedAssets: 24.675ms
+		ReloadImportedAssets: 0.931ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.843ms
+		InitializingProgressBar: 0.013ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.816ms
+	PostProcessAllAssets: 169.817ms
+	Hotreload: 5.360ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.000ms
+	UnloadStreamsBegin: 0.909ms
+	PersistCurrentRevisions: 2.269ms
+	UnloadStreamsEnd: 0.079ms
+	GenerateScriptTypeHashes: 7.920ms
+	Untracked: 12212.958ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.06 seconds
+Scanning for USB devices : 4.805ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-snowrail
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 93 unused Assets / (0.8 MB). Loaded Objects now: 6012.
+Memory consumption went from 161.1 MB to 160.3 MB.
+Total: 5.844100 ms (FindLiveObjects: 0.277900 ms CreateObjectMapping: 0.140400 ms MarkObjects: 4.994600 ms  DeleteObjects: 0.430200 ms)
+
+Opening scene 'Assets/Scenes/SandboxMap.unity'
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Unloading 52 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/SandboxMap.unity'
+	Deserialize:            2199.131 ms
+	Integration:            9320.814 ms
+	Integration of assets:  420.397 ms
+	Thread Wait Time:       -162.160 ms
+	Total Operation Time:   11778.182 ms
+Unloading 4 unused Assets / (43.5 KB). Loaded Objects now: 25770.
+Memory consumption went from 1.24 GB to 1.24 GB.
+Total: 7.089800 ms (FindLiveObjects: 2.107100 ms CreateObjectMapping: 0.453400 ms MarkObjects: 4.428700 ms  DeleteObjects: 0.099500 ms)
+
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline using Guid(cf451f7488fcb9a40b0d3acda236d461) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b363849367535f24dfbcacd435b1b8cf') in 0.002256 seconds
+Refreshing native plugins compatible for Editor in 4.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6b22d79fa75467a408eaea87b8c4d8df): Total: 0.085 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original000.asset using Guid(a8586b8fa3469d648ac31c5407ccedc9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4cd711e11d50753b803672f4680d3c2b') in 0.004185 seconds
+Refreshing native plugins compatible for Editor in 5.85 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=affc55ef80da8674da4580b0f325a78c): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original001.asset using Guid(63a5eb51a04465c4f9f2c2ddaa4ff4ee) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '61a7d13de36fb8ee2e13ce19de67953a') in 0.005464 seconds
+Refreshing native plugins compatible for Editor in 4.97 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b46176ea6569f194b84c4a27f05a5e24): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original002.asset using Guid(15949d1ba260cc44eb5db983aa8d303d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a823739ec4d5ab2c89c026db5489ce0c') in 0.003885 seconds
+Refreshing native plugins compatible for Editor in 5.32 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cf3e1daaa1e5ac544922e0f5ce01c384): Total: 0.045 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original003.asset using Guid(8ae87bea53e951f469361213bccd4570) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bc4682477908efdad5efb87ee39745ac') in 0.005703 seconds
+Refreshing native plugins compatible for Editor in 5.84 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4f0aac89c981f314c8d14d796b743a05): Total: 0.049 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original004.asset using Guid(b01f25ed5a07f124983499a0c425ce0c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9bea4f03640186bb35573db464e5734f') in 0.008324 seconds
+Refreshing native plugins compatible for Editor in 5.02 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=72fd651af697ef24ba202731f8245304): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original005.asset using Guid(14824d2bf4bcdd449b4738e8a442bc08) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f843188f764f7d1c337b6a51df28beb4') in 0.006011 seconds
+Refreshing native plugins compatible for Editor in 5.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=39eaa926383a76148a559b752757c735): Total: 0.049 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original006.asset using Guid(0855ed5c7696c8c49a0b7ad8af5edabf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4c0d43ed457596c148a48bcda7b72091') in 0.005174 seconds
+Refreshing native plugins compatible for Editor in 5.00 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6ce15bc568602c247a3b92cbf7951f5b): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original007.asset using Guid(e2526d7d679017c4080dcfe6c7a0c56e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b3df7bd288b42f747751f642e0656c41') in 0.004538 seconds
+Refreshing native plugins compatible for Editor in 4.65 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=206f21be307e9cd4780dbb44280bcd6c): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original008.asset using Guid(265b341cfe0c3c1409b12ac210a1d461) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c38229e71e1a16f697ddc4379f9a35a9') in 0.003648 seconds
+Refreshing native plugins compatible for Editor in 6.55 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d098f483fbeca9347bb885bbfc354c14): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original009.asset using Guid(435183eda96495c4291d4966eb873453) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '74c298b6bc1c25113e1f16fca1ab4743') in 0.005609 seconds
+Refreshing native plugins compatible for Editor in 4.30 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9be6db24f9e92f3419c4fc94a4104f2c): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original010.asset using Guid(cdd055cd9209e1740879e3bf0c2c8277) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd93c55257b56fa6069feb46f41e120c5') in 0.008769 seconds
+Refreshing native plugins compatible for Editor in 4.74 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=78630ba830ad47e47abc27c0a92d4509): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original011.asset using Guid(6465bab60f44d0e409bfd86a500a411e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ea3d71e7c300d0506cfd60084f61430e') in 0.004869 seconds
+Refreshing native plugins compatible for Editor in 4.46 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6cef261f8746f38498c23ece68ee75f2): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original012.asset using Guid(56d664b4ee2cc944cb58f96853769373) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3459740a47814febc5d8f7ff3e751217') in 0.005397 seconds
+Refreshing native plugins compatible for Editor in 7.19 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0aa67afea6a548447a114ab9af0c31b2): Total: 0.050 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original013.asset using Guid(067c8de886efeff40991dc857fa148f6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0915d4dac7a2280f150ed9e55f4f7ca4') in 0.005453 seconds
+Refreshing native plugins compatible for Editor in 6.07 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fe363ccff150bcb46ab54d6d9cc27eab): Total: 0.059 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original014.asset using Guid(0f1e35aceb5cc9f45a43217572bf4111) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '122ed5cc0165cacb84eb1475716f1f6e') in 0.005232 seconds
+Refreshing native plugins compatible for Editor in 5.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6d3d91fd114983247abde4060d4fd377): Total: 0.049 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original015.asset using Guid(9cb174e049b7a324c9e5bb89a890c43d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f6ac0b0fcaffca357fee8acef6cb2137') in 0.006333 seconds
+Refreshing native plugins compatible for Editor in 5.87 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2d9a027215804314fbac93c8001bce56): Total: 0.051 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original016.asset using Guid(39ca69ea256625d448803b96aff83704) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '367e380f0808926dadf2521dc5887d73') in 0.006648 seconds
+Refreshing native plugins compatible for Editor in 5.68 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4328acad3f9b8804b80096f92153433b): Total: 0.055 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original017.asset using Guid(63b3999a51495464a95ebb5170d398ef) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'dc32755b89e4885deada485e6671b95b') in 0.005435 seconds
+Refreshing native plugins compatible for Editor in 5.62 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5487a2d46990152468e829bd8bdde331): Total: 0.048 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original018.asset using Guid(b6524996c5218964dba8b600e6e4249c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e48897368e20f1f7c70a6b25a7cbc29c') in 0.004025 seconds
+Refreshing native plugins compatible for Editor in 4.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4cac2d14075da244ea7e7eb7249383ac): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original019.asset using Guid(5d5a17d8a0d33bd42b59175ad2a17079) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '68414a16123b1ef154d4fb7a4e9e4f95') in 0.005252 seconds
+Refreshing native plugins compatible for Editor in 5.21 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1d66cc2463d3c1341bebb90144863ed8): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original020.asset using Guid(119a2c8110d66014e9c54cc54e51c63e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1edeb8c2647252c09083478ac30e0d3b') in 0.003868 seconds
+Refreshing native plugins compatible for Editor in 5.15 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=af936f946741adf48bd919f3ebbbf403): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original021.asset using Guid(54eaa33770229824c86fcbecf6ea84e9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2d344b5cb61f9909000c20123795d1e3') in 0.003828 seconds
+Refreshing native plugins compatible for Editor in 4.53 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=36784ac24c5d4ab4fae1a3bd1bcfcf09): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original022.asset using Guid(a2bc9eb4974864945a670ec564abc346) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '12acb4cd5010e0916a8b37c936a46256') in 0.003316 seconds
+Refreshing native plugins compatible for Editor in 4.11 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18159888ffa88bf478b243e81bc1e5d7): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original023.asset using Guid(b04866c1806c89d43add2958af94e11a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bb17383d4d9817fe7a4e9cb5b707901c') in 0.003109 seconds
+Refreshing native plugins compatible for Editor in 3.51 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ac59096537e4c6c4da6f71c7475613de): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original024.asset using Guid(ed908ea073121984d85235ae9408af9b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '28fd8b62b3cabec513487e6a80c8f25d') in 0.003777 seconds
+Refreshing native plugins compatible for Editor in 4.39 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cd2b43c5d7a698a40b98ff0bbdd94267): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original025.asset using Guid(f50a5c03edcfdd74e8c84eb7cda4a323) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f9d4654bf880970bca60dafe70052bb1') in 0.003272 seconds
+Refreshing native plugins compatible for Editor in 4.51 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=88069d5324fd0a04e9e779818af87b78): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original026.asset using Guid(f833f3e4494bf3f4cb5b597a08357781) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e9da3a10438b812b7c4a333f8665384d') in 0.003042 seconds
+Refreshing native plugins compatible for Editor in 4.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e7cef7ea5371bfc4ca7274b955f8b345): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original027.asset using Guid(fc24fc89bcbadbc43b74dc30c2a64dc1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0ce81c2e63a88f52d0118680ee27dcad') in 0.004082 seconds
+Refreshing native plugins compatible for Editor in 3.71 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b5e60e56d848c414793260a406089991): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original028.asset using Guid(1a193922d24252143bf11319844246ca) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ee6dc0a65c6c58ef17eb69b4372ea13c') in 0.003577 seconds
+Refreshing native plugins compatible for Editor in 4.40 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7d98617ff6088f241819fb360143012a): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original029.asset using Guid(e79b16ae044897f4cb438128c813a6f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6ea70332b75a72489a760c2e4f730085') in 0.003817 seconds
+Refreshing native plugins compatible for Editor in 3.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c129628a5484add40b262dc023df83aa): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original030.asset using Guid(633acbdf32854d94da4b5e934c320e90) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '45c7a1fc8bf7578b761ee3c6310d04c9') in 0.003523 seconds
+Refreshing native plugins compatible for Editor in 4.17 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b6d635f17ab6db4e857a39e457eede6): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original031.asset using Guid(d6632483e14cab04e8282ab07bede868) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9ae8cab39a343bdd230d9a408b6b9bbe') in 0.003174 seconds
+Refreshing native plugins compatible for Editor in 3.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=774a2a320e6a36b4a80e5a710e1d570a): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original032.asset using Guid(4212c5e6c844a9c45a68cb7cdb5b12f9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '53fb69a35dfe71ad4e3f5fe103cc88d5') in 0.004058 seconds
+Refreshing native plugins compatible for Editor in 3.96 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6d2d050539595e646ade7c684b3727e7): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original033.asset using Guid(c6b229ee60adf9e45b771279be16ecba) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5acf811e4e002f0c85e31d69a974a90d') in 0.003327 seconds
+Refreshing native plugins compatible for Editor in 4.15 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a20bc19a241c6ed4aac7277afb5a3293): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original034.asset using Guid(7543ae4f362d64d498a3016b702d69d4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6bd9a1bbdb292001469e666cf129f824') in 0.003750 seconds
+Refreshing native plugins compatible for Editor in 3.93 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0844932539df4fd4da104b62d2ee0da2): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original035.asset using Guid(f8aada2922ea86f45b1b94e55dd3df04) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '51e4f270622dcae2567210059956bdb4') in 0.003373 seconds
+Refreshing native plugins compatible for Editor in 4.33 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=87b4fd16c4306c64b8c6ebcfc99657a0): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original036.asset using Guid(274d0f51c935a804390a66c0ba24a663) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6e833a3fec8943b6840c6e985244f9f1') in 0.003408 seconds
+Refreshing native plugins compatible for Editor in 3.71 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cb65a92b40f81af4faf6b7fe6c64d9cc): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original037.asset using Guid(a09964a471efa8c449acedba1a51361b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9b43cb490bdf9565c24255f954200b6e') in 0.003519 seconds
+Refreshing native plugins compatible for Editor in 4.92 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=59ddf6fff31b2194b85a3705e612f61a): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original038.asset using Guid(5338b1f4e9b184a46b577675a949c94f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd13f38dfe248c02548f06cd3e817a394') in 0.003031 seconds
+Refreshing native plugins compatible for Editor in 5.11 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cb8a549cdb650bf458ea01410d8fd500): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original039.asset using Guid(a6b872f7ef631284697af8ecabd54e5c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '24a106b4870fc29b5c7a09cc03656a02') in 0.003685 seconds
+Refreshing native plugins compatible for Editor in 3.60 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=76692111548d1bc49bf787317553dacb): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original040.asset using Guid(30eb3a52d8753d44199e1d9d3789c0c4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'dca8c5bfc51b651ae9147b9e2ab2fb4e') in 0.004313 seconds
+Refreshing native plugins compatible for Editor in 5.48 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d1b954b833a59cc4a90eff17319419e2): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original041.asset using Guid(c4f4367e552c63b41b51dfe24b58afdc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd69491f27602e7d567cb0e4d036da98b') in 0.003444 seconds
+Refreshing native plugins compatible for Editor in 4.51 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=17558ea1fc64b0e4ca15971d84955429): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original042.asset using Guid(0a5a069ea401a5749a8666a9ac77b745) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4c9adc122559d6d382ae4c8763cf9801') in 0.003720 seconds
+Refreshing native plugins compatible for Editor in 4.23 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a4504fd126233ac4ba7088e41aebd6d0): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original043.asset using Guid(8aa6bbea60bab264f9415cd9b1b1862f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '25d48a9f7f0071a1f97fc3f311617635') in 0.004540 seconds
+Refreshing native plugins compatible for Editor in 4.35 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1c5c537b50f7565469e60154e208baf8): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original044.asset using Guid(9ed70223370125f41b61a7a60b5e6e12) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '657aa26333f1868cb5f9dd215db2459e') in 0.004097 seconds
+Refreshing native plugins compatible for Editor in 4.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5ae929e645b2d95428236bef06770832): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original045.asset using Guid(957978d894ec699478c117c8d84ece8d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '36f6d5a34233271c76cef829fce73b15') in 0.003620 seconds
+Refreshing native plugins compatible for Editor in 5.33 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9151b9c558549dc479b70d34f1f733c1): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original046.asset using Guid(0787c455f52c59e4b8c4bc1272083a95) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '248d76d0f498a9cf5b6b4415cc37f7f1') in 0.004008 seconds
+Refreshing native plugins compatible for Editor in 4.37 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5b3546b355773a24c84b862342aadc7c): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original047.asset using Guid(9ecb1abea62ca51439c6a588dfd00df3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '25c95f8b6846f00513bc4ef891bb3635') in 0.003301 seconds
+Refreshing native plugins compatible for Editor in 5.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0dba737359e16bc4fac40f6d5be37aed): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original048.asset using Guid(0e8db129c9278c348aedd56fad226361) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a60590a4216125c4f15b3301730322b9') in 0.003752 seconds
+Refreshing native plugins compatible for Editor in 4.99 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=60fbbc0e84d4e474ca4f752eeac0ae6d): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original049.asset using Guid(2986efe5252a8ea4a8185526ddaa8367) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2dcb700e28f68e40eedb815cad055ffa') in 0.004510 seconds
+Refreshing native plugins compatible for Editor in 4.59 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a1148f51a3b71464db0f7857b3ec0239): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original050.asset using Guid(f04f3ee0fc6304d40a88876b4ca915a7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1804a59820a8a3dce57edd10d32484a6') in 0.004448 seconds
+Refreshing native plugins compatible for Editor in 4.39 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a5eb49266734f344fa86ab4eb0c9d3dc): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original051.asset using Guid(6724244e59f2d1f45a8af0715948b871) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5f02b9709e19ce49e3de8bc37216de73') in 0.005652 seconds
+Refreshing native plugins compatible for Editor in 4.45 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4179abb289c9efc4cbd59cbefb1dd99b): Total: 0.045 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original052.asset using Guid(362d0a0389cd3fa49b2aab1b9351492f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '35d0383f57d57dd0e8e9a847e09f5e81') in 0.004972 seconds
+Refreshing native plugins compatible for Editor in 3.61 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae89b30ca79982c448b74436d48cb5de): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original053.asset using Guid(323d2d1689228414897318b742d9c215) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '01ab709e1deb07b599cb884c819d1401') in 0.005136 seconds
+Refreshing native plugins compatible for Editor in 4.45 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9d1da6185ed562241b363aba4f2d4bcd): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original054.asset using Guid(84747803c062f3245b880c583205f5b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '81e83547d008719ce8ba34c013d62938') in 0.003324 seconds
+Refreshing native plugins compatible for Editor in 3.68 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c9592f317d46f0b4f81ad647a0eb6c70): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original055.asset using Guid(b74682212d0700d4092884a9486a5248) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c5c3212289d744e05142d5a0be75aa62') in 0.003665 seconds
+Refreshing native plugins compatible for Editor in 3.74 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0ea0edb9862e91448a7506e276a3ba33): Total: 0.051 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original056.asset using Guid(7b2c5b3963d6428439c17e79259ddb86) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '09b4f072cbd5ba78d7b996255ac09a94') in 0.003431 seconds
+Refreshing native plugins compatible for Editor in 4.20 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8887a8888799c3a4c9bbd15c1712268d): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original057.asset using Guid(a40544285a7006245963058b8e262372) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3a1320856984b41a08f8797639bd9495') in 0.005152 seconds
+Refreshing native plugins compatible for Editor in 5.59 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b463518caf217c449364951ca3d043b): Total: 0.046 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original058.asset using Guid(d7c3b61040ea7c741b6d3d8804835ade) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c16edd1b663f038a097e1edd0bf62212') in 0.004618 seconds
+Refreshing native plugins compatible for Editor in 3.89 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7bf4e0d9e92bca44d89a6ce17b17f209): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original059.asset using Guid(47a502a7265860f4f84b4943195d948e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ab31b8bbfb3c23046dd83d5714881790') in 0.004095 seconds
+Refreshing native plugins compatible for Editor in 4.98 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=94dd0f7d9c880dd43868b9bb90321591): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original060.asset using Guid(8560f69b54b33e5439b708eecaaaf994) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '789d30606bdd53ff3a9471ed10bc8fa8') in 0.003980 seconds
+Refreshing native plugins compatible for Editor in 4.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae7a1f5ad6efe7440abf229e7bc756b6): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original061.asset using Guid(10bb7929dbe7e054fb739035f1525fa5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4644a5f9f558169dcd7408917f28cae2') in 0.004768 seconds
+Refreshing native plugins compatible for Editor in 4.10 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=603b31b873643274fa622dc4e0d2bf56): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original062.asset using Guid(075b871366728774391d5332b1bcd40a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c24bb2f47a68e283b3729f88724346dc') in 0.004566 seconds
+Refreshing native plugins compatible for Editor in 4.12 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a97517aac40c26c43a7067448591d271): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original063.asset using Guid(eb39b5f97dbbd914ea3dd30267dd073b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3cdbea887d5f6022e901713b232d5e93') in 0.003501 seconds
+Refreshing native plugins compatible for Editor in 5.26 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c9cec564b748b1f4d9f23d6092da5261): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original064.asset using Guid(deceb490c18f93748af3ed100e08b5dc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c709f4e06c791debe4d19e6a7b63971b') in 0.004709 seconds
+Refreshing native plugins compatible for Editor in 4.12 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3e9ff7d78de378549afc1c7ef8eef750): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original065.asset using Guid(bbcca470742ae314eb05b3b19e02dab3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7e98cbdc8a68ae7116d9450560129baa') in 0.003308 seconds
+Refreshing native plugins compatible for Editor in 4.83 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4fcbe8b43b9ac24489a804fdd03d672c): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original066.asset using Guid(9e45b905b63c6184d890bf9f840a83e4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bb1c14818b1a38630552c038b32a9df0') in 0.003074 seconds
+Refreshing native plugins compatible for Editor in 4.76 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=eaef6ed73b1320047b1500a3f44d4b86): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original067.asset using Guid(c65beb6efaea6db45b55964f8eb27443) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '783a9b7f9a297545dee83995f8b899fc') in 0.003590 seconds
+Refreshing native plugins compatible for Editor in 4.67 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=51e412351b113764f8f155bff722fd14): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original068.asset using Guid(15832a417f635434da9f5100a68152c9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '57cc2f333dd2d3d9488706670b551c65') in 0.003313 seconds
+Refreshing native plugins compatible for Editor in 3.87 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5ba137bc711fe6644bc9cc689db23b33): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original069.asset using Guid(0d796c4e063bbff4db4eba97000ca2eb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fb7b682f71751789162ce0d70ea473a3') in 0.003339 seconds
+Refreshing native plugins compatible for Editor in 4.17 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=673d134e53895bd4e8804531c28e2537): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original070.asset using Guid(116da6b4ca4d74a46828fa5769292a3c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ad63c1ffd9e602e345e094b43d54ce13') in 0.004200 seconds
+Refreshing native plugins compatible for Editor in 4.06 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a2ba648316351fc4a94f326821f38c77): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/WidthBaseline/Original071.asset using Guid(4b0d11febaf9bc3498c01ff29f8efe47) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8c8734c54f032d1065a812ee6261b580') in 0.003470 seconds
+Refreshing native plugins compatible for Editor in 4.20 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5fc317977acc70a4b85e244eded1666f): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/RailWidth.asset using Guid(18db2afb7ecdb074ea8de3141dd32483) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c74be65fab385b235fb7be6936bd632e') in 0.003851 seconds
+Refreshing native plugins compatible for Editor in 4.53 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0d35420b14f90814f8ea53a4668d1457): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Exception: 路基截面不符合原宽度，不能重复缩放。
+  at Snowrail.ArtTools.RailWidthTools.Apply () [0x001cd] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\RailWidthTools.cs:36 
+  at Snowrail.ArtTools.RailWidthTools.Review () [0x0005d] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\RailWidthTools.cs:99 
+
+(Filename: Assets/Editor/RailWidthTools.cs Line: 36)
+
+executeMethod method Snowrail.ArtTools.RailWidthTools.Review threw exception.
+Exiting without the bug reporter. Application will terminate with return code 1

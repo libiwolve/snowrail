@@ -1,0 +1,1494 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC" at "2026-11-07T13:44:32.4986112Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 25172, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Error: HandshakeResponse reported an error:
+	ResponseCode: 505
+	ResponseStatus: Unsupported protocol version '1.16.2'.
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-PC"
+[Licensing::IpcConnector] LicenseClient-PC channel disconnected successfully.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62" at "2026-11-07T13:44:32.6386462Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 34708, path: "E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              d8158a19e57b4fcf9dcf1eef3c817273
+  Correlation Id:          7bb0b7a410b454bfcb94ce4160b1e228
+  External correlation Id: 5668694807118041989
+  Machine Id:              GtQLuzUD1sqQwAjWSwK5y5dRbPw=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-PC-2022.3.62" (connect: 0.00s, validation: 0.01s, handshake: 0.01s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62-notifications" at "2026-11-07T13:44:32.6571926Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/china_unity/release' branch; Version is '2022.3.62f3c1 (1623fc0bbb97) revision 1451004'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.22631) 64bit CoreCountrySpecific' Language: 'zh' Physical Memory: 24367 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-VJJH-7RK7-KDCQ-RKB9-XXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+E:\自己制作的游戏\2022.3.62f3c1\Editor\Unity.exe
+-batchmode
+-force-d3d11
+-quit
+-projectPath
+E:\Desktop\my-project\.unity-riverbend-sandbox
+-executeMethod
+Snowrail.ArtTools.RiverbendRailNetworkTools.Replace
+-riverbendOutput
+E:\Desktop\my-project\snowrail\美术\河湾暖站-v01
+-logFile
+E:\Desktop\my-project\snowrail\美术\河湾暖站-v01\unity-rail-replace.log
+Successfully changed project path to: E:\Desktop\my-project\.unity-riverbend-sandbox
+E:/Desktop/my-project/.unity-riverbend-sandbox
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [41900]  Target information:
+
+Player connection [41900]  * "[IP] 26.194.175.48 [Port] 55505 [Flags] 2 [Guid] 4065663304 [EditorId] 4065663304 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [41900]  * "[IP] 192.168.86.1 [Port] 55505 [Flags] 2 [Guid] 4065663304 [EditorId] 4065663304 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [41900]  * "[IP] 192.168.220.1 [Port] 55505 [Flags] 2 [Guid] 4065663304 [EditorId] 4065663304 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [41900]  * "[IP] 10.128.7.121 [Port] 55505 [Flags] 2 [Guid] 4065663304 [EditorId] 4065663304 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [41900] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [41900] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-49476" after 0.4 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 49 packages:
+  Packages from [https://packages.unity.cn]:
+    com.unity.collab-proxy@2.12.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.ide.rider@3.0.36 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.visualstudio@2.0.22 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.vscode@1.2.5 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.test-framework@1.1.33 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.textmeshpro@3.0.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.ext.nunit@1.0.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+    com.unity.mathematics@1.2.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.searcher@4.9.2 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.searcher@4.9.2)
+  Built-in packages:
+    com.unity.render-pipelines.universal@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 2.11 seconds
+Artifact Garbage Collection - Removed 1 unused hashed content files
+Refreshing native plugins compatible for Editor in 8.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+[Subsystems] Discovering subsystems at path E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Desktop/my-project/.unity-riverbend-sandbox/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.16.1664
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Managed'
+Mono path[1] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56476
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002115 seconds.
+- Loaded All Assemblies, in  0.243 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.176 seconds
+Domain Reload Profiling: 420ms
+	BeginReloadAssembly (86ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (24ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (33ms)
+	LoadAllAssembliesAndSetupDomain (93ms)
+		LoadAssemblies (86ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (91ms)
+			TypeCache.Refresh (90ms)
+				TypeCache.ScanAssembly (81ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (177ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (146ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (6ms)
+			SetLoadedEditorAssemblies (5ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (1ms)
+			ProcessInitializeOnLoadAttributes (96ms)
+			ProcessInitializeOnLoadMethodAttributes (38ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 1s228ms
+[457/576    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[572/576    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[573/576    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 118 defines and 263 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[574/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[575/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+*** Tundra build success (1.20 seconds), 5 items updated, 576 evaluated
+AssetDatabase: script compilation time: 1.661084s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.500 seconds
+Refreshing native plugins compatible for Editor in 4.01 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Editor/RiverbendRailNetworkTools.cs using Guid(0eb20bb046ca1d3428b386248ab04507) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c34e4904f30bae3a74ec9547c88cd747') in 0.006845 seconds
+Refreshing native plugins compatible for Editor in 3.41 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.082 seconds
+Domain Reload Profiling: 2581ms
+	BeginReloadAssembly (124ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (3ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (18ms)
+	RebuildCommonClasses (30ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (19ms)
+	LoadAllAssembliesAndSetupDomain (320ms)
+		LoadAssemblies (249ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (146ms)
+			TypeCache.Refresh (121ms)
+				TypeCache.ScanAssembly (111ms)
+			ScanForSourceGeneratedMonoScriptInfo (16ms)
+			ResolveRequiredComponents (7ms)
+	FinalizeReload (2082ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (1912ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			SetLoadedEditorAssemblies (3ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (54ms)
+			ProcessInitializeOnLoadAttributes (1778ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (2ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (11ms)
+Start importing Assets/Scenes/SandboxMap.unity using Guid(a009655b666563841a017001ce52dd5d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8c2e6e91cccbb207790686331c7424f3') in 0.001408 seconds
+Refreshing native plugins compatible for Editor in 5.64 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3404b7d55efa56446ae2a1ec993745de): Total: 5.872 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=1494 ms
+		Asset DB Callback time: managed=50 ms, native=8 ms
+		Scripting: domain reloads=1, domain reload time=2627 ms, compile time=1663 ms, other=26 ms
+		Project Asset Count: scripts=6425, non-scripts=2083
+		Asset File Changes: new=0, changed=2, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.365ms
+	ApplyChangesToAssetFolders: 0.037ms
+	Scan: 402.211ms
+	OnSourceAssetsModified: 1.595ms
+	GetAllGuidsForCategorization: 1.005ms
+	CategorizeAssets: 138.623ms
+	ImportOutOfDateAssets: 2137.601ms (436.221ms without children)
+		ImportManagerImport: 12.855ms (3.699ms without children)
+			ImportInProcess: 9.137ms
+			UpdateCategorizedAssets: 0.019ms
+		CompileScripts: 1662.920ms
+		ReloadNativeAssets: 0.032ms
+		UnloadImportedAssets: 20.808ms
+		ReloadImportedAssets: 0.214ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.580ms
+		InitializingProgressBar: 0.010ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.959ms
+	PostProcessAllAssets: 50.505ms
+	Hotreload: 6.219ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 0.791ms
+	PersistCurrentRevisions: 0.386ms
+	UnloadStreamsEnd: 0.055ms
+	GenerateScriptTypeHashes: 5.786ms
+	Untracked: 3132.486ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.06 seconds
+Scanning for USB devices : 4.553ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-snowrail
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 92 unused Assets / (0.8 MB). Loaded Objects now: 5985.
+Memory consumption went from 160.8 MB to 160.0 MB.
+Total: 4.192600 ms (FindLiveObjects: 0.271200 ms CreateObjectMapping: 0.148100 ms MarkObjects: 3.449700 ms  DeleteObjects: 0.322700 ms)
+
+Opening scene 'Assets/Scenes/SandboxMap.unity additively'
+Loaded scene 'Assets/Scenes/SandboxMap.unity'
+	Deserialize:            5028.178 ms
+	Integration:            771.074 ms
+	Integration of assets:  339.630 ms
+	Thread Wait Time:       -331.586 ms
+	Total Operation Time:   5807.296 ms
+Asset Pipeline Refresh (id=212933b3e978ea5428f233f02e6356a0): Total: 0.030 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance000.asset using Guid(754f22f2063be0b42a70d8110f8a2193) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5863107084f47677fdedb66926ec4f2f') in 0.002686 seconds
+Refreshing native plugins compatible for Editor in 3.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ccb5f50fc33fc72459c9f16e99a1fc2d): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance001.asset using Guid(bfe36d540f21a47418fa4012124eccef) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e368f393ea4a3eb293f78b8cc346a8f9') in 0.014105 seconds
+Refreshing native plugins compatible for Editor in 3.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9f7adc6b76b006349b07e56fd6018e47): Total: 0.045 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance002.asset using Guid(a617da4a40b7fc749a15de16fc16b174) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '99abc2e7b6ba899a70ae0dad6abfcaec') in 0.010573 seconds
+Refreshing native plugins compatible for Editor in 3.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9ec9710c029acaa4b818e52a1d459b2e): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance003.asset using Guid(0eef2fa2c2e7b924aad112ce75462f2c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a2e05cff3b17a5685c71b1b6383d34e9') in 0.003925 seconds
+Refreshing native plugins compatible for Editor in 3.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a9a46eedf9eb61346b9975323927367e): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance004.asset using Guid(00af2fc4784825c42bf3176c7ff53bb1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fce31a19f7027122f85d5fce9f5ffc96') in 0.009163 seconds
+Refreshing native plugins compatible for Editor in 3.65 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8ecb12cf1fa0ec942a4044c7c5f7b0f9): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance005.asset using Guid(fb80fedb3667fd14195f60c212dae69f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4d738aa8397d5d0b2207ed1592bac9b9') in 0.009580 seconds
+Refreshing native plugins compatible for Editor in 3.72 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=448e3b9a768f7634db79cf0415c89393): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance006.asset using Guid(ce3e3656be49eed4782aa9631e394275) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f3717afe33b33687aea11bf193426194') in 0.008746 seconds
+Refreshing native plugins compatible for Editor in 4.15 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=be3cfcb5a2370c54e89dcd0e69ec09bc): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance007.asset using Guid(86ca79bceab1c954284c811d3ed93399) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7b547d8ce0d2c28ccd9ace97a4a0506e') in 0.005666 seconds
+Refreshing native plugins compatible for Editor in 3.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=71563fbfb4f93fc4daddb6a6165c5c10): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance008.asset using Guid(d480dd1f330c7274597a8147e6b860b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2f86329465f816fbc5f587032f404397') in 0.014026 seconds
+Refreshing native plugins compatible for Editor in 3.84 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=223335ee88cedab4f8fe2136f3ed297d): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance009.asset using Guid(1c9621ce0cd3c2444bce15af3ef35ad5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '688114ee471be6eaa8aa39c7b154600e') in 0.002362 seconds
+Refreshing native plugins compatible for Editor in 4.10 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=93b9e7171e5ea404ba6bb9b9c22daaba): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance010.asset using Guid(3297b6b221b93204a813fc901b57df52) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e0114df05c043617b0cbfd90fecde6c6') in 0.002104 seconds
+Refreshing native plugins compatible for Editor in 4.06 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=72336beb6e00eaa4fb36698dfcc07f70): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance011.asset using Guid(a4b7ab52f660a1d4a8d0ce0646408ae7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b11dca76ad3d6933eb0b68b872ec5ddd') in 0.002549 seconds
+Refreshing native plugins compatible for Editor in 3.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6d0bb1a7b97dc1945953de5d40ba1902): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance012.asset using Guid(526ace915ef0fa9478d8d80bd6cac5ce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7717366ab3159a658b89880d8b71c28f') in 0.002347 seconds
+Refreshing native plugins compatible for Editor in 3.77 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9aaa797b9d5475d4980be7e4fddb96bb): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance013.asset using Guid(a3867c55bc22f0445a4aa1441505faa5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9f667b1c31580d2e66258e712088a19d') in 0.003769 seconds
+Refreshing native plugins compatible for Editor in 3.43 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0d98429376748e9438da04be4d4c7514): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance014.asset using Guid(ebb82bfff02098c45874d90261483121) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ed22c6956a8d60214fb0499689e578aa') in 0.002797 seconds
+Refreshing native plugins compatible for Editor in 3.60 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=77c2bcd7e6d05c349add595872ed469b): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance015.asset using Guid(1ad962a42b16ba4429048055636b1387) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5fba7751ecd5ba0afed57cdbffa620a7') in 0.009475 seconds
+Refreshing native plugins compatible for Editor in 3.92 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7dfdada959df3e94f9939b3e118a72be): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance016.asset using Guid(de138a2cedcbdf546822bc97abe6e948) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bcfd9b579356c4e9b08940d07b139972') in 0.002906 seconds
+Refreshing native plugins compatible for Editor in 3.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6fe0d8e2b7b7d22489267b0d4dd625da): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance017.asset using Guid(64cb36f34a27b0144af3ca4f267a93bf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f4ea1122e94dfd68f70839ea15c1d597') in 0.007471 seconds
+Refreshing native plugins compatible for Editor in 3.44 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=445fc023df82fc648832fe64a2f5daeb): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance018.asset using Guid(c3280a87fb7e3dc448cc6aa173337d24) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'afca141c24f329a0e9b74d97efc00c0e') in 0.005233 seconds
+Refreshing native plugins compatible for Editor in 3.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f66f1818937bad34f8dce2565810a48d): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance019.asset using Guid(ee7badac60625a74d9537683ccf88879) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd40f2dfba9d8333702f75d9c7c84b35b') in 0.005692 seconds
+Refreshing native plugins compatible for Editor in 3.48 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4e5ad56c10921234e81ce66575ff8f79): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance020.asset using Guid(40def70130be19b4ead3ad5ac2ea70a7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a45a7f64b29ff344ac166298131b5649') in 0.003569 seconds
+Refreshing native plugins compatible for Editor in 3.72 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a9903e3d52a60104d92bcbb54c68ebd7): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance021.asset using Guid(b08dae88a9737494dbba7633d46417fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3b7488cd6500f1a169c458fa071f7282') in 0.002449 seconds
+Refreshing native plugins compatible for Editor in 3.25 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=813ce1bdc9bd45940aaea6bdbfd8222e): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance022.asset using Guid(6435818537ee8984e978ead0eabf6b53) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4641372e607e2545a5d214d9c11a89e9') in 0.010530 seconds
+Refreshing native plugins compatible for Editor in 3.55 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=84cbaafea00f4a741b19174062c0f2d2): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance023.asset using Guid(7a6123567156ff34798278a36718ecc1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1b4aee8ffde66a206cc943b5dea90f0e') in 0.008735 seconds
+Refreshing native plugins compatible for Editor in 4.40 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0e79e86726fcdf24396ced17630630f1): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance024.asset using Guid(8da71f895f53e0349bb9e3d465e6c3b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '18cb79abeca030217f485abab9280a88') in 0.002487 seconds
+Refreshing native plugins compatible for Editor in 3.82 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=081633bc3f8c40a41881e2a4774ae573): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance025.asset using Guid(2852d5aff53244343acbb51189f97236) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3a2d82f8d99fff20d74b60ac962a0e77') in 0.006561 seconds
+Refreshing native plugins compatible for Editor in 3.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c9f44460b6cbd4448955936781ad91ec): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance026.asset using Guid(036fe30891471bd4baeae16f905f9962) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '05c8ca7e396ec5456dd81c534d5947bc') in 0.002458 seconds
+Refreshing native plugins compatible for Editor in 4.10 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d4feddd4f6a73d84ca16dc310b410bb5): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance027.asset using Guid(1e4c302caaa9a4040a4a1477c8a7cd8c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a69f08781b254d532fb4feb63797461a') in 0.003141 seconds
+Refreshing native plugins compatible for Editor in 3.57 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1229eea13fc77cd47816c50c11584338): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance028.asset using Guid(c44191a2333f16342a2879479d2cda46) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '50818cc98cc87a734bb9837a81e4d727') in 0.006668 seconds
+Refreshing native plugins compatible for Editor in 4.17 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fa1808b1548cc3b4692da599f2f21d60): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance029.asset using Guid(1eaac8e7ec2c78d48bfb77c77243b64e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1031f44f446f10f8f05ab8d1a9e84043') in 0.002756 seconds
+Refreshing native plugins compatible for Editor in 4.21 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f4785dab63fc213448cb97c3c458bf6f): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance030.asset using Guid(c0f1e5dac76b5b14d8b1d0932e384951) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '710de21dc49034849477a4bb6b11e843') in 0.002458 seconds
+Refreshing native plugins compatible for Editor in 3.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2a100a54c474a9645bcfd718f967d81c): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance031.asset using Guid(c4562cc1bade8924a8466e2c0cfb78da) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '53ebeb2225612b304f8caae94a795eb5') in 0.007743 seconds
+Refreshing native plugins compatible for Editor in 4.30 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a6d75f002adba6e4c9245d8a6b046f74): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance032.asset using Guid(45e957db15d96a7409ec8a1f1420a3ed) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cec413db67b34b6b01199e557473bf7a') in 0.002800 seconds
+Refreshing native plugins compatible for Editor in 3.95 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0f340098d21994840875bb3dfc008442): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance033.asset using Guid(f67ba90db1eac89438deb83b6deab86d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7405a6ccab7c65724e8c9553ad8be7b0') in 0.012469 seconds
+Refreshing native plugins compatible for Editor in 3.62 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f2880514711fff64a9028e51d74ff2fa): Total: 0.046 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance034.asset using Guid(01c527484ccdc344590b99a5e5d42f97) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8030fb43c3c8da5f6112edf02b7fc358') in 0.007666 seconds
+Refreshing native plugins compatible for Editor in 3.48 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ff19f8a4c4acefb4b95c7f35100f1c2a): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance035.asset using Guid(a8e4304523445a0429712324d59082d5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e2430cab0f9297f05559c1265d9aaba5') in 0.021654 seconds
+Refreshing native plugins compatible for Editor in 4.14 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bcc96cd5e25a66e4882ee375706ede70): Total: 0.056 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance036.asset using Guid(60845936a8a7eb849ba99416f864123f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4241af934756009b7dce12bf8b817070') in 0.006681 seconds
+Refreshing native plugins compatible for Editor in 4.11 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=409bffe9bb014a8489a612bf1b1ca29a): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance037.asset using Guid(bb45c7845db534a49bd4a3b77e1c11a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bd1a00614074f2dfe4bdc4f091f8770c') in 0.008451 seconds
+Refreshing native plugins compatible for Editor in 3.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=354d24d7cbc0a764c9a7d948f20facd9): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance038.asset using Guid(4f02a975b94ea5f44aae831c4a70a7ed) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '32730ba440f9d12e2574a68979b77330') in 0.002446 seconds
+Refreshing native plugins compatible for Editor in 3.59 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d78a6d5a7c88e7f429d7e5c9da0d4c36): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance039.asset using Guid(7f2418a6fb2f05542b6a98abc95159c5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '07869dba481191dcce9f82626956106a') in 0.003516 seconds
+Refreshing native plugins compatible for Editor in 3.91 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3f43d11da360b8a4caff4af79ecc5d7e): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance040.asset using Guid(09378945f3decec46b77cd37705cea9a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fe6327cc8415a82e2f67490b2064c1a1') in 0.005067 seconds
+Refreshing native plugins compatible for Editor in 3.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=82dae5a7b780dd845b74e1c4c6b279a3): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance041.asset using Guid(70ec019d8658ec04f8b27493862fee8c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'adb9bb49302af876cc711586eeb4f98d') in 0.018493 seconds
+Refreshing native plugins compatible for Editor in 3.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b2860cd87bf09a84ca234c9b6864cb6b): Total: 0.051 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance042.asset using Guid(68855a6ad8e4e3747af2e7d8a6faec6c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fe0da27b1b15247b9e0b72f76ba8101e') in 0.023299 seconds
+Refreshing native plugins compatible for Editor in 3.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ebc5e246b8b8fe24ab2a6ca1a0a578cc): Total: 0.057 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance043.asset using Guid(fa0b69caff1d6b6448c1cd8add8349a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1fa70c548cc6a9f33924d56a53960b38') in 0.021132 seconds
+Refreshing native plugins compatible for Editor in 3.69 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=603e7d6133912a04087114170b4a09d7): Total: 0.055 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance044.asset using Guid(653c3c24111e4b84b86790019035ec89) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a30d2875ae6b90c37e7903f1fa438b36') in 0.013888 seconds
+Refreshing native plugins compatible for Editor in 3.82 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b1fc510173284b24787642e50904266e): Total: 0.046 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance045.asset using Guid(225b9b850a9617d4ea6cd7ae6fe17230) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '04bafe819336c04f7a9414004ae91177') in 0.006783 seconds
+Refreshing native plugins compatible for Editor in 4.03 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=121bb05545b8c9f41b4b8189daa610ef): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance046.asset using Guid(cd6a45d461895ce41ae60d2c8494782b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ec08e4d7f9a9aa0d7ba993f36ba844af') in 0.001995 seconds
+Refreshing native plugins compatible for Editor in 3.45 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8266302b7a9f5cb49918885b1653504e): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance047.asset using Guid(bee4aa4d2b68e1242b82231e25785633) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e8fd4c93383e625092f9149e91f533a3') in 0.002138 seconds
+Refreshing native plugins compatible for Editor in 3.72 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ee2b6f277ff6e5b4e9e2f9e56dffa050): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance048.asset using Guid(15d2e4acfa285e84f85193e4b90db580) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd774c4bcdc56c15b4ae1b94027e046e8') in 0.020386 seconds
+Refreshing native plugins compatible for Editor in 4.48 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b45be77498e0bd248b58709e3d494b05): Total: 0.056 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance049.asset using Guid(986c8c48ceaf41c43933f63f3e95a3e4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '07a97c110c2691e2c4614102eaacf518') in 0.013424 seconds
+Refreshing native plugins compatible for Editor in 3.99 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e6d8b17f1492dfd4b8853ee4a2514f7c): Total: 0.046 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance050.asset using Guid(30113153f164f494fb1d14991f3dffe7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '186d8d072a8bc8725788a85677d75fc5') in 0.002645 seconds
+Refreshing native plugins compatible for Editor in 3.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fa0270f0b61207747a9f411095a72b95): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance051.asset using Guid(16d35cc64277ebc49a8a16628e2e5612) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '11c12e3cac00ddd96c1c1421be865755') in 0.004041 seconds
+Refreshing native plugins compatible for Editor in 4.07 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3920234e9245205458509ffd6413546f): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance052.asset using Guid(f7114d1bc7b2a9e43b4abfcdcf0f6606) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4716efc73d46d74a1dbce7a319d233c6') in 0.003002 seconds
+Refreshing native plugins compatible for Editor in 3.91 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b33140c8e363e1647881eb5cff7fa05d): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance053.asset using Guid(b7465fe31a6f0af42889079e8ec34775) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd4dc3ad5c09dfdd397c8d0d0e989f93d') in 0.004236 seconds
+Refreshing native plugins compatible for Editor in 3.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cd49a64244aeded4f89201518bda614a): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance054.asset using Guid(b6abcc9688fc487489101cba76512e74) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5c389f7c4e3aef2c8e199e348b890bfe') in 0.002855 seconds
+Refreshing native plugins compatible for Editor in 3.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=986d4f14b47da344cb2ee83d68b20f6d): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance055.asset using Guid(017b879ce7726b046ad9277f2274b7db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '46ed3feb74fb31bd32c4c260872b9631') in 0.003698 seconds
+Refreshing native plugins compatible for Editor in 3.74 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2f5600b65257a7e458c3fe6fb779a932): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance056.asset using Guid(9b88af97a0aaa4042935e1dc821687da) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '63a718d86e8079cac45dfa5f046e7d35') in 0.010607 seconds
+Refreshing native plugins compatible for Editor in 4.36 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e1647d9a2c859cd4d8f48cb8ccf6b374): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance057.asset using Guid(c6861e92918f3fa469878fefa6a3e426) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bea4c75e39c2659232032371e675c3ac') in 0.005016 seconds
+Refreshing native plugins compatible for Editor in 3.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=afb0f3a23b6bb784c90e98121c5b07a5): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance058.asset using Guid(88ae458631097324f9c8071615ae3af3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '813d636148d2d2f32eb25d93b2d68ba5') in 0.005119 seconds
+Refreshing native plugins compatible for Editor in 4.03 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d0871012e57408240a9dc7cd79d92485): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance059.asset using Guid(fa58c35f946c3534dac83b6ffd97e93b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fbad6e2ebd25c6cef9a992573c7b4e2e') in 0.029532 seconds
+Refreshing native plugins compatible for Editor in 4.01 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=83a01d5c843e6b148bdc45b4158452f5): Total: 0.062 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance060.asset using Guid(135efbf13bab6c84a8c29b3a2ec36362) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd23bf98bc6ca07ed7681e6b58b9015e5') in 0.033044 seconds
+Refreshing native plugins compatible for Editor in 3.63 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cfbd10996ccfcf549a7ded72bd819dd6): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance061.asset using Guid(4ea8104b0d4f13a4597e10a92261a5ca) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'eaa249b009b153811185f59922b6c8af') in 0.021326 seconds
+Refreshing native plugins compatible for Editor in 3.39 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8e57e9e72cff93b44b025e95da8645d0): Total: 0.053 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance062.asset using Guid(c477df0586db99d4fbb3901bf54ae9f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'db6d21a58ac7c9d1a75744f75a4c6b3d') in 0.009680 seconds
+Refreshing native plugins compatible for Editor in 3.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3bfb95ab079d0874cb61cf69cbdb89f3): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Clearance063.asset using Guid(69e2af4383f486348a5119edf037efce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c98ea8618868127ec355c52f54908965') in 0.103578 seconds
+Refreshing native plugins compatible for Editor in 3.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c4a118a4a668219468d606ecfb554cfa): Total: 0.147 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail050.asset using Guid(00fff0112ffbf7b438762445dfb0bd66) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 16 cells 38198-42136 sleepers' does not match filename 'Rail050'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '696161e9be566e93aeb8d211e11ef5e8') in 0.002618 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail063.asset using Guid(20a7d25e0b1062a428aab2b6c5ce248f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 21 cells 41126-41431 bed' does not match filename 'Rail063'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '65e95221d88dd110a318160cb946f8d2') in 0.001596 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail020.asset using Guid(308a4295b00d22740bca04a075ce022b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 06 cells 19356-38198 sleepers' does not match filename 'Rail020'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '8834e4ac3399459664c0178214214178') in 0.001838 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail014.asset using Guid(e00723d6f3c0a51468e74a542422fe77) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 04 cells 19356-22356 sleepers' does not match filename 'Rail014'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '8230f764662188ac0085743788b58639') in 0.001838 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail004.asset using Guid(f04e4c46b0c37f7479bacf64c48265e4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 01 cells 19278-24954 rails' does not match filename 'Rail004'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '7a6497c4f0a9bbfc637d2a495c12b625') in 0.007023 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail016.asset using Guid(217fb34a759efb346be886cae0731ee0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 05 cells 19356-25823 rails' does not match filename 'Rail016'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'df46894ca1a9be0e97abb2ec5c38590a') in 0.005023 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail012.asset using Guid(5126475c7f3db264d80218c90f7a1e47) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 04 cells 19356-22356 bed' does not match filename 'Rail012'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '866e7482aadfd8984bf56ce640c3d632') in 0.002325 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail044.asset using Guid(71137899e65ec7a48bb84784089f57af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 14 cells 29557-41126 sleepers' does not match filename 'Rail044'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'c5b932c4e76ed89a4592eae22647610d') in 0.001957 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail018.asset using Guid(b13b9da13d524654aa9dae97592f5d97) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 06 cells 19356-38198 bed' does not match filename 'Rail018'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'f65b77c478ca544d49bb61af16c86266') in 0.002442 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail048.asset using Guid(c1cfb3e9e26a5ad44a03c13ea330bff1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 16 cells 38198-42136 bed' does not match filename 'Rail048'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'faf0d39edd2026918433a582d80921d6') in 0.001950 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail009.asset using Guid(f1a927f92fd3c3e44bd59ea4105737fc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 03 cells 19278-61203 bed' does not match filename 'Rail009'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'eca7fb34508640104d7e48b96b864ecd') in 0.003222 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail015.asset using Guid(02c49be4bf45540458948bb47114e1ad) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 05 cells 19356-25823 bed' does not match filename 'Rail015'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '47da48d44305bb1c4cadd4ab8bfb9cfb') in 0.002605 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail027.asset using Guid(824546a47f630714ea1dc4aa980cfda8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 09 cells 24954-25258 bed' does not match filename 'Rail027'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '28fd489ca65cb4bff987a25f6a80ac26') in 0.001434 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail033.asset using Guid(b2ed75c52fd1ed04bafab760e060f0d5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 11 cells 25258-33473 bed' does not match filename 'Rail033'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '3d43a72080210fc9e70476d5433415a2') in 0.002129 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail025.asset using Guid(e2e2bbaa18b552344b00e88e6bcfb34f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 08 cells 24954-24955 rails' does not match filename 'Rail025'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '28d3bc141ca9117735091292cfd67c7a') in 0.001444 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail067.asset using Guid(23d39acff84b1ef43a7f1d1e5dc40d56) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 22 cells 61320-61936 rails' does not match filename 'Rail067'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'a836a6f9728c5c6aaa5c7ef28e780707') in 0.001930 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail054.asset using Guid(53176ff9a576e2c4b8c23d2e0f6424d2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 18 cells 38982-41126 bed' does not match filename 'Rail054'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'bf66c07572951a76ae4db98f72cb40b9') in 0.001582 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail041.asset using Guid(63e71b9395de7484bbfacf096bb8ef33) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 13 cells 29557-33473 sleepers' does not match filename 'Rail041'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'cb9f8ae38567c40b4894329029719c9d') in 0.001836 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail040.asset using Guid(7303451366d00724098693346d872cf8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 13 cells 29557-33473 rails' does not match filename 'Rail040'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'dff6950e4e9cc1e0855328e27f85d354') in 0.002375 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail006.asset using Guid(93d3d4321c2de994ea5cdaeaa47cb27f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 02 cells 19278-22356 bed' does not match filename 'Rail006'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'c79b7c8e4f3152a11ef278aef8597e10') in 0.001876 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail071.asset using Guid(54a1fd03eb2a01f43b9ae61c093b4913) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 23 cells 61320-61583 sleepers' does not match filename 'Rail071'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '0a113a0a8610a2326142b7dd2c8b044d') in 0.001851 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail024.asset using Guid(a43f0407ef6f11e448911ff0ab4f6b2c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 08 cells 24954-24955 bed' does not match filename 'Rail024'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '96192be8e43c2e69d6d4059168b0ae05') in 0.001513 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail023.asset using Guid(15876cfad82a84242857e1fad7e0f158) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 07 cells 24349-24955 sleepers' does not match filename 'Rail023'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'b6f9f20a83ad29f89cfaa40a65e59f42') in 0.001510 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail038.asset using Guid(456a45927c8b25543bc933671f600d59) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 12 cells 28039-29557 sleepers' does not match filename 'Rail038'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'fa4b538289f5599039d15c02563a032f') in 0.001635 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail032.asset using Guid(5547725a2fafd734580f2d4b8addacea) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 10 cells 24955-25258 sleepers' does not match filename 'Rail032'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '94a432f6274f0f3ce492599f5af2985c') in 0.001435 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail008.asset using Guid(a5ae5c11b3f6f35459e896cd6844dc3a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 02 cells 19278-22356 sleepers' does not match filename 'Rail008'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'ac99a6f60627adf23386bec6302328b6') in 0.001679 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail028.asset using Guid(b5dc97a90c55f47459983cada6b0a19a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 09 cells 24954-25258 rails' does not match filename 'Rail028'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '434e934818dbbf7511b74d600c962b99') in 0.001375 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail035.asset using Guid(d52622c9755fcf8499eae894dcc2ab05) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 11 cells 25258-33473 sleepers' does not match filename 'Rail035'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '1b01cb0c33c6e2f86547917d57a527b9') in 0.002048 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail013.asset using Guid(f5224bca61357b74f867086c58bc8973) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 04 cells 19356-22356 rails' does not match filename 'Rail013'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '8adbf63da699f7c364db1118815cb7be') in 0.002454 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail046.asset using Guid(06b1516998003d54eb1d555b0a146893) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 15 cells 33473-41076 rails' does not match filename 'Rail046'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '48a281927f177278362d52a2550fc27c') in 0.002379 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail061.asset using Guid(268c46a1cdcca7d4796b0074dd26dcaa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 20 cells 41076-53556 rails' does not match filename 'Rail061'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '599f786988f73c9f79cef7154565aa0e') in 0.002817 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail045.asset using Guid(b6fd36721a2d5c94fb214c6b9c860b42) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 15 cells 33473-41076 bed' does not match filename 'Rail045'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '4af35deeb8f8949e407badd1e1431d30') in 0.002004 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail034.asset using Guid(479d71fbd85977e419073ec1021d69e5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 11 cells 25258-33473 rails' does not match filename 'Rail034'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '88d2bdf3cc3e59bc606cdb5ab5e2d67c') in 0.002140 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail051.asset using Guid(771bd1de7d9109a4b835ee619e94e0df) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 17 cells 38198-61320 bed' does not match filename 'Rail051'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'f82e365f2a0b668fe847e1ee5c8ca1d1') in 0.002263 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail031.asset using Guid(77ffc9c6fed3db447937f9bf7619fa89) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 10 cells 24955-25258 rails' does not match filename 'Rail031'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '01945b6d35fa321a64837ed9b0f4bcb3') in 0.001372 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail002.asset using Guid(1826ccd664cc46e4f8ebad4e87383728) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 00 cells 12941-22356 sleepers' does not match filename 'Rail002'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '8f80726ff63de83ce0874777cef09030') in 0.001938 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail001.asset using Guid(18aa6205ad3b4964fb88133ae80ea8d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 00 cells 12941-22356 rails' does not match filename 'Rail001'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'b07af5dace98bd599933215a80899d15') in 0.002129 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail047.asset using Guid(586cbc8d364d89d4293b754354938e59) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 15 cells 33473-41076 sleepers' does not match filename 'Rail047'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '3ed286f439d68e225aed5443c7decb69') in 0.001560 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail070.asset using Guid(78100d8397573864dbc3c13144537e2d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 23 cells 61320-61583 rails' does not match filename 'Rail070'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'edf7ae0ca78f2beda9f7f01777cb74e5') in 0.002792 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail017.asset using Guid(88072d2157adca14eb59d38382cab4d1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 05 cells 19356-25823 sleepers' does not match filename 'Rail017'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'e4b92d12d78b7218219afe989f02e94e') in 0.002412 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail049.asset using Guid(8879e295b0879f9408784687835945ce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 16 cells 38198-42136 rails' does not match filename 'Rail049'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'a7bc58a7795631f6e69cd92459b0b900') in 0.001953 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail021.asset using Guid(885c270a8e3e4674a876359636632092) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 07 cells 24349-24955 bed' does not match filename 'Rail021'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'e9ded0305ca5df14d850da473c621131') in 0.001500 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail005.asset using Guid(d85bd6d7fff895e4a97dda34081e36f2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 01 cells 19278-24954 sleepers' does not match filename 'Rail005'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '86b14f987d9a6e09a6834de67edb60b5') in 0.002834 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail036.asset using Guid(19c2d008e2fe5ec4384c13d8df32b520) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 12 cells 28039-29557 bed' does not match filename 'Rail036'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'ebfb999b80a9cdd103ba781f24b3f665') in 0.001827 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail065.asset using Guid(89d57d60a66081541a86a10639c6a96e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 21 cells 41126-41431 sleepers' does not match filename 'Rail065'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'b73a9492666b06b9454a54c72cd7d0a9') in 0.001641 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail053.asset using Guid(9909992eca4eb604ba8c3e1286501901) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 17 cells 38198-61320 sleepers' does not match filename 'Rail053'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'b2c380132831f08e1719f45c8d3cbc7f') in 0.002166 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail056.asset using Guid(c964d667870be6e49960a93e851293d0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 18 cells 38982-41126 sleepers' does not match filename 'Rail056'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '57c4a483306230b22848fe41868016ff') in 0.001578 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail057.asset using Guid(2a982961a3af7204fa8b9807dbd8b15f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 19 cells 41076-51691 bed' does not match filename 'Rail057'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '721a6d6e2c6babd65eb36ce7f9781713') in 0.002178 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail011.asset using Guid(ca52e09dca3dfa34bb8c38ae4396a219) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 03 cells 19278-61203 sleepers' does not match filename 'Rail011'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '68d8f72856462a0aa4a9a8d3cfd8661c') in 0.002689 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail037.asset using Guid(fa34945bf416f5b40a0c4f85b7eeef2c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 12 cells 28039-29557 rails' does not match filename 'Rail037'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'fbf4ba2abdb42981f5d1033d0fa75d30') in 0.001505 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail058.asset using Guid(fa78bc2da0089d94cbe30c8c83fad496) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 19 cells 41076-51691 rails' does not match filename 'Rail058'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'de8dcdaef89a3048509aace8d54d10d2') in 0.002459 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail052.asset using Guid(fb3dfcf7cd106fd45bb18416137a2e92) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 17 cells 38198-61320 rails' does not match filename 'Rail052'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '7273c139944fe20f3f5d2386a16f9cc8') in 0.003220 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail064.asset using Guid(0c6bd7e2894fc2c4ebac72cc07ab749f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 21 cells 41126-41431 rails' does not match filename 'Rail064'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'b5cc86ed72f14b2f3a6c5292bc618856') in 0.001607 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail059.asset using Guid(9c839e9dfea363445ae1d526cb31e28f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 19 cells 41076-51691 sleepers' does not match filename 'Rail059'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '1cadc90bf3f949324ba40eca3734552d') in 0.001817 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail055.asset using Guid(9cb938cb60f17e646bded5c250aa10eb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 18 cells 38982-41126 rails' does not match filename 'Rail055'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'bef8a90f07355195f5b7f7be58696ed1') in 0.002470 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail072.asset using Guid(9cea69d9671a20748a08a80d4d31d20e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Original bridge and tunnel markers' does not match filename 'Rail072'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '55df1a0c9d417f9f79b3bc5120c256d3') in 0.002472 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail010.asset using Guid(9c5e96b392e20fe458213128350229b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 03 cells 19278-61203 rails' does not match filename 'Rail010'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'f587f6eebdd71d547dd3f25a5990c6b8') in 0.004981 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail066.asset using Guid(dc4bda60b245f5d419c4fc7b676c9acb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 22 cells 61320-61936 bed' does not match filename 'Rail066'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'cdaa3f9d2a6578e736dc0a73e3b9a979') in 0.001600 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail030.asset using Guid(fcf81c19a929cd545b0116bd8720bd9c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 10 cells 24955-25258 bed' does not match filename 'Rail030'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '4bc3cd7af18901d077ef5c241321660d') in 0.001384 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail003.asset using Guid(fc8e601a4424e304498d6ac6f95f9ba0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 01 cells 19278-24954 bed' does not match filename 'Rail003'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '1a950c84cb1e173dd0c9bd175f920e24') in 0.003714 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail060.asset using Guid(4d3d1bb3096b62246a5eec6485030bf1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 20 cells 41076-53556 bed' does not match filename 'Rail060'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'e28d0e049b0fb5e9a8f27e0a3bef8730') in 0.002285 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail022.asset using Guid(ad378540e5007fd49b73ecb967969551) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 07 cells 24349-24955 rails' does not match filename 'Rail022'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '8751bd72a31137e7e6938b9d68c1ee22') in 0.001459 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail068.asset using Guid(cda3122dad3c1d14aa648f346f729298) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 22 cells 61320-61936 sleepers' does not match filename 'Rail068'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '9eab15d69c4434cf2649d3ab9d51aa77') in 0.001528 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail019.asset using Guid(1edfee2c30a21484c8c471ff062cb57f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 06 cells 19356-38198 rails' does not match filename 'Rail019'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '26a87e6855ff3a7a8aaa492105645776') in 0.002739 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail042.asset using Guid(5ec551786b7f0d245830db9846d108b9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 14 cells 29557-41126 bed' does not match filename 'Rail042'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'bc1d4931b8f654b9162be014deddf5e1') in 0.001771 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail007.asset using Guid(5efbde00ee992ab43990ba28ba61f8fd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 02 cells 19278-22356 rails' does not match filename 'Rail007'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '4c3cde657b2e3cc25ed93a86c833f9c0') in 0.002309 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail062.asset using Guid(de06274d7033e18438765a5fb332a40e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 20 cells 41076-53556 sleepers' does not match filename 'Rail062'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '05a4ec956ec52366e15b12f0a7b5dfa8') in 0.002573 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail029.asset using Guid(fe0677c4f1e98c14580702392cfea2be) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 09 cells 24954-25258 sleepers' does not match filename 'Rail029'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'e9f739335dcdaffc3ffe193bb81332e2') in 0.001389 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail069.asset using Guid(6fad4d7054e94d64f922321fd702feb8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 23 cells 61320-61583 bed' does not match filename 'Rail069'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'd7774f2fa8735e206658d42396c791b8') in 0.001854 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail026.asset using Guid(8f1f5c1b57e3cdf48b142086cea2b5c6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 08 cells 24954-24955 sleepers' does not match filename 'Rail026'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'ec46ed6fd2c66c70f80566c6e2cfb584') in 0.001491 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail039.asset using Guid(af4269c7c1d94564b9907324af3b156d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 13 cells 29557-33473 bed' does not match filename 'Rail039'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '3533be57acb6e9d2eebc760351f85301') in 0.001811 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail043.asset using Guid(af6ab3884f542fc47828f6d1b150b135) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 14 cells 29557-41126 rails' does not match filename 'Rail043'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: 'b154cc9c8e370861dbb196e8f039e090') in 0.002177 seconds
+Start importing Assets/Art/Railway/RiverbendStyle/Meshes/Rail000.asset using Guid(ef42b9ef306921e41b0e939ad4755365) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name 'Route 00 cells 12941-22356 bed' does not match filename 'Rail000'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:214)
+
+[Assets/Editor/RiverbendRailNetworkTools.cs line 214]
+
+ -> (artifact id: '41dce00841beb1b11768d262d22cbf69') in 0.001676 seconds
+Refreshing native plugins compatible for Editor in 3.90 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a6732aafa6114774ea14440f83e85c09): Total: 0.223 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Scenes/SandboxMap.unity using Guid(a009655b666563841a017001ce52dd5d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f478a7307c35fc63779e02faee348586') in 0.001263 seconds
+Refreshing native plugins compatible for Editor in 3.57 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=687619ff7102c094a9cef6cd4bd2e959): Total: 0.207 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+RIVERBEND_NETWORK_REPLACED {"backup":"E:\\Desktop\\my-project\\snowrail\\美术\\河湾暖站-v01\\Sandbox备份/SandboxMap-beforeRailStyle-20261107-214451.unity","sourceRailHash":"AE540E22C8857C8E7BE1FE4230093FE5E49E2269A46EA45F3D79D8001246DE4C","uniqueEdges":1026,"coveredEdges":1026,"chains":24,"sleepers":4366,"meshes":73,"triangles":279354,"bridgeCells":9,"tunnelCells":15,"junctionCell":22356,"clearanceMeshes":64,"clearanceRemovedTriangles":75804,"clearanceRetainedTriangles":1460088,"gauge":0.6800000071525574,"sleeperSpacing":0.44999998807907107}
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.ArtTools.RiverbendRailNetworkTools:Replace () (at Assets/Editor/RiverbendRailNetworkTools.cs:216)
+
+(Filename: Assets/Editor/RiverbendRailNetworkTools.cs Line: 216)
+
+Batchmode quit successfully invoked - shutting down!
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-PC-2022.3.62-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-PC-2022.3.62 channel disconnected successfully.
+Cleanup mono
+[Performance] WinEditorMain                                                                                                  :        1 samples, Peak.  1.65 s (1.0x), Avg.  1.65 s, Total. 1.654 s (4.9%)
+[Performance] WinEditorMain.ConfigureCrashHandler                                                                            :        1 samples, Peak.  22.4 us (1.0x), Avg.  22.4 us, Total. 22.40 us (0.0%)
+[Performance] WinEditorMain.CurlRequestInitialize                                                                            :        1 samples, Peak.  5.98 ms (1.0x), Avg.  5.98 ms, Total. 5.981 ms (0.0%)
+[Performance] WinEditorMain.SetupLogFile                                                                                     :        1 samples, Peak.   346 us (1.0x), Avg.   346 us, Total. 346.4 us (0.0%)
+[Performance] WinEditorMain.RunNativeTestsIfRequiredAndExit                                                                  :        1 samples, Peak.   100 ns (1.0x), Avg.   100 ns, Total. 100.0 ns (0.0%)
+[Performance] WinEditorMain.Licensing                                                                                        :        1 samples, Peak.  1.43 s (1.0x), Avg.  1.43 s, Total. 1.435 s (4.3%)
+[Performance] WinEditorMain.InitializeCrashHandler                                                                           :        1 samples, Peak.  13.2 ms (1.0x), Avg.  13.2 ms, Total. 13.20 ms (0.0%)
+[Performance] WinEditorMain.CreateApplication                                                                                :        1 samples, Peak.  18.4 ms (1.0x), Avg.  18.4 ms, Total. 18.45 ms (0.1%)
+[Performance] Application.InitializeProject                                                                                  :        1 samples, Peak.  10.5 s (1.0x), Avg.  10.5 s, Total. 10.52 s (31.4%)
+[Performance] Application.PackageManager.StartServer                                                                         :        1 samples, Peak.  3.78 ms (1.0x), Avg.  3.78 ms, Total. 3.778 ms (0.0%)
+[Performance] Application.AcquireProjectLock                                                                                 :        1 samples, Peak.  4.48 ms (1.0x), Avg.  4.48 ms, Total. 4.483 ms (0.0%)
+[Performance] Application.InitializeEngineNoGraphics                                                                         :        1 samples, Peak.  48.4 ms (1.0x), Avg.  48.4 ms, Total. 48.37 ms (0.1%)
+[Performance] Application.PackageManager.Initialize                                                                          :        1 samples, Peak.   360 ms (1.0x), Avg.   360 ms, Total. 360.1 ms (1.1%)
+[Performance] Connecting to Package Manager                                                                                  :       37 samples, Peak.  74.0 us (19.2x), Avg.  3.86 us, Total. 142.9 us (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                          :        1 samples, Peak.   227 ms (1.0x), Avg.   227 ms, Total. 227.0 ms (0.7%)
+[Performance] Application.GI.Initialize                                                                                      :        1 samples, Peak.  4.44 ms (1.0x), Avg.  4.44 ms, Total. 4.442 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                  :        1 samples, Peak.  1.55 ms (1.0x), Avg.  1.55 ms, Total. 1.551 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                 :        1 samples, Peak.   428 ms (1.0x), Avg.   428 ms, Total. 427.8 ms (1.3%)
+[Performance] RestoreManagedReferences                                                                                       :        2 samples, Peak.  82.3 ms (2.0x), Avg.  41.2 ms, Total. 82.32 ms (0.2%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                       :        2 samples, Peak.   332 us (1.0x), Avg.   328 us, Total. 656.1 us (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                   :        2 samples, Peak.   106 us (1.1x), Avg.  94.2 us, Total. 188.4 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                    :        2 samples, Peak.  15.5 us (1.6x), Avg.  9.60 us, Total. 19.20 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                   :        2 samples, Peak.  2.07 ms (1.1x), Avg.  1.85 ms, Total. 3.690 ms (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                 :        2 samples, Peak.  99.8 us (1.1x), Avg.  87.4 us, Total. 174.7 us (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                               :        2 samples, Peak.  8.80 us (1.4x), Avg.  6.45 us, Total. 12.90 us (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                  :        2 samples, Peak.   698 us (1.2x), Avg.   606 us, Total. 1.211 ms (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                             :        2 samples, Peak.  20.5 ms (1.1x), Avg.  19.5 ms, Total. 39.06 ms (0.1%)
+[Performance] InitializeOnLoad PoolManager                                                                                   :        2 samples, Peak.   484 us (1.1x), Avg.   441 us, Total. 882.8 us (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                 :        2 samples, Peak.  1.80 ms (1.0x), Avg.  1.76 ms, Total. 3.524 ms (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                 :        2 samples, Peak.   110 us (1.5x), Avg.  73.0 us, Total. 146.1 us (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                 :        2 samples, Peak.  8.20 us (1.1x), Avg.  7.20 us, Total. 14.40 us (0.0%)
+[Performance] InitializeOnLoad EditMode                                                                                      :        2 samples, Peak.   303 us (1.0x), Avg.   290 us, Total. 580.4 us (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                  :        2 samples, Peak.  38.2 us (1.0x), Avg.  36.9 us, Total. 73.80 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                               :        2 samples, Peak.   378 us (1.6x), Avg.   237 us, Total. 473.3 us (0.0%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                           :        2 samples, Peak.  42.8 us (1.1x), Avg.  40.1 us, Total. 80.30 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                            :        2 samples, Peak.  98.0 us (1.2x), Avg.  79.9 us, Total. 159.8 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                         :        2 samples, Peak.  94.9 us (1.1x), Avg.  85.6 us, Total. 171.2 us (0.0%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                             :        2 samples, Peak.  60.9 us (1.9x), Avg.  32.5 us, Total. 64.90 us (0.0%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                              :        2 samples, Peak.  4.73 ms (1.9x), Avg.  2.50 ms, Total. 4.991 ms (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                     :        2 samples, Peak.  77.2 us (1.1x), Avg.  72.8 us, Total. 145.6 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                 :        2 samples, Peak.   132 us (1.2x), Avg.   109 us, Total. 217.3 us (0.0%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                          :        2 samples, Peak.  36.1 us (1.2x), Avg.  29.1 us, Total. 58.10 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                 :        2 samples, Peak.   602 us (1.3x), Avg.   453 us, Total. 905.1 us (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                  :        2 samples, Peak.  1.81 ms (1.1x), Avg.  1.64 ms, Total. 3.284 ms (0.0%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                            :        2 samples, Peak.   457 us (1.0x), Avg.   451 us, Total. 903.0 us (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                    :        2 samples, Peak.   395 us (1.2x), Avg.   335 us, Total. 669.5 us (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                    :        2 samples, Peak.  60.0 us (1.1x), Avg.  54.9 us, Total. 109.9 us (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                      :        2 samples, Peak.   144 us (1.3x), Avg.   114 us, Total. 228.1 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                     :        2 samples, Peak.   584 us (1.4x), Avg.   430 us, Total. 859.4 us (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                           :        2 samples, Peak.  44.9 ms (1.1x), Avg.  40.7 ms, Total. 81.37 ms (0.2%)
+[Performance] InitializeOnLoad PurchasingService                                                                             :        2 samples, Peak.  5.88 ms (1.1x), Avg.  5.44 ms, Total. 10.88 ms (0.0%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                              :        2 samples, Peak.   103 us (1.1x), Avg.  90.9 us, Total. 181.8 us (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                   :        2 samples, Peak.  2.04 ms (1.7x), Avg.  1.19 ms, Total. 2.383 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsService                                                                              :        2 samples, Peak.   146 us (1.0x), Avg.   143 us, Total. 285.6 us (0.0%)
+[Performance] InitializeOnLoad BuildService                                                                                  :        2 samples, Peak.   109 us (1.0x), Avg.   108 us, Total. 216.0 us (0.0%)
+[Performance] InitializeOnLoad AdsService                                                                                    :        2 samples, Peak.   325 us (1.0x), Avg.   315 us, Total. 629.7 us (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                    :        2 samples, Peak.   106 us (1.0x), Avg.   103 us, Total. 205.1 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                  :        2 samples, Peak.  98.6 us (1.1x), Avg.  93.6 us, Total. 187.2 us (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                            :        2 samples, Peak.   300 ns (1.2x), Avg.   250 ns, Total. 500.0 ns (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                  :        2 samples, Peak.   120 us (1.2x), Avg.  99.0 us, Total. 198.0 us (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                :        2 samples, Peak.  13.4 ms (1.0x), Avg.  13.2 ms, Total. 26.35 ms (0.1%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                 :        2 samples, Peak.   879 us (1.2x), Avg.   758 us, Total. 1.516 ms (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                     :        2 samples, Peak.  13.9 us (1.0x), Avg.  13.2 us, Total. 26.50 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                           :        2 samples, Peak.  19.4 us (1.7x), Avg.  11.1 us, Total. 22.30 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                  :        2 samples, Peak.   589 us (1.7x), Avg.   341 us, Total. 681.1 us (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                        :        2 samples, Peak.   196 us (1.2x), Avg.   165 us, Total. 330.3 us (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                               :        2 samples, Peak.  1.61 ms (1.4x), Avg.  1.18 ms, Total. 2.364 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                     :        2 samples, Peak.   877 us (1.0x), Avg.   873 us, Total. 1.745 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                         :        2 samples, Peak.  9.46 ms (1.9x), Avg.  5.04 ms, Total. 10.08 ms (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                             :        2 samples, Peak.   136 us (1.4x), Avg.  95.7 us, Total. 191.5 us (0.0%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                       :        2 samples, Peak.   195 us (1.1x), Avg.   178 us, Total. 356.9 us (0.0%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                         :        2 samples, Peak.  2.21 ms (1.2x), Avg.  1.81 ms, Total. 3.616 ms (0.0%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                     :        2 samples, Peak.   396 us (1.1x), Avg.   353 us, Total. 706.2 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                              :        2 samples, Peak.  18.0 ms (2.0x), Avg.  9.06 ms, Total. 18.13 ms (0.1%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                      :        2 samples, Peak.   186 us (1.3x), Avg.   142 us, Total. 284.6 us (0.0%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                             :        2 samples, Peak.  3.60 ms (1.7x), Avg.  2.14 ms, Total. 4.278 ms (0.0%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                           :        2 samples, Peak.  5.47 ms (2.0x), Avg.  2.77 ms, Total. 5.542 ms (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload   :        2 samples, Peak.  2.66 ms (1.8x), Avg.  1.44 ms, Total. 2.888 ms (0.0%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                    :        2 samples, Peak.   263 us (1.2x), Avg.   227 us, Total. 454.3 us (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                    :        1 samples, Peak.  14.8 ms (1.0x), Avg.  14.8 ms, Total. 14.83 ms (0.0%)
+[Performance] Application.InitialRefresh                                                                                     :        1 samples, Peak.  5.87 s (1.0x), Avg.  5.87 s, Total. 5.874 s (17.5%)
+[Performance] ShaderImporter.SourceAssetModified                                                                             :       67 samples, Peak.  1.30 us (1.6x), Avg.   791 ns, Total. 53.00 us (0.0%)
+[Performance] ShaderIncludeImporter.SourceAssetModified                                                                      :       67 samples, Peak.  1.20 us (1.8x), Avg.   664 ns, Total. 44.50 us (0.0%)
+[Performance] Compiling Scripts                                                                                              :        1 samples, Peak.  1.66 s (1.0x), Avg.  1.66 s, Total. 1.661 s (5.0%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload :        1 samples, Peak.   385 us (1.0x), Avg.   385 us, Total. 385.2 us (0.0%)
+[Performance] PresetManagerPostProcessor.OnPreprocessAsset                                                                   :      140 samples, Peak.   775 us (51.9x), Avg.  14.9 us, Total. 2.092 ms (0.0%)
+[Performance] CancelSplashScreenOnAssetChange.OnPreprocessAsset                                                              :      140 samples, Peak.   132 us (50.6x), Avg.  2.61 us, Total. 365.5 us (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPreprocessAsset                                                                :      140 samples, Peak.   173 us (48.1x), Avg.  3.59 us, Total. 502.9 us (0.0%)
+[Performance] InitializeOnLoad BurstLoader                                                                                   :        1 samples, Peak.  1.45 s (1.0x), Avg.  1.45 s, Total. 1.448 s (4.3%)
+[Performance] InitializeOnLoad ShadowCasterGroup2DManager                                                                    :        1 samples, Peak.  85.9 us (1.0x), Avg.  85.9 us, Total. 85.90 us (0.0%)
+[Performance] InitializeOnLoad ReadmeEditor                                                                                  :        1 samples, Peak.   152 us (1.0x), Avg.   152 us, Total. 151.7 us (0.0%)
+[Performance] InitializeOnLoad VSUsageUtility                                                                                :        1 samples, Peak.  27.9 ms (1.0x), Avg.  27.9 ms, Total. 27.90 ms (0.1%)
+[Performance] InitializeOnLoad ProbeGIBaking                                                                                 :        1 samples, Peak.  3.78 ms (1.0x), Avg.  3.78 ms, Total. 3.776 ms (0.0%)
+[Performance] InitializeOnLoad FilterWindow                                                                                  :        1 samples, Peak.   152 us (1.0x), Avg.   152 us, Total. 151.8 us (0.0%)
+[Performance] InitializeOnLoad RealtimeProbeSubdivisionDebug                                                                 :        1 samples, Peak.   225 us (1.0x), Avg.   225 us, Total. 225.3 us (0.0%)
+[Performance] InitializeOnLoad NodeClassCache                                                                                :        1 samples, Peak.  34.5 us (1.0x), Avg.  34.5 us, Total. 34.50 us (0.0%)
+[Performance] InitializeOnLoad ShaderGraphMaterialsUpdater                                                                   :        2 samples, Peak.   652 us (1.8x), Avg.   359 us, Total. 717.4 us (0.0%)
+[Performance] InitializeOnLoad BackgroundWatcher                                                                             :        1 samples, Peak.   165 us (1.0x), Avg.   165 us, Total. 165.3 us (0.0%)
+[Performance] InitializeOnLoad UnityTestProtocolStarter                                                                      :        1 samples, Peak.   243 us (1.0x), Avg.   243 us, Total. 243.0 us (0.0%)
+[Performance] InitializeOnLoad TestStarter                                                                                   :        1 samples, Peak.  1.73 ms (1.0x), Avg.  1.73 ms, Total. 1.735 ms (0.0%)
+[Performance] InitializeOnLoad RerunCallbackInitializer                                                                      :        1 samples, Peak.  6.83 ms (1.0x), Avg.  6.83 ms, Total. 6.830 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor                                                                            :        1 samples, Peak.  19.5 ms (1.0x), Avg.  19.5 ms, Total. 19.52 ms (0.1%)
+[Performance] InitializeOnLoad TestRunnerApiListener                                                                         :        1 samples, Peak.  1.33 ms (1.0x), Avg.  1.33 ms, Total. 1.325 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioIntegration                                                                       :        1 samples, Peak.  12.4 ms (1.0x), Avg.  12.4 ms, Total. 12.36 ms (0.0%)
+[Performance] InitializeOnLoad PrefabLayoutRebuilder                                                                         :        1 samples, Peak.   365 us (1.0x), Avg.   365 us, Total. 365.3 us (0.0%)
+[Performance] InitializeOnLoad RiderScriptEditor                                                                             :        1 samples, Peak.  45.7 ms (1.0x), Avg.  45.7 ms, Total. 45.74 ms (0.1%)
+[Performance] InitializeOnLoad CallbackInitializer                                                                           :        1 samples, Peak.  9.03 ms (1.0x), Avg.  9.03 ms, Total. 9.031 ms (0.0%)
+[Performance] InitializeOnLoad PackageEntryPoint                                                                             :        1 samples, Peak.  56.8 ms (1.0x), Avg.  56.8 ms, Total. 56.82 ms (0.2%)
+[Performance] InitializeOnLoad UnityInternalsInjector                                                                        :        1 samples, Peak.   799 us (1.0x), Avg.   799 us, Total. 798.8 us (0.0%)
+[Performance] InitializeOnLoad UVCSToolbarBoostrap                                                                           :        1 samples, Peak.  35.6 ms (1.0x), Avg.  35.6 ms, Total. 35.55 ms (0.1%)
+[Performance] InitializeOnLoad VSCodeScriptEditor                                                                            :        1 samples, Peak.  2.78 ms (1.0x), Avg.  2.78 ms, Total. 2.782 ms (0.0%)
+[Performance] InitializeOnLoad Renderer2DAnalytics                                                                           :        1 samples, Peak.  70.9 us (1.0x), Avg.  70.9 us, Total. 70.90 us (0.0%)
+[Performance] InitializeOnLoad EditorToolManager                                                                             :        1 samples, Peak.  1.54 ms (1.0x), Avg.  1.54 ms, Total. 1.538 ms (0.0%)
+[Performance] InitializeOnLoad MaterialReimporter.RegisterUpgraderReimport                                                   :        2 samples, Peak.   148 us (1.6x), Avg.  92.4 us, Total. 184.7 us (0.0%)
+[Performance] InitializeOnLoad TestJobDataHolder.ResumeRunningJobs                                                           :        1 samples, Peak.   925 us (1.0x), Avg.   925 us, Total. 925.3 us (0.0%)
+[Performance] InitializeOnLoad AnalyticsReporter.RegisterCallbacks                                                           :        1 samples, Peak.   262 us (1.0x), Avg.   262 us, Total. 261.8 us (0.0%)
+[Performance] InitializeOnLoad DebugManagerWindowLifetimeAnalytic.SubscribeToDebugManagerOpenCloseWindows                    :        1 samples, Peak.   462 us (1.0x), Avg.   462 us, Total. 462.1 us (0.0%)
+[Performance] InitializeOnLoad CoreRenderPipelinePreferences.InitPreferenceProviders                                         :        1 samples, Peak.  46.9 ms (1.0x), Avg.  46.9 ms, Total. 46.85 ms (0.1%)
+[Performance] InitializeOnLoad VolumeGizmoDrawer.InitVolumeGizmoCallbacks                                                    :        1 samples, Peak.  6.08 ms (1.0x), Avg.  6.08 ms, Total. 6.081 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor.LegacyVisualStudioCodePackageDisabler                                      :        1 samples, Peak.  5.14 ms (1.0x), Avg.  5.14 ms, Total. 5.140 ms (0.0%)
+[Performance] InitializeOnLoad RiverbendMapPilotTools.RunRequestedPilot                                                      :        1 samples, Peak.   473 us (1.0x), Avg.   473 us, Total. 473.1 us (0.0%)
+[Performance] InitializeOnLoad RiverbendSandboxTools.Pending                                                                 :        1 samples, Peak.   151 us (1.0x), Avg.   151 us, Total. 150.9 us (0.0%)
+[Performance] DidReloadScriptsTestRunnerWindow.CompilationCallback                                                           :        1 samples, Peak.   690 us (1.0x), Avg.   690 us, Total. 689.8 us (0.0%)
+[Performance] DidReloadScriptsTestListCache.ScriptReloaded                                                                   :        1 samples, Peak.  1.23 ms (1.0x), Avg.  1.23 ms, Total. 1.233 ms (0.0%)
+[Performance] DidReloadScriptsLookDev.OnEditorReload                                                                         :        1 samples, Peak.   177 us (1.0x), Avg.   177 us, Total. 177.1 us (0.0%)
+[Performance] DidReloadScriptsDebugWindow.OnEditorReload                                                                     :        1 samples, Peak.  7.28 ms (1.0x), Avg.  7.28 ms, Total. 7.284 ms (0.0%)
+[Performance] DidReloadScriptsVolumeComponentEditor.OnEditorReload                                                           :        1 samples, Peak.  16.3 ms (1.0x), Avg.  16.3 ms, Total. 16.33 ms (0.0%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                          :        1 samples, Peak.   221 us (1.0x), Avg.   221 us, Total. 220.7 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                     :       71 samples, Peak.   225 ms (71.0x), Avg.  3.17 ms, Total. 224.7 ms (0.7%)
+[Performance] VersionControl.Task.Wait                                                                                       :        1 samples, Peak.  6.80 us (1.0x), Avg.  6.80 us, Total. 6.800 us (0.0%)
+[Performance] TMPro_TexturePostProcessor.OnPostprocessAllAssets                                                              :      134 samples, Peak.   461 us (17.8x), Avg.  25.8 us, Total. 3.461 ms (0.0%)
+[Performance] UVCSAssetPostprocessor.OnPostprocessAllAssets                                                                  :      134 samples, Peak.   483 us (45.8x), Avg.  10.5 us, Total. 1.411 ms (0.0%)
+[Performance] BuilderAssetPostprocessor.OnPostprocessAllAssets                                                               :      134 samples, Peak.  3.45 ms (43.6x), Avg.  79.3 us, Total. 10.62 ms (0.0%)
+[Performance] ArtifactBrowserPostProcessor.OnPostprocessAllAssets                                                            :      134 samples, Peak.   516 us (49.7x), Avg.  10.4 us, Total. 1.393 ms (0.0%)
+[Performance] AssetEvents.OnPostprocessAllAssets                                                                             :      268 samples, Peak.   179 us (48.1x), Avg.  3.73 us, Total. 999.2 us (0.0%)
+[Performance] AudioMixerPostprocessor.OnPostprocessAllAssets                                                                 :      134 samples, Peak.   225 us (42.3x), Avg.  5.31 us, Total. 710.9 us (0.0%)
+[Performance] StyleCatalogPostProcessor.OnPostprocessAllAssets                                                               :      134 samples, Peak.  14.6 ms (64.4x), Avg.   227 us, Total. 30.45 ms (0.1%)
+[Performance] BuildCatalog                                                                                                   :        1 samples, Peak.  13.8 ms (1.0x), Avg.  13.8 ms, Total. 13.80 ms (0.0%)
+[Performance] ModelImporterPostProcessor.OnPostprocessAllAssets                                                              :      134 samples, Peak.   883 us (35.0x), Avg.  25.2 us, Total. 3.379 ms (0.0%)
+[Performance] MaterialPostprocessor.OnPostprocessAllAssets                                                                   :      268 samples, Peak.   567 us (32.8x), Avg.  17.3 us, Total. 4.632 ms (0.0%)
+[Performance] UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets                                      :      134 samples, Peak.  1.38 ms (57.6x), Avg.  23.9 us, Total. 3.203 ms (0.0%)
+[Performance] RetainedModeAssetPostprocessor.OnPostprocessAllAssets                                                          :      134 samples, Peak.  2.50 ms (52.6x), Avg.  47.4 us, Total. 6.355 ms (0.0%)
+[Performance] AssetChangedListener.OnPostprocessAllAssets                                                                    :      134 samples, Peak.  1.04 ms (33.9x), Avg.  30.5 us, Total. 4.093 ms (0.0%)
+[Performance] PostProcessor.OnPostprocessAllAssets                                                                           :      134 samples, Peak.   333 us (20.9x), Avg.  15.9 us, Total. 2.135 ms (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPostprocessAllAssets                                                           :      134 samples, Peak.  1.65 ms (20.9x), Avg.  79.0 us, Total. 10.58 ms (0.0%)
+[Performance] SpeedTreePostProcessor.OnPostprocessAllAssets                                                                  :      134 samples, Peak.   193 us (19.0x), Avg.  10.1 us, Total. 1.360 ms (0.0%)
+[Performance] TextAssetPostProcessor.OnPostprocessAllAssets                                                                  :      134 samples, Peak.   313 us (28.6x), Avg.  10.9 us, Total. 1.465 ms (0.0%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                  :       67 samples, Peak.  12.9 ms (12.7x), Avg.  1.01 ms, Total. 67.76 ms (0.2%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                    :        1 samples, Peak.  11.4 ms (1.0x), Avg.  11.4 ms, Total. 11.37 ms (0.0%)
+[Performance] Application.SyncCurrentColorSpace                                                                              :        1 samples, Peak.   149 ms (1.0x), Avg.   149 ms, Total. 149.3 ms (0.4%)
+[Performance] Application.OnUsbDevicesChanged                                                                                :        1 samples, Peak.  4.63 ms (1.0x), Avg.  4.63 ms, Total. 4.630 ms (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                           :        1 samples, Peak.   300 ns (1.0x), Avg.   300 ns, Total. 300.0 ns (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                         :        1 samples, Peak.  4.14 ms (1.0x), Avg.  4.14 ms, Total. 4.141 ms (0.0%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                        :        1 samples, Peak.   370 ms (1.0x), Avg.   370 ms, Total. 369.5 ms (1.1%)
+[Performance] Application.ExecuteStartups                                                                                    :        1 samples, Peak.  56.4 ms (1.0x), Avg.  56.4 ms, Total. 56.43 ms (0.2%)
+[Performance] Menu.RegisterMenuInterface                                                                                     :       26 samples, Peak.  2.40 us (9.6x), Avg.   250 ns, Total. 6.500 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                         :        1 samples, Peak.  55.1 ms (1.0x), Avg.  55.1 ms, Total. 55.10 ms (0.2%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                        :       81 samples, Peak.  1.86 ms (47.2x), Avg.  39.4 us, Total. 3.194 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                          :        1 samples, Peak.   553 ms (1.0x), Avg.   553 ms, Total. 553.1 ms (1.6%)
+[Performance] Application.InitializeMenu                                                                                     :        1 samples, Peak.  81.1 ms (1.0x), Avg.  81.1 ms, Total. 81.06 ms (0.2%)
+[Performance] Menu.RebuildAll                                                                                                :        1 samples, Peak.  81.0 ms (1.0x), Avg.  81.0 ms, Total. 81.05 ms (0.2%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                             :        1 samples, Peak.  79.0 ms (1.0x), Avg.  79.0 ms, Total. 79.04 ms (0.2%)
+[Performance] Menu.FilterMenuItem                                                                                            :      807 samples, Peak.  55.8 ms (804.0x), Avg.  69.4 us, Total. 55.98 ms (0.2%)
+[Performance] UpdateAllMenus                                                                                                 :        1 samples, Peak.   521 us (1.0x), Avg.   521 us, Total. 520.6 us (0.0%)
+[Performance] Menu.RebuildOSMainMenu                                                                                         :        2 samples, Peak.  2.87 ms (1.4x), Avg.  2.12 ms, Total. 4.235 ms (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing           :        1 samples, Peak.   206 us (1.0x), Avg.   206 us, Total. 206.4 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                        :        1 samples, Peak.  1.10 us (1.0x), Avg.  1.10 us, Total. 1.100 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated           :        1 samples, Peak.   234 us (1.0x), Avg.   234 us, Total. 234.2 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated     :        1 samples, Peak.   169 us (1.0x), Avg.   169 us, Total. 169.2 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated       :        1 samples, Peak.  53.0 us (1.0x), Avg.  53.0 us, Total. 53.00 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                       :        1 samples, Peak.  9.46 ms (1.0x), Avg.  9.46 ms, Total. 9.457 ms (0.0%)
+[Performance] ProcessService.OnProjectLoaded                                                                                 :        1 samples, Peak.  43.3 us (1.0x), Avg.  43.3 us, Total. 43.30 us (0.0%)
+[Performance] EditorSceneManager.sceneOpening: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneOpening           :        1 samples, Peak.   120 us (1.0x), Avg.   120 us, Total. 120.0 us (0.0%)
+[Performance] EditorSceneManager.sceneOpened: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneOpened                   :        1 samples, Peak.   169 us (1.0x), Avg.   169 us, Total. 169.0 us (0.0%)
+[Performance] EditorSceneManager.sceneOpened: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneOpened             :        1 samples, Peak.  1.15 ms (1.0x), Avg.  1.15 ms, Total. 1.148 ms (0.0%)
+[Performance] EditorSceneManager.sceneOpened: UnityEditor.SceneManagement.StageNavigationManager.OnSceneOpened               :        1 samples, Peak.  68.0 us (1.0x), Avg.  68.0 us, Total. 68.00 us (0.0%)
+[Performance] AssetDatabase.Refresh                                                                                          :        1 samples, Peak.  30.3 ms (1.0x), Avg.  30.3 ms, Total. 30.29 ms (0.1%)
+[Performance] SceneDataContainer.TransformHierarchyChangedSetParentCallback                                                  :      294 samples, Peak.  10.5 us (10.0x), Avg.  1.05 us, Total. 309.2 us (0.0%)
+[Performance] SceneVisibilityState.IsFlagSetInParents                                                                        :      801 samples, Peak.  9.30 us (26.0x), Avg.   357 ns, Total. 286.2 us (0.0%)
+[Performance] MaterialModificationProcessor.OnWillCreateAsset                                                                :      258 samples, Peak.   436 us (27.2x), Avg.  16.1 us, Total. 4.143 ms (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillCreateAsset                                                            :      129 samples, Peak.   338 us (32.8x), Avg.  10.3 us, Total. 1.332 ms (0.0%)
+[Performance] EditorApplication.projectChanged: UnityEditor.Audio.MixerEffectDefinitionReloader.OnProjectChanged             :       64 samples, Peak.   718 us (2.4x), Avg.   299 us, Total. 19.16 ms (0.1%)
+[Performance] StateMacroSavedEvent.OnWillSaveAssets                                                                          :        3 samples, Peak.   378 us (2.8x), Avg.   135 us, Total. 405.0 us (0.0%)
+[Performance] UnityCloudProjectLinkMonitor.OnWillSaveAssets                                                                  :        3 samples, Peak.   325 us (3.0x), Avg.   109 us, Total. 327.7 us (0.0%)
+[Performance] UVCSAssetModificationProcessor.OnWillSaveAssets                                                                :        3 samples, Peak.   263 us (3.0x), Avg.  88.2 us, Total. 264.5 us (0.0%)
+[Performance] FlowMacroSavedEvent.OnWillSaveAssets                                                                           :        3 samples, Peak.   279 us (3.0x), Avg.  94.5 us, Total. 283.6 us (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                             :        3 samples, Peak.   162 us (2.9x), Avg.  55.3 us, Total. 166.0 us (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                  :        3 samples, Peak.   488 us (3.0x), Avg.   163 us, Total. 490.0 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaving                   :        1 samples, Peak.   194 us (1.0x), Avg.   194 us, Total. 193.7 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaving             :        1 samples, Peak.  78.9 us (1.0x), Avg.  78.9 us, Total. 78.90 us (0.0%)
+[Performance] AssetDatabase.ImportAsset                                                                                      :        1 samples, Peak.   207 ms (1.0x), Avg.   207 ms, Total. 206.7 ms (0.6%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaved                     :        1 samples, Peak.  32.4 ms (1.0x), Avg.  32.4 ms, Total. 32.35 ms (0.1%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaved               :        1 samples, Peak.  89.2 us (1.0x), Avg.  89.2 us, Total. 89.20 us (0.0%)
+[Performance] EditorApplication.quitting: Unity.Burst.Editor.BurstLoader.OnEditorApplicationQuitting                         :        1 samples, Peak.  26.7 us (1.0x), Avg.  26.7 us, Total. 26.70 us (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                         :        1 samples, Peak.  6.26 ms (1.0x), Avg.  6.26 ms, Total. 6.264 ms (0.0%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                      :        1 samples, Peak.  29.6 us (1.0x), Avg.  29.6 us, Total. 29.60 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                   :        1 samples, Peak.   217 us (1.0x), Avg.   217 us, Total. 216.7 us (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                :        1 samples, Peak.  3.99 ms (1.0x), Avg.  3.99 ms, Total. 3.992 ms (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                     :        1 samples, Peak.  6.10 us (1.0x), Avg.  6.10 us, Total. 6.100 us (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                        :        1 samples, Peak.  9.55 ms (1.0x), Avg.  9.55 ms, Total. 9.550 ms (0.0%)
+[Performance] Application.Shutdown.DestroyWorld                                                                              :        1 samples, Peak.  48.7 ms (1.0x), Avg.  48.7 ms, Total. 48.69 ms (0.1%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                          :        1 samples, Peak.   146 ms (1.0x), Avg.   146 ms, Total. 146.3 ms (0.4%)
+[Performance] Application.Shutdown.Progress                                                                                  :        1 samples, Peak.  7.20 us (1.0x), Avg.  7.20 us, Total. 7.200 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                         :        1 samples, Peak.   875 us (1.0x), Avg.   875 us, Total. 875.2 us (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                          :        1 samples, Peak.   250 us (1.0x), Avg.   250 us, Total. 250.0 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                :        1 samples, Peak.  9.50 us (1.0x), Avg.  9.50 us, Total. 9.500 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                            :        1 samples, Peak.  1.20 us (1.0x), Avg.  1.20 us, Total. 1.200 us (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                         :        1 samples, Peak.  11.9 us (1.0x), Avg.  11.9 us, Total. 11.90 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                             :        1 samples, Peak.   500 ns (1.0x), Avg.   500 ns, Total. 500.0 ns (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                       :        1 samples, Peak.   764 us (1.0x), Avg.   764 us, Total. 764.2 us (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                           :        1 samples, Peak.   178 us (1.0x), Avg.   178 us, Total. 177.9 us (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                             :        1 samples, Peak.   300 ns (1.0x), Avg.   300 ns, Total. 300.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                             :        1 samples, Peak.   122 ms (1.0x), Avg.   122 ms, Total. 122.0 ms (0.4%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                      :        1 samples, Peak.  8.52 ms (1.0x), Avg.  8.52 ms, Total. 8.522 ms (0.0%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                  :        1 samples, Peak.  22.8 ms (1.0x), Avg.  22.8 ms, Total. 22.76 ms (0.1%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                          :        1 samples, Peak.   132 us (1.0x), Avg.   132 us, Total. 132.2 us (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                  :        1 samples, Peak.  3.30 ms (1.0x), Avg.  3.30 ms, Total. 3.295 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                   :        1 samples, Peak.   325 us (1.0x), Avg.   325 us, Total. 325.3 us (0.0%)
+[Performance] Application.Shutdown.CleanupProgressBar                                                                        :        1 samples, Peak.   600 ns (1.0x), Avg.   600 ns, Total. 600.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                               :        1 samples, Peak.  87.1 ms (1.0x), Avg.  87.1 ms, Total. 87.05 ms (0.3%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                      :        1 samples, Peak.  7.00 us (1.0x), Avg.  7.00 us, Total. 7.000 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                  :        1 samples, Peak.   500 ns (1.0x), Avg.   500 ns, Total. 500.0 ns (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                   :        1 samples, Peak. 0.0 (-nan(ind)x), Avg. 0.0, Total. 0.0 (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                  :        1 samples, Peak.   269 us (1.0x), Avg.   269 us, Total. 269.5 us (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                  :        1 samples, Peak.  42.6 us (1.0x), Avg.  42.6 us, Total. 42.60 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                        :        1 samples, Peak. 0.0 (-nan(ind)x), Avg. 0.0, Total. 0.0 (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                   :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                            :        1 samples, Peak.   139 us (1.0x), Avg.   139 us, Total. 139.4 us (0.0%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

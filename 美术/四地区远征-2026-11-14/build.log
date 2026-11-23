@@ -1,0 +1,2092 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC" at "2026-11-14T07:30:31.1067296Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 2784, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Error: HandshakeResponse reported an error:
+	ResponseCode: 505
+	ResponseStatus: Unsupported protocol version '1.16.2'.
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-PC"
+[Licensing::IpcConnector] LicenseClient-PC channel disconnected successfully.
+[Licensing::IpcConnector] Channel LicenseClient-PC-2022.3.62 doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 22800)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62" at "2026-11-14T07:30:33.1766475Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 22800, path: "E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              578352b2c87f41928cc8ea00e6513958
+  Correlation Id:          2f1118b1af7baa40f4cdec48b6de2884
+  External correlation Id: 7379063665174020783
+  Machine Id:              GtQLuzUD1sqQwAjWSwK5y5dRbPw=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-PC-2022.3.62" (connect: 1.94s, validation: 0.08s, handshake: 0.01s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62-notifications" at "2026-11-14T07:30:33.2621076Z"
+[Licensing::Module] Connected to LicensingClient (PId: 22800, launch time: 0.01, total connection time: 2.02s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/china_unity/release' branch; Version is '2022.3.62f3c1 (1623fc0bbb97) revision 1451004'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.22631) 64bit CoreCountrySpecific' Language: 'zh' Physical Memory: 24367 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-VJJH-7RK7-KDCQ-RKB9-XXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+E:\自己制作的游戏\2022.3.62f3c1\Editor\Unity.exe
+-batchmode
+-projectPath
+E:/Desktop/my-project/snowrail/Project/snowrail
+-executeMethod
+Snowrail.ArtTools.Regions.RegionAtlasScene.Build
+-quit
+-logFile
+E:/Desktop/my-project/snowrail/美术/四地区远征-2026-11-14/build.log
+Successfully changed project path to: E:/Desktop/my-project/snowrail/Project/snowrail
+E:/Desktop/my-project/snowrail/Project/snowrail
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [4388]  Target information:
+
+Player connection [4388]  * "[IP] 26.194.175.48 [Port] 55504 [Flags] 2 [Guid] 3161590054 [EditorId] 3161590054 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4388]  * "[IP] 192.168.86.1 [Port] 55504 [Flags] 2 [Guid] 3161590054 [EditorId] 3161590054 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4388]  * "[IP] 192.168.220.1 [Port] 55504 [Flags] 2 [Guid] 3161590054 [EditorId] 3161590054 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4388]  * "[IP] 10.11.105.224 [Port] 55504 [Flags] 2 [Guid] 3161590054 [EditorId] 3161590054 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4388] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [4388] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-5196" after 0.5 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 52 packages:
+  Packages from [https://packages.unity.cn]:
+    com.unity.collab-proxy@2.12.4 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.ide.rider@3.0.36 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.visualstudio@2.0.22 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.vscode@1.2.5 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.test-framework@1.3.3 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.test-framework@1.3.3)
+    com.unity.textmeshpro@3.0.7 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.nuget.newtonsoft-json@3.2.1 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.nuget.newtonsoft-json@3.2.1)
+    com.unity.editorcoroutines@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.editorcoroutines@1.0.0)
+    com.unity.ext.nunit@2.0.3 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.ext.nunit@2.0.3)
+    com.unity.mathematics@1.2.6 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.searcher@4.9.2 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.searcher@4.9.2)
+  Built-in packages:
+    com.unity.render-pipelines.universal@14.0.12 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+  Git packages:
+    com.gamelovers.mcp-unity@https://github.com/CoderGamester/mcp-unity.git#382a43a30f4dab4c7f02d770b4ec7d084813bbe4 (location: E:\Desktop\my-project\snowrail\Project\snowrail\Library\PackageCache\com.gamelovers.mcp-unity@382a43a30f)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.63 seconds
+Refreshing native plugins compatible for Editor in 25.10 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+[Subsystems] Discovering subsystems at path E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Desktop/my-project/snowrail/Project/snowrail/Assets
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.16.1664
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Managed'
+Mono path[1] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56196
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.013490 seconds.
+- Loaded All Assemblies, in  1.216 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.987 seconds
+Domain Reload Profiling: 2202ms
+	BeginReloadAssembly (330ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (2ms)
+	RebuildCommonClasses (129ms)
+	RebuildNativeTypeToScriptingClass (37ms)
+	initialDomainReloadingComplete (178ms)
+	LoadAllAssembliesAndSetupDomain (540ms)
+		LoadAssemblies (331ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (532ms)
+			TypeCache.Refresh (527ms)
+				TypeCache.ScanAssembly (475ms)
+			ScanForSourceGeneratedMonoScriptInfo (1ms)
+			ResolveRequiredComponents (2ms)
+	FinalizeReload (987ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (838ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (29ms)
+			SetLoadedEditorAssemblies (34ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (11ms)
+			ProcessInitializeOnLoadAttributes (617ms)
+			ProcessInitializeOnLoadMethodAttributes (147ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+Asset Packages/com.gamelovers.mcp-unity/Editor/Tests/McpUnityServerBatchModeTests.cs has no meta file, but it's in an immutable folder. The asset will be ignored.
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/snowrail/Project/snowrail
+DisplayProgressbar: Compiling Scripts
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\Tools\netcorerun\netcorerun.exe "E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: E:/Desktop/my-project/snowrail/Project/snowrail
+ExitCode: 4 Duration: 0s597ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[473/597    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (0.53 seconds), 1 items updated, 472 evaluated
+ExitCode: 0 Duration: 1s94ms
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/snowrail/Project/snowrail
+ExitCode: 0 Duration: 9s102ms
+Finished compiling graph: 600 nodes, 8498 flattened edges (6720 ToBuild, 94 ToUse), maximum node priority 581
+[329/597    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[330/597    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[471/597    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[589/597    3s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Diagnostics\DemoJourneyRecorder.cs(13,85): warning CS0108: 'DemoJourneyRecorder.camera' hides inherited member 'Component.camera'. Use the new keyword if hiding was intended.
+[590/597    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 120 defines and 246 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[591/597    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[592/597    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[593/597    4s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[594/597    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 118 defines and 268 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[595/597    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[596/597    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (9.06 seconds), 11 items updated, 597 evaluated
+Assets\Diagnostics\DemoJourneyRecorder.cs(13,85): warning CS0108: 'DemoJourneyRecorder.camera' hides inherited member 'Component.camera'. Use the new keyword if hiding was intended.
+AssetDatabase: script compilation time: 11.587120s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  1.062 seconds
+Refreshing native plugins compatible for Editor in 11.89 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Scripts/Map/Regions/RegionAtlasVisuals.cs using Guid(72f439d4ba248914698d67bbc84bbab3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '52a89a7e214171253043df93c3d639ef') in 0.015059 seconds
+Start importing Assets/Scripts/Map/Regions/RegionAtlasField.cs using Guid(e3c65ddc65ed1da4796b02dd4d8af1c4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0dc784782168d1f825fb68ead941dbee') in 0.005595 seconds
+Start importing Assets/Scripts/Map/Regions/RegionAtlasJourney.cs using Guid(0428a0bb7d7b42142b6c0c52bb0da09f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '970157013235ce42ec472c706eaabc94') in 0.004919 seconds
+Start importing Assets/Scripts/Map/Regions/AtlasGeneratedMeshOwner.cs using Guid(e43e89676f73912429bec44d9eac4a0c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '582f8c1ea536c784b6387e972f3401a2') in 0.005053 seconds
+Start importing Assets/Scripts/Map/Regions/RegionAtlasView.cs using Guid(45057e59912855342bd652a5eaf1b896) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1c51e0730e4a579927e4a69b4f319709') in 0.004755 seconds
+Start importing Assets/Scripts/Map/Regions/RegionAtlasWorld.cs using Guid(48e1da28ea150664d917b503a703f9b5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b81eec1f768f6af2cde9c55f37f19059') in 0.005006 seconds
+Start importing Assets/Scripts/Map/Regions/AtlasMesh.cs using Guid(6985629525b8e7445a2aa5d2d43472bc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'da09af14cd732571eb9774022d4a6d32') in 0.004862 seconds
+Start importing Assets/Editor/Regions/RegionAtlasScene.cs using Guid(cb94e4bb08729604091af2e977938abd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '386a4ae8f12169d97bc30f9be8f88598') in 0.004383 seconds
+Start importing Assets/Scripts/Map/Regions/RegionAtlasProfile.cs using Guid(edf49a71f8305f144ae5a35ecf1dc821) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '07b23934386a5fba39c1548429f40eea') in 0.004521 seconds
+Start importing Assets/Scripts/Map/Regions/RegionAtlasPlan.cs using Guid(3fde8bb2a16f5094aa88a6412edafbe9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd750a709ce184c858ebfb3c3a8e1595e') in 0.004218 seconds
+Refreshing native plugins compatible for Editor in 9.83 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  6.677 seconds
+Domain Reload Profiling: 7739ms
+	BeginReloadAssembly (220ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (6ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (29ms)
+	RebuildCommonClasses (45ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (37ms)
+	LoadAllAssembliesAndSetupDomain (747ms)
+		LoadAssemblies (521ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (364ms)
+			TypeCache.Refresh (297ms)
+				TypeCache.ScanAssembly (270ms)
+			ScanForSourceGeneratedMonoScriptInfo (42ms)
+			ResolveRequiredComponents (22ms)
+	FinalizeReload (6678ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (6306ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (9ms)
+			SetLoadedEditorAssemblies (7ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (67ms)
+			ProcessInitializeOnLoadAttributes (5981ms)
+			ProcessInitializeOnLoadMethodAttributes (237ms)
+			AfterProcessingInitializeOnLoad (5ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (30ms)
+Refreshing native plugins compatible for Editor in 14.64 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bc745c027d6c9704ab9372d7eb2778af): Total: 24.560 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=1058 (actual=10, local cache=1048, cache server=0)
+		Asset DB Process Time: managed=5 ms, native=4316 ms
+		Asset DB Callback time: managed=719 ms, native=20 ms
+		Scripting: domain reloads=1, domain reload time=7847 ms, compile time=11590 ms, other=59 ms
+		Project Asset Count: scripts=7602, non-scripts=16428
+		Asset File Changes: new=10, changed=10, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.758ms
+	ApplyChangesToAssetFolders: 0.079ms
+	Scan: 407.924ms
+	OnSourceAssetsModified: 3.390ms
+	GetAllGuidsForCategorization: 3.884ms
+	CategorizeAssets: 801.537ms
+	ImportOutOfDateAssets: 6889.218ms (-4857.796ms without children)
+		ImportManagerImport: 96.228ms (18.047ms without children)
+			ImportInProcess: 78.024ms
+			UpdateCategorizedAssets: 0.157ms
+		CompileScripts: 11590.388ms
+		ReloadNativeAssets: 0.054ms
+		UnloadImportedAssets: 40.954ms
+		ReloadImportedAssets: 0.003ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 10.957ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 8.428ms
+	PostProcessAllAssets: 719.283ms
+	Hotreload: 17.736ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 1.681ms
+	PersistCurrentRevisions: 3.690ms
+	UnloadStreamsEnd: 0.144ms
+	GenerateScriptTypeHashes: 6.519ms
+	Untracked: 15710.858ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.19 seconds
+Scanning for USB devices : 7.216ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-snowrail
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 95 unused Assets / (0.8 MB). Loaded Objects now: 6739.
+Memory consumption went from 290.8 MB to 290.0 MB.
+Total: 12.187000 ms (FindLiveObjects: 0.691800 ms CreateObjectMapping: 0.394400 ms MarkObjects: 10.478000 ms  DeleteObjects: 0.620000 ms)
+
+Start importing Assets/Art/RegionAtlasV02 using Guid(da9cde7f2e0a116498ad78c87144f541) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '00ed4685267339799ab8b184c077aa2e') in 0.004108 seconds
+Refreshing native plugins compatible for Editor in 8.97 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6f62b8ee6930ee546bc0541df66f5f7a): Total: 0.177 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Landscape.asset using Guid(bb556b3c2f7d4f142ab934a910785fe8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '42bbec14f2d4e4fc06a8872a7d3feb0d') in 0.004279 seconds
+Refreshing native plugins compatible for Editor in 9.62 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2e8ab0a60130b7b4fa104f6a877f4db4): Total: 0.099 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/City.asset using Guid(6a6ae75553276f84faae86b9e8539398) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '95d0a8c645f019e97e62e31704ae64cd') in 0.003927 seconds
+Refreshing native plugins compatible for Editor in 8.60 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=67f33d6957052404a86e54b277259dd4): Total: 0.096 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Town.asset using Guid(a9c72301f2e152340bb5a3c9a75d3c34) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '76b50bb92859743dbc6ceb3bfa0dd719') in 0.004278 seconds
+Refreshing native plugins compatible for Editor in 8.98 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e1b9ff582760af34fad5b3d80513c2cd): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Village.asset using Guid(1758e7fd0e8a6de43b2c4f521b10552b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '84f2fed032e427a788a8bb6b109e1c4f') in 0.003669 seconds
+Refreshing native plugins compatible for Editor in 8.83 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d223ebfd9ce54094c8921b72cd0c803c): Total: 0.096 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Dwelling.asset using Guid(3f548865205075c41a20e1b74eefec60) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '47df2fe69fac3eecbf9ef83c6d309ef2') in 0.005139 seconds
+Refreshing native plugins compatible for Editor in 8.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=293cda71d29c75444912ff6751a9e827): Total: 0.101 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Fog.mat using Guid(05feac4a94757f54eacfb7f658b74c85) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '38d6955636bde48f3cd5a5faceee48c1') in 0.003995 seconds
+Refreshing native plugins compatible for Editor in 10.80 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ba7ccd988a4cbfa42869f391bdf0ba4c): Total: 0.111 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Atlas.asset using Guid(cf008a2084c9f4048af992cefc1727b3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8ea36344adda6096da669cfd6db071d5') in 0.003793 seconds
+Refreshing native plugins compatible for Editor in 11.16 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2ffb3b4c0c495f542b0f8c09bc0eb3ad): Total: 0.101 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/RegionAtlasV02/Fog.mat using Guid(05feac4a94757f54eacfb7f658b74c85) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ad5b60f903868e3b10705917f9501a5a') in 0.003761 seconds
+Start importing Assets/Art/RegionAtlasV02/Landscape.asset using Guid(bb556b3c2f7d4f142ab934a910785fe8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '743365b95ad79379cecfa17b9c52e958') in 0.003545 seconds
+Refreshing native plugins compatible for Editor in 10.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8bbf05227cd0bcc4c9349264c72a7882): Total: 0.123 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02 using Guid(20a3c724448e6ac42bf7fdaaeba719fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f0daddb34cb6275d2811cb80ccda0de4') in 0.004324 seconds
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3 using Guid(9fb0553ed8bda2545a95165d6c147ac3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6766e158c98e71cb990e2af927a7f952') in 0.005347 seconds
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes using Guid(5b7c26fa19553234eb96ef0e4232c7f9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0b9822f506dd25fe9ad077b36209abbe') in 0.004076 seconds
+Refreshing native plugins compatible for Editor in 10.57 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c0b0729a95bcc164bbac9c0a38247263): Total: 0.147 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Atlas.json using Guid(c8fb617971cf378469d7a801bcad691f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c50586a2a4cfe75179ad85f9146bcc17') in 0.006961 seconds
+Refreshing native plugins compatible for Editor in 9.84 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=99ac6790da7e01545be211bc2850c13b): Total: 0.105 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 38 unused Assets / (20.7 KB). Loaded Objects now: 8891.
+Memory consumption went from 289.5 MB to 289.5 MB.
+Total: 10.306900 ms (FindLiveObjects: 0.708300 ms CreateObjectMapping: 0.652100 ms MarkObjects: 8.806200 ms  DeleteObjects: 0.138100 ms)
+
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/r0-0.json using Guid(b0d2998ef50c4a445bd86fc235d64e2f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3c8d0b1c29cfc1b2ff129a580806c49e') in 0.010519 seconds
+Refreshing native plugins compatible for Editor in 9.32 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f14f59c1503791544960c57de256a4c4): Total: 0.181 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-0.asset using Guid(dd386744cb561ff4a877e4ae5ee13b2c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '690aa0cd2f15c7abb3cb3fac4935ead9') in 0.029205 seconds
+Refreshing native plugins compatible for Editor in 25.46 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3e7cf17d9cd86cb439ec87db354b33f0): Total: 0.242 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-1.asset using Guid(5b59321db5923584ca1d7aa37744f5de) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '552082be9ac00cfae1ad53e358cde522') in 0.015358 seconds
+Refreshing native plugins compatible for Editor in 26.53 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=49eb54f620374ee41bbb10d0021dee62): Total: 0.207 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-2.asset using Guid(db83e0b15eb1aab4c8d266a505bbc9d7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd392f227deb3cbcfade8405804e305ee') in 0.026132 seconds
+Refreshing native plugins compatible for Editor in 24.16 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4c5b958f283e1c543b739a1c5cf54638): Total: 0.201 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-3.asset using Guid(f3c6abe6b0ccf5749b93a951a0738a36) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c9896edabc4313065b669e9bcb9c68bd') in 0.009302 seconds
+Refreshing native plugins compatible for Editor in 13.63 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6b8bff46c7683a145aa235f14f03e231): Total: 0.151 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-4.asset using Guid(6b9bf3472aa478b45aef1ea40562925c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e87da87d30de25c3c46e89cd2a8af49b') in 0.013864 seconds
+Refreshing native plugins compatible for Editor in 9.87 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=54758cc8ff7462b4883d88b5a1b33e6e): Total: 0.140 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-5.asset using Guid(c4481c3036f86b642b6c29217721a049) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7d1c4ef9acb0dc19fd087c12924f080d') in 0.008068 seconds
+Refreshing native plugins compatible for Editor in 11.28 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a804fa10cb73e2947ba681a6bf8c537d): Total: 0.105 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-6.asset using Guid(2447101ce7f2d334e98637f8e04b75c6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5a2f0406c3b948c57d381fa480d516db') in 0.012889 seconds
+Refreshing native plugins compatible for Editor in 9.64 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=be0ef0659ab7bd841beabe5747f628b2): Total: 0.117 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-7.asset using Guid(96bf20fa68a02a541beaab91b7b5eded) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4adf3180b747c429261e974751df2f07') in 0.007206 seconds
+Refreshing native plugins compatible for Editor in 11.80 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5169405bbd65d4449bfbb5b3cdf36b5f): Total: 0.121 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-8.asset using Guid(96c35b88c56286d4c84aab7ed4982360) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f88d7fd9bbdf3e3566f023a2051eafc8') in 0.012492 seconds
+Refreshing native plugins compatible for Editor in 10.54 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=61f1d9e0fb8fdfd479717cecfba25854): Total: 0.133 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-9.asset using Guid(601bfaf143d6f09479418cfb8b58130a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e5c37a19a2cb46935a73d8499f6ee5ec') in 0.006688 seconds
+Refreshing native plugins compatible for Editor in 12.80 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0852050150f2a2943acb401489c92d1f): Total: 0.119 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-10.asset using Guid(c81d21463d1cd904284b47adad7399d8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fcff142ffcaf2eb87be5dacd437bb092') in 0.012218 seconds
+Refreshing native plugins compatible for Editor in 14.30 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=31df2acee5efecf4d9a4eeefc9bdc6fb): Total: 0.133 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-11.asset using Guid(725d52e09346c30429fb9799b4816f38) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a29dfb567e94c95b57be007cf50d7504') in 0.008223 seconds
+Refreshing native plugins compatible for Editor in 15.45 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8807d37ed01eab6408b3c171eb62a379): Total: 0.130 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-12.asset using Guid(1294327a0b737c140a0d005b4aa25d6e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a19afea734e6cf3936d1e58b18c6d0b3') in 0.017620 seconds
+Refreshing native plugins compatible for Editor in 15.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=820317ea9c25dce4e8929e9be7a4cf34): Total: 0.163 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-13.asset using Guid(ab8d9712b9e42e945a75fab1d0b5361b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7117bf06e564baf45de661b60e4ab103') in 0.007896 seconds
+Refreshing native plugins compatible for Editor in 14.13 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1b2728c0d30a04742af4b41ec91f62b9): Total: 0.131 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-14.asset using Guid(c7834f5ec9d14f44daab75317456be48) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '438322f458a19c84f37e31b222296012') in 0.007120 seconds
+Refreshing native plugins compatible for Editor in 17.13 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1f6855aea8669244aa6398b9b2870c5e): Total: 0.137 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-15.asset using Guid(8b63d1066e9c77244bc94298610a62be) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8f51ef419aaf198bd7d29ca6101e7a10') in 0.009254 seconds
+Refreshing native plugins compatible for Editor in 16.94 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e1661cf9d39bb0d45b54d8774e9be700): Total: 0.153 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-16.asset using Guid(cd9d0fb586133db469d27c8a1edb7bdd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9acf5fe7b483dcc3223a00024cd64690') in 0.008415 seconds
+Refreshing native plugins compatible for Editor in 12.90 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f68599591453d7f41be137f8611354fa): Total: 0.134 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-17.asset using Guid(698d767a0ce87af4da8d0c07e2f21536) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b2cd8e8fa828cfb98e9bceaff014f5d0') in 0.004472 seconds
+Refreshing native plugins compatible for Editor in 11.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a467f4d7a51a4504c8ca0bf1967a2e0b): Total: 0.115 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-18.asset using Guid(b28ae96f85a87244cbc03271b116de35) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '186446cabf7ce9fcaf285c675d2071a2') in 0.824953 seconds
+Refreshing native plugins compatible for Editor in 10.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=934f0a7b0a7919a47bfff1ba14d9ff60): Total: 1.070 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1053 ms
+		Asset DB Callback time: managed=3 ms, native=13 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16456
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.146ms
+	Scan: 125.924ms
+	OnSourceAssetsModified: 0.126ms
+	GetAllGuidsForCategorization: 1.714ms
+	CategorizeAssets: 40.190ms
+	ImportOutOfDateAssets: 857.990ms (3.348ms without children)
+		ImportManagerImport: 842.291ms (4.766ms without children)
+			ImportInProcess: 837.470ms
+			UpdateCategorizedAssets: 0.055ms
+		ReloadNativeAssets: 0.146ms
+		UnloadImportedAssets: 0.482ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 6.912ms
+		InitializingProgressBar: 0.011ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 4.799ms
+	PostProcessAllAssets: 3.978ms
+	Hotreload: 12.470ms
+	GatherAllCurrentPrimaryArtifactRevisions: 3.078ms
+	UnloadStreamsBegin: 0.368ms
+	PersistCurrentRevisions: 2.211ms
+	UnloadStreamsEnd: 0.223ms
+	Untracked: 21.544ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-19.asset using Guid(f624ec94375b7094c83cc27d180f8454) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'aed4e595ef38a4a27335e64777ad9712') in 0.808183 seconds
+Refreshing native plugins compatible for Editor in 10.25 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3c2f18a54039a0c4bbe470bde17136ec): Total: 1.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1006 ms
+		Asset DB Callback time: managed=3 ms, native=12 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16457
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.126ms
+	Scan: 110.563ms
+	OnSourceAssetsModified: 0.101ms
+	GetAllGuidsForCategorization: 1.175ms
+	CategorizeAssets: 32.201ms
+	ImportOutOfDateAssets: 839.564ms (3.508ms without children)
+		ImportManagerImport: 824.677ms (4.054ms without children)
+			ImportInProcess: 820.557ms
+			UpdateCategorizedAssets: 0.067ms
+		ReloadNativeAssets: 0.133ms
+		UnloadImportedAssets: 0.453ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 6.167ms
+		InitializingProgressBar: 0.012ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 4.612ms
+	PostProcessAllAssets: 4.021ms
+	Hotreload: 11.653ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.939ms
+	UnloadStreamsBegin: 0.238ms
+	PersistCurrentRevisions: 2.174ms
+	UnloadStreamsEnd: 0.246ms
+	Untracked: 18.568ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-20.asset using Guid(b0d52b80b03f79344bc937aca694b08d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '36b204e5d0299d40c721122c475deff6') in 1.408869 seconds
+Refreshing native plugins compatible for Editor in 23.34 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9e1befa996ad4a64fa6fdfd010751473): Total: 1.742 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1708 ms
+		Asset DB Callback time: managed=5 ms, native=28 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16458
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.172ms
+	Scan: 166.923ms
+	OnSourceAssetsModified: 0.144ms
+	GetAllGuidsForCategorization: 1.593ms
+	CategorizeAssets: 47.597ms
+	ImportOutOfDateAssets: 1455.681ms (5.703ms without children)
+		ImportManagerImport: 1429.058ms (6.984ms without children)
+			ImportInProcess: 1421.980ms
+			UpdateCategorizedAssets: 0.093ms
+		ReloadNativeAssets: 0.189ms
+		UnloadImportedAssets: 0.665ms
+		ReloadImportedAssets: 0.001ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 9.274ms
+		InitializingProgressBar: 0.016ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 10.773ms
+	PostProcessAllAssets: 7.922ms
+	Hotreload: 25.798ms
+	GatherAllCurrentPrimaryArtifactRevisions: 2.984ms
+	UnloadStreamsBegin: 0.319ms
+	PersistCurrentRevisions: 4.597ms
+	UnloadStreamsEnd: 0.528ms
+	Untracked: 27.987ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-21.asset using Guid(7dbb9085feaab3745aba26251490c671) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a6ded3f2fbc1f26c5dd1cdab9788a767') in 0.800021 seconds
+Refreshing native plugins compatible for Editor in 8.72 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7b642f84197e02340815d2a6fa345125): Total: 0.996 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=983 ms
+		Asset DB Callback time: managed=2 ms, native=10 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16459
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.117ms
+	Scan: 112.397ms
+	OnSourceAssetsModified: 0.087ms
+	GetAllGuidsForCategorization: 1.155ms
+	CategorizeAssets: 29.744ms
+	ImportOutOfDateAssets: 816.986ms (3.013ms without children)
+		ImportManagerImport: 804.125ms (3.296ms without children)
+			ImportInProcess: 800.782ms
+			UpdateCategorizedAssets: 0.047ms
+		ReloadNativeAssets: 0.126ms
+		UnloadImportedAssets: 0.432ms
+		ReloadImportedAssets: 0.001ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 5.219ms
+		InitializingProgressBar: 0.012ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 4.058ms
+	PostProcessAllAssets: 3.234ms
+	Hotreload: 9.935ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.836ms
+	UnloadStreamsBegin: 0.216ms
+	PersistCurrentRevisions: 2.084ms
+	UnloadStreamsEnd: 0.210ms
+	Untracked: 18.470ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-22.asset using Guid(91c170ee60c77bd40a1c5b358a1ffd46) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e78492475cdd4660d99ac46680bdb2d7') in 1.450820 seconds
+Refreshing native plugins compatible for Editor in 15.06 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9e4f2fb097cecf94b92859ab40c48f26): Total: 1.965 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1943 ms
+		Asset DB Callback time: managed=3 ms, native=17 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16460
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.002ms
+	ApplyChangesToAssetFolders: 0.319ms
+	Scan: 339.374ms
+	OnSourceAssetsModified: 0.161ms
+	GetAllGuidsForCategorization: 4.988ms
+	CategorizeAssets: 64.154ms
+	ImportOutOfDateAssets: 1490.846ms (5.087ms without children)
+		ImportManagerImport: 1468.564ms (4.840ms without children)
+			ImportInProcess: 1463.665ms
+			UpdateCategorizedAssets: 0.059ms
+		ReloadNativeAssets: 0.324ms
+		UnloadImportedAssets: 1.011ms
+		ReloadImportedAssets: 0.001ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 11.033ms
+		InitializingProgressBar: 0.024ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.003ms
+		OnDemandSchedulerStart: 4.800ms
+	PostProcessAllAssets: 3.775ms
+	Hotreload: 16.935ms
+	GatherAllCurrentPrimaryArtifactRevisions: 4.657ms
+	UnloadStreamsBegin: 0.495ms
+	PersistCurrentRevisions: 2.628ms
+	UnloadStreamsEnd: 0.255ms
+	Untracked: 36.228ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-23.asset using Guid(3cf5bcfc60d4913439267eb1540fadb5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cbac19e877545b79291093414931b1e4') in 0.863407 seconds
+Refreshing native plugins compatible for Editor in 9.11 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e49a55b012cc29d41a520060e3f0b3da): Total: 1.096 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1081 ms
+		Asset DB Callback time: managed=3 ms, native=11 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16461
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.123ms
+	Scan: 127.348ms
+	OnSourceAssetsModified: 0.098ms
+	GetAllGuidsForCategorization: 1.186ms
+	CategorizeAssets: 32.290ms
+	ImportOutOfDateAssets: 895.749ms (3.500ms without children)
+		ImportManagerImport: 879.668ms (3.630ms without children)
+			ImportInProcess: 875.982ms
+			UpdateCategorizedAssets: 0.056ms
+		ReloadNativeAssets: 0.146ms
+		UnloadImportedAssets: 0.473ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 7.092ms
+		InitializingProgressBar: 0.015ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 4.853ms
+	PostProcessAllAssets: 3.755ms
+	Hotreload: 10.459ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.900ms
+	UnloadStreamsBegin: 0.234ms
+	PersistCurrentRevisions: 2.877ms
+	UnloadStreamsEnd: 0.214ms
+	Untracked: 19.445ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/0-24.asset using Guid(7479dfa2dec6782459cca2dbd4687aeb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7986b072c0b20282fd81bb52111fc6a8') in 0.834925 seconds
+Refreshing native plugins compatible for Editor in 6.20 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fdc89473525aba44b883ebfdcffb54d5): Total: 1.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1066 ms
+		Asset DB Callback time: managed=1 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16462
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.116ms
+	Scan: 150.909ms
+	OnSourceAssetsModified: 0.097ms
+	GetAllGuidsForCategorization: 1.442ms
+	CategorizeAssets: 30.988ms
+	ImportOutOfDateAssets: 861.903ms (2.797ms without children)
+		ImportManagerImport: 849.955ms (2.920ms without children)
+			ImportInProcess: 847.004ms
+			UpdateCategorizedAssets: 0.031ms
+		ReloadNativeAssets: 0.154ms
+		UnloadImportedAssets: 0.455ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 5.288ms
+		InitializingProgressBar: 0.010ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.243ms
+	PostProcessAllAssets: 2.396ms
+	Hotreload: 7.116ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.894ms
+	UnloadStreamsBegin: 0.231ms
+	PersistCurrentRevisions: 1.635ms
+	UnloadStreamsEnd: 0.166ms
+	Untracked: 17.005ms
+已生成地区 0 / 初始四区
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.ArtTools.Regions.RegionAtlasScene:BuildRetained (Snowrail.Map.Regions.RegionAtlasProfile) (at Assets/Editor/Regions/RegionAtlasScene.cs:58)
+Snowrail.ArtTools.Regions.RegionAtlasScene:Build () (at Assets/Editor/Regions/RegionAtlasScene.cs:33)
+
+(Filename: Assets/Editor/Regions/RegionAtlasScene.cs Line: 58)
+
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/r1-0.json using Guid(cf02815ddee306945892aa7e0e8d03cf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3540d67daea826ec282a529c50c79cf9') in 0.006073 seconds
+Refreshing native plugins compatible for Editor in 5.72 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a3615be8c905bea4eb84de5015591d74): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-0.asset using Guid(2e3969ce2d3e26d449fe5e53da31740d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ceede260368494b1445735bd38026518') in 0.008743 seconds
+Refreshing native plugins compatible for Editor in 7.78 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c79a6ebdff180e2449de74011adb077e): Total: 0.082 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-1.asset using Guid(fadb1ed1ef7bd96499b4493a64bbb203) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f14e27614a9da2fc9e684edd1b9d2085') in 0.007452 seconds
+Refreshing native plugins compatible for Editor in 8.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=27d4ed0a92cb5744785c48624340f7e9): Total: 0.090 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-2.asset using Guid(d5f13369088761142a3737be6d16bc6e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bd94eafc72e3d8ee1473f49ac9da7068') in 0.010084 seconds
+Refreshing native plugins compatible for Editor in 9.57 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=44900335fdfb9114d896f798884ef10e): Total: 0.098 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-3.asset using Guid(47e364c15d70fbb4f933274d584fc9cb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '48135bf111c21f44ec2a7bac28455e31') in 0.007738 seconds
+Refreshing native plugins compatible for Editor in 8.46 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2ad2efa47c72a714cb3aef46fdfaac74): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-4.asset using Guid(53f03bb9394dd7c41bcdf78886f7051a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '847233eb051885336e64bfbb79f2804f') in 0.010491 seconds
+Refreshing native plugins compatible for Editor in 8.14 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b4bd68450d142b4f9141494e894e415): Total: 0.092 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-5.asset using Guid(f9a636f68fb239c40b2e2a1a7b4e0abe) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'affa7800a18eb732b1bd7fec2bca5f70') in 0.005889 seconds
+Refreshing native plugins compatible for Editor in 7.70 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fa04cb31318f6bd40bf7b634068a1776): Total: 0.083 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-6.asset using Guid(8459e7acd32243f4e855fb70827f03b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '10125a61915d178ed28e08c4c861020c') in 0.009514 seconds
+Refreshing native plugins compatible for Editor in 7.57 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b6983d5a0597476409a080549669751f): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-7.asset using Guid(e56806499cb42a84b83722cb0ead71db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'baec8d719dfd7c9e66f47f67e588c4b8') in 0.004770 seconds
+Refreshing native plugins compatible for Editor in 7.09 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=55b323de284ad584d8cc6a402c3ea06e): Total: 0.077 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-8.asset using Guid(a254bf2662530604f8182210887afafe) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4a46ab4a0f6b0202af6fd077599cb536') in 0.006858 seconds
+Refreshing native plugins compatible for Editor in 6.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=89a86d593f57477499368e65372787b5): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-9.asset using Guid(51a093a94dee3ad4fb9bf9bb570ed2c6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8545deeba1a870bd1dbbe3cbbae2cfc5') in 0.003938 seconds
+Refreshing native plugins compatible for Editor in 5.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7b4394fba0e5dc3488f80ffdd0eb6723): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-10.asset using Guid(1f80752873d6add4a82d9049f4920bd3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c7a5bf6a0ec2e66fa5cff8943c54bd69') in 0.003107 seconds
+Refreshing native plugins compatible for Editor in 5.43 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=62f5533e4e014484e8d18c59d9ea91e8): Total: 0.064 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-11.asset using Guid(c52a37f6037bac64eba03a32bf6e68df) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2bc24366aa306208ac9e2597ac5f0a5d') in 0.008433 seconds
+Refreshing native plugins compatible for Editor in 5.96 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=586f355b136c667419169fe1bf9b35f8): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-12.asset using Guid(c8462ee753606a44cb77007625e33311) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '34ad035ba0a77575ba25c91262ca09b5') in 0.003527 seconds
+Refreshing native plugins compatible for Editor in 5.83 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b9d4832cc8187c744816e0064857893a): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-13.asset using Guid(eca6a66334b3df34d88a08c45d23872e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cce5b65d44bb90d05ab3d3301129923b') in 0.003480 seconds
+Refreshing native plugins compatible for Editor in 7.60 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d48ad6b2e5e699b498d872c4a637c91f): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-14.asset using Guid(3abb914e55672b54dbc074c3439bba45) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6bd81edc3cf824fd7ec8dbad1b6c94d6') in 0.009376 seconds
+Refreshing native plugins compatible for Editor in 6.95 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2b88367b175039c4c815e398186cbef3): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-15.asset using Guid(b46e3aae49ef4fb4f91cd6a8ec178af2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '497cffeaad33085f3af34f21037724ac') in 0.004560 seconds
+Refreshing native plugins compatible for Editor in 6.70 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=928bb27cab298f940b5033500cc8fdd1): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-16.asset using Guid(0c3896217e7c0ac48bfe28742e27f7bc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3fbb0bfa6e338f9878bc7e901944f081') in 0.003176 seconds
+Refreshing native plugins compatible for Editor in 6.51 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=82b5c21c2834dbc41a9b1ae893c0fb1d): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-17.asset using Guid(2df273a7203ba5e40bb948c13f1d9572) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '47b053e1918b0d30a79c2be30f086d95') in 0.003286 seconds
+Refreshing native plugins compatible for Editor in 6.25 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f75ff8a96a3ec0043ada73961a7093bf): Total: 0.070 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-18.asset using Guid(c761a22a7711cec4ca67d1d39457a8c8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '61e57e92133a98037274e7661e76324f') in 0.003580 seconds
+Refreshing native plugins compatible for Editor in 5.99 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e4d0a3a97222ade458182eafa5c1b060): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-19.asset using Guid(eeb5546e895849f4ba0e861eb6ad810b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3fc5653a3e940841de78e33cb052c8d0') in 0.002620 seconds
+Refreshing native plugins compatible for Editor in 6.17 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b85cf6f5d7a31164c9c76699727ac4ad): Total: 0.066 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-20.asset using Guid(0d7357f24418d514487750c86f3a9f36) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3e63739a8d3c30f860b113bb4cece00e') in 0.322542 seconds
+Refreshing native plugins compatible for Editor in 7.92 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d55ad12a249e6594b890b6e229d22d6e): Total: 0.461 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=448 ms
+		Asset DB Callback time: managed=2 ms, native=9 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16484
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.095ms
+	Scan: 52.141ms
+	OnSourceAssetsModified: 0.086ms
+	GetAllGuidsForCategorization: 0.951ms
+	CategorizeAssets: 23.232ms
+	ImportOutOfDateAssets: 350.034ms (2.859ms without children)
+		ImportManagerImport: 338.114ms (3.259ms without children)
+			ImportInProcess: 334.810ms
+			UpdateCategorizedAssets: 0.045ms
+		ReloadNativeAssets: 0.123ms
+		UnloadImportedAssets: 0.440ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 4.307ms
+		InitializingProgressBar: 0.010ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 4.179ms
+	PostProcessAllAssets: 3.087ms
+	Hotreload: 9.115ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.636ms
+	UnloadStreamsBegin: 0.215ms
+	PersistCurrentRevisions: 1.869ms
+	UnloadStreamsEnd: 0.187ms
+	Untracked: 17.944ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-21.asset using Guid(647cbb25db7d4ab47b24d535cb86b776) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b3e22528d54b82f6d1bbafbd48986b24') in 0.283607 seconds
+Refreshing native plugins compatible for Editor in 7.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f8ecd954587c1c04580f1876f5de71d9): Total: 0.393 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=381 ms
+		Asset DB Callback time: managed=2 ms, native=9 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16485
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.075ms
+	Scan: 34.798ms
+	OnSourceAssetsModified: 0.061ms
+	GetAllGuidsForCategorization: 0.762ms
+	CategorizeAssets: 18.987ms
+	ImportOutOfDateAssets: 309.783ms (2.489ms without children)
+		ImportManagerImport: 299.199ms (3.008ms without children)
+			ImportInProcess: 296.148ms
+			UpdateCategorizedAssets: 0.043ms
+		ReloadNativeAssets: 0.107ms
+		UnloadImportedAssets: 0.318ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.671ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 3.991ms
+	PostProcessAllAssets: 3.104ms
+	Hotreload: 8.804ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.313ms
+	UnloadStreamsBegin: 0.168ms
+	PersistCurrentRevisions: 1.953ms
+	UnloadStreamsEnd: 0.197ms
+	Untracked: 13.089ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-22.asset using Guid(b72c16c5d0b677642bf66693a2ba99f3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '33e232842e0c1bed0beb565e7c7143bb') in 0.287814 seconds
+Refreshing native plugins compatible for Editor in 6.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae80478fea67f614e85c248eaffde474): Total: 0.402 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=392 ms
+		Asset DB Callback time: managed=2 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16486
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.104ms
+	Scan: 40.036ms
+	OnSourceAssetsModified: 0.063ms
+	GetAllGuidsForCategorization: 0.856ms
+	CategorizeAssets: 19.250ms
+	ImportOutOfDateAssets: 313.137ms (2.234ms without children)
+		ImportManagerImport: 303.125ms (3.064ms without children)
+			ImportInProcess: 300.026ms
+			UpdateCategorizedAssets: 0.035ms
+		ReloadNativeAssets: 0.107ms
+		UnloadImportedAssets: 0.397ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.648ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 3.618ms
+	PostProcessAllAssets: 2.427ms
+	Hotreload: 7.415ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.755ms
+	UnloadStreamsBegin: 0.251ms
+	PersistCurrentRevisions: 2.363ms
+	UnloadStreamsEnd: 0.171ms
+	Untracked: 14.445ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-23.asset using Guid(d316cbf49b07e7f4aa1589272c935001) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '07b2f4b778db25c151675d032f24d780') in 0.371711 seconds
+Refreshing native plugins compatible for Editor in 6.25 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=819d0ad5183686945b1d36049077c752): Total: 0.475 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=465 ms
+		Asset DB Callback time: managed=1 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16487
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.000ms
+	ApplyChangesToAssetFolders: 0.073ms
+	Scan: 46.321ms
+	OnSourceAssetsModified: 0.062ms
+	GetAllGuidsForCategorization: 0.708ms
+	CategorizeAssets: 17.766ms
+	ImportOutOfDateAssets: 384.499ms (2.241ms without children)
+		ImportManagerImport: 375.022ms (2.736ms without children)
+			ImportInProcess: 372.253ms
+			UpdateCategorizedAssets: 0.033ms
+		ReloadNativeAssets: 0.103ms
+		UnloadImportedAssets: 0.279ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.400ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.446ms
+	PostProcessAllAssets: 2.410ms
+	Hotreload: 7.502ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.258ms
+	UnloadStreamsBegin: 0.156ms
+	PersistCurrentRevisions: 1.544ms
+	UnloadStreamsEnd: 0.175ms
+	Untracked: 12.702ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-24.asset using Guid(6e87bd23bf50a764d805f41684c319fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2d067a67413bdaad1fb4823102f07182') in 0.370907 seconds
+Refreshing native plugins compatible for Editor in 5.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b269a87c6295cd847ad65584334bf869): Total: 0.476 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=466 ms
+		Asset DB Callback time: managed=1 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16488
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.000ms
+	ApplyChangesToAssetFolders: 0.071ms
+	Scan: 48.089ms
+	OnSourceAssetsModified: 0.059ms
+	GetAllGuidsForCategorization: 0.749ms
+	CategorizeAssets: 18.699ms
+	ImportOutOfDateAssets: 384.133ms (2.181ms without children)
+		ImportManagerImport: 374.894ms (2.689ms without children)
+			ImportInProcess: 372.175ms
+			UpdateCategorizedAssets: 0.030ms
+		ReloadNativeAssets: 0.111ms
+		UnloadImportedAssets: 0.289ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.621ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.030ms
+	PostProcessAllAssets: 2.168ms
+	Hotreload: 6.399ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.424ms
+	UnloadStreamsBegin: 0.161ms
+	PersistCurrentRevisions: 1.551ms
+	UnloadStreamsEnd: 0.153ms
+	Untracked: 11.940ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-25.asset using Guid(86267cbc168b8ea4b9254d23e3cb5c29) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '7fd90b442d7cec2ff327d7d2451d6ac6') in 0.321877 seconds
+Refreshing native plugins compatible for Editor in 5.53 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3c0d713b8c649bb4d86d38e4ee419f77): Total: 0.441 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=432 ms
+		Asset DB Callback time: managed=1 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16489
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.070ms
+	Scan: 48.757ms
+	OnSourceAssetsModified: 0.070ms
+	GetAllGuidsForCategorization: 0.887ms
+	CategorizeAssets: 20.879ms
+	ImportOutOfDateAssets: 345.903ms (2.349ms without children)
+		ImportManagerImport: 336.477ms (2.532ms without children)
+			ImportInProcess: 333.916ms
+			UpdateCategorizedAssets: 0.029ms
+		ReloadNativeAssets: 0.124ms
+		UnloadImportedAssets: 0.320ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.630ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 2.995ms
+	PostProcessAllAssets: 2.158ms
+	Hotreload: 6.414ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.186ms
+	UnloadStreamsBegin: 0.147ms
+	PersistCurrentRevisions: 1.421ms
+	UnloadStreamsEnd: 0.156ms
+	Untracked: 12.681ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/1-26.asset using Guid(d3861c937fefed34c8b5a3c05794534f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '83e0282feccfdbdbd77bae0df3d9a202') in 0.315396 seconds
+Refreshing native plugins compatible for Editor in 5.99 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6d33e7dde2243c64384f160101d37537): Total: 0.420 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=410 ms
+		Asset DB Callback time: managed=1 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16490
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.074ms
+	Scan: 36.783ms
+	OnSourceAssetsModified: 0.060ms
+	GetAllGuidsForCategorization: 0.739ms
+	CategorizeAssets: 18.242ms
+	ImportOutOfDateAssets: 339.844ms (2.177ms without children)
+		ImportManagerImport: 330.163ms (2.568ms without children)
+			ImportInProcess: 327.558ms
+			UpdateCategorizedAssets: 0.037ms
+		ReloadNativeAssets: 0.114ms
+		UnloadImportedAssets: 0.297ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.465ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.621ms
+	PostProcessAllAssets: 2.436ms
+	Hotreload: 6.982ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.197ms
+	UnloadStreamsBegin: 0.150ms
+	PersistCurrentRevisions: 1.592ms
+	UnloadStreamsEnd: 0.173ms
+	Untracked: 11.961ms
+已生成地区 1 / 初始四区
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.ArtTools.Regions.RegionAtlasScene:BuildRetained (Snowrail.Map.Regions.RegionAtlasProfile) (at Assets/Editor/Regions/RegionAtlasScene.cs:58)
+Snowrail.ArtTools.Regions.RegionAtlasScene:Build () (at Assets/Editor/Regions/RegionAtlasScene.cs:33)
+
+(Filename: Assets/Editor/Regions/RegionAtlasScene.cs Line: 58)
+
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/r0-1.json using Guid(cabc09509082dca4ba3936782657a0a5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'df79619cd2628827d26aff82bc5f54a4') in 0.006824 seconds
+Refreshing native plugins compatible for Editor in 6.40 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5b5b47ce10e41c9409a1861252d53dab): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-0.asset using Guid(eae118250eadd7c44a91247df5cd8dc1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c46fd79199b1031975bad311de59dcc4') in 0.008581 seconds
+Refreshing native plugins compatible for Editor in 6.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=81d54eb6586050e4ea10a899e0a4f18f): Total: 0.082 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-1.asset using Guid(516d281ee60ab0f4eae9a628b85c8ca0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '0b68f4408df01e09d0b0272e0677a358') in 0.004399 seconds
+Refreshing native plugins compatible for Editor in 6.57 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=06cf2e04f015d42409df4989562dfe8d): Total: 0.073 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-2.asset using Guid(a77ac7657f754e945965e3d821b90f11) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3072d5c7e8186b9cc15aeea876478205') in 0.008013 seconds
+Refreshing native plugins compatible for Editor in 6.31 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5175dcef64953864ea16b769845613d3): Total: 0.078 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-3.asset using Guid(8ba07be371d003843ac707e1b0cc8936) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'fbcab453f14d64e0bde7944b66a817d8') in 0.004033 seconds
+Refreshing native plugins compatible for Editor in 6.49 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8d61637fa60e2c84ead9ca39184756b7): Total: 0.073 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-4.asset using Guid(dce4796da1c37284fb7a13e4aad9d4b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ea400cda883ea0ba671708fe297ca65e') in 0.009382 seconds
+Refreshing native plugins compatible for Editor in 6.95 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=09f97087ecd7f6b448668ed05f323fe7): Total: 0.089 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-5.asset using Guid(39157c027b737ed498bcec699fcb8ed1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'eb92c4a9e62209fb65155fb8cf5ac234') in 0.003566 seconds
+Refreshing native plugins compatible for Editor in 6.60 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5cb311857efed2348822004b8a858488): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-6.asset using Guid(2477bcc4f2eb6324b9d797587fd3e4d4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd9c96141a6ec5fda4b3babff77a4c58c') in 0.007455 seconds
+Refreshing native plugins compatible for Editor in 5.71 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9ebd80e2cf6ced04986cbe5a96418e2e): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-7.asset using Guid(8364a60da5255d24a85517020217fa71) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'adce168e56fa9962c802f4d4214bf8d9') in 0.003576 seconds
+Refreshing native plugins compatible for Editor in 5.76 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=83c190bc16b5cc04a8d8445ad05a94ea): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-8.asset using Guid(58d387a8b7274a343894842dda6f57ef) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a7124e7d5ae1ea1acd59a5882ec42b97') in 0.006348 seconds
+Refreshing native plugins compatible for Editor in 6.53 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3675077f42228d941b47fad0686a99d6): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-9.asset using Guid(e69be492aac8ff54c9b0bf8a6346ac6d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '612a19a12763524cbbe66f5c1cdae489') in 0.004941 seconds
+Refreshing native plugins compatible for Editor in 5.91 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=222ec54a39ba07b4d8f7ba665cbeba3f): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-10.asset using Guid(9ed47587d8634164e8c6f3d63b0319c5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '51856870cf1df01dda485de60b5461ea') in 0.004190 seconds
+Refreshing native plugins compatible for Editor in 7.11 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d44a1d2573c5e614baf73785f779da9f): Total: 0.075 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-11.asset using Guid(8055f5818369c044bad9365f5ce9e440) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3b516a46a50d07c670cdd7d25099719d') in 0.006635 seconds
+Refreshing native plugins compatible for Editor in 6.08 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1c6d2a07a3510a44aabb10d0e1bb3613): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-12.asset using Guid(32056fa40dfc4ff4081409577eca4799) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '9f470080bbf0ddddccec96dbc0eccc62') in 0.004732 seconds
+Refreshing native plugins compatible for Editor in 6.65 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3e937c2a8c7d68d45a996acefb47751a): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-13.asset using Guid(0f7086f3e68d5fc4d8fa17c81b842390) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'c913075dfb76cc99df087b37039871d4') in 0.004229 seconds
+Refreshing native plugins compatible for Editor in 6.42 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2dcc5cdece7ef25419a9da49bbc757a5): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-14.asset using Guid(419f309adfbb05d4390d47aa03c41e97) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '63473ce8ea6347ec21ce8c2463efab1b') in 0.007463 seconds
+Refreshing native plugins compatible for Editor in 5.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=da789785745531346a9d4d1b3b54309c): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-15.asset using Guid(96e1350761ab283428e64496fa531925) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '1597725c55559e13593df155416bb54c') in 0.004307 seconds
+Refreshing native plugins compatible for Editor in 5.96 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a833c9c5b451566458292750fff3b7ab): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-16.asset using Guid(deb85055c65100845aa9d1e4459d6b01) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'af78a8862ef69a515a46f563cf72dfcc') in 0.002709 seconds
+Refreshing native plugins compatible for Editor in 5.09 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9f7e539c919c8fc41887c80735303a2c): Total: 0.060 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-17.asset using Guid(f7f8da844987d3042b213adc179b533b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '38a81149d4067bd5f68fd21a7c3fdef0') in 0.003086 seconds
+Refreshing native plugins compatible for Editor in 5.42 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=815bcc31a69a59a4fab64932352b11e7): Total: 0.061 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-18.asset using Guid(9a662196802e93c4e88c044cb99956db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '238570902c75956e8a5da1831ce8c7a5') in 0.003416 seconds
+Refreshing native plugins compatible for Editor in 5.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7a378b507185c72418ad362fdbd72eb2): Total: 0.062 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-19.asset using Guid(b22ff76864de6e4469ba32b42eaf1749) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a046cdcf7a464ebb677ed9a3bcabbf15') in 0.002871 seconds
+Refreshing native plugins compatible for Editor in 6.07 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2e2dfc9257c6afb4fab497121826a562): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-20.asset using Guid(49834aa4c2a73fb4881258995b4b0fe3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3c2f15da3c0fa558c33ebf1f2a81c8cd') in 0.285395 seconds
+Refreshing native plugins compatible for Editor in 5.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d3005de9d05fda64fa7783726104948c): Total: 0.419 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=409 ms
+		Asset DB Callback time: managed=1 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16512
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.141ms
+	Scan: 53.247ms
+	OnSourceAssetsModified: 0.077ms
+	GetAllGuidsForCategorization: 0.909ms
+	CategorizeAssets: 25.686ms
+	ImportOutOfDateAssets: 310.315ms (2.442ms without children)
+		ImportManagerImport: 300.138ms (2.731ms without children)
+			ImportInProcess: 297.373ms
+			UpdateCategorizedAssets: 0.033ms
+		ReloadNativeAssets: 0.164ms
+		UnloadImportedAssets: 0.364ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 4.067ms
+		InitializingProgressBar: 0.010ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.129ms
+	PostProcessAllAssets: 2.262ms
+	Hotreload: 6.694ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.955ms
+	UnloadStreamsBegin: 0.255ms
+	PersistCurrentRevisions: 1.414ms
+	UnloadStreamsEnd: 0.160ms
+	Untracked: 15.670ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-21.asset using Guid(65074c2e37b871446bcbdf2925eadc70) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3404e093b77eede14f85e05b0f0bf91b') in 0.284181 seconds
+Refreshing native plugins compatible for Editor in 5.43 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6c6c67abfc61d1347b9ee8d63251d4e8): Total: 0.399 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=390 ms
+		Asset DB Callback time: managed=1 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16513
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.091ms
+	Scan: 43.221ms
+	OnSourceAssetsModified: 0.068ms
+	GetAllGuidsForCategorization: 0.838ms
+	CategorizeAssets: 21.187ms
+	ImportOutOfDateAssets: 308.190ms (2.225ms without children)
+		ImportManagerImport: 298.873ms (2.625ms without children)
+			ImportInProcess: 296.217ms
+			UpdateCategorizedAssets: 0.031ms
+		ReloadNativeAssets: 0.151ms
+		UnloadImportedAssets: 0.327ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.536ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.069ms
+	PostProcessAllAssets: 2.226ms
+	Hotreload: 6.361ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.379ms
+	UnloadStreamsBegin: 0.201ms
+	PersistCurrentRevisions: 1.546ms
+	UnloadStreamsEnd: 0.158ms
+	Untracked: 13.695ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-22.asset using Guid(a3a102e0633aa4742be339e5ee4dbff1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd4f47da3e6274c83f3cdf78b4795d010') in 0.170130 seconds
+Refreshing native plugins compatible for Editor in 6.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4cb84fecb1059f74686354015169cc51): Total: 0.265 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-23.asset using Guid(1ec9e8bd573a22c4996385eec691cc56) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bc880087cacc52c144209e964feed1f0') in 0.300279 seconds
+Refreshing native plugins compatible for Editor in 5.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1f2c356796f5cae4f9ce209d0ce18733): Total: 0.409 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=400 ms
+		Asset DB Callback time: managed=2 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16515
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.000ms
+	ApplyChangesToAssetFolders: 0.078ms
+	Scan: 39.205ms
+	OnSourceAssetsModified: 0.064ms
+	GetAllGuidsForCategorization: 0.836ms
+	CategorizeAssets: 19.075ms
+	ImportOutOfDateAssets: 325.054ms (2.344ms without children)
+		ImportManagerImport: 315.471ms (2.659ms without children)
+			ImportInProcess: 312.777ms
+			UpdateCategorizedAssets: 0.035ms
+		ReloadNativeAssets: 0.143ms
+		UnloadImportedAssets: 0.316ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.710ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.062ms
+	PostProcessAllAssets: 2.548ms
+	Hotreload: 6.450ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.356ms
+	UnloadStreamsBegin: 0.148ms
+	PersistCurrentRevisions: 1.720ms
+	UnloadStreamsEnd: 0.159ms
+	Untracked: 12.689ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-24.asset using Guid(3ab19a2481f22534a9d4f20f1789b75c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6b62e369bb3fa9d2e4a563736095cafa') in 0.198409 seconds
+Refreshing native plugins compatible for Editor in 5.67 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6ad7a14454f3b834fb0e7fd3fa23365f): Total: 0.288 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-25.asset using Guid(534d0361e5e161f489cb5e303f832641) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2a275e05cf1002e06ac82d4a4148345f') in 0.153686 seconds
+Refreshing native plugins compatible for Editor in 5.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1e46615adf70a6c4da535b2832cc1658): Total: 0.245 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/4-26.asset using Guid(0dd9e8021391eb34f8f506649da3568c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '72106576ff4f0252ea2c67cd39e2f13c') in 0.211468 seconds
+Refreshing native plugins compatible for Editor in 5.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b02df0a8f9c89ba43ae093dadff7aa6c): Total: 0.315 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=306 ms
+		Asset DB Callback time: managed=1 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16518
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.092ms
+	Scan: 32.205ms
+	OnSourceAssetsModified: 0.063ms
+	GetAllGuidsForCategorization: 0.846ms
+	CategorizeAssets: 20.154ms
+	ImportOutOfDateAssets: 236.629ms (2.589ms without children)
+		ImportManagerImport: 226.587ms (2.721ms without children)
+			ImportInProcess: 223.833ms
+			UpdateCategorizedAssets: 0.033ms
+		ReloadNativeAssets: 0.143ms
+		UnloadImportedAssets: 0.295ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 4.032ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.974ms
+	PostProcessAllAssets: 2.087ms
+	Hotreload: 6.660ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.517ms
+	UnloadStreamsBegin: 0.218ms
+	PersistCurrentRevisions: 1.297ms
+	UnloadStreamsEnd: 0.152ms
+	Untracked: 13.509ms
+已生成地区 4 / 初始四区
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.ArtTools.Regions.RegionAtlasScene:BuildRetained (Snowrail.Map.Regions.RegionAtlasProfile) (at Assets/Editor/Regions/RegionAtlasScene.cs:58)
+Snowrail.ArtTools.Regions.RegionAtlasScene:Build () (at Assets/Editor/Regions/RegionAtlasScene.cs:33)
+
+(Filename: Assets/Editor/Regions/RegionAtlasScene.cs Line: 58)
+
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/r1-1.json using Guid(a10ba00fc5da09a4f90e0d67992a5d71) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a3e3c75c4ed0d122b1975101b01709ed') in 0.005594 seconds
+Refreshing native plugins compatible for Editor in 5.40 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6603a6fbe073cde41b379e47db4daf1b): Total: 0.063 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-0.asset using Guid(5969c4f0387a3e44dbfe5059c635b0c8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '31bbfc3a0236e9ec720110bd7e61f4b0') in 0.009438 seconds
+Refreshing native plugins compatible for Editor in 7.82 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=efc3e750da87495479a098460f04a38b): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-1.asset using Guid(d188acc797a335d4697c4395ba18ad26) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '18e62e8841f455002b46022044f9645c') in 0.005398 seconds
+Refreshing native plugins compatible for Editor in 8.09 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=572153acebee43642b0f7e8d44dd3f4c): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-2.asset using Guid(b3e73a52e9a01334f9c81ee06972ef11) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '51f2ab571cbd3c7e3b2eb12f24e2d9a1') in 0.008826 seconds
+Refreshing native plugins compatible for Editor in 6.79 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d668a85a661a1e942be2af7d4023db1a): Total: 0.083 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-3.asset using Guid(c2942c51febc64043bf8dd72d6acfe08) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'dd57010ac30831a8fe48628e771675d9') in 0.004651 seconds
+Refreshing native plugins compatible for Editor in 6.41 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ec30ac4327d156e4797c9cde81a1b2f4): Total: 0.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-4.asset using Guid(e20c5fea47fc1684d91997a0c1efe35e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e6cc3de6b72d9af14fd0e330fa1ee490') in 0.008317 seconds
+Refreshing native plugins compatible for Editor in 6.68 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=40139bc647ffb524bb0cd145b775dbd9): Total: 0.077 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-5.asset using Guid(7339bcd2617991849b74155d12950b70) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3fda5022b1bbc7174c9bbab93971b097') in 0.004268 seconds
+Refreshing native plugins compatible for Editor in 6.21 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a50202824249d4d48a5d0936543552f1): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-6.asset using Guid(0a8d7e4b37eb91e4793227c148ef85b9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5bf86be5f888687aca3904b3685c7153') in 0.007791 seconds
+Refreshing native plugins compatible for Editor in 6.08 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ca6226c236c01ab48ba2d92d736ad071): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-7.asset using Guid(0bfb4a652ca14d046b470c089727b44a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '707d3496ad877d392ab81d81bdb03d8c') in 0.004776 seconds
+Refreshing native plugins compatible for Editor in 5.75 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=caa45aa1df3dce149928f0ba7c5807ed): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-8.asset using Guid(5fe748b3d311aee458bf59c05aee1bd6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '075ad763ed9b770638617c8e54fcee9c') in 0.007775 seconds
+Refreshing native plugins compatible for Editor in 6.15 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e74cfd13009f8d340b74111ac4c1ba3b): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-9.asset using Guid(20636d5667acc424f9c4d1cbfac2591e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '87998cfcc9090d758514c83d7b746a8b') in 0.003800 seconds
+Refreshing native plugins compatible for Editor in 5.97 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4c1f6597a3a90de42a5ed2ad8a598456): Total: 0.066 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-10.asset using Guid(9152772903acee1419df2b33b8b1c557) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '21c4ca327d6c0647a15fee6f55d07bdd') in 0.007670 seconds
+Refreshing native plugins compatible for Editor in 5.22 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b70d3e2b604ef2a4eb0d6cb3984abe03): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-11.asset using Guid(7347cc5f961ea1544885d71f263feaaf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5cd4744c667426586c2bace219683777') in 0.004932 seconds
+Refreshing native plugins compatible for Editor in 5.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e25f3283afff1c449ab6828a6b3d5951): Total: 0.066 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-12.asset using Guid(65e0409b2a160b24f845d1eebc3dfb93) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'd456c30d898f6ebb06be5d1c43ccf89c') in 0.007925 seconds
+Refreshing native plugins compatible for Editor in 6.14 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8032eb54ab4d8b64fb6fca0065c363b4): Total: 0.079 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-13.asset using Guid(adfde4b49f4f26645b032e316b9cedd6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '99769fbc47fbb7e1430e0559bf2bdebd') in 0.004617 seconds
+Refreshing native plugins compatible for Editor in 5.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=00930bb8aa7e9364db18b43df53575a7): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-14.asset using Guid(4e1c2eac6f517a24987043ab9fd3df06) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '750635595ebcb32017376396387dcfa5') in 0.003304 seconds
+Refreshing native plugins compatible for Editor in 5.40 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cc3cceb11fc4b0542ac5b71345dd16a8): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-15.asset using Guid(91da1e9670c30e64d81d03b76166483b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '8e9a832830dd897e9b18694a0228397c') in 0.003364 seconds
+Refreshing native plugins compatible for Editor in 6.11 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=db4879ed73065c84aabf0e2c0843e229): Total: 0.066 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-16.asset using Guid(e5f3d5e9bbe448f45830174e3d886198) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b7b7aea79aa870e9d141334c29f0d93b') in 0.004302 seconds
+Refreshing native plugins compatible for Editor in 5.54 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6b5bd61c8537b774ebf6b3d1592ef914): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-17.asset using Guid(4efcb401a87bc2b44ab29a4c8c2dca08) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2d7b386c8727cbc2ff88601e0e210620') in 0.003367 seconds
+Refreshing native plugins compatible for Editor in 5.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c0598989cdd429340af9ea118a347db3): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-18.asset using Guid(0e1a4ae684b21b24d985b326fc607b0b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'ede660e94cfca450dd244e9ea8a4ec81') in 0.433879 seconds
+Refreshing native plugins compatible for Editor in 6.34 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=409e76ceaa85ed3428eb983acf9312e1): Total: 0.566 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=555 ms
+		Asset DB Callback time: managed=2 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16538
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.090ms
+	Scan: 54.721ms
+	OnSourceAssetsModified: 0.063ms
+	GetAllGuidsForCategorization: 0.930ms
+	CategorizeAssets: 21.066ms
+	ImportOutOfDateAssets: 459.631ms (2.424ms without children)
+		ImportManagerImport: 448.998ms (2.659ms without children)
+			ImportInProcess: 446.305ms
+			UpdateCategorizedAssets: 0.034ms
+		ReloadNativeAssets: 0.358ms
+		UnloadImportedAssets: 0.354ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.812ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 3.677ms
+	PostProcessAllAssets: 3.156ms
+	Hotreload: 7.717ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.540ms
+	UnloadStreamsBegin: 0.218ms
+	PersistCurrentRevisions: 1.489ms
+	UnloadStreamsEnd: 0.165ms
+	Untracked: 15.435ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-19.asset using Guid(d4a8f5365907ad8419915862262a2038) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '090293cde217b48055467a2e7d9cb217') in 0.414771 seconds
+Refreshing native plugins compatible for Editor in 6.14 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ff29927ee98efea40ae4ded099e12262): Total: 0.551 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=539 ms
+		Asset DB Callback time: managed=3 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16539
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.069ms
+	Scan: 60.406ms
+	OnSourceAssetsModified: 0.066ms
+	GetAllGuidsForCategorization: 0.945ms
+	CategorizeAssets: 20.500ms
+	ImportOutOfDateAssets: 440.894ms (2.450ms without children)
+		ImportManagerImport: 430.536ms (2.898ms without children)
+			ImportInProcess: 427.605ms
+			UpdateCategorizedAssets: 0.032ms
+		ReloadNativeAssets: 0.168ms
+		UnloadImportedAssets: 0.324ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.984ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.424ms
+	PostProcessAllAssets: 3.847ms
+	Hotreload: 7.563ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.274ms
+	UnloadStreamsBegin: 0.158ms
+	PersistCurrentRevisions: 1.572ms
+	UnloadStreamsEnd: 0.171ms
+	Untracked: 13.139ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-20.asset using Guid(d0c94547848c31b459a05baa1bd062fb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b8b4a02c368da51a4a55a7205232ad31') in 0.254012 seconds
+Refreshing native plugins compatible for Editor in 5.65 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=458dbc05a3fc165449ae0bd64cce94ff): Total: 0.362 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=350 ms
+		Asset DB Callback time: managed=2 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16540
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.082ms
+	Scan: 34.991ms
+	OnSourceAssetsModified: 0.059ms
+	GetAllGuidsForCategorization: 0.864ms
+	CategorizeAssets: 19.411ms
+	ImportOutOfDateAssets: 278.502ms (2.276ms without children)
+		ImportManagerImport: 269.070ms (2.876ms without children)
+			ImportInProcess: 266.147ms
+			UpdateCategorizedAssets: 0.047ms
+		ReloadNativeAssets: 0.163ms
+		UnloadImportedAssets: 0.314ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.556ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.114ms
+	PostProcessAllAssets: 2.948ms
+	Hotreload: 7.700ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.601ms
+	UnloadStreamsBegin: 0.237ms
+	PersistCurrentRevisions: 1.500ms
+	UnloadStreamsEnd: 0.161ms
+	Untracked: 13.483ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-21.asset using Guid(358de874a5b053a498ec74d4cad4bdde) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '191848cdaadac606f152a83623bf4867') in 0.425803 seconds
+Refreshing native plugins compatible for Editor in 5.49 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8bb09cc5eb27777488f922938e7ea1fb): Total: 0.543 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=533 ms
+		Asset DB Callback time: managed=2 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16541
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.000ms
+	ApplyChangesToAssetFolders: 0.086ms
+	Scan: 58.388ms
+	OnSourceAssetsModified: 0.061ms
+	GetAllGuidsForCategorization: 0.897ms
+	CategorizeAssets: 19.217ms
+	ImportOutOfDateAssets: 438.533ms (2.084ms without children)
+		ImportManagerImport: 429.160ms (2.509ms without children)
+			ImportInProcess: 426.627ms
+			UpdateCategorizedAssets: 0.024ms
+		ReloadNativeAssets: 0.159ms
+		UnloadImportedAssets: 0.301ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.352ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 3.470ms
+	PostProcessAllAssets: 2.633ms
+	Hotreload: 7.348ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.403ms
+	UnloadStreamsBegin: 0.168ms
+	PersistCurrentRevisions: 1.372ms
+	UnloadStreamsEnd: 0.159ms
+	Untracked: 12.962ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-22.asset using Guid(eb5a15ce0d325c047b7ba40f7ac49ee4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f545e52bb0acec9e4c1f4fd3358e2fab') in 0.353557 seconds
+Refreshing native plugins compatible for Editor in 5.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4620e535e4fbae3439dabb9b22c5f273): Total: 0.478 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=468 ms
+		Asset DB Callback time: managed=2 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16542
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.095ms
+	Scan: 51.918ms
+	OnSourceAssetsModified: 0.061ms
+	GetAllGuidsForCategorization: 0.754ms
+	CategorizeAssets: 20.519ms
+	ImportOutOfDateAssets: 378.965ms (2.360ms without children)
+		ImportManagerImport: 368.933ms (2.888ms without children)
+			ImportInProcess: 366.021ms
+			UpdateCategorizedAssets: 0.024ms
+		ReloadNativeAssets: 0.178ms
+		UnloadImportedAssets: 0.325ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.924ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.236ms
+	PostProcessAllAssets: 2.845ms
+	Hotreload: 6.975ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.436ms
+	UnloadStreamsBegin: 0.210ms
+	PersistCurrentRevisions: 1.353ms
+	UnloadStreamsEnd: 0.155ms
+	Untracked: 12.864ms
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-23.asset using Guid(5ea2419c3d7b1a748b7b8343c0701dae) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '683fd24c3e866bc17f19c8125e3309c2') in 0.181100 seconds
+Refreshing native plugins compatible for Editor in 5.32 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=19ffe799d471ebf4ea1b8f49c5ce2316): Total: 0.267 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/5-24.asset using Guid(708789df58c1faa478c6bbed83d892f2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '5608e09f6bf12c084faa7fb8c264b54d') in 0.381765 seconds
+Refreshing native plugins compatible for Editor in 5.65 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ee968326dfe50624fb00c0e0b52e9129): Total: 0.490 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=479 ms
+		Asset DB Callback time: managed=2 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=7606, non-scripts=16544
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.129ms
+	Scan: 49.142ms
+	OnSourceAssetsModified: 0.059ms
+	GetAllGuidsForCategorization: 0.811ms
+	CategorizeAssets: 18.749ms
+	ImportOutOfDateAssets: 394.807ms (2.265ms without children)
+		ImportManagerImport: 385.242ms (2.572ms without children)
+			ImportInProcess: 382.647ms
+			UpdateCategorizedAssets: 0.023ms
+		ReloadNativeAssets: 0.166ms
+		UnloadImportedAssets: 0.319ms
+		ReloadImportedAssets: 0.000ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.542ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.263ms
+	PostProcessAllAssets: 2.905ms
+	Hotreload: 6.968ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.367ms
+	UnloadStreamsBegin: 0.160ms
+	PersistCurrentRevisions: 1.445ms
+	UnloadStreamsEnd: 0.163ms
+	Untracked: 12.859ms
+已生成地区 5 / 初始四区
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.ArtTools.Regions.RegionAtlasScene:BuildRetained (Snowrail.Map.Regions.RegionAtlasProfile) (at Assets/Editor/Regions/RegionAtlasScene.cs:58)
+Snowrail.ArtTools.Regions.RegionAtlasScene:Build () (at Assets/Editor/Regions/RegionAtlasScene.cs:33)
+
+(Filename: Assets/Editor/Regions/RegionAtlasScene.cs Line: 58)
+
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/Car0.asset using Guid(de8c7ca4a22410e41bed69d7fe4eb9f9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '568ba19055a8468842e9094a37a48332') in 0.002585 seconds
+Refreshing native plugins compatible for Editor in 5.68 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0206e4767a4b6194eb7aaf0e8d45b8c3): Total: 0.064 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/Roof0.asset using Guid(83e52566bd0433f4cafca30a35fcaadb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'a6edd6dd1d4699b038513bfae061c93e') in 0.002643 seconds
+Refreshing native plugins compatible for Editor in 5.59 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=172c0aba68ba72f4497b8a2c05b45b4c): Total: 0.061 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/Car1.asset using Guid(3f22f1937c3fed242aad7382fadf9935) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3fd1637d61b1364f3c7155cc0b9c3612') in 0.002405 seconds
+Refreshing native plugins compatible for Editor in 5.23 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=87cde85c94f3df44892bbbef5e291a5e): Total: 0.058 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/Roof1.asset using Guid(84a147c3d4bd9c846835f0689961fb02) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '2d55b2403bf3182d0918e36087ab027e') in 0.002413 seconds
+Refreshing native plugins compatible for Editor in 5.76 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=88430479d59795c46ab97197877a17b1): Total: 0.059 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/Car2.asset using Guid(d5cf2fbe374dc4a4a839c5a137239213) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '78f9fccacc9ee0aee7a694ab861fb004') in 0.002333 seconds
+Refreshing native plugins compatible for Editor in 5.10 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2334113985f062d4ba4a87f054a84ec5): Total: 0.059 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Meshes/Roof2.asset using Guid(f712e5bdb0ef9784ba8548ec725ebb1a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '140ef81bd978d090b9012d11b8cc118d') in 0.002498 seconds
+Refreshing native plugins compatible for Editor in 5.06 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=86a60682f5834db43923e9a5cf163f1e): Total: 0.067 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Expedition.unity using Guid(e2aedb289166d44499a0a2c586af77f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '91fc86d562d08ba2ea416f60eff21b91') in 0.001461 seconds
+Refreshing native plugins compatible for Editor in 5.95 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1a6d2fe271f33634bb0e2822f6894c36): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/LocalRegionAtlasV02/atlas-v1-73937EBD0EE3/Expedition.unity using Guid(e2aedb289166d44499a0a2c586af77f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e7e130334aa7021956e1677540d04b18') in 0.001344 seconds
+Refreshing native plugins compatible for Editor in 5.36 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bda4a61045cb4aa45b11eba818550ff6): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Batchmode quit successfully invoked - shutting down!
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-PC-2022.3.62-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-PC-2022.3.62 channel disconnected successfully.
+Cleanup mono
+[Performance] WinEditorMain                                                                                                  :        1 samples, Peak.  8.02 s (1.0x), Avg.  8.02 s, Total. 8.022 s (5.6%)
+[Performance] WinEditorMain.ConfigureCrashHandler                                                                            :        1 samples, Peak.  39.0 us (1.0x), Avg.  39.0 us, Total. 39.00 us (0.0%)
+[Performance] WinEditorMain.CurlRequestInitialize                                                                            :        1 samples, Peak.  15.2 ms (1.0x), Avg.  15.2 ms, Total. 15.25 ms (0.0%)
+[Performance] WinEditorMain.SetupLogFile                                                                                     :        1 samples, Peak.   651 us (1.0x), Avg.   651 us, Total. 650.6 us (0.0%)
+[Performance] WinEditorMain.RunNativeTestsIfRequiredAndExit                                                                  :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] WinEditorMain.Licensing                                                                                        :        1 samples, Peak.  7.86 s (1.0x), Avg.  7.86 s, Total. 7.864 s (5.5%)
+[Performance] WinEditorMain.InitializeCrashHandler                                                                           :        1 samples, Peak.  67.1 ms (1.0x), Avg.  67.1 ms, Total. 67.06 ms (0.0%)
+[Performance] WinEditorMain.CreateApplication                                                                                :        1 samples, Peak.  64.1 ms (1.0x), Avg.  64.1 ms, Total. 64.13 ms (0.0%)
+[Performance] Application.InitializeProject                                                                                  :        1 samples, Peak.  33.2 s (1.0x), Avg.  33.2 s, Total. 33.17 s (23.0%)
+[Performance] Application.PackageManager.StartServer                                                                         :        1 samples, Peak.  7.44 ms (1.0x), Avg.  7.44 ms, Total. 7.440 ms (0.0%)
+[Performance] Application.AcquireProjectLock                                                                                 :        1 samples, Peak.  31.9 ms (1.0x), Avg.  31.9 ms, Total. 31.92 ms (0.0%)
+[Performance] Application.InitializeEngineNoGraphics                                                                         :        1 samples, Peak.   170 ms (1.0x), Avg.   170 ms, Total. 169.8 ms (0.1%)
+[Performance] Application.PackageManager.Initialize                                                                          :        1 samples, Peak.   540 ms (1.0x), Avg.   540 ms, Total. 540.3 ms (0.4%)
+[Performance] Connecting to Package Manager                                                                                  :       55 samples, Peak.   129 us (19.5x), Avg.  6.64 us, Total. 365.2 us (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                          :        1 samples, Peak.   640 ms (1.0x), Avg.   640 ms, Total. 640.1 ms (0.4%)
+[Performance] Application.GI.Initialize                                                                                      :        1 samples, Peak.  9.91 ms (1.0x), Avg.  9.91 ms, Total. 9.912 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                  :        1 samples, Peak.  4.08 ms (1.0x), Avg.  4.08 ms, Total. 4.079 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                 :        1 samples, Peak.  2.22 s (1.0x), Avg.  2.22 s, Total. 2.222 s (1.5%)
+[Performance] RestoreManagedReferences                                                                                       :        2 samples, Peak.   128 ms (2.0x), Avg.  64.0 ms, Total. 128.1 ms (0.1%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                       :        2 samples, Peak.  1.64 ms (1.5x), Avg.  1.13 ms, Total. 2.251 ms (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                   :        2 samples, Peak.   376 us (1.2x), Avg.   303 us, Total. 605.3 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                    :        2 samples, Peak.  9.50 us (1.3x), Avg.  7.55 us, Total. 15.10 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                   :        2 samples, Peak.  13.8 ms (1.7x), Avg.  8.17 ms, Total. 16.33 ms (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                 :        2 samples, Peak.   438 us (1.5x), Avg.   300 us, Total. 599.1 us (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                               :        2 samples, Peak.  23.4 us (1.3x), Avg.  18.5 us, Total. 36.90 us (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                  :        2 samples, Peak.  3.39 ms (1.5x), Avg.  2.22 ms, Total. 4.443 ms (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                             :        2 samples, Peak.   128 ms (1.6x), Avg.  81.0 ms, Total. 161.9 ms (0.1%)
+[Performance] InitializeOnLoad PoolManager                                                                                   :        2 samples, Peak.  2.62 ms (1.5x), Avg.  1.73 ms, Total. 3.460 ms (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                 :        2 samples, Peak.  12.6 ms (1.7x), Avg.  7.46 ms, Total. 14.91 ms (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                 :        2 samples, Peak.   243 us (1.4x), Avg.   169 us, Total. 338.0 us (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                 :        2 samples, Peak.  29.2 us (1.4x), Avg.  20.6 us, Total. 41.20 us (0.0%)
+[Performance] InitializeOnLoad EditMode                                                                                      :        2 samples, Peak.  1.86 ms (1.6x), Avg.  1.17 ms, Total. 2.338 ms (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                  :        2 samples, Peak.   203 us (1.5x), Avg.   132 us, Total. 263.9 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                               :        2 samples, Peak.  2.49 ms (1.9x), Avg.  1.32 ms, Total. 2.646 ms (0.0%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                           :        2 samples, Peak.   245 us (1.6x), Avg.   154 us, Total. 308.2 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                            :        2 samples, Peak.   415 us (1.5x), Avg.   279 us, Total. 558.7 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                         :        2 samples, Peak.   494 us (1.5x), Avg.   322 us, Total. 643.2 us (0.0%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                             :        2 samples, Peak.  22.5 us (1.3x), Avg.  17.7 us, Total. 35.30 us (0.0%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                              :        2 samples, Peak.  29.4 ms (2.0x), Avg.  14.8 ms, Total. 29.62 ms (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                     :        2 samples, Peak.   480 us (1.7x), Avg.   289 us, Total. 578.2 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                 :        2 samples, Peak.   627 us (1.6x), Avg.   394 us, Total. 788.5 us (0.0%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                          :        2 samples, Peak.   168 us (1.5x), Avg.   110 us, Total. 219.6 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                 :        2 samples, Peak.  2.01 ms (1.4x), Avg.  1.44 ms, Total. 2.872 ms (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                  :        2 samples, Peak.  10.0 ms (1.5x), Avg.  6.82 ms, Total. 13.65 ms (0.0%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                            :        2 samples, Peak.  3.08 ms (1.6x), Avg.  1.93 ms, Total. 3.859 ms (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                    :        2 samples, Peak.  1.71 ms (1.4x), Avg.  1.19 ms, Total. 2.380 ms (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                    :        2 samples, Peak.   295 us (1.5x), Avg.   194 us, Total. 387.2 us (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                      :        2 samples, Peak.   493 us (1.4x), Avg.   361 us, Total. 722.8 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                     :        2 samples, Peak.  1.73 ms (1.4x), Avg.  1.24 ms, Total. 2.476 ms (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                           :        2 samples, Peak.   244 ms (1.5x), Avg.   164 ms, Total. 327.6 ms (0.2%)
+[Performance] InitializeOnLoad PurchasingService                                                                             :        2 samples, Peak.  31.2 ms (1.5x), Avg.  20.9 ms, Total. 41.71 ms (0.0%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                              :        2 samples, Peak.   416 us (1.4x), Avg.   294 us, Total. 588.0 us (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                   :        2 samples, Peak.  12.8 ms (1.9x), Avg.  6.69 ms, Total. 13.38 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsService                                                                              :        2 samples, Peak.   846 us (1.5x), Avg.   546 us, Total. 1.093 ms (0.0%)
+[Performance] InitializeOnLoad BuildService                                                                                  :        2 samples, Peak.   570 us (1.5x), Avg.   381 us, Total. 761.3 us (0.0%)
+[Performance] InitializeOnLoad AdsService                                                                                    :        2 samples, Peak.  1.84 ms (1.5x), Avg.  1.21 ms, Total. 2.418 ms (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                    :        2 samples, Peak.   560 us (1.5x), Avg.   381 us, Total. 762.5 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                  :        2 samples, Peak.   503 us (1.5x), Avg.   339 us, Total. 678.0 us (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                            :        2 samples, Peak.  1.60 us (1.5x), Avg.  1.10 us, Total. 2.200 us (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                  :        2 samples, Peak.   780 us (1.6x), Avg.   493 us, Total. 986.8 us (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                :        2 samples, Peak.  76.0 ms (1.6x), Avg.  47.9 ms, Total. 95.89 ms (0.1%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                 :        2 samples, Peak.  3.51 ms (1.4x), Avg.  2.45 ms, Total. 4.906 ms (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                     :        2 samples, Peak.  58.9 us (1.0x), Avg.  57.3 us, Total. 114.7 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                           :        2 samples, Peak.  80.9 us (1.7x), Avg.  48.0 us, Total. 96.10 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                  :        2 samples, Peak.  2.99 ms (1.8x), Avg.  1.65 ms, Total. 3.294 ms (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                        :        2 samples, Peak.   654 us (1.0x), Avg.   650 us, Total. 1.301 ms (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                               :        2 samples, Peak.  4.06 ms (1.1x), Avg.  3.54 ms, Total. 7.074 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                     :        2 samples, Peak.  4.05 ms (1.0x), Avg.  3.90 ms, Total. 7.792 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                         :        2 samples, Peak.  41.2 ms (1.9x), Avg.  21.9 ms, Total. 43.77 ms (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                             :        2 samples, Peak.   556 us (1.3x), Avg.   443 us, Total. 885.7 us (0.0%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                       :        2 samples, Peak.  1.05 ms (1.3x), Avg.   839 us, Total. 1.677 ms (0.0%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                         :        2 samples, Peak.  14.2 ms (1.3x), Avg.  10.6 ms, Total. 21.29 ms (0.0%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                     :        2 samples, Peak.  1.85 ms (1.2x), Avg.  1.60 ms, Total. 3.200 ms (0.0%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                              :        2 samples, Peak.  62.7 ms (2.0x), Avg.  31.6 ms, Total. 63.28 ms (0.0%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                      :        2 samples, Peak.   485 us (1.3x), Avg.   373 us, Total. 746.8 us (0.0%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                             :        2 samples, Peak.  9.53 ms (1.6x), Avg.  6.11 ms, Total. 12.22 ms (0.0%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                           :        2 samples, Peak.  18.3 ms (2.0x), Avg.  9.26 ms, Total. 18.53 ms (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload   :        2 samples, Peak.  9.01 ms (1.9x), Avg.  4.76 ms, Total. 9.525 ms (0.0%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                    :        2 samples, Peak.   791 us (1.3x), Avg.   612 us, Total. 1.224 ms (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                    :        1 samples, Peak.  60.2 ms (1.0x), Avg.  60.2 ms, Total. 60.22 ms (0.0%)
+[Performance] Application.InitialRefresh                                                                                     :        1 samples, Peak.  24.6 s (1.0x), Avg.  24.6 s, Total. 24.57 s (17.1%)
+[Performance] BuilderAssetModificationProcessor.OnWillCreateAsset                                                            :      256 samples, Peak.  1.47 ms (55.8x), Avg.  26.4 us, Total. 6.752 ms (0.0%)
+[Performance] ShaderImporter.SourceAssetModified                                                                             :      129 samples, Peak.  19.0 us (13.5x), Avg.  1.40 us, Total. 181.2 us (0.0%)
+[Performance] ShaderIncludeImporter.SourceAssetModified                                                                      :      129 samples, Peak.  27.6 us (21.3x), Avg.  1.29 us, Total. 167.0 us (0.0%)
+[Performance] Compiling Scripts                                                                                              :        1 samples, Peak.  11.6 s (1.0x), Avg.  11.6 s, Total. 11.59 s (8.0%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload :        1 samples, Peak.   574 us (1.0x), Avg.   574 us, Total. 573.7 us (0.0%)
+[Performance] PresetManagerPostProcessor.OnPreprocessAsset                                                                   :      140 samples, Peak.  2.01 ms (48.5x), Avg.  41.4 us, Total. 5.790 ms (0.0%)
+[Performance] CancelSplashScreenOnAssetChange.OnPreprocessAsset                                                              :      140 samples, Peak.   187 us (34.3x), Avg.  5.44 us, Total. 761.7 us (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPreprocessAsset                                                                :      140 samples, Peak.   278 us (34.9x), Avg.  7.95 us, Total. 1.113 ms (0.0%)
+[Performance] InitializeOnLoad BurstLoader                                                                                   :        1 samples, Peak.  5.07 s (1.0x), Avg.  5.07 s, Total. 5.074 s (3.5%)
+[Performance] InitializeOnLoad ShadowCasterGroup2DManager                                                                    :        1 samples, Peak.   225 us (1.0x), Avg.   225 us, Total. 225.5 us (0.0%)
+[Performance] InitializeOnLoad GrainRouteControlsReview                                                                      :        1 samples, Peak.   370 us (1.0x), Avg.   370 us, Total. 370.1 us (0.0%)
+[Performance] InitializeOnLoad MainSandboxDriveTimingMenu                                                                    :        1 samples, Peak.   217 us (1.0x), Avg.   217 us, Total. 217.1 us (0.0%)
+[Performance] InitializeOnLoad RegionJourneyReview                                                                           :        1 samples, Peak.  83.3 us (1.0x), Avg.  83.3 us, Total. 83.30 us (0.0%)
+[Performance] InitializeOnLoad WinterTurnoutDrive                                                                            :        1 samples, Peak.   199 us (1.0x), Avg.   199 us, Total. 198.5 us (0.0%)
+[Performance] InitializeOnLoad PcgRailSurfaceReview                                                                          :        1 samples, Peak.  75.0 us (1.0x), Avg.  75.0 us, Total. 75.00 us (0.0%)
+[Performance] InitializeOnLoad LocalSandboxLifecycleTest                                                                     :        1 samples, Peak.  47.0 us (1.0x), Avg.  47.0 us, Total. 47.00 us (0.0%)
+[Performance] InitializeOnLoad WildernessStreamingValidation                                                                 :        1 samples, Peak.   108 us (1.0x), Avg.   108 us, Total. 107.8 us (0.0%)
+[Performance] InitializeOnLoad WinterRadiationReview                                                                         :        1 samples, Peak.  63.8 us (1.0x), Avg.  63.8 us, Total. 63.80 us (0.0%)
+[Performance] InitializeOnLoad ReadmeEditor                                                                                  :        1 samples, Peak.   120 us (1.0x), Avg.   120 us, Total. 120.0 us (0.0%)
+[Performance] InitializeOnLoad PcgWorldObserverValidation                                                                    :        1 samples, Peak.  56.0 us (1.0x), Avg.  56.0 us, Total. 56.00 us (0.0%)
+[Performance] InitializeOnLoad WinterPlaceSourceReview                                                                       :        1 samples, Peak.  95.1 us (1.0x), Avg.  95.1 us, Total. 95.10 us (0.0%)
+[Performance] InitializeOnLoad PcgLocalSandbox                                                                               :        1 samples, Peak.  76.3 us (1.0x), Avg.  76.3 us, Total. 76.30 us (0.0%)
+[Performance] InitializeOnLoad PcgLocalAreaReview                                                                            :        1 samples, Peak.  48.5 us (1.0x), Avg.  48.5 us, Total. 48.50 us (0.0%)
+[Performance] InitializeOnLoad WinterFarmGeothermalReview                                                                    :        1 samples, Peak.   205 us (1.0x), Avg.   205 us, Total. 205.1 us (0.0%)
+[Performance] InitializeOnLoad WinterSurfaceRuntimeReview                                                                    :        1 samples, Peak.  85.3 us (1.0x), Avg.  85.3 us, Total. 85.30 us (0.0%)
+[Performance] InitializeOnLoad PcgWorldTerrainValidation                                                                     :        1 samples, Peak.  50.6 us (1.0x), Avg.  50.6 us, Total. 50.60 us (0.0%)
+[Performance] InitializeOnLoad ProjectBridge                                                                                 :        1 samples, Peak.   167 us (1.0x), Avg.   167 us, Total. 167.5 us (0.0%)
+[Performance] InitializeOnLoad PcgSceneDetailPreview                                                                         :        1 samples, Peak.   554 us (1.0x), Avg.   554 us, Total. 553.6 us (0.0%)
+[Performance] InitializeOnLoad PcgWorldRuntimeAssets                                                                         :        1 samples, Peak.  96.8 us (1.0x), Avg.  96.8 us, Total. 96.80 us (0.0%)
+[Performance] InitializeOnLoad WinterPacingLegRun                                                                            :        1 samples, Peak.   150 us (1.0x), Avg.   150 us, Total. 150.4 us (0.0%)
+[Performance] InitializeOnLoad WinterExplorationProof                                                                        :        1 samples, Peak.   520 us (1.0x), Avg.   520 us, Total. 520.3 us (0.0%)
+[Performance] InitializeOnLoad WinterPlaceRegionReview                                                                       :        1 samples, Peak.  86.6 us (1.0x), Avg.  86.6 us, Total. 86.60 us (0.0%)
+[Performance] InitializeOnLoad ForestTrainScaleViews                                                                         :        1 samples, Peak.   209 us (1.0x), Avg.   209 us, Total. 208.8 us (0.0%)
+[Performance] InitializeOnLoad LongJourneyArtValidation                                                                      :        1 samples, Peak.   246 us (1.0x), Avg.   246 us, Total. 246.5 us (0.0%)
+[Performance] InitializeOnLoad WinterLocationQueryReview                                                                     :        1 samples, Peak.  78.7 us (1.0x), Avg.  78.7 us, Total. 78.70 us (0.0%)
+[Performance] InitializeOnLoad WinterJourneyLocationMenu                                                                     :        1 samples, Peak.   151 us (1.0x), Avg.   151 us, Total. 150.9 us (0.0%)
+[Performance] InitializeOnLoad PcgExplorationContextReview                                                                   :        1 samples, Peak.  57.4 us (1.0x), Avg.  57.4 us, Total. 57.40 us (0.0%)
+[Performance] InitializeOnLoad PcgScenePlayValidation                                                                        :        1 samples, Peak.  85.9 us (1.0x), Avg.  85.9 us, Total. 85.90 us (0.0%)
+[Performance] InitializeOnLoad WinterPacingStopQueryReview                                                                   :        1 samples, Peak.  51.9 us (1.0x), Avg.  51.9 us, Total. 51.90 us (0.0%)
+[Performance] InitializeOnLoad MapUploadCadenceValidation                                                                    :        1 samples, Peak.   220 us (1.0x), Avg.   220 us, Total. 220.0 us (0.0%)
+[Performance] InitializeOnLoad VSUsageUtility                                                                                :        1 samples, Peak.   145 ms (1.0x), Avg.   145 ms, Total. 144.8 ms (0.1%)
+[Performance] InitializeOnLoad ProbeGIBaking                                                                                 :        1 samples, Peak.  3.94 ms (1.0x), Avg.  3.94 ms, Total. 3.944 ms (0.0%)
+[Performance] InitializeOnLoad FilterWindow                                                                                  :        1 samples, Peak.  67.3 us (1.0x), Avg.  67.3 us, Total. 67.30 us (0.0%)
+[Performance] InitializeOnLoad RealtimeProbeSubdivisionDebug                                                                 :        1 samples, Peak.  2.12 ms (1.0x), Avg.  2.12 ms, Total. 2.117 ms (0.0%)
+[Performance] InitializeOnLoad NodeClassCache                                                                                :        1 samples, Peak.  14.6 us (1.0x), Avg.  14.6 us, Total. 14.60 us (0.0%)
+[Performance] InitializeOnLoad ShaderGraphMaterialsUpdater                                                                   :        2 samples, Peak.   607 us (1.3x), Avg.   456 us, Total. 911.5 us (0.0%)
+[Performance] InitializeOnLoad BackgroundWatcher                                                                             :        1 samples, Peak.   226 us (1.0x), Avg.   226 us, Total. 226.2 us (0.0%)
+[Performance] InitializeOnLoad UnityTestProtocolStarter                                                                      :        1 samples, Peak.   269 us (1.0x), Avg.   269 us, Total. 269.0 us (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor                                                                            :        1 samples, Peak.  28.1 ms (1.0x), Avg.  28.1 ms, Total. 28.11 ms (0.0%)
+[Performance] InitializeOnLoad TestRunnerApiListener                                                                         :        1 samples, Peak.  7.52 ms (1.0x), Avg.  7.52 ms, Total. 7.524 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioIntegration                                                                       :        1 samples, Peak.  4.53 ms (1.0x), Avg.  4.53 ms, Total. 4.531 ms (0.0%)
+[Performance] InitializeOnLoad PrefabLayoutRebuilder                                                                         :        1 samples, Peak.   540 us (1.0x), Avg.   540 us, Total. 539.9 us (0.0%)
+[Performance] InitializeOnLoad RiderScriptEditor                                                                             :        1 samples, Peak.  14.5 ms (1.0x), Avg.  14.5 ms, Total. 14.51 ms (0.0%)
+[Performance] InitializeOnLoad CallbackInitializer                                                                           :        1 samples, Peak.  2.40 ms (1.0x), Avg.  2.40 ms, Total. 2.397 ms (0.0%)
+[Performance] InitializeOnLoad McpUnityServer                                                                                :        1 samples, Peak.   280 us (1.0x), Avg.   280 us, Total. 280.4 us (0.0%)
+[Performance] InitializeOnLoad McpMainThreadDispatcher                                                                       :        1 samples, Peak.  1.05 ms (1.0x), Avg.  1.05 ms, Total. 1.051 ms (0.0%)
+[Performance] InitializeOnLoad PackageEntryPoint                                                                             :        1 samples, Peak.   390 ms (1.0x), Avg.   390 ms, Total. 389.7 ms (0.3%)
+[Performance] InitializeOnLoad UnityInternalsInjector                                                                        :        1 samples, Peak.  2.62 ms (1.0x), Avg.  2.62 ms, Total. 2.620 ms (0.0%)
+[Performance] InitializeOnLoad UVCSToolbarBoostrap                                                                           :        1 samples, Peak.   102 ms (1.0x), Avg.   102 ms, Total. 102.0 ms (0.1%)
+[Performance] InitializeOnLoad VSCodeScriptEditor                                                                            :        1 samples, Peak.  12.3 ms (1.0x), Avg.  12.3 ms, Total. 12.31 ms (0.0%)
+[Performance] InitializeOnLoad Renderer2DAnalytics                                                                           :        1 samples, Peak.   208 us (1.0x), Avg.   208 us, Total. 207.7 us (0.0%)
+[Performance] InitializeOnLoad EditorToolManager                                                                             :        1 samples, Peak.  6.28 ms (1.0x), Avg.  6.28 ms, Total. 6.282 ms (0.0%)
+[Performance] InitializeOnLoad MaterialReimporter.RegisterUpgraderReimport                                                   :        2 samples, Peak.   785 us (1.6x), Avg.   497 us, Total. 994.1 us (0.0%)
+[Performance] InitializeOnLoad AnalyticsReporter.RegisterCallbacks                                                           :        1 samples, Peak.  1.27 ms (1.0x), Avg.  1.27 ms, Total. 1.265 ms (0.0%)
+[Performance] InitializeOnLoad TestStarter.Initialize                                                                        :        1 samples, Peak.  5.87 ms (1.0x), Avg.  5.87 ms, Total. 5.873 ms (0.0%)
+[Performance] InitializeOnLoad TestJobDataHolder.ResumeRunningJobs                                                           :        1 samples, Peak.  4.13 ms (1.0x), Avg.  4.13 ms, Total. 4.133 ms (0.0%)
+[Performance] InitializeOnLoad DebugManagerWindowLifetimeAnalytic.SubscribeToDebugManagerOpenCloseWindows                    :        1 samples, Peak.  2.60 ms (1.0x), Avg.  2.60 ms, Total. 2.604 ms (0.0%)
+[Performance] InitializeOnLoad CoreRenderPipelinePreferences.InitPreferenceProviders                                         :        1 samples, Peak.   149 ms (1.0x), Avg.   149 ms, Total. 148.5 ms (0.1%)
+[Performance] InitializeOnLoad VolumeGizmoDrawer.InitVolumeGizmoCallbacks                                                    :        1 samples, Peak.  1.26 ms (1.0x), Avg.  1.26 ms, Total. 1.263 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor.LegacyVisualStudioCodePackageDisabler                                      :        1 samples, Peak.  22.4 ms (1.0x), Avg.  22.4 ms, Total. 22.38 ms (0.0%)
+[Performance] InitializeOnLoad PcgNativeAdmissionReview.Resume                                                               :        1 samples, Peak.   646 us (1.0x), Avg.   646 us, Total. 646.5 us (0.0%)
+[Performance] InitializeOnLoad RiverbendSandboxTools.Pending                                                                 :        1 samples, Peak.  1.15 ms (1.0x), Avg.  1.15 ms, Total. 1.145 ms (0.0%)
+[Performance] InitializeOnLoad PcgTundraSnowArt.Watch                                                                        :        1 samples, Peak.   284 us (1.0x), Avg.   284 us, Total. 284.1 us (0.0%)
+[Performance] InitializeOnLoad PcgEnvironmentReferenceReport.Pending                                                         :        1 samples, Peak.   132 us (1.0x), Avg.   132 us, Total. 131.7 us (0.0%)
+[Performance] InitializeOnLoad RiverbendMapPilotTools.RunRequestedPilot                                                      :        1 samples, Peak.   774 us (1.0x), Avg.   774 us, Total. 773.8 us (0.0%)
+[Performance] DidReloadScriptsMcpUnityServer.AfterReload                                                                     :        1 samples, Peak.  17.4 ms (1.0x), Avg.  17.4 ms, Total. 17.37 ms (0.0%)
+[Performance] DidReloadScriptsTestListCache.ScriptReloaded                                                                   :        1 samples, Peak.  3.64 ms (1.0x), Avg.  3.64 ms, Total. 3.639 ms (0.0%)
+[Performance] DidReloadScriptsTestRunnerWindow.CompilationCallback                                                           :        1 samples, Peak.  3.84 ms (1.0x), Avg.  3.84 ms, Total. 3.841 ms (0.0%)
+[Performance] DidReloadScriptsLookDev.OnEditorReload                                                                         :        1 samples, Peak.   586 us (1.0x), Avg.   586 us, Total. 586.2 us (0.0%)
+[Performance] DidReloadScriptsDebugWindow.OnEditorReload                                                                     :        1 samples, Peak.  22.1 ms (1.0x), Avg.  22.1 ms, Total. 22.11 ms (0.0%)
+[Performance] DidReloadScriptsVolumeComponentEditor.OnEditorReload                                                           :        1 samples, Peak.  50.9 ms (1.0x), Avg.  50.9 ms, Total. 50.89 ms (0.0%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                          :        1 samples, Peak.   598 us (1.0x), Avg.   598 us, Total. 597.9 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                     :      134 samples, Peak.   124 ms (133.8x), Avg.   926 us, Total. 124.1 ms (0.1%)
+[Performance] VersionControl.Task.Wait                                                                                       :        1 samples, Peak.  20.8 us (1.0x), Avg.  20.8 us, Total. 20.80 us (0.0%)
+[Performance] TMPro_TexturePostProcessor.OnPostprocessAllAssets                                                              :      256 samples, Peak.  1.68 ms (41.7x), Avg.  40.3 us, Total. 10.31 ms (0.0%)
+[Performance] UVCSAssetPostprocessor.OnPostprocessAllAssets                                                                  :      256 samples, Peak.  1.16 ms (81.5x), Avg.  14.2 us, Total. 3.631 ms (0.0%)
+[Performance] BuilderAssetPostprocessor.OnPostprocessAllAssets                                                               :      256 samples, Peak.  9.15 ms (83.3x), Avg.   110 us, Total. 28.14 ms (0.0%)
+[Performance] ArtifactBrowserPostProcessor.OnPostprocessAllAssets                                                            :      256 samples, Peak.  2.09 ms (103.6x), Avg.  20.1 us, Total. 5.157 ms (0.0%)
+[Performance] AssetEvents.OnPostprocessAllAssets                                                                             :      512 samples, Peak.  3.45 ms (161.2x), Avg.  21.4 us, Total. 10.97 ms (0.0%)
+[Performance] AudioMixerPostprocessor.OnPostprocessAllAssets                                                                 :      256 samples, Peak.   925 us (89.4x), Avg.  10.3 us, Total. 2.649 ms (0.0%)
+[Performance] StyleCatalogPostProcessor.OnPostprocessAllAssets                                                               :      256 samples, Peak.   167 ms (126.6x), Avg.  1.32 ms, Total. 338.1 ms (0.2%)
+[Performance] BuildCatalog                                                                                                   :        1 samples, Peak.   165 ms (1.0x), Avg.   165 ms, Total. 164.5 ms (0.1%)
+[Performance] ModelImporterPostProcessor.OnPostprocessAllAssets                                                              :      256 samples, Peak.  6.61 ms (66.2x), Avg.  99.8 us, Total. 25.54 ms (0.0%)
+[Performance] MaterialPostprocessor.OnPostprocessAllAssets                                                                   :      512 samples, Peak.  14.1 ms (152.7x), Avg.  92.2 us, Total. 47.19 ms (0.0%)
+[Performance] UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets                                      :      256 samples, Peak.  3.63 ms (106.6x), Avg.  34.1 us, Total. 8.732 ms (0.0%)
+[Performance] RetainedModeAssetPostprocessor.OnPostprocessAllAssets                                                          :      256 samples, Peak.  7.62 ms (101.7x), Avg.  74.9 us, Total. 19.16 ms (0.0%)
+[Performance] AssetChangedListener.OnPostprocessAllAssets                                                                    :      256 samples, Peak.  5.37 ms (79.2x), Avg.  67.8 us, Total. 17.35 ms (0.0%)
+[Performance] PostProcessor.OnPostprocessAllAssets                                                                           :      256 samples, Peak.  1.26 ms (42.5x), Avg.  29.7 us, Total. 7.602 ms (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPostprocessAllAssets                                                           :      256 samples, Peak.  5.11 ms (40.9x), Avg.   125 us, Total. 31.95 ms (0.0%)
+[Performance] SpeedTreePostProcessor.OnPostprocessAllAssets                                                                  :      256 samples, Peak.   554 us (32.7x), Avg.  16.9 us, Total. 4.337 ms (0.0%)
+[Performance] TextAssetPostProcessor.OnPostprocessAllAssets                                                                  :      256 samples, Peak.  1.17 ms (65.3x), Avg.  17.9 us, Total. 4.580 ms (0.0%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                  :      128 samples, Peak.   453 ms (87.3x), Avg.  5.19 ms, Total. 664.0 ms (0.5%)
+[Performance] EditorApplication.projectChanged: UnityEditor.Audio.MixerEffectDefinitionReloader.OnProjectChanged             :      126 samples, Peak.  1.94 ms (3.4x), Avg.   563 us, Total. 70.99 ms (0.0%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                    :        1 samples, Peak.  36.2 ms (1.0x), Avg.  36.2 ms, Total. 36.20 ms (0.0%)
+[Performance] Application.SyncCurrentColorSpace                                                                              :        1 samples, Peak.   671 ms (1.0x), Avg.   671 ms, Total. 670.8 ms (0.5%)
+[Performance] Application.OnUsbDevicesChanged                                                                                :        1 samples, Peak.  7.37 ms (1.0x), Avg.  7.37 ms, Total. 7.374 ms (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                           :        1 samples, Peak.  1.10 us (1.0x), Avg.  1.10 us, Total. 1.100 us (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                         :        1 samples, Peak.  19.4 ms (1.0x), Avg.  19.4 ms, Total. 19.43 ms (0.0%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                        :        1 samples, Peak.  1.40 s (1.0x), Avg.  1.40 s, Total. 1.395 s (1.0%)
+[Performance] Application.ExecuteStartups                                                                                    :        1 samples, Peak.   257 ms (1.0x), Avg.   257 ms, Total. 257.4 ms (0.2%)
+[Performance] Menu.RegisterMenuInterface                                                                                     :       26 samples, Peak.  5.10 us (9.0x), Avg.   565 ns, Total. 14.70 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                         :        1 samples, Peak.   249 ms (1.0x), Avg.   249 ms, Total. 248.5 ms (0.2%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                        :       85 samples, Peak.  3.01 ms (38.1x), Avg.  79.0 us, Total. 6.715 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                          :        1 samples, Peak.   822 ms (1.0x), Avg.   822 ms, Total. 822.1 ms (0.6%)
+[Performance] Application.InitializeMenu                                                                                     :        1 samples, Peak.   324 ms (1.0x), Avg.   324 ms, Total. 324.0 ms (0.2%)
+[Performance] Menu.RebuildAll                                                                                                :        1 samples, Peak.   324 ms (1.0x), Avg.   324 ms, Total. 324.0 ms (0.2%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                             :        1 samples, Peak.   311 ms (1.0x), Avg.   311 ms, Total. 311.1 ms (0.2%)
+[Performance] Menu.FilterMenuItem                                                                                            :     1185 samples, Peak.   186 ms (1168.2x), Avg.   159 us, Total. 188.2 ms (0.1%)
+[Performance] UpdateAllMenus                                                                                                 :        1 samples, Peak.  1.56 ms (1.0x), Avg.  1.56 ms, Total. 1.562 ms (0.0%)
+[Performance] Menu.RebuildOSMainMenu                                                                                         :        2 samples, Peak.  12.4 ms (1.1x), Avg.  11.6 ms, Total. 23.19 ms (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing           :        2 samples, Peak.   597 us (2.0x), Avg.   303 us, Total. 606.8 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                        :        2 samples, Peak.  2.30 us (1.1x), Avg.  2.10 us, Total. 4.200 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated           :        2 samples, Peak.   563 us (2.0x), Avg.   283 us, Total. 566.4 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated     :        2 samples, Peak.   404 us (1.8x), Avg.   221 us, Total. 441.4 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated       :        2 samples, Peak.   115 us (2.0x), Avg.  58.5 us, Total. 117.0 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                       :        1 samples, Peak.  55.9 ms (1.0x), Avg.  55.9 ms, Total. 55.88 ms (0.0%)
+[Performance] ProcessService.OnProjectLoaded                                                                                 :        1 samples, Peak.  91.3 us (1.0x), Avg.  91.3 us, Total. 91.30 us (0.0%)
+[Performance] AssetDatabase.Refresh                                                                                          :        2 samples, Peak.   178 ms (1.1x), Avg.   162 ms, Total. 324.2 ms (0.2%)
+[Performance] MaterialModificationProcessor.OnWillCreateAsset                                                                :      492 samples, Peak.   393 us (17.9x), Avg.  21.9 us, Total. 10.78 ms (0.0%)
+[Performance] StateMacroSavedEvent.OnWillSaveAssets                                                                          :       10 samples, Peak.   370 us (7.2x), Avg.  51.3 us, Total. 512.7 us (0.0%)
+[Performance] UnityCloudProjectLinkMonitor.OnWillSaveAssets                                                                  :       10 samples, Peak.   621 us (9.7x), Avg.  63.9 us, Total. 639.4 us (0.0%)
+[Performance] UVCSAssetModificationProcessor.OnWillSaveAssets                                                                :       10 samples, Peak.   949 us (9.9x), Avg.  96.3 us, Total. 962.9 us (0.0%)
+[Performance] FlowMacroSavedEvent.OnWillSaveAssets                                                                           :       10 samples, Peak.   386 us (9.2x), Avg.  41.8 us, Total. 417.7 us (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                             :       10 samples, Peak.   359 us (9.4x), Avg.  38.0 us, Total. 379.8 us (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                  :       10 samples, Peak.  1.22 ms (9.9x), Avg.   124 us, Total. 1.236 ms (0.0%)
+[Performance] AssetDatabase.ImportAsset                                                                                      :        7 samples, Peak.   189 ms (1.9x), Avg.  98.1 ms, Total. 686.9 ms (0.5%)
+[Performance] SceneDataContainer.TransformHierarchyChangedSetParentCallback                                                  :      387 samples, Peak.  27.8 us (15.3x), Avg.  1.82 us, Total. 703.6 us (0.0%)
+[Performance] SceneVisibilityState.IsFlagSetInParents                                                                        :      795 samples, Peak.  5.40 us (7.9x), Avg.   683 ns, Total. 542.9 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaving                   :        2 samples, Peak.   271 us (2.0x), Avg.   139 us, Total. 277.0 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaving             :        2 samples, Peak.   120 us (2.0x), Avg.  61.6 us, Total. 123.1 us (0.0%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaved                     :        2 samples, Peak.   164 ms (1.6x), Avg.   105 ms, Total. 209.8 ms (0.1%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaved               :        2 samples, Peak.   143 us (2.0x), Avg.  72.4 us, Total. 144.7 us (0.0%)
+[Performance] EditorApplication.quitting: Unity.Burst.Editor.BurstLoader.OnEditorApplicationQuitting                         :        1 samples, Peak.  33.4 us (1.0x), Avg.  33.4 us, Total. 33.40 us (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                         :        1 samples, Peak.  16.3 ms (1.0x), Avg.  16.3 ms, Total. 16.33 ms (0.0%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                      :        1 samples, Peak.  33.6 us (1.0x), Avg.  33.6 us, Total. 33.60 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                   :        1 samples, Peak.   823 us (1.0x), Avg.   823 us, Total. 823.3 us (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                :        1 samples, Peak.  5.14 ms (1.0x), Avg.  5.14 ms, Total. 5.142 ms (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                     :        1 samples, Peak.  5.38 ms (1.0x), Avg.  5.38 ms, Total. 5.383 ms (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                        :        1 samples, Peak.  9.57 ms (1.0x), Avg.  9.57 ms, Total. 9.571 ms (0.0%)
+[Performance] Application.Shutdown.DestroyWorld                                                                              :        1 samples, Peak.  2.78 ms (1.0x), Avg.  2.78 ms, Total. 2.784 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                          :        1 samples, Peak.   329 ms (1.0x), Avg.   329 ms, Total. 329.2 ms (0.2%)
+[Performance] Application.Shutdown.Progress                                                                                  :        1 samples, Peak.  8.10 us (1.0x), Avg.  8.10 us, Total. 8.100 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                         :        1 samples, Peak.  1.43 ms (1.0x), Avg.  1.43 ms, Total. 1.431 ms (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                          :        1 samples, Peak.   472 us (1.0x), Avg.   472 us, Total. 472.4 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                :        1 samples, Peak.  10.4 us (1.0x), Avg.  10.4 us, Total. 10.40 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                            :        1 samples, Peak.  1.20 us (1.0x), Avg.  1.20 us, Total. 1.200 us (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                         :        1 samples, Peak.  12.8 us (1.0x), Avg.  12.8 us, Total. 12.80 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                             :        1 samples, Peak.   600 ns (1.0x), Avg.   600 ns, Total. 600.0 ns (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                       :        1 samples, Peak.   711 us (1.0x), Avg.   711 us, Total. 711.4 us (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                           :        1 samples, Peak.   184 us (1.0x), Avg.   184 us, Total. 183.6 us (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                             :        1 samples, Peak.   300 ns (1.0x), Avg.   300 ns, Total. 300.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                             :        1 samples, Peak.   346 ms (1.0x), Avg.   346 ms, Total. 346.3 ms (0.2%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                      :        1 samples, Peak.  36.3 ms (1.0x), Avg.  36.3 ms, Total. 36.31 ms (0.0%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                  :        1 samples, Peak.  21.1 ms (1.0x), Avg.  21.1 ms, Total. 21.12 ms (0.0%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                          :        1 samples, Peak.   329 us (1.0x), Avg.   329 us, Total. 329.3 us (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                  :        1 samples, Peak.  5.43 ms (1.0x), Avg.  5.43 ms, Total. 5.427 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                   :        1 samples, Peak.   666 us (1.0x), Avg.   666 us, Total. 666.3 us (0.0%)
+[Performance] Application.Shutdown.CleanupProgressBar                                                                        :        1 samples, Peak.   500 ns (1.0x), Avg.   500 ns, Total. 500.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                               :        1 samples, Peak.   136 ms (1.0x), Avg.   136 ms, Total. 136.4 ms (0.1%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                      :        1 samples, Peak.  12.7 us (1.0x), Avg.  12.7 us, Total. 12.70 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                  :        1 samples, Peak.  1.50 us (1.0x), Avg.  1.50 us, Total. 1.500 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                   :        1 samples, Peak.   800 ns (1.0x), Avg.   800 ns, Total. 800.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                  :        1 samples, Peak.   527 us (1.0x), Avg.   527 us, Total. 526.5 us (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                  :        1 samples, Peak.  65.2 us (1.0x), Avg.  65.2 us, Total. 65.20 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                        :        1 samples, Peak.   300 ns (1.0x), Avg.   300 ns, Total. 300.0 ns (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                   :        1 samples, Peak.   500 ns (1.0x), Avg.   500 ns, Total. 500.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                            :        1 samples, Peak.   276 us (1.0x), Avg.   276 us, Total. 275.5 us (0.0%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0
