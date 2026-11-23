@@ -137,7 +137,7 @@ namespace Snowrail.TrainVisuals.EditorTools
                     {
                         string n = t.name.Trim();
                         if (Normalize(n) == "spawnplayerpoint") spawns++;
-                        if (SolidFurniture.Contains(n) && !HasSolidCollider(t)) problems.Add(car.name + "/" + n + " 没有碰撞体（跑一次菜单 ⑫）");
+                        if (SolidFurniture.Contains(n) && t.gameObject.activeInHierarchy && !HasSolidCollider(t)) problems.Add(car.name + "/" + n + " 没有碰撞体（跑一次菜单 ⑫）");
                         if (t.CompareTag("Interactable"))
                         {
                             if (t.GetComponent<Collider>() == null) problems.Add(car.name + "/" + n + " 有 Interactable tag 但自己身上没有碰撞体");
