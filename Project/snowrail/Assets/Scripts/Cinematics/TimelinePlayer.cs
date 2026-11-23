@@ -67,11 +67,26 @@ namespace Snowrail.Cinematics
             return instance;
         }
 
-        /// <summary>一行播放。回傳 false = 已經有別段在播。</summary>
-        public static bool Play(TimelineAsset asset, Transform bindRoot = null, Action onFinish = null)
+        /// <summary>
+        /// **最簡單的用法**：只要把一條 Timeline 丟進來就好。
+        /// <code>TimelinePlayer.Play(myTimeline);</code>
+        /// 回傳 false = 已經有別段在播（不會排隊）。
+        /// </summary>
+        public static bool Play(TimelineAsset asset)
         {
-            TimelinePlayer player = Ensure();
-            return player.PlayInternal(asset, bindRoot, onFinish);
+            return Ensure().PlayInternal(asset, null, null);
+        }
+
+        /// <summary>進階：指定綁定根節點（只在「同名物件有兩個以上」時才需要）。</summary>
+        public static bool Play(TimelineAsset asset, Transform bindRoot)
+        {
+            return Ensure().PlayInternal(asset, bindRoot, null);
+        }
+
+        /// <summary>進階：播完後做一件事（例如切視角）。</summary>
+        public static bool Play(TimelineAsset asset, Action onFinish)
+        {
+            return Ensure().PlayInternal(asset, null, onFinish);
         }
 
         /// <summary>停止目前的演出（會解鎖玩家）。</summary>
@@ -175,6 +190,28 @@ namespace Snowrail.Cinematics
                 else
                 {
                     missing.Add(trackName);
+                }
+            }
+
+            // 保險：只剩一條 Animator 軌沒綁、而且場景也只有一個 Animator → 直接綁它
+            if (missing.Count == 1)
+            {
+                Animator onlyAnimator = null;
+                Animator[] allAnimators = UnityEngine.Object.FindObjectsOfType<Animator>();
+                if (allAnimators.Length == 1) onlyAnimator = allAnimators[0];
+
+                if (onlyAnimator != null)
+                {
+                    foreach (PlayableBinding output in asset.outputs)
+                    {
+                        if (output.streamName != missing[0]) continue;
+                        if (output.outputTargetType != typeof(Animator) && output.outputTargetType != typeof(GameObject)) continue;
+
+                        d.SetGenericBinding(output.sourceObject, onlyAnimator);
+                        missing.Clear();
+                        if (logBindings) Debug.Log("[Timeline] 「" + output.streamName + "」→ " + onlyAnimator.name + "（場上唯一的 Animator）");
+                        break;
+                    }
                 }
             }
 
