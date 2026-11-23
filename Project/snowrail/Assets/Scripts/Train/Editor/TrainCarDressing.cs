@@ -100,18 +100,20 @@ namespace Snowrail.TrainVisuals.EditorTools
             },
             new[] // Car_4: dining — two window booths at the rear, the stove as the galley, a sideboard and water at the front
             {
+                // The chair model faces its own +x, so yaw -90 looks towards the front of the car and yaw 90 towards the rear:
+                // every chair is turned to face its table.
                 // left rear: a two-seat booth
-                new Prop(KayKitDungeon + "chair", 0.7f, -0.92f, 0f, -3.20f),
+                new Prop(KayKitDungeon + "chair", 0.7f, -0.92f, 0f, -3.20f, -90f),
                 new Prop(KayKitDungeon + "table_small", 0.66f, -0.92f, 0f, -2.59f),
-                new Prop(KayKitDungeon + "chair", 0.7f, -0.92f, 0f, -1.98f, 180f),
+                new Prop(KayKitDungeon + "chair", 0.7f, -0.92f, 0f, -1.98f, 90f),
                 new Prop(KayKitDungeon + "plate_food_A", 0.3f, -1.02f, 0.66f, -2.72f, 0f, false),
                 new Prop(KayKitDungeon + "plate_small", 0.4f, -0.82f, 0.66f, -2.44f, 0f, false),
                 new Prop(KayKitDungeon + "bottle_A_labeled_brown", 0.3f, -1.12f, 0.66f, -2.44f, 0f, false),
                 new Prop(KayKitDungeon + "candle", 0.3f, -0.74f, 0.66f, -2.74f, 0f, false),
                 // right rear: the long mess table under the window, a chair at each end
-                new Prop(KayKitDungeon + "chair", 0.7f, 0.80f, 0f, -3.20f),
+                new Prop(KayKitDungeon + "chair", 0.7f, 0.80f, 0f, -3.20f, -90f),
                 new Prop(KayKitDungeon + "table_long", 0.68f, 0.80f, 0f, -2.15f).Stretched(0.47f, 1f, 0.56f),
-                new Prop(KayKitDungeon + "chair", 0.7f, 0.80f, 0f, -1.10f, 180f),
+                new Prop(KayKitDungeon + "chair", 0.7f, 0.80f, 0f, -1.10f, 90f),
                 new Prop(KayKitDungeon + "plate_food_B", 0.3f, 0.72f, 0.68f, -2.62f, 0f, false),
                 new Prop(KayKitDungeon + "plate_food_A", 0.3f, 0.72f, 0.68f, -1.68f, 90f, false),
                 new Prop(KayKitDungeon + "plate_stack", 0.25f, 0.96f, 0.68f, -2.15f, 0f, false),
