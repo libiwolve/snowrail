@@ -99,6 +99,7 @@ namespace Snowrail.Player
         float carSpacing = 3.75f, bodyLength;
 
         bool firstPerson = true;
+        public bool IsFirstPerson => firstPerson;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -247,7 +248,7 @@ namespace Snowrail.Player
                 + "（生成點的父車廂）");
 
             Invoke(nameof(DumpUiOnce), 1.5f);
-            ApplyView(startInFirstPerson);
+            ApplyView(SandboxSceneEntry.ConsumeCabinIntent() || startInFirstPerson);
 
             StartCoroutine(Diagnose(spawnCar != null ? spawnCar : cars[index], player.transform));
         }
@@ -566,13 +567,26 @@ namespace Snowrail.Player
         /// </summary>
         void EnsureAudioListener(Transform player)
         {
-            if (Object.FindObjectOfType<AudioListener>() != null) return;
+            // 场上可能有一个 disabled 的占位相机听点：FindObjectOfType 仍会找到它，
+            // 但它不出声。必须确认真有一个 active + enabled 的 AudioListener。
+            AudioListener[] listeners = Object.FindObjectsOfType<AudioListener>(true);
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                if (listeners[i] != null && listeners[i].isActiveAndEnabled) return;
+            }
+
+            AudioListener existing = player != null ? player.GetComponentInChildren<AudioListener>(true) : null;
+            if (existing != null)
+            {
+                existing.enabled = true;
+                return;
+            }
 
             var go = new GameObject("[音訊聽點]");
             go.transform.SetParent(player, false);
             go.transform.localPosition = Vector3.zero;
             go.AddComponent<AudioListener>();
-            Debug.Log("[橋接] 場上沒有 AudioListener，已在玩家身上補一個。");
+            Debug.Log("[橋接] 場上沒有啟用的 AudioListener，已在玩家身上補一個。");
         }
 
         /// <summary>
@@ -719,10 +733,22 @@ namespace Snowrail.Player
                 if (view.mapCamera != null) view.mapCamera.enabled = !cabin;
                 if (view.windowCamera != null && view.windowCamera != playerCamera)
                     view.windowCamera.enabled = false;                     // 小窗相機永久關掉
+                // Tab / 按钮切回沙盘时回到跟车视角，避免之前拖图把 follow 留在 false。
+                if (!cabin) view.FollowTrain();
             }
 
-            if (cabin && switcher != null && switcher.CurrentMode != CameraModeSwitcher.Mode.Character)
-                switcher.Switch(CameraModeSwitcher.Mode.Character);
+            if (switcher != null)
+            {
+                // Timeline 的相机接管如果因失败/中断没有正常 EndOverride，
+                // 这里会留下 overrideAnchor；切回 A 时相机会停在门前的演出位姿（C）。
+                if (switcher.HasOverride)
+                {
+                    switcher.EndOverride();
+                    Debug.LogWarning("[橋接] 清理残留的相机 override，避免 Tab 回到错误的机位。");
+                }
+
+                if (cabin) switcher.Switch(CameraModeSwitcher.Mode.Character);
+            }
 
             ApplyUiForMode(cabin);
             ApplyInput(cabin);

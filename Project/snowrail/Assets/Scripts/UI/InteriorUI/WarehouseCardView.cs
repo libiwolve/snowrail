@@ -87,7 +87,6 @@ namespace Snowrail.UI
             _dragging = true;
             _originalParent = transform.parent;
             _originalIndex = transform.GetSiblingIndex();
-            CardSfx.PlayDrag(_card != null ? _card.Data : null);
             transform.SetParent(_dragLayer, true);
             transform.SetAsLastSibling();
             _group.blocksRaycasts = false;

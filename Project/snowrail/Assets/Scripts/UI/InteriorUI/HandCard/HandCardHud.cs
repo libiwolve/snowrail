@@ -238,6 +238,7 @@ namespace Snowrail.UI
 
         private void OnDestroy()
         {
+            UnbindHand();
             _layoutView?.Dispose();
             _modelPresenter.Dispose();
 
@@ -571,6 +572,7 @@ namespace Snowrail.UI
 
             if (accepted)
             {
+                CardSfx.PlayDrop(view.Card.Data);
                 _droppedThisDrag = true;
                 RefreshCards();
             }

@@ -14,6 +14,7 @@
 // =============================================================================
 using System.Collections.Generic;
 using Snowrail.Core;       // CardData / CardInstance / CardZone / Services
+using Snowrail.Cards;      // CardSfx
 using Snowrail.Events;     // IEventRegistry / EventStatus
 using UnityEngine;
 
@@ -312,6 +313,7 @@ namespace Snowrail.UI
                 return;
             }
 
+            CardSfx.PlayDrop(card.Data);
             table.Slots[slotIndex] = new EventSystem.SlotEntry { Card = card, Origin = origin };
             Refresh();
         }
@@ -363,6 +365,7 @@ namespace Snowrail.UI
         public void TogglePick(CardInstance card)
         {
             if (!CanOperate || card == null) return;
+            CardSfx.PlayClick(card.Data);
 
             StoryGraphView view = _registry != null ? _registry.GetView(_instanceId) : null;
             if (view == null || view.Kind != ModuleKind.Settlement || view.ResponseLocked) return;

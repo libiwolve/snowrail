@@ -142,6 +142,8 @@ namespace Snowrail.Cards
             to.Add(instance);
             NotifyListChanged(to);
             NotifyChanged(zone);
+            if (zone == CardZone.Hand || zone == CardZone.Temporary)
+                CardSfx.PlayCollect(data);
             return instance;
         }
 
@@ -198,6 +200,8 @@ namespace Snowrail.Cards
             if (from != null) NotifyListChanged(from);
             NotifyListChanged(to);
             NotifyChanged(fromZone, toZone);
+            if (toZone == CardZone.Hand || toZone == CardZone.Temporary)
+                CardSfx.PlayCollect(card.Data);
             return true;
         }
 
@@ -384,6 +388,7 @@ namespace Snowrail.Cards
                 var data = datas[i];
                 if (data == null || !data.IsValid || data.Kind != CardKind.Action) continue;
                 zones.Temporary.Add(CardInstance.From(data, CardZone.Temporary, ownerId));
+                CardSfx.PlayCollect(data);
                 changed = true;
             }
             if (changed)
