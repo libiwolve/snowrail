@@ -17,7 +17,7 @@ namespace Snowrail.ArtTools.Regions
             string output=RailNetworkCandidate.Output(),oldScene=File.ReadAllText(output+"/candidate.txt").Trim();
             EditorSceneManager.OpenScene(oldScene);var world=Object.FindObjectOfType<RegionAtlasWorld>();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var profile=world.profile;
-            const string settings="Assets/Art/RegionAtlasV02/WatershedStudy/NetworkMineSiding.asset";
+            const string settings="Assets/Art/Regions/WatershedStudy/NetworkMineSiding.asset";
             var mineCfg=AssetDatabase.LoadAssetAtPath<AtlasMineSidingProfile>(settings);
             if(!mineCfg){mineCfg=Object.Instantiate(profile.mineSiding);mineCfg.name="NetworkMineSiding";mineCfg.joinSearchRadius=40;mineCfg.bows=new[]{2f,4f,8f,16f,24f,32f,40f};AssetDatabase.CreateAsset(mineCfg,settings);AssetDatabase.SaveAssets();}
             profile=Object.Instantiate(profile);profile.mineSiding=mineCfg;

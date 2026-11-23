@@ -31,12 +31,12 @@ namespace Snowrail.Exploration
                 }
                 float width = Mathf.Sqrt(3f) * atlas.Plan.hexRadius;
                 float scale = dioramaWidth / Mathf.Max(1f, (2 * radiusCells + 1) * width);
-                if (!RegionAtlasExploration.TryCapture(atlas, landingWorld, radiusCells,
+                if (!AtlasExplorationBundle.TryCapture(atlas, landingWorld, radiusCells,
                     Vector2.zero, Vector2.up, scale, ContentRevision, visitSeed,
-                    out var captured, out var error) || !captured.MapEntrySuitable)
+                    out var captured, out var error) || captured.context == null || !captured.context.MapEntrySuitable)
                 {
                     Debug.LogWarning("[Expedition] 地区沙盘拒绝下车上下文：" +
-                        (error ?? captured?.Area.Rejection));
+                        (error ?? captured?.context?.Area.Rejection));
                     return false;
                 }
                 ExpeditionContextSlot.Set(captured, landingWorld, "region-atlas-capture");

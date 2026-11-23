@@ -29,7 +29,7 @@ namespace Snowrail.ArtTools.Regions
             string output=RailNetworkCandidate.Output(),oldScene=File.ReadAllText(output+"/candidate.txt").Trim();
             EditorSceneManager.OpenScene(oldScene);var world=Object.FindObjectOfType<RegionAtlasWorld>();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var profile=world.profile;
-            var config=AssetDatabase.LoadAssetAtPath<AtlasRailNetworkProfile>("Assets/Art/RegionAtlasV02/WatershedStudy/TransportNetwork.asset");
+            var config=AssetDatabase.LoadAssetAtPath<AtlasRailNetworkProfile>("Assets/Art/Regions/WatershedStudy/TransportNetwork.asset");
             config.junctionCurveCut=8;EditorUtility.SetDirty(config);AssetDatabase.SaveAssets();
             AtlasNetworkJunctions.Populate(plan,config);plan.overpasses=AtlasOverpassPlanner.Select(plan,profile.overpasses);
             plan.reports=AtlasReportPlanner.Select(plan,profile);

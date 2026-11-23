@@ -48,7 +48,7 @@ namespace Snowrail.ArtTools.Regions {
     var nodes=plan.railNetwork.nodes.Where(n=>plan.sites.Any(s=>s.id==n.siteId&&(s.scale=="Town"||s.scale=="City"||s.scale=="Village"))).Select(n=>n.id).ToArray();
     profile.maintainedEdgeIds=plan.railNetwork.edges.Where(e=>nodes.Contains(e.fromNodeId)||nodes.Contains(e.toNodeId)).Select(e=>e.id).ToArray();
    }
-   profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/RegionAtlasV02/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/RegionAtlasV02/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);profile.Validate();EditorUtility.SetDirty(profile);atmosphere.profile=profile;
+   profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/Regions/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/Regions/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);profile.Validate();EditorUtility.SetDirty(profile);atmosphere.profile=profile;
    Directory.CreateDirectory(Path.GetDirectoryName(Cache));AssetDatabase.Refresh();
    SandboxForestCache.Refresh(world);
    if(!PrefabUtility.SaveAsPrefabAsset(holder,Cache))throw new IOException("沙盘本地缓存保存失败。");

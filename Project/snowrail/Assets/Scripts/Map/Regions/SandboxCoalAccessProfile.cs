@@ -2,7 +2,7 @@ using UnityEngine;
 namespace Snowrail.Map.Regions {
  [CreateAssetMenu(menuName="Snowrail/沙盘/煤场独立接轨")]
  public sealed class SandboxCoalAccessProfile:ScriptableObject {
-  public const string AssetPath="Assets/Art/RegionAtlasV02/CoalAccess.asset";
+  public const string AssetPath="Assets/Art/Regions/CoalAccess.asset";
   public string junctionNode="mine-switch-coal-yard-site-n6800",parentEdge="edge-3-after-mine",coalEdge="mine-rail-coal-yard-site-n6800";
   public string newNode="arrival-coal-switch-site-n6800",connectorEdge="arrival-coal-link";
   [Min(1)]public float parentSplit=14,coalRejoin=28,junctionCut=6;

@@ -125,6 +125,30 @@ namespace Snowrail.CameraSystem
             if (allowHotkey && Input.GetKeyDown(toggleKey)) Toggle();
         }
 
+        /// <summary>
+        /// 外部接管相機的錨點（Timeline 運鏡用）。
+        /// 非 null 時，LateUpdate 直接把相機貼到它身上，**跳過** Exterior／Character 的計算。
+        /// 沒人設定＝null＝行為與以前完全一樣。
+        /// </summary>
+        public Transform overrideAnchor;
+
+        /// <summary>現在是否有外部在接管相機。</summary>
+        public bool HasOverride { get { return overrideAnchor != null; } }
+
+        /// <summary>開始接管（Timeline 演出時呼叫）。</summary>
+        public void BeginOverride(Transform anchor)
+        {
+            overrideAnchor = anchor;
+            if (overrideAnchor != null && targetCamera != null)
+                targetCamera.transform.SetPositionAndRotation(overrideAnchor.position, overrideAnchor.rotation);
+        }
+
+        /// <summary>結束接管，相機回到正常模式（演出結束／中斷時一定要呼叫）。</summary>
+        public void EndOverride()
+        {
+            overrideAnchor = null;
+        }
+
         void LateUpdate()
         {
             if (targetCamera == null)
@@ -134,6 +158,13 @@ namespace Snowrail.CameraSystem
                     warnedNoCamera = true;
                     Debug.LogError("[相机] 找不到相機：場景裡要有一台掛 MainCamera tag 的 Camera，或把 targetCamera 填上。");
                 }
+                return;
+            }
+
+            // ★ 外部接管（Timeline 運鏡）：直接貼上去，不要被 Exterior／Character 覆蓋
+            if (overrideAnchor != null)
+            {
+                targetCamera.transform.SetPositionAndRotation(overrideAnchor.position, overrideAnchor.rotation);
                 return;
             }
 

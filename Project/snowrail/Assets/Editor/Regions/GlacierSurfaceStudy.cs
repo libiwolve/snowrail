@@ -12,7 +12,7 @@ namespace Snowrail.ArtTools.Regions
     public static class GlacierSurfaceStudy
     {
         const string Output="../../美术/地区远征-山地露冰色层";
-        const string MaterialPath="Assets/Art/RegionAtlasV02/Glacier/ExposedMountainIce.mat";
+        const string MaterialPath="Assets/Art/Regions/Glacier/ExposedMountainIce.mat";
         const string SurfaceName="冰川来源 · 露冰面";
         static Material Make(Material source){
             var material=new Material(source){name="ExposedMountainIce"};

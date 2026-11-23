@@ -304,7 +304,26 @@ namespace Snowrail.Exploration
 
             // 规划器负责：节点 → 地形 → 道具 → 校验（硬约束不过就换种子重试，R10）
             // ★ 有下车上下文时，地形/水陆/聚落一律来自沙盘事实；拿不到上下文才退回随机预览。
-            var context = ExpeditionContextSlot.Current;
+            var bundle = ExpeditionContextSlot.Bundle;
+            var context = bundle != null ? bundle.context : ExpeditionContextSlot.Current;
+            if (bundle != null)
+            {
+                try
+                {
+                    bundle.Validate();
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogError("[PCG] 下车组合包校验失败，停止生成：" + ex.Message);
+                    return;
+                }
+                if (context == null || !context.MapEntrySuitable)
+                {
+                    Debug.LogError("[PCG] 下车点不适合生成地图：" +
+                                   (context != null && context.Area != null ? context.Area.Rejection : "缺少 context"));
+                    return;
+                }
+            }
             if(context==null && _previewContext!=null)
                 context=Snowrail.Map.PCG.PcgExplorationContext.FromJson(_previewContext.text);
             var station = ExpeditionContextSlot.Station;

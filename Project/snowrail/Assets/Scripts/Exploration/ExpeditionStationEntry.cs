@@ -46,7 +46,7 @@ namespace Snowrail.Exploration
                 debugPanel = FindObjectOfType<ExplorationDebugPanel>();
                 if (debugPanel != null) { restoreDebugPanel = debugPanel.enabled; debugPanel.enabled = false; }
                 sceneSwitch = FindObjectOfType<Snowrail.UI.SceneSwitchButtonView>(true);
-                if (sceneSwitch != null)
+                if (sceneSwitch != null && sceneSwitch.GetComponent<Snowrail.UI.ExpeditionBoardButtonView>() == null)
                 {
                     boardingButton = sceneSwitch.GetComponent<Snowrail.UI.HudInteractView>();
                     if (boardingButton != null)
@@ -125,6 +125,8 @@ namespace Snowrail.Exploration
 
         public void Board()
         {
+            var button = FindObjectOfType<Snowrail.UI.ExpeditionBoardButtonView>(true);
+            if (button != null) { button.OnClick(); return; }
             var director = Services.Director;
             var exploration = Services.Exploration as ExplorationSystem;
             if (director == null || director.IsTransitioning || exploration == null || !exploration.CanBoardNow) return;
@@ -133,7 +135,7 @@ namespace Snowrail.Exploration
 
         void OnGUI()
         {
-            if (!showBoardingPreview || boardingButton != null) return;
+            if (!showBoardingPreview || boardingButton != null || FindObjectOfType<Snowrail.UI.ExpeditionBoardButtonView>(true) != null) return;
             var exploration = Services.Exploration as ExplorationSystem;
             if (exploration == null || !exploration.CanBoardNow) return;
             if (GUI.Button(new Rect(Screen.width - 180, 18, 160, 36), "登车 · 返回沙盘")) Board();

@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 using Snowrail.Core;
+using Snowrail.Exploration;
+using Snowrail.Interaction;
 namespace Snowrail.Map.Regions {
  // The formal scene stays SandboxMap. Cached geography is content, never a second gameplay scene.
  [DefaultExecutionOrder(-1000)] public sealed class SandboxSceneEntry:MonoBehaviour {
@@ -9,7 +11,10 @@ namespace Snowrail.Map.Regions {
   public GameObject contentOverride;
   static GameObject sessionContent;
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-  static void ResetSessionContent()=>sessionContent=null;
+  static void ResetSessionContent(){sessionContent=null;returnToCabinOnNextSandbox=false;}
+  static bool returnToCabinOnNextSandbox;
+  public static void RequestCabinOnNextSandbox()=>returnToCabinOnNextSandbox=true;
+  public static bool ConsumeCabinIntent(){bool value=returnToCabinOnNextSandbox;returnToCabinOnNextSandbox=false;return value;}
   public Transform tabletop;
   public UnityEngine.UI.Button startButton,stopButton;
   public GameObject disembarkButton;
@@ -19,7 +24,8 @@ namespace Snowrail.Map.Regions {
   public RegionAtlasJourney Journey{get;private set;}
   public bool CabinPrimary=>windowSlot!=null&&windowSlot.CabinPrimary;
   public event Action<bool> CabinFocusChanged;
-  RegionAtlasView view;SandboxWindowCameraSlot windowSlot;Camera appliedWindow;bool deskLayoutApplied;
+  RegionAtlasView view;SandboxWindowCameraSlot windowSlot;Camera appliedWindow;bool deskLayoutApplied;bool externalCameraLayout;
+  InteractableTimeline doorTimeline;bool disembarking;bool doorBindWarned;float doorBindStart;
   public void SetWindowCamera(Camera camera){
    if(windowSlot!=null)windowSlot.Bind(camera);windowCamera=camera;appliedWindow=camera;
    var fallback=Journey?Journey.GetComponentInChildren<SandboxCabinView>():null;
@@ -32,7 +38,16 @@ namespace Snowrail.Map.Regions {
   // Layout and input focus only. Both cameras and the journey keep updating.
   public void SetCabinPrimary(bool value){if(windowSlot==null||CabinPrimary==value)return;windowSlot.SetCabinPrimary(value);CabinFocusChanged?.Invoke(value);}
   public void TogglePrimaryView()=>SetCabinPrimary(!CabinPrimary);
+  public void UseExternalCameraLayout(Camera camera){
+   windowSlot?.Dispose();windowSlot=null;externalCameraLayout=true;
+   var placeholder=view.windowCamera;
+   if(placeholder&&placeholder!=camera){placeholder.enabled=false;var listener=placeholder.GetComponent<AudioListener>();if(listener)listener.enabled=false;}
+   windowCamera=appliedWindow=camera;view.windowCamera=camera;view.drivePlaceholderWindow=false;
+   var fallback=Journey?Journey.GetComponentInChildren<SandboxCabinView>():null;
+   if(fallback)fallback.SetCameraOwnership(false);
+  }
   void OnGUI(){
+   if(externalCameraLayout)return;
    if(windowSlot==null||!view||view.EventTableOpen)return;
    var inset=windowSlot.InsetPixels;var rect=new Rect(inset.x,Screen.height-inset.yMax,inset.width,inset.height);
    int oldDepth=GUI.depth;GUI.depth=-1000;
@@ -65,18 +80,21 @@ namespace Snowrail.Map.Regions {
    if(disembarkButton)disembarkButton.GetComponent<UnityEngine.UI.Button>()?.onClick.AddListener(Disembark);
    windowSlot=new SandboxWindowCameraSlot(view);ApplyWindowCamera();
    if(!content.GetComponent<SandboxAtmosphere>())content.AddComponent<SandboxAtmosphere>();
+   doorBindStart=Time.unscaledTime;
   }
   void Drive()=>Journey.SetDriving(true);
   void Stop()=>Journey.SetDriving(false);
-  public void Disembark(){
-   if(!Journey||!Journey.IsStationary||Journey.EventStopHeld||Services.Events!=null&&Services.Events.InChain)return;
-   var director=Services.Director;if(director==null||director.IsTransitioning)return;
-   if(!Snowrail.Exploration.ExpeditionDeparture.TryCapture(Journey.cars[0].position))return;
-   Journey.Remember();Journey.world.Save();
-   director.RequestSwitch(GameSceneId.Exploration,Color.black);
+  void Update(){
+   if(disembarkButton&&Journey)disembarkButton.SetActive(Journey.IsStationary);
+   BindDoorTimeline();
   }
-  void Update(){if(disembarkButton&&Journey)disembarkButton.SetActive(Journey.IsStationary);}
-  void OnDestroy(){windowSlot?.Dispose();if(startButton)startButton.onClick.RemoveListener(Drive);if(stopButton)stopButton.onClick.RemoveListener(Stop);if(disembarkButton)disembarkButton.GetComponent<UnityEngine.UI.Button>()?.onClick.RemoveListener(Disembark);}
+  void OnDestroy(){
+   if(doorTimeline!=null)doorTimeline.finished-=OnDoorTimelineFinished;
+   windowSlot?.Dispose();
+   if(startButton)startButton.onClick.RemoveListener(Drive);
+   if(stopButton)stopButton.onClick.RemoveListener(Stop);
+   if(disembarkButton)disembarkButton.GetComponent<UnityEngine.UI.Button>()?.onClick.RemoveListener(Disembark);
+  }
   void Start(){
    SandboxCabinView.Install(this,Journey);
    SandboxDiscoveries.Install(this,Journey,view);
@@ -87,6 +105,30 @@ namespace Snowrail.Map.Regions {
    if(tabletop)SandboxDeskAnimation.Install(tabletop,Resources.Load<SandboxTabletopProfile>(SandboxTabletopProfile.ResourcePath));
    // Core owns scene identity, notification and UI lifecycle. Its same-scene branch does not reload.
    if(GameManager.Instance.State.CurrentScene!=GameSceneId.MainMap)Services.Director?.RequestSwitch(GameSceneId.MainMap,Color.black);
+  }
+  void BindDoorTimeline(){
+   if(doorTimeline!=null||disembarking)return;
+   var all=FindObjectsOfType<InteractableTimeline>(true);
+   for(int i=0;i<all.Length;i++){
+    if(!all[i]||all[i].gameObject.name!="maindoor")continue;
+    doorTimeline=all[i];doorTimeline.finished+=OnDoorTimelineFinished;return;
+   }
+   if(!doorBindWarned&&Time.unscaledTime-doorBindStart>8f){
+    doorBindWarned=true;
+    Debug.LogWarning("[沙盘] 8 秒内没有找到 maindoor 的 InteractableTimeline，门下车动画不会触发。",this);
+   }
+  }
+  void OnDoorTimelineFinished(InteractableTimeline _)=>TryDisembark();
+  public void Disembark()=>TryDisembark();
+  public bool TryDisembark(){
+   var director=Services.Director;
+   if(disembarking||director==null||director.IsTransitioning||!Journey||!Journey.world||!Journey.IsStationary||Journey.EventStopHeld||Services.Events!=null&&Services.Events.InChain)return false;
+   if(Journey.cars==null||Journey.cars.Length==0||!Journey.cars[0])return false;
+   // Authored stations keep their layout and boarding gate; other landings carry the full bundle.
+   var landing=doorTimeline?doorTimeline.transform.position:Journey.cars[0].position;
+   if(!ExpeditionDeparture.TryCapture(landing))return false;
+   Journey.Remember();Journey.world.Save();disembarking=true;
+   director.RequestSwitch(GameSceneId.Exploration,Color.black);return true;
   }
   public static Bounds MeasureTabletop(Transform table){
    var renderers=table.GetComponentsInChildren<Renderer>();if(renderers.Length==0)return default;

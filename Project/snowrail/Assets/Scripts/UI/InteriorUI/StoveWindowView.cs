@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
 namespace Snowrail.UI
 {
@@ -81,6 +82,7 @@ namespace Snowrail.UI
                 Debug.LogWarning($"[Facilities][Stove] 加燃料失败：{reason}");
                 return;
             }
+            CardSfx.PlayDrop(handCard.Card.Data);
             Refresh();
         }
 

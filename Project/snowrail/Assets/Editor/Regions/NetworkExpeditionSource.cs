@@ -10,7 +10,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class NetworkExpeditionSource
     {
-        public const string ProfilePath="Assets/Art/RegionAtlasV02/WatershedStudy/NetworkExpedition.asset";
+        public const string ProfilePath="Assets/Art/Regions/WatershedStudy/NetworkExpedition.asset";
         public const string Local=RegionAtlasScene.Local+"/WatershedStudy/UnifiedNetwork";
         const string Output="../../美术/地区远征-统一网络";
         static RegionAtlasProfile Profile(){

@@ -1564,3 +1564,16 @@
 - 音景收口：两站现行footsteps均有雪2/铺装3配置；ExpeditionAmbience在原牌桌/链条件外读receipt.IsPresenting，收获演出继续用tableBackground轻声，回地图渐变恢复。原51612真实A1巧克力→关桌保留receipt→确认，gain .4500014/wind .04657483符合小雪，恢复/唯一MusicLoop/1巧克力/noRuntimeError通过；最终工业Edit。tmp/receipt-ambience-20261123有before/result/截图（已看）/4源meta摘要，review-current更新101项全部匹配。仅验证音量与播放状态不冒充试听，未修改事件/列车/Core，未重启推送代理，goal active，验收弹窗仍未答。
 
 - 最后只读核对101审阅源摘要全匹配、同51612工业Edit，无已启动测试等待；sky API drag仅from/to，无时长/分段参数，不重试同失败OS拖动。内部回调通不等于真实鼠标通，人工验收弹窗未答。当前下一步关键为拖牌/主观声音/结算节奏用户反馈和业务接线决定，不能把沉默当接受/暂停；整体goal未完成。没有新生产修改。
+
+## C盘恢复后的远端核对与目录整理（2026-11-23）
+- 用户明确保留Docs决策/验收历史，要求核对GitHub、新PR和整理目录。入口现增根README与Docs/README；详细事实见Docs/GitHub与目录整理-2026-11-23.md。
+- 远端libiwolve已上传8dcaf99（22批快照），main为2798618且#83/#84已合入。本次认证API确认当时无开放PR，经用户指定libiwolve建立草稿#85并补全说明；没有合并或推送新源码。
+- main已经没有MapPhaseOne/Meshes和TerraceTown9445/Meshes两套大网格，外层美术目录仅196字节；备份分支重新带入这些历史输出。不能把本分支约5.33GiB当前文件全部作为新功能直接合入main，也不以删除Docs来瘦身。
+- 本地Assets/Art/RegionAtlasV02已移为Assets/Art/Regions，1535内部文件及目录meta摘要保持；17份源码路径与2份本地daily-entry记录同步。类型/namespace、LocalRegionAtlasV02与其他运行缓存保持，不把RegionAtlas类型名误当废弃实现。目录修改尚未提交，#85目前不含迁移。
+- #84的Bundle上下文/上车按钮与本地Station/SetStation、独立站台及结算门禁存在整合点；卡牌Click/Drop/Collect声音已在#84最终head，不能按旧正文称未实现。后续以最新main组员成果为底整合有效两站改动，不整文件覆盖、不自动合并。重装后Unity编译仍未确认，本次仅路径/摘要/差异检查，不声称运行通过。
+
+## 11月23日 main 整合与动画接手（最新）
+
+- 用户明确授权推送 libiwolve 供 cleverxiaobai 统一昨日动画和数据结构；本轮不继续改事件牌入场或手牌展开规则。入口：Docs/main整合与动画接手-2026-11-23.md。
+- main 2798618 的 #83/#84 已逐文件整合并保留本地两站上下文、奖励表现；不是合并提交，备份历史分叉与大产物尚未解决，PR #85 保持草稿。Regions 目录迁移随本次提交。
+- Unity 已编译并实际进入工业区和沙盘车内；完整上下车/新 UI 拖牌/下车风雪仍待验，勿沿用早先未启动或误称全流程通过。临时诊断已移回 tmp，不加入交付。
