@@ -2,6 +2,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Playables;
 using Snowrail.Player;
+using Snowrail.Cinematics;
+using UnityEngine.Timeline;
 
 namespace Snowrail.Interaction
 {
@@ -27,7 +29,10 @@ namespace Snowrail.Interaction
     public sealed class InteractablePlayTimeline : InteractableBase
     {
         [Header("播放")]
-        [Tooltip("留空 = 自動抓自己（含子物件）身上的 PlayableDirector。")]
+        [Tooltip("要播的 Timeline 資產（一個欄位就好；播放器由 TimelinePlayer 統一管理）。")]
+        public TimelineAsset timeline;
+
+        [Tooltip("舊寫法：直接指定 PlayableDirector（留空則用 Timeline 資產）。")]
         public PlayableDirector director;
 
         [Tooltip("演出期間再按 E 不理。")]
@@ -52,7 +57,8 @@ namespace Snowrail.Interaction
 
         public override string IsHasCondition()
         {
-            if (Resolve() == null) return "這個物件沒有 PlayableDirector";
+            bool hasDirector = director != null && Resolve() != null;
+            if (!hasDirector && timeline == null) return "沒有指定 Timeline";
             if (playing && blockWhilePlaying) return "演出中";
             return null;
         }
@@ -67,18 +73,34 @@ namespace Snowrail.Interaction
 
         protected override void OnInteract(GameObject interactor)
         {
-            PlayableDirector d = Resolve();
-            if (d == null || d.playableAsset == null) return;
+            // 有 PlayableDirector → 走舊路徑（自己那條 director）
+            PlayableDirector d = director != null ? Resolve() : null;
 
-            // ★ 一律 Restart（Stop → time=0 → Evaluate → Play）
-            //   直接 Play() 是「續播」：播過一次後時間停在片尾，再按會從片尾播 → 看起來完全沒動。
-            d.Stop();
-            d.time = 0;
-            d.Evaluate();
-            d.Play();
+            if (d != null && d.playableAsset != null)
+            {
+                d.Stop();
+                d.time = 0;
+                d.Evaluate();
+                d.Play();
+                StopAllCoroutines();
+                StartCoroutine(WaitAndSwitch((float)d.playableAsset.duration));
+                return;
+            }
 
-            StopAllCoroutines();
-            StartCoroutine(WaitAndSwitch((float)d.playableAsset.duration));
+            // 否則走中央播放器（一行搞定，綁定用「軌名＝物件名」）
+            if (timeline == null) { Debug.LogWarning("[互動] 沒有指定 Timeline 資產。"); return; }
+            bool ok = TimelinePlayer.Play(timeline, null, OnTimelineFinished);
+            if (ok) playing = true;
+        }
+
+        void OnTimelineFinished()
+        {
+            playing = false;
+            if (!switchViewOnFinish) return;
+
+            SandboxTrainBridge bridge = Object.FindObjectOfType<SandboxTrainBridge>();
+            if (bridge == null) return;
+            bridge.ApplyView(!switchToSandbox);
         }
 
         IEnumerator WaitAndSwitch(float duration)
