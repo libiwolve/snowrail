@@ -16,12 +16,15 @@
 //    尺寸/中心优先从场景里的 MapPlate_Parchment 读（SyncMapFrameFromPlate），
 //    板子被挪动也不会错位（R01）；Inspector 里的值只作兜底。
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using Snowrail.Core;
+using Snowrail.Events;
 using UnityEngine;
 
 namespace Snowrail.Exploration
 {
+    [DefaultExecutionOrder(-9000)]
     [DisallowMultipleComponent]
     [AddComponentMenu("Snowrail/探险/PCG 生成器 (ExpeditionPCGGenerator)")]
     public sealed class ExpeditionPCGGenerator : MonoBehaviour
@@ -84,6 +87,14 @@ namespace Snowrail.Exploration
         [Tooltip("留空则从 Resources/Expedition/EventLandmarks 读；顺序需与 ExpeditionPoiKinds 一致。")]
         [SerializeField] private ExpeditionPoiArt _poiArt;
         [SerializeField] private bool _use3DPoi = true;
+
+        [Header("沙盘美术（P0：与沙盘同一套层系统）")]
+        [Tooltip("开启后不再烘焙纸面地形/精灵道具，改用沙盘层系统（地形/雪/水/树/石）。")]
+        [SerializeField] private bool _worldArt;
+        [SerializeField] private ExpeditionWorldArt _worldArtAsset;
+
+        private Snowrail.Map.PCG.MapData _worldData;
+        private GameObject _worldRoot;
 
         [Header("表现")]
         [Tooltip("进入场景后把镜头对准起点；Civ 式相机仍然可以自由平移。")]
@@ -155,7 +166,6 @@ namespace Snowrail.Exploration
             // 编辑器里先按路径自动补一次，至少 Play 能出图；正式包装前跑一次「重新绑定」菜单并保存场景。
             if (!HasAllArt()) EditorAutoBindArt();
 #endif
-            GenerateAll();
         }
 
 #if UNITY_EDITOR
@@ -265,6 +275,7 @@ namespace Snowrail.Exploration
 
         private void Start()
         {
+            GenerateAll();
             if (_focusCameraOnStart && Application.isPlaying) StartCoroutine(FocusCameraNextFrame());
         }
 
@@ -293,10 +304,45 @@ namespace Snowrail.Exploration
 
             // 规划器负责：节点 → 地形 → 道具 → 校验（硬约束不过就换种子重试，R10）
             // ★ 有下车上下文时，地形/水陆/聚落一律来自沙盘事实；拿不到上下文才退回随机预览。
-            var context = ExpeditionContextSlot.Current;
+            var bundle = ExpeditionContextSlot.Bundle;
+            var context = bundle != null ? bundle.context : ExpeditionContextSlot.Current;
+            if (bundle != null)
+            {
+                try
+                {
+                    bundle.Validate();
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogError("[PCG] 下车组合包校验失败，停止生成：" + ex.Message);
+                    return;
+                }
+                if (context == null || !context.MapEntrySuitable)
+                {
+                    Debug.LogError("[PCG] 下车点不适合生成地图：" +
+                                   (context != null && context.Area != null ? context.Area.Rejection : "缺少 context"));
+                    return;
+                }
+            }
             if(context==null && _previewContext!=null)
                 context=Snowrail.Map.PCG.PcgExplorationContext.FromJson(_previewContext.text);
-            if (context != null)
+            EventSystem eventSystem = EventSystem.Instance;
+            if (Application.isPlaying && eventSystem == null)
+            {
+                Debug.LogError("[PCG] 探险地图必须由已初始化的 EventSystem 为每个节点分配真实剧情。");
+                return;
+            }
+            if (eventSystem != null)
+            {
+                Func<ExpeditionMapPlan, bool> assignEvents = eventSystem.AssignExpeditionNodeEvents;
+                Func<ExpeditionMapPlan, bool> validateEvents = eventSystem.ValidateExpeditionNodeEvents;
+                Func<ExpeditionMapPlan, bool> advanceEvents = eventSystem.AdvanceExpeditionNodeEventAssignment;
+                if (context != null)
+                    _plan = ExpeditionMapPlanner.Build(context, _rules, assignEvents, validateEvents, advanceEvents, out _report);
+                else
+                    _plan = ExpeditionMapPlanner.Build(seed, _rules, assignEvents, validateEvents, advanceEvents, out _report);
+            }
+            else if (context != null)
                 _plan = ExpeditionMapPlanner.Build(context, _rules, out _report);
             else
                 _plan = ExpeditionMapPlanner.Build(seed, _rules, out _report);
@@ -306,9 +352,17 @@ namespace Snowrail.Exploration
                 return;
             }
 
-            if (context != null && (_report == null || !_report.Passed))
+            if (_report == null || !_report.Passed)
             {
-                Debug.LogError("[PCG] 沙盘地理校验失败，停止生成。");return;
+                Debug.LogError("[PCG] 地图硬约束校验失败，停止生成。" +
+                    (_report != null ? " " + _report.Summary() : string.Empty));
+                return;
+            }
+            if (!_plan.EventAssignmentValid)
+            {
+                Debug.LogError("[PCG] 至少一个节点没有可匹配的地理事件，停止生成。" +
+                    (_report != null ? " " + _report.Summary() : string.Empty));
+                return;
             }
             _specs.Clear();
             _specs.AddRange(_plan.Nodes);
@@ -334,14 +388,278 @@ namespace Snowrail.Exploration
 
             SyncGraph();
             BuildAnchors();
-            BuildLinks();
-            BuildNodeMarkers();
-            BuildTerrain();
-            ScatterProps();
-            PlaceFeatures();
-            PlaceDrifts();
+
+            if (_worldArt)
+            {
+                BuildWorldArt(context);
+                LiftGraphNodesToGround();
+                HidePaperPlate();
+                BuildLinks();
+                BuildNodeMarkers();
+                LiftOverlaysToGround();
+                BuildWorldNodeProps();
+                BuildStartStation();
+            }
+            else
+            {
+                BuildLinks();
+                BuildNodeMarkers();
+                BuildTerrain();
+                ScatterProps();
+                PlaceFeatures();
+                PlaceDrifts();
+            }
+
             BuildFogOfWar();
-            BuildLandingBuildings();
+            if (!_worldArt) BuildLandingBuildings();
+            GetComponent<ExplorationSystem>()?.NotifyExpeditionMapGenerated(_plan);
+        }
+
+        // ==================================================================
+        //  沙盘美术（P0）：地形/雪/水/树/石走 Snowrail.Map.PCG 的层系统
+        // ==================================================================
+        private void BuildWorldArt(Snowrail.Map.PCG.PcgExplorationContext context)
+        {
+            var art = _worldArtAsset != null ? _worldArtAsset
+                : Resources.Load<ExpeditionWorldArt>("Expedition/ExpeditionWorld");
+            if (art == null)
+            {
+                Debug.LogError("[PCG] 沙盘美术配方缺失：Resources/Expedition/ExpeditionWorld");
+                return;
+            }
+            if (context == null)
+            {
+                // 直接打开场景 Play（没经过下车流程）时没有上下文：
+                // 用规划图的地形/森林权重兜底生成一版，避免一律黑屏。
+                Debug.LogWarning("[PCG] 没有下车上下文，沙盘美术按规划图兜底生成（无真实水陆/群落地貌）。");
+            }
+
+            _worldRoot = ExpeditionWorldBuilder.Build(context, _plan, art, _generatedRoot,
+                out _worldData, out _, out _);
+            _worldRoot.transform.localPosition = new Vector3(0f, 0f, _mapCenterZ);
+
+            // 地图外侧不能露天空：铺一层和沙盘桌面同色的底板，接住地形裙边。
+            var table = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            table.name = "WorldTable";
+            table.transform.SetParent(_worldRoot.transform, false);
+            table.transform.localPosition = new Vector3(0f, -2.35f, 0f);
+            table.transform.localScale = new Vector3(_mapWidth * 0.2f, 1f, _mapLength * 0.2f);
+            KillCollider(table);
+            var tmr = table.GetComponent<MeshRenderer>();
+            tmr.sharedMaterial = SolidMaterial(new Color(0.80f, 0.81f, 0.79f, 1f), PropQueueBase);
+            tmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            tmr.receiveShadows = false;
+        }
+
+        /// <summary>图里的节点默认 y=0；沙盘化后要把 y 抬到地形，棋子/相机才不会陷进山坡。</summary>
+        private void LiftGraphNodesToGround()
+        {
+            if (_worldData == null) return;
+            var graph = GetComponent<ExplorationGraph>();
+            if (graph == null || graph.Nodes == null) return;
+
+            for (int i = 0; i < graph.Nodes.Count; i++)
+            {
+                var def = graph.Nodes[i];
+                if (def == null) continue;
+                var p = def.Position;
+                p.y = GroundY(p.x, p.z - _mapCenterZ);
+                def.Position = p;
+            }
+        }
+
+        private void HidePaperPlate()
+        {
+            var plate = GameObject.Find("MapPlate_Parchment");
+            if (plate == null) return;
+            foreach (var mr in plate.GetComponentsInChildren<MeshRenderer>()) mr.enabled = false;
+        }
+
+        /// <summary>地图本地坐标（不含 _mapCenterZ）→ 脚下地形高度。</summary>
+        private float GroundY(float x, float z)
+        {
+            if (_worldData == null) return 0f;
+            return ExpeditionWorldBuilder.HeightAt(_worldData, x, z);
+        }
+
+        private static void KillCollider(GameObject go)
+        {
+            var col = go.GetComponent<Collider>();
+            if (col == null) return;
+            if (Application.isPlaying) Destroy(col);
+            else DestroyImmediate(col);
+        }
+
+        /// <summary>把节点锚点/标记/地标/名牌抬到地形上，虚线按地形逐点贴地。</summary>
+        private void LiftOverlaysToGround()
+        {
+            if (_worldData == null) return;
+
+            foreach (var t in _generatedRoot.GetComponentsInChildren<Transform>())
+            {
+                string n = t.name;
+                bool isAnchor = n.StartsWith("BP_N_");
+                bool isMarker = n.StartsWith("Marker_");
+                bool isPoi = n.StartsWith("Poi_") || n.StartsWith("Poi3D_") || n.StartsWith("PoiLabel_");
+                if (!isAnchor && !isMarker && !isPoi) continue;
+
+                var local = t.localPosition;
+                float gy = GroundY(local.x, local.z - _mapCenterZ);
+                local.y = gy + (isMarker ? ExpeditionLandmarks.MarkerY : 0.02f) + 0.004f;
+                t.localPosition = local;
+            }
+
+            var links = _generatedRoot.Find("Links");
+            if (links == null) return;
+            foreach (var mf in links.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                var mesh = Instantiate(mf.sharedMesh);
+                mesh.name = mf.sharedMesh.name + "_Draped";
+                var vs = mesh.vertices;
+                for (int i = 0; i < vs.Length; i++)
+                    vs[i].y = GroundY(vs[i].x, vs[i].z - _mapCenterZ) + 0.02f;
+                mesh.vertices = vs;
+                mesh.RecalculateBounds();
+                mf.sharedMesh = mesh;
+            }
+        }
+
+        /// <summary>节点 = 沙盘式台地 + 实体路标（木桩 + 牌面）。</summary>
+        private void BuildWorldNodeProps()
+        {
+            if (_worldData == null) return;
+
+            var root = Child("WorldNodes");
+            var padMat = SolidMaterial(new Color(0.90f, 0.91f, 0.88f, 1f), MarkerQueue);
+            var woodMat = SolidMaterial(new Color(0.33f, 0.25f, 0.17f, 1f), MarkerQueue + 1);
+            var boardMat = SolidMaterial(new Color(0.22f, 0.19f, 0.15f, 1f), MarkerQueue + 2);
+
+            for (int i = 0; i < _specs.Count; i++)
+            {
+                var s = _specs[i];
+                bool endpoint = s.IsStart || s.IsGoal;
+                float r = endpoint ? ExpeditionLandmarks.MarkerRadiusEndpoint : ExpeditionLandmarks.MarkerRadiusNormal;
+                float gy = GroundY(s.X, s.Z);
+                float z = s.Z + _mapCenterZ;
+
+                var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pad.name = "NodePad_" + s.Id;
+                pad.transform.SetParent(root, false);
+                pad.transform.localPosition = new Vector3(s.X, gy + 0.012f, z);
+                pad.transform.localScale = new Vector3(r * 2f, 0.024f, r * 2f);
+                KillCollider(pad);
+                var padMr = pad.GetComponent<MeshRenderer>();
+                padMr.sharedMaterial = padMat;
+                padMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                padMr.receiveShadows = false;
+
+                var post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                post.name = "NodePost_" + s.Id;
+                post.transform.SetParent(root, false);
+                post.transform.localPosition = new Vector3(s.X + r * 0.62f, gy + 0.45f, z - r * 0.25f);
+                post.transform.localScale = new Vector3(0.06f, 0.9f, 0.06f);
+                KillCollider(post);
+                post.GetComponent<MeshRenderer>().sharedMaterial = woodMat;
+
+                var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                board.name = "NodeBoard_" + s.Id;
+                board.transform.SetParent(root, false);
+                board.transform.localPosition = new Vector3(s.X + r * 0.62f, gy + 0.82f, z - r * 0.25f);
+                board.transform.localScale = new Vector3(0.42f, 0.2f, 0.03f);
+                KillCollider(board);
+                board.GetComponent<MeshRenderer>().sharedMaterial = boardMat;
+
+                string eventName = _plan.NodeEventNames != null && i < _plan.NodeEventNames.Length
+                    ? _plan.NodeEventNames[i] : string.Empty;
+                if (!string.IsNullOrEmpty(eventName))
+                {
+                    Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    if (font != null)
+                    {
+                        var title = new GameObject("NodeEventName_" + s.Id);
+                        title.transform.SetParent(board.transform, false);
+                        title.transform.localPosition = new Vector3(0f, 0f, 0.58f);
+                        title.transform.localRotation = Quaternion.identity;
+                        var text = title.AddComponent<TextMesh>();
+                        text.font = font;
+                        text.text = eventName;
+                        text.anchor = TextAnchor.MiddleCenter;
+                        text.alignment = TextAlignment.Center;
+                        text.fontSize = 32;
+                        text.characterSize = 0.14f;
+                        text.color = new Color(0.88f, 0.87f, 0.81f, 1f);
+                        title.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                    }
+                }
+            }
+        }
+
+        /// <summary>起点 = 下车处：一小段沙盘式站台 + 双轨 + 枕木 + 缓冲挡。</summary>
+        private void BuildStartStation()
+        {
+            if (_worldData == null || _plan == null) return;
+            int si = _plan.IndexOfStart();
+            if (si < 0 || si >= _specs.Count) return;
+
+            var start = _specs[si];
+            float gy = GroundY(start.X, start.Z);
+            Vector3 basePos = new Vector3(start.X, gy, start.Z + _mapCenterZ);
+
+            Vector3 dir = Vector3.forward;
+            float best = float.MaxValue;
+            for (int i = 0; i < _specs.Count; i++)
+            {
+                if (i == si) continue;
+                var d = new Vector3(_specs[i].X - start.X, 0f, _specs[i].Z - start.Z);
+                if (d.sqrMagnitude < best && d.sqrMagnitude > 0.001f) { best = d.sqrMagnitude; dir = d.normalized; }
+            }
+            Quaternion rot = Quaternion.LookRotation(dir, Vector3.up);
+
+            var root = Child("StartStation");
+            root.SetPositionAndRotation(basePos, rot);
+
+            var deckMat = SolidMaterial(new Color(0.62f, 0.60f, 0.55f, 1f), MarkerQueue + 3);
+            var railMat = SolidMaterial(new Color(0.36f, 0.38f, 0.41f, 1f), MarkerQueue + 4);
+            var sleeperMat = SolidMaterial(new Color(0.42f, 0.33f, 0.24f, 1f), MarkerQueue + 5);
+
+            var deck = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            deck.name = "Deck";
+            deck.transform.SetParent(root, false);
+            deck.transform.localPosition = new Vector3(-0.9f, 0.12f, 1.4f);
+            deck.transform.localScale = new Vector3(0.65f, 0.12f, 1.9f);
+            KillCollider(deck);
+            deck.GetComponent<MeshRenderer>().sharedMaterial = deckMat;
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var rail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                rail.name = "Rail" + side;
+                rail.transform.SetParent(root, false);
+                rail.transform.localPosition = new Vector3(side * 0.32f, 0.08f, 1.35f);
+                rail.transform.localScale = new Vector3(0.07f, 0.07f, 2.6f);
+                KillCollider(rail);
+                rail.GetComponent<MeshRenderer>().sharedMaterial = railMat;
+            }
+
+            for (int k = 0; k < 7; k++)
+            {
+                var sleeper = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                sleeper.name = "Sleeper" + k;
+                sleeper.transform.SetParent(root, false);
+                sleeper.transform.localPosition = new Vector3(0f, 0.03f, 0.30f + k * 0.35f);
+                sleeper.transform.localScale = new Vector3(0.85f, 0.06f, 0.16f);
+                KillCollider(sleeper);
+                sleeper.GetComponent<MeshRenderer>().sharedMaterial = sleeperMat;
+            }
+
+            var buffer = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            buffer.name = "BufferStop";
+            buffer.transform.SetParent(root, false);
+            buffer.transform.localPosition = new Vector3(0f, 0.32f, 0.12f);
+            buffer.transform.localScale = new Vector3(0.9f, 0.45f, 0.2f);
+            KillCollider(buffer);
+            buffer.GetComponent<MeshRenderer>().sharedMaterial = deckMat;
         }
 
         /// <summary>
@@ -408,10 +726,7 @@ namespace Snowrail.Exploration
                 Debug.Log("[PCG] 下车点建筑：" + count + " 栋（附近聚落规模档 " + scaleRank + "）。", this);
         }
 
-        /// <summary>
-        /// 战争迷雾：所有纸面 decal 都在 y≈0.03，迷雾 quad 抬到 0.12，能盖住树/POI/名牌/连线；
-        /// 棋子（≈0.28）在雾上方，仍然可见。初始视野 = 起点 + 相邻 1 格。
-        /// </summary>
+        /// <summary>战争迷雾：沙盘化地图使用深度遮罩；覆盖度仍由节点和已走路线规则控制。</summary>
         private void BuildFogOfWar()
         {
             var graph = GetComponent<ExplorationGraph>();
@@ -424,7 +739,8 @@ namespace Snowrail.Exploration
 
             var fog = GetComponent<ExpeditionFogOfWar>();
             if (fog == null) fog = gameObject.AddComponent<ExpeditionFogOfWar>();
-            fog.Initialize(_rules.Node.MapWidth, _rules.Node.MapLength, _mapCenterZ, graph, system);
+            fog.Initialize(_rules.Node.MapWidth, _rules.Node.MapLength, _mapCenterZ, graph, system,
+                _worldData, _worldRoot != null ? _worldRoot.transform : null);
             if (_verboseLog)
                 Debug.Log("[PCG] 迷雾：初始视野=起点+相邻1格；已访问节点/走过的边常亮。", this);
         }
@@ -527,13 +843,21 @@ namespace Snowrail.Exploration
 
                 defs.Add(new ExplorationNodeDefinition(
                     s.Id,
-                    s.IsStart ? "Start" : (s.IsGoal ? "Summit" : s.Id),
+                    NodeDisplayName(i, s),
                     new Vector3(s.X, 0f, s.Z + _mapCenterZ),
                     s.IsStart,
                     s.IsGoal,
                     neighbours));
             }
             graph.SetNodes(defs);
+        }
+
+        private string NodeDisplayName(int index, ExpeditionNodeSpec spec)
+        {
+            if (_plan != null && _plan.NodeEventNames != null && index < _plan.NodeEventNames.Length &&
+                !string.IsNullOrEmpty(_plan.NodeEventNames[index]))
+                return _plan.NodeEventNames[index];
+            return spec.IsStart ? "起点事件" : (spec.IsGoal ? "终点事件" : "节点事件");
         }
 
         // ==================================================================
@@ -690,8 +1014,8 @@ namespace Snowrail.Exploration
             var poiArt = _poiArt != null ? _poiArt
                 : Resources.Load<ExpeditionPoiArt>("Expedition/EventLandmarks");
             bool use3D = _use3DPoi && poiArt != null && poiArt.prefabs != null
-                && poiArt.prefabs.Length >= ExpeditionArtMetrics.PoiCount;
-            bool use2D = _poiSprites != null && _poiSprites.Length >= ExpeditionArtMetrics.PoiCount;
+                && poiArt.prefabs.Length >= ExpeditionPoiKinds.LegacyCount;
+            bool use2D = _poiSprites != null && _poiSprites.Length >= ExpeditionPoiKinds.LegacyCount;
             if (!use3D && !use2D) return;
 
             var quad = use2D ? PropQuad() : null;
@@ -712,14 +1036,14 @@ namespace Snowrail.Exploration
                     ? poiArt.prefabs[kind] : null;
                 if (prefab != null)
                 {
-                    SpawnPoi3D(root, s, prefab, endpoint, poiArt);
+                    SpawnPoi3D(root, s, prefab, endpoint, poiArt, kind);
                     BuildPoiLabel(root, s, kind, labelQuad);
                     spawned3D++;
                     continue;
                 }
 
                 if (!use2D) continue;
-                if (kind < 0 || kind >= _poiSprites.Length) kind = ExpeditionPoiKinds.Camp;
+                if (kind < 0 || kind >= _poiSprites.Length) continue;
                 var tex = _poiSprites[kind];
                 if (tex == null) continue;
 
@@ -754,7 +1078,18 @@ namespace Snowrail.Exploration
         /// <summary>地名牌：永远平贴在最上层，3D/2D 共用。</summary>
         private void BuildPoiLabel(Transform root, ExpeditionNodeSpec s, int kind, Mesh labelQuad)
         {
-            if (_poiLabels == null || kind < 0 || kind >= _poiLabels.Length || _poiLabels[kind] == null) return;
+            int nodeIndex = _specs.FindIndex(node => node.Id == s.Id);
+            if (_plan != null && _plan.NodeEventNames != null && nodeIndex >= 0 &&
+                nodeIndex < _plan.NodeEventNames.Length && !string.IsNullOrEmpty(_plan.NodeEventNames[nodeIndex]))
+            {
+                BuildPoiTextLabel(root, s, _plan.NodeEventNames[nodeIndex]);
+                return;
+            }
+            if (_poiLabels == null || kind < 0 || kind >= _poiLabels.Length || _poiLabels[kind] == null)
+            {
+                if (kind == ExpeditionPoiKinds.HotSpringCamp) BuildPoiTextLabel(root, s, "SPRING CAMP");
+                return;
+            }
             var lab = _poiLabels[kind];
             var lgo = new GameObject("PoiLabel_" + s.Id);
             lgo.transform.SetParent(root, false);
@@ -771,11 +1106,36 @@ namespace Snowrail.Exploration
             lmr.receiveShadows = false;
         }
 
+        private void BuildPoiTextLabel(Transform root, ExpeditionNodeSpec s, string text)
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font == null) return;
+            var label = new GameObject("PoiLabel_" + s.Id);
+            label.transform.SetParent(root, false);
+            label.transform.localPosition = new Vector3(s.X, ExpeditionLandmarks.LabelY,
+                s.Z + ExpeditionLandmarks.LabelOffsetZ + _mapCenterZ);
+            label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var mesh = label.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.fontSize = 48;
+            mesh.characterSize = 0.035f;
+            mesh.color = new Color(0.19f, 0.23f, 0.24f, 1f);
+            var renderer = label.GetComponent<MeshRenderer>();
+            Texture2D fontTexture = font.material.mainTexture as Texture2D;
+            if (fontTexture != null)
+                renderer.sharedMaterial = SpriteMaterial(fontTexture, MarkerQueue + 20);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
         /// <summary>
         /// 摆一座 3D 地标：x = 节点 x，z = POI 基线 + 模型深度/2；根节点落在地表高度 0。
         /// 端点统一按 1.85/1.40 放大，不按事件类型另写比例。
         /// </summary>
-        private void SpawnPoi3D(Transform root, ExpeditionNodeSpec s, GameObject prefab, bool endpoint, ExpeditionPoiArt art)
+        private void SpawnPoi3D(Transform root, ExpeditionNodeSpec s, GameObject prefab, bool endpoint,
+                                ExpeditionPoiArt art, int kind)
         {
             var go = Instantiate(prefab, root);
             go.name = "Poi3D_" + s.Id;
@@ -790,7 +1150,7 @@ namespace Snowrail.Exploration
             float scale = endpoint
                 ? ExpeditionLandmarks.PoiHeightEndpoint / ExpeditionLandmarks.PoiHeightNormal
                 : 1f;
-            scale *= art.normalScale;
+            scale *= art.ScaleFor(kind);
             go.transform.localScale = new Vector3(scale, scale, scale);
         }
 

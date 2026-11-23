@@ -22,6 +22,8 @@ namespace Snowrail.Map.PCG
             IEnumerable<Vector3[]> finalRailPolylines = null)
         {
             this.map = map; this.layout = layout; this.settings = settings;
+            if (map == null) throw new ArgumentNullException(nameof(map));
+            if (!settings) throw new ArgumentException("必须指定植被净空配置。");
             foreach(var branch in map.Branches)foreach(var zone in branch.Clearance)
             {
                 var b=zone.bounds;
@@ -33,8 +35,7 @@ namespace Snowrail.Map.PCG
                     list.Add(b);
                 }
             }
-            if (!settings) throw new ArgumentException("必须指定植被净空配置。");
-            foreach(var site in layout.Appearances)
+            if (layout != null) foreach(var site in layout.Appearances)
             {
                 if(site.treeTransitionWidth<=0 || site.zones.Length==0)continue;
                 var bounds=site.zones[0].bounds;
@@ -57,6 +58,7 @@ namespace Snowrail.Map.PCG
                 if (count == 0) throw new ArgumentException("Final rail clearance contains no paths.");
                 return;
             }
+            if (layout == null) return;
             var used = new HashSet<ulong>();
             foreach (var path in layout.Paths)
             for (int i = 1; i < path.p.Length; i++)
@@ -76,6 +78,14 @@ namespace Snowrail.Map.PCG
                     Add(previous, current); previous = current;
                 }
             }
+        }
+
+        /// <summary>Only reserve supplied exploration paths. No settlements or source rail layout are inferred.</summary>
+        public static PcgPlacementMask ForPaths(MapData map, PcgClearanceSettings settings,
+                                                IEnumerable<Vector3[]> paths)
+        {
+            if (paths == null) throw new ArgumentNullException(nameof(paths));
+            return new PcgPlacementMask(map, null, settings, paths);
         }
         static Vector3 Point(MapCell c) => new Vector3(c.X, 0, c.Z);
         void Add(Vector3 a, Vector3 b)
@@ -111,6 +121,7 @@ namespace Snowrail.Map.PCG
             }
             if(tree && TreeSample(x,z)>TreeDensity(x,z))return true;
             if (RailDistance(x, z, settings.trackHalfWidth + radius + settings.treeMargin) < settings.trackHalfWidth + (tree ? settings.treeMargin : settings.lowPlantMargin) + radius) return true;
+            if (layout == null) return false;
             foreach (var site in layout.Appearances)
                 foreach (var zone in site.zones)
                 {

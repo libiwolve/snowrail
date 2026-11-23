@@ -1,0 +1,69 @@
+{
+  "node": "A2",
+  "title": "备料间 · 为短途准备",
+  "entryModule": "NOD-a2-storeroom",
+  "eventCard": "EVT-a2-storeroom",
+  "actions": [
+    {
+      "module": "DMD-a2-prepare → STL-a2-pack",
+      "action": "拿取值勤包",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Bag_Pickup_A",
+        "Bag_Pickup_B"
+      ],
+      "condition": "获得包内基础食水时一次布料声，不给每个奖励分别叠音；拉链候选只作预留。"
+    },
+    {
+      "module": "DMD-a2-prepare → DMD-a2-coal",
+      "action": "检查余煤",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "查看数量不等于装走或点燃。"
+    },
+    {
+      "module": "DMD-a2-prepare → DMD-a2-kettle",
+      "action": "查看水壶",
+      "policy": "可选，需动作文本支持",
+      "cueCandidates": [
+        "Kettle_Contact_A",
+        "Kettle_Contact_B"
+      ],
+      "condition": "只看静音；明确提起或放下空壶才用，不响倒水声。"
+    },
+    {
+      "module": "DMD-a2-prepare",
+      "action": "离开",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "纯结束；实际行走交给探险移动系统。"
+    },
+    {
+      "module": "DMD-a2-coal → STL-a2-fuel",
+      "action": "留作燃料",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Coal_Pickup_A",
+        "Coal_Pickup_B"
+      ],
+      "condition": "燃料选择成功取得余煤后一次；与烧水互斥。"
+    },
+    {
+      "module": "DMD-a2-coal → DMD-a2-hotwater",
+      "action": "烧一壶热水",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Water_Heat_A",
+        "Water_Heat_B"
+      ],
+      "condition": "先检查干净水及余煤，再在烧水成立时短播；无水提示不能播沸腾。候选短段非循环。"
+    },
+    {
+      "module": "DMD-a2-coal",
+      "action": "暂且不动",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "不消耗、不加成功音。"
+    }
+  ]
+}

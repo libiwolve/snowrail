@@ -22,6 +22,11 @@ namespace Snowrail.Map.Regions {
   public Color auroraLow=new Color(.26f,.84f,.56f),auroraHigh=new Color(.56f,.34f,.72f);
   [Range(0,1)] public float auroraBrightness=.68f;
   [Range(.001f,.1f)] public float auroraSpeed=.018f;
+  [Header("沙盘上方的立体光幕")]
+  [Tooltip("拉远时逐渐显现真实光幕；两项为开始/完全显现的正交尺寸。纸图仍由原切换控制。")]
+  public Vector2 mapAuroraReveal=new Vector2(12,22);
+  [Tooltip("模型沙盘中光幕的透明度倍率，避免遮住列车和地标；车内亮度不变。")]
+  [Range(0,1)] public float mapAuroraOpacity=.42f;
   [Header("纸图上的极光辉映")]
   [Tooltip("远景地图使用柔和色带传达极光天气，不携带任何未知地形信息。")]
   [Range(0,.8f)] public float paperAuroraStrength=.48f;

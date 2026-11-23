@@ -104,6 +104,17 @@ namespace Snowrail.Events
             _stories.Sort((a, b) => string.CompareOrdinal(a.StoryId, b.StoryId));
         }
 
+        public static StoryLibrary LoadAll(CardCatalog cards)
+        {
+            var library = new StoryLibrary();
+            library.Merge(LoadFromResources(DefaultResourceFolder, cards, EventStorySource.Common, true));
+            library.Merge(LoadFromResources("EventData/Exploration", cards, EventStorySource.Exploration, false));
+            library.Merge(LoadFromResources("EventData/Sandbox", cards, EventStorySource.Sandbox, false));
+            library.Merge(LoadFromResources("EventData/Tutorial", cards, EventStorySource.Tutorial, false));
+            library._stories.Sort((a, b) => string.CompareOrdinal(a.StoryId, b.StoryId));
+            return library;
+        }
+
         public static StoryLibrary LoadFromResources(string folder = DefaultResourceFolder, CardCatalog cards = null, EventStorySource source = EventStorySource.Common, bool required = true)
         {
             var library = new StoryLibrary();

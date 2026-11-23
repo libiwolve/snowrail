@@ -141,10 +141,20 @@ namespace Snowrail.Core
     public enum CardZone
     {
         Hand = 0,        // 手牌
-        DrawPile = 1,    // 抽牌堆
-        DiscardPile = 2, // 弃牌堆
+
+        // 保留枚举值，兼容旧数据和旧调用；按当前设计不再使用抽牌堆。
+        // 新代码不要往 DrawPile 放牌，也不要依赖抽牌/洗牌流程。
+        DrawPile = 1,
+
+        // 保留枚举值，兼容旧数据和旧调用；当前设计弃牌 = 直接删除 CardInstance。
+        // 新代码不要把弃牌放进 DiscardPile；旧实现暂时仍会放入，待后续统一删除。
+        DiscardPile = 2,
+
         Backpack = 3,    // 背包（装备后从手牌移入）
-        Temporary = 4,   // 临时区（事件插入的行动牌，事件结束由系统收回）
+
+        // 事件临时行动牌；保留。
+        // 事件结束/换模块时按当前设计应删除，不再转入 DiscardPile。
+        Temporary = 4,
 
         /// <summary>
         /// 摆在牌桌上、**还能被拿走 / 取回**的牌（结算候选、刚拖进槽位还没确认的回应牌）。
@@ -156,7 +166,16 @@ namespace Snowrail.Core
         /// 摆在牌桌上、**已经定死、只作记录**的牌（节点牌、确认出牌之后的回应牌）。
         /// ★ 同样不在 GameState 的分区里。
         /// </summary>
-        Table = 6
+        Table = 6,
+
+        /// <summary>设施仓库。</summary>
+        Storage = 7,
+
+        /// <summary>工作台九宫格。</summary>
+        Workbench = 8,
+
+        /// <summary>火炉待燃槽位。</summary>
+        Stove = 9
     }
 
     /// <summary>卡牌大类。策划书 7.1 的六类 + 战斗牌。</summary>

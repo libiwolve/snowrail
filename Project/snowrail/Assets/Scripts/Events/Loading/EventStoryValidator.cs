@@ -21,6 +21,7 @@
 using System;
 using System.Collections.Generic;
 using Snowrail.Core;
+using Snowrail.Exploration;
 
 namespace Snowrail.Events
 {
@@ -77,6 +78,8 @@ namespace Snowrail.Events
             ValidateModuleIds(story, at, report);
             ValidateEntry(story, at, report);
             ValidateRollingWeight(story, at, report);
+            ValidateGeography(story, at, report);
+            ValidateSfxTable(story, at, report);
 
             for (int i = 0; i < story.Modules.Count; i++)
             {
@@ -96,6 +99,37 @@ namespace Snowrail.Events
         // =====================================================================
         //  id / 入口
         // =====================================================================
+
+        private static void ValidateSfxTable(EventStory story, string at, ValidationReport report)
+        {
+            if (story.Sfx == null) return;
+
+            var seen = new HashSet<string>();
+            for (int i = 0; i < story.Sfx.Count; i++)
+            {
+                string cue = story.Sfx[i];
+                if (string.IsNullOrWhiteSpace(cue))
+                {
+                    report.Error($"{at}.sfx[{i}]：cue id 不能为空。");
+                    continue;
+                }
+                if (!seen.Add(cue))
+                    report.Warning($"{at}.sfx[{i}]：cue「{cue}」重复，复用同一个 index 即可。");
+            }
+        }
+
+        private static void ValidateSfxIndex(EventStory story, int index, string where, ValidationReport report)
+        {
+            if (index < 0) return;
+            if (story.Sfx == null || index >= story.Sfx.Count)
+            {
+                int count = story.Sfx != null ? story.Sfx.Count : 0;
+                report.Error($"{where}.sfxIndex：{index} 越界，本剧情 sfx 只有 {count} 项。");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(story.Sfx[index]))
+                report.Error($"{where}.sfxIndex：{index} 指向空 cue。");
+        }
 
         private static void ValidateModuleIds(EventStory story, string at, ValidationReport report)
         {
@@ -178,6 +212,68 @@ namespace Snowrail.Events
             if (!HasAnyPositiveCombination(weight))
                 report.Warning($"{at}：四维乘积恒为 0 → 永远摇不到" +
                                "（若 base = 0 是有意的“只靠指定发布”，可忽略）。");
+        }
+
+        private static void ValidateGeography(EventStory story, string at, ValidationReport report)
+        {
+            EventGeographyConstraint geography = story.Geography;
+            if (geography == null) return;
+            bool expedition = string.Equals(geography.MapType, "Expedition", StringComparison.OrdinalIgnoreCase);
+            bool sandbox = string.Equals(geography.MapType, "Sandbox", StringComparison.OrdinalIgnoreCase);
+            if (!expedition && !sandbox)
+                report.Error($"{at}：geography.mapType 必须是 Expedition 或 Sandbox。");
+            if (geography.RequiredPropRadius < 0f || float.IsNaN(geography.RequiredPropRadius) ||
+                float.IsInfinity(geography.RequiredPropRadius))
+                report.Error($"{at}：geography.requiredPropRadius 必须是有限的非负数。");
+            if (expedition)
+            {
+                ValidateGeographyEnumValues(geography.AllowedBiomes, typeof(ExpeditionBiome), at + ".geography.allowedBiomes", report);
+                ValidateGeographyStrings(geography.AllowedLandmarkKinds,
+                    new[] { "Camp", "Tower", "Ruins", "Chapel", "Depot", "Beacon", "HotSpringCamp",
+                        "AbandonedRailcar", "AvalancheDeposit", "IceCave", "BunkerEntrance" },
+                    at + ".geography.allowedLandmarkKinds", report);
+                ValidateGeographyEnumValues(geography.RequiredPropKinds, typeof(ExpeditionPropKind), at + ".geography.requiredPropKinds", report);
+                if (!string.IsNullOrEmpty(geography.RequiredFeature) &&
+                    (!Enum.TryParse(geography.RequiredFeature, true, out ExpeditionFeatureKind feature) ||
+                     !Enum.IsDefined(typeof(ExpeditionFeatureKind), feature)))
+                    report.Error($"{at}：geography.requiredFeature 不是有效地形特征。");
+            }
+            else if ((geography.AllowedBiomes != null && geography.AllowedBiomes.Length > 0) ||
+                     (geography.AllowedLandmarkKinds != null && geography.AllowedLandmarkKinds.Length > 0) ||
+                     (geography.RequiredPropKinds != null && geography.RequiredPropKinds.Length > 0) ||
+                     !string.IsNullOrEmpty(geography.RequiredFeature) || geography.RequiresContext)
+            {
+                report.Error($"{at}：当前沙盘候选由 SandboxEventRules 判定，不能配置探险专用的地形、地标或道具字段。");
+            }
+        }
+
+        private static void ValidateGeographyEnumValues(string[] values, Type enumType, string where, ValidationReport report)
+        {
+            if (values == null) return;
+            for (int i = 0; i < values.Length; i++)
+            {
+                bool valid = Enum.TryParse(enumType, values[i], true, out object parsed) &&
+                             Enum.IsDefined(enumType, parsed);
+                if (valid && enumType == typeof(ExpeditionBiome))
+                {
+                    ExpeditionBiome biome = (ExpeditionBiome)parsed;
+                    valid = biome != ExpeditionBiome.Unknown && biome != ExpeditionBiome.Water;
+                }
+                if (!valid)
+                    report.Error($"{where}[{i}]「{values[i]}」不是有效的 {enumType.Name}。");
+            }
+        }
+
+        private static void ValidateGeographyStrings(string[] values, string[] allowed, string where, ValidationReport report)
+        {
+            if (values == null) return;
+            for (int i = 0; i < values.Length; i++)
+            {
+                bool found = false;
+                for (int j = 0; j < allowed.Length; j++)
+                    if (string.Equals(values[i], allowed[j], StringComparison.OrdinalIgnoreCase)) found = true;
+                if (!found) report.Error($"{where}[{i}]「{values[i]}」不是有效地标类型。");
+            }
         }
 
         private static void WarnIfTooLarge(float value, string where, ValidationReport report)
@@ -484,6 +580,17 @@ namespace Snowrail.Events
 
                 string ew = $"{where}[{i}]";
                 ValidateCondition(effect.Condition, ew + ".when", report);
+
+                if (effect.HasSfx)
+                {
+                    if (effect.HasKey || effect.HasApplyTime ||
+                        !string.IsNullOrEmpty(effect.Op) || effect.Value != null)
+                    {
+                        report.Error($"{ew}：sfxIndex 不能和 set/op/value/applyTime 同条。");
+                    }
+                    ValidateSfxIndex(story, effect.SfxIndex, ew, report);
+                    continue;
+                }
 
                 if (effect.HasApplyTime)
                 {

@@ -23,11 +23,18 @@ namespace Snowrail.Map.Regions {
   void Start(){
    if(!profile.eventUI||!profile.handUI)throw new InvalidOperationException("地点发现缺少组员事件牌或手牌预制体。");
    if(profile.queryRadiusCells<1||profile.queryRadiusCells>16||profile.scanSeconds<.2f)throw new InvalidOperationException("地点发现查询配置不合法。");
-   rules=AtlasEventRules.Load();journey.world.Initialize();var memory=journey.world.Memory;
+   rules=Snowrail.Events.EventSystem.Instance?.Rules;
+   if(rules==null)throw new InvalidOperationException("EventContentLoader 没有提供沙盘事件规则。");
+   journey.world.Initialize();var memory=journey.world.Memory;
    announced.UnionWith(memory.announcedDiscoveries);
    foreach(var pending in memory.pendingDiscoveries)queued.Add(Key(pending));
    // One authored UI, same event registry. Do not introduce a second card/presentation system.
-   if(!FindObjectOfType<Snowrail.UI.EventPileView>()){
+   // UiRoot 已经是场景内正式 UI：即使 EventUI 当前隐藏，也不能再实例化一份旧的 Sandbox 事件 UI。
+   var existingPile = FindObjectOfType<Snowrail.UI.EventPileView>(true);
+   bool hasUiRoot = FindObjectOfType<Snowrail.UI.CardDragLayer>(true) != null;
+   if(existingPile != null){
+    table=existingPile.GetComponentInChildren<Snowrail.UI.EventTableWindowView>(true);
+   }else if(!hasUiRoot){
     ui=Instantiate(profile.eventUI,transform,false);
     ui.GetComponent<UnityEngine.UI.CanvasScaler>().screenMatchMode=UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
     table=ui.GetComponentInChildren<Snowrail.UI.EventTableWindowView>(true);

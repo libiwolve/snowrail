@@ -102,7 +102,7 @@ namespace Snowrail.Exploration
             => rules.Node.PropClearRadius + footprintHalfWidth * 0.35f;
 
         public static float CorridorClearance(ExpeditionTerrainRules rules, float footprintHalfWidth)
-            => rules.Prop.LinkCorridorHalfWidth + footprintHalfWidth * 0.2f;
+            => rules.Prop.LinkCorridorHalfWidth + footprintHalfWidth;
 
         public static bool InBorder(float x, float z, float halfWidth, float height,
                                     float mapWidth, float mapLength, float inset)
@@ -417,7 +417,7 @@ namespace Snowrail.Exploration
             if (!ctx.ForestInterior(x, z, margin)) return false;
             if (!ctx.InBorder(x, z, halfW, height, rules.BorderInset)) return false;
             if (!ctx.FreeOfNodes(x, z, halfW * rules.TreeClearanceScale)) return false;
-            if (!ctx.FreeOfCorridor(x, z, halfW * rules.TreeClearanceScale)) return false;
+            if (!ctx.FreeOfCorridor(x, z, halfW)) return false;
             if (!ctx.FreeOfProps(props, x, z, halfW, rules.TreeSpacing)) return false;
             if (!ctx.FreeOfCabin(props, x, z, halfW, rules.CabinClearRadius)) return false;
             if (ctx.PropBaseBlocked(x, z)) return false;

@@ -1,0 +1,90 @@
+{
+  "storyId": "EVS-b1-platform",
+  "displayName": "没人来接车",
+  "entryModuleId": "NOD-b1-platform",
+  "rollingWeight": {
+    "base": 0.0,
+    "regions": {
+      "*": 0.0
+    }
+  },
+  "varsInt": {
+    "b1_note_read": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-b1-platform",
+      "kind": "node",
+      "label": "没人来接车",
+      "card": "EVT-b1-platform",
+      "exits": [
+        {
+          "to": "DMD-b1-arrive",
+          "onTake": []
+        }
+      ],
+      "onEnter": [],
+      "onResolve": []
+    },
+    {
+      "id": "DMD-b1-arrive",
+      "kind": "demand",
+      "label": "到站",
+      "tempCards": [
+        "ACT-check",
+        "ACT-read",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-read",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "查看站台",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "story.b1_note_read",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "读柱子上的便条",
+          "when": "slot0 == \"ACT-read\"",
+          "onTake": [
+            {
+              "set": "story.b1_note_read",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "走向供暖房",
+          "when": "slot0 == \"ACT-leave\"",
+          "onTake": []
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true,
+          "onTake": []
+        }
+      ],
+      "onEnter": [],
+      "onResolve": []
+    }
+  ]
+}

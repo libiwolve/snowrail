@@ -1,0 +1,76 @@
+{
+  "node": "B5",
+  "title": "湖岸 · 冰下还有动静（可选）",
+  "entryModule": "NOD-b5-shore",
+  "eventCard": "EVT-b5-shore",
+  "actions": [
+    {
+      "module": "DMD-b5-shore",
+      "action": "观察水面",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "鱼影在水下，不凭空加鱼跃水花。"
+    },
+    {
+      "module": "DMD-b5-shore",
+      "action": "查看冰孔",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "旧冰孔，不播放现凿冰或掉进水里。"
+    },
+    {
+      "module": "DMD-b5-shore → DMD-b5-cast",
+      "action": "看自己的装备",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "仅在持鱼竿且见鱼影条件下进入；查看装备不再响一次取得鱼竿。"
+    },
+    {
+      "module": "DMD-b5-shore",
+      "action": "返回岸上小路",
+      "policy": "复用现有系统",
+      "cueCandidates": [
+        "Snow_Step_A",
+        "Snow_Step_B"
+      ],
+      "condition": "移动系统处理；无鱼竿不播放下钩。"
+    },
+    {
+      "module": "DMD-b5-cast → DMD-b5-reel",
+      "action": "下钩",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Hook_Splash_A",
+        "Hook_Splash_B"
+      ],
+      "condition": "鱼竿/事件条件通过且确实下钩后一次轻水花；鱼竿不消耗不复制。"
+    },
+    {
+      "module": "DMD-b5-cast",
+      "action": "返回岸上小路",
+      "policy": "复用现有系统",
+      "cueCandidates": [
+        "Snow_Step_A",
+        "Snow_Step_B"
+      ],
+      "condition": "放弃下钩不能播水花，已有脚步不重复。"
+    },
+    {
+      "module": "DMD-b5-reel → STL-b5-fish",
+      "action": "收线",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Fishing_Reel",
+        "Fish_Water"
+      ],
+      "condition": "有卷线器才可用 Reel，否则静音或另找手线声；Fish_Water 为获得渔获后的可选水声。一个字段时只选一个，不把两段同时叠上。"
+    },
+    {
+      "module": "DMD-b5-reel",
+      "action": "结束垂钓",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "未得鱼不响奖励，所得鱼不默认可食或无污染。"
+    }
+  ]
+}

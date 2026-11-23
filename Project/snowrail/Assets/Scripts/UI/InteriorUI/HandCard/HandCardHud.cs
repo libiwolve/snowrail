@@ -6,7 +6,7 @@
 //   - 不再按名字搜索场景容器：面板/卡牌容器/投放区/拖拽层全部走 [SerializeField] 显式引用；
 //   - 运行时**只生成卡牌视图**，其余 UI（面板、投放区、拖拽层）都在 Editor 里摆好。
 //
-// 数据仍然只有一份（GameState.Cards.Hand，由持久的 HandCardSystem 维护），
+// 数据仍然只有一份（CharacterState.Cards.Hand，由持久的 HandCardSystem 维护），
 // 所以切场景不会复制或清空手牌；想在新场景显示手牌，在那个场景里再放一份本节点即可。
 //
 // 节点结构（在 Editor 里摆）：
@@ -40,6 +40,7 @@ namespace Snowrail.UI
         [SerializeField] private HandCardDropZone[] _dropZones;
         [Tooltip("拖拽层：拖拽中的卡牌临时挂到这里。★ 必须是 Canvas 下铺满全屏的节点。")]
         [SerializeField] private RectTransform _dragLayer;
+        private RectTransform _resolvedDragLayer;
 
         [Tooltip("拖拽层的嵌套 Canvas 排序值。★ 要比牌桌窗口（UISortingOrder.EventUI）高，" +
                  "否则拖着牌经过牌桌时卡片会被面板盖住看不见。默认 UISortingOrder.DragLayer(130)。")]
@@ -95,7 +96,18 @@ namespace Snowrail.UI
         public RectTransform CardRoot => _cardRoot != null ? _cardRoot : Panel;
 
         /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
-        public RectTransform DragLayer => _dragLayer != null ? _dragLayer : CardRoot;
+        public RectTransform DragLayer
+        {
+            get
+            {
+                if (_dragLayer != null) return _dragLayer;
+                if (_resolvedDragLayer != null) return _resolvedDragLayer;
+
+                var service = GetComponentInParent<CardDragLayer>(true);
+                if (service != null) _resolvedDragLayer = service.Layer;
+                return _resolvedDragLayer != null ? _resolvedDragLayer : CardRoot;
+            }
+        }
 
         /// <summary>诊断用：当前手牌的渲染层（见 Card 3D：④ 渲染层诊断）。</summary>
         public CardStageRenderer Stage => _modelPresenter.Stage;
@@ -125,8 +137,8 @@ namespace Snowrail.UI
             _layoutView = new HandCardLayoutView();
             _layoutView.Configure(_layoutSettings, CardRoot, _viewport, _scrollLeft, _scrollRight);
 
-            if (_dragLayer == null)
-                Debug.LogWarning("[Cards] _dragLayer 没拖：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
+            if (DragLayer == null || DragLayer == CardRoot)
+                Debug.LogWarning("[Cards] 找不到拖拽层：拖拽中的卡牌会留在卡牌容器里，可能被布局组拉回原位。");
             else
                 EnsureDragLayerOnTop();
             if (_dropZones == null || _dropZones.Length == 0)
@@ -160,8 +172,10 @@ namespace Snowrail.UI
         /// </summary>
         private void EnsureDragLayerOnTop()
         {
-            var canvas = _dragLayer.GetComponent<Canvas>();
-            if (canvas == null) canvas = _dragLayer.gameObject.AddComponent<Canvas>();
+            RectTransform layer = DragLayer;
+            if (layer == null) return;
+            var canvas = layer.GetComponent<Canvas>();
+            if (canvas == null) canvas = layer.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;          // 脱离父 Canvas 的排序，用自己的 sortingOrder
             canvas.sortingOrder = _dragLayerSortingOrder;
         }
@@ -224,6 +238,7 @@ namespace Snowrail.UI
 
         private void OnDestroy()
         {
+            UnbindHand();
             _layoutView?.Dispose();
             _modelPresenter.Dispose();
 
@@ -263,15 +278,20 @@ namespace Snowrail.UI
             UnbindHand();
             _hand = next;
             if (_hand == null) return;
-            _hand.OnHandChanged += RefreshCards;
+            _hand.CardsChanged += OnCardsChanged;
             _isBound = true;
         }
 
         private void UnbindHand()
         {
-            if (_hand != null) _hand.OnHandChanged -= RefreshCards;
+            if (_hand != null) _hand.CardsChanged -= OnCardsChanged;
             _hand = null;
             _isBound = false;
+        }
+
+        private void OnCardsChanged(List<CardInstance> _)
+        {
+            RefreshCards();
         }
 
         private void SetDropZonesVisible(bool visible)
@@ -290,7 +310,7 @@ namespace Snowrail.UI
             var root = CardRoot;
             if (root == null) return;
 
-            var cards = _hand != null ? _hand.Hand : null;
+            var cards = _hand != null ? _hand.GetHandWithTemporary(ResolveCharacterId()) : null;
             if (cards == null)
             {
                 ClearViews();
@@ -398,8 +418,8 @@ namespace Snowrail.UI
             // 两条路都走"实物重载"：TryPlay(string) 是按图纸 id 找第一张可用的，
             // 同图纸有多张时会打错牌（玩家点的是右边那张、打出的却是左边那张）。
             bool ok = system != null
-                ? system.TryPlayInstance(card)
-                : (_hand != null && _hand.TryPlayInstance(card));
+                ? system.TryPlayInstance(ResolveCharacterId(), card)
+                : (_hand != null && _hand.TryPlayInstance(ResolveCharacterId(), card));
             if (ok) Debug.Log($"[Cards] 打出手牌：{card.DisplayName}");
         }
 
@@ -521,7 +541,7 @@ namespace Snowrail.UI
             if (!root.rect.Contains(local)) return;   // 拖到 UI 外 = 取消
 
             _layoutView.MarkUserInteracted();
-            _hand.MoveInHand(view.Card, _layoutView.ComputeInsertIndex(local.x, _views));
+            _hand.MoveInHand(ResolveCharacterId(), view.Card, _layoutView.ComputeInsertIndex(local.x, _views));
         }
 
         private void OnDropRequested(HandCardView view, HandCardDropAction action,
@@ -540,21 +560,32 @@ namespace Snowrail.UI
             switch (action)
             {
                 case HandCardDropAction.Play:
-                    accepted = system.TryPlayInstance(view.Card);
+                    accepted = system.TryPlayInstance(ResolveCharacterId(), view.Card);
                     break;
                 case HandCardDropAction.Discard:
-                    accepted = system.DiscardInstance(view.Card);
+                    accepted = DiscardCard(system, view.Card);
                     break;
                 case HandCardDropAction.Equip:
-                    accepted = system.MoveToBackpack(view.Card, ResolveCharacterId());
+                    accepted = system.Equip(view.Card, ResolveCharacterId());
                     break;
             }
 
             if (accepted)
             {
+                CardSfx.PlayDrop(view.Card.Data);
                 _droppedThisDrag = true;
                 RefreshCards();
             }
+        }
+
+        private bool DiscardCard(HandCardSystem system, CardInstance card)
+        {
+            if (system == null || card == null) return false;
+            string characterId = ResolveCharacterId();
+            var hand = system.GetHandList(characterId);
+            if (hand != null && hand.Contains(card)) return system.Discard(card, hand);
+            var temporary = system.GetTemporaryList(characterId);
+            return temporary != null && temporary.Contains(card) && system.Discard(card, temporary);
         }
 
         private string ResolveCharacterId()

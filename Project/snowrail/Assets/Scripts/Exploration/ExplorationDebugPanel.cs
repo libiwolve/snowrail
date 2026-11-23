@@ -258,7 +258,7 @@ namespace Snowrail.Exploration
 
             // 2026-10-17 修：Respond 的形参是 IReadOnlyList<CardInstance>（EventSystem.cs:683），
             //   原来写 string[] 会 CS1503，整个工程编译失败进安全模式。空数组 = 「不出牌，直接回应」。
-            events.Respond(System.Array.Empty<CardInstance>());
+            events.RespondAs(null, System.Array.Empty<CardInstance>());
             Debug.Log("[探险调试] 已用空牌组回应（Respond），事件链向前推进。");
         }
 

@@ -70,9 +70,11 @@ namespace Snowrail.Events
                 DisplayName = Str(root, "displayName", where, errors),
                 EntryModuleId = Str(root, "entryModuleId", where, errors),
                 RollingWeight = ParseRollingWeight(root, where, errors),
+                Geography = ParseGeography(root, where, errors),
             };
             RejectLegacyFilterFields(root, where, errors);
             result.Vars = ParseVarSet(root, where, errors);
+            result.Sfx = new List<string>(ParseStringArray(root, "sfx", where, errors));
 
             JArray modules = root["modules"] as JArray;
             if (modules == null)
@@ -227,10 +229,27 @@ namespace Snowrail.Events
                 string key = Str(o, "set", ew, errors);
                 string applyTime = Str(o, "applyTime", ew, errors);
                 string op = Str(o, "op", ew, errors);
-                string value = LiteralString(o["value"], ew, errors);
+                bool specifiesSfx = o["sfxIndex"] != null;
+                // SFX 是独立 effect：没有 value 是合法的；只有 sfx 和 value 同时出现时才解析 value 并报混用。
+                string value = specifiesSfx && o["value"] == null
+                    ? null
+                    : LiteralString(o["value"], ew, errors);
                 string when = Str(o, "when", ew, errors);
+                int sfxIndex = IntOpt(o, "sfxIndex", ew, errors) ?? -1;
 
-                if (string.IsNullOrEmpty(applyTime))
+                if (specifiesSfx)
+                {
+                    if (sfxIndex < -1)
+                        errors.Add($"{ew}.sfxIndex：只能是 -1 或 >= 0（实际 {sfxIndex}）。");
+
+                    if (sfxIndex >= 0 &&
+                        (!string.IsNullOrEmpty(key) || !string.IsNullOrEmpty(applyTime) ||
+                         !string.IsNullOrEmpty(op) || value != null))
+                    {
+                        errors.Add($"{ew}：sfxIndex 不能和 set/op/value/applyTime 同条。");
+                    }
+                }
+                else if (string.IsNullOrEmpty(applyTime))
                 {
                     if (string.IsNullOrEmpty(key))
                         errors.Add($"{ew}：缺少 set（写到哪个变量，形如 story.xxx / module.xxx）。");
@@ -247,6 +266,7 @@ namespace Snowrail.Events
                     Value = value,
                     ApplyTime = applyTime,
                     Condition = when,
+                    SfxIndex = sfxIndex,
                 });
             }
 
@@ -365,6 +385,33 @@ namespace Snowrail.Events
             weight.ExplicitKeyCount = explicitKeys;
 
             return weight;
+        }
+
+        private static EventGeographyConstraint ParseGeography(JObject root, string where, List<string> errors)
+        {
+            if (root["geography"] == null) return null;
+            if (!(root["geography"] is JObject value))
+            {
+                errors.Add($"{where}.geography：应该是一个对象。");
+                return null;
+            }
+
+            string at = where + ".geography";
+            var constraint = new EventGeographyConstraint
+            {
+                MapType = Str(value, "mapType", at, errors),
+                AllowedBiomes = ParseStringArray(value, "allowedBiomes", at, errors),
+                AllowedLandmarkKinds = ParseStringArray(value, "allowedLandmarkKinds", at, errors),
+                RequiredPropKinds = ParseStringArray(value, "requiredPropKinds", at, errors),
+                RequiredFeature = Str(value, "requiredFeature", at, errors),
+                RequiredPropRadius = FloatOpt(value, "requiredPropRadius", at, errors) ?? 2.5f,
+                RequiresContext = BoolOpt(value, "requiresContext", at, errors) ?? false,
+            };
+            if (string.IsNullOrWhiteSpace(constraint.MapType))
+                errors.Add($"{at}.mapType：必须指定地图类型。");
+            if (constraint.RequiredPropRadius < 0f)
+                errors.Add($"{at}.requiredPropRadius：不能小于 0。");
+            return constraint;
         }
 
         /// <summary>

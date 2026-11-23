@@ -17,19 +17,21 @@ MonoBehaviour:
   - {fileID: 6053676684541681368, guid: 81f35ea5493a54694b2d903a3fc37f3d, type: 3}
   - {fileID: 3654747932540660149, guid: 505520238764e4db99cb91a7fe7a7b03, type: 3}
   cloudShader: {fileID: 4800000, guid: 0dbae53e6174d4e27bf25671ac3c722a, type: 3}
-  cellWidth: 1.12
-  cellDepth: 0.8
+  cellWidth: 1.25
+  cellDepth: 0.9
   chunkCells: 4
   layoutSeed: 20261118
+  positionJitter: 0.92
   baseClearance: 0.45
+  shallowViewLift: 0.85
   fallbackBaseY: 2.2
   surfaceTex: {fileID: 2800000, guid: b54f322572ada469fb57299f84c6354f, type: 3}
   erosionTex: {fileID: 2800000, guid: 3343770a529864f27a13ea947e6aa5e3, type: 3}
   surfaceTiling: 0.35
   driftSpeed: 0.015
   erosionTiling: 0.55
-  edgeSoftness: 0.14
-  horizontalScaleMin: 1.32
-  horizontalScaleMax: 1.46
+  edgeSoftness: 0.22
+  horizontalScaleMin: 1.25
+  horizontalScaleMax: 1.85
   heightScaleMin: 0.7
   heightScaleMax: 1.02
