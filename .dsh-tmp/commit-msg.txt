@@ -1,0 +1,20 @@
+列车：到站减速 + 车厢在轨修复 + 铁轨权威曲线契约 v2
+
+列车（DS）
+- TrainRailSpline：加 cornerRadius 倒角 + 滑动平均 + verticalSmooth 纵断面平滑；Sample 改 Clamp，彻底去掉 Wrap/IsClosed/loop 这套「绕回起点」语义（用户 11-08：不要传送机制）
+- TrainConvoy：每节车按 s = headS - i*carSpacing 各自取样与转向；前后转向架都走 Clamp（原来 rear 被 Wrap 折到线路另一头，车心落到线路中点）；到站减速 / 停稳 / dwell 后继续（修 lastStoppedIndex 导致的停死不走的死循环）；单帧 dt 上限 0.05 秒（进 Play 时 deltaTime 尖峰会让列车瞬移 14 秒的路程）
+- 新增 TrainStation.cs（一站一个空物体：stationName / dwell / stopAhead）
+- 新增 RailCurveSource.cs：导出端与读端共用 DTO，schemaVersion 2 + SHA256(地图签名+生成参数+根偏移)，加载时校验版本/尺寸/签名，不匹配直接拒绝
+
+编辑器
+- TrainRailReviewTool：菜单 ① 验收场景 ② 重烘锚点 ③ 导出轨道平滑曲线 ④ 到站减速试验场（平地+起伏）⑤ 主场景插入/刷新列车（幂等）
+- 车体占位尺寸更正 3.6 × 1.05 × 1.4 米；Body 抬高半个车高（原来半截埋地）；根节点优先按名字找 [PCG]（原来对到了离地 81 米的物体上）
+
+Codex 布局层（同工作树）
+- 统一布局/净空/暖站聚落结构：PcgWorldLayout / PcgPlacementMask / PcgLayoutPreparation / Settlement* 系列 + 轻量场景生成 PcgSceneBootstrap
+- SandboxMap.unity 转轻量入口（334 MB → 4.5 MB），配方 SandboxSceneRecipe.asset
+
+文档
+- 新增 列车-给Evan / 列车-脚本与交接 / 核冬天长途沙盘-DS数据协作任务 / 沙盘轻量生成与协作交付 / 统一聚落与城镇生成 / 岔口补给镇验收 / 长途冒险与世界尺度
+- 协作-DS给Codex 追加 §10 契约、§11 回复五点
+- AGENTS.md 补长途冒险与地图尺度、三场景与主副视图、轻量场景交付

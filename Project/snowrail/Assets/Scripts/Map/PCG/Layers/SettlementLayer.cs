@@ -31,7 +31,8 @@ namespace Snowrail.Map.PCG
         public string Name { get { return "聚落"; } }
         public bool Enabled { get { return true; } }
 
-        private const string FileName = "settlement_winter304x216.json";
+        /// <summary>按当前地图区域自动拼（`settlement_winter304x216.json`）—— 换图不用改常量。</summary>
+        private static string FileName { get { return MapDataLoader.FileFor("settlement_"); } }
 
         // 有人 / 失落 / 地下，三套色
         private static readonly Color32 LitWarm = new Color32(150, 132, 110, 255);   // 暖灰（比雪暗一档，才在雪地上立得住）

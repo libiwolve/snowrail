@@ -1,0 +1,2456 @@
+{
+    "format": "snowrail.exploration-context",
+    "schemaVersion": 1,
+    "area": {
+        "schemaVersion": 2,
+        "radiationRevision": "",
+        "radiationScope": "unavailable",
+        "areaId": "atlas-v6-5BA361EA4AB7:124592:hex-radius-4",
+        "terrainRevision": "atlas-v6-5BA361EA4AB7",
+        "surfaceRevision": "atlas-v6-5BA361EA4AB7/surface-v1",
+        "placeRevision": "atlas-v6-5BA361EA4AB7/sites-v1",
+        "routeRevision": "atlas-v6-5BA361EA4AB7/rails-v1",
+        "stopRevision": "unavailable",
+        "geographySeed": 1218655072,
+        "centerCell": 124592,
+        "radiusCells": 4,
+        "missingCellCount": 0,
+        "cellWidth": 1.7320507764816285,
+        "requestedWorld": {
+            "x": 304.8409423828125,
+            "y": 22.17338752746582,
+            "z": 324.0
+        },
+        "groundWorld": {
+            "x": 304.8409423828125,
+            "y": 22.17338752746582,
+            "z": 324.0
+        },
+        "mapOriginWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapRightWorld": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapForwardWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+        },
+        "rejection": "Occupied",
+        "cells": [
+            {
+                "cellId": 122286,
+                "q": 68,
+                "r": 212,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 301.3768310546875,
+                    "y": 21.91168975830078,
+                    "z": 318.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3864704668521881,
+                "neighbours": [
+                    122287,
+                    121710,
+                    121709,
+                    122285,
+                    122861,
+                    122862
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 122287,
+                "q": 69,
+                "r": 212,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.10888671875,
+                    "y": 21.7606258392334,
+                    "z": 318.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3864704668521881,
+                "neighbours": [
+                    122288,
+                    121711,
+                    121710,
+                    122286,
+                    122862,
+                    122863
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 122288,
+                "q": 70,
+                "r": 212,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 304.8409423828125,
+                    "y": 21.75950813293457,
+                    "z": 318.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    122289,
+                    121712,
+                    121711,
+                    122287,
+                    122863,
+                    122864
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 122289,
+                "q": 71,
+                "r": 212,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 306.572998046875,
+                    "y": 21.573139190673829,
+                    "z": 318.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    122290,
+                    121713,
+                    121712,
+                    122288,
+                    122864,
+                    122865
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 122290,
+                "q": 72,
+                "r": 212,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 308.3050537109375,
+                    "y": 21.40180015563965,
+                    "z": 318.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    122291,
+                    121714,
+                    121713,
+                    122289,
+                    122865,
+                    122866
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 122861,
+                "q": 67,
+                "r": 213,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 300.51080322265627,
+                    "y": 21.6971435546875,
+                    "z": 319.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3864704668521881,
+                "neighbours": [
+                    122862,
+                    122286,
+                    122285,
+                    122860,
+                    123437,
+                    123438
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 122862,
+                "q": 68,
+                "r": 213,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 302.24285888671877,
+                    "y": 21.783306121826173,
+                    "z": 319.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3864704668521881,
+                "neighbours": [
+                    122863,
+                    122287,
+                    122286,
+                    122861,
+                    123438,
+                    123439
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 122863,
+                "q": 69,
+                "r": 213,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.97491455078127,
+                    "y": 22.034156799316408,
+                    "z": 319.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3864704668521881,
+                "neighbours": [
+                    122864,
+                    122288,
+                    122287,
+                    122862,
+                    123439,
+                    123440
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 122864,
+                "q": 70,
+                "r": 213,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 305.70697021484377,
+                    "y": 22.05894660949707,
+                    "z": 319.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    122865,
+                    122289,
+                    122288,
+                    122863,
+                    123440,
+                    123441
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 122865,
+                "q": 71,
+                "r": 213,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 307.43902587890627,
+                    "y": 21.62476348876953,
+                    "z": 319.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    122866,
+                    122290,
+                    122289,
+                    122864,
+                    123441,
+                    123442
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 122866,
+                "q": 72,
+                "r": 213,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 309.17108154296877,
+                    "y": 21.58641242980957,
+                    "z": 319.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    122867,
+                    122291,
+                    122290,
+                    122865,
+                    123442,
+                    123443
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 123437,
+                "q": 66,
+                "r": 214,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 299.644775390625,
+                    "y": 21.575103759765626,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    123438,
+                    122861,
+                    122860,
+                    123436,
+                    124012,
+                    124013
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 123438,
+                "q": 67,
+                "r": 214,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 301.3768310546875,
+                    "y": 22.01544189453125,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3864704668521881,
+                "neighbours": [
+                    123439,
+                    122862,
+                    122861,
+                    123437,
+                    124013,
+                    124014
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 123439,
+                "q": 68,
+                "r": 214,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.10888671875,
+                    "y": 22.17338752746582,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    123440,
+                    122863,
+                    122862,
+                    123438,
+                    124014,
+                    124015
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 123440,
+                "q": 69,
+                "r": 214,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 304.8409423828125,
+                    "y": 22.17338752746582,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    123441,
+                    122864,
+                    122863,
+                    123439,
+                    124015,
+                    124016
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 123441,
+                "q": 70,
+                "r": 214,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 306.572998046875,
+                    "y": 22.17338752746582,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    123442,
+                    122865,
+                    122864,
+                    123440,
+                    124016,
+                    124017
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 123442,
+                "q": 71,
+                "r": 214,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 308.3050537109375,
+                    "y": 22.06473159790039,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4702658951282501,
+                "neighbours": [
+                    123443,
+                    122866,
+                    122865,
+                    123441,
+                    124017,
+                    124018
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 123443,
+                "q": 72,
+                "r": 214,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 310.0370788574219,
+                    "y": 21.809940338134767,
+                    "z": 321.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    123444,
+                    122867,
+                    122866,
+                    123442,
+                    124018,
+                    124019
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124012,
+                "q": 65,
+                "r": 215,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 298.77874755859377,
+                    "y": 21.547901153564454,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    124013,
+                    123437,
+                    123436,
+                    124011,
+                    124588,
+                    124589
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124013,
+                "q": 66,
+                "r": 215,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 300.51080322265627,
+                    "y": 22.011655807495118,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    124014,
+                    123438,
+                    123437,
+                    124012,
+                    124589,
+                    124590
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124014,
+                "q": 67,
+                "r": 215,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 302.24285888671877,
+                    "y": 22.17338752746582,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124015,
+                    123439,
+                    123438,
+                    124013,
+                    124590,
+                    124591
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124015,
+                "q": 68,
+                "r": 215,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.97491455078127,
+                    "y": 22.17338752746582,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124016,
+                    123440,
+                    123439,
+                    124014,
+                    124591,
+                    124592
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124016,
+                "q": 69,
+                "r": 215,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 305.70697021484377,
+                    "y": 22.17338752746582,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124017,
+                    123441,
+                    123440,
+                    124015,
+                    124592,
+                    124593
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124017,
+                "q": 70,
+                "r": 215,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 307.43902587890627,
+                    "y": 22.17338752746582,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124018,
+                    123442,
+                    123441,
+                    124016,
+                    124593,
+                    124594
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124018,
+                "q": 71,
+                "r": 215,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 309.17108154296877,
+                    "y": 22.107711791992189,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    124019,
+                    123443,
+                    123442,
+                    124017,
+                    124594,
+                    124595
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124019,
+                "q": 72,
+                "r": 215,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 310.9031066894531,
+                    "y": 21.88482666015625,
+                    "z": 322.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    124020,
+                    123444,
+                    123443,
+                    124018,
+                    124595,
+                    124596
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124588,
+                "q": 64,
+                "r": 216,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 297.9127197265625,
+                    "y": 21.60677719116211,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    124589,
+                    124012,
+                    124011,
+                    124587,
+                    125163,
+                    125164
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124589,
+                "q": 65,
+                "r": 216,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 299.644775390625,
+                    "y": 21.616355895996095,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    124590,
+                    124013,
+                    124012,
+                    124588,
+                    125164,
+                    125165
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124590,
+                "q": 66,
+                "r": 216,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 301.3768310546875,
+                    "y": 22.17338752746582,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    124591,
+                    124014,
+                    124013,
+                    124589,
+                    125165,
+                    125166
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124591,
+                "q": 67,
+                "r": 216,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.10888671875,
+                    "y": 22.17338752746582,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124592,
+                    124015,
+                    124014,
+                    124590,
+                    125166,
+                    125167
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124592,
+                "q": 68,
+                "r": 216,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 304.8409423828125,
+                    "y": 22.17338752746582,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124593,
+                    124016,
+                    124015,
+                    124591,
+                    125167,
+                    125168
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124593,
+                "q": 69,
+                "r": 216,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 306.572998046875,
+                    "y": 22.17338752746582,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    124594,
+                    124017,
+                    124016,
+                    124592,
+                    125168,
+                    125169
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124594,
+                "q": 70,
+                "r": 216,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 308.3050537109375,
+                    "y": 22.17338752746582,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    124595,
+                    124018,
+                    124017,
+                    124593,
+                    125169,
+                    125170
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124595,
+                "q": 71,
+                "r": 216,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 310.0370788574219,
+                    "y": 21.972713470458986,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    124596,
+                    124019,
+                    124018,
+                    124594,
+                    125170,
+                    125171
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 124596,
+                "q": 72,
+                "r": 216,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 311.7691345214844,
+                    "y": 21.918777465820314,
+                    "z": 324.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    124597,
+                    124020,
+                    124019,
+                    124595,
+                    125171,
+                    125172
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125164,
+                "q": 64,
+                "r": 217,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 298.77874755859377,
+                    "y": 21.584260940551759,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    125165,
+                    124589,
+                    124588,
+                    125163,
+                    125740,
+                    125741
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125165,
+                "q": 65,
+                "r": 217,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 300.51080322265627,
+                    "y": 22.036376953125,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    125166,
+                    124590,
+                    124589,
+                    125164,
+                    125741,
+                    125742
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125166,
+                "q": 66,
+                "r": 217,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 302.24285888671877,
+                    "y": 22.17338752746582,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    125167,
+                    124591,
+                    124590,
+                    125165,
+                    125742,
+                    125743
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125167,
+                "q": 67,
+                "r": 217,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.97491455078127,
+                    "y": 22.17338752746582,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    125168,
+                    124592,
+                    124591,
+                    125166,
+                    125743,
+                    125744
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125168,
+                "q": 68,
+                "r": 217,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 305.70697021484377,
+                    "y": 22.17338752746582,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    125169,
+                    124593,
+                    124592,
+                    125167,
+                    125744,
+                    125745
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125169,
+                "q": 69,
+                "r": 217,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 307.43902587890627,
+                    "y": 22.17338752746582,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    125170,
+                    124594,
+                    124593,
+                    125168,
+                    125745,
+                    125746
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125170,
+                "q": 70,
+                "r": 217,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 309.17108154296877,
+                    "y": 22.161149978637697,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    125171,
+                    124595,
+                    124594,
+                    125169,
+                    125746,
+                    125747
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125171,
+                "q": 71,
+                "r": 217,
+                "baseTerrainCode": 1,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 310.9031066894531,
+                    "y": 21.965023040771486,
+                    "z": 325.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Snowfield",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3738950490951538,
+                "neighbours": [
+                    125172,
+                    124596,
+                    124595,
+                    125170,
+                    125747,
+                    125748
+                ],
+                "resources": [
+                    {
+                        "id": "lichen",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125741,
+                "q": 64,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 299.644775390625,
+                    "y": 21.761987686157228,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.3962573707103729,
+                "neighbours": [
+                    125742,
+                    125165,
+                    125164,
+                    125740,
+                    126316,
+                    126317
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125742,
+                "q": 65,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 301.3768310546875,
+                    "y": 22.17200469970703,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    125743,
+                    125166,
+                    125165,
+                    125741,
+                    126317,
+                    126318
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 125743,
+                "q": 66,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.10888671875,
+                    "y": 22.17338752746582,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    125744,
+                    125167,
+                    125166,
+                    125742,
+                    126318,
+                    126319
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 125744,
+                "q": 67,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 304.8409423828125,
+                    "y": 22.17338752746582,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    125745,
+                    125168,
+                    125167,
+                    125743,
+                    126319,
+                    126320
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125745,
+                "q": 68,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 306.572998046875,
+                    "y": 22.17338752746582,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4634890556335449,
+                "neighbours": [
+                    125746,
+                    125169,
+                    125168,
+                    125744,
+                    126320,
+                    126321
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 125746,
+                "q": 69,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 308.3050537109375,
+                    "y": 22.29878807067871,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    125747,
+                    125170,
+                    125169,
+                    125745,
+                    126321,
+                    126322
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 125747,
+                "q": 70,
+                "r": 218,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 310.0370788574219,
+                    "y": 22.386537551879884,
+                    "z": 327.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    125748,
+                    125171,
+                    125170,
+                    125746,
+                    126322,
+                    126323
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126317,
+                "q": 64,
+                "r": 219,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 300.51080322265627,
+                    "y": 22.23724365234375,
+                    "z": 328.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    126318,
+                    125742,
+                    125741,
+                    126316,
+                    126893,
+                    126894
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126318,
+                "q": 65,
+                "r": 219,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 302.24285888671877,
+                    "y": 22.33888816833496,
+                    "z": 328.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    126319,
+                    125743,
+                    125742,
+                    126317,
+                    126894,
+                    126895
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126319,
+                "q": 66,
+                "r": 219,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.97491455078127,
+                    "y": 22.246503829956056,
+                    "z": 328.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    126320,
+                    125744,
+                    125743,
+                    126318,
+                    126895,
+                    126896
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126320,
+                "q": 67,
+                "r": 219,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 305.70697021484377,
+                    "y": 22.32160186767578,
+                    "z": 328.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    126321,
+                    125745,
+                    125744,
+                    126319,
+                    126896,
+                    126897
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126321,
+                "q": 68,
+                "r": 219,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 307.43902587890627,
+                    "y": 22.730419158935548,
+                    "z": 328.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    126322,
+                    125746,
+                    125745,
+                    126320,
+                    126897,
+                    126898
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126322,
+                "q": 69,
+                "r": 219,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 309.17108154296877,
+                    "y": 22.687782287597658,
+                    "z": 328.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    126323,
+                    125747,
+                    125746,
+                    126321,
+                    126898,
+                    126899
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126894,
+                "q": 64,
+                "r": 220,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 301.3768310546875,
+                    "y": 22.41244888305664,
+                    "z": 330.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    126895,
+                    126318,
+                    126317,
+                    126893,
+                    127469,
+                    127470
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126895,
+                "q": 65,
+                "r": 220,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 303.10888671875,
+                    "y": 22.376102447509767,
+                    "z": 330.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    126896,
+                    126319,
+                    126318,
+                    126894,
+                    127470,
+                    127471
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126896,
+                "q": 66,
+                "r": 220,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 304.8409423828125,
+                    "y": 22.46074867248535,
+                    "z": 330.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻沼泥炭",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4507073760032654,
+                "neighbours": [
+                    126897,
+                    126320,
+                    126319,
+                    126895,
+                    127471,
+                    127472
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126897,
+                "q": 67,
+                "r": 220,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 306.572998046875,
+                    "y": 22.733257293701173,
+                    "z": 330.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    126898,
+                    126321,
+                    126320,
+                    126896,
+                    127472,
+                    127473
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 126898,
+                "q": 68,
+                "r": 220,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 308.3050537109375,
+                    "y": 22.83940315246582,
+                    "z": 330.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4162539541721344,
+                "neighbours": [
+                    126899,
+                    126322,
+                    126321,
+                    126897,
+                    127473,
+                    127474
+                ],
+                "resources": []
+            }
+        ],
+        "places": [
+            {
+                "placeId": "atlas-v6-5BA361EA4AB7/trace-silent-relay-7820",
+                "kind": "human-trace",
+                "scale": "Micro",
+                "designStatus": "AuthoredScenario",
+                "proposedLivelihood": "",
+                "centerCell": 124592,
+                "mapLocalCenter": {
+                    "x": 304.8409423828125,
+                    "y": 22.17338752746582,
+                    "z": 324.0
+                },
+                "routeConnected": false,
+                "footprintCellsInArea": [
+                    122862,
+                    122863,
+                    122864,
+                    122865,
+                    123438,
+                    123439,
+                    123440,
+                    123441,
+                    123442,
+                    124013,
+                    124014,
+                    124015,
+                    124016,
+                    124017,
+                    124018,
+                    124589,
+                    124590,
+                    124591,
+                    124592,
+                    124593,
+                    124594,
+                    124595,
+                    125165,
+                    125166,
+                    125167,
+                    125168,
+                    125169,
+                    125170,
+                    125742,
+                    125743,
+                    125744,
+                    125745,
+                    125746,
+                    126318,
+                    126319,
+                    126320,
+                    126321
+                ],
+                "associatedCellsInArea": [
+                    122862,
+                    122863,
+                    122864,
+                    122865,
+                    123438,
+                    123439,
+                    123440,
+                    123441,
+                    123442,
+                    124013,
+                    124014,
+                    124015,
+                    124016,
+                    124017,
+                    124018,
+                    124589,
+                    124590,
+                    124591,
+                    124592,
+                    124593,
+                    124594,
+                    124595,
+                    125165,
+                    125166,
+                    125167,
+                    125168,
+                    125169,
+                    125170,
+                    125742,
+                    125743,
+                    125744,
+                    125745,
+                    125746,
+                    126318,
+                    126319,
+                    126320,
+                    126321
+                ]
+            }
+        ],
+        "unsupported": [
+            "radiation",
+            "waterContamination",
+            "resourceDepletion",
+            "settlementSupplyAvailability",
+            "footpathReachability",
+            "railOperations",
+            "iceLoadBearing",
+            "resourceYield"
+        ]
+    },
+    "paperOrigin": {
+        "x": 0.0,
+        "y": 0.0
+    },
+    "mapLocalForward": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "paperUnitsPerMapUnit": 1.0,
+    "contentRevision": "trace-review-v1",
+    "visitSeed": 831731170
+}

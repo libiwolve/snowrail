@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96368838b9759b1408b3dcd6a8c78bf1, type: 3}
+  m_Name: Tabletop
+  m_EditorClassIdentifier: 
+  enabledLayout: 1
+  sourceSize: {x: 1.6000005, y: 0.06, z: 0.9000002}
+  width: 1600
+  pedestalSize: {x: 0.2, y: 0.72, z: 0.2}
+  arrangementYaw: 180
+  edgeInset: 0.012
+  props:
+  - name: WeatherBall
+    offset: {x: -0.66500014, y: 0.06500012, z: -0.31300014}
+    rotation: {x: 270, y: 0, z: 0}
+    scale: {x: 1.0000001, y: 1, z: 0.99999994}
+  - name: Clock
+    offset: {x: 0.42800006, y: 0.031000078, z: -0.37900013}
+    rotation: {x: -0, y: 180, z: 90}
+    scale: {x: 1.0000004, y: 1.0000005, z: 1.0000006}
+  - name: Lamp
+    offset: {x: 0.71000016, y: 0.08000004, z: -0.24900007}
+    rotation: {x: 270, y: 180, z: 0}
+    scale: {x: 1.0000004, y: 1.0000005, z: 1.0000004}
+  - name: Thermometer
+    offset: {x: 0.59709674, y: 0.018112123, z: 0.017898751}
+    rotation: {x: 1.7609416, y: 165.06595, z: 90.48081}
+    scale: {x: 1.0000001, y: 0.7919803, z: 0.55286527}
+  clockPresentation: {fileID: 7255902821581400024, guid: 177117d707d77a6428510cd89f97f568,
+    type: 3}
+  thermometerPresentation: {fileID: 3357937272999729583, guid: d4a3de3232cb49b4c8321df518aef07c,
+    type: 3}
+  lampPresentation: {fileID: 4231819831238685360, guid: b4b7c3ae760660946a98453c83b9854f,
+    type: 3}
+  instrumentSettleSeconds: 0.6
+  enabledLampSpill: 1
+  lampSpillColor: {r: 1, g: 0.65, b: 0.32, a: 1}
+  lampSpillStrength: 0.24
+  lampSpillReach: 0.85
+  enabledWeatherGlow: 1
+  weatherGlowStrength: 1
+  weatherPaperGlow: 0.12

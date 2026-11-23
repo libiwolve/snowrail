@@ -320,6 +320,7 @@ namespace Snowrail.Intro
 
         /// <summary>正在演 / 演完了。</summary>
         public bool IsPlaying { get { return _playing; } }
+        public GameSceneId Destination => _nextSceneId;
         /// <summary>白闪当前不透明度（0~1）—— 给别的系统读数用。</summary>
         public float FlashAlpha { get { return _flashAlpha; } }
 

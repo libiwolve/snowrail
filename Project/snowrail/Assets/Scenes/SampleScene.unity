@@ -177,6 +177,7 @@ MonoBehaviour:
   _action: 1
   _normalColor: {r: 0.38, g: 0.18, b: 0.2, a: 0.95}
   _hoverColor: {r: 0.7, g: 0.28, b: 0.3, a: 1}
+  _frame: {fileID: 0}
 --- !u!114 &219274581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,28 +245,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98f1be218ca2f554f8ba0d5e1c934160, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _board: {fileID: 1891218200}
-  _title: {fileID: 1837665407}
-  _cardSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  _dropZone: {fileID: 1891218201}
-  _cardSize: {x: 210, y: 123}
-  _smallSize: {x: 196, y: 112}
-  _gap: 64
-  _rowGap: 72
-  _maxVisibleLane: 6
-  _cardColor: {r: 1, g: 1, b: 1, a: 0.97}
-  _cardColorPast: {r: 1, g: 1, b: 1, a: 0.8}
-  _ghostColor: {r: 1, g: 1, b: 1, a: 0.34}
-  _slotColor: {r: 0.86, g: 0.93, b: 1, a: 0.36}
-  _rewardColor: {r: 1, g: 0.93, b: 0.7, a: 0.97}
-  _arrowLit: {r: 0.96, g: 0.96, b: 0.96, a: 1}
-  _arrowDim: {r: 1, g: 1, b: 1, a: 0.26}
-  _inkColor: {r: 0.1, g: 0.12, b: 0.16, a: 1}
-  _titleColor: {r: 0.94, g: 0.94, b: 0.94, a: 1}
-  _hintColor: {r: 0.98, g: 0.72, b: 0.35, a: 1}
-  _enableTestKey: 1
-  _testKey: 289
-  _autoStartOnPlay: 1
 --- !u!224 &225532951
 RectTransform:
   m_ObjectHideFlags: 0
@@ -634,6 +613,7 @@ MonoBehaviour:
   _action: 2
   _normalColor: {r: 0.28, g: 0.3, b: 0.16, a: 0.95}
   _hoverColor: {r: 0.55, g: 0.62, b: 0.25, a: 1}
+  _frame: {fileID: 0}
 --- !u!114 &515073524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1528,6 +1508,11 @@ MonoBehaviour:
   - {fileID: 219274580}
   - {fileID: 515073523}
   _dragLayer: {fileID: 1282420589}
+  _dragLayerSortingOrder: 130
+  _layoutSettings: {fileID: 0}
+  _scrollLeft: {fileID: 0}
+  _scrollRight: {fileID: 0}
+  _viewport: {fileID: 0}
 --- !u!1 &1622973013
 GameObject:
   m_ObjectHideFlags: 0
@@ -1582,6 +1567,7 @@ MonoBehaviour:
   _action: 0
   _normalColor: {r: 0.12, g: 0.34, b: 0.55, a: 0.95}
   _hoverColor: {r: 0.22, g: 0.56, b: 0.84, a: 1}
+  _frame: {fileID: 0}
 --- !u!114 &1622973016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1937,6 +1923,7 @@ MonoBehaviour:
   _action: 3
   _normalColor: {r: 0.35, g: 0.55, b: 0.85, a: 0.06}
   _hoverColor: {r: 1, g: 0.78, b: 0.35, a: 0.14}
+  _frame: {fileID: 0}
 --- !u!114 &1891218202
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,0 +1,314 @@
+{
+  "storyId": "EVS-coalyard",
+  "displayName": "煤镇采装场",
+  "entryModuleId": "NOD-coalyard-find",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 1.0
+    },
+    "regions": {
+      "*": 1.0
+    }
+  },
+  "varsInt": {
+    "chuteSeen": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-coalyard-find",
+      "kind": "node",
+      "label": "煤镇采装场",
+      "card": "EVT-coalyard",
+      "exits": [
+        {
+          "to": "DMD-coalyard-approach"
+        }
+      ]
+    },
+    {
+      "id": "DMD-coalyard-approach",
+      "kind": "demand",
+      "label": "先看还是先爬",
+      "tempCards": [
+        "ACT-check",
+        "ACT-climb",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-climb",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-coalyard-tipple",
+          "label": "检查输送架",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "story.chuteSeen",
+              "value": 1
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-coalyard-tipple",
+          "label": "直接爬装车架",
+          "when": "slot0 == \"ACT-climb\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-coalyard-tipple",
+      "kind": "node",
+      "label": "装车架下",
+      "card": "EVT-coalyard-tipple",
+      "exits": [
+        {
+          "to": "DMD-coalyard-chute"
+        }
+      ]
+    },
+    {
+      "id": "DMD-coalyard-chute",
+      "kind": "demand",
+      "label": "开不开闸",
+      "tempCards": [
+        "ACT-open",
+        "ACT-pry",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-open",
+            "ACT-pry",
+            "ACT-back"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "工具",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-toolkit"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-coalyard-load",
+          "label": "看清后拉闸柄",
+          "when": "slot0 == \"ACT-open\" && story.chuteSeen == 1",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "STL-coalyard-load",
+          "label": "盲拉 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-open\" && story.chuteSeen != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        },
+        {
+          "to": "STL-coalyard-collapse",
+          "label": "盲拉 · 闸板砸下",
+          "weight": 1,
+          "when": "slot0 == \"ACT-open\" && story.chuteSeen != 1",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -20
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-coalyard-load",
+          "label": "用工具撬闸板",
+          "when": "slot0 == \"ACT-pry\" && slot1 == \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-coalyard-load",
+          "label": "硬撬 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "STL-coalyard-collapse",
+          "label": "硬撬 · 翻闸",
+          "weight": 1,
+          "when": "slot0 == \"ACT-pry\" && slot1 != \"ITM-toolkit\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -22
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "NOD-coalyard-weigh",
+          "label": "退回磅房",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "兜底",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-coalyard-weigh",
+      "kind": "node",
+      "label": "磅房",
+      "card": "EVT-coalyard-weigh",
+      "exits": [
+        {
+          "to": "STL-coalyard-ledger"
+        }
+      ]
+    },
+    {
+      "id": "STL-coalyard-load",
+      "kind": "settlement",
+      "label": "闸下的煤",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-coal",
+            "ITM-charcoal",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-coalyard-ledger",
+      "kind": "settlement",
+      "label": "磅房里的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-map-fragment",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-coalyard-collapse",
+      "kind": "settlement",
+      "label": "闸板砸下来",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-wound"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

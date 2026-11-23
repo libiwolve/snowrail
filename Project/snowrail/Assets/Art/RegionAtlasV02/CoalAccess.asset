@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7245d62b6cff60f4990444ff4814d202, type: 3}
+  m_Name: CoalAccess
+  m_EditorClassIdentifier: 
+  junctionNode: mine-switch-coal-yard-site-n6800
+  parentEdge: edge-3-after-mine
+  coalEdge: mine-rail-coal-yard-site-n6800
+  newNode: arrival-coal-switch-site-n6800
+  connectorEdge: arrival-coal-link
+  parentSplit: 14
+  coalRejoin: 28
+  junctionCut: 6
+  departureBearing: 30
+  departureHandle: 4
+  arrivalHandle: 4
+  minimumApproachRadius: 5.5
+  minimumJunctionRadius: 3
+  approachGrade: 0.3
+  poleClearance: 1.4

@@ -1,0 +1,361 @@
+{
+  "changed_files_this_pass": 9,
+  "changed_files": 88,
+  "verified_files": 95,
+  "resolved_guids": 59,
+  "scene_unchanged_since_start": false,
+  "files": [
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementDefinition.cs",
+      "sha256": "64f197ea828b96adb4c9cb9e04990c86a49ebf96e672d6a01a24a5e71365df25"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementDefinition.cs.meta",
+      "sha256": "7308e2233be2c433c71ca2be223938d979e661da1a8104796a4fd7acc7ecd4e9"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementCatalog.cs",
+      "sha256": "ab80325358c89209cc17442586f5deb0cb385478d0b80adcd06465d51e451f71"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementCatalog.cs.meta",
+      "sha256": "5d065b20e15f5a61240c85a5b1079a78cad4bd7360bf9f94d0cb0d262a832f57"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Core\\SettlementInformation.cs",
+      "sha256": "e8b7b71d0f1b27574bd53c68994c019f490a58db530854cadeb0b74b75238b7d"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Core\\SettlementInformation.cs.meta",
+      "sha256": "f78e137319be65bd6bfc0a305e90d26825f4cb57695d8748ece06ea738671ba6"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementArtKit.cs",
+      "sha256": "f242acdd04e424de70507aafc538e9dfc718abf206c0c17934573a5d73101757"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementArtKit.cs.meta",
+      "sha256": "c5726bf2849d998e78eaf43daee810c697a6ac5c46ba326762ea1c50c402c229"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementLayoutPattern.cs",
+      "sha256": "ff14354456c1b90995f708476c47e6c5d79abcc850df503239808e57f9daa7e7"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementLayoutPattern.cs.meta",
+      "sha256": "a7e9c524288b7019bfcb171df2995d8becd8c47f70ee61c9a0df0594ba8431ec"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementGenerationRequest.cs",
+      "sha256": "7b096253a2d587d72c1e677b9222d5ca3eaba6fc1800fd52340ca848769dd722"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementGenerationRequest.cs.meta",
+      "sha256": "ae079dfd08071bef28b6863e9b64c83df58ccfe5a5874737f4fdf7c858933660"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\PcgSettings.cs",
+      "sha256": "cb2fba8178bf8fe109679b3eb5b8d94f2f0cae1ef77518483c7a8b0004718bd9"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\MapData.cs",
+      "sha256": "8e4d656e8b0d5640dab23d922d1663026877894ea475fa03f416b486b47305bf"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Core\\PcgLayoutPreparation.cs",
+      "sha256": "12e801cc2c1b65635cce66a97c76ca64f31a60bbd9adcd4470f88e0b6750402b"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Data\\SettlementComposition.cs",
+      "sha256": "61d79f5c3101e21bb14a75d7620bdd64299087feadbb6b5887becea3988ae2c0"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementRecipeGenerator.cs",
+      "sha256": "5b8e654adfa64687763218a431fcc12929cd6f99fdc70f7102d1fde7b128000b"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementRecipeGenerator.cs.meta",
+      "sha256": "9963163b56bc9b6496a38d31c04fae99c4a42d0dc385a7ebfdb11da30077f49e"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementGenerationAssets.cs",
+      "sha256": "74c3f49cfbb0ee20976df8c83bdda688e2c3b3bf10aa3a1266eed96cb485bd95"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementGenerationAssets.cs.meta",
+      "sha256": "5a5bec45c20d41da1f1e7b842c0d577f27c4ba356c1381d5b0c04f67b07688bc"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementGenerationPreview.cs",
+      "sha256": "f116b060c969017fbf203a4166b83c098c11cba673eb672176b5eecf641edece"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementGenerationPreview.cs.meta",
+      "sha256": "26969247c802c347cf4a79c6ec0cabd2dedb89a6f37170c1e28097f5dacf2e82"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementGenerationChecks.cs",
+      "sha256": "ff4da67cfc23cec2347de99df11ffd5fd30f2f78e9169fac400ca861d1caa3da"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementGenerationChecks.cs.meta",
+      "sha256": "44cabf899eee2356990cd94b4ac9333f50ffac1a77c5f25c45b162f16f23edee"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementMapBaker.cs",
+      "sha256": "f9989a509b96a2b21a29ecefc32132061ad800584f00525c1d516d028fd712c1"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementMapBaker.cs.meta",
+      "sha256": "4bbae02d0e6a21b8b7f9fce98e5d12a2a08fa111a2328c2b5c77488fadb37ce7"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementRealSiteReview.cs",
+      "sha256": "081e86c3ed853daa1fc1e08e58ef3eb48a21700991b016b41aff60bd696e1092"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementRealSiteReview.cs.meta",
+      "sha256": "0462b47437567335b1d3e42058d69cc8946768c2c3f34faf730f7cb3bf3eff1a"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementMapIntegrationChecks.cs",
+      "sha256": "db8be3ae5ac625fbd202d2b9117b5ee65bc7f08194fba26502374c2cd34f73fd"
+    },
+    {
+      "path": "Assets\\Editor\\SettlementMapIntegrationChecks.cs.meta",
+      "sha256": "e2a1c8cf249773250ad8192614cb69c86a42c34b26ebf7b90a4266153317c3d2"
+    },
+    {
+      "path": "Assets\\Scenes\\SettlementGenerationReview.unity",
+      "sha256": "49712f0c553661d842a27fb9e3f3fc830fbfc0cf17e884f4f9ba2fc73326e5c5"
+    },
+    {
+      "path": "Assets\\Scenes\\SettlementGenerationReview.unity.meta",
+      "sha256": "8df2a980238307beafd2b2dfb6aca0299801a8940a172115c73185641848b954"
+    },
+    {
+      "path": "Assets\\Settings\\PcgSettings\\PcgSettings.asset",
+      "sha256": "4b0ca6b170b701ef8be63f65b773af738b97b540e1a68c8248389ffeb1c770ba"
+    },
+    {
+      "path": "Assets\\Settings\\PcgSettings.asset",
+      "sha256": "4b0ca6b170b701ef8be63f65b773af738b97b540e1a68c8248389ffeb1c770ba"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements.meta",
+      "sha256": "406b497500df3bdbef61b5d0b23f7d1eba95bd842f478860b240fd6fbe89b978"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Generate_Layout_Court.asset",
+      "sha256": "1b0ee1db206061017612b989bd9367c65e7869210ed49180da5b77cb723b233f"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Generate_Layout_Court.asset.meta",
+      "sha256": "9fbebb51f2a0c5b6a9f88c1f4e10d6fcd8dbe684fad5d77ac0c0deffaaa44f65"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Generate_Layout_Street.asset",
+      "sha256": "430eb1db83212772ba90d0fe51d9cf790853d16e845f7f0650821c8c990d00ac"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Generate_Layout_Street.asset.meta",
+      "sha256": "9471a40061538d62778b73cc9fc282cb87bc1e0cafaa864500437b587a68838b"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Generate_Layout_Terraces.asset",
+      "sha256": "4c7e062d8606e3dc81149432353fe5e1a689d28b61d42d3a70ac2c5be6485b36"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Generate_Layout_Terraces.asset.meta",
+      "sha256": "748d80c6f644d883747f72b103a32c1d827e65484d96bcb38fd4bb53be2724e9"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Layout_Court.asset",
+      "sha256": "f6ddaeda31076da64cb659174ebf59763435beb073616ea0dc907b193254bc39"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Layout_Court.asset.meta",
+      "sha256": "c376c8261b1d2f4274effcc2ba178b19aea8078600465f3fb1f4871f9c55d9ed"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Layout_Street.asset",
+      "sha256": "9e69c23c4851e17bf52e95a38d2a3d9173e877a747e3d2478538d0edc5f35e54"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Layout_Street.asset.meta",
+      "sha256": "7d6473cc9ff5d4b06718d4aa1fab1d71af3701f3773684395376e17bacb4de08"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Layout_Terraces.asset",
+      "sha256": "e48d3568ff662c40c034b38c73e4578b0c45290221bd52b3246b33114cc82bcd"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Layout_Terraces.asset.meta",
+      "sha256": "2b844680e1d1e6e0260b1416253e116d6909bfe4f0a493ef62a63991598e0ef1"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\SettlementCatalog.asset",
+      "sha256": "bf37678055347cf8218673b4155375a02f709db475dca4a9d23d4d5e20eb9292"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\SettlementCatalog.asset.meta",
+      "sha256": "5e9a652fb3be2e1eb7fdc52f32998671219944e1341e5e5956aa582cb9eb3e28"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_ArtKit.asset",
+      "sha256": "ccfa83de61ca950a20a1fbbf34cef3bc45348acdb2a6eee088d0c05a3631e04e"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_ArtKit.asset.meta",
+      "sha256": "deeee0db4d568cda241d374f3a52a9a3b586994dd6728646d5e1a7c13062dccd"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_ForestSupply.asset",
+      "sha256": "a367eea1e8918b7888652de83a543abf0cb035dfed896507934bda99db2675cc"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_ForestSupply.asset.meta",
+      "sha256": "db8bf89f50be54fdb6becb4d9873c679bad82a430c322c41b6143d80bb2baba3"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_RiverSupply.asset",
+      "sha256": "68e17594f0ede7cd8a33fbc6f084a276092887aae46d986ef913f2ca1da455b6"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_RiverSupply.asset.meta",
+      "sha256": "4a3a271609410f6187a6075d7e9c102d97f9a6db9c94c00dfaaf48607c4d8cea"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_StructuresOnly.asset",
+      "sha256": "243642fb50f9bb9fc76cdbac17016d2f544ae3efd713fab4ebf09992c6530b7c"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Town_StructuresOnly.asset.meta",
+      "sha256": "a112f7bf82017562d77de35f88e9964d192abd4442b1f595c2cdf10c505b26f5"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Validated_18974_Street.asset",
+      "sha256": "c40ec06965c713a814ba9541e37b52af0c405f049dcbc6ba53093b265d48ec47"
+    },
+    {
+      "path": "Assets\\Settings\\Settlements\\Validated_18974_Street.asset.meta",
+      "sha256": "75a5fce7dbc07e951902e7324f91a6ce9c385774664ad15bed25cbfeb22eee49"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration.meta",
+      "sha256": "2cc7357e47b998167409162d84a8d8b3c268e2a8817dfab1a7b5a0e64bb2c6fd"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Court.prefab",
+      "sha256": "5aeff222ef6a085c119af6fba32896d920d4cf0df1a0a7ab8b9f557f243412ba"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Court.prefab.meta",
+      "sha256": "ac8e5b3735132b962f9a147acd712abe8bcb177f6918faeb50b23aa16f902283"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Court_Recipe.asset",
+      "sha256": "8e36c29b812d8a8fe19aee0de96597483b5bee7434252f0ababdca1d3bbfdd33"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Court_Recipe.asset.meta",
+      "sha256": "c5c8cb88de718fb8ac013ad813cd82e414ae1395bf26291fee9b823b0e1a8d4e"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Street.prefab",
+      "sha256": "6560692deceecb188fe9e1239d0876594cb5d1a09564ce0d94bb81385846623e"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Street.prefab.meta",
+      "sha256": "41e2c7221c2d813ce2dbfb5adda8577b13751c9a34df9e5a8febdd69027a72c8"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Street_Recipe.asset",
+      "sha256": "f691ae688084a242840a68f47c6256c3acfde76e6d1f337cd67521f67a1c2af4"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Street_Recipe.asset.meta",
+      "sha256": "1c6fa2130318ef8a0d44048c2dfe686d5fc2645dfd7f15c80bf1834f59f812e4"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Terraces.prefab",
+      "sha256": "7e28360cdea1cd38ed886746f98c27bf86ff1ece9d1a013bde4e850d06d94c23"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Terraces.prefab.meta",
+      "sha256": "301b145cbd9b2ad28f54cdf1ac994ecaea0eb38aa9e68c6566b8ff67ebc42b93"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Terraces_Recipe.asset",
+      "sha256": "cc7e84f32d97e1f040119e4dcdebb3819b8b7ecd28992a774c8466e7cf189af8"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Generate_Layout_Terraces_Recipe.asset.meta",
+      "sha256": "756ceb958eebff6d9d46d6357b1ca5193e98fa9fe989727f349fef797ba088cc"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974.meta",
+      "sha256": "ae76d87a8c1baab9016737a5a2af5b88edc04e21c76ff83ea8a2cccd9d7eadba"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\PreviewGround0.asset",
+      "sha256": "7522747e5a4a3b32c47a5abd7fcb9ddbe0c1fbf6dfe381ae94f79669a6c388fe"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\PreviewGround0.asset.meta",
+      "sha256": "4cb79d8cbe5cdc58c1af8cc624fef114b1c299fbc76cfff684a865d198a9fe63"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\PreviewGround1.asset",
+      "sha256": "93b4a281258efbd2c5f8c1dca7a5153e87187e4284c27bd4a1f3fbe34e51aa5e"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\PreviewGround1.asset.meta",
+      "sha256": "0a18a02d01cb29449ae5d7cbb2f867b8b10e7a3c71b21dbd7a4025e03246ebae"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\PreviewGround2.asset",
+      "sha256": "e8faee6c01219027623e8302278ef5344667915e9440062c7dab3fe39083cf57"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\PreviewGround2.asset.meta",
+      "sha256": "8909fd3f9463e0feeed577e01c0e433ac2626e5ace9034ad942ba93f5dfca908"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Validated_18974_Street.prefab",
+      "sha256": "dbefc2d4e4c723c0c5dff1b4ed396a8d1006b6e30811f995c9d7954e08ef2655"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Validated_18974_Street.prefab.meta",
+      "sha256": "ddbfdbb9fd144e2626ac55e40d426f47a6b0aea68aa0f52bc3dec56ec56fd2a6"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974\\Appearance.asset",
+      "sha256": "5082c595fa04a672d48dfda0daa9a411f61b0b8314361bc833573d9ed5a6ae1c"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974\\Appearance.asset.meta",
+      "sha256": "8ff5f37b155150948ff0b9a451498d61fd360f37ff413dab3f4a24a3b5312bc6"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974\\Composition.asset",
+      "sha256": "68d25f250807fcc7e7dc25b799daf21696b8c07cd3c6c36de5a3b53067139896"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974\\Composition.asset.meta",
+      "sha256": "f16e254f99cbe70b058077178122039a09a75a7bc53941968e6ec8bd10326e49"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974\\Town.prefab",
+      "sha256": "5ea8c4e84e5fd2c9761ca780880384a18f9dba2f99a168c0566679694d8212ca"
+    },
+    {
+      "path": "Assets\\Art\\SettlementGeneration\\Map_18974\\Town.prefab.meta",
+      "sha256": "09ee2c9f0594b22aac33f51aa7b38e7988880f56dfc9488af654cd0a72a49458"
+    },
+    {
+      "path": "Assets\\Scripts\\Map\\PCG\\Core\\PcgWorldLayout.cs",
+      "sha256": "d0a7040a5c192cfb06b1d8c875e7d39c9652d7152b9e5cbbc3964157b8c040a6"
+    }
+  ]
+}

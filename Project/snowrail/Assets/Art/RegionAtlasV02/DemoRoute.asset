@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e2cfb9ba57caec49a2cb58fa0228ab8, type: 3}
+  m_Name: DemoRoute
+  m_EditorClassIdentifier: 
+  sourceWorldId: atlas-v6-7E40A9F17DCE
+  opening: {fileID: 11400000, guid: 7546fe76fa16eaf4cac5b8548c2a4d0c, type: 2}
+  coalAccess: {fileID: 0}
+  damagedEdgeId: edge-3-after-mine
+  impactId: impact-military-6067
+  craterClearance: 36
+  plumeDistance: 48
+  maximumGrade: 0.3
+  curveCut: 8
+  maximumEarthwork: 3
+  minimumTurnRadius: 5.5
+  smoothingPasses: 600
+  junctionCut: 20
+  waterPosition: {x: 247.68326, y: 5.95494, z: 297}
+  bankPosition: {x: 246.81723, y: 6.62644, z: 295.5}
+  useExistingRoute: 1
+  industrialCenterOffset: {x: 14, y: 0, z: 0}
+  departureSiteId: site-n2019
+  destinationSiteId: site-n6800
+  approachEdgeId: edge-11
+  journeyEdges:
+  - edge-5
+  - edge-6
+  - edge-4
+  fishingAtDestination: 1
+  destinationLakeReach: 45
+  focusDemoDiscoveries: 1
+  cruiseSpeed: 5
+  departureAcceleration: 2
+  arrivalBraking: 3
+  visibilityCells: 16
+  initialMapSize: 22
+  departurePlatform: {fileID: 3878272549467396183, guid: a7924a9356a43e442b7065a89ab442ff,
+    type: 3}
+  departurePlatformPosition: {x: 27.4, y: 3.87, z: 76.3}
+  departurePlatformYaw: 98.8
+  singleDemoChoice: 1
+  choiceEdgeId: edge-6
+  choiceReverse: 1
+  choiceStartArc: 45
+  choiceEndArc: 85
+  choiceWidth: 5
+  routeWeather: 1
+  weatherCorridor: 24
+  weatherBoundaryMargin: 2
+  weatherBands:
+  - label: "\u6574\u6BB5\u5C0F\u96EA"
+    from: 0
+    weather: 1

@@ -1,0 +1,421 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC" at "2026-11-08T05:51:34.3057717Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 14828, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Error: HandshakeResponse reported an error:
+	ResponseCode: 505
+	ResponseStatus: Unsupported protocol version '1.16.2'.
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-PC"
+[Licensing::IpcConnector] LicenseClient-PC channel disconnected successfully.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62" at "2026-11-08T05:51:34.3923991Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 13952, path: "E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              08db4c86882a46cfad557b5f459c8c9c
+  Correlation Id:          ff874cfffa641093024fdc420b354db8
+  External correlation Id: 4643844213022623025
+  Machine Id:              GtQLuzUD1sqQwAjWSwK5y5dRbPw=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-PC-2022.3.62" (connect: 0.00s, validation: 0.01s, handshake: 0.01s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62-notifications" at "2026-11-08T05:51:34.4125853Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/china_unity/release' branch; Version is '2022.3.62f3c1 (1623fc0bbb97) revision 1451004'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.22631) 64bit CoreCountrySpecific' Language: 'zh' Physical Memory: 24367 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-VJJH-7RK7-KDCQ-RKB9-XXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+E:\自己制作的游戏\2022.3.62f3c1\Editor\Unity.exe
+-batchmode
+-projectPath
+E:\Desktop\my-project\.unity-riverbend-sandbox
+-executeMethod
+Snowrail.ArtTools.ThirdTownReview.Build
+-terraceOutput
+E:\Desktop\my-project\snowrail\美术\第三城镇-v01
+-logFile
+E:\Desktop\my-project\snowrail\美术\第三城镇-v01\build1.log
+-quit
+Successfully changed project path to: E:\Desktop\my-project\.unity-riverbend-sandbox
+E:/Desktop/my-project/.unity-riverbend-sandbox
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [15284]  Target information:
+
+Player connection [15284]  * "[IP] 26.194.175.48 [Port] 55505 [Flags] 2 [Guid] 1050171091 [EditorId] 1050171091 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [15284]  * "[IP] 192.168.86.1 [Port] 55505 [Flags] 2 [Guid] 1050171091 [EditorId] 1050171091 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [15284]  * "[IP] 192.168.220.1 [Port] 55505 [Flags] 2 [Guid] 1050171091 [EditorId] 1050171091 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [15284]  * "[IP] 192.168.43.56 [Port] 55505 [Flags] 2 [Guid] 1050171091 [EditorId] 1050171091 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [15284] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [15284] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-24084" after 0.4 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 49 packages:
+  Packages from [https://packages.unity.cn]:
+    com.unity.collab-proxy@2.12.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.ide.rider@3.0.36 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.visualstudio@2.0.22 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.vscode@1.2.5 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.test-framework@1.1.33 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.textmeshpro@3.0.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.ext.nunit@1.0.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+    com.unity.mathematics@1.2.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.searcher@4.9.2 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.searcher@4.9.2)
+  Built-in packages:
+    com.unity.render-pipelines.universal@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.13 seconds
+Refreshing native plugins compatible for Editor in 10.30 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+[Subsystems] Discovering subsystems at path E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Desktop/my-project/.unity-riverbend-sandbox/Assets
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.16.1664
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Managed'
+Mono path[1] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56084
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002290 seconds.
+- Loaded All Assemblies, in  0.276 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.210 seconds
+Domain Reload Profiling: 486ms
+	BeginReloadAssembly (100ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (37ms)
+	LoadAllAssembliesAndSetupDomain (108ms)
+		LoadAssemblies (99ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (106ms)
+			TypeCache.Refresh (105ms)
+				TypeCache.ScanAssembly (94ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (210ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (175ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (6ms)
+			SetLoadedEditorAssemblies (7ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (2ms)
+			ProcessInitializeOnLoadAttributes (119ms)
+			ProcessInitializeOnLoadMethodAttributes (41ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+DisplayProgressbar: Compiling Scripts
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\Tools\netcorerun\netcorerun.exe "E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+ExitCode: 4 Duration: 1s216ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[457/576    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (1.17 seconds), 2 items updated, 456 evaluated
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+ExitCode: 0 Duration: 0s428ms
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+ExitCode: 0 Duration: 0s984ms
+Finished compiling graph: 579 nodes, 8134 flattened edges (6438 ToBuild, 90 ToUse), maximum node priority 557
+[320/576    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[457/576    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[572/576    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[573/576    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 118 defines and 263 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[574/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[575/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (0.96 seconds), 6 items updated, 576 evaluated
+AssetDatabase: script compilation time: 3.136956s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.699 seconds
+Refreshing native plugins compatible for Editor in 5.49 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Editor/ThirdTownReview.cs using Guid(b3a65dab1661e5741aaa4e3d8ee1a26d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'e49a74d83c9c957f83af942a464e79a5') in 0.007826 seconds
+Start importing Assets/Editor/ThirdTownAssets.cs using Guid(586bf726a5117ee4c8229253b8d56f80) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4fea0383ef878df40d9000d17632a103') in 0.003152 seconds
+Refreshing native plugins compatible for Editor in 4.33 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.531 seconds
+Domain Reload Profiling: 3229ms
+	BeginReloadAssembly (199ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (5ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (30ms)
+	RebuildCommonClasses (37ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (27ms)
+	LoadAllAssembliesAndSetupDomain (426ms)
+		LoadAssemblies (354ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (191ms)
+			TypeCache.Refresh (160ms)
+				TypeCache.ScanAssembly (146ms)
+			ScanForSourceGeneratedMonoScriptInfo (20ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2531ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2342ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			SetLoadedEditorAssemblies (4ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (36ms)
+			ProcessInitializeOnLoadAttributes (2236ms)
+			ProcessInitializeOnLoadMethodAttributes (61ms)
+			AfterProcessingInitializeOnLoad (2ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (10ms)
+Refreshing native plugins compatible for Editor in 4.29 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=df848f74069c8114ebf449c827200bb6): Total: 8.338 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=2 (actual=2, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=1668 ms
+		Asset DB Callback time: managed=191 ms, native=7 ms
+		Scripting: domain reloads=1, domain reload time=3297 ms, compile time=3139 ms, other=30 ms
+		Project Asset Count: scripts=6484, non-scripts=2764
+		Asset File Changes: new=1, changed=2, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.441ms
+	ApplyChangesToAssetFolders: 0.044ms
+	Scan: 190.102ms
+	OnSourceAssetsModified: 1.858ms
+	GetAllGuidsForCategorization: 0.938ms
+	CategorizeAssets: 184.246ms
+	ImportOutOfDateAssets: 2592.955ms (-587.703ms without children)
+		ImportManagerImport: 15.376ms (3.207ms without children)
+			ImportInProcess: 12.140ms
+			UpdateCategorizedAssets: 0.029ms
+		CompileScripts: 3139.100ms
+		ReloadNativeAssets: 0.015ms
+		UnloadImportedAssets: 22.302ms
+		ReloadImportedAssets: 0.297ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.192ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.373ms
+	PostProcessAllAssets: 190.829ms
+	Hotreload: 5.459ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 0.879ms
+	PersistCurrentRevisions: 0.493ms
+	UnloadStreamsEnd: 0.056ms
+	GenerateScriptTypeHashes: 3.825ms
+	Untracked: 5169.383ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.06 seconds
+Scanning for USB devices : 5.097ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-snowrail
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 93 unused Assets / (0.8 MB). Loaded Objects now: 6033.
+Memory consumption went from 161.3 MB to 160.5 MB.
+Total: 5.069300 ms (FindLiveObjects: 0.307900 ms CreateObjectMapping: 0.164900 ms MarkObjects: 4.191100 ms  DeleteObjects: 0.404400 ms)
+
+Start importing Assets/Settings/Settlements/Town_RailSupply.asset using Guid(ba69c6772bdf5764d9519c8a8bff9ad6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '53c9987f7f22ad70d9f823d44888fc78') in 0.002364 seconds
+Refreshing native plugins compatible for Editor in 4.45 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b9fb2984a8094df49a419fddde5e88e6): Total: 0.057 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Settings/Settlements/Layout_RailSupply.asset using Guid(01cf7363300058248b5c6d97f9f5c7e0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'dca261529cde67278fac23dacc9e5460') in 0.002190 seconds
+Refreshing native plugins compatible for Editor in 4.63 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1a75821534fd60d4683b51589180ac93): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Settings/Settlements/Generate_RailSupply18974.asset using Guid(8275200a085b51641ac6a73d6ec1627f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4360cf128028f805f6475d5ba00fd0a2') in 0.002378 seconds
+Refreshing native plugins compatible for Editor in 4.71 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=80c19b5b56a645442b06e92b28b0ab48): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[PCG] 读到地图：304×216 格（65664 个 cell），格宽 1.7321，高差 2.00~68.00
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.MapDataLoader:Load (string) (at Assets/Scripts/Map/PCG/MapDataLoader.cs:50)
+Snowrail.Map.PCG.MapDataLoader:LoadFromStreamingAssets () (at Assets/Scripts/Map/PCG/MapDataLoader.cs:30)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:54)
+Snowrail.ArtTools.SettlementMapBaker:BakeSelected () (at Assets/Editor/SettlementMapBaker.cs:20)
+Snowrail.ArtTools.ThirdTownReview:Build () (at Assets/Editor/ThirdTownReview.cs:19)
+
+(Filename: Assets/Scripts/Map/PCG/MapDataLoader.cs Line: 50)
+
+[PCG] 气候：温度 -27.4~16.6℃（中位 -0.2）；湖 5636 格 / 河 7138 格（急流不冻 18）/ 平地积水 9177 格；冰统计 敞水 16020 / 冰边 2599 / 冰盖 2815 / 雪盖 517
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.PcgClimate:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgClimateSettings) (at Assets/Scripts/Map/PCG/Core/PcgClimate.cs:261)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:54)
+Snowrail.ArtTools.SettlementMapBaker:BakeSelected () (at Assets/Editor/SettlementMapBaker.cs:20)
+Snowrail.ArtTools.ThirdTownReview:Build () (at Assets/Editor/ThirdTownReview.cs:19)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgClimate.cs Line: 261)
+
+[PCG] 湖面高程：12 个湖，水面 3.07~12.88 米（每个湖取自己最低的岸 - 0.15 米）；压得最深的湖比原来低 2.48 米
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.PcgLakeBasin:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgSettings) (at Assets/Scripts/Map/PCG/Core/PcgLakeBasin.cs:107)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:55)
+Snowrail.ArtTools.SettlementMapBaker:BakeSelected () (at Assets/Editor/SettlementMapBaker.cs:20)
+Snowrail.ArtTools.ThirdTownReview:Build () (at Assets/Editor/ThirdTownReview.cs:19)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgLakeBasin.cs Line: 107)
+
+[PCG] 群落：地热温泉 8722 格 / 冰川冰原 253 格 / 碎石坡 9018 格 / 风吹雪脊 68 格 / 冻沼泥炭 476 格 / 落叶松林 12 格 / 白桦林 91 格 / 阔叶枫林 9024 格 / 冻土苔原 30862 格 / 水面 7138 格；平滑改了 2140 格，小块合并 93 格
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.PcgBiome:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgBiomeSettings) (at Assets/Scripts/Map/PCG/Core/PcgBiome.cs:118)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:55)
+Snowrail.ArtTools.SettlementMapBaker:BakeSelected () (at Assets/Editor/SettlementMapBaker.cs:20)
+Snowrail.ArtTools.ThirdTownReview:Build () (at Assets/Editor/ThirdTownReview.cs:19)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgBiome.cs Line: 118)
+
+[PCG] 群落「雪松林」一格都没命中 —— 门槛太严，或它的地盘被优先级更高的几条吃光了。去 PcgBiome.asset 放宽它，或把 priority 调高。
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+Snowrail.Map.PCG.PcgBiome:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgBiomeSettings) (at Assets/Scripts/Map/PCG/Core/PcgBiome.cs:124)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:55)
+Snowrail.ArtTools.SettlementMapBaker:BakeSelected () (at Assets/Editor/SettlementMapBaker.cs:20)
+Snowrail.ArtTools.ThirdTownReview:Build () (at Assets/Editor/ThirdTownReview.cs:19)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgBiome.cs Line: 124)
+
+InvalidOperationException: 模型侵入铁路净空：Metal housing
+  at Snowrail.ArtTools.SettlementMapBaker.CheckSurface (Snowrail.Map.PCG.MapData map, UnityEngine.Vector2[] corners, System.String name) [0x00175] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\SettlementMapBaker.cs:95 
+  at Snowrail.ArtTools.SettlementMapBaker.Prepare (Snowrail.Map.PCG.SettlementGenerationRequest request, Snowrail.Map.PCG.SettlementComposition recipe, Snowrail.Map.PCG.MapData map) [0x00499] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\SettlementMapBaker.cs:85 
+  at Snowrail.ArtTools.SettlementMapBaker.BakeSelected () [0x000c9] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\SettlementMapBaker.cs:29 
+  at Snowrail.ArtTools.ThirdTownReview.Build () [0x00015] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\ThirdTownReview.cs:19 
+
+(Filename: Assets/Editor/SettlementMapBaker.cs Line: 85)
+
+executeMethod method Snowrail.ArtTools.ThirdTownReview.Build threw exception.
+Exiting without the bug reporter. Application will terminate with return code 1

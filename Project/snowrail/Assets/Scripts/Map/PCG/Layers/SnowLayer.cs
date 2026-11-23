@@ -20,6 +20,8 @@ namespace Snowrail.Map.PCG
     /// </summary>
     public sealed class SnowLayer : IPcgLayer
     {
+        readonly float paletteBlend;
+        public SnowLayer(float paletteBlend = 0) { this.paletteBlend = Mathf.Clamp01(paletteBlend); }
         public string Name { get { return "积雪"; } }
         public bool Enabled { get { return true; } }
 
@@ -226,11 +228,21 @@ namespace Snowrail.Map.PCG
                 // 每格再叠一点明度抖动，避免大片同色看起来像贴了色块
                 float jit = 0.95f + 0.05f * ((c.Index * 7919) % 5) / 4f;
                 Color32 col = SnowRamp[tier];
-                mb.Tint(new Color32(
+                Color32 tint = new Color32(
                     (byte)Mathf.Clamp(col.r * jit, 0f, 255f),
                     (byte)Mathf.Clamp(col.g * jit, 0f, 255f),
                     (byte)Mathf.Clamp(col.b * jit, 0f, 255f),
-                    (byte)255));
+                    (byte)255);
+                if (paletteBlend > 0)
+                {
+                    // A small unfolded board needs a continuous snow field.
+                    // Preserve coverage, relief and shore facts; only compress the palette.
+                    float height = Mathf.InverseLerp(data.MinHeight, data.MaxHeight, c.Height);
+                    var quietSnow = Color.Lerp(new Color(.84f, .88f, .90f),
+                        new Color(.90f, .93f, .95f), height);
+                    tint = Color.Lerp(tint, quietSnow, paletteBlend);
+                }
+                mb.Tint(tint);
                 mb.AddHexDisc(c.X, c.Height + Lift, c.Z, rad[n]);
             }
 

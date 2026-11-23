@@ -1,0 +1,71 @@
+{
+  "id": "peach-basin-v07",
+  "centerCell": 433343,
+  "center": {
+    "x": 248.55,
+    "z": 541.5
+  },
+  "base": {
+    "file": "Assets/Art/WinterGrainRailV01/graded-delta.csv",
+    "sha256": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B",
+    "note": "signed graded surface"
+  },
+  "application": "add to the signed graded surface; do NOT replace it",
+  "cells": 43233,
+  "maxDelta": 26.02,
+  "meanDeltaNonZero": 10.93,
+  "areaM2": 112319,
+  "masks": {
+    "waterCells": 7746,
+    "branchCorridorCells": 1794,
+    "mainlineCorridorCells": 0,
+    "branchCorridorRadiusM": 10.0,
+    "mainlineCorridorRadiusM": 12.0
+  },
+  "rim": {
+    "radiusInnerM": 150,
+    "radiusOuterM": 260,
+    "crestMeanM": 14.0,
+    "crestRangeM": [
+      8.0,
+      20.0
+    ],
+    "spurCount": 10,
+    "spurPeakM": 5.0,
+    "undulation": 0.12
+  },
+  "gate": {
+    "gapBearingDeg": 136.7,
+    "gapHalfDeg": 12.0,
+    "taperDeg": 10.0,
+    "moundCenterS": [
+      270,
+      325
+    ],
+    "lateralM": 32,
+    "sigmaM": 16,
+    "peakM": 16.0,
+    "openingM": [
+      28,
+      26
+    ]
+  },
+  "enclosure": {
+    "method": "max height in 150-260 m band per 5 deg azimuth",
+    "azimuthsWithWallAtLeast8m": "70/72",
+    "wallCoverage": "97%"
+  },
+  "visibility": {
+    "before": "68/127",
+    "after": "50/127",
+    "farthestVisibleS": 246,
+    "sampledFromBranchStepM": 5.0
+  },
+  "trackClearance": {
+    "maxGroundAboveRail": -0.04,
+    "cellsAbove0_2m": 0
+  },
+  "deltaCsvSha256": "606FE98314B346716C338D7794D5B81BAA11CCE76318F99611E32B66CE3CD8B4",
+  "generator": ".dsh-tmp/peach_v07_build.py",
+  "diffFromV06": "uneven crest (8-20 m) + 10 radial spurs + +-12% sinusoidal undulation; masks/clearance/visibility unchanged"
+}

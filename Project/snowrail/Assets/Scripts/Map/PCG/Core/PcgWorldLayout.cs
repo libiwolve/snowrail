@@ -16,6 +16,36 @@ namespace Snowrail.Map.PCG
         readonly Dictionary<int, int> owners = new Dictionary<int, int>();
         readonly Dictionary<int, PcgSiteAppearance> appearances = new Dictionary<int, PcgSiteAppearance>();
         readonly HashSet<int> reserved = new HashSet<int>();
+        readonly Dictionary<string,PcgPlaceInfo> places = new Dictionary<string,PcgPlaceInfo>(StringComparer.Ordinal);
+        readonly Dictionary<int,PcgPlaceInfo> placesByCell = new Dictionary<int,PcgPlaceInfo>();
+        public IEnumerable<PcgPlaceInfo> Places => places.Values;
+        public bool TryGetPlace(string id,out PcgPlaceInfo place) => places.TryGetValue(id,out place);
+        public bool TryGetPlaceAtCell(int id,out PcgPlaceInfo place) => placesByCell.TryGetValue(id,out place);
+
+        /// <summary>Register exteriors after the shared terrain surface is prepared. No administrative levels are fabricated.</summary>
+        public void RegisterPlaces(IEnumerable<PcgPlaceInfo> incoming,PcgPlacementMask baseline)
+        {
+            if(baseline==null)throw new ArgumentNullException(nameof(baseline));
+            var additions=incoming.ToArray();var ids=new HashSet<string>(places.Keys,StringComparer.Ordinal);
+            var centers=new HashSet<int>(appearances.Keys);var occupied=new HashSet<int>(reserved);
+            foreach(var p in additions)
+            {
+                if(p==null || !ids.Add(p.PlaceId) || !centers.Add(p.CenterCell) || Settlements.centers.Any(c=>c.i==p.CenterCell) ||
+                    (Settlements.scatter??new SettlementLayer.ScatterDto[0]).Any(c=>c.i==p.CenterCell))
+                    throw new ArgumentException("外部地点身份/中心重复。");
+                foreach(int id in p.ReservedCells)
+                {
+                    if(!Cells.TryGetValue(id,out var c) || c.HasWater || c.IsLake || owners.ContainsKey(id) ||
+                        !occupied.Add(id) || baseline.Blocks(c.X,c.Z))throw new ArgumentException("地点占地碰到水面、站轨或其它地点："+p.PlaceId+" / "+id);
+                }
+            }
+            // Commit all sites together after every overlap/source check has passed.
+            foreach(var p in additions)
+            {
+                places.Add(p.PlaceId,p);appearances.Add(p.CenterCell,p.Appearance);
+                foreach(int id in p.ReservedCells){reserved.Add(id);placesByCell.Add(id,p);}
+            }
+        }
 
         public PcgWorldLayout(MapData map, SettlementLayer.SettlementDto settlements, RailLayer.RailDto railway)
         {
@@ -70,6 +100,20 @@ namespace Snowrail.Map.PCG
         public bool IsCustomCell(int id) => reserved.Contains(id) || (owners.TryGetValue(id, out int owner) && HasAppearance(owner));
         public bool IsSettlementCell(int id) => reserved.Contains(id) || (LevelAt(id) > 0 && !IsCustomCell(id));
         public IEnumerable<int> Footprint(int center) => owners.Where(p => p.Value == center).Select(p => p.Key);
+
+        /// <summary>
+        /// 美术预留范围（含建筑之间留白），数据来自 <see cref="PcgSiteAppearance.reservedCells"/>；没有外观时是空集合。
+        /// ★ 与 <see cref="Footprint"/> 不是一回事：Footprint 是**行政区**（levels 连通块，可能只有 7 格那种），
+        ///   ReservedFootprint 才是**实际占用的地**（87 / 94 格那种）。
+        ///   探险、寻路、视野等消费者**不得**把 Footprint 当作建筑全范围（2026-11-09 Codex §25 约定）。
+        /// </summary>
+        public IEnumerable<int> ReservedFootprint(int center) =>
+            appearances.TryGetValue(center, out PcgSiteAppearance site) && site && site.reservedCells != null
+                ? site.reservedCells.Where(id => reserved.Contains(id))
+                : Enumerable.Empty<int>();
+
+        /// <summary>这一格是否被某个美术外观显式预留（与行政区判定 <see cref="IsSettlementCell"/> 分开）。</summary>
+        public bool IsReservedCell(int id) => reserved.Contains(id);
 
         public void Configure(IEnumerable<PcgSiteAppearance> sites)
         {

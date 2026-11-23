@@ -1,0 +1,2400 @@
+{
+    "format": "snowrail.exploration-context",
+    "schemaVersion": 1,
+    "area": {
+        "schemaVersion": 2,
+        "radiationRevision": "",
+        "radiationScope": "unavailable",
+        "areaId": "atlas-v3-DCD258B27E9A:32516:hex-radius-4",
+        "terrainRevision": "atlas-v3-DCD258B27E9A",
+        "surfaceRevision": "atlas-v3-DCD258B27E9A/surface-v1",
+        "placeRevision": "atlas-v3-DCD258B27E9A/sites-v1",
+        "routeRevision": "atlas-v3-DCD258B27E9A/rails-v1",
+        "stopRevision": "unavailable",
+        "geographySeed": 1925608303,
+        "centerCell": 32516,
+        "radiusCells": 4,
+        "missingCellCount": 0,
+        "cellWidth": 1.7320507764816285,
+        "requestedWorld": {
+            "x": 450.33319091796877,
+            "y": 7.992928504943848,
+            "z": 84.0
+        },
+        "groundWorld": {
+            "x": 450.33319091796877,
+            "y": 7.992928504943848,
+            "z": 84.0
+        },
+        "mapOriginWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapRightWorld": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapForwardWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+        },
+        "rejection": "Occupied",
+        "cells": [
+            {
+                "cellId": 30210,
+                "q": 232,
+                "r": 52,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.86907958984377,
+                    "y": 8.328908920288086,
+                    "z": 78.0
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    30211,
+                    29634,
+                    29633,
+                    30209,
+                    30785,
+                    30786
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30211,
+                "q": 233,
+                "r": 52,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 448.60113525390627,
+                    "y": 8.328908920288086,
+                    "z": 78.0
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    30212,
+                    29635,
+                    29634,
+                    30210,
+                    30786,
+                    30787
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30212,
+                "q": 234,
+                "r": 52,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 450.33319091796877,
+                    "y": 8.328908920288086,
+                    "z": 78.0
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    30213,
+                    29636,
+                    29635,
+                    30211,
+                    30787,
+                    30788
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30213,
+                "q": 235,
+                "r": 52,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.06524658203127,
+                    "y": 7.992928504943848,
+                    "z": 78.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5034303069114685,
+                "neighbours": [
+                    30214,
+                    29637,
+                    29636,
+                    30212,
+                    30788,
+                    30789
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30214,
+                "q": 236,
+                "r": 52,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 453.79730224609377,
+                    "y": 7.992928504943848,
+                    "z": 78.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5034303069114685,
+                "neighbours": [
+                    30215,
+                    29638,
+                    29637,
+                    30213,
+                    30789,
+                    30790
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30785,
+                "q": 231,
+                "r": 53,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.0030822753906,
+                    "y": 8.328908920288086,
+                    "z": 79.5
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    30786,
+                    30210,
+                    30209,
+                    30784,
+                    31361,
+                    31362
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30786,
+                "q": 232,
+                "r": 53,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 447.735107421875,
+                    "y": 8.328908920288086,
+                    "z": 79.5
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    30787,
+                    30211,
+                    30210,
+                    30785,
+                    31362,
+                    31363
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30787,
+                "q": 233,
+                "r": 53,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 449.4671630859375,
+                    "y": 8.328908920288086,
+                    "z": 79.5
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    30788,
+                    30212,
+                    30211,
+                    30786,
+                    31363,
+                    31364
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30788,
+                "q": 234,
+                "r": 53,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 451.19921875,
+                    "y": 7.992928504943848,
+                    "z": 79.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5034303069114685,
+                "neighbours": [
+                    30789,
+                    30213,
+                    30212,
+                    30787,
+                    31364,
+                    31365
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30789,
+                "q": 235,
+                "r": 53,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.9312744140625,
+                    "y": 7.992928504943848,
+                    "z": 79.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5034303069114685,
+                "neighbours": [
+                    30790,
+                    30214,
+                    30213,
+                    30788,
+                    31365,
+                    31366
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 30790,
+                "q": 236,
+                "r": 53,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 454.663330078125,
+                    "y": 7.992928504943848,
+                    "z": 79.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5034303069114685,
+                "neighbours": [
+                    30791,
+                    30215,
+                    30214,
+                    30789,
+                    31366,
+                    31367
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 31361,
+                "q": 230,
+                "r": 54,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 445.1370544433594,
+                    "y": 8.328908920288086,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    31362,
+                    30785,
+                    30784,
+                    31360,
+                    31936,
+                    31937
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 31362,
+                "q": 231,
+                "r": 54,
+                "baseTerrainCode": 5,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.86907958984377,
+                    "y": 8.328908920288086,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": true,
+                "isLake": false,
+                "isRiver": true,
+                "explored": false,
+                "terrain": "Ice",
+                "region": "Wilderness",
+                "biomeName": "水域",
+                "placeId": "",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.0,
+                "neighbours": [
+                    31363,
+                    30786,
+                    30785,
+                    31361,
+                    31937,
+                    31938
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 31363,
+                "q": 232,
+                "r": 54,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 448.60113525390627,
+                    "y": 7.992928504943848,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31364,
+                    30787,
+                    30786,
+                    31362,
+                    31938,
+                    31939
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31364,
+                "q": 233,
+                "r": 54,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 450.33319091796877,
+                    "y": 7.992928504943848,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31365,
+                    30788,
+                    30787,
+                    31363,
+                    31939,
+                    31940
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31365,
+                "q": 234,
+                "r": 54,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.06524658203127,
+                    "y": 7.992928504943848,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31366,
+                    30789,
+                    30788,
+                    31364,
+                    31940,
+                    31941
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31366,
+                "q": 235,
+                "r": 54,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 453.79730224609377,
+                    "y": 7.992928504943848,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5034303069114685,
+                "neighbours": [
+                    31367,
+                    30790,
+                    30789,
+                    31365,
+                    31941,
+                    31942
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 31367,
+                "q": 236,
+                "r": 54,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 455.52935791015627,
+                    "y": 7.992928504943848,
+                    "z": 81.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    31368,
+                    30791,
+                    30790,
+                    31366,
+                    31942,
+                    31943
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 31936,
+                "q": 229,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 444.2710266113281,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    31937,
+                    31361,
+                    31360,
+                    31935,
+                    32512,
+                    32513
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31937,
+                "q": 230,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.0030822753906,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    31938,
+                    31362,
+                    31361,
+                    31936,
+                    32513,
+                    32514
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31938,
+                "q": 231,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 447.735107421875,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31939,
+                    31363,
+                    31362,
+                    31937,
+                    32514,
+                    32515
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31939,
+                "q": 232,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 449.4671630859375,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31940,
+                    31364,
+                    31363,
+                    31938,
+                    32515,
+                    32516
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31940,
+                "q": 233,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 451.19921875,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31941,
+                    31365,
+                    31364,
+                    31939,
+                    32516,
+                    32517
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31941,
+                "q": 234,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.9312744140625,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    31942,
+                    31366,
+                    31365,
+                    31940,
+                    32517,
+                    32518
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 31942,
+                "q": 235,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 454.663330078125,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    31943,
+                    31367,
+                    31366,
+                    31941,
+                    32518,
+                    32519
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 31943,
+                "q": 236,
+                "r": 55,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 456.3953857421875,
+                    "y": 7.992928504943848,
+                    "z": 82.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    31944,
+                    31368,
+                    31367,
+                    31942,
+                    32519,
+                    32520
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 32512,
+                "q": 228,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 443.4049987792969,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    32513,
+                    31936,
+                    31935,
+                    32511,
+                    33087,
+                    33088
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32513,
+                "q": 229,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 445.1370544433594,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    32514,
+                    31937,
+                    31936,
+                    32512,
+                    33088,
+                    33089
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32514,
+                "q": 230,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.86907958984377,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    32515,
+                    31938,
+                    31937,
+                    32513,
+                    33089,
+                    33090
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32515,
+                "q": 231,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 448.60113525390627,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    32516,
+                    31939,
+                    31938,
+                    32514,
+                    33090,
+                    33091
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32516,
+                "q": 232,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 450.33319091796877,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    32517,
+                    31940,
+                    31939,
+                    32515,
+                    33091,
+                    33092
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32517,
+                "q": 233,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.06524658203127,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    32518,
+                    31941,
+                    31940,
+                    32516,
+                    33092,
+                    33093
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32518,
+                "q": 234,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 453.79730224609377,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    32519,
+                    31942,
+                    31941,
+                    32517,
+                    33093,
+                    33094
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 32519,
+                "q": 235,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 455.52935791015627,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    32520,
+                    31943,
+                    31942,
+                    32518,
+                    33094,
+                    33095
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 32520,
+                "q": 236,
+                "r": 56,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 457.26141357421877,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    32521,
+                    31944,
+                    31943,
+                    32519,
+                    33095,
+                    33096
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 33088,
+                "q": 228,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 444.2710266113281,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    33089,
+                    32513,
+                    32512,
+                    33087,
+                    33664,
+                    33665
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33089,
+                "q": 229,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.0030822753906,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    33090,
+                    32514,
+                    32513,
+                    33088,
+                    33665,
+                    33666
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33090,
+                "q": 230,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 447.735107421875,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    33091,
+                    32515,
+                    32514,
+                    33089,
+                    33666,
+                    33667
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33091,
+                "q": 231,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 449.4671630859375,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    33092,
+                    32516,
+                    32515,
+                    33090,
+                    33667,
+                    33668
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33092,
+                "q": 232,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 451.19921875,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    33093,
+                    32517,
+                    32516,
+                    33091,
+                    33668,
+                    33669
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33093,
+                "q": 233,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.9312744140625,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    33094,
+                    32518,
+                    32517,
+                    33092,
+                    33669,
+                    33670
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33094,
+                "q": 234,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 454.663330078125,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    33095,
+                    32519,
+                    32518,
+                    33093,
+                    33670,
+                    33671
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 33095,
+                "q": 235,
+                "r": 57,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 456.3953857421875,
+                    "y": 7.992928504943848,
+                    "z": 85.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4206886887550354,
+                "neighbours": [
+                    33096,
+                    32520,
+                    32519,
+                    33094,
+                    33671,
+                    33672
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 33665,
+                "q": 228,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 445.1370544433594,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5766740441322327,
+                "neighbours": [
+                    33666,
+                    33089,
+                    33088,
+                    33664,
+                    34240,
+                    34241
+                ],
+                "resources": [
+                    {
+                        "id": "fish",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33666,
+                "q": 229,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.86907958984377,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    33667,
+                    33090,
+                    33089,
+                    33665,
+                    34241,
+                    34242
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33667,
+                "q": 230,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 448.60113525390627,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    33668,
+                    33091,
+                    33090,
+                    33666,
+                    34242,
+                    34243
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33668,
+                "q": 231,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 450.33319091796877,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    33669,
+                    33092,
+                    33091,
+                    33667,
+                    34243,
+                    34244
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33669,
+                "q": 232,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.06524658203127,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5507512092590332,
+                "neighbours": [
+                    33670,
+                    33093,
+                    33092,
+                    33668,
+                    34244,
+                    34245
+                ],
+                "resources": [
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 33670,
+                "q": 233,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 453.79730224609377,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    33671,
+                    33094,
+                    33093,
+                    33669,
+                    34245,
+                    34246
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 33671,
+                "q": 234,
+                "r": 58,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 455.52935791015627,
+                    "y": 7.992928504943848,
+                    "z": 87.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    33672,
+                    33095,
+                    33094,
+                    33670,
+                    34246,
+                    34247
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 34241,
+                "q": 228,
+                "r": 59,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.0030822753906,
+                    "y": 7.992928504943848,
+                    "z": 88.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    34242,
+                    33666,
+                    33665,
+                    34240,
+                    34817,
+                    34818
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 34242,
+                "q": 229,
+                "r": 59,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 447.735107421875,
+                    "y": 7.992928504943848,
+                    "z": 88.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    34243,
+                    33667,
+                    33666,
+                    34241,
+                    34818,
+                    34819
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 34243,
+                "q": 230,
+                "r": 59,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 449.4671630859375,
+                    "y": 7.992928504943848,
+                    "z": 88.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    34244,
+                    33668,
+                    33667,
+                    34242,
+                    34819,
+                    34820
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 34244,
+                "q": 231,
+                "r": 59,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 451.19921875,
+                    "y": 7.992928504943848,
+                    "z": 88.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    34245,
+                    33669,
+                    33668,
+                    34243,
+                    34820,
+                    34821
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 34245,
+                "q": 232,
+                "r": 59,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.9312744140625,
+                    "y": 7.992928504943848,
+                    "z": 88.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    34246,
+                    33670,
+                    33669,
+                    34244,
+                    34821,
+                    34822
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 34246,
+                "q": 233,
+                "r": 59,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 454.663330078125,
+                    "y": 7.992928504943848,
+                    "z": 88.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    34247,
+                    33671,
+                    33670,
+                    34245,
+                    34822,
+                    34823
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 34818,
+                "q": 228,
+                "r": 60,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 446.86907958984377,
+                    "y": 7.992928504943848,
+                    "z": 90.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    34819,
+                    34242,
+                    34241,
+                    34817,
+                    35393,
+                    35394
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 34819,
+                "q": 229,
+                "r": 60,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 448.60113525390627,
+                    "y": 7.992928504943848,
+                    "z": 90.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻沼泥炭",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.45234033465385439,
+                "neighbours": [
+                    34820,
+                    34243,
+                    34242,
+                    34818,
+                    35394,
+                    35395
+                ],
+                "resources": [
+                    {
+                        "id": "peat",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 34820,
+                "q": 230,
+                "r": 60,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 450.33319091796877,
+                    "y": 7.992928504943848,
+                    "z": 90.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    34821,
+                    34244,
+                    34243,
+                    34819,
+                    35395,
+                    35396
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 34821,
+                "q": 231,
+                "r": 60,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 452.06524658203127,
+                    "y": 7.992928504943848,
+                    "z": 90.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    34822,
+                    34245,
+                    34244,
+                    34820,
+                    35396,
+                    35397
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 34822,
+                "q": 232,
+                "r": 60,
+                "baseTerrainCode": 3,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 453.79730224609377,
+                    "y": 7.992928504943848,
+                    "z": 90.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Settlement",
+                "biomeName": "冻土苔原",
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "radiationBand": "Unknown",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4200819432735443,
+                "neighbours": [
+                    34823,
+                    34246,
+                    34245,
+                    34821,
+                    35397,
+                    35398
+                ],
+                "resources": []
+            }
+        ],
+        "places": [
+            {
+                "placeId": "atlas-v3-DCD258B27E9A/site-n2081",
+                "kind": "settlement",
+                "scale": "City",
+                "designStatus": "RegionalPrototype",
+                "proposedLivelihood": "fishing",
+                "centerCell": 32516,
+                "mapLocalCenter": {
+                    "x": 450.33319091796877,
+                    "y": 7.992928504943848,
+                    "z": 84.0
+                },
+                "routeConnected": false,
+                "footprintCellsInArea": [
+                    30213,
+                    30214,
+                    30788,
+                    30789,
+                    30790,
+                    31363,
+                    31364,
+                    31365,
+                    31366,
+                    31367,
+                    31936,
+                    31937,
+                    31938,
+                    31939,
+                    31940,
+                    31941,
+                    31942,
+                    31943,
+                    32512,
+                    32513,
+                    32514,
+                    32515,
+                    32516,
+                    32517,
+                    32518,
+                    32519,
+                    32520,
+                    33088,
+                    33089,
+                    33090,
+                    33091,
+                    33092,
+                    33093,
+                    33094,
+                    33095,
+                    33665,
+                    33666,
+                    33667,
+                    33668,
+                    33669,
+                    33670,
+                    33671,
+                    34241,
+                    34242,
+                    34243,
+                    34244,
+                    34245,
+                    34246,
+                    34818,
+                    34819,
+                    34820,
+                    34821,
+                    34822
+                ],
+                "associatedCellsInArea": [
+                    30213,
+                    30214,
+                    30788,
+                    30789,
+                    30790,
+                    31363,
+                    31364,
+                    31365,
+                    31366,
+                    31367,
+                    31936,
+                    31937,
+                    31938,
+                    31939,
+                    31940,
+                    31941,
+                    31942,
+                    31943,
+                    32512,
+                    32513,
+                    32514,
+                    32515,
+                    32516,
+                    32517,
+                    32518,
+                    32519,
+                    32520,
+                    33088,
+                    33089,
+                    33090,
+                    33091,
+                    33092,
+                    33093,
+                    33094,
+                    33095,
+                    33665,
+                    33666,
+                    33667,
+                    33668,
+                    33669,
+                    33670,
+                    33671,
+                    34241,
+                    34242,
+                    34243,
+                    34244,
+                    34245,
+                    34246,
+                    34818,
+                    34819,
+                    34820,
+                    34821,
+                    34822
+                ]
+            }
+        ],
+        "unsupported": [
+            "radiation",
+            "waterContamination",
+            "resourceDepletion",
+            "settlementSupplyAvailability",
+            "footpathReachability",
+            "railOperations",
+            "iceLoadBearing",
+            "resourceYield"
+        ]
+    },
+    "paperOrigin": {
+        "x": 0.0,
+        "y": 0.0
+    },
+    "mapLocalForward": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "paperUnitsPerMapUnit": 1.0,
+    "contentRevision": "nature-review-v1",
+    "visitSeed": 0
+}

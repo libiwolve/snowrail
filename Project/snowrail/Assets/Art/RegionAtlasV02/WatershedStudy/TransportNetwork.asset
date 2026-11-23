@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef0fd0d11f902f84eac1da9538a91c55, type: 3}
+  m_Name: TransportNetwork
+  m_EditorClassIdentifier: 
+  centralWidth: 0.32
+  centralLatitudeWeight: 1.5
+  hubValueWeight: 0.08
+  minimumServiceValue: 0.42
+  supplyWeight: 1
+  fuelBonus: 0.25
+  tradeBonus: 0.2
+  majorDepotBonus: 0.5
+  connectMilitaryThroughLines: 1
+  nearbyCandidates: 3
+  maximumLinks: 2
+  minimumDetourRatio: 1.65
+  minimumDistanceSaved: 100
+  minimumLinkLength: 90
+  complementaryLivelihoodBenefit: 0.12
+  maximumCurveCut: 6
+  junctionCurveCut: 8
+  roundThroughStations: 1
+  throughStationCut: 8
+  throughStationMinimumAngle: 15
+  timberCorridor: {fileID: 11400000, guid: 57f225603ef542638ad267ed9827b401, type: 2}

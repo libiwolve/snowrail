@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "map": "p1",
+ "revision": "p1-terrain-c76cccd93da6a60d",
+ "cols": 1200,
+ "rows": 700,
+ "cellW": 1.7320507764816284,
+ "idRule": "stableId = \"p1-site-\" + sha256(round(worldX,1)+\",\"+round(worldZ,1))[:10]；不以格号为准，换 revision 时按世界位置 ≤0.5 m 重新配对",
+ "note": "当前 P1 验证世界只有 2 个有人定居点（起点·西站 lv6 / 东站 lv7），十站扩展未交付；本表是 §45 要的 center 索引 → 稳定 ID 迁移表的最小可用版本",
+ "sites": [
+  {
+   "stableId": "p1-site-9bd8d941f3",
+   "centerCellId": 76851,
+   "level": 6,
+   "name": "起点·西站",
+   "role": "start",
+   "col": 51,
+   "row": 64,
+   "worldX": 88.335,
+   "worldZ": 96.0,
+   "positionKey": "88.3,96.0",
+   "station": {
+    "stationId": "p1-west-0",
+    "stopS": 18.350000381469727,
+    "platformStartS": 0.3499999940395355,
+    "platformEndS": 22.350000381469727,
+    "terminal": false
+   }
+  },
+  {
+   "stableId": "p1-site-135e62e70c",
+   "centerCellId": 460694,
+   "level": 7,
+   "name": "终点·方舟站",
+   "role": "end",
+   "col": 1094,
+   "row": 383,
+   "worldX": 1895.73,
+   "worldZ": 574.5,
+   "positionKey": "1895.7,574.5",
+   "station": {
+    "stationId": "p1-east-0",
+    "stopS": 2573.840087890625,
+    "platformStartS": 2553.38720703125,
+    "platformEndS": 2575.38720703125,
+    "terminal": true
+   }
+  }
+ ]
+}

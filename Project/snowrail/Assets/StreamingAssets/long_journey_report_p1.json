@@ -1,0 +1,67 @@
+{
+ "map": "p1",
+ "cols": 1200,
+ "rows": 700,
+ "cellW": 1.7320508075688772,
+ "worldX": 2079.33,
+ "worldZ": 1050.0,
+ "arcMeters": 2575.39,
+ "minutesAt8": 5.37,
+ "detour": 2.0,
+ "gradeP50": 0.18,
+ "gradeP95": 4.0,
+ "gradeMax": 4.01,
+ "riverCells": 0,
+ "lakeCells": 7,
+ "mountainCells": 1,
+ "startCell": 76851,
+ "endCell": 460694,
+ "startXZ": [
+  88.33,
+  96.0
+ ],
+ "endXZ": [
+  1895.73,
+  574.5
+ ],
+ "arcSource": "final-p-array",
+ "samples": 5151,
+ "step": 0.500075,
+ "cutMeters": 0,
+ "fillMeters": 1.94,
+ "profileSource": "limited-from-terrain",
+ "crossings": 6,
+ "shortcut": {
+  "cuts": 2,
+  "cellsBefore": 1853,
+  "cellsAfter": 1617
+ },
+ "loopErasure": {
+  "removedCells": 5,
+  "note": "同一格被再次经过的往返段已剪掉；端点 76851/460694 不变"
+ },
+ "fillShare": 100.0,
+ "waterSamples": 79,
+ "alignment": "continuous (deviates from cell centers, DEV=3.0 m)",
+ "curvatureR": {
+  "min": 1.95,
+  "p05": 25.18,
+  "shareBelow4": 0.6
+ },
+ "motion": {
+  "carLength": 3.6,
+  "carWidth": 1.05,
+  "cars": 5,
+  "spacing": 4.2,
+  "bogieHalf": 1.55,
+  "overlapFrames": 2,
+  "minGapMeters": 0.005,
+  "maxYawStepDegPerHalfMeter": 16.38
+ },
+ "stationThroat": {
+  "startStopS": 18.35,
+  "endStopS": 2573.84
+ },
+ "corridorCells": 1612,
+ "cells": 5151
+}

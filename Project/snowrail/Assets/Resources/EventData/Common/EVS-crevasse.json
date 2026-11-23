@@ -1,0 +1,319 @@
+{
+  "storyId": "EVS-crevasse",
+  "displayName": "冰裂",
+  "geography": { "mapType": "Expedition", "allowedBiomes": ["Glacier", "WindRidge"], "allowedLandmarkKinds": ["Tower"] },
+  "entryModuleId": "NOD-crevasse",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.6
+    },
+    "weathers": {
+      "Clear": 0.8,
+      "Snowstorm": 0.8,
+      "Blizzard": 0.6
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-crevasse",
+      "kind": "node",
+      "label": "发现冰裂",
+      "card": "EVT-crevasse",
+      "exits": [
+        {
+          "to": "DMD-crevasse-cross"
+        }
+      ]
+    },
+    {
+      "id": "DMD-crevasse-cross",
+      "kind": "demand",
+      "label": "怎么过去",
+      "tempCards": [
+        "ACT-check",
+        "ACT-jump",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-jump",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-rope"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-crevasse-far",
+          "label": "跳过去 · 架绳",
+          "when": "slot0 == \"ACT-jump\" && slot1 == \"ITM-rope\""
+        },
+        {
+          "to": "NOD-crevasse-far",
+          "label": "探路",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "NOD-crevasse-far",
+          "label": "跳过去 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-jump\" && slot1 != \"ITM-rope\" && char.health >= 40"
+        },
+        {
+          "to": "STL-crevasse-fall",
+          "label": "跳过去 · 失足",
+          "weight": 1,
+          "when": "slot0 == \"ACT-jump\" && slot1 != \"ITM-rope\" && char.health >= 40",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -20
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "STL-crevasse-fall",
+          "label": "带伤硬跳",
+          "weight": 1,
+          "when": "slot0 == \"ACT-jump\" && slot1 != \"ITM-rope\" && char.health < 40",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -25
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -6
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "绕开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-crevasse-far",
+      "kind": "node",
+      "label": "到了对面",
+      "exits": [
+        {
+          "to": "DMD-crevasse-ledge"
+        }
+      ],
+      "card": "EVT-crevasse-far"
+    },
+    {
+      "id": "DMD-crevasse-ledge",
+      "kind": "demand",
+      "label": "下不下岩台",
+      "tempCards": [
+        "ACT-climb",
+        "ACT-haul",
+        "ACT-take",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-climb",
+            "ACT-haul",
+            "ACT-take",
+            "ACT-leave"
+          ]
+        },
+        {
+          "index": 1,
+          "label": "绳索",
+          "optional": true,
+          "acceptsCardIds": [
+            "ITM-rope"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-crevasse-ledge-loot",
+          "label": "爬下去 · 成功",
+          "weight": 2,
+          "when": "slot0 == \"ACT-climb\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -10
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-crevasse-fall",
+          "label": "爬下去 · 失足",
+          "weight": 1,
+          "when": "slot0 == \"ACT-climb\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -15
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-crevasse-ledge-loot",
+          "label": "用绳拽上来",
+          "when": "slot0 == \"ACT-haul\" && slot1 == \"ITM-rope\"",
+          "onTake": [
+            {
+              "set": "char.satiety",
+              "op": "add",
+              "value": -4
+            }
+          ]
+        },
+        {
+          "to": "STL-crevasse-cache",
+          "label": "只拿手边的",
+          "when": "slot0 == \"ACT-take\""
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "没绳拽不上来 · 结束",
+          "when": "slot0 == \"ACT-haul\" && slot1 != \"ITM-rope\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-crevasse-cache",
+      "kind": "settlement",
+      "label": "对面的背风处",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-crevasse-ledge-loot",
+      "kind": "settlement",
+      "label": "岩台上的包",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-medkit",
+            "ITM-rope",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-crevasse-fall",
+      "kind": "settlement",
+      "label": "掉进裂口",
+      "offers": [
+        {
+          "kind": "penalty",
+          "cards": [
+            "EFT-frostbite"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

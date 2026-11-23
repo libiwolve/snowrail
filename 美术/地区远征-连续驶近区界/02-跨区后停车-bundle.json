@@ -1,0 +1,3189 @@
+{
+    "format": "snowrail.atlas-exploration-bundle",
+    "schemaVersion": 5,
+    "worldId": "atlas-v6-7E40A9F17DCE",
+    "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+    "context": {
+        "format": "snowrail.exploration-context",
+        "schemaVersion": 1,
+        "area": {
+            "schemaVersion": 2,
+            "radiationRevision": "atlas-v6-7E40A9F17DCE/fallout-v1",
+            "radiationScope": "static-local-fallout-and-water",
+            "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+            "terrainRevision": "atlas-v6-7E40A9F17DCE",
+            "surfaceRevision": "atlas-v6-7E40A9F17DCE/surface-v1",
+            "placeRevision": "atlas-v6-7E40A9F17DCE/sites-v4",
+            "routeRevision": "atlas-v6-7E40A9F17DCE/rails-v2",
+            "stopRevision": "unavailable",
+            "geographySeed": 281573731,
+            "centerCell": 129228,
+            "radiusCells": 4,
+            "missingCellCount": 0,
+            "cellWidth": 1.7320507764816285,
+            "requestedWorld": {
+                "x": 352.9457702636719,
+                "y": 11.338093757629395,
+                "z": 335.9825744628906
+            },
+            "groundWorld": {
+                "x": 352.9457702636719,
+                "y": 10.643059730529786,
+                "z": 335.9825744628906
+            },
+            "mapOriginWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapRightWorld": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapForwardWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.0
+            },
+            "rejection": "None",
+            "cells": [
+                {
+                    "cellId": 126922,
+                    "q": 92,
+                    "r": 220,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.874267578125,
+                        "y": 9.832024574279786,
+                        "z": 330.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5383011698722839,
+                    "neighbours": [
+                        126923,
+                        126346,
+                        126345,
+                        126921,
+                        127497,
+                        127498
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 126923,
+                    "q": 93,
+                    "r": 220,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 351.6063232421875,
+                        "y": 11.316707611083985,
+                        "z": 330.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5383011698722839,
+                    "neighbours": [
+                        126924,
+                        126347,
+                        126346,
+                        126922,
+                        127498,
+                        127499
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 126924,
+                    "q": 94,
+                    "r": 220,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 353.33837890625,
+                        "y": 11.316707611083985,
+                        "z": 330.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        126925,
+                        126348,
+                        126347,
+                        126923,
+                        127499,
+                        127500
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 126925,
+                    "q": 95,
+                    "r": 220,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.0704040527344,
+                        "y": 11.316707611083985,
+                        "z": 330.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        126926,
+                        126349,
+                        126348,
+                        126924,
+                        127500,
+                        127501
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 126926,
+                    "q": 96,
+                    "r": 220,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 356.8024597167969,
+                        "y": 11.316707611083985,
+                        "z": 330.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        126927,
+                        126350,
+                        126349,
+                        126925,
+                        127501,
+                        127502
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 127497,
+                    "q": 91,
+                    "r": 221,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.00823974609377,
+                        "y": 9.935418128967286,
+                        "z": 331.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5383011698722839,
+                    "neighbours": [
+                        127498,
+                        126922,
+                        126921,
+                        127496,
+                        128073,
+                        128074
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 127498,
+                    "q": 92,
+                    "r": 221,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 350.74029541015627,
+                        "y": 11.301624298095704,
+                        "z": 331.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5383011698722839,
+                    "neighbours": [
+                        127499,
+                        126923,
+                        126922,
+                        127497,
+                        128074,
+                        128075
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 127499,
+                    "q": 93,
+                    "r": 221,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 352.47235107421877,
+                        "y": 11.316707611083985,
+                        "z": 331.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5383011698722839,
+                    "neighbours": [
+                        127500,
+                        126924,
+                        126923,
+                        127498,
+                        128075,
+                        128076
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 127500,
+                    "q": 94,
+                    "r": 221,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 354.2043762207031,
+                        "y": 11.316707611083985,
+                        "z": 331.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        127501,
+                        126925,
+                        126924,
+                        127499,
+                        128076,
+                        128077
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 127501,
+                    "q": 95,
+                    "r": 221,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.9364318847656,
+                        "y": 11.316707611083985,
+                        "z": 331.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        127502,
+                        126926,
+                        126925,
+                        127500,
+                        128077,
+                        128078
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 127502,
+                    "q": 96,
+                    "r": 221,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 357.6684875488281,
+                        "y": 11.319082260131836,
+                        "z": 331.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        127503,
+                        126927,
+                        126926,
+                        127501,
+                        128078,
+                        128079
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128073,
+                    "q": 90,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 348.1422119140625,
+                        "y": 10.055862426757813,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        128074,
+                        127497,
+                        127496,
+                        128072,
+                        128648,
+                        128649
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128074,
+                    "q": 91,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.874267578125,
+                        "y": 10.141087532043457,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5383011698722839,
+                    "neighbours": [
+                        128075,
+                        127498,
+                        127497,
+                        128073,
+                        128649,
+                        128650
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 128075,
+                    "q": 92,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 351.6063232421875,
+                        "y": 11.316707611083985,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        128076,
+                        127499,
+                        127498,
+                        128074,
+                        128650,
+                        128651
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128076,
+                    "q": 93,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 353.33837890625,
+                        "y": 11.316707611083985,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        128077,
+                        127500,
+                        127499,
+                        128075,
+                        128651,
+                        128652
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128077,
+                    "q": 94,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.0704040527344,
+                        "y": 11.316707611083985,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        128078,
+                        127501,
+                        127500,
+                        128076,
+                        128652,
+                        128653
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128078,
+                    "q": 95,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 356.8024597167969,
+                        "y": 11.316707611083985,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.46679627895355227,
+                    "neighbours": [
+                        128079,
+                        127502,
+                        127501,
+                        128077,
+                        128653,
+                        128654
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128079,
+                    "q": 96,
+                    "r": 222,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 358.5345153808594,
+                        "y": 12.046042442321778,
+                        "z": 333.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        128080,
+                        127503,
+                        127502,
+                        128078,
+                        128654,
+                        128655
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128648,
+                    "q": 89,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 347.27618408203127,
+                        "y": 10.21979808807373,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        128649,
+                        128073,
+                        128072,
+                        128647,
+                        129224,
+                        129225
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128649,
+                    "q": 90,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.00823974609377,
+                        "y": 10.25607681274414,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        128650,
+                        128074,
+                        128073,
+                        128648,
+                        129225,
+                        129226
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128650,
+                    "q": 91,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 350.74029541015627,
+                        "y": 10.346757888793946,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        128651,
+                        128075,
+                        128074,
+                        128649,
+                        129226,
+                        129227
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128651,
+                    "q": 92,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 352.47235107421877,
+                        "y": 11.306450843811036,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        128652,
+                        128076,
+                        128075,
+                        128650,
+                        129227,
+                        129228
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128652,
+                    "q": 93,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 354.2043762207031,
+                        "y": 11.316707611083985,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        128653,
+                        128077,
+                        128076,
+                        128651,
+                        129228,
+                        129229
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128653,
+                    "q": 94,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.9364318847656,
+                        "y": 11.309171676635743,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        128654,
+                        128078,
+                        128077,
+                        128652,
+                        129229,
+                        129230
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128654,
+                    "q": 95,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 357.6684875488281,
+                        "y": 11.435044288635254,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        128655,
+                        128079,
+                        128078,
+                        128653,
+                        129230,
+                        129231
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 128655,
+                    "q": 96,
+                    "r": 223,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 359.4005432128906,
+                        "y": 12.398919105529786,
+                        "z": 334.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        128656,
+                        128080,
+                        128079,
+                        128654,
+                        129231,
+                        129232
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129224,
+                    "q": 88,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 346.41015625,
+                        "y": 10.328657150268555,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        129225,
+                        128648,
+                        128647,
+                        129223,
+                        129799,
+                        129800
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129225,
+                    "q": 89,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 348.1422119140625,
+                        "y": 10.371929168701172,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        129226,
+                        128649,
+                        128648,
+                        129224,
+                        129800,
+                        129801
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129226,
+                    "q": 90,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.874267578125,
+                        "y": 10.518718719482422,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129227,
+                        128650,
+                        128649,
+                        129225,
+                        129801,
+                        129802
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129227,
+                    "q": 91,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 351.6063232421875,
+                        "y": 10.57465934753418,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129228,
+                        128651,
+                        128650,
+                        129226,
+                        129802,
+                        129803
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129228,
+                    "q": 92,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 353.33837890625,
+                        "y": 10.643059730529786,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129229,
+                        128652,
+                        128651,
+                        129227,
+                        129803,
+                        129804
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129229,
+                    "q": 93,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.0704040527344,
+                        "y": 10.69644546508789,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129230,
+                        128653,
+                        128652,
+                        129228,
+                        129804,
+                        129805
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129230,
+                    "q": 94,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 356.8024597167969,
+                        "y": 10.970194816589356,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        129231,
+                        128654,
+                        128653,
+                        129229,
+                        129805,
+                        129806
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129231,
+                    "q": 95,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 358.5345153808594,
+                        "y": 11.820270538330079,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        129232,
+                        128655,
+                        128654,
+                        129230,
+                        129806,
+                        129807
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129232,
+                    "q": 96,
+                    "r": 224,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 360.2665710449219,
+                        "y": 12.687883377075196,
+                        "z": 336.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        129233,
+                        128656,
+                        128655,
+                        129231,
+                        129807,
+                        129808
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129800,
+                    "q": 88,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 347.27618408203127,
+                        "y": 10.441324234008789,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        129801,
+                        129225,
+                        129224,
+                        129799,
+                        130376,
+                        130377
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129801,
+                    "q": 89,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.00823974609377,
+                        "y": 10.676727294921875,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        129802,
+                        129226,
+                        129225,
+                        129800,
+                        130377,
+                        130378
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129802,
+                    "q": 90,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 350.74029541015627,
+                        "y": 10.742414474487305,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129803,
+                        129227,
+                        129226,
+                        129801,
+                        130378,
+                        130379
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129803,
+                    "q": 91,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 352.47235107421877,
+                        "y": 10.771198272705079,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129804,
+                        129228,
+                        129227,
+                        129802,
+                        130379,
+                        130380
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129804,
+                    "q": 92,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 354.2043762207031,
+                        "y": 10.828365325927735,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129805,
+                        129229,
+                        129228,
+                        129803,
+                        130380,
+                        130381
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129805,
+                    "q": 93,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.9364318847656,
+                        "y": 10.901872634887696,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        129806,
+                        129230,
+                        129229,
+                        129804,
+                        130381,
+                        130382
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129806,
+                    "q": 94,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 357.6684875488281,
+                        "y": 11.292394638061524,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        129807,
+                        129231,
+                        129230,
+                        129805,
+                        130382,
+                        130383
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 129807,
+                    "q": 95,
+                    "r": 225,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 359.4005432128906,
+                        "y": 12.1928071975708,
+                        "z": 337.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        129808,
+                        129232,
+                        129231,
+                        129806,
+                        130383,
+                        130384
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130377,
+                    "q": 88,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 348.1422119140625,
+                        "y": 10.755889892578125,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4157499372959137,
+                    "neighbours": [
+                        130378,
+                        129801,
+                        129800,
+                        130376,
+                        130952,
+                        130953
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130378,
+                    "q": 89,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.874267578125,
+                        "y": 10.924007415771485,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5052831768989563,
+                    "neighbours": [
+                        130379,
+                        129802,
+                        129801,
+                        130377,
+                        130953,
+                        130954
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130379,
+                    "q": 90,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 351.6063232421875,
+                        "y": 10.905020713806153,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        130380,
+                        129803,
+                        129802,
+                        130378,
+                        130954,
+                        130955
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130380,
+                    "q": 91,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 353.33837890625,
+                        "y": 10.903473854064942,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        130381,
+                        129804,
+                        129803,
+                        130379,
+                        130955,
+                        130956
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130381,
+                    "q": 92,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.0704040527344,
+                        "y": 11.035425186157227,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.45540276169776919,
+                    "neighbours": [
+                        130382,
+                        129805,
+                        129804,
+                        130380,
+                        130956,
+                        130957
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130382,
+                    "q": 93,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 356.8024597167969,
+                        "y": 11.211913108825684,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        130383,
+                        129806,
+                        129805,
+                        130381,
+                        130957,
+                        130958
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 130383,
+                    "q": 94,
+                    "r": 226,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 358.5345153808594,
+                        "y": 11.775876998901368,
+                        "z": 339.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.4097761809825897,
+                    "neighbours": [
+                        130384,
+                        129807,
+                        129806,
+                        130382,
+                        130958,
+                        130959
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130953,
+                    "q": 88,
+                    "r": 227,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.00823974609377,
+                        "y": 11.038765907287598,
+                        "z": 340.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5052831768989563,
+                    "neighbours": [
+                        130954,
+                        130378,
+                        130377,
+                        130952,
+                        131529,
+                        131530
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130954,
+                    "q": 89,
+                    "r": 227,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 350.74029541015627,
+                        "y": 10.997800827026368,
+                        "z": 340.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-7E40A9F17DCE/network-switch-353338,12121,344000",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5052831768989563,
+                    "neighbours": [
+                        130955,
+                        130379,
+                        130378,
+                        130953,
+                        131530,
+                        131531
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130955,
+                    "q": 90,
+                    "r": 227,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 352.47235107421877,
+                        "y": 10.98723030090332,
+                        "z": 340.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5052831768989563,
+                    "neighbours": [
+                        130956,
+                        130380,
+                        130379,
+                        130954,
+                        131531,
+                        131532
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 130956,
+                    "q": 91,
+                    "r": 227,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 354.2043762207031,
+                        "y": 11.130683898925782,
+                        "z": 340.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        130957,
+                        130381,
+                        130380,
+                        130955,
+                        131532,
+                        131533
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 130957,
+                    "q": 92,
+                    "r": 227,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.9364318847656,
+                        "y": 11.300918579101563,
+                        "z": 340.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        130958,
+                        130382,
+                        130381,
+                        130956,
+                        131533,
+                        131534
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 130958,
+                    "q": 93,
+                    "r": 227,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 357.6684875488281,
+                        "y": 11.590368270874024,
+                        "z": 340.5
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        130959,
+                        130383,
+                        130382,
+                        130957,
+                        131534,
+                        131535
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 131530,
+                    "q": 88,
+                    "r": 228,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 349.874267578125,
+                        "y": 10.984674453735352,
+                        "z": 342.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5052831768989563,
+                    "neighbours": [
+                        131531,
+                        130954,
+                        130953,
+                        131529,
+                        132105,
+                        132106
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 131531,
+                    "q": 89,
+                    "r": 228,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 351.6063232421875,
+                        "y": 11.009194374084473,
+                        "z": 342.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Forest",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5052831768989563,
+                    "neighbours": [
+                        131532,
+                        130955,
+                        130954,
+                        131530,
+                        132106,
+                        132107
+                    ],
+                    "resources": []
+                },
+                {
+                    "cellId": 131532,
+                    "q": 90,
+                    "r": 228,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 353.33837890625,
+                        "y": 11.017691612243653,
+                        "z": 342.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        131533,
+                        130956,
+                        130955,
+                        131531,
+                        132107,
+                        132108
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 131533,
+                    "q": 91,
+                    "r": 228,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 355.0704040527344,
+                        "y": 11.29200267791748,
+                        "z": 342.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        131534,
+                        130957,
+                        130956,
+                        131532,
+                        132108,
+                        132109
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                },
+                {
+                    "cellId": 131534,
+                    "q": 92,
+                    "r": 228,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 356.8024597167969,
+                        "y": 11.512946128845215,
+                        "z": 342.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": true,
+                    "terrain": "Rail",
+                    "region": "Wilderness",
+                    "biomeName": "雪松林",
+                    "placeId": "",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.44024619460105898,
+                    "neighbours": [
+                        131535,
+                        130958,
+                        130957,
+                        131533,
+                        132109,
+                        132110
+                    ],
+                    "resources": [
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                }
+            ],
+            "places": [
+                {
+                    "placeId": "atlas-v6-7E40A9F17DCE/network-switch-353338,12121,344000",
+                    "kind": "rail-switch-stand",
+                    "scale": "Micro",
+                    "designStatus": "VisualRailEquipment",
+                    "proposedLivelihood": "",
+                    "centerCell": 130954,
+                    "mapLocalCenter": {
+                        "x": 350.74029541015627,
+                        "y": 10.997800827026368,
+                        "z": 340.5
+                    },
+                    "routeConnected": true,
+                    "footprintCellsInArea": [
+                        130954
+                    ],
+                    "associatedCellsInArea": [
+                        130954
+                    ]
+                },
+                {
+                    "placeId": "atlas-v6-7E40A9F17DCE/trace-freight-terminus-leg-1",
+                    "kind": "human-trace",
+                    "scale": "Micro",
+                    "designStatus": "AuthoredScenario",
+                    "proposedLivelihood": "",
+                    "centerCell": 127500,
+                    "mapLocalCenter": {
+                        "x": 354.2043762207031,
+                        "y": 11.316707611083985,
+                        "z": 331.5
+                    },
+                    "routeConnected": false,
+                    "footprintCellsInArea": [
+                        126923,
+                        126924,
+                        126925,
+                        126926,
+                        127498,
+                        127499,
+                        127500,
+                        127501,
+                        127502,
+                        128075,
+                        128076,
+                        128077,
+                        128078,
+                        128651,
+                        128652,
+                        128653
+                    ],
+                    "associatedCellsInArea": [
+                        126923,
+                        126924,
+                        126925,
+                        126926,
+                        127498,
+                        127499,
+                        127500,
+                        127501,
+                        127502,
+                        128075,
+                        128076,
+                        128077,
+                        128078,
+                        128651,
+                        128652,
+                        128653
+                    ]
+                }
+            ],
+            "unsupported": [
+                "waterContamination",
+                "resourceDepletion",
+                "settlementSupplyAvailability",
+                "footpathReachability",
+                "railOperations",
+                "iceLoadBearing",
+                "resourceYield",
+                "dynamicRadiationTransport",
+                "radiationDose",
+                "waterAndSupplyRequireAtlasFalloutContext"
+            ]
+        },
+        "paperOrigin": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "mapLocalForward": {
+            "x": 0.0,
+            "y": 1.0
+        },
+        "paperUnitsPerMapUnit": 1.0,
+        "contentRevision": "wayside-seam",
+        "visitSeed": 27
+    },
+    "forest": {
+        "format": "snowrail.forest-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "cells": [
+            {
+                "cellId": 126922,
+                "naturalForestWeight": 0.5383011698722839,
+                "patchMultiplier": 2.138444185256958,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 126923,
+                "naturalForestWeight": 0.5383011698722839,
+                "patchMultiplier": 2.073010206222534,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 126924,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 1.9471725225448609,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 126925,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 1.7516703605651856,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 126926,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 1.4944040775299073,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 127497,
+                "naturalForestWeight": 0.5383011698722839,
+                "patchMultiplier": 2.2371890544891359,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 127498,
+                "naturalForestWeight": 0.5383011698722839,
+                "patchMultiplier": 2.2183945178985597,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 127499,
+                "naturalForestWeight": 0.5383011698722839,
+                "patchMultiplier": 2.162658452987671,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 127500,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 2.046159267425537,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 127501,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 1.8567436933517457,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 127502,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 1.6031461954116822,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128073,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128074,
+                "naturalForestWeight": 0.5383011698722839,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128075,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.2490360736846926,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128076,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.2178306579589845,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128077,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 2.1207990646362306,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128078,
+                "naturalForestWeight": 0.46679627895355227,
+                "patchMultiplier": 1.9451853036880494,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128079,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 1.701798915863037,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128648,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128649,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128650,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128651,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128652,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.2437422275543215,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128653,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.171720504760742,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 128654,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 2.0140230655670168,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 128655,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 1.784499168395996,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 129224,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 129225,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129226,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129227,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129228,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129229,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.2499806880950929,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129230,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 2.2012197971343996,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129231,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 2.0599780082702638,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 129232,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 1.843477487564087,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129800,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129801,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129802,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129803,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129804,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129805,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129806,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 2.21356463432312,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 129807,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 2.081359624862671,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 130377,
+                "naturalForestWeight": 0.4157499372959137,
+                "patchMultiplier": 2.25,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 130378,
+                "naturalForestWeight": 0.5052831768989563,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130379,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130380,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130381,
+                "naturalForestWeight": 0.45540276169776919,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130382,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130383,
+                "naturalForestWeight": 0.4097761809825897,
+                "patchMultiplier": 2.2110671997070314,
+                "sandboxTree": true
+            },
+            {
+                "cellId": 130953,
+                "naturalForestWeight": 0.5052831768989563,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130954,
+                "naturalForestWeight": 0.5052831768989563,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130955,
+                "naturalForestWeight": 0.5052831768989563,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130956,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130957,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 130958,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.249807834625244,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 131530,
+                "naturalForestWeight": 0.5052831768989563,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 131531,
+                "naturalForestWeight": 0.5052831768989563,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 131532,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 131533,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            },
+            {
+                "cellId": 131534,
+                "naturalForestWeight": 0.44024619460105898,
+                "patchMultiplier": 2.25,
+                "sandboxTree": false
+            }
+        ]
+    },
+    "fallout": {
+        "format": "snowrail.fallout-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "status": "StaticLocalFalloutAndWater",
+        "cells": [
+            {
+                "cellId": 126922,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 126923,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 126924,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 126925,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 126926,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 127497,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 127498,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 127499,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 127500,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 127501,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 127502,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128073,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128074,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128075,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128076,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128077,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128078,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128079,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128648,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128649,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128650,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128651,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128652,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128653,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128654,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 128655,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129224,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129225,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129226,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129227,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129228,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129229,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129230,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129231,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129232,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129800,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129801,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129802,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129803,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129804,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129805,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129806,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 129807,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130377,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130378,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130379,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130380,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130381,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130382,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130383,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130953,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130954,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130955,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130956,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130957,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 130958,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 131530,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 131531,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 131532,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 131533,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            },
+            {
+                "cellId": 131534,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            }
+        ],
+        "supplyClosures": [],
+        "unsupported": [
+            "dynamicWeatherTransport",
+            "dose",
+            "decay",
+            "purification",
+            "alternativeSupply",
+            "resourceYield",
+            "npcOccupancy"
+        ]
+    },
+    "traces": {
+        "format": "snowrail.trace-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "status": "AuthoredScenarioFromTerrainConditions",
+        "unsupported": [
+            "loot",
+            "enemies",
+            "survivors",
+            "quests",
+            "historicalSimulation",
+            "radiation"
+        ],
+        "traces": [
+            {
+                "id": "trace-freight-terminus-leg-1",
+                "ruleId": "freight-terminus",
+                "name": "停用的支线装卸台",
+                "scenario": "这里曾把沿途物资转上铁路。装卸台已停用，棚顶缺了一半，吊链垂在空台面上；轨道在附近止步。",
+                "relatedSiteId": "site-n8691",
+                "relatedLegId": "leg-1",
+                "explorationHooks": [
+                    "faded-freight-label",
+                    "loading-ledger-fragment",
+                    "abandoned-weighing-scale"
+                ],
+                "regionIndex": 5,
+                "natureCell": 7971,
+                "variant": 1,
+                "contentSeed": 47880939,
+                "uphillSourceCell": 7971,
+                "position": {
+                    "x": 354.2043762207031,
+                    "y": 11.316707611083985,
+                    "z": 331.5
+                },
+                "radius": 3.4000000953674318,
+                "yaw": 356.0367431640625,
+                "railDistance": 11.116520881652832,
+                "settlementDistance": 28.513154983520509,
+                "uphillRelief": 0.0,
+                "altitude": 11.777464866638184,
+                "slope": 0.22550061345100404,
+                "waterDistance": 3,
+                "resourceSourceCell": -1,
+                "waterSourceCell": -1,
+                "footprintCells": [
+                    126347,
+                    126348,
+                    126349,
+                    126923,
+                    126924,
+                    126925,
+                    126926,
+                    127498,
+                    127499,
+                    127500,
+                    127501,
+                    127502,
+                    128075,
+                    128076,
+                    128077,
+                    128078,
+                    128651,
+                    128652,
+                    128653
+                ],
+                "tributarySourceCells": []
+            }
+        ]
+    },
+    "routeDamage": {
+        "format": "snowrail.route-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "status": "AuthoredDamageAtExistingRailClosure",
+        "unsupported": [
+            "repairGameplay",
+            "radiationSimulation",
+            "loot",
+            "damagePhysics"
+        ],
+        "damage": []
+    },
+    "sanctuary": {
+        "format": "snowrail.sanctuary-context",
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "schemaVersion": 1,
+        "sanctuaries": [],
+        "unsupported": [
+            "cropYield",
+            "trade",
+            "survivors",
+            "heatSimulation",
+            "seasonalSunlight",
+            "footpathNavigation"
+        ]
+    },
+    "trade": {
+        "format": "snowrail.trade-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "places": []
+    },
+    "tunnels": {
+        "format": "snowrail.tunnel-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "tunnels": []
+    },
+    "networkDamage": {
+        "format": "snowrail.network-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-7E40A9F17DCE",
+        "areaId": "atlas-v6-7E40A9F17DCE:129228:hex-radius-4",
+        "status": "SavedNetworkClosures",
+        "damage": [],
+        "unsupported": [
+            "repairGameplay",
+            "fallingFailure",
+            "playerKnowledge",
+            "remainingRailReachability"
+        ]
+    }
+}

@@ -1,0 +1,132 @@
+{
+  "schema": "snowrail.p1-bundle-binding/v1",
+  "writtenAt": "2026-11-10T19:05:00Z",
+  "writtenBy": "DS",
+  "purpose": "P1G1c 派生地形上线时，加载端/发布器可机械核对的绑定台账。DS 不代签，signature 由正式发布器填写。",
+
+  "terrain": {
+    "baseline": {
+      "file": ".dsh-tmp/map_p1w_lake2.json",
+      "sha256": "c169e15fd58b367129f07380ec820b4841852a544dc27a825a6aa565c42c18c1",
+      "mapRevision": "p1-terrain-c76cccd93da6a60d",
+      "note": "现役 P1 基线，未覆盖"
+    },
+    "derived": {
+      "file": ".dsh-tmp/map_p1g1c.json",
+      "sha256": "e0d104fed6fff10d30fb61d774289417e188668752b65d5813fb743b382df82d",
+      "bytes": 170178605,
+      "mapRevision": "p1-terrain-e0d104fed6fff10d"
+    },
+    "archive": {
+      "dir": "Assets/StreamingAssets/MapArchives/P1G1c/",
+      "files": 210,
+      "bytes": 26290899,
+      "chunks": 209,
+      "chunkSize": 64,
+      "rootOffset": [0.0, 0.0, 0.0],
+      "roundtrip": "all cells equal",
+      "independentCheck": {
+        "performedBy": "DS",
+        "method": "open()+gzip.decompress+json.loads, 未调用打包器",
+        "chunkFileShaMatches": "209/209",
+        "decodedBytesMatches": "209/209",
+        "cellMismatches": 0,
+        "cellsCompared": 840000
+      }
+    },
+    "patch": {
+      "file": ".dsh-tmp/p1_window_patch_g1c.csv",
+      "sha16": "87955E63BC97A868",
+      "rows": 10421,
+      "appliedRows": 10248,
+      "skippedZeroDeltaRows": 173,
+      "generator": { "file": ".dsh-tmp/patch_g1c_rolloff.py", "sha16": "9AB55CBDE14DAB4F" },
+      "guide": {
+        "file": "美术/长途美术定稿-v02/east-corridor-window-v01/gully-guide-v01/guide.json",
+        "sha256": "F953215F1A855B7E3F8AD24A7650C7A578C17664F51F6D62983075452FD3B7EF"
+      }
+    }
+  },
+
+  "consumers": [
+    {
+      "name": "railCurve",
+      "file": "Assets/StreamingAssets/long_rail_curve_p1.json",
+      "action": "resign",
+      "mustChange": ["signature", "mapRevision"],
+      "mustNotChange": ["curves[0].p", "curves[0].t", "curves[0].length", "curves[0].step", "pHash"],
+      "expectedValues": {
+        "points": 5151,
+        "tangentFloats": 10302,
+        "length": 2575.3872,
+        "pHash": "3F0F35323BD169D536FC636F0980A6FF1E2AB09CAF023095E42D54444B39EF43"
+      },
+      "evidence": {
+        "clearanceDeltaVsDerivedTerrain": { "min": 0.0, "mean": 0.0, "max": 0.0, "samples": 5151, "over1cm": 0 },
+        "cellMapping": "row=round(z/1.5), col=round((x-0.5*(row&1)*CELLW)/CELLW), id=row*cols+col",
+        "cellW": 1.7320508075688772
+      },
+      "note": "p/t/length 逐点不变，只需在新地图上重签；DS 不代签。"
+    },
+    {
+      "name": "stations",
+      "file": "Assets/StreamingAssets/long_stations_p1.json",
+      "action": "updateMapRevision",
+      "mustChange": ["mapRevision"],
+      "mustNotChange": ["stations[].stopS", "stations[].centerCell", "stations[].stationName", "platform"],
+      "expectedValues": {
+        "p1-west-0": { "stopS": 18.35, "centerCell": 76851, "platformStartS": 0.35, "platformEndS": 22.35 },
+        "p1-east-0": { "stopS": 2573.84, "centerCell": 460694, "platformStartS": 2553.3872, "platformEndS": 2575.3872 }
+      }
+    },
+    {
+      "name": "railAppearance",
+      "file": "Assets/StreamingAssets/long_rail_p1.json",
+      "action": "updateMapRevision",
+      "mustChange": ["mapRevision"],
+      "mustNotChange": ["trunk[].p", "crossings"],
+      "expectedValues": { "corridorCells": 1612, "crossings": 10, "crossingsCandidate": "long_rail_p1_publish_candidate.json" },
+      "evidence": { "cellsWithin6mOfTrackChanged": 0 }
+    },
+    {
+      "name": "settlements",
+      "file": "Assets/StreamingAssets/long_settlement_p1.json",
+      "action": "none",
+      "note": "补丁不动聚落占地与保护格"
+    },
+    {
+      "name": "siteIdentity",
+      "file": "Docs/站点身份映射-p1.json",
+      "action": "none",
+      "note": "stableId 按世界坐标哈希，与地形高度无关"
+    },
+    {
+      "name": "lakeSurface",
+      "action": "none",
+      "evidence": { "lakes": 18, "worstSurfaceDelta": 0.0, "shoreMinChanged": 0 }
+    }
+  ],
+
+  "reproduction": [
+    "读 .dsh-tmp/map_p1w_lake2.json（sha256 c169e15f…c42c18c1）",
+    "读 .dsh-tmp/p1_window_patch_g1c.csv，只取 delta>0 的 10248 行，cell.h = round(hPatched,4)；173 行 delta=0 整行跳过",
+    "python Project/snowrail/Tools/pack-map-archive.py .dsh-tmp/map_p1g1c.json Assets/StreamingAssets/MapArchives/P1G1c",
+    "校验 manifest.json：mapRevision=p1-terrain-e0d104fed6fff10d、sourceSha256 前缀 e0d104fe、chunks=209",
+    "用正式发布器在新地图上重签曲线（DS 不代签）"
+  ],
+
+  "boundaries": {
+    "overwritten": [],
+    "notTouched": [
+      "Assets/StreamingAssets/MapArchives/P1/",
+      "Assets/StreamingAssets/long_rail_curve_p1.json",
+      "Assets/StreamingAssets/long_stations_p1.json",
+      "Assets/StreamingAssets/long_rail_p1.json",
+      "Assets/StreamingAssets/long_settlement_p1.json",
+      "Assets/Scenes/*",
+      "组员工程"
+    ],
+    "archiveDeleted": false,
+    "wVariantsProduced": false
+  }
+}

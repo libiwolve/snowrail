@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68b7a03535cf4491a9a026e8a6245681, type: 3}
+  m_Name: P1Forest
+  m_EditorClassIdentifier: 
+  relightOverview: 0
+  seed: 12941
+  minimumForest: 0.35
+  density: 2
+  woodland: {fileID: 0}
+  densityExponent: 1.5
+  maximumSlope: 0.75
+  bankClearCells: 1
+  treeHeight: 2.8
+  heightVariation: 0.25
+  fringeHeight: 1
+  variantWeights: {x: 0.48, y: 0.38, z: 0.14}
+  variants:
+  - {fileID: 4300000, guid: 1b7d69a9de7b4aa4cb9ed8044df8917e, type: 2}
+  - {fileID: 4300000, guid: b5ab2053acea6f04d9a2df7a1a4f5619, type: 2}
+  - {fileID: 4300000, guid: 7467fae684336e04cbfab2d52f3cd9b5, type: 2}
+  referenceHeight: 4
+  palette: {fileID: 0}
+  colorVariation: {x: 0, y: 0}
+  nearMaterial: {fileID: 2100000, guid: e81b31f5110729944a854dc053951d18, type: 2}
+  shareTreeModels: 0
+  templateSnow: {fileID: 0}
+  overviewMaterial: {fileID: 2100000, guid: 0e0a5e9e1378651479ef7e8e449704d7, type: 2}
+  detail: {fileID: 11400000, guid: 307a82374851e4949a9114500e8c1d21, type: 2}
+  budget: {fileID: 11400000, guid: 1d0b785cea4a53a49bd27ca40bfbdaec, type: 2}

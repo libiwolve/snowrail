@@ -1,0 +1,526 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC" at "2026-11-08T05:11:46.5233945Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 14828, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Error: HandshakeResponse reported an error:
+	ResponseCode: 505
+	ResponseStatus: Unsupported protocol version '1.16.2'.
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-PC"
+[Licensing::IpcConnector] LicenseClient-PC channel disconnected successfully.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62" at "2026-11-08T05:11:46.6000355Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 13952, path: "E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              dcbe597a6e23477f882f9d782141a14e
+  Correlation Id:          ff874cfffa641093024fdc420b354db8
+  External correlation Id: 4845726514683538641
+  Machine Id:              GtQLuzUD1sqQwAjWSwK5y5dRbPw=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-PC-2022.3.62" (connect: 0.00s, validation: 0.01s, handshake: 0.01s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-PC-2022.3.62-notifications" at "2026-11-08T05:11:46.6217555Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/china_unity/release' branch; Version is '2022.3.62f3c1 (1623fc0bbb97) revision 1451004'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.22631) 64bit CoreCountrySpecific' Language: 'zh' Physical Memory: 24367 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "F4-VJJH-7RK7-KDCQ-RKB9-XXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+E:\自己制作的游戏\2022.3.62f3c1\Editor\Unity.exe
+-batchmode
+-force-d3d11
+-quit
+-projectPath
+E:/Desktop/my-project/.unity-riverbend-sandbox
+-executeMethod
+Snowrail.ArtTools.SettlementDraftSetup.Run
+-terraceOutput
+E:/Desktop/my-project/snowrail/美术/城镇生成-v01
+-logFile
+E:/Desktop/my-project/snowrail/美术/城镇生成-v01/final.log
+Successfully changed project path to: E:/Desktop/my-project/.unity-riverbend-sandbox
+E:/Desktop/my-project/.unity-riverbend-sandbox
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [31616]  Target information:
+
+Player connection [31616]  * "[IP] 26.194.175.48 [Port] 55505 [Flags] 2 [Guid] 3976455946 [EditorId] 3976455946 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [31616]  * "[IP] 192.168.86.1 [Port] 55505 [Flags] 2 [Guid] 3976455946 [EditorId] 3976455946 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [31616]  * "[IP] 192.168.220.1 [Port] 55505 [Flags] 2 [Guid] 3976455946 [EditorId] 3976455946 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [31616]  * "[IP] 192.168.43.56 [Port] 55505 [Flags] 2 [Guid] 3976455946 [EditorId] 3976455946 [Version] 1048832 [Id] WindowsEditor(7,LAPTOP-P9FLOJOK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [31616] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [31616] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-10284" after 0.3 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 49 packages:
+  Packages from [https://packages.unity.cn]:
+    com.unity.collab-proxy@2.12.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.ide.rider@3.0.36 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.visualstudio@2.0.22 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.vscode@1.2.5 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.test-framework@1.1.33 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.textmeshpro@3.0.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.ext.nunit@1.0.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+    com.unity.mathematics@1.2.6 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.searcher@4.9.2 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.searcher@4.9.2)
+  Built-in packages:
+    com.unity.render-pipelines.universal@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: E:\Desktop\my-project\.unity-riverbend-sandbox\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.18 seconds
+Refreshing native plugins compatible for Editor in 8.49 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+[Subsystems] Discovering subsystems at path E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Desktop/my-project/.unity-riverbend-sandbox/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.16.1664
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/Managed'
+Mono path[1] = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56284
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/自己制作的游戏/2022.3.62f3c1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002037 seconds.
+- Loaded All Assemblies, in  0.246 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.205 seconds
+Domain Reload Profiling: 452ms
+	BeginReloadAssembly (93ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (22ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (33ms)
+	LoadAllAssembliesAndSetupDomain (90ms)
+		LoadAssemblies (93ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (89ms)
+			TypeCache.Refresh (88ms)
+				TypeCache.ScanAssembly (78ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (206ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (170ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (5ms)
+			SetLoadedEditorAssemblies (5ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (1ms)
+			ProcessInitializeOnLoadAttributes (106ms)
+			ProcessInitializeOnLoadMethodAttributes (52ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: E:\自己制作的游戏\2022.3.62f3c1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Desktop/my-project/.unity-riverbend-sandbox
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s562ms
+[457/576    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[572/576    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[573/576    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 118 defines and 263 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[574/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[575/576    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (0.51 seconds), 5 items updated, 576 evaluated
+AssetDatabase: script compilation time: 0.981662s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.523 seconds
+Refreshing native plugins compatible for Editor in 4.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Editor/SettlementGenerationChecks.cs using Guid(3be4c54ac221c754f8353f9b26ffb2a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '92c7235da56fd7de63d02e0f202bd75e') in 0.006268 seconds
+Start importing Assets/Editor/SettlementGenerationPreview.cs using Guid(0c1af295bde9317428be52a90b9d7b72) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '992527730bcc5221cdf13906d61cd403') in 0.001489 seconds
+Start importing Assets/Editor/SettlementRealSiteReview.cs using Guid(fe002a44d78836f49a1f3c31236b9c58) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '202e23bed82a3b6424de5fd52ef8f5cb') in 0.001197 seconds
+Refreshing native plugins compatible for Editor in 3.16 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.040 seconds
+Domain Reload Profiling: 2563ms
+	BeginReloadAssembly (131ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (3ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (19ms)
+	RebuildCommonClasses (26ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (20ms)
+	LoadAllAssembliesAndSetupDomain (339ms)
+		LoadAssemblies (257ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (163ms)
+			TypeCache.Refresh (134ms)
+				TypeCache.ScanAssembly (123ms)
+			ScanForSourceGeneratedMonoScriptInfo (18ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2040ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (1871ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			SetLoadedEditorAssemblies (2ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (49ms)
+			ProcessInitializeOnLoadAttributes (1759ms)
+			ProcessInitializeOnLoadMethodAttributes (57ms)
+			AfterProcessingInitializeOnLoad (2ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (12ms)
+Refreshing native plugins compatible for Editor in 4.02 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8b804656901e9434e863a3cbc7fd24d0): Total: 5.022 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=3 (actual=3, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=1344 ms
+		Asset DB Callback time: managed=48 ms, native=6 ms
+		Scripting: domain reloads=1, domain reload time=2610 ms, compile time=983 ms, other=27 ms
+		Project Asset Count: scripts=6479, non-scripts=2756
+		Asset File Changes: new=0, changed=3, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.633ms
+	ApplyChangesToAssetFolders: 0.049ms
+	Scan: 220.963ms
+	OnSourceAssetsModified: 1.984ms
+	GetAllGuidsForCategorization: 0.844ms
+	CategorizeAssets: 168.769ms
+	ImportOutOfDateAssets: 2094.845ms (1073.116ms without children)
+		ImportManagerImport: 14.308ms (3.804ms without children)
+			ImportInProcess: 10.479ms
+			UpdateCategorizedAssets: 0.026ms
+		CompileScripts: 983.391ms
+		ReloadNativeAssets: 0.014ms
+		UnloadImportedAssets: 19.713ms
+		ReloadImportedAssets: 0.869ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.898ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 1.535ms
+	PostProcessAllAssets: 47.987ms
+	Hotreload: 4.483ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 0.961ms
+	PersistCurrentRevisions: 0.493ms
+	UnloadStreamsEnd: 0.060ms
+	GenerateScriptTypeHashes: 14.507ms
+	Untracked: 2480.378ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.05 seconds
+Scanning for USB devices : 4.610ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-snowrail
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 93 unused Assets / (0.8 MB). Loaded Objects now: 6029.
+Memory consumption went from 161.2 MB to 160.4 MB.
+Total: 4.480000 ms (FindLiveObjects: 0.399400 ms CreateObjectMapping: 0.153500 ms MarkObjects: 3.585000 ms  DeleteObjects: 0.340900 ms)
+
+Start importing Assets/Settings/Settlements/Generate_Layout_Court.asset using Guid(607337f3ffebb124abdbb92c6305d7bc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '49d6c9e81226c8029aaae72348d88a96') in 0.002192 seconds
+Start importing Assets/Settings/Settlements/Layout_Terraces.asset using Guid(9509fc3e9a3ebf149b06ec4ba2010a8b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '386f1da0a138348fa202ddc8b57fa243') in 0.001553 seconds
+Start importing Assets/Settings/Settlements/SettlementCatalog.asset using Guid(3735a5b8044259a4b9d4962a0faabcdb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'aa0b476d36d4d932f17a1b122680d37e') in 0.001397 seconds
+Start importing Assets/Settings/Settlements/Layout_Street.asset using Guid(77aca50e7f76dbc45aaabd2cc1e094a4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'da26a62fe5eaed5155e365fe33293ac1') in 0.001448 seconds
+Start importing Assets/Settings/Settlements/Generate_Layout_Terraces.asset using Guid(a8e6fa14f8e7d564f9fe88c04aee7ede) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'cebe5ff50ee29d75a2f4d65a811ebfea') in 0.001345 seconds
+Start importing Assets/Settings/Settlements/Layout_Court.asset using Guid(bb26694bdf3b0ae459eb2498a7c7775b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '4278e0bf1bc4ea60b78adac054644bfe') in 0.001438 seconds
+Start importing Assets/Settings/Settlements/Town_ArtKit.asset using Guid(4c510a5ce4ea89248bdef71e03db4753) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'bd97dec386a4fae80e3ff6de6048a917') in 0.001375 seconds
+Start importing Assets/Settings/Settlements/Generate_Layout_Street.asset using Guid(8ed514f5b228ab7439fe758e24e50e5a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '13fadb4a610211d0b76fb714e517e6a5') in 0.001524 seconds
+Refreshing native plugins compatible for Editor in 4.20 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5d7803470a31f114caba8fecabe7ea36): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=d6b7b203989fb254eaaf5b5259e288fc): Total: 0.007 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=b0c40e8dfabfc8643a32b5ce0e433bc1): Total: 0.011 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Settings/PcgSettings.asset using Guid(68b84ba0ff4432b469a80d76ff553a89) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '337a562168c5681702d22fd751f0a9ce') in 0.002547 seconds
+Start importing Assets/Settings/PcgSettings/PcgSettings.asset using Guid(dc2d748b5d02efd469425ec076b3c91e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '226644d2b5034cb35c01dca6236220eb') in 0.001695 seconds
+Refreshing native plugins compatible for Editor in 4.40 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=34d4dc41678e72e469b98e09d0441bfc): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3143 unused Assets / (0.6 MB). Loaded Objects now: 6037.
+Memory consumption went from 179.1 MB to 178.5 MB.
+Total: 7.368000 ms (FindLiveObjects: 0.308100 ms CreateObjectMapping: 0.150900 ms MarkObjects: 5.246500 ms  DeleteObjects: 1.661300 ms)
+
+Start importing Assets/Art/SettlementGeneration/Generate_Layout_Court.prefab using Guid(d175a65cd23c51646b4672a2d1e627cb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '3906d912a5cd26e18813a977ce257736') in 0.023960 seconds
+Refreshing native plugins compatible for Editor in 3.30 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c9fa28b33837aa74ebf829d7436f2f12): Total: 0.089 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/SettlementGeneration/Generate_Layout_Terraces.prefab using Guid(e6a7c141b8aedeb4ebc3eeb968c870d5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '972183176a0872b98b5d678a7a2bddc8') in 0.023954 seconds
+Refreshing native plugins compatible for Editor in 4.43 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e8163bd0407d63c43ba460885dc4955a): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/SettlementGeneration/Generate_Layout_Street.prefab using Guid(d4c0ee11131c1dd42beb8e49497bf389) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '36ead490aba27d78f4a43e6227e63f8f') in 0.020219 seconds
+Refreshing native plugins compatible for Editor in 4.34 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ebbb5d153789e664bbead7b70b2b537c): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Art/SettlementGeneration/PreviewGround2.asset using Guid(73d5175da6e241c4bb0cc89a1cb9995f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '404550d462eb38bb12377a6344075f1a') in 0.002001 seconds
+Start importing Assets/Art/SettlementGeneration/Generate_Layout_Court_Recipe.asset using Guid(34d1d3983cde0a34aaeecb64f724d2c2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name '' does not match filename 'Generate_Layout_Court_Recipe'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.SettlementGenerationPreview:Build () (at Assets/Editor/SettlementGenerationPreview.cs:56)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+[Assets/Editor/SettlementGenerationPreview.cs line 56]
+
+ -> (artifact id: 'ce220caa0c2bc5bbbaaed65e56255c9e') in 0.002150 seconds
+Start importing Assets/Art/SettlementGeneration/PreviewGround1.asset using Guid(d55aa3144f19e534f8864e7fe1908fe2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: '6fb50e4633d368017626a06dd4c5aa9d') in 0.001623 seconds
+Start importing Assets/Art/SettlementGeneration/PreviewGround0.asset using Guid(c669832d070bfd542acc08db7a7ea688) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'b0ded282869269ea35ee21d5c37bbcd3') in 0.001634 seconds
+Start importing Assets/Art/SettlementGeneration/Generate_Layout_Terraces_Recipe.asset using Guid(ac22956696c892a419ba87e15e23256a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name '' does not match filename 'Generate_Layout_Terraces_Recipe'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.SettlementGenerationPreview:Build () (at Assets/Editor/SettlementGenerationPreview.cs:56)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+[Assets/Editor/SettlementGenerationPreview.cs line 56]
+
+ -> (artifact id: 'f95ba1defd2147da096a546740928a3c') in 0.001526 seconds
+Start importing Assets/Art/SettlementGeneration/Generate_Layout_Street_Recipe.asset using Guid(ff148ec8e937dfc49a454a83ea8265db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Main Object Name '' does not match filename 'Generate_Layout_Street_Recipe'
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+Snowrail.ArtTools.SettlementGenerationPreview:Build () (at Assets/Editor/SettlementGenerationPreview.cs:56)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+[Assets/Editor/SettlementGenerationPreview.cs line 56]
+
+ -> (artifact id: 'cdadddc20ace46150d0d70cea053d024') in 0.001634 seconds
+Refreshing native plugins compatible for Editor in 3.33 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=07fc8826e8525c248a4e91f37001cc0f): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Scenes/SettlementGenerationReview.unity using Guid(80cba4a4906d0764aa55ca64e6b0d6f8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+ -> (artifact id: 'f8ff49f5a9aa0cc7cec5adab4815bf45') in 0.001689 seconds
+Refreshing native plugins compatible for Editor in 3.46 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cef2907d13ea0c64d9b747816ed2d08b): Total: 0.029 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Opening scene 'Assets/Scenes/SettlementGenerationReview.unity'
+[PhysX] Initialized MultithreadedTaskDispatcher with 20 workers.
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/SettlementGenerationReview.unity'
+	Deserialize:            0.742 ms
+	Integration:            194.290 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       1.060 ms
+	Total Operation Time:   196.093 ms
+Unloading 53 unused Assets / (23.9 KB). Loaded Objects now: 14574.
+Memory consumption went from 168.5 MB to 168.5 MB.
+Total: 5.099700 ms (FindLiveObjects: 0.772600 ms CreateObjectMapping: 0.399600 ms MarkObjects: 3.487100 ms  DeleteObjects: 0.439400 ms)
+
+[PCG] 读到地图：304×216 格（65664 个 cell），格宽 1.7321，高差 2.00~68.00
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.MapDataLoader:Load (string) (at Assets/Scripts/Map/PCG/MapDataLoader.cs:50)
+Snowrail.Map.PCG.MapDataLoader:LoadFromStreamingAssets () (at Assets/Scripts/Map/PCG/MapDataLoader.cs:30)
+Snowrail.ArtTools.SettlementGenerationChecks:Run (Snowrail.Map.PCG.SettlementGenerationRequest[]) (at Assets/Editor/SettlementGenerationChecks.cs:79)
+Snowrail.ArtTools.SettlementGenerationPreview:Build () (at Assets/Editor/SettlementGenerationPreview.cs:62)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Scripts/Map/PCG/MapDataLoader.cs Line: 50)
+
+SETTLEMENT_GENERATION_VERIFIED
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.ArtTools.SettlementGenerationPreview:Build () (at Assets/Editor/SettlementGenerationPreview.cs:63)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Editor/SettlementGenerationPreview.cs Line: 63)
+
+[PCG] 读到地图：304×216 格（65664 个 cell），格宽 1.7321，高差 2.00~68.00
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.MapDataLoader:Load (string) (at Assets/Scripts/Map/PCG/MapDataLoader.cs:50)
+Snowrail.Map.PCG.MapDataLoader:LoadFromStreamingAssets () (at Assets/Scripts/Map/PCG/MapDataLoader.cs:30)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:54)
+Snowrail.ArtTools.SettlementRealSiteReview:Run () (at Assets/Editor/SettlementRealSiteReview.cs:17)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Scripts/Map/PCG/MapDataLoader.cs Line: 50)
+
+[PCG] 气候：温度 -27.4~16.6℃（中位 -0.2）；湖 5636 格 / 河 7138 格（急流不冻 18）/ 平地积水 9177 格；冰统计 敞水 16020 / 冰边 2599 / 冰盖 2815 / 雪盖 517
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.PcgClimate:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgClimateSettings) (at Assets/Scripts/Map/PCG/Core/PcgClimate.cs:261)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:54)
+Snowrail.ArtTools.SettlementRealSiteReview:Run () (at Assets/Editor/SettlementRealSiteReview.cs:17)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgClimate.cs Line: 261)
+
+[PCG] 湖面高程：12 个湖，水面 3.07~12.88 米（每个湖取自己最低的岸 - 0.15 米）；压得最深的湖比原来低 2.48 米
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.PcgLakeBasin:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgSettings) (at Assets/Scripts/Map/PCG/Core/PcgLakeBasin.cs:107)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:55)
+Snowrail.ArtTools.SettlementRealSiteReview:Run () (at Assets/Editor/SettlementRealSiteReview.cs:17)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgLakeBasin.cs Line: 107)
+
+[PCG] 群落：地热温泉 8722 格 / 冰川冰原 253 格 / 碎石坡 9018 格 / 风吹雪脊 68 格 / 冻沼泥炭 476 格 / 落叶松林 12 格 / 白桦林 91 格 / 阔叶枫林 9024 格 / 冻土苔原 30862 格 / 水面 7138 格；平滑改了 2140 格，小块合并 93 格
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Snowrail.Map.PCG.PcgBiome:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgBiomeSettings) (at Assets/Scripts/Map/PCG/Core/PcgBiome.cs:118)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:55)
+Snowrail.ArtTools.SettlementRealSiteReview:Run () (at Assets/Editor/SettlementRealSiteReview.cs:17)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgBiome.cs Line: 118)
+
+[PCG] 群落「雪松林」一格都没命中 —— 门槛太严，或它的地盘被优先级更高的几条吃光了。去 PcgBiome.asset 放宽它，或把 priority 调高。
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+Snowrail.Map.PCG.PcgBiome:Apply (Snowrail.Map.PCG.MapData,Snowrail.Map.PCG.PcgBiomeSettings) (at Assets/Scripts/Map/PCG/Core/PcgBiome.cs:124)
+Snowrail.ArtTools.SettlementMapBaker:LoadMap (Snowrail.Map.PCG.PcgSettings) (at Assets/Editor/SettlementMapBaker.cs:55)
+Snowrail.ArtTools.SettlementRealSiteReview:Run () (at Assets/Editor/SettlementRealSiteReview.cs:17)
+Snowrail.ArtTools.SettlementDraftSetup:Run () (at Assets/Editor/SettlementDraftSetup.cs:23)
+
+(Filename: Assets/Scripts/Map/PCG/Core/PcgBiome.cs Line: 124)
+
+Exception: 真实地块未找到可用布局；见 real-sites.txt。
+  at Snowrail.ArtTools.SettlementRealSiteReview.Run () [0x00476] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\SettlementRealSiteReview.cs:60 
+  at Snowrail.ArtTools.SettlementDraftSetup.Run () [0x00158] in E:\Desktop\my-project\.unity-riverbend-sandbox\Assets\Editor\SettlementDraftSetup.cs:23 
+
+(Filename: Assets/Editor/SettlementRealSiteReview.cs Line: 60)
+
+executeMethod method Snowrail.ArtTools.SettlementDraftSetup.Run threw exception.
+Exiting without the bug reporter. Application will terminate with return code 1

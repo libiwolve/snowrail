@@ -1,0 +1,346 @@
+{
+  "storyId": "EVS-wreck",
+  "displayName": "废弃车厢",
+  "geography": { "mapType": "Expedition", "allowedBiomes": ["Snow", "PeatBog", "Tundra", "GravelSlope", "Settlement"], "allowedLandmarkKinds": ["AbandonedRailcar"] },
+  "entryModuleId": "NOD-wreck",
+  "rollingWeight": {
+    "base": 1,
+    "times": {
+      "Day": 1.0,
+      "Night": 1.0
+    },
+    "weathers": {
+      "Clear": 1.0,
+      "Snowstorm": 1.0,
+      "Blizzard": 0.6
+    },
+    "regions": {
+      "Wilderness": 1.0
+    }
+  },
+  "varsInt": {
+    "forced": 0,
+    "box": 0
+  },
+  "modules": [
+    {
+      "id": "NOD-wreck",
+      "kind": "node",
+      "label": "发现车厢",
+      "card": "EVT-wreck",
+      "exits": [
+        {
+          "to": "DMD-wreck-approach"
+        }
+      ]
+    },
+    {
+      "id": "DMD-wreck-approach",
+      "kind": "demand",
+      "label": "怎么靠近",
+      "tempCards": [
+        "ACT-pry",
+        "ACT-force",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-pry",
+            "ACT-force",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-wreck-inside",
+          "label": "撬开",
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "story.forced",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "to": "NOD-wreck-inside",
+          "label": "硬掰",
+          "when": "slot0 == \"ACT-force\"",
+          "onTake": [
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -6
+            },
+            {
+              "set": "story.forced",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "离开",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "NOD-wreck-inside",
+      "kind": "node",
+      "label": "车厢内部",
+      "exits": [
+        {
+          "to": "DMD-wreck-box"
+        }
+      ],
+      "card": "EVT-wreck-inside"
+    },
+    {
+      "id": "DMD-wreck-box",
+      "kind": "demand",
+      "label": "先动箱子吗",
+      "tempCards": [
+        "ACT-pry",
+        "ACT-force",
+        "ACT-skip"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-pry",
+            "ACT-force",
+            "ACT-skip"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-wreck-search",
+          "label": "撬箱子",
+          "when": "slot0 == \"ACT-pry\"",
+          "onTake": [
+            {
+              "set": "story.box",
+              "value": 1
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -4
+            },
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "DMD-wreck-search",
+          "label": "砸箱子",
+          "when": "slot0 == \"ACT-force\"",
+          "onTake": [
+            {
+              "set": "story.box",
+              "value": 2
+            },
+            {
+              "set": "char.health",
+              "op": "add",
+              "value": -8
+            }
+          ]
+        },
+        {
+          "to": "DMD-wreck-search",
+          "label": "先搜货架",
+          "when": "slot0 == \"ACT-skip\"",
+          "onTake": [
+            {
+              "set": "story.box",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "DMD-wreck-search",
+      "kind": "demand",
+      "label": "搜什么",
+      "tempCards": [
+        "ACT-take",
+        "ACT-strip",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-take",
+            "ACT-strip",
+            "ACT-back"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "STL-wreck-box",
+          "label": "搜物资 · 箱子完好",
+          "when": "slot0 == \"ACT-take\" && story.box == 1"
+        },
+        {
+          "to": "STL-wreck-damaged",
+          "label": "搜物资 · 箱子砸坏",
+          "when": "slot0 == \"ACT-take\" && story.box == 2"
+        },
+        {
+          "to": "STL-wreck-good",
+          "label": "搜物资 · 没动箱子 · 没硬掰",
+          "when": "slot0 == \"ACT-take\" && story.box == 0 && story.forced == 0"
+        },
+        {
+          "to": "STL-wreck-damaged",
+          "label": "搜物资 · 没动箱子 · 硬掰过",
+          "when": "slot0 == \"ACT-take\" && story.box == 0 && story.forced == 1"
+        },
+        {
+          "to": "STL-wreck-scrap",
+          "label": "拆零件",
+          "when": "slot0 == \"ACT-strip\"",
+          "onTake": [
+            {
+              "set": "char.bodyTemperature",
+              "op": "add",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "退出去",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "STL-wreck-good",
+      "kind": "settlement",
+      "label": "保存完好的物资",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-canned-food",
+            "ITM-cloth",
+            "ITM-fuel",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-wreck-damaged",
+      "kind": "settlement",
+      "label": "压坏的物资",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-cloth",
+            "ITM-scrap"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-wreck-scrap",
+      "kind": "settlement",
+      "label": "拆零件",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-scrap",
+            "ITM-scrap",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    },
+    {
+      "id": "STL-wreck-box",
+      "kind": "settlement",
+      "label": "铁箱里的东西",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-medkit",
+            "ITM-toolkit",
+            "ITM-fuel",
+            "ITM-cloth"
+          ],
+          "minPick": 0,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "结束"
+        }
+      ]
+    }
+  ]
+}

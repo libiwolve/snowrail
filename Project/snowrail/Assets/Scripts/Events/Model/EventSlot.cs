@@ -44,12 +44,6 @@ namespace Snowrail.Events
         public List<CardKind> AcceptsKinds = new List<CardKind>();
 
         /// <summary>
-        /// 是否要求放进来的牌"横置"。留给以后需要"消耗掉一张牌"的槽位用。
-        /// 现在没有效果，只是数据位。
-        /// </summary>
-        public bool ConsumeCard;
-
-        /// <summary>
         /// 这个槽位有没有限定"只能放什么"。
         /// 三个白名单全空 = 限定为空 = 任意手牌都能放（你的需求④）。
         /// </summary>

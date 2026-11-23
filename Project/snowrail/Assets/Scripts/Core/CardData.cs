@@ -7,7 +7,7 @@
 //                                           策划在 Project 里配好，运行时**绝对不要改它**！
 //                                           你一改，场上所有同款牌全跟着变（因为共用一张图纸）。
 //     CardInstance（见 GameState.cs）      = 实物：一张具体的牌。
-//                                           谁持有、在哪、是否横置、是否被污染，都存在实物上。
+//                                           谁持有、在哪、什么状态，都存在实物上。
 //
 //  用法：在 Project 面板右键 → Create → Snowrail → 卡牌 图纸，
 //        把生成的 .asset 放进 Assets/Data/Cards/。
@@ -33,8 +33,13 @@ namespace Snowrail.Core
         [Tooltip("卡牌大类（策划书 7.1）")]
         public CardKind Kind = CardKind.Item;
 
-        [Tooltip("卡面图标（美术资源，本轮可空着）")]
-        public Sprite Icon;
+        // ★ Icon（Sprite）已随 3D 化删除（2026-11-06）：字和图都烤在 face 贴图里，
+        //   2D 版手牌/弹窗不再存在。详见 UI/Plan/2026-11-06-手牌3D化设计.md。
+
+        [Header("3D 外观")]
+        [Tooltip("这张卡的 3D 预制体（每卡一个 Prefab，由通用 CardModel.fbx + 各自正面贴图生成，" +
+                 "见 UI/Plan/2026-11-06-手牌3D化设计.md §三·五）。空着 = 用占位卡 Card_Placeholder，不会变成隐形牌。")]
+        public GameObject ModelPrefab;
 
         [Header("事件牌专用（Kind = Event 时才有意义）")]
         [Tooltip("允许出现的区域。留空 = 不限区域")]
@@ -52,6 +57,13 @@ namespace Snowrail.Core
 
         [Tooltip("效果数值（先占位，等数值同学定）")]
         public int Value = 0;
+
+        [Header("音效")]
+        [Tooltip("点击这张牌时播放。留空 = 不播。")]
+        public AudioClip ClickSfx;
+
+        [Tooltip("开始拖拽这张牌时播放。留空 = 不播。")]
+        public AudioClip DragSfx;
 
         /// <summary>校验：id 是否填了。策划配错时能早点发现。</summary>
         public bool IsValid => !string.IsNullOrWhiteSpace(Id);

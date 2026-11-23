@@ -24,10 +24,17 @@ namespace Snowrail.Cards
         {
             if (_seeded || Services.Hand == null || _startingCards == null || _startingCards.Length == 0)
                 return;
-            if (_onlyWhenHandIsEmpty && Services.Hand.Hand.Count > 0) return;
+            string characterId = string.IsNullOrEmpty(_ownerId)
+                ? (GameManager.Instance != null && GameManager.Instance.State != null
+                    ? GameManager.Instance.State.ControlledCharacterId
+                    : null)
+                : _ownerId;
+            var hand = Services.Hand.GetHandList(characterId);
+            if (hand == null) return;
+            if (_onlyWhenHandIsEmpty && hand.Count > 0) return;
 
             for (int i = 0; i < _startingCards.Length; i++)
-                if (_startingCards[i] != null) Services.Hand.Add(_startingCards[i], CardZone.Hand, _ownerId);
+                if (_startingCards[i] != null) Services.Hand.Create(_startingCards[i], hand, CardZone.Hand);
             _seeded = true;
         }
     }

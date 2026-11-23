@@ -1,0 +1,46 @@
+{
+  "schema": "forest-suitability-v2",
+  "scope": "P1 grain-basin signed terrain (C042 graded delta) over pass-baseline-g1c-v01",
+  "inputs": {
+    "baseline": {
+      "path": "pass-baseline-g1c-v01/surface-centres.f32le",
+      "sha256": "DBF0FBA97AE6A8A28699CCE0FA12C7B592E1FA83429936ADED5FA0CB9E2D9719"
+    },
+    "delta": {
+      "path": "Assets/Art/WinterGrainRailV01/graded-delta.csv",
+      "sha256": "C042CA5BE2714007290049423F66A3A3DF3AC746CA6712A5C075620FC966203B",
+      "rows": 61548,
+      "note": "signed C042; negative cells are cuts"
+    }
+  },
+  "rule": {
+    "slopeSource": "3x3 max of central-difference slope on h+delta",
+    "slopeStartDeg": 30.0,
+    "slopeFullDeg": 50.0,
+    "weight": "w=clip(max(delta,0)/2,0,1); suit=1+w*(raw-1); delta<=0 -> 1.0",
+    "untouched": "cells with delta<=0 keep 1.0 exactly"
+  },
+  "stats": {
+    "raisedCells": 59677,
+    "retreatCells": 22083,
+    "suitMeanRaised": 0.7911,
+    "slopeP50Raised": 24.22,
+    "slopeP90Raised": 48.83,
+    "cutCells": 1871
+  },
+  "outputs": {
+    "suitability": {
+      "file": "suitability.f32le",
+      "bytes": 3360000,
+      "sha256": "86616431E5EE81BA6ECB2F0C04CF48AAFA708C0A36545359C0F45E45DC194952"
+    },
+    "slope": {
+      "file": "slope.f32le",
+      "sha256": "36B69CEB65905771E8B0C701DE44765CE8A2CE359B2425265405EF5E79B8389E"
+    },
+    "coverage": {
+      "file": "coverage.u8",
+      "sha256": "8C4BE6F686C92B5A01AD3957FCDAA3A9BC329DC751549B6D0ED47972D86C2A50"
+    }
+  }
+}

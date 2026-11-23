@@ -1,0 +1,105 @@
+{
+    "format": "snowrail.exploration-context",
+    "schemaVersion": 1,
+    "area": {
+        "schemaVersion": 2,
+        "radiationRevision": "atlas-v6-9A4ED4F8D5D2/fallout-v1",
+        "radiationScope": "static-local-fallout-and-water",
+        "areaId": "atlas-v6-9A4ED4F8D5D2:104415:hex-radius-0",
+        "terrainRevision": "atlas-v6-9A4ED4F8D5D2",
+        "surfaceRevision": "atlas-v6-9A4ED4F8D5D2/surface-v1",
+        "placeRevision": "atlas-v6-9A4ED4F8D5D2/sites-v2",
+        "routeRevision": "atlas-v6-9A4ED4F8D5D2/rails-v1",
+        "stopRevision": "unavailable",
+        "geographySeed": 1808457918,
+        "centerCell": 104415,
+        "radiusCells": 0,
+        "missingCellCount": 0,
+        "cellWidth": 1.7320507764816285,
+        "requestedWorld": {
+            "x": 276.2620849609375,
+            "y": 14.537845611572266,
+            "z": 271.5
+        },
+        "groundWorld": {
+            "x": 276.2620849609375,
+            "y": 14.537845611572266,
+            "z": 271.5
+        },
+        "mapOriginWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapRightWorld": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapForwardWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+        },
+        "rejection": "GroundDiscontinuity",
+        "cells": [
+            {
+                "cellId": 104415,
+                "q": 69,
+                "r": 181,
+                "baseTerrainCode": 0,
+                "climateIceClass": 3,
+                "mapLocalCenter": {
+                    "x": 276.2620849609375,
+                    "y": 14.537845611572266,
+                    "z": 271.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Wilderness",
+                "biomeName": "冻土苔原",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.15468868613243104,
+                "neighbours": [
+                    104416,
+                    103840,
+                    103839,
+                    104414,
+                    104991,
+                    104992
+                ],
+                "resources": []
+            }
+        ],
+        "places": [],
+        "unsupported": [
+            "waterContamination",
+            "resourceDepletion",
+            "settlementSupplyAvailability",
+            "footpathReachability",
+            "railOperations",
+            "iceLoadBearing",
+            "resourceYield",
+            "dynamicRadiationTransport",
+            "radiationDose",
+            "waterAndSupplyRequireAtlasFalloutContext"
+        ]
+    },
+    "paperOrigin": {
+        "x": 0.0,
+        "y": 0.0
+    },
+    "mapLocalForward": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "paperUnitsPerMapUnit": 1.0,
+    "contentRevision": "station-entry-sample",
+    "visitSeed": 0
+}

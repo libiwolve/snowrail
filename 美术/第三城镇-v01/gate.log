@@ -1,0 +1,216 @@
+Unity project : E:\Desktop\my-project\snowrail\Project\snowrail
+
+=== Stage M0a: terrain math + harness (build) ===
+files: 2
+  HexTerrainField, MapTerrainHarness
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:05.08
+
+Stage M0a: terrain math + harness (build) OK
+
+=== Stage M0b: terrain assertions (run) ===
+input    : E:\Desktop\my-project\snowrail\工具\_baseline\terrain-harness-input.csv
+tiles    : 784
+composition before : Standerd=277 Grass=174 Snow=333
+
+degree histogram : 2:2  3:25  4:58  5:23  6:676
+PASS  A1 pair count == ledger 2241
+PASS  A1 tiles with 6 neighbours == ledger 676
+same-terrain before : 755/2241 = 0.3369
+PASS  A2 before-ratio reproduces ledger 0.33690316822846944
+random baseline sum(p^2) : 0.3545
+PASS  A2 before-ratio is below the random baseline (that IS the complaint)
+
+sweep (seed 20261012, octaves 3)
+  scale  rounds  same/total   ratio
+  0.0800      0    1641/2241 0.7323
+  0.0800      1    1760/2241 0.7854
+  0.0800      2    1804/2241 0.8050
+  0.0800      3    1829/2241 0.8162
+  0.1200      0    1673/2241 0.7465
+  0.1200      1    1808/2241 0.8068
+  0.1200      2    1834/2241 0.8184
+  0.1200      3    1850/2241 0.8255
+  0.1600      0    1513/2241 0.6751
+  0.1600      1    1675/2241 0.7474
+  0.1600      2    1721/2241 0.7680
+  0.1600      3    1737/2241 0.7751
+  0.2200      0    1325/2241 0.5913
+  0.2200      1    1562/2241 0.6970
+  0.2200      2    1630/2241 0.7274
+  0.2200      3    1666/2241 0.7434
+  0.3000      0    1164/2241 0.5194
+  0.3000      1    1539/2241 0.6867
+  0.3000      2    1668/2241 0.7443
+  0.3000      3    1706/2241 0.7613
+  0.4000      0    1040/2241 0.4641
+  0.4000      1    1495/2241 0.6671
+  0.4000      2    1650/2241 0.7363
+  0.4000      3    1715/2241 0.7653
+
+best combo : scale=0.1200 rounds=3 ratio=0.8255
+PASS  A3 best sweep combo clears the bar 0.6000
+chosen defaults : scale=0.1200 rounds=2 (declared, not auto-picked -- see the constant block)
+
+composition after  : Standerd=265 Grass=172 Snow=347
+share drift        : Snow want 0.4250 got 0.4426 (+0.0176)  Standerd want 0.3530 got 0.3380 (-0.0150)  Grass want 0.2220 got 0.2194 (-0.0026)
+same-terrain after : 1834/2241 = 0.8184
+PASS  A4 after-ratio >= bar 0.6000
+PASS  A4 determinism (same seed -> same tiles)
+PASS  A4 every terrain keeps >= 3% of tiles
+PASS  A4 composition within 0.0300 of the requested shares
+PASS  A4 chosen defaults stay within 2 points of the sweep best
+PASS  A4 all tiles hold a known terrain value
+
+layout sanity : every tile lands in its own character cell
+PASS  A5 no two tiles share a preview cell
+
+preview before  ( '.'=Standerd  '+'=Grass  '#'=Snow )
+ # # # + . # . + . . # # . . # # # + . # . + . . # # . . 
+# # . + . . . # # # . + # . # # . + . . . # # # . + # .  
+ # # . # # + + . + # . + + . # # . # # + + . + # . + + . 
+. # # # . . . # # + # # . . . # # # . . . # # + # # . .  
+ + + # # # # + + . . + # # # + + # # # # + + . . + # # # 
++ . # . # + # # . + . . # . + . # . # + # # . + . . # .  
+ . . # . # + # + # + . + # . . . # . # + # + # + . + # . 
+  + . . # # . . # # # + . # . + . . # # . . # # # + . # .
+ # # # . + # . # # . + . . . # # # . + # . # # . + . . . 
+  . + # . + + . # # . # # + + . + # . + + . # # . # # + +
+ # # + # # . . . # # # . . . # # + # # . . . # # # . . . 
+  + . . + # # # + + # # # # + + . . + # # # + + # # # # +
+ # . + . . # . + . # . # + # # . + . . # . + . # . # + # 
+  + # + . + # . . . # . # + # + # + . + # . . . # . # + #
+ # # # + . # . + . . # # . . # # # + . # . # # # + . # . 
+# # . + . . . # # # . + # . # # . + . . . # # . + . . .  
+ # # . # # + + . + # . + + . # # . # # + + # # . # # + + 
+. # # # . . . # # + # # . . . # # # . . . . # # # . . .  
+ + + # # # # + + . . + # # # + + # # # # + + + # # # # + 
++ . # . # + # # . + . . # . + . # . # + # + . # . # + #  
+ . . # . # + # + # + . + # . . . # . # + # . . # . # + # 
+  + . . # # . . # # # + . # . + . . # # . . # # # + . # .
+ # # # . + # . # # . + . . . # # # . + # . # # . + . . . 
+  . + # . + + . # # . # # + + . + # . + + . # # . # # + +
+ # # + # # . . . # # # . . . # # + # # . . . # # # . . . 
+  + . . + # # # + + # # # # + + . . + # # # + + # # # # +
+ # . + . . # . + . # . # + # # . + . . # . + . # . # + # 
+  + # + . + # . . . # . # + # + # + . + # . . . # . # + #
+
+preview after
+ . . . . . . . . + + + . . . . # # # + + + . . . . . . # 
+# # # . . . . . . + + . . . . . . . . + + . . . . . . #  
+ # # # . . . . . . . . . . . + + . . . . . . . . . . . # 
+# # # . . + + + + . . . . . + + + # # # # . . . . . . .  
+ # # # . + + + + + . . . . + + + + # # # # # # . . . . . 
+# # # . + + + + + + . . . . + + + + # # # # # # . . . .  
+ # # # . + + + + + + + . . + + + + . . . . # # # . . . . 
+  # # . + + + + + + + + + + + + + + . . . . # # . . . . .
+ # # # . + + + + + + + + + + + + + # # . . . . . . . . . 
+  # # # . + + + + + + + + + + + + + # # # # . . . . . + +
+ # # # # . + + + + + + + + + + + + # # # # # . . . . + + 
+  # # # # . . + + + + + + + + + + . # # # # # . . + + + +
+ # # # # . . . + + + . . . . . . . # # # # # # + + + + + 
+  # # # # . . . . . . . . . . . . # # # # # # . + + + + +
+ + . # # # # # . . . . . . . # # # # # # # # . . + + + + 
++ . . # # # # # # . . . . . # # # # # # # # # . + + + +  
+ . . . # # # # # # . . . . # # # # # # # # # # . + + + + 
+. . . . # # # # # # . . # # # # # # # # # # # . + + + .  
+ . . . . . . # # # # # # # # # # # # # # # # . + + + . . 
+. . . . . . # # # # # # # # # # # # # # # # . . + + + .  
+ # # . . # # # # # # # # # # # # # # # . . . . . + + + + 
+  # # # # # # # # # # # # # # # # # # . . . . . + + + + +
+ # # # # # # # # # # # # # # # # # # . . . . . + + + + . 
+  # # # # # # # # # # # # # # # # # # . . . . . + + + . .
+ # # # # # # # . # # # # # # # # # # # # # # # # + . . . 
+  # # # # # # . . # # # # # # # # # # # # # # # # . . . .
+ # # # . . . . # # # # # # # # # # # # # # # # # # . . . 
+  # # . . . . # # # # # # # # . # # # # # # # # # # . . .
+
+height field (option A: lift the whole tile)
+  rounds  mean|dh|  max|dh|   range
+       0    0.0706    0.3167   0.0000 .. 1.0000
+       1    0.0544    0.2556   0.0000 .. 1.0000
+       2    0.0507    0.2155   0.0000 .. 1.0000
+       3    0.0483    0.2042   0.0000 .. 1.0000
+       4    0.0466    0.1950   0.0000 .. 1.0000
+       6    0.0450    0.1950   0.0000 .. 1.0000
+  chosen   : scale 0.1200 rounds 3
+  mean|dh| : 0.0483  = 0.0290 m at amplitude 0.6000
+  max |dh| : 0.2042  = 0.1225 m
+  reference: same heights dealt to random tiles -> mean|dh| 0.2279  max|dh| 0.8565
+PASS  A6 every height stays in [0,1]
+PASS  A6 determinism (same seed -> same heights)
+PASS  A6 lifted ground is contiguous: mean|dh| <= 0.0600
+PASS  A6 beats random reassignment by 0.2500x
+PASS  A6 steepest step <= half a hex width at the shipped amplitude
+PASS  A6 more smoothing rounds never raise the mean step
+PASS  A6 heights follow the terrain bands (snow sits lower than grass)
+
+height preview  ( 0 = lowest, 9 = highest )
+ 4 4 4 4 5 5 5 5 6 6 6 6 5 5 4 4 4 5 5 6 6 6 6 5 5 5 4 4 
+4 4 4 4 5 5 5 5 6 6 6 6 6 5 5 5 5 4 5 5 6 6 6 5 5 5 4 4  
+ 4 4 4 5 6 6 6 6 6 6 6 6 6 6 6 6 5 5 5 5 5 5 5 5 5 5 4 4 
+3 3 4 4 6 7 7 7 7 6 6 6 6 6 6 7 6 5 4 4 4 4 5 5 5 5 5 5  
+ 3 3 4 5 7 8 8 8 7 6 6 6 6 7 7 7 6 5 4 4 4 4 4 5 5 5 5 5 
+3 3 3 5 6 8 9 9 8 7 6 6 6 7 7 8 7 6 5 4 3 4 4 4 4 5 5 5  
+ 2 2 4 5 7 8 9 8 8 7 7 7 7 8 8 8 7 6 4 4 4 4 4 4 4 5 5 5 
+  2 2 4 6 7 8 8 8 8 8 8 8 8 9 9 8 6 5 4 4 4 4 4 4 4 5 5 5
+ 1 1 3 4 6 7 8 8 8 8 8 8 8 9 9 8 7 5 4 4 4 4 4 4 5 5 6 6 
+  0 1 3 4 6 7 8 8 8 8 8 8 9 9 8 7 6 4 4 3 3 4 5 5 5 6 7 7
+ 0 0 1 3 5 6 7 8 8 8 7 8 8 8 8 7 6 5 3 3 3 3 4 5 6 6 7 8 
+  1 1 2 3 5 6 7 7 7 7 7 7 7 7 7 6 5 4 3 2 3 4 5 6 7 7 8 8
+ 2 2 2 3 4 5 6 6 6 6 6 6 6 6 6 6 5 4 3 2 2 3 4 6 7 8 8 8 
+  3 3 3 3 4 5 5 5 6 6 5 5 5 5 5 5 4 3 2 2 2 4 5 7 8 8 8 8
+ 5 4 4 3 3 3 4 4 5 5 5 5 5 4 4 4 4 3 2 2 2 3 4 6 7 8 8 8 
+6 5 5 4 3 3 3 3 4 4 5 5 4 4 4 4 3 3 2 2 1 2 3 5 7 8 8 8  
+ 6 5 4 4 3 3 3 3 4 4 5 4 4 3 3 3 3 2 2 1 2 3 4 6 7 8 7 7 
+5 5 5 4 4 3 3 3 3 4 4 4 4 3 3 3 2 2 2 2 2 2 4 5 7 7 7 7  
+ 5 5 4 4 4 4 3 3 3 4 4 3 3 2 2 2 2 2 2 2 3 4 5 6 7 7 7 6 
+4 4 4 4 4 4 3 3 3 3 3 3 2 2 2 2 2 2 3 3 4 4 5 6 7 7 7 6  
+ 4 4 4 4 3 3 3 3 3 3 2 2 2 2 2 2 2 3 4 4 5 5 6 7 7 7 7 6 
+  4 4 3 3 3 3 3 3 3 2 2 2 2 2 2 3 3 4 5 5 5 5 6 7 7 7 6 6
+ 3 3 3 3 3 3 3 3 3 2 2 2 2 2 2 3 3 3 4 5 5 5 5 6 7 7 6 6 
+  2 3 3 3 2 3 3 3 3 2 2 2 2 2 2 3 3 4 4 4 4 4 5 6 6 6 6 6
+ 2 2 2 3 3 3 3 3 3 2 2 2 2 2 3 3 3 3 4 4 4 3 4 4 5 6 5 5 
+  2 2 3 3 3 4 4 3 3 3 2 3 3 3 3 3 3 3 4 4 3 3 4 4 5 5 5 5
+ 1 2 3 3 4 4 4 4 3 3 3 3 3 3 3 3 3 3 4 4 4 4 4 4 4 4 5 5 
+  1 2 3 4 4 4 4 3 3 3 3 3 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 5
+
+PASS  A6 height preview has no cell collisions
+
+
+ALL GREEN -- 0 failures
+report written: E:\Desktop\my-project\snowrail\工具\_baseline\terrain-harness-report.txt
+Stage M0b OK
+=== Stage M-1: unlisted map scripts ===
+  未点名文件：0（共 73 个已登记）
+Stage M-1 OK
+
+=== Stage M1: map/train runtime ===
+files: 82
+  BushLayer, CardData, CoreStubs, DollyZoomDriver, ForestCore, GameEnums, GameState, HexGrid, HexTerrainField, HexTile, HexTileGenerationSettings, HexTreeScatter, IGameSystems, IMapExtension, IPcgLayer, Issue, LakeLayer, MapCell, MapData, MapDataLoader, MapUtils, MeshBuilder, Node, PathPointManager, PcgBakedRailAppearance, PcgBiome, PcgBiomeSettings, PcgClearanceSettings, PcgClimate, PcgClimateSettings, PcgContext, PcgJsonLayoutSource, PcgLakeBasin, PcgLayoutPreparation, PcgLayoutSource, PcgMapGenerator, PcgMapSystem, PcgPlacementMask, PcgRailAppearance, PcgResource, PcgResourceSettings, PcgRuinSettings, PcgSettings, PcgSettlement, PcgSettlementSettings, PcgSiteAppearance, PcgSnowSettings, PcgSteamSettings, PcgTerrainSettings, PcgTreeSettings, PcgWaterSettings, PcgWorldLayout, RailLayer, RailPath, ResourceDef, RuinLayer, SandboxSetDriver, Services, SettlementArtKit, SettlementCatalog, SettlementComposition, SettlementDefinition, SettlementDressing, SettlementGenerationRequest, SettlementInformation, SettlementLayer, SettlementLayoutPattern, SnowLayer, SoilLayer, StatGuard, SteamLayer, StoneLayer, TerrainLayer, TileManager, Train, TrainConvoy, TrainRailSpline, TrainRailTrack, TrainStation, TreeLayer, UnityStubs, WaterLayer
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:01.87
+
+Stage M1: map/train runtime OK
+
+=== Stage M2: map editor scripts (UNITY_EDITOR on) ===
+files: 100
+  BushLayer, CardData, CoreStubs, DollyZoomDriver, ForestCore, GameEnums, GameState, HexGrid, HexTerrainField, HexTerrainGenerator, HexTile, HexTileGenerationSettings, HexTreeScatter, HexTreeScatterTool, IGameSystems, IMapExtension, IntroLightingProfile, IPcgLayer, Issue, LakeLayer, LightingPalette, MapCell, MapData, MapDataLoader, MapIntroDiveBuilder, MapIntroLightingTool, MapMoodTool, MapPcgTool, MapUtils, MeshBuilder, Node, PathPointManager, PcgBakedRailAppearance, PcgBiome, PcgBiomeSettings, PcgBiomeTool, PcgClearanceSettings, PcgClimate, PcgClimateSettings, PcgClimateTool, PcgContext, PcgJsonLayoutSource, PcgLakeBasin, PcgLayoutPreparation, PcgLayoutSource, PcgMapGenerator, PcgMapSystem, PcgMaterials, PcgPlacementMask, PcgRailAppearance, PcgResource, PcgResourceSettings, PcgResourceTool, PcgRuinSettings, PcgSettings, PcgSettlement, PcgSettlementSettings, PcgSettlementTool, PcgSiteAppearance, PcgSnowSettings, PcgSteamSettings, PcgTerrainSettings, PcgTreeSettings, PcgWaterSettings, PcgWorldLayout, RailLayer, RailMeshTool, RailPath, ResourceDef, RuinLayer, SandboxSetDriver, SandboxSetDriverEditor, SandboxSetTool, Services, SettlementArtKit, SettlementCatalog, SettlementComposition, SettlementDefinition, SettlementDressing, SettlementGenerationRequest, SettlementInformation, SettlementLayer, SettlementLayoutPattern, SnowLayer, SoilLayer, StatGuard, SteamLayer, StoneLayer, TerrainLayer, TileManager, Train, TrainConvoy, TrainRailReviewTool, TrainRailSpline, TrainRailTrack, TrainStation, TreeLayer, TreeTextureImportRule, UnityStubs, WaterLayer
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:01.75
+
+Stage M2: map editor scripts (UNITY_EDITOR on) OK
+
+ALL GREEN (map line)

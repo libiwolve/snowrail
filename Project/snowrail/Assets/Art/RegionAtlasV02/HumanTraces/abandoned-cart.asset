@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491406299a90b8942b8505cd340ff5fb, type: 3}
+  m_Name: abandoned-cart
+  m_EditorClassIdentifier: 
+  id: abandoned-cart
+  displayName: "\u88AB\u642C\u7A7A\u7684\u5F03\u8F66"
+  scenario: "\u8FD0\u8F93\u4E2D\u65AD\u540E\uFF0C\u8D27\u7269\u88AB\u642C\u8D70\uFF0C\u53EA\u5269\u635F\u574F\u7684\u8F66\u67B6\u548C\u7A7A\u7BB1\u3002"
+  explorationHooks:
+  - cargo-record
+  - missing-convoy
+  condition: 0
+  loadingEnd: {x: 0.6, y: 0.26, z: -5}
+  faceUphillSource: 0
+  minimumForest: 0.2
+  priority: 0
+  useRemainingSpace: 0
+  afterFixedPlaces: 0
+  afterSettlements: 0
+  variants:
+  - {fileID: 4524874700919146443, guid: 9acfbdef9acec234592d4722d4bf760a, type: 3}
+  - {fileID: 5244099458678377168, guid: a11607f5b7b1ecb4dbaa817fccf004c2, type: 3}
+  radius: 5.4
+  railDistance: {x: 8, y: 35}
+  settlementDistance: {x: 27, y: 160}
+  maximumTerminalDistance: 22
+  maximumTerminalHeightDifference: 1.8
+  maximumSlope: 0.45
+  maximumFootprintRelief: 1.4
+  minimumUphillRelief: 5
+  minimumAltitude: 20
+  uphillSearchRings: 3
+  maximumWaterDistance: 3
+  maximumPerRegion: 1
+  probability: 0.9
+  minimumRiverRadius: 2

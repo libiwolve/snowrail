@@ -1,0 +1,72 @@
+{
+    "format": "snowrail.trace-context",
+    "schemaVersion": 1,
+    "worldId": "atlas-v6-C038D8422AFB",
+    "areaId": "atlas-v6-C038D8422AFB:132372:hex-radius-5",
+    "status": "AuthoredScenarioFromTerrainConditions",
+    "unsupported": [
+        "loot",
+        "enemies",
+        "survivors",
+        "quests",
+        "historicalSimulation",
+        "radiation"
+    ],
+    "traces": [
+        {
+            "id": "trace-freight-terminus-leg-2",
+            "ruleId": "freight-terminus",
+            "name": "停用的支线装卸台",
+            "scenario": "这里曾把沿途物资转上铁路。装卸台已停用，棚顶缺了一半，吊链垂在空台面上；轨道在附近止步。",
+            "relatedSiteId": "site-n8902",
+            "relatedLegId": "leg-2",
+            "explorationHooks": [
+                "faded-freight-label",
+                "loading-ledger-fragment",
+                "abandoned-weighing-scale"
+            ],
+            "regionIndex": 11,
+            "natureCell": 8325,
+            "variant": 0,
+            "contentSeed": 1977595644,
+            "uphillSourceCell": 8325,
+            "position": {
+                "x": 811.4658203125,
+                "y": 22.858074188232423,
+                "z": 343.5
+            },
+            "radius": 3.4000000953674318,
+            "yaw": 35.2086181640625,
+            "railDistance": 8.999948501586914,
+            "settlementDistance": 24.433570861816408,
+            "uphillRelief": 0.0,
+            "altitude": 23.400197982788087,
+            "slope": 0.18598581850528718,
+            "waterDistance": 5,
+            "resourceSourceCell": -1,
+            "waterSourceCell": -1,
+            "footprintCells": [
+                131219,
+                131220,
+                131221,
+                131795,
+                131796,
+                131797,
+                131798,
+                132370,
+                132371,
+                132372,
+                132373,
+                132374,
+                132947,
+                132948,
+                132949,
+                132950,
+                133523,
+                133524,
+                133525
+            ],
+            "tributarySourceCells": []
+        }
+    ]
+}

@@ -1,0 +1,49 @@
+material 雪地 0 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material 雪地 16 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material 雪地 32 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material 雪地 48 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material 雪地 64 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material 雪地 80 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material 雪地 96 Snow shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material Body TrainBody shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material Body TrainBody shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+material Body TrainBody shader=Universal Render Pipeline/Lit queue=2000 zwrite=1 ztest=-1
+camera near=0.3 far=4000 position=(628.83, 46.11, 279.54)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.97, 11.92, 303.67) mesh=路基 parent=雪台余量取景 hit=(627.97, 11.18, 303.67)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.97, 11.92, 303.67) mesh=钢轨 parent=雪台余量取景 hit=(627.97, 11.23, 303.67)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.97, 11.92, 303.67) mesh=枕木 parent=雪台余量取景 hit=(627.97, 11.21, 303.67)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.73, 11.93, 304.32) mesh=路基 parent=雪台余量取景 hit=(627.73, 11.19, 304.32)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.48, 11.93, 304.98) mesh=路基 parent=雪台余量取景 hit=(627.48, 11.19, 304.98)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.48, 11.93, 304.98) mesh=钢轨 parent=雪台余量取景 hit=(627.48, 11.23, 304.98)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.28, 11.92, 303.78) mesh=路基 parent=雪台余量取景 hit=(628.28, 11.18, 303.78)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.28, 11.92, 303.78) mesh=枕木 parent=雪台余量取景 hit=(628.28, 11.21, 303.78)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.03, 11.93, 304.44) mesh=路基 parent=雪台余量取景 hit=(628.03, 11.19, 304.44)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(627.79, 11.93, 305.09) mesh=路基 parent=雪台余量取景 hit=(627.79, 11.19, 305.09)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.59, 11.92, 303.90) mesh=路基 parent=雪台余量取景 hit=(628.59, 11.18, 303.90)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.34, 11.93, 304.55) mesh=路基 parent=雪台余量取景 hit=(628.34, 11.19, 304.55)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.34, 11.93, 304.55) mesh=钢轨 parent=雪台余量取景 hit=(628.34, 11.23, 304.55)
+vertical 头车 root=(628.03, 11.17, 304.44) roof=(628.10, 11.93, 305.21) mesh=路基 parent=雪台余量取景 hit=(628.10, 11.19, 305.21)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.90, 11.92, 302.06) mesh=路基 parent=雪台余量取景 hit=(628.90, 11.18, 302.06)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.55, 11.92, 302.67) mesh=路基 parent=雪台余量取景 hit=(628.55, 11.18, 302.67)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.55, 11.92, 302.67) mesh=枕木 parent=雪台余量取景 hit=(628.55, 11.21, 302.67)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.20, 11.92, 303.27) mesh=路基 parent=雪台余量取景 hit=(628.20, 11.18, 303.27)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(629.18, 11.92, 302.23) mesh=路基 parent=雪台余量取景 hit=(629.18, 11.18, 302.23)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.83, 11.92, 302.83) mesh=路基 parent=雪台余量取景 hit=(628.83, 11.18, 302.83)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.83, 11.92, 302.83) mesh=枕木 parent=雪台余量取景 hit=(628.83, 11.21, 302.83)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.48, 11.92, 303.44) mesh=路基 parent=雪台余量取景 hit=(628.48, 11.18, 303.44)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(629.47, 11.92, 302.39) mesh=路基 parent=雪台余量取景 hit=(629.47, 11.18, 302.39)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(629.12, 11.92, 303.00) mesh=路基 parent=雪台余量取景 hit=(629.12, 11.18, 303.00)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(629.12, 11.92, 303.00) mesh=枕木 parent=雪台余量取景 hit=(629.12, 11.21, 303.00)
+vertical 车厢 1 root=(628.83, 11.17, 302.83) roof=(628.77, 11.92, 303.60) mesh=路基 parent=雪台余量取景 hit=(628.77, 11.18, 303.60)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.80, 11.92, 300.50) mesh=路基 parent=雪台余量取景 hit=(629.80, 11.18, 300.50)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.45, 11.92, 301.11) mesh=路基 parent=雪台余量取景 hit=(629.45, 11.18, 301.11)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.10, 11.92, 301.71) mesh=路基 parent=雪台余量取景 hit=(629.10, 11.18, 301.71)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.10, 11.92, 301.71) mesh=枕木 parent=雪台余量取景 hit=(629.10, 11.21, 301.71)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(630.08, 11.92, 300.67) mesh=路基 parent=雪台余量取景 hit=(630.08, 11.18, 300.67)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.73, 11.92, 301.27) mesh=路基 parent=雪台余量取景 hit=(629.73, 11.18, 301.27)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.38, 11.92, 301.88) mesh=路基 parent=雪台余量取景 hit=(629.38, 11.18, 301.88)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.38, 11.92, 301.88) mesh=枕木 parent=雪台余量取景 hit=(629.38, 11.21, 301.88)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(630.37, 11.92, 300.83) mesh=路基 parent=雪台余量取景 hit=(630.37, 11.18, 300.83)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(630.02, 11.92, 301.44) mesh=路基 parent=雪台余量取景 hit=(630.02, 11.18, 301.44)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.67, 11.92, 302.04) mesh=路基 parent=雪台余量取景 hit=(629.67, 11.18, 302.04)
+vertical 车厢 2 root=(629.73, 11.16, 301.27) roof=(629.67, 11.92, 302.04) mesh=枕木 parent=雪台余量取景 hit=(629.67, 11.21, 302.04)

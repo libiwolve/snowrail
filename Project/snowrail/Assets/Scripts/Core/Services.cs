@@ -42,6 +42,7 @@ namespace Snowrail.Core
         public static IInteriorSystem Interior => Get<IInteriorSystem>();           // ③ 横版剖面
         public static IExplorationSystem Exploration => Get<IExplorationSystem>();  // ④ 外出探险
         public static IHandCardSystem Hand => Get<IHandCardSystem>();              // ⑤ 手牌
+        public static IFacilitySystem Facilities => Get<IFacilitySystem>();        // 车厢设施
         public static IEventSystem Events => Get<IEventSystem>();                  // ★ 事件（T10，独立一环）
         public static IUISystem UI => Get<IUISystem>();                            // ⑥ UI / UX
         public static ICameraDirector Director => Get<ICameraDirector>();          // ⭐ 运镜 / 转场

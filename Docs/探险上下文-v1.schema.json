@@ -1,0 +1,364 @@
+{
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "area",
+    "paperOrigin",
+    "mapLocalForward",
+    "paperUnitsPerMapUnit",
+    "contentRevision",
+    "visitSeed"
+  ],
+  "properties": {
+    "format": {
+      "const": "snowrail.exploration-context"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "area": {
+      "$ref": "#/$defs/area"
+    },
+    "paperOrigin": {
+      "$ref": "#/$defs/vector2"
+    },
+    "mapLocalForward": {
+      "$ref": "#/$defs/vector2"
+    },
+    "paperUnitsPerMapUnit": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "contentRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visitSeed": {
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Snowrail exploration handoff v1 (map snapshot v2)",
+  "$defs": {
+    "vector2": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "vector3": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "id",
+        "initialAbundanceKnown",
+        "initialAbundance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initialAbundanceKnown": {
+          "type": "boolean"
+        },
+        "initialAbundance": {
+          "type": "integer"
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "required": [
+        "cellId",
+        "q",
+        "r",
+        "baseTerrainCode",
+        "climateIceClass",
+        "mapLocalCenter",
+        "surfaceKnown",
+        "hasWater",
+        "isLake",
+        "isRiver",
+        "explored",
+        "terrain",
+        "region",
+        "biomeName",
+        "placeId",
+        "radiationBand",
+        "radiationSourceId",
+        "baseForestWeight",
+        "neighbours",
+        "resources"
+      ],
+      "properties": {
+        "cellId": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "q": {
+          "type": "integer"
+        },
+        "r": {
+          "type": "integer"
+        },
+        "baseTerrainCode": {
+          "type": "integer"
+        },
+        "climateIceClass": {
+          "type": "integer"
+        },
+        "mapLocalCenter": {
+          "$ref": "#/$defs/vector3"
+        },
+        "surfaceKnown": {
+          "type": "boolean"
+        },
+        "hasWater": {
+          "type": "boolean"
+        },
+        "isLake": {
+          "type": "boolean"
+        },
+        "isRiver": {
+          "type": "boolean"
+        },
+        "explored": {
+          "type": "boolean"
+        },
+        "terrain": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "biomeName": {
+          "type": "string"
+        },
+        "placeId": {
+          "type": "string"
+        },
+        "radiationBand": {
+          "type": "string"
+        },
+        "radiationSourceId": {
+          "type": "string"
+        },
+        "baseForestWeight": {
+          "type": "number"
+        },
+        "neighbours": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": [
+        "placeId",
+        "kind",
+        "scale",
+        "designStatus",
+        "proposedLivelihood",
+        "centerCell",
+        "mapLocalCenter",
+        "routeConnected",
+        "footprintCellsInArea",
+        "associatedCellsInArea"
+      ],
+      "properties": {
+        "placeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "string"
+        },
+        "designStatus": {
+          "type": "string"
+        },
+        "proposedLivelihood": {
+          "type": "string"
+        },
+        "centerCell": {
+          "type": "integer"
+        },
+        "mapLocalCenter": {
+          "$ref": "#/$defs/vector3"
+        },
+        "routeConnected": {
+          "type": "boolean"
+        },
+        "footprintCellsInArea": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "associatedCellsInArea": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "area": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "radiationRevision",
+        "radiationScope",
+        "areaId",
+        "terrainRevision",
+        "surfaceRevision",
+        "placeRevision",
+        "routeRevision",
+        "stopRevision",
+        "geographySeed",
+        "centerCell",
+        "radiusCells",
+        "missingCellCount",
+        "cellWidth",
+        "requestedWorld",
+        "groundWorld",
+        "mapOriginWorld",
+        "mapRightWorld",
+        "mapForwardWorld",
+        "rejection",
+        "cells",
+        "places",
+        "unsupported"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "radiationRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "radiationScope": {
+          "type": "string"
+        },
+        "areaId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terrainRevision": {
+          "type": "string"
+        },
+        "surfaceRevision": {
+          "type": "string"
+        },
+        "placeRevision": {
+          "type": "string"
+        },
+        "routeRevision": {
+          "type": "string"
+        },
+        "stopRevision": {
+          "type": "string"
+        },
+        "geographySeed": {
+          "type": "integer"
+        },
+        "centerCell": {
+          "type": "integer"
+        },
+        "radiusCells": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "missingCellCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cellWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "requestedWorld": {
+          "$ref": "#/$defs/vector3"
+        },
+        "groundWorld": {
+          "$ref": "#/$defs/vector3"
+        },
+        "mapOriginWorld": {
+          "$ref": "#/$defs/vector3"
+        },
+        "mapRightWorld": {
+          "$ref": "#/$defs/vector3"
+        },
+        "mapForwardWorld": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rejection": {
+          "type": "string"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cell"
+          }
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/place"
+          }
+        },
+        "unsupported": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "description": "Structural validation only. C# Validate additionally checks normalized direction, cell count/identity/hex geometry, place references and rejection flags. Unknown facts must not be interpreted as absence or safety."
+}

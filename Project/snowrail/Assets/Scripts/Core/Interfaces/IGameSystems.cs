@@ -131,8 +131,8 @@ namespace Snowrail.Core
 
         /// <summary>
         /// 移动到某个节点（内部应按"每次行动消耗相同时间"扣时间与资源）。
-        /// ★ 到达节点后**不要自己处理事件** —— 调 Services.Events.StartChain(nodeId)。
-        ///   （策划 2026-09-17 定：事件是独立的一环，探险只管走格。）
+        /// ★ 首次到达非初始节点后**不要自己处理事件** —— 由探险系统调用 Services.Events.StartChain(nodeId)。
+        ///   每个节点在本次探险中最多触发一次；初始节点和回访节点不触发事件。
         /// </summary>
         void MoveToNode(string nodeId);
 
@@ -149,49 +149,78 @@ namespace Snowrail.Core
     //              拖拽/使用/丢弃、手感打磨；
     //              对外只暴露下面几个动作 + OnHandChanged，别人不碰表现层。
     // =========================================================================
+    public interface IFacilitySystem : IGameSystem
+    {
+        WarehouseState Warehouse { get; }
+        WorkbenchState Workbench { get; }
+        StoveState Stove { get; }
+
+        FacilityState Find(string facilityId);
+
+        bool TryStore(string characterId, CardInstance card, out string reason);
+        bool TryTake(string characterId, CardInstance card, out string reason);
+        bool TryAddFuel(string characterId, CardInstance card, out string reason);
+        bool TryTakeFuel(string characterId, CardInstance card, out string reason);
+        void TickStove(float gameMinutes);
+        void NotifyChanged(FacilityState state);
+
+        event Action<FacilityState> Changed;
+    }
+
     public interface IHandCardSystem : IGameSystem
     {
-        /// <summary>往某个分区加一张牌（按"图纸"造一张"实物"）。返回造出来的那张。</summary>
-        CardInstance Add(CardData data, CardZone zone = CardZone.Hand, string ownerId = null);
+        string LastFailure { get; }
+        /// <summary>角色当前手牌列表（直接持有，读取/移动都用它）。</summary>
+        List<CardInstance> GetHandList(string characterId);
 
-        /// <summary>尝试打出/使用一张手牌。返回 false 表示当前不能打（例如未满足条件）。</summary>
-        /// <remarks>
-        /// ⚠️ 这是**按图纸 id** 找牌：同一张图纸有多张实物时，打的是第一张"可用"的。
-        /// 要精确到玩家手上的**某一张实物**（拖拽、事件回应），用 <see cref="TryPlayInstance"/>。
-        /// </remarks>
-        bool TryPlay(string cardId);
+        /// <summary>手牌 + 临时行动牌的只读合并视图（给 HUD 显示用）。</summary>
+        IReadOnlyList<CardInstance> GetHandWithTemporary(string characterId);
 
-        /// <summary>★ 按**实物**打出/使用一张手牌（UI 拖拽、事件回应走这条）。重复图纸 id 不会打错牌。</summary>
-        bool TryPlayInstance(CardInstance instance);
+        /// <summary>角色当前背包列表。</summary>
+        List<CardInstance> GetBackpackList(string characterId);
 
-        void Discard(string cardId);
+        /// <summary>角色当前临时行动牌列表。</summary>
+        List<CardInstance> GetTemporaryList(string characterId);
 
-        /// <summary>★ 按**实物**丢弃一张牌（与 <see cref="Discard"/> 同理，重复图纸 id 不会丢错牌）。</summary>
-        bool DiscardInstance(CardInstance instance);
+        /// <summary>按图纸造一张实物并放进指定列表。</summary>
+        CardInstance Create(CardData data, List<CardInstance> to, CardZone zone);
 
-        /// <summary>
-        /// ★ 这张**实物**现在是否在手牌或临时行动区里（跨系统校验用）。
-        /// 事件系统在替玩家出牌前用它挡住"牌已经不在手上"的调用，避免悄悄打错或悄悄吞掉。
-        /// </summary>
-        bool IsInHand(CardInstance instance);
+        /// <summary>把实物从一个列表移到另一个列表；from 可为 null（牌桌上的无列表牌）。</summary>
+        bool Move(CardInstance card, List<CardInstance> from,
+                  List<CardInstance> to, CardZone toZone);
 
-        /// <summary>装备：从手牌移入背包，并在角色卡上加"标签条"。</summary>
-        bool MoveToBackpack(string cardId, string characterId);
+        /// <summary>把牌移到 Pickable / Table；这两个分区由事件系统持有，没有目标列表。</summary>
+        bool MoveToTable(CardInstance card, CardZone zone);
 
-        /// <summary>★ 事件系统用：插入临时行动牌（事件结束后由系统收回）。</summary>
-        void AddTemporary(IReadOnlyList<CardData> datas);
+        /// <summary>从指定列表移除并删除实物。</summary>
+        bool Discard(CardInstance card, List<CardInstance> from);
 
-        /// <summary>★ 事件系统用：收回所有临时行动牌。</summary>
-        void RecycleTemporary();
+        /// <summary>装备：从角色手牌移入背包，并同步 Equipped。</summary>
+        bool Equip(CardInstance card, string characterId);
 
-        /// <summary>当前手牌（只读快照）。</summary>
-        IReadOnlyList<CardInstance> Hand { get; }
+        /// <summary>按图纸 id 打出指定角色的第一张可用手牌。</summary>
+        bool TryPlay(string characterId, string cardId);
 
-        /// <summary>按 id 找一张手牌（找不到返回 null）。</summary>
-        CardInstance FindInHand(string cardId);
+        /// <summary>按实物打出指定角色的手牌。</summary>
+        bool TryPlayInstance(string characterId, CardInstance instance);
 
-        /// <summary>任何分区变化都会触发。</summary>
-        event Action OnHandChanged;
+        /// <summary>这张实物是否在该角色的 Hand / Temporary / Pickable 中。</summary>
+        bool IsInHand(string characterId, CardInstance instance);
+
+        /// <summary>插入事件临时行动牌。</summary>
+        void AddTemporary(string characterId, IReadOnlyList<CardData> datas);
+
+        /// <summary>收回并删除事件临时行动牌。</summary>
+        void RecycleTemporary(string characterId);
+
+        /// <summary>在角色普通手牌内调整顺序。</summary>
+        bool MoveInHand(string characterId, CardInstance card, int insertIndex);
+
+        /// <summary>按 id 找角色手牌。</summary>
+        CardInstance FindInHand(string characterId, string cardId);
+
+        /// <summary>某个具体列表发生变化；UI 用它精确刷新。</summary>
+        event Action<List<CardInstance>> CardsChanged;
     }
 
     // =========================================================================
@@ -205,40 +234,38 @@ namespace Snowrail.Core
     // =========================================================================
     public interface IEventSystem : IGameSystem
     {
-        /// <summary>按"区域 + 地形"取出可用的事件牌池（策划书 4.1 / 图2）。</summary>
-        IReadOnlyList<CardData> GetEventPool(RegionType region, TerrainType terrain);
-
-        /// <summary>
-        /// ★【乙·停车动作牌】列车停稳后调用：返回「下车 / 休息」这类**动作牌**（图2）。
-        /// ⚠️ 这是给玩家选的"接下来干什么"，**不是事件牌**——别和下面的突发事件混了。
-        /// </summary>
+        /// <summary>乙·停车动作牌（不是事件牌）。</summary>
         IReadOnlyList<CardData> RequestStopActions(HexCoord hex);
 
         /// <summary>
-        /// ⚠️【甲·行驶途中的突发事件】—— **触发时机待定**（2026-09-17 群内待讨论）。
-        ///
-        /// 已定的部分：列车在开的时候会随机冒出一张事件牌（弹窗悬挂），玩家按事件属性选择处理，
-        ///             处理完回到车厢（策划书 2.1）。
-        /// 待定的部分：**怎么触发**（第 1 层）与**牌池怎么随列车 / 人物状态变化**（第 2 层）。
-        ///   候选方案（主美/主设计师想法）：按【列车参数 + 人物参数】调整可用事件牌库，再从牌库里随机 roll。
-        ///   例：某人上车前一次冒险受了伤 → 牌库加入「伤口恶化」→ 随机到就弹。
-        ///
-        /// ★ 已实现的是第 3 层「roll 到之后怎么处理」：抽一张 Kind = Event 的牌交给展示通道
-        ///   EventSystem.TravelEventPresenter（UI 在自己的 OnEnable 里登记，见
-        ///   Assets/Scripts/UI/EventCard/EventCardSlideInView.cs）；没人登记就只 roll 不弹，并打一条日志。
-        /// ★ 第 1 层「什么时候 roll」与第 2 层「牌池怎么随状态变化」群内讨论定了再补 ——
-        ///   在那之前**谁调用本方法不要自己发明触发规则**。
+        /// ★【摇事件】**唯一公开的摇取入口**：遍历全部剧情，按
+        /// 权重 = 基础 × 区域 × 时段 × 天气 抽一份并发布。
+        /// <para>不抢焦点（要触发就让玩家马上处理，进 <see cref="StartChain"/>）；</para>
+        /// <para>摇不到（库空 / 全 0 权重 / 并发已满 / 取不到世界状态）返回 null，原因进日志。</para>
         /// </summary>
-        CardData RollTravelEvent();   // 已实现：抽牌 → TravelEventPresenter；触发时机待定
+        /// <param name="sourceNodeId">来源标记（探险节点 / 停车点等），只记录不参与逻辑。</param>
+        string RollEvent(string sourceNodeId = null);
 
-        /// <summary>★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。</summary>
-        string StartChain(string nodeId, CardData trigger = null);
+        /// <summary>
+        /// ⚠️【甲·行驶途中的突发事件】—— **薄封装**，只为兼容 <c>EventCardSlideInView</c> 的演示/测试。
+        /// 真正的摇取已统一到 <see cref="RollEvent"/>；本方法 = 摇一份剧情 + 把入口卡交给
+        /// <c>EventSystem.TravelEventPresenter</c>；没人登记就只摇不弹，并打一条日志。
+        /// ★ 触发时机仍未定：调它之前先想清楚"什么时候该在路上摇事件"。
+        /// </summary>
+        CardData RollTravelEvent();
+
+        /// <summary>
+        /// ★【丙·探险节点事件】外出探险走到节点时调用：开一条事件链。返回链 id。
+        /// </summary>
+        /// <param name="sourceNodeId">
+        /// **来源标记**（探险节点 id）—— 只记录，不参与任何逻辑。名字容易误解：
+        /// 它不是"从事件图的哪个节点开始"，开哪条剧情由 <paramref name="storyId"/> 决定。
+        /// </param>
+        /// <param name="storyId">要跑的剧情 id；为空则按当前区域/地形自动挑一份。</param>
+        string StartChain(string sourceNodeId, string storyId = null);
 
         /// <summary>当前链正在结算的事件牌（给 UI / 探险读）。</summary>
         CardData CurrentEvent { get; }
-
-        /// <summary>当前待选的奖励牌（三选一）。空 = 还没到选奖励的时候。</summary>
-        IReadOnlyList<CardData> OfferedRewards { get; }
 
         /// <summary>
         /// 玩家拖牌回应：playedCards 是放到"箭头上方槽位"的牌**实物**（策划书 11）。
@@ -249,9 +276,13 @@ namespace Snowrail.Core
         /// （<c>GameState.cs</c> 里 <c>CardInstance.Id</c> 返回的就是 <c>Data.Id</c>），
         /// 一旦退化成字符串，同图纸的多张牌就再也分不出玩家放的是哪一张了。
         /// </remarks>
-        void Respond(IReadOnlyList<CardInstance> playedCards);
+        /// <summary>指定回应角色；为空时使用当前操控角色。</summary>
+        void RespondAs(string characterId, IReadOnlyList<CardInstance> playedCards);
 
-        /// <summary>领取奖励（三选一之后）。toCharacterId 为空 = 进公共手牌。</summary>
+        /// <summary>
+        /// 领取奖励（三选一之后）。
+        /// toCharacterId 为空 = 当前操控角色（迁移中；当前实现仍走全局手牌，待改为按角色发放）。
+        /// </summary>
         void ClaimReward(string cardDataId, string toCharacterId = null);
 
         /// <summary>结束当前事件链并结算（策划书 11：加入结算画面）。</summary>
@@ -272,9 +303,6 @@ namespace Snowrail.Core
     // =========================================================================
     public interface IUISystem : IGameSystem
     {
-        /// <summary>弹出事件牌提醒（策划书 11：事件有事件牌弹窗提醒玩家）。</summary>
-        void ShowEventCard(CardData card);
-
         /// <summary>请求切换场景（内部应转交 Services.Director 播转场）。</summary>
         void RequestSceneSwitch(GameSceneId target);
 

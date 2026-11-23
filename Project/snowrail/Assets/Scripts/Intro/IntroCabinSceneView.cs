@@ -78,6 +78,9 @@ namespace Snowrail.Intro
         // ---------------------------------------------------------------------
         /// <summary>★ 本局游戏里开场运镜演完过没有（static ⇒ 一局一次、跨场景保持）。</summary>
         public static bool HasPlayedIntroMove { get; private set; }
+        // A scene-owned opening continuation may take over after the first move.
+        // Returning to the cabin uses the ordinary HUD path again.
+        public bool SuppressArrivalHud { get; set; }
 
         // ---------------------------------------------------------------------
         //  生命周期
@@ -172,6 +175,7 @@ namespace Snowrail.Intro
         /// <summary>把 UI 预制体交给 UIManager 加载（本组件不碰 Canvas、不碰 Resources）。</summary>
         private void LoadHud()
         {
+            if (SuppressArrivalHud) return;
             if (_hudPrefab == null) return;
 
             var ui = Services.UI;

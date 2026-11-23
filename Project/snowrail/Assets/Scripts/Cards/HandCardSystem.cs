@@ -1,7 +1,7 @@
 // =============================================================================
 // HandCardSystem.cs - T5 手牌数据系统
 //
-// GameState.Cards 是唯一数据源。本类只负责 CardInstance 的分区移动和
+// CharacterState.Cards 是唯一数据源。本类只负责 CardInstance 的分区移动和
 // 运行时交互判定；CardData 是 ScriptableObject 图纸，绝不在运行时修改。
 // Core/ 下的全局变量、接口和事件契约保持不变。
 // =============================================================================
@@ -25,10 +25,6 @@ namespace Snowrail.Cards
 
         private GameManager _manager;
         private ICardPlayResolver _playResolver;
-        private readonly List<CardInstance> _mergedHand = new List<CardInstance>();
-        private ReadOnlyCollection<CardInstance> _mergedHandView;
-        private readonly IReadOnlyList<CardInstance> _emptyHand =
-            new ReadOnlyCollection<CardInstance>(new List<CardInstance>());
 
         /// <summary>最后一次失败原因；成功操作会清空它。</summary>
         public string LastFailure { get; private set; } = string.Empty;
@@ -44,27 +40,7 @@ namespace Snowrail.Cards
         }
 
         public string SystemName => "Cards";
-        public event Action OnHandChanged;
-
-        /// <summary>
-        /// Hand 与 Temporary 的合并只读快照。每次访问刷新同一个内部缓冲区，
-        /// 不把 GameState 的 List 暴露给调用方，也不为每张牌额外复制实例。
-        /// </summary>
-        public IReadOnlyList<CardInstance> Hand
-        {
-            get
-            {
-                var zones = GetZones();
-                if (zones == null) return _emptyHand;
-
-                _mergedHand.Clear();
-                AppendNonNull(_mergedHand, zones.Hand);
-                AppendNonNull(_mergedHand, zones.Temporary);
-                if (_mergedHandView == null)
-                    _mergedHandView = new ReadOnlyCollection<CardInstance>(_mergedHand);
-                return _mergedHandView;
-            }
-        }
+        public event Action<List<CardInstance>> CardsChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void AutoBoot()
@@ -84,7 +60,6 @@ namespace Snowrail.Cards
 
             Instance = this;
             if (Application.isPlaying) DontDestroyOnLoad(gameObject);
-            _mergedHandView = new ReadOnlyCollection<CardInstance>(_mergedHand);
             TryRegister();
         }
 
@@ -110,7 +85,7 @@ namespace Snowrail.Cards
         {
             if (manager == null) return;
             _manager = manager;
-            EnsureZones(manager.State);
+            EnsureZones(manager.State != null ? manager.State.ControlledCharacter : null);
             Services.Register<IHandCardSystem>(this);
         }
 
@@ -119,32 +94,172 @@ namespace Snowrail.Cards
             // 手牌状态保存在 GameManager.State，跨场景保留；表现层自行刷新。
         }
 
-        public CardInstance Add(CardData data, CardZone zone = CardZone.Hand, string ownerId = null)
+        public List<CardInstance> GetHandList(string characterId)
+        {
+            var zones = GetZones(characterId);
+            return zones != null ? zones.Hand : null;
+        }
+
+        public IReadOnlyList<CardInstance> GetHandWithTemporary(string characterId)
+        {
+            var zones = GetZones(characterId);
+            if (zones == null) return Array.Empty<CardInstance>();
+
+            var result = new List<CardInstance>();
+            AppendNonNull(result, zones.Hand);
+            AppendNonNull(result, zones.Temporary);
+            return result;
+        }
+
+        public List<CardInstance> GetBackpackList(string characterId)
+        {
+            var zones = GetZones(characterId);
+            return zones != null ? zones.Backpack : null;
+        }
+
+        public List<CardInstance> GetTemporaryList(string characterId)
+        {
+            var zones = GetZones(characterId);
+            return zones != null ? zones.Temporary : null;
+        }
+
+        public CardInstance Create(CardData data, List<CardInstance> to, CardZone zone)
         {
             ClearFailure();
-            if (!CanAdd(data, zone, out var reason)) return Fail<CardInstance>(reason);
+            if (to == null) return Fail<CardInstance>("创建失败：目标列表为空。");
 
-            var zones = GetZones();
-            var list = GetList(zones, zone);
-            if (list == null) return Fail<CardInstance>("目标卡牌分区不可用。");
+            CharacterState character = FindCharacterForList(to);
+            if (character == null) return Fail<CardInstance>("创建失败：目标列表不属于任何角色。");
 
-            var instance = CardInstance.From(data, zone, ownerId);
-            list.Add(instance);
+            CharacterCards zones = EnsureZones(character);
+            if (GetList(zones, zone) != to)
+                return Fail<CardInstance>($"创建失败：目标列表与分区 {zone} 不一致。");
+
+            if (!CanAdd(data, zone, zones, out string reason))
+                return Fail<CardInstance>(reason);
+
+            CardInstance instance = CardInstance.From(data, zone, character.Id);
+            to.Add(instance);
+            NotifyListChanged(to);
             NotifyChanged(zone);
             return instance;
+        }
+
+        public bool Move(CardInstance card, List<CardInstance> from,
+                         List<CardInstance> to, CardZone toZone)
+        {
+            ClearFailure();
+            if (card == null) return Fail("移动失败：牌实例为空。");
+            if (to == null) return Fail("移动失败：目标列表为空。");
+            if (from != null && ReferenceEquals(from, to)) return true;
+
+            bool facilityTarget = toZone == CardZone.Storage ||
+                                  toZone == CardZone.Workbench ||
+                                  toZone == CardZone.Stove;
+            CharacterState character = null;
+            if (!facilityTarget)
+            {
+                character = FindCharacterForList(to);
+                if (character == null) return Fail("移动失败：目标列表不属于任何角色。");
+
+                CharacterCards targetZones = EnsureZones(character);
+                if (GetList(targetZones, toZone) != to)
+                    return Fail($"移动失败：目标列表与分区 {toZone} 不一致。");
+            }
+
+            CharacterState sourceCharacter = from != null ? FindCharacterForList(from) : null;
+            CardZone fromZone = card.Zone;
+            if (from != null && !from.Remove(card))
+                return Fail("移动失败：牌不在源列表中。");
+
+            if (to.Contains(card)) return Fail("移动失败：目标列表已有这张牌。");
+
+            card.Zone = toZone;
+            card.OwnerCharacterId = facilityTarget ? null : character.Id;
+            to.Add(card);
+
+            if (sourceCharacter != null && sourceCharacter.Equipped != null &&
+                sourceCharacter.Cards != null && from == sourceCharacter.Cards.Backpack)
+                sourceCharacter.Equipped.Remove(card);
+
+            if (!facilityTarget && character != null && character.Equipped != null)
+            {
+                CharacterCards zones = EnsureZones(character);
+                if (to == zones.Backpack)
+                {
+                    if (!character.Equipped.Contains(card)) character.Equipped.Add(card);
+                }
+                else if (from == zones.Backpack)
+                {
+                    character.Equipped.Remove(card);
+                }
+            }
+
+            if (from != null) NotifyListChanged(from);
+            NotifyListChanged(to);
+            NotifyChanged(fromZone, toZone);
+            return true;
+        }
+
+        public bool MoveToTable(CardInstance card, CardZone zone)
+        {
+            ClearFailure();
+            if (card == null) return Fail("移到牌桌失败：牌实例为空。");
+            if (zone != CardZone.Pickable && zone != CardZone.Table)
+                return Fail("移到牌桌失败：目标必须是 Pickable 或 Table。");
+
+            string characterId = ResolveCharacterId(card.OwnerCharacterId);
+            CardZones zones = GetZones(characterId);
+            CardZone fromZone = card.Zone;
+            if (zones != null)
+            {
+                List<CardInstance> source = GetList(zones, fromZone);
+                if (source != null) source.Remove(card);
+            }
+
+            card.Zone = zone;
+            NotifyChanged(fromZone, zone);
+            return true;
+        }
+
+        public bool Equip(CardInstance card, string characterId)
+        {
+            return MoveToBackpack(card, characterId);
+        }
+
+        public bool Discard(CardInstance card, List<CardInstance> from)
+        {
+            ClearFailure();
+            if (card == null) return Fail("丢弃失败：牌实例为空。");
+            if (from == null) return Fail("丢弃失败：源列表为空。");
+
+            CharacterState character = FindCharacterForList(from);
+            if (character != null && character.Cards != null &&
+                (from == character.Cards.Backpack || from == character.Cards.DiscardPile))
+                return Fail("丢弃失败：背包/弃牌堆中的牌不能直接丢弃。");
+
+            if (!from.Remove(card))
+                return Fail("丢弃失败：牌不在指定列表中。");
+
+            CardZone oldZone = card.Zone;
+            card.Zone = CardZone.DiscardPile;
+            card.OwnerCharacterId = null;
+            NotifyListChanged(from);
+            NotifyChanged(oldZone);
+            return true;
         }
 
         /// <summary>
         /// 按**图纸 id** 打出第一张可用的牌（Hand 在前、Temporary 在后）。
         /// ⚠️ 同一图纸有多张时打哪一张不由调用方决定 —— 想知道"玩家拖的是哪一张"请用
-        /// <see cref="TryPlayInstance(CardInstance)"/>。跨系统（事件回应、UI 拖拽）一律用实例重载。
+        /// <see cref="TryPlayInstance(string, CardInstance)"/>。跨系统（事件回应、UI 拖拽）一律用实例重载。
         /// </summary>
-        public bool TryPlay(string cardId)
+        public bool TryPlay(string characterId, string cardId)
         {
             ClearFailure();
             if (string.IsNullOrEmpty(cardId)) return Fail("出牌失败：cardId 为空。");
 
-            var zones = GetZones();
+            var zones = GetZones(characterId);
             if (zones == null) return Fail("出牌失败：GameState 尚未初始化。");
 
             bool found = false;
@@ -158,25 +273,25 @@ namespace Snowrail.Cards
                     var instance = list[i];
                     if (instance == null || instance.Id != cardId) continue;
                     found = true;
-                    if (TryPlayInstance(instance)) return true;
+                    if (TryPlayInstance(characterId, instance)) return true;
                     if (string.IsNullOrEmpty(firstFailure)) firstFailure = LastFailure;
                 }
             }
 
             return Fail(firstFailure ?? (found
-                ? "出牌失败：没有可用的同 id 手牌（可能已横置或状态无效）。"
+                ? "出牌失败：没有可用的同 id 手牌（可能状态无效）。"
                 : $"出牌失败：手牌中找不到 '{cardId}'。"));
         }
 
         /// <summary>
         /// 打出**指定的那一张**实物牌（跨系统入口，已进 <see cref="IHandCardSystem"/>）。
         /// UI 拖拽和事件回应都走这里：重复图纸 id 不会打错牌。
-        /// 配套的 <see cref="TryPlay(string)"/> 是按图纸 id 找第一张可用的，跨系统新代码不要用。
+        /// 配套的 <see cref="TryPlay(string, string)"/> 是按图纸 id 找第一张可用的，跨系统新代码不要用。
         /// </summary>
-        public bool TryPlayInstance(CardInstance instance)
+        public bool TryPlayInstance(string characterId, CardInstance instance)
         {
             ClearFailure();
-            var zones = GetZones();
+            var zones = GetZones(characterId);
             if (zones == null) return Fail("出牌失败：GameState 尚未初始化。");
             if (instance == null) return Fail("出牌失败：牌实例为空。");
             if (!IsHandLike(zones, instance)) return Fail("出牌失败：这张牌不在手牌或临时区。");
@@ -184,94 +299,60 @@ namespace Snowrail.Cards
         }
 
         /// <summary>
-        /// 这张实物现在是否在手牌或临时行动区里。
+        /// 这张实物现在是否还在玩家手上：`Hand` / `Temporary` / `Pickable`。
         /// 跨系统（事件回应、UI）在替玩家动牌前先问一句，避免拿已经打出去/收回去的牌做判断。
+        /// ★ 比 <see cref="IsHandLike"/> 多算一个 `Pickable`：回应牌拖进槽位时已经离开手牌，
+        ///   但玩家还没按确认，它依旧“在玩家手上”。
         /// </summary>
-        public bool IsInHand(CardInstance instance)
+        public bool IsInHand(string characterId, CardInstance instance)
         {
             if (instance == null) return false;
-            var zones = GetZones();
-            return IsHandLike(zones, instance);
+            var zones = GetZones(characterId);
+            if (zones == null) return false;
+
+            return IsHandLike(zones, instance) || instance.Zone == CardZone.Pickable;
         }
 
-        public void Discard(string cardId)
+        public bool MoveInHand(string characterId, CardInstance card, int insertIndex)
         {
             ClearFailure();
-            if (string.IsNullOrEmpty(cardId))
+
+            var zones = GetZones(characterId);
+            if (zones == null || zones.Hand == null) return Fail("排序失败：GameState 尚未初始化。");
+            if (card == null) return Fail("排序失败：牌实例为空。");
+
+            int from = zones.Hand.IndexOf(card);
+            if (from < 0) return Fail("排序失败：这张牌不在普通手牌里（临时牌不参与排序）。");
+
+            if (HandOrder.Move(zones.Hand, from, insertIndex))
             {
-                Fail("丢弃失败：cardId 为空。");
-                return;
+                NotifyListChanged(zones.Hand);
+                NotifyChanged(CardZone.Hand);
             }
-
-            var zones = GetZones();
-            if (zones == null)
-            {
-                Fail("丢弃失败：GameState 尚未初始化。");
-                return;
-            }
-
-            var instance = FindInZone(cardId, CardZone.Hand)
-                           ?? FindInZone(cardId, CardZone.Temporary)
-                           ?? FindInZone(cardId, CardZone.DrawPile);
-            if (instance == null)
-            {
-                Fail($"丢弃失败：找不到 '{cardId}'。");
-                return;
-            }
-            DiscardInstance(instance);
-        }
-
-        /// <summary>
-        /// 丢弃只允许从 Hand、Temporary、DrawPile 移入 DiscardPile。
-        /// Backpack/DiscardPile 的实例不能再移出，以免破坏装备标签或弃牌生命周期。
-        /// </summary>
-        public bool DiscardInstance(CardInstance instance)
-        {
-            ClearFailure();
-            var zones = GetZones();
-            if (zones == null) return Fail("丢弃失败：GameState 尚未初始化。");
-            if (instance == null) return Fail("丢弃失败：牌实例为空。");
-            if (!CanInteract(instance, out var interactionFailure)) return Fail(interactionFailure);
-
-            if (!TryGetDiscardSource(zones, instance, out var sourceZone))
-                return Fail("丢弃失败：只能丢弃手牌、临时牌或抽牌堆中的实例。");
-
-            var source = GetList(zones, sourceZone);
-            if (source == null || !source.Remove(instance))
-                return Fail("丢弃失败：牌实例不在其声明分区中。");
-
-            instance.Zone = CardZone.DiscardPile;
-            zones.DiscardPile.Add(instance);
-            NotifyChanged(sourceZone, CardZone.DiscardPile);
             return true;
         }
 
-        public bool MoveToBackpack(string cardId, string characterId)
-        {
-            ClearFailure();
-            if (string.IsNullOrEmpty(cardId)) return Fail("装备失败：cardId 为空。");
-            return MoveToBackpack(FindInHand(cardId), characterId);
-        }
-
-        /// <summary>UI 拖拽时使用实例重载。</summary>
-        public bool MoveToBackpack(CardInstance instance, string characterId)
+        /// <summary>装备实现：从角色手牌移入背包，并同步 Equipped。</summary>
+        private bool MoveToBackpack(CardInstance instance, string characterId)
         {
             ClearFailure();
             var state = GetState();
-            var zones = state != null ? EnsureZones(state) : null;
-            if (zones == null) return Fail("装备失败：GameState 尚未初始化。");
+            if (state == null) return Fail("装备失败：GameState 尚未初始化。");
             if (instance == null) return Fail("装备失败：牌实例为空。");
+
+            if (string.IsNullOrEmpty(characterId)) characterId = state.ControlledCharacterId;
+            var character = state.Characters != null ? state.Characters.Get(characterId) : null;
+            if (character == null) return Fail("装备失败：找不到目标角色。");
+
+            var zones = EnsureZones(character);
+            if (zones == null) return Fail("装备失败：角色卡牌分区不可用。");
             if (!CanInteract(instance, out var interactionFailure)) return Fail(interactionFailure);
             if (zones.Hand == null || !zones.Hand.Contains(instance))
                 return Fail("装备失败：只有普通手牌可以装备，临时牌不能直接装备。");
             if (instance.Data == null || instance.Data.Kind != CardKind.Equipment)
                 return Fail("装备失败：只有 Equipment 牌可以装备。");
 
-            if (string.IsNullOrEmpty(characterId)) characterId = state.ControlledCharacterId;
-            var character = state.Characters != null ? state.Characters.Get(characterId) : null;
-            if (character == null) return Fail("装备失败：找不到目标角色。");
-
-            // 容量按目标 owner 在公共 Backpack 中已有的牌数计算；0 表示没有容量。
+            // 容量按目标角色自己的 Backpack 计算；0 表示没有容量。
             int ownerCount = CountBackpackForOwner(zones.Backpack, character.Id);
             if (character.BackpackCapacity <= 0 || ownerCount >= character.BackpackCapacity)
                 return Fail($"装备失败：角色 {character.DisplayName} 的背包容量不足。");
@@ -283,16 +364,18 @@ namespace Snowrail.Cards
             if (character.Equipped == null) character.Equipped = new List<CardInstance>();
             if (!character.Equipped.Contains(instance)) character.Equipped.Add(instance);
 
+            NotifyListChanged(zones.Backpack);
             NotifyChanged(CardZone.Hand, CardZone.Backpack);
             GameEvents.RaiseCharacterChanged(character);
             return true;
         }
 
-        public void AddTemporary(IReadOnlyList<CardData> datas)
+        public void AddTemporary(string characterId, IReadOnlyList<CardData> datas)
         {
             ClearFailure();
             if (datas == null || datas.Count == 0) return;
-            var zones = GetZones();
+            string ownerId = ResolveCharacterId(characterId);
+            var zones = GetZones(ownerId);
             if (zones == null) { Fail("添加临时牌失败：GameState 尚未初始化。"); return; }
 
             bool changed = false;
@@ -300,16 +383,24 @@ namespace Snowrail.Cards
             {
                 var data = datas[i];
                 if (data == null || !data.IsValid || data.Kind != CardKind.Action) continue;
-                zones.Temporary.Add(CardInstance.From(data, CardZone.Temporary, null));
+                zones.Temporary.Add(CardInstance.From(data, CardZone.Temporary, ownerId));
                 changed = true;
             }
-            if (changed) NotifyChanged(CardZone.Temporary);
+            if (changed)
+            {
+                NotifyListChanged(zones.Temporary);
+                NotifyChanged(CardZone.Temporary);
+            }
         }
 
-        public void RecycleTemporary()
+        /// <summary>
+        /// 事件结束时收回全部临时行动牌。
+        /// 当前设计：直接删除，不进入 DiscardPile。
+        /// </summary>
+        public void RecycleTemporary(string characterId)
         {
             ClearFailure();
-            var zones = GetZones();
+            var zones = GetZones(characterId);
             if (zones == null || zones.Temporary == null || zones.Temporary.Count == 0) return;
 
             for (int i = 0; i < zones.Temporary.Count; i++)
@@ -317,17 +408,18 @@ namespace Snowrail.Cards
                 var instance = zones.Temporary[i];
                 if (instance == null) continue;
                 instance.Zone = CardZone.DiscardPile;
-                zones.DiscardPile.Add(instance);
+                instance.OwnerCharacterId = null;
             }
             zones.Temporary.Clear();
-            NotifyChanged(CardZone.Temporary, CardZone.DiscardPile);
+            NotifyListChanged(zones.Temporary);
+            NotifyChanged(CardZone.Temporary);
         }
 
         /// <summary>按手牌顺序返回第一张同 id 实例；Temporary 紧随普通 Hand。</summary>
-        public CardInstance FindInHand(string cardId)
+        public CardInstance FindInHand(string characterId, string cardId)
         {
             if (string.IsNullOrEmpty(cardId)) return null;
-            var zones = GetZones();
+            var zones = GetZones(characterId);
             if (zones == null) return null;
             foreach (var list in EnumerateHandLists(zones))
             {
@@ -341,22 +433,9 @@ namespace Snowrail.Cards
             return null;
         }
 
-        /// <summary>供回合/战斗系统重置一张牌的横置状态。</summary>
-        public bool ResetTapped(CardInstance instance)
-        {
-            ClearFailure();
-            var zones = GetZones();
-            if (zones == null || instance == null || !IsHandLike(zones, instance))
-                return Fail("重置失败：牌不在手牌或临时区。");
-            instance.IsTapped = false;
-            NotifyChanged(instance.Zone);
-            return true;
-        }
-
         private bool TryPlayAvailable(CardInstance instance)
         {
             if (!CanInteract(instance, out var interactionFailure)) return Fail(interactionFailure);
-            if (instance.IsTapped) return Fail("出牌失败：这张牌已经横置（已用）。");
             if (instance.Data == null || instance.Data.Kind == CardKind.Event)
                 return Fail("出牌失败：Event 牌由事件系统处理。");
 
@@ -364,8 +443,6 @@ namespace Snowrail.Cards
             if (_playResolver != null && !_playResolver.TryResolvePlay(instance, state, out var resolverFailure))
                 return Fail(string.IsNullOrEmpty(resolverFailure) ? "出牌失败：解析器拒绝了这张牌。" : resolverFailure);
 
-            instance.IsTapped = true;
-            NotifyChanged(instance.Zone);
             return true;
         }
 
@@ -385,7 +462,7 @@ namespace Snowrail.Cards
             return true;
         }
 
-        private bool CanAdd(CardData data, CardZone zone, out string reason)
+        private bool CanAdd(CardData data, CardZone zone, CardZones zones, out string reason)
         {
             reason = null;
             if (data == null || !data.IsValid) { reason = "Add 失败：CardData 为空或 Id 未填写。"; return false; }
@@ -399,18 +476,8 @@ namespace Snowrail.Cards
                 reason = "临时区只接受 Action 牌。";
                 return false;
             }
-            if (GetList(GetZones(), zone) == null) { reason = $"不支持的卡牌分区：{zone}。"; return false; }
+            if (GetList(zones, zone) == null) { reason = $"不支持的卡牌分区：{zone}。"; return false; }
             return true;
-        }
-
-        private CardInstance FindInZone(string cardId, CardZone zone)
-        {
-            if (string.IsNullOrEmpty(cardId)) return null;
-            var list = GetList(GetZones(), zone);
-            if (list == null) return null;
-            for (int i = 0; i < list.Count; i++)
-                if (list[i] != null && list[i].Id == cardId) return list[i];
-            return null;
         }
 
         /// <summary>实例级判断：这张实物是不是待在"手牌或临时行动区"这两个地方。按引用比对，不看图纸 id。</summary>
@@ -419,15 +486,6 @@ namespace Snowrail.Cards
             return zones != null && instance != null &&
                    ((zones.Hand != null && zones.Hand.Contains(instance)) ||
                     (zones.Temporary != null && zones.Temporary.Contains(instance)));
-        }
-
-        private static bool TryGetDiscardSource(CardZones zones, CardInstance instance, out CardZone sourceZone)
-        {
-            if (zones.Hand != null && zones.Hand.Contains(instance)) { sourceZone = CardZone.Hand; return true; }
-            if (zones.Temporary != null && zones.Temporary.Contains(instance)) { sourceZone = CardZone.Temporary; return true; }
-            if (zones.DrawPile != null && zones.DrawPile.Contains(instance)) { sourceZone = CardZone.DrawPile; return true; }
-            sourceZone = CardZone.DiscardPile;
-            return false;
         }
 
         private static int CountBackpackForOwner(List<CardInstance> backpack, string ownerId)
@@ -445,22 +503,66 @@ namespace Snowrail.Cards
             return GameManager.Instance != null ? GameManager.Instance.State : null;
         }
 
-        private CardZones GetZones()
+        private CardZones GetZones(string characterId)
         {
             var state = GetState();
-            return state != null ? EnsureZones(state) : null;
+            if (state == null) return null;
+
+            string resolved = ResolveCharacterId(characterId);
+            var character = state.Characters != null ? state.Characters.Get(resolved) : null;
+            if (character != null) return EnsureZones(character);
+
+            // 没有角色就没有可归属的卡牌分区；正常 GameState 一定有默认角色。
+            return null;
         }
 
-        private static CardZones EnsureZones(GameState state)
+        private string ResolveCharacterId(string requested)
         {
+            var state = GetState();
             if (state == null) return null;
-            if (state.Cards == null) state.Cards = new CardZones();
-            if (state.Cards.Hand == null) state.Cards.Hand = new List<CardInstance>();
-            if (state.Cards.DrawPile == null) state.Cards.DrawPile = new List<CardInstance>();
-            if (state.Cards.DiscardPile == null) state.Cards.DiscardPile = new List<CardInstance>();
-            if (state.Cards.Backpack == null) state.Cards.Backpack = new List<CardInstance>();
-            if (state.Cards.Temporary == null) state.Cards.Temporary = new List<CardInstance>();
-            return state.Cards;
+            if (state.Characters != null && !string.IsNullOrEmpty(requested) &&
+                state.Characters.Get(requested) != null)
+                return requested;
+            return state.ControlledCharacterId;
+        }
+
+        private CharacterState FindCharacterForList(List<CardInstance> list)
+        {
+            if (list == null) return null;
+            var state = GetState();
+            if (state == null || state.Characters == null || state.Characters.All == null) return null;
+
+            foreach (var pair in state.Characters.All)
+            {
+                CharacterState character = pair.Value;
+                if (character == null || character.Cards == null) continue;
+                CharacterCards cards = character.Cards;
+                if (ReferenceEquals(cards.Hand, list) ||
+                    ReferenceEquals(cards.DrawPile, list) ||
+                    ReferenceEquals(cards.DiscardPile, list) ||
+                    ReferenceEquals(cards.Backpack, list) ||
+                    ReferenceEquals(cards.Temporary, list))
+                    return character;
+            }
+            return null;
+        }
+
+        private void NotifyListChanged(List<CardInstance> list)
+        {
+            CardsChanged?.Invoke(list);
+        }
+
+        private static CharacterCards EnsureZones(CharacterState character)
+        {
+            if (character == null) return null;
+            if (character.Cards == null) character.Cards = new CharacterCards();
+            var zones = character.Cards;
+            if (zones.Hand == null) zones.Hand = new List<CardInstance>();
+            if (zones.DrawPile == null) zones.DrawPile = new List<CardInstance>();
+            if (zones.DiscardPile == null) zones.DiscardPile = new List<CardInstance>();
+            if (zones.Backpack == null) zones.Backpack = new List<CardInstance>();
+            if (zones.Temporary == null) zones.Temporary = new List<CardInstance>();
+            return zones;
         }
 
         private static List<CardInstance> GetList(CardZones zones, CardZone zone)
@@ -498,7 +600,6 @@ namespace Snowrail.Cards
                 for (int i = 0; i < zones.Length; i++)
                     if (seen.Add(zones[i])) GameEvents.RaiseCardsChanged(zones[i]);
             }
-            OnHandChanged?.Invoke();
         }
 
         private void ClearFailure() => LastFailure = string.Empty;

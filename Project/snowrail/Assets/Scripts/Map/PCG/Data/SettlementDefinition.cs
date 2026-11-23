@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Snowrail.Map.PCG
 {
     public enum SettlementScale { Unknown, Dwelling, Village, Town, City }
-    public enum SettlementLivelihood { Unknown, Forestry, Mining, Fishing, Transport, Geothermal, Mixed }
+    public enum SettlementLivelihood { Unknown, Forestry, Mining, Fishing, Transport, Geothermal, Mixed, Farming }
     public enum SettlementHeat { Unknown, HouseholdStoves, SharedBoiler, DistrictHeating, Geothermal }
     public enum SettlementPower { Unknown, None, LocalGenerator, PowerStation, Geothermal, Imported }
     public enum SettlementWater { Unknown, Delivered, MeltedSnow, Well, SurfaceWater }

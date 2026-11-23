@@ -100,8 +100,9 @@ namespace Snowrail.Core
     ///
     /// 没登记的 = 那个场景还没建（或名字还没确认）→ 切过去时只会打一条警告。
     /// TODO：MainMap 先**留着但不接线**（主场景就是 `intro-cabin`）；BattleTable / Settlement 还没建。
-    /// ★ 2026-10-15：Exploration 已登记 → `ExpeditionMap3D`（P1 起「可直接游玩的美术场景」是正式探险场景；
-    ///   `ExplorationP0` 保留为无美术的 Primitive 原型，直接开场景 Play 仍可用，但不作为切场景目标）。
+    /// ★ 2026-10-24：Exploration → `ExpeditionDiorama`（运行时 PCG：节点 + 地形 + 道具，
+    ///   见 Scripts/Exploration/ExpeditionPCGGenerator.cs 与 Docs/探险地形生成规则.md）。
+    ///   旧版 `ExpeditionMap3D`（整图 FBX）与 `ExplorationP0`（无美术原型）已于 2026-11-17 移除，只保留运行时 PCG 的 `ExpeditionDiorama`。
     /// </summary>
     public static class GameSceneCatalog
     {
@@ -110,7 +111,7 @@ namespace Snowrail.Core
             { GameSceneId.IntroCabin, "intro-cabin" },
             { GameSceneId.InteriorCutaway, "Interior" },
             { GameSceneId.MainMap, "SandboxMap" },
-            { GameSceneId.Exploration, "ExpeditionMap3D" }
+            { GameSceneId.Exploration, "ExpeditionDiorama" }
         };
 
         /// <summary>取 Unity 场景文件名。返回 false = 还没登记。</summary>
@@ -140,23 +141,61 @@ namespace Snowrail.Core
     public enum CardZone
     {
         Hand = 0,        // 手牌
-        DrawPile = 1,    // 抽牌堆
-        DiscardPile = 2, // 弃牌堆
+
+        // 保留枚举值，兼容旧数据和旧调用；按当前设计不再使用抽牌堆。
+        // 新代码不要往 DrawPile 放牌，也不要依赖抽牌/洗牌流程。
+        DrawPile = 1,
+
+        // 保留枚举值，兼容旧数据和旧调用；当前设计弃牌 = 直接删除 CardInstance。
+        // 新代码不要把弃牌放进 DiscardPile；旧实现暂时仍会放入，待后续统一删除。
+        DiscardPile = 2,
+
         Backpack = 3,    // 背包（装备后从手牌移入）
-        Temporary = 4    // 临时区（事件插入的行动牌，事件结束由系统收回）
+
+        // 事件临时行动牌；保留。
+        // 事件结束/换模块时按当前设计应删除，不再转入 DiscardPile。
+        Temporary = 4,
+
+        /// <summary>
+        /// 摆在牌桌上、**还能被拿走 / 取回**的牌（结算候选、刚拖进槽位还没确认的回应牌）。
+        /// ★ 不在 GameState 的分区里：由事件系统的牌桌桶持有（见 EventSystem.TableCards）。
+        /// </summary>
+        Pickable = 5,
+
+        /// <summary>
+        /// 摆在牌桌上、**已经定死、只作记录**的牌（节点牌、确认出牌之后的回应牌）。
+        /// ★ 同样不在 GameState 的分区里。
+        /// </summary>
+        Table = 6,
+
+        /// <summary>设施仓库。</summary>
+        Storage = 7,
+
+        /// <summary>工作台九宫格。</summary>
+        Workbench = 8,
+
+        /// <summary>火炉待燃槽位。</summary>
+        Stove = 9
     }
 
     /// <summary>卡牌大类。策划书 7.1 的六类 + 战斗牌。</summary>
+    /// <summary>
+    /// 卡牌大类。
+    /// ★ id 命名约定（CardData.Id 一律带前缀，一眼就能看出牌是什么类型）：
+    ///     <c>EVT-xxx</c> 事件牌　　<c>ITM-xxx</c> 物品牌　　<c>ACT-xxx</c> 行动牌
+    ///     <c>CMB-xxx</c> 战斗牌　　<c>EQP-xxx</c> 装备牌　　<c>CHR-xxx</c> 人物牌
+    ///     <c>LOC-xxx</c> 地点牌　　<c>EFT-xxx</c> 效果牌
+    /// </summary>
     public enum CardKind
     {
-        Event = 0,      // 事件牌（★ 不算手牌，用于弹窗与下车判定）
-        Item = 1,       // 物品牌（外出行动时作为手牌）
-        Action = 2,     // 行动牌（遇事件时系统插入手牌，事件结束丢弃）
-        Combat = 3,     // 战斗牌（进战斗牌桌时按装备发入）
-        Equipment = 4,  // 装备牌（装备时移入背包，角色卡上加标签条）
-        Character = 5,  // 人物牌（角色/NPC，外出时作为"棋子"）
-        Location = 6,   // 地点牌（翻开表示"这是什么地方"）
-        Effect = 7      // 效果牌（buff/debuff）
+        Event = 0,      // 事件牌 —— id 前缀 EVT-（★ 不算手牌，用于弹窗与下车判定）
+        Item = 1,       // 物品牌 —— id 前缀 ITM-（外出行动时作为手牌）
+        Action = 2,     // 行动牌 —— id 前缀 ACT-（遇事件时系统插入手牌，事件结束丢弃）
+        Combat = 3,     // 战斗牌 —— id 前缀 CMB-（进战斗牌桌时按装备发入）
+        Equipment = 4,  // 装备牌 —— id 前缀 EQP-（装备时移入背包，角色卡上加标签条）
+        Character = 5,  // 人物牌 —— id 前缀 CHR-（角色/NPC，外出时作为"棋子"）
+        Location = 6,   // 地点牌 —— id 前缀 LOC-（翻开表示"这是什么地方"）
+        Effect = 7      // 效果牌 —— id 前缀 EFT-（buff/debuff）
     }
 
     /// <summary>

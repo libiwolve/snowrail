@@ -1,0 +1,1622 @@
+{
+    "area": {
+        "schemaVersion": 2,
+        "radiationRevision": "atlas-v6-3E77FE7A3C62/fallout-v1",
+        "radiationScope": "static-local-fallout-and-water",
+        "areaId": "atlas-v6-3E77FE7A3C62:118208:hex-radius-3",
+        "terrainRevision": "atlas-v6-3E77FE7A3C62",
+        "surfaceRevision": "atlas-v6-3E77FE7A3C62/surface-v1",
+        "placeRevision": "atlas-v6-3E77FE7A3C62/sites-v4",
+        "routeRevision": "atlas-v6-3E77FE7A3C62/rails-v2",
+        "stopRevision": "unavailable",
+        "geographySeed": 1372256485,
+        "centerCell": 118208,
+        "radiusCells": 3,
+        "missingCellCount": 0,
+        "cellWidth": 1.7320507764816285,
+        "requestedWorld": {
+            "x": 222.30250549316407,
+            "y": 13.815951347351075,
+            "z": 307.0
+        },
+        "groundWorld": {
+            "x": 222.30250549316407,
+            "y": 13.555951118469239,
+            "z": 307.0
+        },
+        "mapOriginWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapRightWorld": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "mapForwardWorld": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+        },
+        "rejection": "Occupied",
+        "cells": [
+            {
+                "cellId": 116479,
+                "q": 26,
+                "r": 202,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.97044372558595,
+                    "y": 12.945283889770508,
+                    "z": 303.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    116480,
+                    115903,
+                    115902,
+                    116478,
+                    117054,
+                    117055
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 116480,
+                "q": 27,
+                "r": 202,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 221.70249938964845,
+                    "y": 12.977250099182129,
+                    "z": 303.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.49634936451911929,
+                "neighbours": [
+                    116481,
+                    115904,
+                    115903,
+                    116479,
+                    117055,
+                    117056
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 116481,
+                "q": 28,
+                "r": 202,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 223.43455505371095,
+                    "y": 13.00960922241211,
+                    "z": 303.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Rail",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.49634936451911929,
+                "neighbours": [
+                    116482,
+                    115905,
+                    115904,
+                    116480,
+                    117056,
+                    117057
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 116482,
+                "q": 29,
+                "r": 202,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 225.16659545898438,
+                    "y": 13.04196834564209,
+                    "z": 303.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    116483,
+                    115906,
+                    115905,
+                    116481,
+                    117057,
+                    117058
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117054,
+                "q": 25,
+                "r": 203,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.1044158935547,
+                    "y": 13.555951118469239,
+                    "z": 304.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    117055,
+                    116479,
+                    116478,
+                    117053,
+                    117630,
+                    117631
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117055,
+                "q": 26,
+                "r": 203,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 220.8364715576172,
+                    "y": 13.555951118469239,
+                    "z": 304.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    117056,
+                    116480,
+                    116479,
+                    117054,
+                    117631,
+                    117632
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117056,
+                "q": 27,
+                "r": 203,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 222.5685272216797,
+                    "y": 13.555951118469239,
+                    "z": 304.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    117057,
+                    116481,
+                    116480,
+                    117055,
+                    117632,
+                    117633
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117057,
+                "q": 28,
+                "r": 203,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 224.3005828857422,
+                    "y": 13.555951118469239,
+                    "z": 304.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Rail",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    117058,
+                    116482,
+                    116481,
+                    117056,
+                    117633,
+                    117634
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117058,
+                "q": 29,
+                "r": 203,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 226.03262329101563,
+                    "y": 13.210576057434082,
+                    "z": 304.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    117059,
+                    116483,
+                    116482,
+                    117057,
+                    117634,
+                    117635
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117630,
+                "q": 24,
+                "r": 204,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 218.2384033203125,
+                    "y": 13.555951118469239,
+                    "z": 306.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    117631,
+                    117054,
+                    117053,
+                    117629,
+                    118205,
+                    118206
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117631,
+                "q": 25,
+                "r": 204,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.97044372558595,
+                    "y": 13.555951118469239,
+                    "z": 306.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    117632,
+                    117055,
+                    117054,
+                    117630,
+                    118206,
+                    118207
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117632,
+                "q": 26,
+                "r": 204,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 221.70249938964845,
+                    "y": 13.555951118469239,
+                    "z": 306.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    117633,
+                    117056,
+                    117055,
+                    117631,
+                    118207,
+                    118208
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117633,
+                "q": 27,
+                "r": 204,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 223.43455505371095,
+                    "y": 13.555951118469239,
+                    "z": 306.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Rail",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    117634,
+                    117057,
+                    117056,
+                    117632,
+                    118208,
+                    118209
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117634,
+                "q": 28,
+                "r": 204,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 225.16659545898438,
+                    "y": 13.555951118469239,
+                    "z": 306.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Rail",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    117635,
+                    117058,
+                    117057,
+                    117633,
+                    118209,
+                    118210
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 117635,
+                "q": 29,
+                "r": 204,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 226.89865112304688,
+                    "y": 13.555951118469239,
+                    "z": 306.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    117636,
+                    117059,
+                    117058,
+                    117634,
+                    118210,
+                    118211
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118205,
+                "q": 23,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 217.37237548828126,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    118206,
+                    117630,
+                    117629,
+                    118204,
+                    118781,
+                    118782
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118206,
+                "q": 24,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.1044158935547,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    118207,
+                    117631,
+                    117630,
+                    118205,
+                    118782,
+                    118783
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118207,
+                "q": 25,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 220.8364715576172,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    118208,
+                    117632,
+                    117631,
+                    118206,
+                    118783,
+                    118784
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118208,
+                "q": 26,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 222.5685272216797,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Rail",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    118209,
+                    117633,
+                    117632,
+                    118207,
+                    118784,
+                    118785
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118209,
+                "q": 27,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 224.3005828857422,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    118210,
+                    117634,
+                    117633,
+                    118208,
+                    118785,
+                    118786
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118210,
+                "q": 28,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 226.03262329101563,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    118211,
+                    117635,
+                    117634,
+                    118209,
+                    118786,
+                    118787
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118211,
+                "q": 29,
+                "r": 205,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 227.76467895507813,
+                    "y": 13.555951118469239,
+                    "z": 307.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    118212,
+                    117636,
+                    117635,
+                    118210,
+                    118787,
+                    118788
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118782,
+                "q": 23,
+                "r": 206,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 218.2384033203125,
+                    "y": 13.555951118469239,
+                    "z": 309.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "雪松林",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.47425153851509097,
+                "neighbours": [
+                    118783,
+                    118206,
+                    118205,
+                    118781,
+                    119357,
+                    119358
+                ],
+                "resources": [
+                    {
+                        "id": "game",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    },
+                    {
+                        "id": "wood",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118783,
+                "q": 24,
+                "r": 206,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.97044372558595,
+                    "y": 13.555951118469239,
+                    "z": 309.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    118784,
+                    118207,
+                    118206,
+                    118782,
+                    119358,
+                    119359
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118784,
+                "q": 25,
+                "r": 206,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 221.70249938964845,
+                    "y": 13.555951118469239,
+                    "z": 309.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    118785,
+                    118208,
+                    118207,
+                    118783,
+                    119359,
+                    119360
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118785,
+                "q": 26,
+                "r": 206,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 223.43455505371095,
+                    "y": 13.555951118469239,
+                    "z": 309.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    118786,
+                    118209,
+                    118208,
+                    118784,
+                    119360,
+                    119361
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118786,
+                "q": 27,
+                "r": 206,
+                "baseTerrainCode": 3,
+                "climateIceClass": 1,
+                "mapLocalCenter": {
+                    "x": 225.16659545898438,
+                    "y": 13.555951118469239,
+                    "z": 309.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.5509487986564636,
+                "neighbours": [
+                    118787,
+                    118210,
+                    118209,
+                    118785,
+                    119361,
+                    119362
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 118787,
+                "q": 28,
+                "r": 206,
+                "baseTerrainCode": 0,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 226.89865112304688,
+                    "y": 13.555951118469239,
+                    "z": 309.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4663372337818146,
+                "neighbours": [
+                    118788,
+                    118211,
+                    118210,
+                    118786,
+                    119362,
+                    119363
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 119358,
+                "q": 23,
+                "r": 207,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.1044158935547,
+                    "y": 13.555951118469239,
+                    "z": 310.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119359,
+                    118783,
+                    118782,
+                    119357,
+                    119934,
+                    119935
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119359,
+                "q": 24,
+                "r": 207,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 220.8364715576172,
+                    "y": 13.555951118469239,
+                    "z": 310.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119360,
+                    118784,
+                    118783,
+                    119358,
+                    119935,
+                    119936
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119360,
+                "q": 25,
+                "r": 207,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 222.5685272216797,
+                    "y": 13.555951118469239,
+                    "z": 310.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119361,
+                    118785,
+                    118784,
+                    119359,
+                    119936,
+                    119937
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119361,
+                "q": 26,
+                "r": 207,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 224.3005828857422,
+                    "y": 13.555951118469239,
+                    "z": 310.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119362,
+                    118786,
+                    118785,
+                    119360,
+                    119937,
+                    119938
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119362,
+                "q": 27,
+                "r": 207,
+                "baseTerrainCode": 0,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 226.03262329101563,
+                    "y": 13.555951118469239,
+                    "z": 310.5
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Mountain",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.4663372337818146,
+                "neighbours": [
+                    119363,
+                    118787,
+                    118786,
+                    119361,
+                    119938,
+                    119939
+                ],
+                "resources": []
+            },
+            {
+                "cellId": 119935,
+                "q": 23,
+                "r": 208,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 219.97044372558595,
+                    "y": 13.555951118469239,
+                    "z": 312.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119936,
+                    119359,
+                    119358,
+                    119934,
+                    120510,
+                    120511
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119936,
+                "q": 24,
+                "r": 208,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 221.70249938964845,
+                    "y": 13.555951118469239,
+                    "z": 312.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119937,
+                    119360,
+                    119359,
+                    119935,
+                    120511,
+                    120512
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119937,
+                "q": 25,
+                "r": 208,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 223.43455505371095,
+                    "y": 13.555951118469239,
+                    "z": 312.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119938,
+                    119361,
+                    119360,
+                    119936,
+                    120512,
+                    120513
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            },
+            {
+                "cellId": 119938,
+                "q": 26,
+                "r": 208,
+                "baseTerrainCode": 3,
+                "climateIceClass": 2,
+                "mapLocalCenter": {
+                    "x": 225.16659545898438,
+                    "y": 13.555951118469239,
+                    "z": 312.0
+                },
+                "surfaceKnown": true,
+                "hasWater": false,
+                "isLake": false,
+                "isRiver": false,
+                "explored": false,
+                "terrain": "Forest",
+                "region": "Wilderness",
+                "biomeName": "地热温泉",
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "radiationBand": "OutsideLocalZone",
+                "radiationSourceId": "",
+                "baseForestWeight": 0.522885262966156,
+                "neighbours": [
+                    119939,
+                    119362,
+                    119361,
+                    119937,
+                    120513,
+                    120514
+                ],
+                "resources": [
+                    {
+                        "id": "coal",
+                        "initialAbundanceKnown": false,
+                        "initialAbundance": 0
+                    }
+                ]
+            }
+        ],
+        "places": [
+            {
+                "placeId": "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800",
+                "kind": "human-trace",
+                "scale": "Micro",
+                "designStatus": "AuthoredScenario",
+                "proposedLivelihood": "",
+                "centerCell": 119936,
+                "mapLocalCenter": {
+                    "x": 221.70249938964845,
+                    "y": 13.555951118469239,
+                    "z": 312.0
+                },
+                "routeConnected": true,
+                "footprintCellsInArea": [
+                    116480,
+                    117054,
+                    117055,
+                    117056,
+                    117057,
+                    117058,
+                    117630,
+                    117631,
+                    117632,
+                    117633,
+                    117634,
+                    117635,
+                    118205,
+                    118206,
+                    118207,
+                    118208,
+                    118209,
+                    118210,
+                    118211,
+                    118782,
+                    118783,
+                    118784,
+                    118785,
+                    118786,
+                    118787,
+                    119358,
+                    119359,
+                    119360,
+                    119361,
+                    119362,
+                    119935,
+                    119936,
+                    119937,
+                    119938
+                ],
+                "associatedCellsInArea": [
+                    116480,
+                    117054,
+                    117055,
+                    117056,
+                    117057,
+                    117058,
+                    117630,
+                    117631,
+                    117632,
+                    117633,
+                    117634,
+                    117635,
+                    118205,
+                    118206,
+                    118207,
+                    118208,
+                    118209,
+                    118210,
+                    118211,
+                    118782,
+                    118783,
+                    118784,
+                    118785,
+                    118786,
+                    118787,
+                    119358,
+                    119359,
+                    119360,
+                    119361,
+                    119362,
+                    119935,
+                    119936,
+                    119937,
+                    119938
+                ]
+            }
+        ],
+        "unsupported": [
+            "waterContamination",
+            "resourceDepletion",
+            "settlementSupplyAvailability",
+            "footpathReachability",
+            "railOperations",
+            "iceLoadBearing",
+            "resourceYield",
+            "dynamicRadiationTransport",
+            "radiationDose",
+            "waterAndSupplyRequireAtlasFalloutContext"
+        ]
+    },
+    "inhabitedHouseholds": [],
+    "humanTraces": [
+        "atlas-v6-3E77FE7A3C62/coal-yard-site-n6800"
+    ],
+    "railDamage": [],
+    "unusableResourcesAtCenter": [],
+    "unsafeWaterAtCenter": false
+}

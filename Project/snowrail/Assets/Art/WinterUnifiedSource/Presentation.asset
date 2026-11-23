@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 658024e66b95425a8cfe50c2365d4876, type: 3}
+  m_Name: Presentation
+  m_EditorClassIdentifier: 
+  world: {fileID: 11400000, guid: 5564c912f75ffc944b8469c7921b272c, type: 2}
+  publishJourneyLocation: 0
+  normalJourney: {fileID: 0}
+  settlementStops: []
+  terrainMaterial: {fileID: 2100000, guid: 9b68f296816b50f4cb8bf0ffb9ef533d, type: 2}
+  terrainDetail: {fileID: 11400000, guid: 3157d8b537878b8428febc1cb12b699a, type: 2}
+  terrainBudget: {fileID: 11400000, guid: fa835a525216b794e8f0e6e60edc6300, type: 2}
+  vegetation: {fileID: 11400000, guid: f55aae3a94ca6bd4e878aa4ab25e6a96, type: 2}
+  settlements:
+  - {fileID: 11400000, guid: 0dd13c46c77018d48a1977098b0edda2, type: 2}
+  - {fileID: 11400000, guid: d4e8e0d36f07a1e4db3da44ec99759bc, type: 2}
+  townSiting: {fileID: 11400000, guid: a0468fa5e7714f04591c92d5025a2c6d, type: 2}
+  stationPlatform: {fileID: 11400000, guid: 6c3ff4b0a67476644a5ecfd5bb764ec3, type: 2}
+  railSurface: {fileID: 11400000, guid: 56ce038ceb677754e9d6487718390634, type: 2}
+  railEngineering: {fileID: 11400000, guid: 70a657bc36544810a7a13b471b731e35, type: 2}
+  tracksideLine: {fileID: 11400000, guid: fec08257a77d3c6449ec4edc252bb658, type: 2}
+  thermalShore: {fileID: 11400000, guid: 8b32b1d719fb50a4186c203c679fbb5f, type: 2}
+  frozenLakes: {fileID: 0}
+  landmarks: {fileID: 11400000, guid: e8b0256a9d495d94a9964b5cbcfbb518, type: 2}
+  humanTraces: {fileID: 0}
+  fishingRemains: {fileID: 0}
+  localRadiation: {fileID: 0}
+  sharedSurface: {fileID: 11400000, guid: 8795ddab682861c409e70b55220248c0, type: 2}
+  landscape: {fileID: 11400000, guid: 23598bfa87959c348828a1b49be9a4c4, type: 2}
+  places: {fileID: 11400000, guid: 4b528ec470ef30845860292cdf2ba181, type: 2}
+  exploration: {fileID: 0}
+  branches: []
+  abandonedRails: []
+  settlementEdges: []
+  habitation: []
+  turnoutScenery: {fileID: 0}
+  sandtableBase: {fileID: 0}
+  slopePalette: {fileID: 11400000, guid: 33d9a020099af4e42880fbcdc7745fac, type: 2}
+  groundForestOverviewMaterial: {fileID: 2100000, guid: ded8394915eb7ac42a90e9d34d1609a8,
+    type: 2}
+  chunkCells: 32
+  overviewStride: 4
+  useBiomeGroundColors: 0
+  snow: {r: 0.82, g: 0.87, b: 0.89, a: 1}
+  rock: {r: 0.35, g: 0.43, b: 0.46, a: 1}
+  forest: {r: 0.51, g: 0.63, b: 0.61, a: 1}
+  water: {r: 0.23, g: 0.43, b: 0.51, a: 1}
+  ice: {r: 0.62, g: 0.77, b: 0.81, a: 1}

@@ -22,6 +22,9 @@ namespace Snowrail.Map.PCG
         [Tooltip("每棵树的高度随机幅度（0.30 ⇒ 0.8~1.4 倍）")]
         public float treeJitter = 0.38f;
 
+        [Range(0f, 1f), Tooltip("树冠层次：0 保留沙盘原轮廓，1 露出更清晰的分层枝冠，供近距离微缩模型使用。")]
+        public float crownSeparation;
+
         [Tooltip("树材质。留空 = 用森林地形材质（会先凑合着能看，正式请跑「重建材质资产」）")]
         public Material treeMaterial;
 

@@ -1,0 +1,47 @@
+{
+ "schema": "snowrail.saddle-candidate/v1",
+ "variant": "bing-asymmetric-spurs",
+ "terrainRevision": "p1-terrain-e0d104fed6fff10d",
+ "railPHash": "3F0F35323BD169D536FC636F0980A6FF1E2AB09CAF023095E42D54444B39EF43",
+ "lobes": [
+  {
+   "arc": [
+    745,
+    815
+   ],
+   "side": "travel-left normal (bearing 317/18)",
+   "targetAboveRail": 9.0
+  },
+  {
+   "arc": [
+    790,
+    860
+   ],
+   "side": "travel-right normal",
+   "targetAboveRail": 7.0
+  }
+ ],
+ "band": {
+  "start": 24.0,
+  "full": 55.0,
+  "fullEnd": 105.0,
+  "end": 145.0
+ },
+ "rampM": 25.0,
+ "affectedCells": 4408,
+ "maxAddM": 10.4695,
+ "meanAddM": 3.72,
+ "waterCells": 0,
+ "volumeM3": 42602.2,
+ "bbox": {
+  "col": [
+   337,
+   456
+  ],
+  "row": [
+   106,
+   294
+  ]
+ },
+ "note": "additive only; peaks offset by 45 m along s so the cross-section is asymmetric; nothing applied"
+}

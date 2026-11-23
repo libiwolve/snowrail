@@ -1,0 +1,72 @@
+{
+    "format": "snowrail.trace-context",
+    "schemaVersion": 1,
+    "worldId": "atlas-v6-C038D8422AFB",
+    "areaId": "atlas-v6-C038D8422AFB:9025:hex-radius-5",
+    "status": "AuthoredScenarioFromTerrainConditions",
+    "unsupported": [
+        "loot",
+        "enemies",
+        "survivors",
+        "quests",
+        "historicalSimulation",
+        "radiation"
+    ],
+    "traces": [
+        {
+            "id": "trace-freight-terminus-leg-1",
+            "ruleId": "freight-terminus",
+            "name": "停用的支线装卸台",
+            "scenario": "这里曾把沿途物资转上铁路。装卸台已停用，棚顶缺了一半，吊链垂在空台面上；轨道在附近止步。",
+            "relatedSiteId": "site-n1104",
+            "relatedLegId": "leg-1",
+            "explorationHooks": [
+                "faded-freight-label",
+                "loading-ledger-fragment",
+                "abandoned-weighing-scale"
+            ],
+            "regionIndex": 2,
+            "natureCell": 672,
+            "variant": 1,
+            "contentSeed": 47880939,
+            "uphillSourceCell": 672,
+            "position": {
+                "x": 667.70556640625,
+                "y": 13.019674301147461,
+                "z": 22.5
+            },
+            "radius": 3.4000000953674318,
+            "yaw": 24.627134323120118,
+            "railDistance": 7.608975887298584,
+            "settlementDistance": 19.519222259521486,
+            "uphillRelief": 0.0,
+            "altitude": 12.23544979095459,
+            "slope": 0.2566149830818176,
+            "waterDistance": 1,
+            "resourceSourceCell": -1,
+            "waterSourceCell": -1,
+            "footprintCells": [
+                7872,
+                7873,
+                7874,
+                8448,
+                8449,
+                8450,
+                8451,
+                9023,
+                9024,
+                9025,
+                9026,
+                9027,
+                9600,
+                9601,
+                9602,
+                9603,
+                10176,
+                10177,
+                10178
+            ],
+            "tributarySourceCells": []
+        }
+    ]
+}

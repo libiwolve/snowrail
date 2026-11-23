@@ -1,0 +1,228 @@
+{
+    "format": "snowrail.atlas-exploration-bundle",
+    "schemaVersion": 2,
+    "worldId": "atlas-v6-75A5DDA2D001",
+    "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+    "context": {
+        "format": "snowrail.exploration-context",
+        "schemaVersion": 1,
+        "area": {
+            "schemaVersion": 2,
+            "radiationRevision": "atlas-v6-75A5DDA2D001/fallout-v1",
+            "radiationScope": "static-local-fallout-and-water",
+            "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+            "terrainRevision": "atlas-v6-75A5DDA2D001",
+            "surfaceRevision": "atlas-v6-75A5DDA2D001/surface-v1",
+            "placeRevision": "atlas-v6-75A5DDA2D001/sites-v3",
+            "routeRevision": "atlas-v6-75A5DDA2D001/rails-v1",
+            "stopRevision": "unavailable",
+            "geographySeed": 966558072,
+            "centerCell": 30206,
+            "radiusCells": 0,
+            "missingCellCount": 0,
+            "cellWidth": 1.7320507764816285,
+            "requestedWorld": {
+                "x": 439.9408874511719,
+                "y": 8.54763126373291,
+                "z": 78.0
+            },
+            "groundWorld": {
+                "x": 439.9408874511719,
+                "y": 8.54763126373291,
+                "z": 78.0
+            },
+            "mapOriginWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapRightWorld": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "mapForwardWorld": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.0
+            },
+            "rejection": "Occupied",
+            "cells": [
+                {
+                    "cellId": 30206,
+                    "q": 228,
+                    "r": 52,
+                    "baseTerrainCode": 3,
+                    "climateIceClass": 3,
+                    "mapLocalCenter": {
+                        "x": 439.94091796875,
+                        "y": 8.54763126373291,
+                        "z": 78.0
+                    },
+                    "surfaceKnown": true,
+                    "hasWater": false,
+                    "isLake": false,
+                    "isRiver": false,
+                    "explored": false,
+                    "terrain": "Forest",
+                    "region": "Settlement",
+                    "biomeName": "雪松林",
+                    "placeId": "atlas-v6-75A5DDA2D001/site-n1935",
+                    "radiationBand": "OutsideLocalZone",
+                    "radiationSourceId": "",
+                    "baseForestWeight": 0.5895262956619263,
+                    "neighbours": [
+                        30207,
+                        29630,
+                        29629,
+                        30205,
+                        30781,
+                        30782
+                    ],
+                    "resources": [
+                        {
+                            "id": "fish",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        },
+                        {
+                            "id": "wood",
+                            "initialAbundanceKnown": false,
+                            "initialAbundance": 0
+                        }
+                    ]
+                }
+            ],
+            "places": [
+                {
+                    "placeId": "atlas-v6-75A5DDA2D001/site-n1935",
+                    "kind": "settlement",
+                    "scale": "Town",
+                    "designStatus": "RegionalPrototype",
+                    "proposedLivelihood": "fishing",
+                    "centerCell": 30206,
+                    "mapLocalCenter": {
+                        "x": 439.9408874511719,
+                        "y": 8.54763126373291,
+                        "z": 78.0
+                    },
+                    "routeConnected": true,
+                    "footprintCellsInArea": [
+                        30206
+                    ],
+                    "associatedCellsInArea": [
+                        30206
+                    ]
+                }
+            ],
+            "unsupported": [
+                "waterContamination",
+                "resourceDepletion",
+                "settlementSupplyAvailability",
+                "footpathReachability",
+                "railOperations",
+                "iceLoadBearing",
+                "resourceYield",
+                "dynamicRadiationTransport",
+                "radiationDose",
+                "waterAndSupplyRequireAtlasFalloutContext"
+            ]
+        },
+        "paperOrigin": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "mapLocalForward": {
+            "x": 0.0,
+            "y": 1.0
+        },
+        "paperUnitsPerMapUnit": 1.0,
+        "contentRevision": "bundle-example-v2",
+        "visitSeed": 0
+    },
+    "forest": {
+        "format": "snowrail.forest-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-75A5DDA2D001",
+        "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+        "cells": [
+            {
+                "cellId": 30206,
+                "naturalForestWeight": 0.5895262956619263,
+                "patchMultiplier": 0.18000000715255738,
+                "sandboxTree": false
+            }
+        ]
+    },
+    "fallout": {
+        "format": "snowrail.fallout-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-75A5DDA2D001",
+        "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+        "status": "StaticLocalFalloutAndWater",
+        "cells": [
+            {
+                "cellId": 30206,
+                "band": "OutsideLocalZone",
+                "sourceId": "",
+                "waterUnsafe": false,
+                "unusableResourceIds": []
+            }
+        ],
+        "supplyClosures": [],
+        "unsupported": [
+            "dynamicWeatherTransport",
+            "dose",
+            "decay",
+            "purification",
+            "alternativeSupply",
+            "resourceYield",
+            "npcOccupancy"
+        ]
+    },
+    "traces": {
+        "format": "snowrail.trace-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-75A5DDA2D001",
+        "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+        "status": "AuthoredScenarioFromTerrainConditions",
+        "unsupported": [
+            "loot",
+            "enemies",
+            "survivors",
+            "quests",
+            "historicalSimulation",
+            "radiation"
+        ],
+        "traces": []
+    },
+    "routeDamage": {
+        "format": "snowrail.route-damage-context",
+        "schemaVersion": 1,
+        "worldId": "atlas-v6-75A5DDA2D001",
+        "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+        "status": "AuthoredDamageAtExistingRailClosure",
+        "unsupported": [
+            "repairGameplay",
+            "radiationSimulation",
+            "loot",
+            "damagePhysics"
+        ],
+        "damage": []
+    },
+    "sanctuary": {
+        "format": "snowrail.sanctuary-context",
+        "worldId": "atlas-v6-75A5DDA2D001",
+        "areaId": "atlas-v6-75A5DDA2D001:30206:hex-radius-0",
+        "schemaVersion": 1,
+        "sanctuaries": [],
+        "unsupported": [
+            "cropYield",
+            "trade",
+            "survivors",
+            "heatSimulation",
+            "seasonalSunlight",
+            "footpathNavigation"
+        ]
+    }
+}

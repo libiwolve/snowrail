@@ -1,0 +1,431 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4688843fd6699d04cb5869b11f21d839, type: 3}
+  m_Name: Generate_Layout_Street_Recipe
+  m_EditorClassIdentifier: 
+  centerCell: 528
+  displayName: "\u957F\u8857\u5F0F\u8865\u7ED9\u9547"
+  designNotes: "Generated from Town_ForestSupply / Layout_Street seed=105. \u57CE\u9547\u8BBE\u8BA1\u63D0\u6848\uFF1A\u6797\u4E1A\u4E0E\u7EF4\u4FEE\u4E3A\u751F\uFF0C\u4E3B\u7CAE\u4F9D\u8D56\u94C1\u8DEF\uFF0C\u72E9\u730E\u8865\u5145\uFF1B\u516C\u5171\u9505\u7089\u3001\u5C0F\u53D1\u7535\u673A\uFF0C\u6C34\u7531\u8FD0\u8F93\u8865\u7ED9\u3002\u6570\u91CF\u4EC5\u4E3A\u6C99\u76D8\u8868\u73B0\uFF0C\u4E0D\u662F\u73A9\u6CD5\u4EA7\u91CF\u3002"
+  modules:
+  - name: station/0
+    group: Services
+    prefab: {fileID: 6849549022399372161, guid: 63ff6b1601629c94f9ba5dea6face8d4,
+      type: 3}
+    offset: {x: -3, y: 0, z: 2}
+    yaw: 0
+    scale: {x: 0.48, y: 0.48, z: 0.48}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: platform/0
+    group: Services
+    prefab: {fileID: 8932813983702651865, guid: 9388ba54bcbf55947965ef60b8de4b6d,
+      type: 3}
+    offset: {x: -3, y: 0, z: 3.2}
+    yaw: 0
+    scale: {x: 0.5, y: 0.5, z: 0.5}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 1
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: depot/0
+    group: Services
+    prefab: {fileID: 814869504789393523, guid: e6c6c58dd5c25ac40899c90e531f20e3, type: 3}
+    offset: {x: -6.5, y: 0, z: 1.8}
+    yaw: 0
+    scale: {x: 0.48, y: 0.48, z: 0.48}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetWest/0
+    group: Homes / streetWest
+    prefab: {fileID: 7605302134404670975, guid: 273b1c5668de56f48b4063740c083faa,
+      type: 3}
+    offset: {x: -2, y: 0, z: -3}
+    yaw: -84.2706
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetEast/0
+    group: Homes / streetEast
+    prefab: {fileID: 1669965506240912524, guid: e32dae5eb9c27944cafbacfa96066bc2,
+      type: 3}
+    offset: {x: 2, y: 0, z: -3}
+    yaw: 444.2706
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetWest/1
+    group: Homes / streetWest
+    prefab: {fileID: 5778727020021121135, guid: be2bad64f1b7404428f96d3d67733f54,
+      type: 3}
+    offset: {x: -2, y: 0, z: -6}
+    yaw: 263.12463
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetEast/1
+    group: Homes / streetEast
+    prefab: {fileID: 5791580895609661961, guid: 80a04a07b7637bd43a3e6cb26d82f0b6,
+      type: 3}
+    offset: {x: 2, y: 0, z: -6}
+    yaw: 96.87536
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetWest/2
+    group: Homes / streetWest
+    prefab: {fileID: 8902333057570349955, guid: ca70a1e069b3a69498d632a2a5905bc7,
+      type: 3}
+    offset: {x: -2, y: 0, z: -9}
+    yaw: -84.2706
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetEast/2
+    group: Homes / streetEast
+    prefab: {fileID: 1387452808220997940, guid: c9df693b0d2946749857e6ddf7872ee7,
+      type: 3}
+    offset: {x: 2, y: 0, z: -9}
+    yaw: 96.87536
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetWest/3
+    group: Homes / streetWest
+    prefab: {fileID: 5644171671428240688, guid: af59f8d08e245254bab4a51965be41d9,
+      type: 3}
+    offset: {x: -2, y: 0, z: -12}
+    yaw: -85.416595
+    scale: {x: 0.56, y: 0.56, z: 0.56}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: heat/0
+    group: Services
+    prefab: {fileID: 3229864499316283534, guid: e0224889814975343a644d8e6f948c25,
+      type: 3}
+    offset: {x: 1, y: 0, z: 2}
+    yaw: 0
+    scale: {x: 0.62, y: 0.62, z: 0.62}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: power/0
+    group: Services
+    prefab: {fileID: 506973158919467236, guid: 5e37b4b707426eb4984fa4f75a92f114, type: 3}
+    offset: {x: 4, y: 0, z: 2}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: workshop/0
+    group: Services
+    prefab: {fileID: 6783364068044842994, guid: 2b0c2efaccc60a344af8fa0c386756d2,
+      type: 3}
+    offset: {x: 7, y: 0, z: -1}
+    yaw: 0
+    scale: {x: 0.64, y: 0.64, z: 0.64}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: water/0
+    group: Services
+    prefab: {fileID: 8316335682434091326, guid: d2157af59f9228a49b245952a4616897,
+      type: 3}
+    offset: {x: -1.2, y: 0, z: -0.8}
+    yaw: 0
+    scale: {x: 1, y: 1, z: 1}
+    foundation: 1
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints: []
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 0}
+  - name: streetWest/0 detail backFence
+    group: Homes / streetWest
+    prefab: {fileID: 6889606282347373571, guid: 0339ece7de7467e4aab9088da2c8bc58,
+      type: 3}
+    offset: {x: -3.35, y: 0, z: -3}
+    yaw: 90
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.6, y: 0.06, z: 0}
+    - {x: 0.6, y: 0.06, z: 0}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetWest/1 detail backFence
+    group: Homes / streetWest
+    prefab: {fileID: 6889606282347373571, guid: 0339ece7de7467e4aab9088da2c8bc58,
+      type: 3}
+    offset: {x: -3.35, y: 0, z: -6}
+    yaw: 90
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.6, y: 0.06, z: 0}
+    - {x: 0.6, y: 0.06, z: 0}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetEast/1 detail woodshed
+    group: Homes / streetEast
+    prefab: {fileID: 5166584017296337594, guid: 92bd5d9fc9441f2498d705e8ec37a8e9,
+      type: 3}
+    offset: {x: 2.2, y: 0, z: -4.7000003}
+    yaw: 270
+    scale: {x: 0.65, y: 0.65, z: 0.65}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.5, y: 0.06, z: -0.31}
+    - {x: 0.5, y: 0.06, z: -0.31}
+    - {x: -0.5, y: 0.06, z: 0.31}
+    - {x: 0.5, y: 0.06, z: 0.31}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetEast/1 detail backFence
+    group: Homes / streetEast
+    prefab: {fileID: 6889606282347373571, guid: 0339ece7de7467e4aab9088da2c8bc58,
+      type: 3}
+    offset: {x: 3.35, y: 0, z: -6}
+    yaw: 270
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.6, y: 0.06, z: 0}
+    - {x: 0.6, y: 0.06, z: 0}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetWest/2 detail backFence
+    group: Homes / streetWest
+    prefab: {fileID: 6889606282347373571, guid: 0339ece7de7467e4aab9088da2c8bc58,
+      type: 3}
+    offset: {x: -3.35, y: 0, z: -9}
+    yaw: 90
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.6, y: 0.06, z: 0}
+    - {x: 0.6, y: 0.06, z: 0}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetEast/2 detail woodshed
+    group: Homes / streetEast
+    prefab: {fileID: 5166584017296337594, guid: 92bd5d9fc9441f2498d705e8ec37a8e9,
+      type: 3}
+    offset: {x: 2.2, y: 0, z: -7.7000003}
+    yaw: 270
+    scale: {x: 0.65, y: 0.65, z: 0.65}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.5, y: 0.06, z: -0.31}
+    - {x: 0.5, y: 0.06, z: -0.31}
+    - {x: -0.5, y: 0.06, z: 0.31}
+    - {x: 0.5, y: 0.06, z: 0.31}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetEast/2 detail backFence
+    group: Homes / streetEast
+    prefab: {fileID: 6889606282347373571, guid: 0339ece7de7467e4aab9088da2c8bc58,
+      type: 3}
+    offset: {x: 3.35, y: 0, z: -9}
+    yaw: 270
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.6, y: 0.06, z: 0}
+    - {x: 0.6, y: 0.06, z: 0}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetWest/3 detail woodshed
+    group: Homes / streetWest
+    prefab: {fileID: 5166584017296337594, guid: 92bd5d9fc9441f2498d705e8ec37a8e9,
+      type: 3}
+    offset: {x: -2.1999998, y: 0, z: -13.3}
+    yaw: 90
+    scale: {x: 0.65, y: 0.65, z: 0.65}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.5, y: 0.06, z: -0.31}
+    - {x: 0.5, y: 0.06, z: -0.31}
+    - {x: -0.5, y: 0.06, z: 0.31}
+    - {x: 0.5, y: 0.06, z: 0.31}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  - name: streetWest/3 detail backFence
+    group: Homes / streetWest
+    prefab: {fileID: 6889606282347373571, guid: 0339ece7de7467e4aab9088da2c8bc58,
+      type: 3}
+    offset: {x: -3.35, y: 0, z: -12}
+    yaw: 90
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    foundation: 0
+    reserve: 1
+    clearanceSlices: 1
+    pathSurface: 0
+    groundSupportPoints:
+    - {x: -0.6, y: 0.06, z: 0}
+    - {x: 0.6, y: 0.06, z: 0}
+    groundSupportWidth: 0.08
+    groundSupportMaterial: {fileID: 2100000, guid: 726907726e2a1a04885f80c5f391faf9,
+      type: 2}
+  lanes:
+  - name: Station street
+    points:
+    - {x: -6.5, y: 0}
+    - {x: 7, y: 0}
+    width: 0.65
+  - name: Main street
+    points:
+    - {x: 0, y: 0}
+    - {x: 0, y: -12.5}
+    width: 0.65
+  entrances:
+  - moduleName: streetWest/0
+    threshold: {x: 0.15932, y: 0.175, z: -1.48788}
+    outward: {x: 0.09983, y: -0.995}
+    laneJoin: {x: -0.00000011920929, y: -3}
+    width: 0.48
+    landingDepth: 0.38
+  - moduleName: streetEast/0
+    threshold: {x: -0.15932, y: 0.175, z: -1.48788}
+    outward: {x: -0.09983, y: -0.995}
+    laneJoin: {x: 0.00000011920929, y: -3}
+    width: 0.48
+    landingDepth: 0.38
+  - moduleName: streetWest/1
+    threshold: {x: -0.19306, y: 0.175, z: -1.46137}
+    outward: {x: -0.11971, y: -0.99281}
+    laneJoin: {x: -0.00000011920929, y: -6}
+    width: 0.48
+    landingDepth: 0.38
+  - moduleName: streetEast/1
+    threshold: {x: 0.20802, y: 0.175, z: -1.58996}
+    outward: {x: 0.11971, y: -0.99281}
+    laneJoin: {x: 0.00000011920929, y: -6}
+    width: 0.48
+    landingDepth: 0.38
+  - moduleName: streetWest/2
+    threshold: {x: 0.17429, y: 0.175, z: -1.63963}
+    outward: {x: 0.09983, y: -0.995}
+    laneJoin: {x: -0.00000011920929, y: -9}
+    width: 0.48
+    landingDepth: 0.38
+  - moduleName: streetEast/2
+    threshold: {x: 0.20203, y: 0.175, z: -1.53733}
+    outward: {x: 0.11971, y: -0.99281}
+    laneJoin: {x: 0.00000011920929, y: -9}
+    width: 0.48
+    landingDepth: 0.38
+  - moduleName: streetWest/3
+    threshold: {x: 0.12652, y: 0.175, z: -1.53233}
+    outward: {x: 0.07991, y: -0.9968}
+    laneJoin: {x: -0.00000011920929, y: -12}
+    width: 0.48
+    landingDepth: 0.38
+  openCourts:
+  - m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 1.4, y: 0.5, z: 0.75}
+  edgeClearance: 0.35
+  foundationMaterial: {fileID: 2100000, guid: 7af10932cd3ea9f45b1d2f9ec69becf9, type: 2}
+  pathMaterial: {fileID: 2100000, guid: 1347b8b3151d9ad40b88f4e9a7b35f43, type: 2}
