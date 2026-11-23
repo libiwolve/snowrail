@@ -64,6 +64,7 @@ namespace Snowrail.UI
         {
             if (_dragging || eventData == null || eventData.button != PointerEventData.InputButton.Left)
                 return;
+            CardSfx.PlayClick(_card != null ? _card.Data : null);
             PointerClicked?.Invoke(this, eventData);
         }
 

@@ -58,6 +58,16 @@ namespace Snowrail.Core
         [Tooltip("效果数值（先占位，等数值同学定）")]
         public int Value = 0;
 
+        [Header("卡牌音效（只需要三个）")]
+        [Tooltip("点击这张牌时播放，不论它在哪里。留空 = 不播。")]
+        public AudioClip OnClick;
+
+        [Tooltip("成功放到小牌桌或 drop 区时播放。留空 = 不播。")]
+        public AudioClip OnDrop;
+
+        [Tooltip("插入手牌时播放。留空 = 不播。")]
+        public AudioClip OnCollect;
+
         /// <summary>校验：id 是否填了。策划配错时能早点发现。</summary>
         public bool IsValid => !string.IsNullOrWhiteSpace(Id);
     }

@@ -1,0 +1,60 @@
+{
+  "node": "A3",
+  "title": "检修棚 · 把车开回去",
+  "entryModule": "NOD-a3-shed",
+  "eventCard": "EVT-a3-shed",
+  "actions": [
+    {
+      "module": "DMD-a3-check",
+      "action": "查看交接检查",
+      "policy": "可选，需动作文本支持",
+      "cueCandidates": [
+        "Ledger_Read_A",
+        "Ledger_Read_B"
+      ],
+      "condition": "若实际翻开交接单可播纸声；不模拟制动、连接、炉压小游戏。"
+    },
+    {
+      "module": "DMD-a3-check",
+      "action": "完成检查",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "文字确认，无机械修复音或奖励音。"
+    },
+    {
+      "module": "DMD-a3-check → DMD-a3-board",
+      "action": "登车",
+      "policy": "复用现有系统",
+      "cueCandidates": [],
+      "condition": "真正转场/登车动作由列车或移动系统发声；卡牌不另播车门、脚步。"
+    },
+    {
+      "module": "DMD-a3-check",
+      "action": "回检修棚",
+      "policy": "复用现有系统",
+      "cueCandidates": [],
+      "condition": "若真的移动则复用移动系统；只是返回选项页则静音。"
+    },
+    {
+      "module": "DMD-a3-board",
+      "action": "发车",
+      "policy": "复用现有系统",
+      "cueCandidates": [],
+      "condition": "用户确认且真实起步后由列车声源负责，不能点选就提前轰鸣。"
+    },
+    {
+      "module": "DMD-a3-board",
+      "action": "再看一眼车厢",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "只看空座椅/毛毯不播放整理声；Blanket_Handle 留给实际交互。"
+    },
+    {
+      "module": "DMD-a3-board",
+      "action": "回检修棚",
+      "policy": "复用现有系统",
+      "cueCandidates": [],
+      "condition": "同上，避免故事与场景各播一遍移动。"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
 namespace Snowrail.UI
 {
@@ -28,6 +29,13 @@ namespace Snowrail.UI
         [Header("复用窗口 UI")]
         [SerializeField] private Sprite _tabNormalSprite;
         [SerializeField] private Sprite _tabActiveSprite;
+
+        [Header("贴图（留空 = 退回程序纯色）")]
+        [SerializeField] private Sprite _scrollTrackSprite;
+        [SerializeField] private Sprite _scrollHandleSprite;
+        [SerializeField] private Sprite _emptySprite;
+
+        private Image _emptyImage;
 
         private sealed class TabView
         {
@@ -90,6 +98,7 @@ namespace Snowrail.UI
 
             if (_filter != Filter.All && _filter != FilterFor(handCard.Card.Kind))
                 SetFilter(Filter.All);
+            CardSfx.PlayDrop(handCard.Card.Data);
             Refresh();
         }
 
@@ -216,7 +225,16 @@ namespace Snowrail.UI
             scrollbarGo.offsetMin = new Vector2(-ScrollbarWidth, 0f);
             scrollbarGo.offsetMax = new Vector2(0f, -TabHeight);
             var scrollbarBg = scrollbarGo.gameObject.AddComponent<Image>();
-            scrollbarBg.color = new Color(0.10f, 0.11f, 0.13f, 0.9f);
+            if (_scrollTrackSprite != null)
+            {
+                scrollbarBg.sprite = _scrollTrackSprite;
+                scrollbarBg.type = Image.Type.Sliced;
+                scrollbarBg.color = Color.white;
+            }
+            else
+            {
+                scrollbarBg.color = new Color(0.10f, 0.11f, 0.13f, 0.9f);
+            }
 
             var handle = NewRect("Handle", scrollbarGo);
             handle.anchorMin = new Vector2(0f, 0f);
@@ -224,7 +242,16 @@ namespace Snowrail.UI
             handle.offsetMin = new Vector2(3f, 3f);
             handle.offsetMax = new Vector2(-3f, -3f);
             var handleImage = handle.gameObject.AddComponent<Image>();
-            handleImage.color = new Color(0.55f, 0.60f, 0.62f, 0.95f);
+            if (_scrollHandleSprite != null)
+            {
+                handleImage.sprite = _scrollHandleSprite;
+                handleImage.type = Image.Type.Sliced;
+                handleImage.color = Color.white;
+            }
+            else
+            {
+                handleImage.color = new Color(0.55f, 0.60f, 0.62f, 0.95f);
+            }
 
             var scrollbar = scrollbarGo.gameObject.AddComponent<Scrollbar>();
             scrollbar.handleRect = handle;
@@ -247,6 +274,21 @@ namespace Snowrail.UI
             _emptyLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _emptyLabel.rectTransform.offsetMin = new Vector2(0f, 0f);
             _emptyLabel.rectTransform.offsetMax = new Vector2(0f, -TabHeight);
+
+            // 空仓插图：有贴图才建，放在文字上方
+            if (_emptySprite != null)
+            {
+                _emptyImage = NewRect("EmptyArt", root).gameObject.AddComponent<Image>();
+                _emptyImage.sprite = _emptySprite;
+                _emptyImage.color = Color.white;
+                _emptyImage.raycastTarget = false;
+                var artRt = (RectTransform)_emptyImage.transform;
+                artRt.anchorMin = artRt.anchorMax = new Vector2(0.5f, 0.5f);
+                artRt.pivot = new Vector2(0.5f, 0.5f);
+                artRt.anchoredPosition = new Vector2(0f, 40f);
+                artRt.sizeDelta = new Vector2(256f, 256f);
+                _emptyImage.gameObject.SetActive(false);
+            }
         }
 
         private void BuildDragLayer(RectTransform root)
@@ -338,6 +380,7 @@ namespace Snowrail.UI
             }
 
             if (_emptyLabel != null) _emptyLabel.gameObject.SetActive(shown == 0);
+            if (_emptyImage != null) _emptyImage.gameObject.SetActive(shown == 0);
             UpdateTabVisual();
             if (_content != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
             if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;

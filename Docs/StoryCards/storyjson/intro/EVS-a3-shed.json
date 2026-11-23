@@ -1,0 +1,154 @@
+{
+  "storyId": "EVS-a3-shed",
+  "displayName": "把车开回去",
+  "entryModuleId": "NOD-a3-shed",
+  "rollingWeight": {
+    "base": 0.0,
+    "regions": {
+      "*": 0.0
+    }
+  },
+  "varsInt": {
+    "a3_checked": 0,
+    "a3_ready": 0,
+    "maxSteps": 30
+  },
+  "modules": [
+    {
+      "id": "NOD-a3-shed",
+      "kind": "node",
+      "label": "把车开回去",
+      "card": "EVT-a3-shed",
+      "exits": [
+        {
+          "to": "DMD-a3-check"
+        }
+      ]
+    },
+    {
+      "id": "DMD-a3-check",
+      "kind": "demand",
+      "label": "最后检查",
+      "tempCards": [
+        "ACT-check",
+        "ACT-repair",
+        "ACT-enter",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-check",
+            "ACT-repair",
+            "ACT-enter",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-a3-board",
+          "label": "查看交接检查",
+          "when": "slot0 == \"ACT-check\"",
+          "onTake": [
+            {
+              "set": "story.a3_checked",
+              "value": 1
+            },
+            {
+              "sfxIndex": 0
+            }
+          ]
+        },
+        {
+          "to": "DMD-a3-board",
+          "label": "完成最后检查",
+          "when": "slot0 == \"ACT-repair\"",
+          "onTake": [
+            {
+              "set": "story.a3_checked",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "DMD-a3-board",
+          "label": "登车",
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "story.a3_checked",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "END-end",
+          "label": "回检修棚",
+          "when": "slot0 == \"ACT-leave\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "DMD-a3-board",
+      "kind": "demand",
+      "label": "三节车",
+      "tempCards": [
+        "ACT-enter",
+        "ACT-check",
+        "ACT-back"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-enter",
+            "ACT-check",
+            "ACT-back"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "END-end",
+          "label": "发车",
+          "when": "slot0 == \"ACT-enter\"",
+          "onTake": [
+            {
+              "set": "story.a3_ready",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "DMD-a3-board",
+          "label": "再看一眼车厢",
+          "when": "slot0 == \"ACT-check\""
+        },
+        {
+          "to": "DMD-a3-check",
+          "label": "回检修棚",
+          "when": "slot0 == \"ACT-back\""
+        },
+        {
+          "to": "END-end",
+          "label": "结束",
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "sfx": [
+    "Ledger_Read_A"
+  ]
+}

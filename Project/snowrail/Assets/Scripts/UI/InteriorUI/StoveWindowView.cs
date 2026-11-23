@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
 namespace Snowrail.UI
 {
@@ -26,6 +27,25 @@ namespace Snowrail.UI
         private Text _fuelLabel;
         private Text _cooldownLabel;
         private StoveFuelCardView _slotCard;
+
+        [Header("贴图（留空 = 退回程序占位：文字「火/灭」+ 纯色块）")]
+        [SerializeField] private Sprite _flameOnSprite;
+        [SerializeField] private Sprite _flameOffSprite;
+        [Tooltip("可选：叠加在火焰上的发光（Additive）。留空不加。")]
+        [SerializeField] private Sprite _flameGlowSprite;
+        [SerializeField] private Sprite _slotEmptySprite;
+        [Tooltip("可选：可放入 / 悬停 / 冷却锁定三态。留空则一直用空槽图。")]
+        [SerializeField] private Sprite _slotValidSprite;
+        [SerializeField] private Sprite _slotLockedSprite;
+        [SerializeField] private Sprite _barTrackSprite;
+        [SerializeField] private Sprite _barFuelSprite;
+        [SerializeField] private Sprite _barCooldownSprite;
+        [SerializeField] private Sprite _timeIconSprite;
+
+        private Image _flameImage;
+        private Image _flameGlow;
+        private Image _slotImage;
+        private Image _timeIcon;
 
         public void Bind(FacilityState state, IFacilitySystem facilities)
         {
@@ -62,6 +82,7 @@ namespace Snowrail.UI
                 Debug.LogWarning($"[Facilities][Stove] 加燃料失败：{reason}");
                 return;
             }
+            CardSfx.PlayDrop(handCard.Card.Data);
             Refresh();
         }
 
@@ -100,23 +121,68 @@ namespace Snowrail.UI
                 new Vector2(24f, -18f), new Vector2(180f, 42f));
             _timeText.rectTransform.pivot = new Vector2(0f, 1f);
 
+            // 时间图标：有贴图才建，贴在时间文字左侧
+            if (_timeIconSprite != null)
+            {
+                _timeIcon = NewRect("TimeIcon", root).gameObject.AddComponent<Image>();
+                _timeIcon.sprite = _timeIconSprite;
+                _timeIcon.color = Color.white;
+                _timeIcon.raycastTarget = false;
+                SetRect((RectTransform)_timeIcon.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(24f, -60f), new Vector2(32f, 32f));
+                _timeIcon.transform.SetSiblingIndex(_timeText.transform.GetSiblingIndex());
+            }
+
             _flameText = NewText(root, "Flame", "火", 80, Color.gray, TextAnchor.MiddleCenter);
             SetRect(_flameText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 120f), new Vector2(140f, 140f));
+
+            // 火焰贴图：有图就把文字当兜底藏起来
+            if (_flameOnSprite != null || _flameOffSprite != null)
+            {
+                _flameImage = NewRect("FlameArt", root).gameObject.AddComponent<Image>();
+                _flameImage.color = Color.white;
+                _flameImage.raycastTarget = false;
+                SetRect((RectTransform)_flameImage.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, 120f), new Vector2(140f, 140f));
+                _flameText.gameObject.SetActive(false);
+
+                if (_flameGlowSprite != null)
+                {
+                    var glow = NewRect("FlameGlow", root).gameObject.AddComponent<Image>();
+                    glow.sprite = _flameGlowSprite;
+                    glow.color = new Color(1f, 1f, 1f, 0.55f);
+                    glow.raycastTarget = false;
+                    SetRect((RectTransform)glow.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                        new Vector2(0f, 120f), new Vector2(180f, 180f));
+                    glow.transform.SetSiblingIndex(_flameImage.transform.GetSiblingIndex());
+                    _flameGlow = glow;
+                }
+            }
 
             _slotRoot = NewRect("FuelSlot", root);
             SetRect(_slotRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -55f), new Vector2(CardWidth, CardHeight));
             var slotBg = _slotRoot.gameObject.AddComponent<Image>();
-            slotBg.color = new Color(0.10f, 0.11f, 0.13f, 0.85f);
             slotBg.raycastTarget = true;
+            if (_slotEmptySprite != null)
+            {
+                slotBg.sprite = _slotEmptySprite;
+                slotBg.type = Image.Type.Sliced;
+                slotBg.color = Color.white;
+                _slotImage = slotBg;
+            }
+            else
+            {
+                slotBg.color = new Color(0.10f, 0.11f, 0.13f, 0.85f);
+            }
 
             _slotHint = NewText(_slotRoot, "Empty", "空槽\n拖入木材", 18,
                 new Color(0.7f, 0.72f, 0.75f, 1f), TextAnchor.MiddleCenter);
             FullStretch(_slotHint.rectTransform);
 
-            _fuelFill = NewBar(root, "FuelBar", new Vector2(-220f, 0f), out _fuelLabel);
-            _cooldownFill = NewBar(root, "CooldownBar", new Vector2(220f, 0f), out _cooldownLabel);
+            _fuelFill = NewBar(root, "FuelBar", new Vector2(-220f, 0f), _barTrackSprite, _barFuelSprite, out _fuelLabel);
+            _cooldownFill = NewBar(root, "CooldownBar", new Vector2(220f, 0f), _barTrackSprite, _barCooldownSprite, out _cooldownLabel);
 
             _labelLayout(_fuelLabel, "燃料剩余", new Vector2(-220f, -235f));
             _labelLayout(_cooldownLabel, "下一块冷却", new Vector2(220f, -235f));
@@ -178,6 +244,15 @@ namespace Snowrail.UI
                 _flameText.text = burning ? "火" : "灭";
             }
 
+            // 有贴图就用贴图；没有就继续用上面的文字占位
+            if (_flameImage != null)
+            {
+                Sprite flame = burning ? _flameOnSprite : _flameOffSprite;
+                if (flame != null) _flameImage.sprite = flame;
+                _flameImage.enabled = flame != null;
+            }
+            if (_flameGlow != null) _flameGlow.enabled = burning;
+
             if (_fuelFill != null)
                 SetBarFill(_fuelFill, remaining / 120f);
             if (_cooldownFill != null)
@@ -191,6 +266,15 @@ namespace Snowrail.UI
 
             bool hasFuel = stove.FuelSlot != null && stove.FuelSlot.Count > 0;
             if (_slotHint != null) _slotHint.gameObject.SetActive(!hasFuel);
+
+            // 槽位三态：冷却中 > 有燃料 > 空
+            if (_slotImage != null)
+            {
+                Sprite slotSprite = cooldown > 0f && _slotLockedSprite != null ? _slotLockedSprite
+                                  : hasFuel && _slotValidSprite != null ? _slotValidSprite
+                                  : _slotEmptySprite;
+                if (slotSprite != null) _slotImage.sprite = slotSprite;
+            }
             if (hasFuel)
             {
                 var card = stove.FuelSlot[0];
@@ -225,12 +309,22 @@ namespace Snowrail.UI
             if (state is StoveState) Refresh();
         }
 
-        private Image NewBar(RectTransform root, string name, Vector2 position, out Text label)
+        private Image NewBar(RectTransform root, string name, Vector2 position,
+                             Sprite trackSprite, Sprite fillSprite, out Text label)
         {
             var track = NewRect(name, root);
             SetRect(track, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(24f, 300f));
             var trackImage = track.gameObject.AddComponent<Image>();
-            trackImage.color = new Color(0.08f, 0.09f, 0.11f, 0.9f);
+            if (trackSprite != null)
+            {
+                trackImage.sprite = trackSprite;
+                trackImage.type = Image.Type.Sliced;
+                trackImage.color = Color.white;
+            }
+            else
+            {
+                trackImage.color = new Color(0.08f, 0.09f, 0.11f, 0.9f);
+            }
 
             var fill = NewRect("Fill", track);
             fill.anchorMin = Vector2.zero;
@@ -238,8 +332,17 @@ namespace Snowrail.UI
             fill.offsetMin = new Vector2(3f, 3f);
             fill.offsetMax = new Vector2(-3f, -3f);
             var fillImage = fill.gameObject.AddComponent<Image>();
-            fillImage.color = new Color(0.85f, 0.42f, 0.16f, 1f);
-            fillImage.type = Image.Type.Simple;
+            if (fillSprite != null)
+            {
+                fillImage.sprite = fillSprite;
+                fillImage.type = Image.Type.Sliced;
+                fillImage.color = Color.white;
+            }
+            else
+            {
+                fillImage.color = new Color(0.85f, 0.42f, 0.16f, 1f);
+                fillImage.type = Image.Type.Simple;
+            }
             fillImage.raycastTarget = false;
             SetBarFill(fillImage, 0f);
 

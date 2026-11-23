@@ -2,13 +2,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
 namespace Snowrail.UI
 {
     /// <summary>火炉槽位里的待燃木材；可拖回手牌。</summary>
     [DisallowMultipleComponent]
     public sealed class StoveFuelCardView : MonoBehaviour,
-        IBeginDragHandler, IDragHandler, IEndDragHandler
+        IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         private CardInstance _card;
         private StoveWindowView _owner;
@@ -50,6 +51,12 @@ namespace Snowrail.UI
                     faceImage.raycastTarget = false;
                 }
             }
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData != null && eventData.button == PointerEventData.InputButton.Left)
+                CardSfx.PlayClick(_card != null ? _card.Data : null);
         }
 
         public void OnBeginDrag(PointerEventData eventData)

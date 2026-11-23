@@ -1,0 +1,76 @@
+{
+  "node": "B3",
+  "title": "自己的家 · 给留守的人",
+  "entryModule": "NOD-b3-home",
+  "eventCard": "EVT-b3-home",
+  "actions": [
+    {
+      "module": "DMD-b3-home → STL-b3-food",
+      "action": "带上口粮",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Bag_Pickup_A",
+        "Bag_Pickup_B"
+      ],
+      "condition": "食物装入包时一次布料声；实际包装未定，不先规定罐头开罐声。"
+    },
+    {
+      "module": "DMD-b3-home → DMD-b3-note",
+      "action": "读纸条",
+      "policy": "可选，需动作文本支持",
+      "cueCandidates": [
+        "Paper_Note_A",
+        "Paper_Note_B"
+      ],
+      "condition": "拿起/翻动时播，站着读则静音。"
+    },
+    {
+      "module": "DMD-b3-home → DMD-b3-photo",
+      "action": "看合照",
+      "policy": "可选，需动作文本支持",
+      "cueCandidates": [
+        "Paper_Note_A",
+        "Paper_Note_B"
+      ],
+      "condition": "仅观察默认静音；若后续明确取照片才用纸声，不据此增加奖励。"
+    },
+    {
+      "module": "DMD-b3-home → DMD-b3-rod",
+      "action": "查看墙上鱼竿",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "看不等于取下装备。"
+    },
+    {
+      "module": "DMD-b3-home",
+      "action": "收拾完毕",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "家里柜门已打开，不播打开柜子。"
+    },
+    {
+      "module": "DMD-b3-rod → STL-b3-rod",
+      "action": "带上鱼竿",
+      "policy": "实际动作成立后",
+      "cueCandidates": [
+        "Rod_Pickup_A",
+        "Rod_Pickup_B"
+      ],
+      "condition": "真实取得 ITM-fishingrod 一次；木器替代拟音待审。"
+    },
+    {
+      "module": "DMD-b3-rod",
+      "action": "留下鱼竿",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "没有拾取声。"
+    },
+    {
+      "module": "DMD-b3-rod",
+      "action": "回屋",
+      "policy": "静音",
+      "cueCandidates": [],
+      "condition": "故事内部返回不额外开门。"
+    }
+  ]
+}
