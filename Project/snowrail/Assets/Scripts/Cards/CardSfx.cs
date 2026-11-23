@@ -9,27 +9,38 @@ namespace Snowrail.Cards
     /// </summary>
     public static class CardSfx
     {
+        private const string DefaultClickPath = "Audio/Cards/chipLay1";
+        private const string DefaultDropPath = "Audio/Cards/cardPlace1";
+        private const string DefaultCollectPath = "Audio/Cards/cardSlide5";
+
         private static AudioSource _source;
+        private static AudioClip _defaultClick;
+        private static AudioClip _defaultDrop;
+        private static AudioClip _defaultCollect;
 
         /// <summary>点击卡牌。</summary>
         public static void PlayClick(CardData data)
         {
-            if (data == null) return;
-            Play(data.OnClick);
+            Play(Resolve(data != null ? data.OnClick : null, ref _defaultClick, DefaultClickPath));
         }
 
         /// <summary>成功放到小牌桌或 drop 区。</summary>
         public static void PlayDrop(CardData data)
         {
-            if (data == null) return;
-            Play(data.OnDrop);
+            Play(Resolve(data != null ? data.OnDrop : null, ref _defaultDrop, DefaultDropPath));
         }
 
         /// <summary>插入手牌。</summary>
         public static void PlayCollect(CardData data)
         {
-            if (data == null) return;
-            Play(data.OnCollect);
+            Play(Resolve(data != null ? data.OnCollect : null, ref _defaultCollect, DefaultCollectPath));
+        }
+
+        private static AudioClip Resolve(AudioClip overrideClip, ref AudioClip cache, string resourcePath)
+        {
+            if (overrideClip != null) return overrideClip;
+            if (cache == null) cache = Resources.Load<AudioClip>(resourcePath);
+            return cache;
         }
 
         private static void Play(AudioClip clip)
