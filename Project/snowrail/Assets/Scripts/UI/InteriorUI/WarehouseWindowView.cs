@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Snowrail.Core;
+using Snowrail.Cards;
 
 namespace Snowrail.UI
 {
@@ -97,6 +98,7 @@ namespace Snowrail.UI
 
             if (_filter != Filter.All && _filter != FilterFor(handCard.Card.Kind))
                 SetFilter(Filter.All);
+            CardSfx.PlayDrop(handCard.Card.Data);
             Refresh();
         }
 

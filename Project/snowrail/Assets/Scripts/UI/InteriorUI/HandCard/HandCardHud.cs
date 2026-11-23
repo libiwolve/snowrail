@@ -572,6 +572,7 @@ namespace Snowrail.UI
 
             if (accepted)
             {
+                CardSfx.PlayDrop(view.Card.Data);
                 _droppedThisDrag = true;
                 RefreshCards();
             }
