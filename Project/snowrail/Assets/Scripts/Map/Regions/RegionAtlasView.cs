@@ -22,6 +22,11 @@ namespace Snowrail.Map.Regions
         [Header("沿途选路提示")]
         [Tooltip("按当前运行车速，在不能再改线前多少秒自动打开路线表；设为零则只手动打开。")]
         [Min(0)] public float routeNoticeSeconds=18;
+        [Header("旧调试 UI（新「火车操控」已接管，默认关闭）")]
+        [Tooltip("旧的 IMGUI 列车控制面板（开车/停车）。正式 UI 是 UiRoot 下的 TrainControl 模块。")]
+        public bool showLegacyDrivingUi;
+        [Tooltip("旧的 IMGUI 选路卡（SandboxRouteCard 占位）。正式 UI 是 UiRoot 下的 TrainControl 模块。")]
+        public bool showLegacyRouteCard;
         [Tooltip("行驶至路况记录的可读范围内时，轻提示可以停车查阅；不揭示线路通断。")]
         public bool showNearbyRecordHint=true;
         int manualLeg=-1;
@@ -196,7 +201,7 @@ namespace Snowrail.Map.Regions
             int decision=journey.FindDecision(out float left);
             if(manualLeg!=decision)manualLeg=-1;
             bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
-            if(decision>=0&&GUILayout.Button("查看 / 更改前方去向",button)){manualLeg=decision;routeCard.Open();}
+            if(decision>=0&&showLegacyRouteCard&&GUILayout.Button("查看 / 更改前方去向",button)){manualLeg=decision;routeCard.Open();}
             if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
             GUILayout.BeginHorizontal();
             if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
@@ -216,7 +221,8 @@ namespace Snowrail.Map.Regions
             if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
             else if(world.PreparingRevisit)GUILayout.Label("正在展开已走过的路段…",small);
             GUILayout.EndVertical();if(Event.current.type==EventType.Repaint){var bounds=GUILayoutUtility.GetLastRect();controlsBounds=new Rect(bounds.x+12,bounds.y+12,bounds.width,bounds.height);}GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
-            DrawDriving();routeCard.Draw(journey,panel,label,button,small);
+            if(showLegacyDrivingUi)DrawDriving();
+            if(showLegacyRouteCard)routeCard.Draw(journey,panel,label,button,small);
         }
         void DrawTimePreview(Snowrail.Core.WorldState world){
             GUILayout.Label("时间预览 · 当天 00:00—23:59",small);

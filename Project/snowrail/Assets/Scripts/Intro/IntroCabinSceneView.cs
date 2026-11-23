@@ -6,7 +6,7 @@
 //
 //  ★ 它只干两件事，别的都不管：
 //      ① 进入本场景时，把相机摆到**起点**还是**终点**
-//      ② 开场运镜飞完之后，跑「落定该做的事」（默认：让 UIManager 把 HUD 预制体加载进来）
+//      ② 开场运镜飞完之后，只记录已经演过；不再加载 HUD，也不切场景
 //
 //  ---------------------------------------------------------------------------
 //  ★ 判据（`_arrival = Auto`）：**本局游戏里开场运镜演过没有**（`HasPlayedIntroMove`）
@@ -26,7 +26,6 @@
 //    让运镜自己把姿态摆过去（FOV、摇晃强度也会跟着一起对）。
 // =============================================================================
 using UnityEngine;
-using Snowrail.Core;      // Services（拿 UIManager）
 
 namespace Snowrail.Intro
 {
@@ -65,11 +64,6 @@ namespace Snowrail.Intro
         // ---------------------------------------------------------------------
         //  飞完之后干什么
         // ---------------------------------------------------------------------
-        [Header("运镜飞完之后")]
-        [Tooltip("让 UIManager 加载的 UI 预制体（从 Project 面板把预制体拖进来）。留空 = 不加载。\n" +
-                 "例：Assets/Prefabs/UI/InteriorUI.prefab。")]
-        [SerializeField] private GameObject _hudPrefab;
-
         [Tooltip("在 Console 报一句。")]
         [SerializeField] private bool _log = true;
 
@@ -166,22 +160,6 @@ namespace Snowrail.Intro
         private void RunAfterMove()
         {
             HasPlayedIntroMove = true;      // ★ 记住"演过了"：下次从别的场景切回来直接摆终点
-            LoadHud();
-        }
-
-        /// <summary>把 UI 预制体交给 UIManager 加载（本组件不碰 Canvas、不碰 Resources）。</summary>
-        private void LoadHud()
-        {
-            if (_hudPrefab == null) return;
-
-            var ui = Services.UI;
-            if (ui == null)
-            {
-                Debug.LogWarning($"[开场场景] 没有 UIManager（`Services.UI`）⇒ 跳过加载 UI「{_hudPrefab.name}」。");
-                return;
-            }
-
-            ui.LoadUIPrefab(_hudPrefab);
         }
 
         // ---------------------------------------------------------------------
