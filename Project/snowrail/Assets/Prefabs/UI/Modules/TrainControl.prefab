@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3890289068323337564
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2510990049254155023}
+  - component: {fileID: 4458481182769111665}
+  m_Layer: 0
+  m_Name: TrainControl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2510990049254155023
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3890289068323337564}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4458481182769111665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3890289068323337564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82a6b249a3f8fe7489c3d9b1f15bda38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  LeverTrack: {fileID: 21300000, guid: 1c1e2b5d6b55b7ae7c97d9ae334702ee, type: 3}
+  LeverKnob: {fileID: 21300000, guid: 1430566429d2a819f44ff9ac6fc45a70, type: 3}
+  DirStraight: {fileID: 21300000, guid: 8bea2d8a4bbd18c349a01279d9c375ad, type: 3}
+  DirLeft: {fileID: 21300000, guid: 811473f6f0b42411230116c985a3e53f, type: 3}
+  DirRight: {fileID: 21300000, guid: 48afeca107bfc63d2476c3ba76183a4e, type: 3}
+  Junction: {fileID: 21300000, guid: b3ba20dfcec085b153fbc5f3dee30c0f, type: 3}
+  Unknown: {fileID: 21300000, guid: 9f91d722101b983e80a523c330799111, type: 3}
+  Broken: {fileID: 21300000, guid: b8b275777da3759f035ff5899de27813, type: 3}
+  PanelBg: {fileID: 21300000, guid: 4e8d9c77a7e74e0ba03705343634c8d6, type: 3}
+  OptionBg: {fileID: 21300000, guid: 4dd51deacb6146abb655ce953e27844a, type: 3}
