@@ -62,15 +62,9 @@ namespace Snowrail.Interior
                 return;
             }
 
-            var hand = Services.Hand;
-            if (hand == null)
-            {
-                Debug.LogWarning($"[Interior] {hotspotId} has rewards but no IHandCardSystem is registered.");
-                return;
-            }
-
-            foreach (var card in interactable.Rewards)
-                if (card != null && card.IsValid) hand.Add(card);
+            // Retired: main's event system owns card rewards (EventSystem.GrantCards), and IHandCardSystem.Add is gone.
+            // This old prototype no longer gives cards; it only stays so the two prototype scenes keep their script.
+            Debug.Log($"[Interior] {hotspotId} clicked; carriage rewards are retired, cards come from the event system.");
             _readyAt[hotspotId] = Time.time + interactable.CooldownSeconds;
         }
 
