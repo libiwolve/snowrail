@@ -17,6 +17,7 @@ namespace Snowrail.Cards
         private static AudioClip _defaultClick;
         private static AudioClip _defaultDrop;
         private static AudioClip _defaultCollect;
+        private static bool _warnedMissingClip;
 
         /// <summary>点击卡牌。</summary>
         public static void PlayClick(CardData data)
@@ -45,7 +46,16 @@ namespace Snowrail.Cards
 
         private static void Play(AudioClip clip)
         {
-            if (clip == null || !Application.isPlaying) return;
+            if (clip == null)
+            {
+                if (!_warnedMissingClip && Application.isPlaying)
+                {
+                    _warnedMissingClip = true;
+                    Debug.LogWarning("[CardSfx] 没有可播放的卡牌音效：CardData 未配置，且 Resources/Audio/Cards 默认音效也没有导入。");
+                }
+                return;
+            }
+            if (!Application.isPlaying) return;
             EnsureSource();
             _source.PlayOneShot(clip);
         }
@@ -61,6 +71,29 @@ namespace Snowrail.Cards
             _source.loop = false;
             _source.spatialBlend = 0f;
             _source.volume = 1f;
+
+            // 沙盘场景会由 SandboxTrainBridge 保证监听器；探险场景没有相机监听器时补一个。
+            if (!HasActiveAudioListener())
+            {
+                if (Camera.main != null)
+                {
+                    var listener = Camera.main.GetComponent<AudioListener>();
+                    if (listener == null) listener = Camera.main.gameObject.AddComponent<AudioListener>();
+                    else listener.enabled = true;
+                }
+                else
+                {
+                    go.AddComponent<AudioListener>();
+                }
+            }
+        }
+
+        private static bool HasActiveAudioListener()
+        {
+            var listeners = Object.FindObjectsOfType<AudioListener>(true);
+            for (int i = 0; i < listeners.Length; i++)
+                if (listeners[i] != null && listeners[i].isActiveAndEnabled) return true;
+            return false;
         }
     }
 }
