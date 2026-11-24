@@ -62,6 +62,8 @@ namespace Snowrail.Exploration
                     // 与校验器保持一致：山/碎石坡/风吹雪脊都不算可走的"路"，只有起终点本身例外。
                     if (ni != gi && ni != si && BlockedForPath(next)) continue;
                     float edge = StepCost(context, cell, next);
+                    // 贴岸/贴未知区的一圈加价：让折线尽量走陆地内侧，避免校验走廊采样擦到水。
+                    if (ni != gi && ni != si && IsNearBlocked(next, cells, indexById)) edge *= 3f;
                     if (float.IsPositiveInfinity(edge)) continue;
                     float nd = dist[best] + edge;
                     if (nd >= dist[ni]) continue;
@@ -92,13 +94,24 @@ namespace Snowrail.Exploration
             return path.Count >= 2;
         }
 
+        static bool IsNearBlocked(PcgAreaCell cell, IReadOnlyList<PcgAreaCell> cells, Dictionary<int,int> indexById)
+        {
+            var neighbours = cell.Neighbours;
+            if (neighbours == null) return false;
+            for (int k = 0; k < neighbours.Count; k++)
+            {
+                if (!indexById.TryGetValue(neighbours[k], out int ni)) continue;
+                if (BlockedForPath(cells[ni])) return true;
+            }
+            return false;
+        }
+
         static bool BlockedForPath(PcgAreaCell c)
         {
             if (c == null || !c.SurfaceKnown) return true;
             if (c.Terrain == "Mountain") return true;
             var biome = ExpeditionBiomeCatalog.FromSandboxCell(c);
-            return biome == ExpeditionBiome.Water || biome == ExpeditionBiome.GravelSlope ||
-                   biome == ExpeditionBiome.WindRidge;
+            return biome == ExpeditionBiome.Water;   // 碎石坡/风吹雪脊可走，只是不好看
         }
 
         static float StepCost(PcgExplorationContext context, PcgAreaCell from, PcgAreaCell to)

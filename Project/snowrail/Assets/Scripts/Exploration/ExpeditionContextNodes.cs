@@ -117,7 +117,9 @@ namespace Snowrail.Exploration
                 long key=a1<b1?((long)a1<<32)|(uint)b1:((long)b1<<32)|(uint)a1;
                 routes[key]=kv.Value;
             }
-            LastReason = "ok";
+            LastReason = result.Count == 0
+                ? "起终点路线被切断（links/绕行过滤后没有可通行的节点）"
+                : "ok";
             return result;
         }
 
