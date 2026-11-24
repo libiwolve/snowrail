@@ -73,6 +73,14 @@ namespace Snowrail.Exploration
                 return false;
             }
 
+            // 下车点本身合法，但快照可能碎到排不下节点图：提前拒绝，别让玩家进去看报错。
+            var feasibility = ExpeditionFeasibility.Check(context);
+            if (!feasibility.Feasible)
+            {
+                Debug.LogWarning("[Expedition] 该位置地形过碎，无法展开探险：" + feasibility.Reason);
+                return false;
+            }
+
             ExpeditionContextSlot.Set(context, landingWorld, "map-capture");
             return true;
         }

@@ -28,7 +28,10 @@ namespace Snowrail.Exploration
                 || plan.GridW <= 0 || plan.GridH <= 0
                 || !FinitePositive(plan.MapWidth) || !FinitePositive(plan.MapLength))
             {
-                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "没有生成结果（节点或网格为空）"));
+                int nc = plan?.Nodes?.Count ?? -1;
+                int gl = plan?.Grid?.Length ?? -1;
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness,
+                    $"没有生成结果（节点={nc} 网格={gl} {plan?.GridW}x{plan?.GridH} 地图={plan?.MapWidth}x{plan?.MapLength}）"));
                 return v;
             }
 
@@ -740,11 +743,26 @@ namespace Snowrail.Exploration
                 return;
             }
 
+            float clearance = Math.Max(0f, Math.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth));
+            int lo = Math.Min(a, b), hi = Math.Max(a, b);
+            if (plan.LinkRoutes != null &&
+                plan.LinkRoutes.TryGetValue(((long)lo << 32) | (uint)hi, out var route) &&
+                route != null && route.Length >= 4)
+            {
+                for (int i = 0; i + 3 < route.Length; i += 2)
+                {
+                    if (!ContextSegmentBlocked(plan, route[i], route[i + 1], route[i + 2], route[i + 3], clearance)) continue;
+                    violations.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Links,
+                        plan.Nodes[a].Id + " → " + plan.Nodes[b].Id + " 的绕行路径穿过水域/未知/阻挡"));
+                    return;
+                }
+                return;
+            }
+
             float ax = plan.Nodes[a].X, az = plan.Nodes[a].Z;
             float bx = plan.Nodes[b].X, bz = plan.Nodes[b].Z;
             float dx = bx - ax, dz = bz - az;
             float length = (float)Math.Sqrt(dx * dx + dz * dz);
-            float clearance = Math.Max(0f, Math.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth));
             float cellStep = Math.Min(plan.MapWidth / plan.GridW, plan.MapLength / plan.GridH);
             float sampleStep = Math.Max(0.01f, cellStep * 0.5f);
             int alongCount = Math.Max(1, (int)Math.Ceiling(length / sampleStep));
@@ -775,6 +793,30 @@ namespace Snowrail.Exploration
                     }
                 }
             }
+        }
+
+        static bool ContextSegmentBlocked(ExpeditionMapPlan plan, float ax, float az, float bx, float bz, float clearance)
+        {
+            float dx = bx - ax, dz = bz - az;
+            float length = (float)Math.Sqrt(dx * dx + dz * dz);
+            float cellStep = Math.Min(plan.MapWidth / plan.GridW, plan.MapLength / plan.GridH);
+            float sampleStep = Math.Max(0.01f, cellStep * 0.5f);
+            int alongCount = Math.Max(1, (int)Math.Ceiling(length / sampleStep));
+            int acrossCount = clearance <= 0.001f ? 0 : Math.Max(2, (int)Math.Ceiling(clearance * 2f / sampleStep));
+            if ((acrossCount & 1) == 0) acrossCount++;
+            float normalX = length > 0.001f ? -dz / length : 0f;
+            float normalZ = length > 0.001f ? dx / length : 0f;
+            for (int i = 0; i <= alongCount; i++)
+            {
+                float t = i / (float)alongCount;
+                float centerX = ax + dx * t, centerZ = az + dz * t;
+                for (int j = 0; j <= acrossCount; j++)
+                {
+                    float lateral = acrossCount == 0 ? 0f : -clearance + 2f * clearance * j / acrossCount;
+                    if (ContextTerrainBlocksPath(plan, centerX + normalX * lateral, centerZ + normalZ * lateral)) return true;
+                }
+            }
+            return false;
         }
 
         private static bool ContextTerrainBlocksPath(ExpeditionMapPlan plan, float x, float z)
