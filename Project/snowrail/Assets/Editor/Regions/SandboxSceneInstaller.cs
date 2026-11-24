@@ -70,7 +70,7 @@ namespace Snowrail.ArtTools.Regions {
     profile.maintainedEdgeIds=plan.railNetwork.edges.Where(e=>nodes.Contains(e.fromNodeId)||nodes.Contains(e.toNodeId)).Select(e=>e.id).ToArray();
    }
    if(updateWindowShapes){
-    profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/RegionAtlasV02/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/RegionAtlasV02/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);EditorUtility.SetDirty(profile);
+    profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/Regions/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/Regions/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);EditorUtility.SetDirty(profile);
    }
    profile.Validate();atmosphere.profile=profile;
    Directory.CreateDirectory(Path.GetDirectoryName(Cache));AssetDatabase.Refresh();

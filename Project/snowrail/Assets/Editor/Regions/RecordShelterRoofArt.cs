@@ -11,7 +11,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class RecordShelterRoofArt
     {
-        const string Folder="Assets/Art/RegionAtlasV02/RouteReports/CutRoof",Output="../../美术/地区远征-记录亭切角雪檐";
+        const string Folder="Assets/Art/Regions/RouteReports/CutRoof",Output="../../美术/地区远征-记录亭切角雪檐";
         public static void CleanRoofAndCapture(){
             var original=AssetDatabase.LoadAssetAtPath<GameObject>(MaintenanceShelterArt.Folder+"/WeatheredRecordShelter.prefab");
             var old=original.transform.Find("铁皮檐与旧工具").GetComponent<MeshFilter>().sharedMesh;

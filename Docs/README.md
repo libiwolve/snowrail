@@ -5,7 +5,7 @@
 - 试玩工业区：Unity 菜单 **Snowrail → 探险 → 打开工业区起点**，随后 Play。沿地点逐格探索，完成准备后去独立站台，用 main 的列车按钮登车。
 - 直接看沙盘：`Assets/Scenes/SandboxMap.unity`。首次 Play 自动准备本机内容，以共享地图 `SharedAtlas.json` 为准；已有有效内容持续复用。
 - 修改配方后需要明确重建：**Snowrail → 沙盘 → 两站演示 → 重新生成本机内容**。本机网格与场景不上传。
-- 当前地区源资产仍为 `Assets/Art/RegionAtlasV02`；旧分支文档中的 `Art/Regions` 需要按此对应。目录统一与 `RegionAtlasScene` 职责整理仍是后续事项。
+- 当前地区源资产统一为 `Assets/Art/Regions`，与旧备份分支命名一致；历史文档中的 `Art/RegionAtlasV02` 对应此目录。见 [地区源目录统一](地区源目录统一-2026-11-24.md)。
 - [当前迭代目标](当前迭代目标.md)记录睡前授权与后续顺序。
 - [地区编辑器入口整理](地区编辑器入口整理-2026-11-24.md)：`RegionAtlasScene` 职责拆分，以及日常打开/配置/重新生成统一接回两站流程。
 

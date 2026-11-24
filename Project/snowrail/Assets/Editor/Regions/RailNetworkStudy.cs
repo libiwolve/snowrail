@@ -12,7 +12,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class RailNetworkStudy
     {
-        public const string Settings="Assets/Art/RegionAtlasV02/WatershedStudy/TransportNetwork.asset";
+        public const string Settings="Assets/Art/Regions/WatershedStudy/TransportNetwork.asset";
         public const string Output="../../美术/地区远征-运输网络";
         [MenuItem("Snowrail/沙盘/制作工具/生成全图运输网络草案")]
         public static void Run(){

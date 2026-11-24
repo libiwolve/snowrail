@@ -4,7 +4,7 @@ using Snowrail.Core;
 namespace Snowrail.Map.Regions {
  [CreateAssetMenu(menuName="Snowrail/沙盘/两站演示路线")]
  public sealed class SandboxDemoRouteProfile : ScriptableObject {
-  public const string AssetPath="Assets/Art/RegionAtlasV02/DemoRoute.asset";
+  public const string AssetPath="Assets/Art/Regions/DemoRoute.asset";
   [Header("独立演示世界，不修改日常世界")]
   [Tooltip("共享源世界 JSON；本机只生成显示网格，不重新决定地理身份。")]
   public TextAsset sourcePlan;

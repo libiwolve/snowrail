@@ -18,7 +18,7 @@ namespace Snowrail.Editor
             var board = AssetDatabase.LoadAssetAtPath<ExpeditionBoardStyle>(path);
             if (!board) { board = ScriptableObject.CreateInstance<ExpeditionBoardStyle>(); AssetDatabase.CreateAsset(board, path); }
             board.surfaceShader = Shader.Find("Snowrail/Expedition Winter Board");
-            var atlas = AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>("Assets/Art/RegionAtlasV02/Atlas.asset");
+            var atlas = AssetDatabase.LoadAssetAtPath<RegionAtlasProfile>("Assets/Art/Regions/Atlas.asset");
             board.trees = atlas.forest.Template(4).prefabs.ToArray();
             board.treeHeight = new Vector2(1.4f, 2.1f);
             board.tileInset = .990f;
