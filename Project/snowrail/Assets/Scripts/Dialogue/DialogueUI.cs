@@ -63,8 +63,24 @@ namespace Snowrail.Dialogue
         public static DialogueUI Ensure()
         {
             if (instance != null) return instance;
-            instance = Object.FindObjectOfType<DialogueUI>();
-            if (instance != null) return instance;
+
+            // ★ 要含「未啟用」的物件：常見做法是「控制器一直開著、面板關著」，
+            //   但如果有人把整個控制器也關了，這裡仍然找得到它並唤醒（見 Wake）。
+            DialogueUI found = null;
+            DialogueUI[] all = Resources.FindObjectsOfTypeAll<DialogueUI>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] == null) continue;
+                if (all[i].gameObject.scene.IsValid() == false) continue;   // 排除 prefab 資產
+                found = all[i];
+                break;
+            }
+
+            if (found != null)
+            {
+                instance = found;
+                return instance;
+            }
 
             instance = CreateFallback();
             return instance;
@@ -90,6 +106,15 @@ namespace Snowrail.Dialogue
         public void Show(string speakerName, string[] lines)
         {
             if (lines == null || lines.Length == 0) return;
+
+            // 控制器如果被關掉（放在面板底下很容易發生），先喚醒它，否則協程不會跑
+            if (!gameObject.activeInHierarchy)
+            {
+                Transform t = transform;
+                while (t != null && !t.gameObject.activeSelf) t.gameObject.SetActive(true);
+                t = transform.parent;
+                while (t != null && !t.gameObject.activeInHierarchy) { t.gameObject.SetActive(true); t = t.parent; }
+            }
 
             _lines = lines;
             _index = 0;
