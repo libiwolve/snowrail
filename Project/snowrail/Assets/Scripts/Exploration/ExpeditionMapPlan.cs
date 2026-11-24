@@ -91,6 +91,9 @@ namespace Snowrail.Exploration
         public ExpeditionBiome[] NodeBiomes = new ExpeditionBiome[0];
         /// <summary>沙盘事实给出的主题地形（13 值，与 Grid 同分辨率）；seed-only 模式为空。</summary>
         public byte[] Theme = new byte[0];
+
+        /// <summary>连线绕行的折线（纸面坐标 x,z 交替）；键 = (min&lt;&lt;32)|max 的节点下标。没有条目 = 直线。</summary>
+        public Dictionary<long, float[]> LinkRoutes = new Dictionary<long, float[]>();
         /// <summary>本图是否由 PcgExplorationContext 驱动（false = 旧的随机预览）。</summary>
         public bool ContextDriven;
         public int[] SourceCellIds = new int[0];
@@ -185,7 +188,11 @@ namespace Snowrail.Exploration
     {
         public int Seed;
         public int Attempt;
+        /// <summary>生成档位：strict / degrade-1..3（沙盘上下文装不下时逐级放宽）。</summary>
+        public string Profile = "strict";
         public bool Passed;
+        /// <summary>本次尝试实际生成的节点数（0 = 节点阶段就失败）。</summary>
+        public int NodeCount;
         public float Score = float.MaxValue;
         public float ForestShare;
         public int ForestPatches;
@@ -211,6 +218,7 @@ namespace Snowrail.Exploration
             var sb = new StringBuilder(160);
             sb.Append("seed=").Append(Seed)
               .Append(" attempt=").Append(Attempt + 1)
+              .Append(" 档=").Append(Profile)
               .Append(Passed ? " PASS" : " FAIL")
               .Append(" 林地=").Append((ForestShare * 100f).ToString("F1")).Append('%')
               .Append(" 斑块=").Append(ForestPatches).Append('/').Append(SnowPatches)
