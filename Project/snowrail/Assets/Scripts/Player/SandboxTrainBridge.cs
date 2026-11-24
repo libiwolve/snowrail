@@ -214,6 +214,9 @@ namespace Snowrail.Player
             switcher.trainRoot = trainRoot;
             switcher.convoy = convoy;
             switcher.allowHotkey = false;            // Tab 由橋接管（要一起處理滑鼠）
+            // ★ 接管這個 switcher：之後任何 EnsureInScene()/ResolveConfig() 都不能再把熱鍵打開
+            //   （否則按 Tab 會切到舊的「車外跟車鏡頭」，就回不到車內了）
+            switcher.externalControl = true;
 
             PlayerSpawner spawner = PlayerSpawner.EnsureInScene();
             spawner.SetSpawnPoint(spawnPoint);

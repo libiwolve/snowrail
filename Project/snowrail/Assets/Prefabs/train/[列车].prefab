@@ -71337,6 +71337,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4707753871269524951}
   - component: {fileID: 5621525455003924801}
+  - component: {fileID: 1294158644738695047}
+  - component: {fileID: 1768189965127604552}
   m_Layer: 0
   m_Name: 'Gun '
   m_TagString: Untagged
@@ -71393,6 +71395,49 @@ MonoBehaviour:
   _moveAxis: 2
   _radius: 0.033
   _playing: 1
+--- !u!114 &1294158644738695047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4706750320267189403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00c78ec730dd45ac96d128638ebea202, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: 
+  massage: 
+  notShowOutline: 0
+  logInteractions: 1
+  lines:
+  - "\u9019\u69CD\u5F88\u6F02\u4EAE\u3002"
+  - "\u6211\u8981\u4E00\u76F4\u7559\u8457"
+  speakerName: 'you:'
+  prompt: "\u6309 E \u67E5\u770B"
+  promptAfter: 
+--- !u!65 &1768189965127604552
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4706750320267189403}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5407324, y: 0.09351176, z: 0.07999304}
+  m_Center: {x: 0.03170448, y: -0.017481156, z: -0.31999344}
 --- !u!1 &4710424036855234151
 GameObject:
   m_ObjectHideFlags: 0
