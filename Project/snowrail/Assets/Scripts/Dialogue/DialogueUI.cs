@@ -120,6 +120,7 @@ namespace Snowrail.Dialogue
             _index = 0;
             IsShowing = true;
 
+            ResolvePanel();
             if (panel != null) panel.SetActive(true);
             SetSpeaker(speakerName);
             StartLine();
@@ -130,6 +131,7 @@ namespace Snowrail.Dialogue
             IsShowing = false;
             _typing = false;
             StopAllCoroutines();
+            ResolvePanel();
             if (panel != null) panel.SetActive(false);
         }
 
@@ -185,6 +187,20 @@ namespace Snowrail.Dialogue
             else if (label != null)
             {
                 label.text = string.IsNullOrEmpty(line) ? string.Empty : line.Substring(0, Mathf.Min(visibleChars, line.Length));
+            }
+        }
+
+        /// <summary>
+        /// 面板留空時的處理：用**第一個子物件**當面板，絕不用自己。
+        /// （用自己就等於把整個控制器關掉 → 打字機協程會停。）
+        /// </summary>
+        void ResolvePanel()
+        {
+            if (panel != null) return;
+            if (transform.childCount > 0)
+            {
+                panel = transform.GetChild(0).gameObject;
+                Debug.Log("[對話] Panel 沒填，自動用第一個子物件「" + panel.name + "」當面板。（不要把控制器本身當面板）");
             }
         }
 
