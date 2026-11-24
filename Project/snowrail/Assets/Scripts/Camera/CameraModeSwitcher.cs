@@ -35,24 +35,18 @@ namespace Snowrail.CameraSystem
                  + "[列车] 的位置是錯的（根物件不在軌面上），拿它對齊會整台相機歪掉。")]
         public int focusCar = 2;
 
-        [Tooltip("相機在列車後方的距離（公尺）。")]
-        public float exteriorDistance = 18f;
-
-        [Tooltip("相機離軌面的高度（公尺）。")]
-        public float exteriorHeight = 18f;
-
-        [Tooltip("左右偏移（公尺）。正 = 車頭方向的右側。")]
-        public float exteriorSide = -12f;
-
-        [Tooltip("勾 = 跟著列車朝向前後（追車）；不勾 = 固定世界方向（側面看列車跑）。")]
-        public bool exteriorFollowHeading = false;
-
-        [Tooltip("看向的高度（相對焦點車廂位置）。")]
-        public float exteriorLookHeight = 1.5f;
 
         [Header("人物鏡頭（車廂內）")]
         [Tooltip("玩家的根節點。玩家生成後拖進來；留空 = 自動用列車裡那個「生成點」空物件。")]
         public Transform characterTarget;
+
+        // ── 舊「車外跟車鏡頭」的欄位：邏輯已移除，只保留欄位讓舊程式碼（SandboxCabinView 等）還能編譯 ──
+        [HideInInspector] public float exteriorDistance = 18f;
+        [HideInInspector] public float exteriorHeight = 18f;
+        [HideInInspector] public float exteriorSide = -12f;
+        [HideInInspector] public bool exteriorFollowHeading = false;
+        [HideInInspector] public float exteriorLookHeight = 1.5f;
+        [HideInInspector] public float exteriorNearClip = 0.3f;
 
         [Tooltip("第一人稱的眼睛點（玩家 prefab 裡的 CameraTarget）。有值就直接把相機擺在它身上，"
                  + "不再算第三人稱的距離與平滑。")]
@@ -84,9 +78,6 @@ namespace Snowrail.CameraSystem
         [Tooltip("人物鏡頭的近裁面（公尺）。車廂內要小一點，不然貼牆會穿。")]
         public float characterNearClip = 0.03f;
 
-        [Tooltip("車外鏡頭的近裁面（公尺）。")]
-        public float exteriorNearClip = 0.3f;
-
         [Header("輸入（測試用）")]
         [Tooltip("勾 = 按快捷鍵切換，方便 Play 裡直接試。")]
         public bool allowHotkey = true;
@@ -110,6 +101,7 @@ namespace Snowrail.CameraSystem
         Vector3 smoothVelocity;
         Transform spawnPoint;      // 「生成玩家的點」的快取；列車重建後（假 null）會自己重找
         bool warnedNoCamera;
+        bool warnedExteriorRemoved;
         bool warnedNoTrain;
         bool warnedNoTarget;
         bool warnedLostTarget;
@@ -119,7 +111,7 @@ namespace Snowrail.CameraSystem
         {
             if (targetCamera == null) targetCamera = Camera.main;
             ResolveConfig();          // 有設定資產就套用（執行期建立的物件也會走到這裡）
-            CurrentMode = Mode.Exterior;
+            CurrentMode = Mode.Character;   // 舊的車外跟車鏡頭已移除
         }
 
         void Start()
@@ -176,25 +168,25 @@ namespace Snowrail.CameraSystem
                 return;
             }
 
-            if (CurrentMode == Mode.Exterior) UpdateExterior();
-            else UpdateCharacter();
+            UpdateCharacter();
         }
 
         /// <summary>切換模式。硬切：這一幀就把相機擺到新位置，沒有過渡。</summary>
         public void Switch(Mode mode)
         {
+            if (mode == Mode.Exterior)
+            {
+                if (!warnedExteriorRemoved)
+                {
+                    warnedExteriorRemoved = true;
+                    Debug.LogWarning("[相机] 舊的「車外跟車鏡頭」已移除，這裡一律改用人物鏡頭（需要的話請用 SandboxTrainBridge.ApplyView）。");
+                }
+                mode = Mode.Character;
+            }
+
             CurrentMode = mode;
             ApplyCameraSettings();
             SnapToMode();
-
-            // 切到車外時順便把「正在跟哪一節車」講出來 —— 鏡頭不動時一眼就知道是不是找不到車
-            if (mode == Mode.Exterior)
-            {
-                Transform car = FocusCar();
-                Debug.Log("[相机] 切到車外：focusCar=" + focusCar
-                    + "，焦點=" + (car != null ? car.name : "（找不到！列車或 TrainConvoy 不在場景裡）")
-                    + "，距離=" + exteriorDistance + " 高度=" + exteriorHeight);
-            }
 
             System.Action<Mode> h = modeChanged;
             if (h != null) h(mode);
@@ -202,7 +194,12 @@ namespace Snowrail.CameraSystem
 
         public void Toggle()
         {
-            Switch(CurrentMode == Mode.Exterior ? Mode.Character : Mode.Exterior);
+            // 只剩人物鏡頭：這個函式保留給舊呼叫端，呼叫後不會有任何切換
+            if (!warnedExteriorRemoved)
+            {
+                warnedExteriorRemoved = true;
+                Debug.Log("[相机] 只有人物鏡頭了，Toggle() 不會切換（沙盤的兩視角請用 SandboxTrainBridge.ApplyView）。");
+            }
         }
 
         /// <summary>
@@ -262,11 +259,6 @@ namespace Snowrail.CameraSystem
             if (cfg == null) return;
 
             focusCar = cfg.focusCar;
-            exteriorDistance = cfg.exteriorDistance;
-            exteriorHeight = cfg.exteriorHeight;
-            exteriorSide = cfg.exteriorSide;
-            exteriorFollowHeading = cfg.exteriorFollowHeading;
-            exteriorLookHeight = cfg.exteriorLookHeight;
 
             preferFirstPerson = cfg.preferFirstPerson;
             characterDistance = cfg.characterDistance;
@@ -276,7 +268,6 @@ namespace Snowrail.CameraSystem
             collisionMask = cfg.collisionMask;
 
             characterNearClip = cfg.characterNearClip;
-            exteriorNearClip = cfg.exteriorNearClip;
 
             if (!externalControl)
             {
@@ -284,9 +275,8 @@ namespace Snowrail.CameraSystem
                 toggleKey = cfg.toggleKey;
             }
 
-            Debug.Log("[相机] 已套用設定資產：車外 focusCar=" + focusCar
-                + " 距離=" + exteriorDistance + " 高度=" + exteriorHeight + " 側偏=" + exteriorSide
-                + " 追車=" + exteriorFollowHeading + "；人物 距離=" + characterDistance);
+            Debug.Log("[相机] 已套用設定資產：focusCar=" + focusCar
+                + "；人物 距離=" + characterDistance + "（舊的車外鏡頭已移除）");
         }
 
         /// <summary>
@@ -313,7 +303,7 @@ namespace Snowrail.CameraSystem
         void ApplyCameraSettings()
         {
             if (targetCamera == null) return;
-            targetCamera.nearClipPlane = CurrentMode == Mode.Character ? characterNearClip : exteriorNearClip;
+            targetCamera.nearClipPlane = characterNearClip;
         }
 
         void SnapToMode()
@@ -323,19 +313,11 @@ namespace Snowrail.CameraSystem
 
             Vector3 pos;
             Quaternion rot;
-            if (CurrentMode == Mode.Exterior) PoseExterior(out pos, out rot);
-            else PoseCharacter(false, out pos, out rot);
+            PoseCharacter(false, out pos, out rot);
 
             targetCamera.transform.SetPositionAndRotation(pos, rot);
         }
 
-        void UpdateExterior()
-        {
-            Vector3 pos;
-            Quaternion rot;
-            PoseExterior(out pos, out rot);
-            targetCamera.transform.SetPositionAndRotation(pos, rot);
-        }
 
         void UpdateCharacter()
         {
@@ -347,9 +329,9 @@ namespace Snowrail.CameraSystem
                 {
                     warnedLostTarget = true;
                     Debug.LogWarning("[相机] 人物鏡頭的目標不見了（玩家被銷毀？重跑菜單 ⑤ 會連玩家一起重建）。"
-                        + "已退回車外模式；按 F5 或重新生成玩家即可再切回人物。");
+                        + "鏡頭先停在原地；按 F5 或重新生成玩家即可恢復。");
                 }
-                Switch(Mode.Exterior);
+                // 舊的「車外跟車鏡頭」已移除 → 鏡頭留在原地，等玩家重生
                 return;
             }
 
@@ -359,41 +341,6 @@ namespace Snowrail.CameraSystem
             targetCamera.transform.SetPositionAndRotation(pos, rot);
         }
 
-        /// <summary>車外：以「聚焦車廂」為中心，往後方／上方拉。</summary>
-        void PoseExterior(out Vector3 pos, out Quaternion rot)
-        {
-            Transform car = FocusCar();
-            if (car == null)
-            {
-                if (!warnedNoTrain)
-                {
-                    warnedNoTrain = true;
-                    Debug.LogWarning("[相机] 找不到列車（場景裡沒有 [列车]，也找不到 TrainConvoy）：車外鏡頭先停在原地。先點一次菜单 ⑤。");
-                }
-                pos = targetCamera.transform.position;
-                rot = targetCamera.transform.rotation;
-                return;
-            }
-
-            Vector3 center = car.position;
-            Vector3 fwd = exteriorFollowHeading ? car.forward : Vector3.forward;
-            fwd.y = 0f;
-            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
-            fwd.Normalize();
-
-            Vector3 right = Vector3.Cross(Vector3.up, fwd);   // 車頭方向的右側
-
-            pos = center - fwd * exteriorDistance + Vector3.up * exteriorHeight + right * exteriorSide;
-
-            Vector3 lookAt = center + Vector3.up * exteriorLookHeight;
-            Vector3 dir = lookAt - pos;
-            if (dir.sqrMagnitude < 1e-6f)
-            {
-                rot = targetCamera.transform.rotation;
-                return;
-            }
-            rot = Quaternion.LookRotation(dir, Vector3.up);
-        }
 
         /// <summary>人物：第三人稱，後方＋避牆；沒有角色就先給一個「車廂室內」的替代視角。</summary>
         void PoseCharacter(bool smooth, out Vector3 pos, out Quaternion rot)
@@ -668,11 +615,6 @@ namespace Snowrail.CameraSystem
             sb.Append("[相机] 目前設定\n");
             sb.Append("--- COPY BELOW ---\n");
             sb.Append("focusCar=").Append(s.focusCar).Append('\n');
-            sb.Append("exteriorDistance=").Append(R(s.exteriorDistance)).Append('\n');
-            sb.Append("exteriorHeight=").Append(R(s.exteriorHeight)).Append('\n');
-            sb.Append("exteriorSide=").Append(R(s.exteriorSide)).Append('\n');
-            sb.Append("exteriorFollowHeading=").Append(s.exteriorFollowHeading ? 1 : 0).Append('\n');
-            sb.Append("exteriorLookHeight=").Append(R(s.exteriorLookHeight)).Append('\n');
             sb.Append("spawnPointName=").Append(s.spawnPointName).Append('\n');
             sb.Append("characterDistance=").Append(R(s.characterDistance)).Append('\n');
             sb.Append("characterLookHeight=").Append(R(s.characterLookHeight)).Append('\n');
@@ -680,7 +622,6 @@ namespace Snowrail.CameraSystem
             sb.Append("collisionRadius=").Append(R(s.collisionRadius)).Append('\n');
             sb.Append("collisionMask=").Append(s.collisionMask.value).Append('\n');
             sb.Append("characterNearClip=").Append(R(s.characterNearClip)).Append('\n');
-            sb.Append("exteriorNearClip=").Append(R(s.exteriorNearClip)).Append('\n');
             sb.Append("allowHotkey=").Append(s.allowHotkey ? 1 : 0).Append('\n');
             sb.Append("toggleKey=").Append(s.toggleKey).Append('\n');
             sb.Append("characterTarget=").Append(s.characterTarget != null ? s.characterTarget.name : "null").Append('\n');
