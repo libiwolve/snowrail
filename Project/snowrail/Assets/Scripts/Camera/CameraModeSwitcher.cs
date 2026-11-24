@@ -91,6 +91,14 @@ namespace Snowrail.CameraSystem
         [Tooltip("勾 = 按快捷鍵切換，方便 Play 裡直接試。")]
         public bool allowHotkey = true;
 
+        /// <summary>
+        /// 由外部（例如沙盤橋接）接管時設成 true：
+        /// 這時 **熱鍵與設定資產都不准改 allowHotkey / toggleKey**，避免「按 Tab 又切回舊的車外鏡頭」。
+        /// 為什麼需要：`ResolveConfig()` 會把 `CameraRigConfig.allowHotkey/toggleKey` 套回來，
+        /// 而互動腳本每次 `EnsureInScene()` 都會呼叫它 —— 等於把熱鍵偷偷打開。
+        /// </summary>
+        public bool externalControl;
+
         [Tooltip("切換快捷鍵。")]
         public KeyCode toggleKey = KeyCode.Tab;
 
@@ -122,7 +130,7 @@ namespace Snowrail.CameraSystem
 
         void Update()
         {
-            if (allowHotkey && Input.GetKeyDown(toggleKey)) Toggle();
+            if (!externalControl && allowHotkey && Input.GetKeyDown(toggleKey)) Toggle();
         }
 
         /// <summary>
@@ -270,8 +278,11 @@ namespace Snowrail.CameraSystem
             characterNearClip = cfg.characterNearClip;
             exteriorNearClip = cfg.exteriorNearClip;
 
-            allowHotkey = cfg.allowHotkey;
-            toggleKey = cfg.toggleKey;
+            if (!externalControl)
+            {
+                allowHotkey = cfg.allowHotkey;
+                toggleKey = cfg.toggleKey;
+            }
 
             Debug.Log("[相机] 已套用設定資產：車外 focusCar=" + focusCar
                 + " 距離=" + exteriorDistance + " 高度=" + exteriorHeight + " 側偏=" + exteriorSide
