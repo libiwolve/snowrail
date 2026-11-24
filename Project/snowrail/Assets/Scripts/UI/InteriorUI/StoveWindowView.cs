@@ -91,7 +91,7 @@ namespace Snowrail.UI
             if (view == null || view.Card == null || _facilities == null) return;
             if (!_facilities.TryTakeFuel(CurrentCharacterId(), view.Card, out string reason))
             {
-                Debug.LogWarning($"[Facilities][Stove] 取回木材失败：{reason}");
+                Debug.LogWarning($"[Facilities][Stove] 取回燃料失败：{reason}");
                 return;
             }
             Refresh();
@@ -177,7 +177,7 @@ namespace Snowrail.UI
                 slotBg.color = new Color(0.10f, 0.11f, 0.13f, 0.85f);
             }
 
-            _slotHint = NewText(_slotRoot, "Empty", "空槽\n拖入木材", 18,
+            _slotHint = NewText(_slotRoot, "Empty", "空槽\n拖入木材 / 煤", 18,
                 new Color(0.7f, 0.72f, 0.75f, 1f), TextAnchor.MiddleCenter);
             FullStretch(_slotHint.rectTransform);
 

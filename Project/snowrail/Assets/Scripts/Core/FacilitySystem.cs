@@ -211,17 +211,17 @@ namespace Snowrail.Facilities
             }
             if (card == null || card.Data == null)
             {
-                reason = "要放入的木材为空。";
+                reason = "要放入的燃料为空。";
                 return false;
             }
             if (!IsFuel(card))
             {
-                reason = "火炉只接受木材。";
+                reason = "火炉只接受木材或煤。";
                 return false;
             }
             if (stove.FuelSlot.Count > 0)
             {
-                reason = "火炉槽位已经有木材了。";
+                reason = "火炉槽位已经有燃料了。";
                 return false;
             }
 
@@ -240,7 +240,7 @@ namespace Snowrail.Facilities
             else if (backpack != null && backpack.Contains(card)) source = backpack;
             if (source == null)
             {
-                reason = "木材不在当前角色的手牌或背包里。";
+                reason = "燃料不在当前角色的手牌或背包里。";
                 return false;
             }
 
@@ -250,7 +250,7 @@ namespace Snowrail.Facilities
                 return false;
             }
 
-            // 没在烧、也没在冷却：有木材就立刻点火。
+            // 没在烧、也没在冷却：有燃料就立刻点火。
             if (stove.RemainingFuelGameMinutes <= 0f && stove.CooldownGameMinutes <= 0f)
                 StartBurn(stove);
 
@@ -264,7 +264,7 @@ namespace Snowrail.Facilities
             StoveState stove = Stove;
             if (stove == null || stove.FuelSlot == null || stove.FuelSlot.Count == 0)
             {
-                reason = "火炉槽位没有木材。";
+                reason = "火炉槽位没有燃料。";
                 return false;
             }
             card = stove.FuelSlot[0];
@@ -284,7 +284,7 @@ namespace Snowrail.Facilities
             }
             if (!hand.Move(card, stove.FuelSlot, handList, CardZone.Hand))
             {
-                reason = string.IsNullOrEmpty(hand.LastFailure) ? "取回木材失败。" : hand.LastFailure;
+                reason = string.IsNullOrEmpty(hand.LastFailure) ? "取回燃料失败。" : hand.LastFailure;
                 return false;
             }
 
@@ -354,16 +354,34 @@ namespace Snowrail.Facilities
             CardInstance fuel = stove.FuelSlot[0];
             stove.FuelSlot.RemoveAt(0);
             if (fuel != null) fuel.Zone = CardZone.Stove;
-            stove.RemainingFuelGameMinutes = BurnMinutes;
+            // 时长按这张卡算：木材 120、煤 240（见 StoveFuelProfile）
+            stove.RemainingFuelGameMinutes = _stoveProfile != null
+                ? _stoveProfile.GameMinutesFor(fuel)
+                : BurnMinutes;
             stove.CooldownGameMinutes = 0f;
         }
 
+        /// <summary>木材、煤都算燃料：先看配置里的主燃料与附加燃料，再退回按 id 认。</summary>
         private bool IsFuel(CardInstance card)
         {
             if (card == null || card.Data == null) return false;
-            if (_stoveProfile != null && _stoveProfile.FuelCard != null)
-                return card.Data == _stoveProfile.FuelCard;
-            return card.Id == "ITM-firewood";
+
+            if (_stoveProfile != null)
+            {
+                if (_stoveProfile.FuelCard != null && card.Data == _stoveProfile.FuelCard) return true;
+
+                StoveFuelProfile.FuelEntry[] extra = _stoveProfile.ExtraFuels;
+                if (extra != null)
+                {
+                    for (int i = 0; i < extra.Length; i++)
+                    {
+                        var entry = extra[i];
+                        if (entry != null && entry.Card != null && card.Data == entry.Card) return true;
+                    }
+                }
+            }
+
+            return card.Id == "ITM-firewood" || card.Id == "ITM-coal";
         }
 
         private float BurnMinutes => _stoveProfile != null && _stoveProfile.GameMinutesPerCard > 0f
