@@ -18,7 +18,6 @@ namespace Snowrail.Interaction
     /// 需要「演完自動切車內／沙盤」時，才勾下面的 `Switch View On Finish`。
     /// 播放細節（綁定、鎖玩家）都交給 <see cref="TimelinePlayer"/>。
     /// </summary>
-    [AddComponentMenu("Snowrail/互動/按 E 播 Timeline")]
     public sealed class InteractablePlayTimeline : InteractableBase
     {
         [Tooltip("要播的 Timeline（把 .playable 拖進來）。")]
