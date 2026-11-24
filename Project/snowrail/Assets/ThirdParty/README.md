@@ -9,6 +9,7 @@ The full vetted candidate list (what else is worth bringing in, and what must no
 - **Unity Asset Store and other no-redistribution content does not go in git.** Import it into `Assets/ThirdParty/AssetStore/`, which is gitignored, and list the package name and version below so teammates can import the same thing.
 - **CC BY assets need credit**: add the author, title, source link and licence to the ledger when you add the files.
 - **These are base meshes, not final art.** `design.md` asks for hand-painted, matte, ink-outlined models and bans glossy PBR, so every pack here still needs the team's shader and a repaint before it counts as finished.
+- **The train cars use muted copies of the pack colours.** `TrainPropPalette` (menu `Snowrail → 列车 → ⑯`) writes a desaturated, slightly cold copy of each pack's atlas and material to `Assets/Art/TrainInterior/MutedProps/`, and the car dressing tool puts those on the props. The pack files here are not changed. This is a first pass towards `design.md`, not the final repaint: there is still no ink outline or stepped shading.
 - Bring in only the models you expect to use. Take the FBX and its texture; leave the OBJ / GLB copies and preview images out.
 
 ## How imports are set up
