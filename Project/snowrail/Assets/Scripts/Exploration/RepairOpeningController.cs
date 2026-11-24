@@ -23,6 +23,7 @@ namespace Snowrail.Exploration
         RepairOpeningSettings.Beat currentBeat;
         RepairOpeningTransition arrival;
         bool arriving=true;
+        bool radioStarted;
         public string InstanceId => instanceId;
 
         void Awake()
@@ -71,7 +72,7 @@ namespace Snowrail.Exploration
             table = window.Table.GetComponent<EventTableView>();
             table.ExternalNarrationInstanceId = instanceId;
             table.ContinuationGate = CanContinue;
-            presentation.ContinueRequested=()=>{if(window.Confirm.interactable)window.Confirm.onClick.Invoke();};
+            table.ConfirmLabelOverride=(id,view)=>id==instanceId && view?.ModuleId=="NOD-opening-radio" ? "出棚" : null;
             // Start the first voice under black, then reveal the prepared room and table together.
             while(Services.Director!=null && Services.Director.IsTransitioning)yield return null;
             yield return arrival.Fade(0,settings.arrivalFadeSeconds);
@@ -95,14 +96,14 @@ namespace Snowrail.Exploration
 
         void LateUpdate()
         {
-            if (finished || finishing || string.IsNullOrEmpty(instanceId)) return;
+            if (finished || finishing || arriving || string.IsNullOrEmpty(instanceId)) return;
             var snapshot = events.ActiveEvents.FirstOrDefault(e => e.InstanceId == instanceId);
             if (snapshot == null || snapshot.Status == EventStatus.Resolved) { FinishOpening(); return; }
             var view = events.GetView(instanceId);
             if (view == null) return;
-            if (view.ModuleId == "NOD-opening-radio")
+            if (radioStarted && view.ModuleId != "NOD-opening-radio")
             {
-                ContinueOnMap();
+                ResolveDeparture();
                 return;
             }
             if (moduleId != view.ModuleId)
@@ -112,9 +113,14 @@ namespace Snowrail.Exploration
                 if (beat != null && beat.automaticContinue &&
                     (view.Kind != ModuleKind.Node || string.IsNullOrWhiteSpace(beat.caption)))
                     throw new InvalidOperationException("自动叙事须为有完整字幕的 node：" + moduleId);
-                presentation.Show(beat);
+                presentation.Show(moduleId=="NOD-opening-radio" ? null : beat);
                 window.Table.GetComponent<EventTableView>()?.FrameCurrentStep(1f);
                 if (beat != null && beat.platform) places?.SetOpeningPlace(null, null);
+                if(moduleId=="NOD-opening-radio")
+                {
+                    StartRadio();
+                    radioStarted=true;
+                }
             }
             // EventTableView finishes moving the submitted instance during its callback.
             // Return that same tool afterwards, never mint a duplicate reward wrench.
@@ -133,22 +139,42 @@ namespace Snowrail.Exploration
             }
             bool visible = window.gameObject.activeInHierarchy && table.ShownInstanceId == instanceId;
             presentation.TickReading(visible);
-            if (!arriving && visible && currentBeat != null && currentBeat.automaticContinue && presentation.ReadyToContinue)
+            if (!radioStarted && !arriving && visible && currentBeat != null && currentBeat.automaticContinue && presentation.ReadyToContinue)
                 events.Respond(instanceId, owner, Array.Empty<CardInstance>());
         }
 
         bool CanContinue(string shownInstance, StoryGraphView view)
         {
             if (shownInstance != instanceId || view == null) return true;
-            return !finishing && !arriving;
+            // A new result must first be shown, so a double click cannot skip its first frame.
+            return !finishing && !arriving && view.ModuleId==moduleId;
         }
 
-        void ContinueOnMap()
+        void StartRadio()
         {
             var dialogue=GetComponent<ExpeditionDialogue>();
             bool first=true;
-            // Resolve the remaining authored narrative nodes, but let their words outlive the table.
-            // No action, inventory or reward module is auto-submitted here.
+            // Speech may continue across the doorway. It never resolves the visible story card.
+            foreach(var beat in settings.beats.SkipWhile(b=>b.moduleId!="NOD-opening-radio"))
+            {
+                float seconds=Mathf.Max(settings.minimumCaptionSeconds,beat.caption.Length/settings.captionCharactersPerSecond);
+                if(first)
+                {
+                    var node=ExpeditionContextSlot.Station.Profile.nodes.FirstOrDefault(n=>n.id==settings.radioNodeId);
+                    var origin=node==null ? null : transform.Find("[PCG Generated]/"+node.anchorId+" · 同源展开");
+                    var pawn=FindObjectOfType<ExplorationPawnView>();
+                    if(!origin || !pawn)throw new InvalidOperationException("棚内广播缺少房屋锚点或步行棋子："+settings.radioNodeId);
+                    dialogue.ReplaceFrom(beat.caption,beat.voice,origin,pawn.transform,
+                        settings.radioNearDistance,settings.radioFarDistance,seconds,settings.voiceVolume);
+                    first=false;
+                }
+                else dialogue.Enqueue(beat.caption,beat.voice,seconds,settings.voiceVolume);
+            }
+        }
+
+        void ResolveDeparture()
+        {
+            // Called only after the player's explicit departure response. Do not replay speech.
             for(int i=0;i<settings.beats.Length;i++)
             {
                 var snapshot=events.ActiveEvents.FirstOrDefault(e=>e.InstanceId==instanceId);
@@ -156,10 +182,7 @@ namespace Snowrail.Exploration
                 var view=events.GetView(instanceId);
                 var beat=settings.beats.FirstOrDefault(b=>b.moduleId==view?.ModuleId);
                 if(view==null || view.Kind!=ModuleKind.Node || beat==null || !beat.automaticContinue)
-                    throw new InvalidOperationException("出棚独白只允许自动叙事节点。");
-                float seconds=Mathf.Max(settings.minimumCaptionSeconds,beat.caption.Length/settings.captionCharactersPerSecond);
-                if(first){dialogue.Replace(beat.caption,beat.voice,seconds,settings.voiceVolume);first=false;}
-                else dialogue.Enqueue(beat.caption,beat.voice,seconds,settings.voiceVolume);
+                    throw new InvalidOperationException("出棚只允许结束剩余叙事节点。");
                 events.Respond(instanceId,owner,Array.Empty<CardInstance>());
             }
             FinishOpening();
@@ -176,7 +199,7 @@ namespace Snowrail.Exploration
         {
             var transition = gameObject.AddComponent<RepairOpeningTransition>();
             yield return transition.Fade(1, settings.departureFadeOutSeconds);
-            if (table) { table.ContinuationGate = null; table.ExternalNarrationInstanceId = null; }
+            if (table) { table.ContinuationGate = null; table.ConfirmLabelOverride = null; table.ExternalNarrationInstanceId = null; }
             presentation.Release(); places?.SetOpeningPlace(null, null);
             window.Close();
             FindObjectOfType<HandPanelToggleView>(true)?.Collapse();
@@ -190,7 +213,7 @@ namespace Snowrail.Exploration
         void OnDestroy()
         {
             RepairOpeningLeadIn.Stop();
-            if (table) { table.ContinuationGate = null; table.ExternalNarrationInstanceId = null; }
+            if (table) { table.ContinuationGate = null; table.ConfirmLabelOverride = null; table.ExternalNarrationInstanceId = null; }
             if (!finished) RepairOpeningSession.Cancel();
             if (presentation) presentation.Release();
         }

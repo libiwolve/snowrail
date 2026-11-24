@@ -110,6 +110,7 @@ namespace Snowrail.UI
         public string ShownInstanceId => _instanceId;
         /// <summary>Optional presentation hold, scoped by event and module. Ordinary tables have none.</summary>
         public System.Func<string, StoryGraphView, bool> ContinuationGate { get; set; }
+        public System.Func<string, StoryGraphView, string> ConfirmLabelOverride { get; set; }
 
         /// <summary>Explicit presentation request; ordinary tables retain manual pan/zoom.</summary>
         public void FrameCurrentStep(float scale = 1.5f)
@@ -609,7 +610,7 @@ namespace Snowrail.UI
         private void SetConfirm(string label, bool interactable)
         {
             if (_window == null) return;
-            _window.SetConfirmLabel(label);
+            _window.SetConfirmLabel(ConfirmLabelOverride?.Invoke(_instanceId, _lastView) ?? label);
             _window.SetConfirmInteractable(interactable);
         }
 

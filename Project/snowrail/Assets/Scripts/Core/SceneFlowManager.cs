@@ -120,6 +120,15 @@ namespace Snowrail.Core
         private GameObject _overlay;      // 遮罩（运行时创建、跨场景）
         private Image _overlayImage;
         private Text _loadingLabel;
+        private string _loadingBackground;
+        private float _loadingReadingSeconds, _loadingBegan;
+
+        // Optional, one-transition context supplied by the caller, not by the shared scene service.
+        public void SetLoadingBackground(string text, float readingSeconds)
+        {
+            _loadingBackground = text;
+            _loadingReadingSeconds = Mathf.Max(0, readingSeconds);
+        }
 
         // ---------------------------------------------------------------------
         //  画面接管（给"自己演过场"的人用）
@@ -270,6 +279,14 @@ namespace Snowrail.Core
 
             if (_phase == Phase.FadeIn)
             {
+                if (!string.IsNullOrWhiteSpace(_loadingBackground))
+                {
+                    bool skip = Time.unscaledTime - _loadingBegan > .5f &&
+                        (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space));
+                    if (!skip && Time.unscaledTime - _loadingBegan < _loadingReadingSeconds) return;
+                    _loadingBackground = null;
+                    if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
+                }
                 // ★ 到达侧按住白幕中：**这一帧一步都不退**，白幕保持全遮罩（鼓响完会来放行）。
                 if (_arrivalHold)
                 {
@@ -297,6 +314,9 @@ namespace Snowrail.Core
 
         private void BeginLoad(GameSceneId target, string sceneName)
         {
+            _loadingBegan = Time.unscaledTime;
+            if (_loadingLabel) _loadingLabel.text = string.IsNullOrWhiteSpace(_loadingBackground)
+                ? "加载中…" : _loadingBackground + "\n\n<size=20>加载中…</size>";
             if (_loadingLabel) _loadingLabel.gameObject.SetActive(true);
             var op = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (op == null)
@@ -308,7 +328,11 @@ namespace Snowrail.Core
 
             op.completed += _ =>
             {
-                if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
+                if (_loadingLabel)
+                {
+                    if (string.IsNullOrWhiteSpace(_loadingBackground)) _loadingLabel.gameObject.SetActive(false);
+                    else _loadingLabel.text = _loadingBackground + "\n\n<size=20>点击或按空格继续</size>";
+                }
                 var manager = GameManager.Instance;
                 if (manager != null) manager.SetScene(target);
 
@@ -325,6 +349,9 @@ namespace Snowrail.Core
             _phase = Phase.Idle;
             IsTransitioning = false;
             _onFadeOutDone = null;
+
+            _loadingBackground = null;
+            if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
 
             ApplyFade();
             if (_overlay != null) _overlay.SetActive(false);   // 转场结束就关掉，免得挡点击
@@ -370,6 +397,7 @@ namespace Snowrail.Core
             _loadingLabel = label.GetComponent<Text>();
             _loadingLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _loadingLabel.fontSize = 26; _loadingLabel.alignment = TextAnchor.MiddleCenter;
+            _loadingLabel.lineSpacing = 1.6f;
             _loadingLabel.text = "加载中…"; _loadingLabel.color = Color.white; _loadingLabel.raycastTarget = false;
             label.SetActive(false);
             _overlay.SetActive(false);

@@ -12,6 +12,7 @@ namespace Snowrail.Exploration
         ExplorationSystem exploration;
         Snowrail.UI.EventTableWindowView table;
         ExpeditionRewardFeedback receipt;
+        RepairOpeningView opening;
         AudioSource wind, music;
         MusicLoop rotation;
         GameObject player;
@@ -83,11 +84,15 @@ namespace Snowrail.Exploration
             bool atTable = (table && table.isActiveAndEnabled) ||
                 (receipt && receipt.IsPresenting);
             float background = atTable ? settings.tableBackground : 1;
+            float musicBackground = background;
+            if (!opening && RepairOpeningSession.Active) opening = GetComponent<RepairOpeningView>();
+            if ((opening && opening.VoicePlaying) || (ExpeditionDialogue.Current && ExpeditionDialogue.Current.VoicePlaying))
+                musicBackground *= settings.voiceBackground;
             if (RepairOpeningSession.Active) background *= .18f;
             float blend = 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime / Mathf.Max(.1f, settings.fadeSeconds));
             float target = settings.windVolume * settings.source.WindStrength(GameManager.Instance.State.World.Weather) * background;
             wind.volume = Mathf.Lerp(wind.volume, target, blend);
-            gain = Mathf.Lerp(gain, background, blend);
+            gain = Mathf.Lerp(gain, musicBackground, blend);
             if (rotation) rotation.Volume = settings.musicVolume;
             if (wind.volume > .0001f && !wind.isPlaying)
             {

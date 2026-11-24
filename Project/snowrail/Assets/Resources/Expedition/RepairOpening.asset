@@ -29,9 +29,14 @@ MonoBehaviour:
   tabletopTexture: {fileID: 2800000, guid: 4acb35d53e2a4653ad1a2cc97133b47a, type: 3}
   repairLeadSound: {fileID: 8300000, guid: ba684d68ccdf4a56a6b679b27df306ad, type: 3}
   repairLeadVolume: 0.55
+  loadingBackground: "核战之后，严寒一天比一天漫长。\n你在工业区守着最后一个夜班，家人还在湖区等你。\n天快亮了。先修好这辆车，再回去接他们。"
+  loadingReadingSeconds: 8
   arrivalFadeSeconds: 1.2
   maximumSilentCaptionSeconds: 60
   voiceVolume: 0.85
+  radioNodeId: A3
+  radioNearDistance: 5
+  radioFarDistance: 24
   captionCharactersPerSecond: 5
   minimumCaptionSeconds: 4
   departureFadeOutSeconds: 0.45
@@ -40,32 +45,34 @@ MonoBehaviour:
   beats:
   - moduleId: NOD-opening-fault
     caption: "天快亮了。就差这个固定支架。"
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 4756ba15ff3e45ae907f339ed963e74c, type: 3}
     waitForReading: 0
     platform: 0
     automaticContinue: 1
   - moduleId: DMD-opening-repair
     caption: "撤离前我说过，这车我能修好；修好我就追上去。"
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 6c2d022a147341e189615303ca47d45d, type: 3}
     platform: 0
   - moduleId: NOD-opening-repaired
-    caption: "这下稳了。\n扳手收好，列车能开了。"
-    voice: {fileID: 0}
+    minimumVisibleSeconds: 7
+    continueHint: 点击「继续」听广播
+    caption: "这下稳了。"
+    voice: {fileID: 8300000, guid: ab9bf6506e19452f8ee96924087b82d9, type: 3}
     platform: 0
-    automaticContinue: 1
+    automaticContinue: 0
   - moduleId: NOD-opening-radio
     caption: "【应急广播】预计未来数日气温将继续下降。方舟站接收工作仍在继续。\n请尚未出发的人员尽快动身。重复：请尚未出发的人员尽快动身。"
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 1d712fd45309448aaaaf950ced0a8ef8, type: 3}
     waitForReading: 0
     platform: 0
     automaticContinue: 1
   - moduleId: NOD-opening-family
-    caption: "糟糕……他们还在湖区等我。\n我得回去接上家人。"
-    voice: {fileID: 0}
+    caption: "又来通知了。糟糕……他们还在湖区等我。\n我得回去接上家人。"
+    voice: {fileID: 8300000, guid: 550610c10a9e4ec3b2bb3ef1eb6b6d53, type: 3}
     platform: 0
     automaticContinue: 1
   - moduleId: NOD-opening-tidy
     caption: "我把这里收拾一下，准备走。\n得尽快动身了。"
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 7b0fe4ce2c4d419196fd3e0440956235, type: 3}
     platform: 0
     automaticContinue: 1

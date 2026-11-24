@@ -26,6 +26,9 @@ namespace Snowrail.Exploration
         }
         [Min(3)] public float subtitleSeconds=7;
         [Range(0,1)] public float voiceVolume=.8f;
+        [Header("登车条件不足时的念白")]
+        public AudioClip boardingBlockedVoice;
+        [TextArea] public string boardingBlockedCaption;
         public bool showRewardFeedback=true;
         [Min(1)] public float rewardHoldSeconds=2.2f;
         public string initialObjective;

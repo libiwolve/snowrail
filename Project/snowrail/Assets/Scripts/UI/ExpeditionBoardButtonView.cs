@@ -82,6 +82,7 @@ namespace Snowrail.UI
             }
             if (!exploration.CanBoardNow)
             {
+                exploration.GetComponent<ExpeditionGuidance>()?.SpeakBoardingBlocked();
                 ShowPrompt("无法上车", exploration.BoardingBlockReason);
                 return;
             }

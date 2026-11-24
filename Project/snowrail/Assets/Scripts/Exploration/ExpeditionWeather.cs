@@ -5,13 +5,14 @@ using UnityEngine.Rendering;
 
 namespace Snowrail.Exploration
 {
-    // Reuse the sandbox particle implementation; only the board framing differs.
+    // Reuse sandbox particles with expedition framing and the board's current daylight.
     [DisallowMultipleComponent]
     public sealed class ExpeditionWeather : MonoBehaviour
     {
         ExpeditionWeatherSettings settings;
         ExplorationSystem exploration;
         Camera view;
+        ExpeditionLighting lighting;
         SandboxAtmosphereProfile local, distant;
         SandboxLocalSnow.Volume terrain, foreground, background;
         static readonly Matrix4x4[] NoDrySpaces = new Matrix4x4[0];
@@ -69,8 +70,9 @@ namespace Snowrail.Exploration
             var near = new Bounds(camera.ViewportToWorldPoint(new Vector3(.5f,.5f,depth*.4f)),Vector3.zero);
             for(int i=0;i<8;i++) near.Encapsulate(camera.ViewportToWorldPoint(new Vector3(i&1,(i>>1)&1,depth*(i<4?.23f:.55f))));
             near.Expand(settings.edgePadding);
-            // The current board has fixed bright lighting; retain shared hue with board exposure.
-            var tint = Color.Lerp(settings.boardSnowTint, local.SnowColor(state.HourOfDay,state.Weather), settings.sourceTintStrength);
+            if (!lighting) lighting = GetComponent<ExpeditionLighting>();
+            var boardTint = Color.Lerp(settings.nightSnowTint, settings.boardSnowTint, lighting ? lighting.Daylight : 1);
+            var tint = Color.Lerp(boardTint, local.SnowColor(state.HourOfDay,state.Weather), settings.sourceTintStrength);
             terrain.Update(middle,state.Weather,tint,camera,Vector3.zero,NoDrySpaces,0);
             var farTint=tint;farTint.a=.45f;
             background.Update(far,state.Weather,farTint,camera,Vector3.zero,NoDrySpaces,0);

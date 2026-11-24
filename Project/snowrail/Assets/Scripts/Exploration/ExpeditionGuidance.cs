@@ -28,6 +28,7 @@ namespace Snowrail.Exploration
         ExpeditionGuidanceSettings.Place pendingDeparture;
         string explorationObjective;
         float subtitleUntil,nextPoll;
+        float nextBoardingVoice;
         bool remindHandAfterSettlement;
         public string CurrentHint => hint ? hint.text : "";
         public string CurrentObjective => objective ? objective.text : "";
@@ -73,11 +74,20 @@ namespace Snowrail.Exploration
             subtitle.text=text;subtitleUntil=Time.unscaledTime+Mathf.Max(settings.subtitleSeconds,clip ? clip.length+.5f : 0);
             voice.Stop();if(clip)voice.PlayOneShot(clip);
         }
+        bool SpeechBusy => (ExpeditionDialogue.Current && ExpeditionDialogue.Current.IsSpeaking) ||
+            (voice && voice.isPlaying) || Time.unscaledTime<subtitleUntil;
+        public void SpeakBoardingBlocked()
+        {
+            if(!settings || !settings.boardingBlockedVoice || !exploration ||
+                exploration.BoardingVisitsComplete || Time.unscaledTime<nextBoardingVoice)return;
+            Speak(settings.boardingBlockedCaption,settings.boardingBlockedVoice);
+            nextBoardingVoice=Time.unscaledTime+settings.boardingBlockedVoice.length+.5f;
+        }
         // Map cues use the same quiet subtitle/voice channel, never a second event table.
         public void ShowEnvironmentLine(string text,AudioClip clip)
         {
             if(!isActiveAndEnabled || !settings || !exploration || !exploration.IsExploring ||
-                (events && events.InChain) || (table && table.isActiveAndEnabled))return;
+                SpeechBusy || (events && events.InChain) || (table && table.isActiveAndEnabled))return;
             Speak(text,clip);
         }
         void Discovered(IReadOnlyList<string> ids)
@@ -109,14 +119,14 @@ namespace Snowrail.Exploration
             if(!exploration.IsExploring){pendingDeparture=null;return;}
             var place=settings.places.FirstOrDefault(p=>p.nodeId==exploration.CurrentNodeId);
             if (exploration.AtBoardingPoint && !exploration.BoardingVisitsComplete) place = null;
-            if(place!=null && arrived.Add(place.nodeId))Speak(place.arrival,place.arrivalVoice);
+            if(place!=null && arrived.Add(place.nodeId) && !SpeechBusy)Speak(place.arrival,place.arrivalVoice);
             var focus=events ? events.Focused : null;
             bool tableOpen=table && table.isActiveAndEnabled;
             // Opening a story gives its card narration priority over the map arrival cue.
             if (tableOpen && voice.isPlaying) voice.Stop();
             // Let the player finish reading the receipt before giving the next direction.
             if(pendingDeparture!=null && !tableOpen && !(events && events.InChain) &&
-                !(receipt && receipt.IsPresenting))
+                !(receipt && receipt.IsPresenting) && !SpeechBusy)
             {
                 Speak(pendingDeparture.departure,pendingDeparture.departureVoice);
                 pendingDeparture=null;
@@ -141,12 +151,15 @@ namespace Snowrail.Exploration
             }
             else if(table && table.isActiveAndEnabled)instruction=settings.closeTableHint;
             else if(remindHandAfterSettlement && !(receipt && receipt.IsPresenting))instruction=settings.settledHandHint;
-            hint.text=instruction;hint.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(instruction));
+            bool dialogueVisible=Snowrail.Dialogue.DialogueUI.IsAnyShowing ||
+                (ExpeditionDialogue.Current && !string.IsNullOrWhiteSpace(ExpeditionDialogue.Current.CurrentText));
+            hint.text=instruction;
+            hint.transform.parent.gameObject.SetActive(!dialogueVisible && !string.IsNullOrEmpty(instruction));
             // Keep the strip between the table and hand, never over their cards.
             // On the map, keep the instruction clear of the left context cards and hand button.
             var hintRect=(RectTransform)hint.transform.parent;
             hintRect.anchorMin=hintRect.anchorMax=new Vector2(.5f,0);
-            hintRect.anchoredPosition=tableOpen ? new Vector2(0,390) : new Vector2(0,150);
+            hintRect.anchoredPosition=tableOpen ? new Vector2(0,270) : new Vector2(0,150);
             hintRect.sizeDelta=tableOpen ? new Vector2(1000,70) : new Vector2(700,70);
             subtitle.transform.parent.gameObject.SetActive(!tableOpen && Time.unscaledTime<subtitleUntil && !string.IsNullOrEmpty(subtitle.text));
             // A persistent direction is useful on the map, but not over the card table.

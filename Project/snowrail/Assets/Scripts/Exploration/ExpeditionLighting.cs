@@ -16,6 +16,8 @@ namespace Snowrail.Exploration
         Camera view;
         CameraClearFlags oldClear;
         Material bulbMaterial;
+        Renderer backdrop;
+        MaterialPropertyBlock backdropOriginal,backdropTint;
         readonly Dictionary<Light,GameObject> bulbs=new Dictionary<Light,GameObject>();
         float nextScan;
         public float Daylight { get; private set; }
@@ -56,6 +58,17 @@ namespace Snowrail.Exploration
                     }
                 }
                 nextScan=Time.unscaledTime+1;
+                // WorldTable uses an unlit material, so changing the scene lights cannot darken it.
+                // Generation may finish after Bind; resolve only this expedition's outer plane.
+                if(!backdrop)
+                    foreach(var renderer in GetComponentsInChildren<Renderer>(true))
+                        if(renderer.name=="WorldTable")
+                        {
+                            backdrop=renderer;
+                            backdropOriginal=new MaterialPropertyBlock();backdropTint=new MaterialPropertyBlock();
+                            backdrop.GetPropertyBlock(backdropOriginal);backdrop.GetPropertyBlock(backdropTint);
+                            break;
+                        }
             }
             float minutes=GameManager.Instance.State.World.TotalMinutes%1440;
             Daylight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(settings.sunriseStart,settings.sunriseEnd,minutes)) *
@@ -75,7 +88,13 @@ namespace Snowrail.Exploration
                 lamp.renderMode=LightRenderMode.ForcePixel;
                 if(bulbs.TryGetValue(lamp,out var bulb)&&bulb)bulb.SetActive(lamp.enabled);
             }
-            if(view)view.backgroundColor=Color.Lerp(settings.nightBackground,oldBackground,Daylight);
+            var background=Color.Lerp(settings.nightBackground,settings.dayBackground,Daylight);
+            if(view)view.backgroundColor=background;
+            if(backdrop)
+            {
+                backdropTint.SetColor("_BaseColor",background);
+                backdrop.SetPropertyBlock(backdropTint);
+            }
         }
         void OnDestroy()
         {
@@ -83,6 +102,7 @@ namespace Snowrail.Exploration
             RenderSettings.ambientMode=oldMode;RenderSettings.ambientLight=oldAmbient;
             Shader.SetGlobalVector("_JourneyAmbient",oldJourney);
             if(view){view.backgroundColor=oldBackground;view.clearFlags=oldClear;}
+            if(backdrop)backdrop.SetPropertyBlock(backdropOriginal);
             foreach(var bulb in bulbs.Values)if(bulb)Destroy(bulb);
             if(bulbMaterial)Destroy(bulbMaterial);
         }

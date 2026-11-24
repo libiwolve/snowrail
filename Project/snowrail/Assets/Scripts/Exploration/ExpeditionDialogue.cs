@@ -19,7 +19,10 @@ namespace Snowrail.Exploration
         EventTableWindowView table;
         float remaining;
         bool paused;
+        Transform voiceOrigin, voiceListener;
+        float baseVolume, nearDistance, farDistance;
         public bool IsSpeaking => remaining > 0 || (voice && voice.isPlaying);
+        public bool VoicePlaying => voice && voice.isPlaying;
         public string CurrentText => caption ? caption.text : "";
 
         void Awake()
@@ -51,9 +54,31 @@ namespace Snowrail.Exploration
             Interrupt();
             Enqueue(text,clip,seconds,volume);
         }
+        // A fixed world source heard from the walking pawn, independent of camera zoom.
+        // Only this line is positional; subsequent inner monologue keeps its own volume.
+        public void ReplaceFrom(string text, AudioClip clip, Transform origin, Transform listener,
+            float near, float far, float seconds = 0, float volume = .85f)
+        {
+            Replace(text,clip,seconds,volume);
+            voiceOrigin=origin; voiceListener=listener;
+            nearDistance=Mathf.Max(0,near); farDistance=Mathf.Max(nearDistance+.01f,far);
+            UpdateVolume();
+        }
+        void UpdateVolume()
+        {
+            float gain=1;
+            if(voiceOrigin && voiceListener)
+            {
+                var offset=voiceListener.position-voiceOrigin.position;
+                offset.y=0;
+                gain=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(nearDistance,farDistance,offset.magnitude));
+            }
+            voice.volume=baseVolume*gain;
+        }
         void Interrupt()
         {
             pending.Clear(); voice.Stop(); paused=false; remaining=0;
+            voiceOrigin=voiceListener=null;
             caption.text=""; overlay.SetActive(false);
         }
         public void Enqueue(string text, AudioClip clip, float seconds = 0, float volume = .85f)
@@ -65,11 +90,13 @@ namespace Snowrail.Exploration
         void Next()
         {
             voice.Stop();
+            voiceOrigin=voiceListener=null;
             if(pending.Count==0){remaining=0;caption.text="";overlay.SetActive(false);return;}
             Snowrail.Dialogue.DialogueUI.HideAll();
             var line=pending.Dequeue(); caption.text=line.text??"";
             remaining=Mathf.Max(line.seconds,line.clip?line.clip.length:0);
-            voice.clip=line.clip;voice.volume=line.volume;if(line.clip)voice.Play();
+            baseVolume=line.volume;
+            voice.clip=line.clip;voice.volume=baseVolume;if(line.clip)voice.Play();
             overlay.SetActive(!string.IsNullOrWhiteSpace(caption.text));
         }
         void Update()
@@ -77,6 +104,7 @@ namespace Snowrail.Exploration
             bool hold=Time.timeScale<=0 || AudioListener.pause;
             if(hold){if(!paused){voice.Pause();paused=true;}return;}
             if(paused){voice.UnPause();paused=false;}
+            UpdateVolume();
             if(!table)table=FindObjectOfType<EventTableWindowView>(true);
             panel.anchoredPosition=new Vector2(0,table&&table.isActiveAndEnabled?390:270);
             remaining-=Time.unscaledDeltaTime;

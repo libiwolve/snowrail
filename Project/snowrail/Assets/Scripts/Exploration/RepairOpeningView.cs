@@ -23,12 +23,12 @@ namespace Snowrail.Exploration
         string oldTitle;
         AudioSource voice;
         GameObject wood;
-        public System.Action ContinueRequested;
         RepairOpeningSettings settings;
         float visibleSeconds, requiredSeconds;
         double lastReadingTime;
         bool voicePaused;
         public bool ReadyToContinue => visibleSeconds >= requiredSeconds && !voice.isPlaying && !voicePaused;
+        public bool VoicePlaying => voice && voice.isPlaying;
 
         public void Build(RepairOpeningSettings config, EventTableWindowView window)
         {
@@ -54,9 +54,7 @@ namespace Snowrail.Exploration
             r.anchorMin = r.anchorMax = new Vector2(.5f, 0);
             r.anchoredPosition = new Vector2(0, 388); r.sizeDelta = new Vector2(1000, 105);
             panel.GetComponent<Image>().color = new Color(.06f, .08f, .09f, .92f);
-            panel.GetComponent<Image>().raycastTarget = true;
-            var skip=panel.AddComponent<Button>();skip.transition=Selectable.Transition.None;
-            skip.onClick.AddListener(()=>ContinueRequested?.Invoke());
+            panel.GetComponent<Image>().raycastTarget = false;
             var text = new GameObject("正文", typeof(RectTransform), typeof(Text));
             text.transform.SetParent(r, false); Stretch((RectTransform)text.transform);
             ((RectTransform)text.transform).offsetMin = new Vector2(20, 8);
@@ -87,6 +85,8 @@ namespace Snowrail.Exploration
             requiredSeconds = Mathf.Max(settings.minimumCaptionSeconds,
                 characters / Mathf.Max(1, settings.captionCharactersPerSecond));
             if(beat==null || !beat.voice)requiredSeconds=Mathf.Min(requiredSeconds,settings.maximumSilentCaptionSeconds);
+            requiredSeconds = Mathf.Max(requiredSeconds, beat?.minimumVisibleSeconds ?? 0);
+            if(!string.IsNullOrWhiteSpace(beat?.continueHint))caption.text+="\n"+beat.continueHint;
             voicePaused = false;
             voice.Stop();
             voice.clip=beat?.voice;

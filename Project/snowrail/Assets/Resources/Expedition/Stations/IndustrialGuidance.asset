@@ -41,8 +41,8 @@ MonoBehaviour:
     objective: "\u524d\u5f80\u68c0\u4fee\u68da\u68c0\u67e5\u5217\u8f66\uff0c\u51c6\u5907\u51fa\u53d1"
     arrival: "\u5c31\u662f\u8fd9\u8f86\u8f66\u4e86\u3002\u51fa\u53d1\u524d\uff0c\u518d\u68c0\u67e5\u4e00\u904d\u3002"
     arrivalVoice: {fileID: 0}
-    departure: 列车就在棚里。收好东西，准备出发。
-    departureVoice: {fileID: 0}
+    departure: 该走了。
+    departureVoice: {fileID: 8300000, guid: 2d1fff09bd4543b394fd9a73010a0617, type: 3}
   - nodeId: A4
     optional: 1
     objective: 无人乘降所可以自由调查；准备好后回修车棚登车。
@@ -74,3 +74,5 @@ MonoBehaviour:
     text: "用「检查」继续查看水壶，或选择「离开」。"
   - moduleId: DMD-a4-halt
     text: 选择查看长椅、搜索棚子、辨认站牌或查看脚印；随时可以离开，不影响登车条件。
+  boardingBlockedVoice: {fileID: 8300000, guid: 6d66802d15e04f7082f610d08c7e5d40, type: 3}
+  boardingBlockedCaption: 还不能走。值班室和储物间还没收拾。
