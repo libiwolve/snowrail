@@ -50,6 +50,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionNodeRules
     {
+        public ExpeditionNodeRules Clone() => (ExpeditionNodeRules)MemberwiseClone();
         /// <summary>纸面尺寸（世界单位），必须和场景里的地图板一致。</summary>
         // ★ 横版全景（2026-10-24；2026-11-09 先放大 2 倍、再缩为一半面积）：长边 = X 25.46，短边 = Z 16.26
         public float MapWidth = 25.46f;
@@ -94,6 +95,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionBiomeRules
     {
+        public ExpeditionBiomeRules Clone() => (ExpeditionBiomeRules)MemberwiseClone();
         /// <summary>林地面积占比目标。</summary>
         public float TargetForestShare = 0.36f;
         /// <summary>硬约束区间：林地占比必须落在这里面。</summary>
@@ -138,6 +140,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionPropRules
     {
+        public ExpeditionPropRules Clone() => (ExpeditionPropRules)MemberwiseClone();
         /// <summary>树（含丛）密度：每 100 平方单位多少棵。</summary>
         public float TreeDensityPer100 = 400f;
         public int MinTrees = 70;
@@ -232,6 +235,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionFeatureRules
     {
+        public ExpeditionFeatureRules Clone() => (ExpeditionFeatureRules)MemberwiseClone();
         /// <summary>山体数量与单块面积（占地图比例）。</summary>
         public int MountainMinCount = 1;
         public int MountainMaxCount = 2;
@@ -314,6 +318,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionLinkRules
     {
+        public ExpeditionLinkRules Clone() => (ExpeditionLinkRules)MemberwiseClone();
         public float HalfWidth = 0.028f;
         public float DashLength = 0.26f;
         public float GapLength = 0.20f;
@@ -327,6 +332,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionBakeRules
     {
+        public ExpeditionBakeRules Clone() => (ExpeditionBakeRules)MemberwiseClone();
         /// <summary>biome 网格分辨率（俯视投影前的格子数）。</summary>
         public int GridResX = 424;
         public int GridResY = 272;
@@ -379,6 +385,7 @@ namespace Snowrail.Exploration
     [Serializable]
     public sealed class ExpeditionGenerationRules
     {
+        public ExpeditionGenerationRules Clone() => (ExpeditionGenerationRules)MemberwiseClone();
         /// <summary>硬约束失败时最多换几个种子重试。</summary>
         public int MaxAttempts = 8;
         /// <summary>上下文派生的盐（同上下文同图，换上下文换图）。</summary>
@@ -398,6 +405,20 @@ namespace Snowrail.Exploration
         public ExpeditionLinkRules Link = new ExpeditionLinkRules();
         public ExpeditionBakeRules Bake = new ExpeditionBakeRules();
         public ExpeditionGenerationRules Generation = new ExpeditionGenerationRules();
+
+        /// <summary>浅拷贝一份规则（子对象各自复制，数组共享只读），用于生成降级档位。</summary>
+        public ExpeditionTerrainRules Clone()
+        {
+            var c = (ExpeditionTerrainRules)MemberwiseClone();
+            c.Node = Node.Clone();
+            c.Biome = Biome.Clone();
+            c.Prop = Prop.Clone();
+            c.Feature = Feature.Clone();
+            c.Link = Link.Clone();
+            c.Bake = Bake.Clone();
+            c.Generation = Generation.Clone();
+            return c;
+        }
 
         /// <summary>默认规则 = 文档里的 v1 数值。</summary>
         public static ExpeditionTerrainRules Default()

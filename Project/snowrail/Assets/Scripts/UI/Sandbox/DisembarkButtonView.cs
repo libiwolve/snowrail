@@ -17,6 +17,8 @@
 //    这里只在"值真的变了"才写 SetActive，不会每帧都动 UI。
 // =============================================================================
 using UnityEngine;
+using UnityEngine.UI;
+using Snowrail.Exploration;
 
 namespace Snowrail.UI
 {
@@ -33,6 +35,20 @@ namespace Snowrail.UI
         [Header("显隐规则")]
         [Tooltip("勾上 = 列车停住（Train.isStop）时显示按钮；取消勾选则反过来（只有没停住才显示）。")]
         [SerializeField] private bool _visibleWhenTrainStopped = true;
+
+        [Header("下车提示")]
+        [Tooltip("显示「此位置不适合下车」的状态文字；留空 = 运行时自动创建在按钮下方。")]
+        [SerializeField] private Text _statusText;
+
+        [Tooltip("重新检查位置的间隔（秒）。快照捕获较重，别每帧查。")]
+        [SerializeField] private float _statusRefreshSeconds = 1f;
+
+        private Button _button;
+        private float _nextCheckTime;
+        private bool _suitable = true;
+
+        /// <summary>最近一次检查的提示文字（给外部/日志用）。</summary>
+        public string LastNote { get; private set; } = string.Empty;
 
         /// <summary>按钮当前是否可见。给别的表现层读，不要自己反推。</summary>
         public bool IsButtonVisible { get; private set; }
@@ -59,6 +75,29 @@ namespace Snowrail.UI
             {
                 Debug.LogWarning($"[UI] {name}：没有可显示 / 隐藏的按钮节点。", this);
             }
+
+            _button = _buttonRoot != null ? _buttonRoot.GetComponentInChildren<Button>(true) : GetComponentInChildren<Button>(true);
+            if (_statusText == null && _buttonRoot != null) _statusText = CreateStatusText();
+        }
+
+        Text CreateStatusText()
+        {
+            var go = new GameObject("DisembarkStatus", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            go.transform.SetParent(_buttonRoot.transform.parent != null ? _buttonRoot.transform.parent : transform, false);
+            var text = go.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf") ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 24;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            text.color = new Color(1f, 0.82f, 0.75f, 1f);
+            var rect = (RectTransform)go.transform;
+            var buttonRect = (RectTransform)_buttonRoot.transform;
+            rect.sizeDelta = new Vector2(460f, 72f);
+            rect.anchoredPosition = buttonRect.anchoredPosition + new Vector2(0f, -46f);
+            text.text = string.Empty;
+            return text;
         }
 
         private void OnEnable()
@@ -69,6 +108,26 @@ namespace Snowrail.UI
         private void Update()
         {
             Apply();
+            if (IsButtonVisible && _train != null && Time.unscaledTime >= _nextCheckTime)
+            {
+                _nextCheckTime = Time.unscaledTime + Mathf.Max(0.2f, _statusRefreshSeconds);
+                RefreshSuitability();
+            }
+        }
+
+        /// <summary>重新检查当前位置能否下车，并刷新文字/按钮可点状态。</summary>
+        public void RefreshSuitability()
+        {
+            if (_train == null) return;
+            bool ok = ExpeditionDeparture.TryExplainSuitability(_train.transform.position, out string reason);
+            _suitable = ok;
+            LastNote = ok ? "可以下车探险" : reason;
+            if (_statusText != null)
+            {
+                _statusText.text = LastNote;
+                _statusText.color = ok ? new Color(0.85f, 0.92f, 0.85f, 1f) : new Color(1f, 0.75f, 0.65f, 1f);
+            }
+            if (_button != null) _button.interactable = ok;
         }
 
         /// <summary>立刻按当前列车状态刷一次显隐（外部想主动同步时也可以调）。</summary>
@@ -106,7 +165,17 @@ namespace Snowrail.UI
         // ---------------------------------------------------------------------
         public void OnClick()
         {
-            Debug.Log($"[UI] {name}：点了「下车探险」，功能还没实现（TODO：由外出探险的同学填）。");
+            RefreshSuitability();
+            if (!_suitable)
+            {
+                Debug.LogWarning($"[UI] {name}：{LastNote}");
+                return;
+            }
+
+            bool captured = ExpeditionDeparture.TryCapture(_train != null ? _train.transform.position : transform.position);
+            Debug.Log(captured
+                ? $"[UI] {name}：已捕获下车上下文，可以进入探险场景。"
+                : $"[UI] {name}：{LastNote}");
         }
     }
 }
