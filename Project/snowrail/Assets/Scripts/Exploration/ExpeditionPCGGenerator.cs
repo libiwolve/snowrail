@@ -887,6 +887,14 @@ namespace Snowrail.Exploration
                     long key = ((long)a << 32) | (uint)b;
                     if (!seen.Add(key)) continue;
 
+                    if (_plan != null && _plan.LinkRoutes != null &&
+                        _plan.LinkRoutes.TryGetValue(key, out var route) && route != null && route.Length >= 4)
+                    {
+                        dashSegments += DashAlongRoute(verts, uvs, tris, route,
+                            link.DashLength, link.GapLength, link.EndTrim, link.HalfWidth);
+                        continue;
+                    }
+
                     float ax = _specs[a].X, az = _specs[a].Z + _mapCenterZ;
                     float bx = _specs[b].X, bz = _specs[b].Z + _mapCenterZ;
                     float dx = bx - ax, dz = bz - az;
@@ -927,6 +935,53 @@ namespace Snowrail.Exploration
             mr.sharedMaterial = SolidMaterial(new Color(0.16f, 0.14f, 0.12f, 0.85f), LinkQueue);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
+        }
+
+        /// <summary>沿绕行折线铺虚线（纸面坐标 x,z 交替）；返回画了几段。</summary>
+        private int DashAlongRoute(List<Vector3> verts, List<Vector2> uvs, List<int> tris,
+                                   float[] route, float dash, float gap, float endTrim, float halfWidth)
+        {
+            int count = route.Length / 2;
+            if (count < 2) return 0;
+            var pts = new List<Vector2>(count);
+            var cum = new List<float>(count);
+            float total = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                var p = new Vector2(route[i * 2], route[i * 2 + 1] + _mapCenterZ);
+                if (i > 0) total += Vector2.Distance(pts[pts.Count - 1], p);
+                pts.Add(p);
+                cum.Add(total);
+            }
+            if (total < 0.02f) return 0;
+
+            float trim = Mathf.Min(endTrim, total * 0.2f);
+            float start = trim, end = total - trim;
+            float step = dash + gap;
+            int segments = 0;
+            for (float t = start; t < end; t += step)
+            {
+                float t1 = Mathf.Min(t + dash, end);
+                if (t1 - t < 0.01f) break;
+                Vector2 a = PointAt(pts, cum, t);
+                Vector2 b = PointAt(pts, cum, t1);
+                if ((b - a).sqrMagnitude < 0.0001f) continue;
+                AddDash(verts, uvs, tris, a.x, a.y, b.x, b.y, halfWidth);
+                segments++;
+            }
+            return segments;
+        }
+
+        static Vector2 PointAt(List<Vector2> pts, List<float> cum, float dist)
+        {
+            for (int i = 1; i < pts.Count; i++)
+            {
+                if (dist > cum[i]) continue;
+                float span = cum[i] - cum[i - 1];
+                float t = span > 0.0001f ? (dist - cum[i - 1]) / span : 0f;
+                return Vector2.Lerp(pts[i - 1], pts[i], Mathf.Clamp01(t));
+            }
+            return pts[pts.Count - 1];
         }
 
         private static void AddDash(List<Vector3> verts, List<Vector2> uvs, List<int> tris,
