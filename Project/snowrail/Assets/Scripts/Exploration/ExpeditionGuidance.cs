@@ -64,6 +64,12 @@ namespace Snowrail.Exploration
         }
         void Speak(string text,AudioClip clip)
         {
+            if(string.IsNullOrWhiteSpace(text) && !clip)return;
+            if(ExpeditionDialogue.Current)
+            {
+                ExpeditionDialogue.Current.Replace(text,clip,settings.subtitleSeconds,settings.voiceVolume);
+                subtitle.text="";subtitleUntil=0;return;
+            }
             subtitle.text=text;subtitleUntil=Time.unscaledTime+Mathf.Max(settings.subtitleSeconds,clip ? clip.length+.5f : 0);
             voice.Stop();if(clip)voice.PlayOneShot(clip);
         }
@@ -102,9 +108,12 @@ namespace Snowrail.Exploration
             overlay.SetActive(exploration.IsExploring && !(receipt && receipt.IsPresenting));
             if(!exploration.IsExploring){pendingDeparture=null;return;}
             var place=settings.places.FirstOrDefault(p=>p.nodeId==exploration.CurrentNodeId);
+            if (exploration.AtBoardingPoint && !exploration.BoardingVisitsComplete) place = null;
             if(place!=null && arrived.Add(place.nodeId))Speak(place.arrival,place.arrivalVoice);
             var focus=events ? events.Focused : null;
             bool tableOpen=table && table.isActiveAndEnabled;
+            // Opening a story gives its card narration priority over the map arrival cue.
+            if (tableOpen && voice.isPlaying) voice.Stop();
             // Let the player finish reading the receipt before giving the next direction.
             if(pendingDeparture!=null && !tableOpen && !(events && events.InChain) &&
                 !(receipt && receipt.IsPresenting))
@@ -134,16 +143,17 @@ namespace Snowrail.Exploration
             else if(remindHandAfterSettlement && !(receipt && receipt.IsPresenting))instruction=settings.settledHandHint;
             hint.text=instruction;hint.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(instruction));
             // Keep the strip between the table and hand, never over their cards.
-            // On the map, the opening instruction lives above the hand button.
+            // On the map, keep the instruction clear of the left context cards and hand button.
             var hintRect=(RectTransform)hint.transform.parent;
-            hintRect.anchorMin=hintRect.anchorMax=tableOpen ? new Vector2(.5f,0) : Vector2.zero;
-            hintRect.anchoredPosition=tableOpen ? new Vector2(0,390) : new Vector2(255,250);
-            hintRect.sizeDelta=tableOpen ? new Vector2(1000,70) : new Vector2(430,70);
+            hintRect.anchorMin=hintRect.anchorMax=new Vector2(.5f,0);
+            hintRect.anchoredPosition=tableOpen ? new Vector2(0,390) : new Vector2(0,150);
+            hintRect.sizeDelta=tableOpen ? new Vector2(1000,70) : new Vector2(700,70);
             subtitle.transform.parent.gameObject.SetActive(!tableOpen && Time.unscaledTime<subtitleUntil && !string.IsNullOrEmpty(subtitle.text));
             // A persistent direction is useful on the map, but not over the card table.
             // Boarding is a temporary location cue; walking away restores the investigation direction.
             objective.text=exploration.CanBoardNow && !string.IsNullOrEmpty(settings.boardingObjective)
                 ? settings.boardingObjective : explorationObjective;
+            if (!exploration.BoardingVisitsComplete) objective.text = exploration.BoardingBlockReason;
             objective.transform.parent.gameObject.SetActive(!(table && table.isActiveAndEnabled) && !string.IsNullOrEmpty(objective.text));
         }
         void Finished(string instance)
@@ -156,7 +166,7 @@ namespace Snowrail.Exploration
                 (source!=null && source.EndsWith("/"+p.nodeId,System.StringComparison.Ordinal)));
             if(place==null)return;
             finishedPlaces.Add(place.nodeId);
-            var next=settings.places.FirstOrDefault(p=>!finishedPlaces.Contains(p.nodeId));
+            var next=settings.places.FirstOrDefault(p=>!p.optional && !finishedPlaces.Contains(p.nodeId));
             explorationObjective=!string.IsNullOrEmpty(place.completionObjective) ? place.completionObjective :
                 next!=null ? next.objective : settings.allCompleteObjective;
             pendingDeparture=place;

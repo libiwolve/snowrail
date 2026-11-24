@@ -59,14 +59,18 @@ namespace Snowrail.Core
         public int Value = 0;
 
         [Header("卡牌音效（只需要三个）")]
-        [Tooltip("点击这张牌时播放，不论它在哪里。留空 = 不播。")]
+        [Tooltip("点击这张牌时播放，不论它在哪里。留空 = 使用 CardSfx 默认点击声。")]
         public AudioClip OnClick;
 
-        [Tooltip("成功放到小牌桌或 drop 区时播放。留空 = 不播。")]
+        [Tooltip("成功放到小牌桌或 drop 区时播放。留空 = 使用 CardSfx 默认放牌声。")]
         public AudioClip OnDrop;
 
-        [Tooltip("插入手牌时播放。留空 = 不播。")]
+        [Tooltip("插入手牌时播放。留空 = 使用 CardSfx 默认收牌声。")]
         public AudioClip OnCollect;
+
+        [Header("剧情独白")]
+        [Tooltip("作为牌桌当前节点显示时播放的录音。留空不播；不替代点击/放下/收集音效。序幕录音仍挂在 RepairOpening 的 Beat 上。")]
+        public AudioClip Voice;
 
         /// <summary>校验：id 是否填了。策划配错时能早点发现。</summary>
         public bool IsValid => !string.IsNullOrWhiteSpace(Id);

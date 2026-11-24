@@ -12,93 +12,110 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c78027537d9a6047897f617e068f2c2, type: 3}
   m_Name: ContextCards
   m_EditorClassIdentifier:
-  expandSeconds: 5
-  paper: {r: 0.83, g: 0.81, b: 0.70, a: 0.97}
-  ink: {r: 0.16, g: 0.22, b: 0.24, a: 1}
+  cardWidth: 230
+  leftMargin: 24
+  topMargin: 210
   places:
   - nodeId: A1
+    modelPrefab: {fileID: 8750160243482364164, guid: a5cacc4577af4b0cb2ec1e3482ab7dca, type: 3}
     artwork: {fileID: 2800000, guid: 70fb3267738f50cbe8d4bd447d4a343e, type: 3}
     routeHint: 查看随身物
     cardId: EVT-a1-dutyroom
     interior: 1
     description: 桌面、值班记录和留下的随身物。
   - nodeId: A2
+    modelPrefab: {fileID: 8750160243482364164, guid: 0d3d7a330a0446eabcc858f8a229779b, type: 3}
     artwork: {fileID: 2800000, guid: b08b4ae89cb3957cfa98af0065b1bae2, type: 3}
     routeHint: 寻找备品
     cardId: EVT-a2-storeroom
     interior: 1
     description: 货架间留下了出发前可以查看的物资。
   - nodeId: A3
+    modelPrefab: {fileID: 8750160243482364164, guid: da2b7ef5936d4377a16fb4a1778153ba, type: 3}
     artwork: {fileID: 2800000, guid: ae6a28736b5d3834a0cb0603dc4da359, type: 3}
-    routeHint: 检查列车
+    routeHint: 返回列车 · 修车棚
     cardId: EVT-a3-shed
     interior: 1
     description: 检修棚连接装卸站台，列车在这里等待出发。
   - nodeId: B1
+    modelPrefab: {fileID: 8750160243482364164, guid: b98c28c1766d48c886d9edc9411089fb, type: 3}
     artwork: {fileID: 2800000, guid: 5f50c7a98d3bd8f97308727d3660bed2, type: 3}
     routeHint: 返回列车
     cardId: EVT-b1-platform
     interior: 0
     description: 湖风吹过站台，铁路在居住区边停靠。
   - nodeId: B2
+    modelPrefab: {fileID: 8750160243482364164, guid: 67ccd28d55f64e588fccbe130ad01d5a, type: 3}
     artwork: {fileID: 2800000, guid: faf30aae89949e0ff8b515a7afba66b1, type: 3}
     routeHint: 查看供暖设施
     cardId: EVT-b2-heating
     interior: 1
     description: 供暖设施和旧管线保留着生活的痕迹。
   - nodeId: B3
+    modelPrefab: {fileID: 8750160243482364164, guid: 82647a5633a143d38148b087acd9fa83, type: 3}
     artwork: {fileID: 2800000, guid: 4d319791b1515d619788c8feae1a8679, type: 3}
     routeHint: 查看生活痕迹
     cardId: EVT-b3-home
     interior: 1
     description: 门后的生活用品，让这里仍像一个家。
   - nodeId: B4
+    modelPrefab: {fileID: 8750160243482364164, guid: 2650e3102ac04a8d8c9416fa5c931f57, type: 3}
     artwork: {fileID: 2800000, guid: fb9cd43df1ab7d1f8213c9eb6b503a67, type: 3}
     routeHint: 寻找记录
     cardId: EVT-b4-dutyoffice
     interior: 1
     description: 值守记录里或许留着这片地方的消息。
   - nodeId: B5
+    modelPrefab: {fileID: 8750160243482364164, guid: 716e3702d88340a4a29cd10df29a1c3c, type: 3}
     artwork: {fileID: 2800000, guid: ea87510d3c043d4d1d6f6268ede054f6, type: 3}
     routeHint: 查看湖岸
     cardId: EVT-b5-shore
     interior: 0
     description: 风从湖面吹来，水边留下一个停步的理由。
-  - nodeId: A-boarding
-    routeHint: 登车出发
+  - nodeId: A4
+    modelPrefab: {fileID: 8750160243482364164, guid: 088e220b6fe847fe88246aa7943d2a7e, type: 3}
+    routeHint: 无人乘降所（可选调查）
     cardId:
     interior: 0
-    description: 准备好后，点击右下角列车图标登车。
+    description: 棚旁的无人乘降所，可以去看看。登车仍需回修车棚。
   weather:
   - type: 0
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: e780826a8e684e8fbe9f4b2adc8f59f4, type: 3}
+    artwork: {fileID: 21300000, guid: c4281e35d75247c7b925a61e51d0de40, type: 3}
     title: 晴朗
     description: 天色清透，风仍吹过雪地。
   - type: 1
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: 18df645866974083b35c0e999800c27e, type: 3}
+    artwork: {fileID: 21300000, guid: 752a88f675d1409caa88e2073876e5da, type: 3}
     title: 小雪
     description: 雪片轻落，远处的轮廓渐淡。
   - type: 2
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: 75da1e15515748cc9758464e5a2563da, type: 3}
+    artwork: {fileID: 21300000, guid: 5eae884b8d544fe19f8f797bc3603724, type: 3}
     title: 风雪
     description: 风卷着雪，建筑在雪幕里时隐时现。
   - type: 3
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: 39706de7e39840b29c6f9953d6dd5826, type: 3}
+    artwork: {fileID: 21300000, guid: 2231bf69f0574f9795e45235f77b82a5, type: 3}
     title: 暴风雪
     description: 密雪掠过视线，天地的边界变得模糊。
   - type: 4
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: f4ab02cd16824b5b86f07079c4d88c73, type: 3}
+    artwork: {fileID: 21300000, guid: bb54015de75f4f9686c2c7a10eb3a6cc, type: 3}
     title: 冰雹
     description: 冰粒敲打屋顶与冻硬的地面。
   - type: 5
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: bf2eb169145740aab64a50ae60886c9a, type: 3}
+    artwork: {fileID: 21300000, guid: a681aab614974d9db0742c6780a8b5bb, type: 3}
     title: 冰雾
     description: 寒雾压低了远处的轮廓。
   - type: 6
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: d115214e11eb436ea1610bbb13f94536, type: 3}
+    artwork: {fileID: 21300000, guid: 06ef4ff2eb444cdc8a7dc507cc8a546a, type: 3}
     title: 极光
     description: 高空的光带在夜色中流动。
   - type: 7
-    artwork: {fileID: 0}
+    modelPrefab: {fileID: 8750160243482364164, guid: baf3a67d13f04f37b1dd8affa0dc3383, type: 3}
+    artwork: {fileID: 21300000, guid: 6fcd3a3c145a4b5daf2e9367827c489b, type: 3}
     title: 月夜
     description: 月色铺在雪面上，四周安静下来。

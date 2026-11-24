@@ -74,6 +74,7 @@ namespace Snowrail.Cards
 
         /// <summary>每张卡的自带高度（未缩放的基准）。★ 不能用实时 bounds 算，否则会缩放反馈循环。</summary>
         private readonly Dictionary<Transform, float> _baseHeights = new Dictionary<Transform, float>();
+        private readonly Dictionary<Transform, Quaternion> _baseRotations = new Dictionary<Transform, Quaternion>();
 
         /// <summary>创建一套完整的手牌/牌堆渲染层（自建场景根节点，不进任何 prefab）。</summary>
         /// <param name="name">根节点名，例如 "[CardStage-Hand]"。</param>
@@ -278,6 +279,7 @@ namespace Snowrail.Cards
             _materials.Track(card);
 
             _baseHeights[card] = MeasureHeight(card);
+            _baseRotations[card] = card.localRotation;
 
             // ★ 顺手把整棵树改成 CardLayer：相机只照这一层，忘了设就是“卡不见了”
             var layer = LayerMask.NameToLayer(CardLayerName);
@@ -292,6 +294,7 @@ namespace Snowrail.Cards
             if (card == null) return;
             _materials.Untrack(card);
             _baseHeights.Remove(card);
+            _baseRotations.Remove(card);
             SetDirty();
         }
 
@@ -301,9 +304,14 @@ namespace Snowrail.Cards
         /// <param name="card">3D 卡根节点（必须是 StageRoot 的子节点）。</param>
         /// <param name="proxy">透明 UI 代理（HandCardView 所在的 RectTransform）。</param>
         /// <param name="order">排序序号：越大越靠前（一般传代理的 GetSiblingIndex）。</param>
-        public void Place(Transform card, RectTransform proxy, int order)
+        public void Place(Transform card, RectTransform proxy, int order, bool followProxyRoll = false)
         {
             if (card == null || proxy == null) return;
+            if (followProxyRoll && _baseRotations.TryGetValue(card, out var baseRotation))
+            {
+                var rotation = Quaternion.AngleAxis(proxy.eulerAngles.z, Vector3.forward) * baseRotation;
+                if (card.localRotation != rotation) { card.localRotation = rotation; _dirty = true; }
+            }
 
             // 代理中心的世界坐标 = 屏幕像素（Overlay Canvas）
             var center = proxy.TransformPoint(proxy.rect.center);
@@ -336,7 +344,7 @@ namespace Snowrail.Cards
         {
             var corners = new Vector3[4];
             proxy.GetWorldCorners(corners);
-            return new Vector2(corners[2].x - corners[0].x, corners[2].y - corners[0].y);
+            return new Vector2(Vector3.Distance(corners[0], corners[3]), Vector3.Distance(corners[0], corners[1]));
         }
 
         private Vector2 ProxyWorldSize(RectTransform proxy) =>

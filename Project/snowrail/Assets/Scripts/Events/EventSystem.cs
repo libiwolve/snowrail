@@ -1221,6 +1221,11 @@ namespace Snowrail.Events
             }
 
             runtime.Touch();
+            var claimId = (runtime.CurrentModule as Settlement)?.RewardClaimId;
+            EventRewardClaim claim = null;
+            if (!string.IsNullOrEmpty(claimId) &&
+                !EventRewardClaim.TryPrepare(claimId, cardIds, GetTableCards(instanceId),
+                    ResolveRewardCharacter(characterId), out claim, out reason)) return false;
 
             StoryRespondResult outcome = _engine.Settle(runtime, cardIds, out reason);
             if (outcome != StoryRespondResult.Accepted)
@@ -1230,6 +1235,7 @@ namespace Snowrail.Events
             }
 
             GrantCards(runtime, cardIds, characterId);
+            claim?.Commit();
 
             // ★ 没被选走的候选留在桌上。必须在 Advance 之前：一推进 CurrentModule 就换人，
             //   读不到 Settlement.Offers；而 EnsureTable 紧接着会用 Offers.Clear()。
@@ -1685,6 +1691,7 @@ namespace Snowrail.Events
 
                 EventModule module = runtime.CurrentModule;
                 if (module == null || module.Kind != ModuleKind.Node) return;
+                if (module is EventNode node && node.WaitForContinue) return;
 
                 StoryRespondResult outcome = _engine.Respond(runtime, null, LookupCard, out string why);
                 if (outcome != StoryRespondResult.Accepted)
@@ -2217,6 +2224,8 @@ namespace Snowrail.Events
 
             if (key.StartsWith("g.", StringComparison.Ordinal))
             {
+                if (key.StartsWith("g.claimed.", StringComparison.Ordinal))
+                    return ExprValue.FromInt(EventRewardClaim.IsClaimed(key.Substring(10)) ? 1 : 0);
                 switch (key.Substring(2))
                 {
                     case "region": return ExprValue.FromStr(CurrentRegion().ToString());

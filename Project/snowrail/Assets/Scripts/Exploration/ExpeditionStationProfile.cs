@@ -9,6 +9,10 @@ namespace Snowrail.Exploration
         public string id, label, anchorId;
         [Tooltip("正式事件入口；留空是纯交通地点，不抽随机事件。")]
         public string entryModuleId;
+        [Tooltip("本次探险的登车前调查都发布后，才发布此地点事件。")]
+        public bool requiresBoardingVisits;
+        [Tooltip("离开后回来可再次调查；奖励需另外设置跨事件防重。")]
+        public bool repeatOnReturn;
         public string[] neighbours = Array.Empty<string>();
         [Tooltip("启用街道布局时的轴向六边格坐标；不改变沙盘来源身份。")]
         public Vector2Int streetCell;
@@ -42,10 +46,16 @@ namespace Snowrail.Exploration
         public ExpeditionContextCardSettings contextCards;
         public string spawnNodeId, boardingNodeId;
         public bool eventAtSpawn = true;
+        [Tooltip("登车前须实际发布过事件的地点；只读取本次探险记录。空数组不限制。")]
+        public string[] requiredVisitsBeforeBoarding = Array.Empty<string>();
         [Tooltip("可关闭的开局操作提示与主角念白；只读剧情状态，不结算奖励。")]
         public ExpeditionGuidanceSettings guidance;
         [Tooltip("本地区专用地形配方；指定后规划、地形与同源数据范围使用其网格尺寸。留空沿用场景配方。")]
         public ExpeditionWorldArt worldArt;
+        [Min(0), Tooltip("固定地区的地形投影比例下限（棋盘单位/沙盘单位）；0 沿用自动取景。提高时显示更近的同源地形，不改变站台、铁路或地点坐标。")]
+        public float minimumTerrainProjectionScale;
+        [Min(0), Tooltip("建筑模型的独立展示比例；0 随来源范围自动计算。固定布局可指定，避免某一建筑移动导致其他房屋缩放；不改变地形投影或来源坐标。")]
+        public float modelProjectionScale;
         public ExpeditionStationNode[] nodes = Array.Empty<ExpeditionStationNode>();
         [Header("展开后的六边街道（不修改沙盘坐标）")]
         public bool useHexStreets;
@@ -61,6 +71,7 @@ namespace Snowrail.Exploration
         public ExpeditionWeatherSettings weather;
         [Tooltip("探险环境声音；共享 Intro 轮播与风雪，留空关闭。")]
         public ExpeditionAmbienceSettings ambience;
+        public ExpeditionLightingSettings lighting;
         [Min(1)] public int minutesPerCell = 1;
         [Range(1, 4)] public int sightCells = 2;
         [Min(.1f)] public float maximumStepHeight = .7f;

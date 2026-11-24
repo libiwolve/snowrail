@@ -1,0 +1,27 @@
+Real Unity event table narration lifecycle. Temporary silent audio assigned only in Play memory and restored; no recordings added.
+PASS current node starts its voice
+PASS voice playback cursor advances
+PASS same-step refresh does not restart voice
+PASS closed table has no playing voice
+PASS reopen resumes from saved cursor
+PASS closed time was not counted
+PASS line finishes naturally
+PASS refresh after finish does not replay
+PASS reopen after finish does not replay
+PASS continue remains available
+PASS demand stops node narration
+PASS continue remains available
+PASS different node plays same clip as a new line
+PASS external narrator suppresses card voice
+PASS releasing external narrator permits card voice
+PASS continue remains available
+PASS continuing early interrupts old line
+PASS continue remains available
+PASS card with empty Voice stays silent
+PASS continue remains available
+PASS continue remains available
+PASS returning to same module at new history step plays again
+PASS second event published
+PASS switching event stops old narration
+PASS one narration source per table
+PASS zero runtime errors

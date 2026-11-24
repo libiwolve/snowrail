@@ -27,7 +27,7 @@ namespace Snowrail.UI
 {
     [DefaultExecutionOrder(-8000)]
     [DisallowMultipleComponent]
-    public sealed class HandCardHud : MonoBehaviour
+    public sealed class HandCardHud : MonoBehaviour, IScrollHandler
     {
         public static HandCardHud Instance { get; private set; }
 
@@ -117,6 +117,18 @@ namespace Snowrail.UI
 
         /// <summary>诊断用：布局跑过多少帧（0 = Update 没跑到布局）。</summary>
         public int LayoutTicks => _layoutView != null ? _layoutView.LayoutTicks : 0;
+
+        public void OnScroll(PointerEventData eventData)
+        {
+            if (eventData == null || _dragging || !isActiveAndEnabled) return;
+            var toggle = FindObjectOfType<HandPanelToggleView>();
+            if (toggle && !toggle.IsExpanded) return;
+            float delta = Mathf.Abs(eventData.scrollDelta.x) > Mathf.Abs(eventData.scrollDelta.y)
+                ? eventData.scrollDelta.x : -eventData.scrollDelta.y;
+            if (Mathf.Abs(delta) < .001f) return;
+            _layoutView?.ScrollWheel(delta);
+            eventData.Use();
+        }
 
         private void Awake()
         {

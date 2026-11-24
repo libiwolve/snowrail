@@ -1,6 +1,6 @@
 {
   "storyId": "EVS-a3-shed",
-  "displayName": "把车开回去",
+  "displayName": "修车棚",
   "entryModuleId": "NOD-a3-shed",
   "rollingWeight": {
     "base": 0.0,
@@ -10,29 +10,28 @@
   },
   "varsInt": {
     "a3_checked": 0,
-    "a3_ready": 0,
-    "maxSteps": 30
+    "maxSteps": 80
   },
   "modules": [
     {
       "id": "NOD-a3-shed",
       "kind": "node",
-      "label": "把车开回去",
+      "label": "回到修车棚",
       "card": "EVT-a3-shed",
+      "waitForContinue": true,
       "exits": [
         {
-          "to": "DMD-a3-check"
+          "to": "DMD-a3-shed"
         }
       ]
     },
     {
-      "id": "DMD-a3-check",
+      "id": "DMD-a3-shed",
       "kind": "demand",
-      "label": "最后检查",
+      "label": "检查列车或搜棚角",
       "tempCards": [
         "ACT-check",
-        "ACT-repair",
-        "ACT-enter",
+        "ACT-search",
         "ACT-leave"
       ],
       "slots": [
@@ -42,108 +41,89 @@
           "optional": false,
           "acceptsCardIds": [
             "ACT-check",
-            "ACT-repair",
-            "ACT-enter",
+            "ACT-search",
             "ACT-leave"
           ]
         }
       ],
       "exits": [
         {
-          "to": "DMD-a3-board",
-          "label": "查看交接检查",
-          "when": "slot0 == \"ACT-check\"",
-          "onTake": [
-            {
-              "set": "story.a3_checked",
-              "value": 1
-            },
-            {
-              "sfxIndex": 0
-            }
-          ]
+          "to": "NOD-a3-check",
+          "label": "检查列车",
+          "when": "slot0 == \"ACT-check\""
         },
         {
-          "to": "DMD-a3-board",
-          "label": "完成最后检查",
-          "when": "slot0 == \"ACT-repair\"",
-          "onTake": [
-            {
-              "set": "story.a3_checked",
-              "value": 1
-            }
-          ]
+          "to": "NOD-a3-coal",
+          "label": "看看煤仓",
+          "when": "slot0 == \"ACT-search\" && g.claimed.act1_a3_coal == 0"
         },
         {
-          "to": "DMD-a3-board",
-          "label": "登车",
-          "when": "slot0 == \"ACT-enter\"",
-          "onTake": [
-            {
-              "set": "story.a3_checked",
-              "value": 1
-            }
-          ]
+          "to": "NOD-a3-searched",
+          "label": "已经搜过了",
+          "when": "slot0 == \"ACT-search\" && g.claimed.act1_a3_coal == 1"
         },
         {
           "to": "END-end",
-          "label": "回检修棚",
+          "label": "收起调查，前往列车",
           "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
         }
       ]
     },
     {
-      "id": "DMD-a3-board",
-      "kind": "demand",
-      "label": "三节车",
-      "tempCards": [
-        "ACT-enter",
-        "ACT-check",
-        "ACT-back"
-      ],
-      "slots": [
+      "id": "NOD-a3-check",
+      "kind": "node",
+      "label": "车况正常",
+      "card": "EVT-a3-check",
+      "waitForContinue": true,
+      "exits": [
         {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-enter",
-            "ACT-check",
-            "ACT-back"
-          ]
+          "to": "DMD-a3-shed"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a3-coal",
+      "kind": "node",
+      "label": "煤仓里的余煤",
+      "card": "EVT-a3-coal",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "STL-a3-coal"
+        }
+      ]
+    },
+    {
+      "id": "STL-a3-coal",
+      "kind": "settlement",
+      "label": "带上两份煤",
+      "rewardClaimId": "act1_a3_coal",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-coal",
+            "ITM-coal"
+          ],
+          "minPick": 2,
+          "maxPick": 2
         }
       ],
       "exits": [
         {
-          "to": "END-end",
-          "label": "发车",
-          "when": "slot0 == \"ACT-enter\"",
-          "onTake": [
-            {
-              "set": "story.a3_ready",
-              "value": 1
-            }
-          ]
-        },
+          "to": "DMD-a3-shed"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a3-searched",
+      "kind": "node",
+      "label": "已经搜过了",
+      "card": "EVT-a3-searched",
+      "waitForContinue": true,
+      "exits": [
         {
-          "to": "DMD-a3-board",
-          "label": "再看一眼车厢",
-          "when": "slot0 == \"ACT-check\""
-        },
-        {
-          "to": "DMD-a3-check",
-          "label": "回检修棚",
-          "when": "slot0 == \"ACT-back\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "to": "DMD-a3-shed"
         }
       ]
     }

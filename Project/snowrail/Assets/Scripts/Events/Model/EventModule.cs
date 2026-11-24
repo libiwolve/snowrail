@@ -84,6 +84,9 @@ namespace Snowrail.Events
         /// </summary>
         public string Card;
 
+        /// <summary>可选的阅读停顿；旧剧情缺省仍自动推进。</summary>
+        public bool WaitForContinue;
+
         public override ModuleKind Kind => ModuleKind.Node;
 
         public bool HasCard => !string.IsNullOrEmpty(Card);
@@ -112,6 +115,8 @@ namespace Snowrail.Events
     /// <summary>结算节点：把候选牌摊开，玩家按 MinPick / MaxPick 选。</summary>
     public sealed class Settlement : EventModule
     {
+        /// <summary>可选：跨事件实例的一次性奖励身份。成功收到整组牌后才记录。</summary>
+        public string RewardClaimId;
         /// <summary>一栏或多栏（例如"至多 2 张奖励 + 恰好 1 张惩罚"）。</summary>
         public List<SettlementOffer> Offers = new List<SettlementOffer>();
 

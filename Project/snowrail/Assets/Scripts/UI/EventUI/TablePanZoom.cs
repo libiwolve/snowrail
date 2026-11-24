@@ -30,6 +30,29 @@ namespace Snowrail.UI
 
         public void Configure(RectTransform table) => _table = table;
 
+        // bounds is in table-local coordinates. Move content, never its layout or zoom.
+        public void Reveal(Rect bounds, float margin)
+        {
+            var viewport = transform as RectTransform;
+            if (!_table || !viewport) return;
+            var a = viewport.InverseTransformPoint(_table.TransformPoint(bounds.min));
+            var b = viewport.InverseTransformPoint(_table.TransformPoint(bounds.max));
+            var visible = viewport.rect;
+            margin = Mathf.Clamp(margin, 0, Mathf.Min(visible.width, visible.height) * .2f);
+            float dx = Offset(a.x, b.x, visible.xMin + margin, visible.xMax - margin);
+            float dy = Offset(a.y, b.y, visible.yMin + margin, visible.yMax - margin);
+            _table.anchoredPosition += new Vector2(dx, dy);
+        }
+
+        private static float Offset(float min, float max, float viewMin, float viewMax)
+        {
+            // Deliberate close-up zoom may exceed the viewport; centre rather than undo it.
+            if (max - min > viewMax - viewMin) return (viewMin + viewMax - min - max) * .5f;
+            if (min < viewMin) return viewMin - min;
+            if (max > viewMax) return viewMax - max;
+            return 0;
+        }
+
         /// <summary>Canvas 缩放比（屏幕像素 → 本地单位）。</summary>
         private float UiScale
         {

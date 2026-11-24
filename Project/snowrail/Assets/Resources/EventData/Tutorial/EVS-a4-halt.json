@@ -1,0 +1,162 @@
+{
+  "storyId": "EVS-a4-halt",
+  "displayName": "无人乘降所",
+  "entryModuleId": "NOD-a4-halt",
+  "rollingWeight": {
+    "base": 0.0,
+    "regions": {
+      "*": 0.0
+    }
+  },
+  "varsInt": {
+    "maxSteps": 80
+  },
+  "modules": [
+    {
+      "id": "NOD-a4-halt",
+      "kind": "node",
+      "label": "站牌上的字被雪糊住了。候车棚里没有人。",
+      "card": "EVT-a4-halt",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a4-halt"
+        }
+      ]
+    },
+    {
+      "id": "DMD-a4-halt",
+      "kind": "demand",
+      "label": "看看长椅、棚子、站牌或脚印，也可以离开",
+      "tempCards": [
+        "ACT-bench",
+        "ACT-shed",
+        "ACT-sign",
+        "ACT-prints",
+        "ACT-leave"
+      ],
+      "slots": [
+        {
+          "index": 0,
+          "label": "动作卡",
+          "optional": false,
+          "acceptsCardIds": [
+            "ACT-bench",
+            "ACT-shed",
+            "ACT-sign",
+            "ACT-prints",
+            "ACT-leave"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-a4-bench",
+          "when": "slot0 == \"ACT-bench\""
+        },
+        {
+          "to": "NOD-a4-shed",
+          "when": "slot0 == \"ACT-shed\" && g.claimed.act1_a4_coal == 0"
+        },
+        {
+          "to": "NOD-a4-sign",
+          "when": "slot0 == \"ACT-sign\""
+        },
+        {
+          "to": "NOD-a4-prints",
+          "when": "slot0 == \"ACT-prints\""
+        },
+        {
+          "to": "NOD-a4-searched",
+          "when": "slot0 == \"ACT-shed\" && g.claimed.act1_a4_coal == 1"
+        },
+        {
+          "to": "END-end",
+          "when": "slot0 == \"ACT-leave\""
+        }
+      ]
+    },
+    {
+      "id": "NOD-a4-bench",
+      "kind": "node",
+      "label": "长椅只剩下一根扶手。旧时刻表被雪压在下面。",
+      "card": "EVT-a4-bench",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a4-halt"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a4-shed",
+      "kind": "node",
+      "label": "两块散煤，一截冻硬的绳子。煤可以带走；绳子冻在棚柱上，拿不下来。",
+      "card": "EVT-a4-shed",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "STL-a4-coal"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a4-sign",
+      "kind": "node",
+      "label": "雪糊住了地名。抹开一角，下面的漆也已经剥落了。",
+      "card": "EVT-a4-sign",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a4-halt"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a4-prints",
+      "kind": "node",
+      "label": "脚印到门口就断了。棚里没有人回应。",
+      "card": "EVT-a4-prints",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a4-halt"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a4-searched",
+      "kind": "node",
+      "label": "两块散煤已经收好了。只剩那截冻在棚柱上的绳子。",
+      "card": "EVT-a4-searched",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a4-halt"
+        }
+      ]
+    },
+    {
+      "id": "STL-a4-coal",
+      "kind": "settlement",
+      "label": "带走两块散煤；冻绳留在原处",
+      "rewardClaimId": "act1_a4_coal",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-coal",
+            "ITM-coal"
+          ],
+          "minPick": 2,
+          "maxPick": 2
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-a4-halt"
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,8 @@ namespace Snowrail.Map.Regions {
  public sealed class SandboxAudioProfile:ScriptableObject {
   public const string ResourcePath="Sandbox/JourneyAudio";
   public bool enabledAudio=true;
+  [Range(0,1), Tooltip("晴天与夜间仍可听到的基础风量；不改变天气数据。")]
+  public float calmWindStrength=.4f;
   [Header("可直接替换：音乐沿用 Intro，风雪与铁轨为短循环")]
   public AudioClip music,wind,rail,lake;
   [Tooltip("从 Intro 导出的原 MusicLoop：三首曲目、轮换、淡入淡出及间隔。")]
@@ -39,7 +41,7 @@ namespace Snowrail.Map.Regions {
     case Snowrail.Core.WeatherType.Hail:return .7f;
     case Snowrail.Core.WeatherType.LightSnow:return .45f;
     case Snowrail.Core.WeatherType.IceFog:return .3f;
-    default:return .18f;
+    default:return calmWindStrength;
    }
   }
  }

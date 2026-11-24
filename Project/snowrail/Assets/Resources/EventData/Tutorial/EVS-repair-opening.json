@@ -1,0 +1,94 @@
+{
+  "storyId": "EVS-repair-opening",
+  "displayName": "最后一个夜班 · 修理室",
+  "entryModuleId": "NOD-opening-fault",
+  "rollingWeight": {
+    "base": 0,
+    "regions": {
+      "*": 0
+    }
+  },
+  "modules": [
+    {
+      "id": "NOD-opening-fault",
+      "kind": "node",
+      "label": "最后一个夜班 · 修理室",
+      "card": "EVT-opening-fault",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-opening-repair"
+        }
+      ]
+    },
+    {
+      "id": "DMD-opening-repair",
+      "kind": "demand",
+      "label": "用扳手拧紧支架",
+      "tempCards": [],
+      "slots": [
+        {
+          "index": 0,
+          "label": "用扳手拧紧支架",
+          "optional": false,
+          "acceptsCardIds": [
+            "ITM-opening-wrench"
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-opening-repaired"
+        }
+      ]
+    },
+    {
+      "id": "NOD-opening-repaired",
+      "kind": "node",
+      "label": "列车修好了",
+      "card": "EVT-opening-repaired",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "NOD-opening-radio"
+        }
+      ]
+    },
+    {
+      "id": "NOD-opening-radio",
+      "kind": "node",
+      "label": "应急广播",
+      "card": "EVT-opening-radio",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "NOD-opening-family"
+        }
+      ]
+    },
+    {
+      "id": "NOD-opening-family",
+      "kind": "node",
+      "label": "先接上家人",
+      "card": "",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "NOD-opening-tidy"
+        }
+      ]
+    },
+    {
+      "id": "NOD-opening-tidy",
+      "kind": "node",
+      "label": "收拾出门",
+      "card": "",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "END-end"
+        }
+      ]
+    }
+  ]
+}

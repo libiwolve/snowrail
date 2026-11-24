@@ -1,0 +1,14 @@
+Actual editor Play requests with invalid in-memory source config. Source assets/caches must remain byte-identical. No generation.
+PASS current saved demo initially ready
+PASS invalid SHA cancels real Play before runtime
+PASS invalid SHA explains cancellation once
+PASS restored source reuses original ready cache
+PASS wrong world identity cancels real Play before runtime
+PASS wrong world explains cancellation once
+PASS source/cache still ready after recovery
+PASS no queued retry or hidden runtime after rejection
+PASS unchanged Assets/Art/Regions/DemoRoute.asset
+PASS unchanged Assets/Art/Regions/WatershedStudy/SharedAtlas.json
+PASS unchanged Assets/LocalSandboxDemo/Play/World.prefab
+PASS unchanged Assets/LocalSandboxDemo/Play/source-fingerprint.txt
+PASS unchanged Assets/Scenes/ExpeditionDiorama.unity

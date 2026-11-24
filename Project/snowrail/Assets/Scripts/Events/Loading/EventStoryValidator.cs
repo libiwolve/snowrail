@@ -427,6 +427,10 @@ namespace Snowrail.Events
 
         private static void ValidateOffers(Settlement settlement, string where, CardCatalog cards, ValidationReport report)
         {
+            if (!string.IsNullOrEmpty(settlement.RewardClaimId) && settlement.Offers != null)
+                foreach (var offer in settlement.Offers)
+                    if (offer != null && (offer.MinPick != offer.CardCount || offer.MaxPick != offer.CardCount))
+                        report.Error($"{where}：一次性奖励必须整组领取，避免只拿一部分就永久丢弃余下内容。");
             if (!settlement.HasOffers)
             {
                 report.Error($"{where}：结算节点一栏都没有，走进去什么也不会发生。");                return;

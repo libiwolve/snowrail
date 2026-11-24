@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
+  m_Name: EVT-opening-radio
+  m_EditorClassIdentifier: 
+  Id: EVT-opening-radio
+  DisplayName: "紧急广播"
+  Description: "寒潮还将持续加剧。\n方舟站正在接收幸存者。"
+  Kind: 0
+  ModelPrefab: {fileID: 8750160243482364164, guid: 6003f0ce72ff4762874a3b8eb5984afb, type: 3}
+  AllowedRegions: 
+  AllowedTerrains: 
+  AllowDisembark: 1
+  Cost: 0
+  Value: 0
+  OnClick: {fileID: 8300000, guid: 8dcbf0661777bea45b21b1a3058d8035, type: 3}
+  OnDrop: {fileID: 8300000, guid: 9be0f4dbf469d54439ab310a55399ee3, type: 3}
+  OnCollect: {fileID: 8300000, guid: f88d5f89693ca81478dcc87c4307be2c, type: 3}

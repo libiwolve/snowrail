@@ -24,6 +24,12 @@ namespace Snowrail.Exploration
 
         void Start()
         {
+            if (!GetComponent<ExpeditionDialogue>()) gameObject.AddComponent<ExpeditionDialogue>();
+            var lighting=ExpeditionContextSlot.Station?.Profile.lighting;
+            if(lighting && !GetComponent<ExpeditionLighting>())
+                gameObject.AddComponent<ExpeditionLighting>().Bind(lighting);
+            if (RepairOpeningSession.Active && !GetComponent<RepairOpeningController>())
+                gameObject.AddComponent<RepairOpeningController>();
             var contextCards=ExpeditionContextSlot.Station?.Profile.contextCards;
             if(contextCards && !GetComponent<ExpeditionContextCards>())
                 gameObject.AddComponent<ExpeditionContextCards>().Bind(GetComponent<ExplorationSystem>(),contextCards);
@@ -81,7 +87,7 @@ namespace Snowrail.Exploration
             bool canBoard = exploration != null && exploration.CanBoardNow &&
                 Services.Director != null && !Services.Director.IsTransitioning;
             boardingButton.Interactable = canBoard;
-            boardingButton.Hint = canBoard ? "登车 · 返回沙盘" : "完成当前事件，并回到登车点后登车";
+            boardingButton.Hint = canBoard ? "登车 · 返回沙盘" : exploration != null ? exploration.BoardingBlockReason : "等待探险准备完成";
         }
 
         void FrameDestination(string from, string to)
@@ -143,6 +149,13 @@ namespace Snowrail.Exploration
 
         void Awake()
         {
+            if (RepairOpeningSession.Pending)
+            {
+                Prepare(false);
+                ExpeditionContextSlot.Station.UseOpeningSpawn();
+                RepairOpeningSession.Begin();
+                return;
+            }
             if (ExpeditionContextSlot.HasContext) return;
             Prepare(previewLakeside);
         }

@@ -4,13 +4,15 @@ using UnityEngine;
 
 namespace Snowrail.Exploration
 {
-    [CreateAssetMenu(menuName="Snowrail/探险/地点与天气牌签")]
+    [CreateAssetMenu(menuName="Snowrail/探险/地点与天气信息牌")]
     public sealed class ExpeditionContextCardSettings : ScriptableObject
     {
         [Serializable] public sealed class Place
         {
             public string nodeId, cardId;
-            [Tooltip("地点氛围插画；优先于整张事件卡模型，不包含可打出的卡牌。")]
+            [Tooltip("与手牌共用卡模与纸张材质的信息牌，不加入手牌或事件牌库。")]
+            public GameObject modelPrefab;
+            [Tooltip("源插画参考；实际显示由 modelPrefab 的牌面材质决定。替换插画后同步对应预制体材质，保留现有引用；旧批量烘焙工具已停用。")]
             public Texture2D artwork;
             [Tooltip("已看见的地点在路线预览中的简短意图，不承诺尚未获得的奖励。")]
             public string routeHint;
@@ -20,14 +22,17 @@ namespace Snowrail.Exploration
         [Serializable] public sealed class Weather
         {
             public WeatherType type;
+            public GameObject modelPrefab;
             public string title;
-            [Tooltip("可选正式天气插画；未指定时使用墨色天气图标。")]
+            [Tooltip("源天气插画参考；实际显示由 modelPrefab 的牌面材质决定。替换时同步对应预制体材质。")]
             public Sprite artwork;
             [TextArea] public string description;
         }
-        [Min(1)] public float expandSeconds=5;
-        public Color paper=new Color(.83f,.81f,.70f,.97f);
-        public Color ink=new Color(.16f,.22f,.24f);
+        [Header("信息牌布局（1920×1080 参考画布）")]
+        [Min(184)] public float cardWidth=230;
+        [Min(0)] public float leftMargin=24, topMargin=210;
+        [Min(32)] public float collapsedHeight=44;
+        public bool startExpanded=true;
         public Place[] places=Array.Empty<Place>();
         public Weather[] weather=Array.Empty<Weather>();
     }

@@ -9,6 +9,8 @@ namespace Snowrail.Exploration
         [Serializable] public sealed class Place
         {
             public string nodeId;
+            [Tooltip("可选调查不会成为下一个必去地点；不影响实际登车条件。")]
+            public bool optional;
             public string objective;
             [Tooltip("本地点故事结束后的地图方向；留空按未完成地点继续引导。只影响文字，不设置完成条件。")]
             public string completionObjective;

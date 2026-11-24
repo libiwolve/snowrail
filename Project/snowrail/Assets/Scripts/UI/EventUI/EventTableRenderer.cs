@@ -200,6 +200,7 @@ namespace Snowrail.UI
             Clear();
 
             int last = history != null ? history.Count - 1 : -1;
+            int currentStart = 0;
 
             // ① 走过的路（含当前节点）
             for (int i = 0; i <= last; i++)
@@ -207,6 +208,7 @@ namespace Snowrail.UI
                 StoryStep step = history[i];
                 EventTableStepLayout l = layout.Steps[i];
                 bool isCurrent = i == last;
+                if (isCurrent) currentStart = _spawned.Count;
 
                 // ★ 优先用桌面上的那张实物；没有（历史重放/旧数据）就退回图纸
                 Card(NodeOf(table, i), step.CardId, l.CardX, 0f, _view.CardSize,
@@ -271,12 +273,40 @@ namespace Snowrail.UI
             }
             // else：等待回应 + 有出边 ⇒ 什么都不画（不剧透）
 
+            CaptureCurrentBounds(currentStart, offers != null && offers.Count > 0 && !showNext && !isChainEnd);
+
             // ★ 所有卡位都排好了，最后统一派发 3D 模型
             SpawnModels();
 
             // ★ 立刻摆一次：新模型刚实例化时在原点、scale=1，
             //   等 LateUpdate 才摆的话，本帧相机先跑的就会渲染出一张“原点上的小卡”。
             SyncPositions();
+        }
+
+        public Rect? CurrentBounds { get; private set; }
+
+        private void CaptureCurrentBounds(int start, bool offers)
+        {
+            CurrentBounds = null;
+            var corners = new Vector3[4];
+            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            for (int i = start; i < _spawned.Count; i++)
+            {
+                var rt = _spawned[i].transform as RectTransform;
+                if (!rt) continue;
+                rt.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    Vector2 local = _view.transform.InverseTransformPoint(corner);
+                    min = Vector2.Min(min, local);
+                    max = Vector2.Max(max, local);
+                }
+            }
+            if (float.IsInfinity(min.x)) return;
+            // Reserve selected-card travel before picking, so selection never moves the table.
+            if (offers) { min.y -= EventTableLayout.SlideOut; max.y += EventTableLayout.SlideOut; }
+            CurrentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         // ---------------------------------------------------------------------
@@ -611,6 +641,12 @@ namespace Snowrail.UI
             CardData data = card != null ? card.Data : _view.ResolveCard(fallbackId);
             if (data == null) return;          // 没牌（demand / settlement 模块）就不占卡位
             CardProxy(data, x, y, size);
+            // Temporary reused art must still identify the actual narrative result.
+            if(data.Kind == CardKind.Event)
+            {
+                var title=NewRect("结果牌标题",new Vector2(size.x,28),x,y-size.y*.5f-18);
+                EventCardVisual.Label(title,data.DisplayName,20,_view.LabelColor,TextAnchor.MiddleCenter);
+            }
         }
 
         private void Arrow(float x0, float x1, float y, string label, Color color)

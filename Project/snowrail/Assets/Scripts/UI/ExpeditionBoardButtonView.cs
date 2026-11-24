@@ -43,7 +43,8 @@ namespace Snowrail.UI
 
             if (exploration != null && exploration.IsExploring)
             {
-                visible = !_boarding && exploration.CanBoardNow;
+                visible = !_boarding && (exploration.CanBoardNow ||
+                    (exploration.AtBoardingPoint && !exploration.BoardingVisitsComplete && !RepairOpeningSession.Active));
             }
             else if (GameManager.Instance != null &&
                      GameManager.Instance.State.CurrentScene == GameSceneId.MainMap)
@@ -81,13 +82,13 @@ namespace Snowrail.UI
             }
             if (!exploration.CanBoardNow)
             {
-                ShowPrompt("无法上车", "当前还不能离开探险。");
+                ShowPrompt("无法上车", exploration.BoardingBlockReason);
                 return;
             }
 
             if (!exploration.TryExitExpedition())
             {
-                ShowPrompt("无法上车", "当前还不能离开探险。");
+                ShowPrompt("无法上车", exploration.BoardingBlockReason);
                 return;
             }
 

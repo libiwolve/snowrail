@@ -127,7 +127,8 @@ namespace Snowrail.Events
             switch (kind)
             {
                 case "node":
-                    module = new EventNode { Card = Str(m, "card", where, errors) };
+                    module = new EventNode { Card = Str(m, "card", where, errors),
+                        WaitForContinue = BoolOpt(m, "waitForContinue", where, errors) ?? false };
                     break;
 
                 case "demand":
@@ -139,7 +140,8 @@ namespace Snowrail.Events
                     break;
 
                 case "settlement":
-                    module = new Settlement { Offers = ParseOffers(m, where, errors) };
+                    module = new Settlement { Offers = ParseOffers(m, where, errors),
+                        RewardClaimId = Str(m, "rewardClaimId", where, errors) };
                     break;
 
                 default:

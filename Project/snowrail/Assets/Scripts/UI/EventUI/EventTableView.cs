@@ -27,11 +27,11 @@ namespace Snowrail.UI
         public float LeftMargin = 40f;
 
         [Tooltip("事件牌尺寸（纵向 = 卡面比例 0.715，3D 卡会正好填满这个框）")]
-        public Vector2 CardSize = new Vector2(123f, 172f);
-        public Vector2 SmallSize = new Vector2(88f, 123f);
+        public Vector2 CardSize = new Vector2(200f, 280f);
+        public Vector2 SmallSize = new Vector2(164f, 230f);
 
         [Tooltip("槽位尺寸：与事件牌一致，打上牌之后卡牌正好盖住虚线框")]
-        public Vector2 SlotSize = new Vector2(123f, 172f);
+        public Vector2 SlotSize = new Vector2(184f, 258f);
         public float Gap = 56f;
         public float RowGap = 18f;
 
@@ -54,6 +54,16 @@ namespace Snowrail.UI
 
         [Header("调试")]
         public bool Log = true;
+
+        [Header("剧情推进取景")]
+        [Tooltip("新步骤或重新打开牌桌时，将当前内容移入可视区；保留手动缩放，普通点选不会拉回视角。")]
+        public bool RevealNewSteps = true;
+        [Min(0)] public float RevealMargin = 24f;
+
+        [Header("节点独白")]
+        [Range(0, 1)] public float NarrationVolume = .85f;
+        // A bespoke presentation (the prologue) may own narration for one event.
+        public string ExternalNarrationInstanceId { get; set; }
 
         // ---------------------------------------------------------------------
         //  运行态
@@ -91,8 +101,30 @@ namespace Snowrail.UI
         /// <summary>这条事件已经结束了（拿不到快照）。★ 结束后**不清空牌桌**，但所有操作失效。</summary>
         private bool _finished;
         private bool _resolved;
+        private bool _revealPending;
+        private int _shownStepCount = -1;
+        private string _shownModule;
+        private bool _shownLocked;
+        private EventTableNarration _narration;
 
         public string ShownInstanceId => _instanceId;
+        /// <summary>Optional presentation hold, scoped by event and module. Ordinary tables have none.</summary>
+        public System.Func<string, StoryGraphView, bool> ContinuationGate { get; set; }
+
+        /// <summary>Explicit presentation request; ordinary tables retain manual pan/zoom.</summary>
+        public void FrameCurrentStep(float scale = 1.5f)
+        {
+            if (_lastView?.History == null || _lastView.History.Count == 0) return;
+            if (!_layout.Steps.TryGetValue(_lastView.History.Count - 1, out var step)) return;
+            var content = (RectTransform)transform;
+            var viewport = transform.parent as RectTransform;
+            if (!viewport) return;
+            content.localScale = new Vector3(scale, scale, 1);
+            // NewRect uses a left/vertical-centre origin. Leave previous results visible to the left.
+            float centre = (step.CardX + step.ContentRight) * .5f;
+            content.anchoredPosition = new Vector2(viewport.rect.width * (.60f - content.anchorMin.x)
+                - (centre - content.rect.width * content.pivot.x) * scale, 0);
+        }
         public IEventRegistry Registry => _registry;
         public int SpawnedCount => _renderer != null ? _renderer.SpawnedCount : 0;
 
@@ -151,6 +183,7 @@ namespace Snowrail.UI
 
         public void Bind(IEventRegistry registry, string instanceId)
         {
+            if (_registry == null || _instanceId != instanceId) _shownStepCount = -1;
             if (_registry != null) _registry.Changed -= OnRegistryChanged;
 
             // 换成另一条事件 ⇒ 坐标缓存与已画内容整个作废
@@ -177,17 +210,35 @@ namespace Snowrail.UI
             Refresh();
         }
 
+        public void RevealCurrentStep() => _revealPending = true;
+
         /// <summary>
         /// 每帧把代理坐标写给牌桌上的 3D 卡。
         /// ★ 必须有：牌桌可平移/缩放（TablePanZoom），代理位置会变，卡得跟着走。
         /// </summary>
         private void LateUpdate()
         {
+            if (_narration == null) _narration = new EventTableNarration(transform);
+            if (_registry == null || _finished || _resolved || _lastView == null ||
+                _instanceId == ExternalNarrationInstanceId)
+                _narration.Stop();
+            else
+                _narration.Show(_instanceId, _lastView.ModuleId, (_lastView.History?.Count ?? 0) - 1,
+                    _lastView.Kind == ModuleKind.Node ? ResolveCard(_lastView.CardId)?.Voice : null,
+                    NarrationVolume);
+            if (_revealPending)
+            {
+                _revealPending = false;
+                if (RevealNewSteps && _renderer?.CurrentBounds is Rect bounds)
+                    transform.parent.GetComponent<TablePanZoom>()?.Reveal(bounds, RevealMargin);
+            }
             if (_renderer != null) _renderer.SyncPositions();
+            if (ContinuationGate != null && _lastView != null) UpdateConfirm(_lastView, _lastStatus);
         }
 
         private void OnDisable()
         {
+            _narration?.Suspend();
             if (_registry != null) _registry.Changed -= OnRegistryChanged;
 
             // 窗口关着的时候看不见牌桌 ⇒ 槽位里没确认的牌该回原分区
@@ -195,10 +246,12 @@ namespace Snowrail.UI
                 _registry.ReleasePickable(_instanceId);
 
             _registry = null;
+            _revealPending = false;
         }
 
         private void OnDestroy()
         {
+            _narration?.Stop();
             if (_window != null) _window.Confirmed -= OnConfirm;
 
             if (_registry != null && !string.IsNullOrEmpty(_instanceId))
@@ -263,6 +316,13 @@ namespace Snowrail.UI
             _lastStatus = status;
 
             Draw(view, snap, status);
+
+            int count = view.History?.Count ?? 0;
+            if (_shownStepCount != count || _shownModule != view.ModuleId || _shownLocked != view.ResponseLocked)
+                _revealPending = true;
+            _shownStepCount = count;
+            _shownModule = view.ModuleId;
+            _shownLocked = view.ResponseLocked;
 
             SetStatus(BuildStatus(view, status));
             UpdateConfirm(view, status);
@@ -434,6 +494,7 @@ namespace Snowrail.UI
             if (!CanOperate) return;
 
             StoryGraphView view = _registry != null ? _registry.GetView(_instanceId) : null;
+            if (ContinuationGate != null && !ContinuationGate(_instanceId, view)) return;
             if (view != null && view.Kind == ModuleKind.Settlement && !view.ResponseLocked)
             {
                 ConfirmSettle();
@@ -555,6 +616,12 @@ namespace Snowrail.UI
         /// <summary>按钮可用性 / 文案：必要时（0 个必需槽位）显示「继续」。</summary>
         private void UpdateConfirm(StoryGraphView view, EventStatus status)
         {
+            if (ContinuationGate != null && !ContinuationGate(_instanceId, view))
+            {
+                SetStatus("请先读完当前剧情。");
+                SetConfirm("画面淡入中…", false);
+                return;
+            }
             if (_window == null) return;
 
             if (status == EventStatus.Resolved || _resolved)

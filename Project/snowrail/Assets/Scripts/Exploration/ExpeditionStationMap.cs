@@ -19,6 +19,14 @@ namespace Snowrail.Exploration
         readonly List<SandboxOpeningAnchor> buildings = new List<SandboxOpeningAnchor>();
         readonly Dictionary<string, Vector3> positions = new Dictionary<string, Vector3>();
         SandboxOpeningProfile art;
+        float buildingProjectionScale;
+
+        // Clone only for this run: normal station visits keep their authored spawn.
+        public void UseOpeningSpawn()
+        {
+            Profile = UnityEngine.Object.Instantiate(Profile);
+            Profile.spawnNodeId = Profile.boardingNodeId;
+        }
 
         public static bool TryCapture(RegionAtlasWorld world, Vector3 landing, int visitSeed,
             out ExpeditionStationMap station)
@@ -44,7 +52,8 @@ namespace Snowrail.Exploration
                 {
                     var anchor = opening.anchors.Single(a => a.id == node.anchorId);
                     p = anchor.position;
-                    if (anchor.role != "lake") p += Quaternion.Euler(0, anchor.yaw, 0) * Vector3.back * (anchor.radius + .6f);
+                    if(anchor.role=="rail-repair")p=opening.repairShed.entrance;
+                    else if (anchor.role != "lake") p += Quaternion.Euler(0, anchor.yaw, 0) * Vector3.back * (anchor.radius + .6f);
                 }
                 map.positions.Add(node.id, p);
             }
@@ -57,6 +66,8 @@ namespace Snowrail.Exploration
             var hi = new Vector3(points.Max(p => p.x) + 5, 0, points.Max(p => p.z) + 5);
             var centre = (lo + hi) * .5f;
             float scale = Mathf.Min(22f / (hi.x - lo.x), 13f / (hi.z - lo.z));
+            map.buildingProjectionScale = profile.modelProjectionScale>0?profile.modelProjectionScale:scale;
+            scale = Mathf.Max(scale, profile.minimumTerrainProjectionScale);
             // Keep landing identity; recenter only the paper projection, never the train.
             int radius = Mathf.CeilToInt(points.Max(p => SandboxDemoRouteBuilder.Flat(p, landing)) / (1.5f * plan.hexRadius)) + 4;
             if (profile.worldArt != null)
@@ -97,6 +108,9 @@ namespace Snowrail.Exploration
             var ids = Profile.nodes.Select(n => n.id).ToArray();
             if (ids.Distinct().Count() != ids.Length || !ids.Contains(Profile.spawnNodeId) || !ids.Contains(Profile.boardingNodeId))
                 throw new InvalidOperationException("固定地区节点身份、出生点或登车点无效。");
+            if (Profile.requiredVisitsBeforeBoarding.Any(id => !Profile.nodes.Any(n => n.id == id &&
+                !string.IsNullOrEmpty(n.entryModuleId) && !n.requiresBoardingVisits)))
+                throw new InvalidOperationException("登车前调查须指向有事件入口且不依赖登车解锁的地点。");
             foreach (var node in Profile.nodes)
             {
                 var source = Context.MapLocalToPaper(positions[node.id]);
@@ -141,6 +155,7 @@ namespace Snowrail.Exploration
 
         public string Publish(string nodeId, EventSystem events)
         {
+            if (RepairOpeningSession.Active) return null;
             var node = Profile.nodes.Single(n => n.id == nodeId);
             // Transit-only points (the platform) deliberately have no authored story.
             if (string.IsNullOrEmpty(node.entryModuleId)) return null;
@@ -173,7 +188,7 @@ namespace Snowrail.Exploration
             foreach (var anchor in buildings)
             {
                 var p = BuildingPoint(anchor);
-                float radius = (anchor.radius + .7f) * Context.PaperUnitsPerMapUnit * BuildingScale(anchor);
+                float radius = (anchor.radius + .7f) * buildingProjectionScale * BuildingScale(anchor);
                 yield return new Bounds(new Vector3(p.x, 0, p.y), new Vector3(radius * 2, 100, radius * 2));
             }
             foreach (var node in ExteriorNodes())
@@ -206,7 +221,7 @@ namespace Snowrail.Exploration
                 return true;
             }
             point = anchor == null ? default : BuildingPoint(anchor);
-            radius = anchor == null ? 0 : (anchor.radius + .5f) * Context.PaperUnitsPerMapUnit * BuildingScale(anchor);
+            radius = anchor == null ? 0 : (anchor.radius + .5f) * buildingProjectionScale * BuildingScale(anchor);
             return anchor != null;
         }
 
@@ -251,7 +266,7 @@ namespace Snowrail.Exploration
                 go.transform.localPosition = new Vector3(p.x, ground(p.x, p.y), p.y + centreZ);
                 var layout = Profile.useHexStreets ? Profile.nodes.FirstOrDefault(n => n.anchorId == anchor.id) : null;
                 go.transform.localRotation = Quaternion.Euler(0, layout != null ? layout.buildingYaw : anchor.yaw, 0);
-                go.transform.localScale *= Context.PaperUnitsPerMapUnit * BuildingScale(anchor);
+                go.transform.localScale *= buildingProjectionScale * BuildingScale(anchor);
                 if (layout != null && layout.foundationSize.x > 0 && layout.foundationSize.y > 0)
                 {
                     var position = go.transform.localPosition;
@@ -293,7 +308,7 @@ namespace Snowrail.Exploration
                     continue;
                 }
                 var centre = BuildingPoint(anchor);
-                float radius = (anchor.radius + .7f) * Context.PaperUnitsPerMapUnit * BuildingScale(anchor);
+                float radius = (anchor.radius + .7f) * buildingProjectionScale * BuildingScale(anchor);
                 float angle = node.buildingYaw * Mathf.Deg2Rad;
                 var extent = new Vector2(Mathf.Abs(Mathf.Cos(angle)) * size.x + Mathf.Abs(Mathf.Sin(angle)) * size.y,
                     Mathf.Abs(Mathf.Sin(angle)) * size.x + Mathf.Abs(Mathf.Cos(angle)) * size.y) * .5f;

@@ -141,6 +141,15 @@ namespace Snowrail.UI
             _userInteracted = true;
         }
 
+        public void ScrollWheel(float delta)
+        {
+            _userInteracted = true;
+            _activeScrollZone = null;
+            _controller.JumpTo(Mathf.RoundToInt(_controller.Scroll) +
+                (delta > 0 ? 1 : -1) * Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(delta))));
+            _dirty = true;
+        }
+
         /// <summary>3D 卡层级：越大越靠前（与 CardStageRenderer.Place 的 order 语义一致）。</summary>
         public int OrderOf(HandCardView view, HandCardView hovered)
         {

@@ -1,0 +1,27 @@
+A4 real Unity Play: board walking + production table callbacks. Reused temporary visuals; no OS drag or final artwork validation.
+PASS industrial still spawns at A3
+PASS A4 is excluded from boarding requirements
+PASS A4 story loaded
+PASS grid path to A4
+PASS walk advances toward A4
+PASS grid path to A4
+PASS walk advances toward A4
+PASS walking to A4 publishes its event before A1/A2
+PASS A4 does not satisfy required visits
+PASS result is a waiting node: NOD-a4-halt
+PASS result is a waiting node: NOD-a4-bench
+PASS result is a waiting node: NOD-a4-sign
+PASS result is a waiting node: NOD-a4-prints
+PASS result is a waiting node: NOD-a4-shed
+PASS reward not marked merely by opening settlement
+PASS empty receipt rejected
+PASS partial receipt rejected
+PASS repeat search gives exactly two coal total
+PASS A4 reward independent of A3
+PASS result is a waiting node: NOD-a4-searched
+PASS walk away from halt
+PASS grid path to A4
+PASS walk advances toward A4
+PASS new event instance cannot repeat reward
+PASS claim survives state serialization
+PASS zero runtime errors
