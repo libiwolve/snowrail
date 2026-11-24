@@ -73,14 +73,28 @@ namespace Snowrail.TrainVisuals.EditorTools
             },
         };
 
+        /// <summary>
+        /// Captain's-cabin furniture that is switched off in every dressed car, so the car's own props carry its role.
+        /// Only static pieces are listed. The rest of the captain's set stays because it is animated or holds something
+        /// that is: the table carries the flickering lamp, clock, thermometer and weather ball; the stove has the swaying
+        /// fire door, the kettle steam and the boiler light; gun, coat, floor cans and door lantern sway with the cabin;
+        /// the door has its Animator. Pieces are deactivated, not deleted: re-tick one in the Inspector to bring it back.
+        /// </summary>
+        private static readonly string[] CaptainOnly = { "StorageCabinet", "ChairBack", "Stool", "Carpet", "Painting" };
+
         [MenuItem("Snowrail/列车/⑭ 用第三方道具布置车厢（重建 Car_1–Car_4）", false, 82)]
-        public static void Dress()
+        public static void Dress() { Apply(true); }
+
+        [MenuItem("Snowrail/列车/⑮ 隐藏 Car_1–Car_4 里重复的车长家具（不动道具）", false, 83)]
+        public static void HideCaptainFurniture() { Apply(false); }
+
+        private static void Apply(bool rebuildProps)
         {
             var consist = AssetDatabase.LoadAssetAtPath<TrainConsist>(ConsistPath);
             if (consist == null || consist.trainPrefab == null) { Debug.LogError("[列车布置] " + ConsistPath + " 没有指定 trainPrefab。"); return; }
             string path = AssetDatabase.GetAssetPath(consist.trainPrefab);
 
-            int placed = 0;
+            int placed = 0, hidden = 0;
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             try
             {
@@ -89,8 +103,17 @@ namespace Snowrail.TrainVisuals.EditorTools
                     Transform greybox = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Car_" + i)?.Find("Body/CabinGreybox");
                     if (greybox == null) continue;   // a different train: nothing to dress
                     Transform old = greybox.Find(GroupName);
-                    if (old != null) Object.DestroyImmediate(old.gameObject);
+                    if (old != null && rebuildProps) Object.DestroyImmediate(old.gameObject);
                     if (Layouts[i] == null) continue;
+
+                    foreach (string name in CaptainOnly)
+                    {
+                        Transform piece = greybox.Find("01_家具/" + name);
+                        if (piece == null || !piece.gameObject.activeSelf) continue;
+                        piece.gameObject.SetActive(false);
+                        hidden++;
+                    }
+                    if (!rebuildProps) continue;
 
                     Transform group = new GameObject(GroupName).transform;
                     group.SetParent(greybox, false);
@@ -117,7 +140,7 @@ namespace Snowrail.TrainVisuals.EditorTools
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
-            Debug.Log("[列车布置] " + path + "：Car_1–Car_4 共摆了 " + placed + " 个第三方道具。跑一次菜单 ⑬ 确认车厢还走得通。");
+            Debug.Log("[列车布置] " + path + "：Car_1–Car_4 共摆了 " + placed + " 个第三方道具，隐藏了 " + hidden + " 件重复的车长家具。跑一次菜单 ⑬ 确认车厢还走得通。");
         }
 
         /// <summary>Batch entry: dress, then run the contract check (which includes the walk-through test).</summary>
