@@ -58,7 +58,8 @@ namespace Snowrail.Exploration
             ExpeditionBiome biome = ExpeditionBiomeCatalog.FromSandboxCell(cell);
             if (biome == ExpeditionBiome.Water) return false;
             if (cell.Terrain == "Mountain") return false;
-            return biome != ExpeditionBiome.GravelSlope && biome != ExpeditionBiome.WindRidge;
+            // 碎石坡/风吹雪脊是难走地面而不是墙，和 ExpeditionContextRoutes 的判据保持一致。
+            return true;
         }
 
         public static bool CanStand(PcgExplorationContext context, float x, float z, float radius)

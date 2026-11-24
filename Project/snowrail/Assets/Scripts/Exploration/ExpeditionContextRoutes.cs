@@ -111,7 +111,8 @@ namespace Snowrail.Exploration
             if (c == null || !c.SurfaceKnown) return true;
             if (c.Terrain == "Mountain") return true;
             var biome = ExpeditionBiomeCatalog.FromSandboxCell(c);
-            return biome == ExpeditionBiome.Water;   // 碎石坡/风吹雪脊可走，只是不好看
+            if (biome != ExpeditionBiome.Water) return false;   // 碎石坡/风吹雪脊可走，只是不好看
+            return c.ClimateIceClass <= 0;   // 冻湖/冰面可走（StepCost 里加高代价），开阔水禁行
         }
 
         static float StepCost(PcgExplorationContext context, PcgAreaCell from, PcgAreaCell to)

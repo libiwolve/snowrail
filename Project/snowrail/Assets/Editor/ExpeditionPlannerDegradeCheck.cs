@@ -34,6 +34,16 @@ namespace Snowrail.EditorTools
                              tightReport.Profile != "strict" && tightReport.Passed;
             Debug.Log($"[降级自检] 不可能档：plan={(tightPlan != null)} 档={tightReport?.Profile} pass={tightReport?.Passed}");
 
+            // 最坏档：strict 8 次全失败 + 3 个降级档各 4 次，共 20 次生成，量一次耗时。
+            var worstRules = ExpeditionTerrainRules.Default();
+            worstRules.Generation.MaxAttempts = 8;
+            worstRules.Node.SameLayerSpacing = 12f;
+            worstRules.Node.AnyNodeSpacing = 12f;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var worstPlan = ExpeditionMapPlanner.Build(context, worstRules, out var worstReport);
+            sw.Stop();
+            Debug.Log($"[降级自检] 最坏档耗时：{sw.ElapsedMilliseconds} ms（plan={(worstPlan != null)} 档={worstReport?.Profile}）");
+
             Debug.Log(strictOk && degradeOk ? "[降级自检] PASS" : "[降级自检] FAIL");
         }
     }
