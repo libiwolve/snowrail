@@ -25,6 +25,16 @@ namespace Snowrail.Core
         public const int FacilityWindow = 115;
 
         /// <summary>
+        /// 沙盘的岔口选路面板（<c>TrainControl.SwitchPanel</c> 的嵌套 Canvas）。
+        /// <para>
+        /// 故意压在事件牌堆（<see cref="EventUI"/>）之上：选路是一瞬间必须回应的选择，
+        /// 玩家不该因为牌堆挡着而看不见，也不该为了看它去挪牌。
+        /// 但必须低于 <see cref="DragLayer"/>——玩家正拖着的那张卡仍要在最上面。
+        /// </para>
+        /// </summary>
+        public const int RouteChoice = 120;
+
+        /// <summary>
         /// 拖拽中的手牌（<c>HandCardHud.DragLayer</c> 的嵌套 Canvas）。
         /// 必须高于 <see cref="EventUI"/>，否则拖着牌经过牌桌时会被面板盖住看不见。
         /// </summary>

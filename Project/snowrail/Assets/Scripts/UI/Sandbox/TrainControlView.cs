@@ -1,60 +1,73 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Snowrail.Core;
 using Snowrail.Map.Regions;
 
 namespace Snowrail.UI
 {
     /// <summary>
-    /// 沙盘「火车操控」：左侧刹车摇杆（上=开车 / 下=停车）+ 顶部道岔拉杆（横排各方向）。
+    /// 沙盘「火车操控」：左侧扇形油门 + 顶部道岔拉杆面板。
     /// <para>
-    /// 只读 <see cref="RegionAtlasJourney"/>，动作只有 <c>SetDriving(bool)</c> 与 <c>Choose(decision, choice)</c>，
-    /// 不写任何玩法状态。所有图标都是 <see cref="Sprite"/> 字段，留空则退化成纯色占位。
+    /// ★ 结构是**静态预制体**（和 StatusBar / HandCardBar 一样）：所有节点都在
+    /// <c>Assets/Prefabs/UI/Modules/TrainControl.prefab</c> 里，可以在编辑器里直接拖/缩放；
+    /// 本脚本只负责**绑定 + 每帧更新**（旋转、文字、显隐、染色），不创建任何节点。
+    /// </para>
+    /// <para>
+    /// 节点用名字绑定：ThrottleQuadrant / Dial / Needle / Arm / Grip / Label、
+    /// SwitchPanel / TitleRow / Junction / Title / Countdown / Track / Knob / Notch0..3。
+    /// 改名会绑不上，届时 Console 会报错并禁用自身。
     /// </para>
     /// </summary>
     [DisallowMultipleComponent]
+    [AddComponentMenu("Snowrail/UI/火车操控 (TrainControlView)")]
     public sealed class TrainControlView : MonoBehaviour
     {
-        // ---- 图标 ----
-        [Header("图标（UI_Sandbox_*，留空则纯色占位）")]
-        public Sprite LeverTrack;
-        public Sprite LeverKnob;
-        public Sprite DirStraight;
-        public Sprite DirLeft;
-        public Sprite DirRight;
-        public Sprite Junction;
-        public Sprite Unknown;
-        public Sprite Broken;
+        [Header("扇形油门（节点名，留空用默认名）")]
+        [SerializeField] private string _throttleNode = "ThrottleQuadrant";
+        [SerializeField] private string _dialNode = "Dial";
+        [SerializeField] private string _needleNode = "Needle";
+        [SerializeField] private string _armNode = "Arm";
+        [SerializeField] private string _gripNode = "Grip";
+        [SerializeField] private string _throttleLabelNode = "Label";
 
-        [Header("复用 EventUI 面板")]
-        public Sprite PanelBg;
-        public Sprite OptionBg;
+        [Header("选路面板（节点名）")]
+        [SerializeField] private string _panelNode = "SwitchPanel";
+        [SerializeField] private string _titleNode = "Title";
+        [SerializeField] private string _countdownNode = "Countdown";
+        [SerializeField] private string _trackNode = "Track";
+        [SerializeField] private string _knobNode = "Knob";
+        [SerializeField] private string _notchPrefix = "Notch";
 
-        // ---- 布局常量（UI 单位，1920×1080）----
-        private const float LeverW = 96f, LeverTrackW = 32f, LeverTrackH = 192f, KnobSize = 96f, LabelH = 32f;
-        private const float LeverX = 64f, LeverY = -80f;
+        [Header("行为")]
+        [Tooltip("拉杆吸附的角频率；越大越快（46 ≈ 0.12s 到位）。")]
+        [SerializeField] private float _armOmega = 46f;
+        [Tooltip("阻尼比；<1 才会过冲一下。")]
+        [SerializeField] private float _armZeta = 0.72f;
+        [Tooltip("指针跟随平滑时间（秒）。")]
+        [SerializeField] private float _needleSmooth = 0.15f;
+        [Tooltip("提前多少秒（按车速折算）弹出选路面板。")]
+        [SerializeField] private float _noticeSeconds = 18f;
 
-        private const float PanelW = 576f, PanelH = 264f;
-        /// <summary>
-        /// 面板落位：状态栏右沿 832／事件牌堆左沿 1120 之间的顶带只有 288 宽，576 的面板塞不进去，
-        /// 所以往下让 192、往左让 144 ⇒ 实际占 x 528~1104、y 608~872：
-        /// 上沿 872 &lt; 状态栏下沿 888 ✓（不压 Health 盘）、右沿 1104 &lt; 牌堆左沿 1120 ✓。
-        /// </summary>
-        private const float PanelX = -144f, PanelY = -208f;
-        private const float TrackW = 512f, TrackH = 32f;
-        private const float TitleH = 48f, NameH = 72f, StatusH = 48f, HotkeyH = 24f;
-        private const float NotchW = 160f, ArrowSize = 48f;
-        private const float NoticeSeconds = 18f;
+        // ---- 油门 ----
+        private RectTransform _throttleRoot, _dial, _needle, _arm;
+        private Image _gripImage;
+        private Text _throttleLabel;
+        private float _armT, _armVelocity;
+        private float _needleT, _needleVelocity;
+        private bool _armDragging;
+        private bool _commandRun, _commandInitialized;
 
-        // ---- 颜色 ----
-        private static readonly Color ColorRun = new Color(0.82f, 0.44f, 0.23f, 1f);   // #D2703A
-        private static readonly Color ColorStop = new Color(0.62f, 0.83f, 0.91f, 1f);  // #9FD3E8
-        private static readonly Color ColorIdle = new Color(0.54f, 0.58f, 0.65f, 1f);  // #8A93A6
-        private static readonly Color ColorTrack = new Color(0.10f, 0.11f, 0.13f, 1f);
-        private static readonly Color ColorPanel = new Color(0.06f, 0.07f, 0.09f, 0.96f);
-        private static readonly Color ColorText = new Color(0.91f, 0.85f, 0.73f, 1f);  // #E7D9BB
-        private static readonly Color ColorTextDim = new Color(0.54f, 0.58f, 0.65f, 1f);
-        private static readonly Color ColorWarn = new Color(0.85f, 0.35f, 0.37f, 1f);  // #D9585F
+        // ---- 面板 ----
+        private RectTransform _panel, _switchTrack, _switchKnob;
+        private Text _title, _countdown;
+        private Vector2 _panelShown;
+        private float _slide;
+        private int _decision = -1;
+        private readonly System.Collections.Generic.List<Notch> _notches =
+            new System.Collections.Generic.List<Notch>();
+
+        private RegionAtlasView _region;
+        private RegionAtlasJourney _journey;
 
         private sealed class Notch
         {
@@ -65,146 +78,112 @@ namespace Snowrail.UI
             public Text Hotkey;
         }
 
-        private RegionAtlasView _region;
-        private RegionAtlasJourney _journey;
+        private static readonly Color ColorRun = new Color(0.82f, 0.44f, 0.23f, 1f);   // #D2703A
+        private static readonly Color ColorStop = new Color(0.62f, 0.83f, 0.91f, 1f);  // #9FD3E8
+        private static readonly Color ColorIdle = new Color(0.54f, 0.58f, 0.65f, 1f);  // #8A93A6
+        private static readonly Color ColorText = new Color(0.91f, 0.85f, 0.73f, 1f);  // #E7D9BB
+        private static readonly Color ColorTextDim = new Color(0.54f, 0.58f, 0.65f, 1f);
 
-        // 摇杆
-        private RectTransform _leverRoot, _leverTrack, _leverKnob;
-        private Image _leverKnobImage;
-        private Text _leverLabel;
-        private float _leverT = 1f;
-        private bool _leverDragging;
+        private const float StopZ = 60f;    // 停车档 Z 旋转（指向左下）
+        private const float RunZ = -60f;    // 开车档 Z 旋转（指向左上）
 
-        // 选路
-        private RectTransform _panel, _switchTrack, _switchKnob;
-        private Text _title, _countdown;
-        private readonly List<Notch> _notches = new List<Notch>();
-        private int _decision = -1;
-        private float _slide, _switchT;
-        private bool _switchDragging;
-
-        private bool _built;
-
-        // ------------------------------------------------------------------ 构建
+        // ------------------------------------------------------------------ 绑定
 
         private void Awake()
         {
-            Build();
+
+            if (!Bind()) { enabled = false; return; }
+            if (_panel != null) _panel.gameObject.SetActive(false);
         }
 
-        private void Build()
+        private bool Bind()
         {
-            if (_built) return;
-            _built = true;
-
             var root = (RectTransform)transform;
-            root.anchorMin = Vector2.zero;
-            root.anchorMax = Vector2.one;
-            root.offsetMin = root.offsetMax = Vector2.zero;
 
-            BuildLever(root);
-            BuildPanel(root);
+            _throttleRoot = Find(root, _throttleNode);
+            if (_throttleRoot != null)
+            {
+                _dial = Find(_throttleRoot, _dialNode);
+                _needle = Find(_throttleRoot, _needleNode);
+                _arm = Find(_throttleRoot, _armNode);
+                _throttleLabel = FindText(_throttleRoot, _throttleLabelNode);
+
+                var grip = _arm != null ? Find(_arm, _gripNode) : null;
+                _gripImage = grip != null ? grip.GetComponent<Image>() : null;
+
+                RelinkKnob(_dial, true);
+                RelinkKnob(_arm, true);
+                if (grip != null) RelinkKnob(grip, true);
+            }
+
+            _panel = Find(root, _panelNode);
+            if (_panel != null)
+            {
+                _title = FindText(_panel, _titleNode);
+                _countdown = FindText(_panel, _countdownNode);
+                _switchTrack = Find(_panel, _trackNode);
+                _switchKnob = _switchTrack != null ? Find(_switchTrack, _knobNode) : null;
+                _panelShown = _panel.anchoredPosition;
+
+                RelinkKnob(_switchTrack, false);
+                RelinkKnob(_switchKnob, false);
+
+                for (int i = 0; i < _panel.childCount; i++)
+                {
+                    var child = _panel.GetChild(i) as RectTransform;
+                    if (child == null || !child.name.StartsWith(_notchPrefix)) continue;
+
+                    var notch = new Notch
+                    {
+                        Root = child,
+                        Arrow = child.Find("Arrow")?.GetComponent<Image>(),
+                        Name = child.Find("Name")?.GetComponent<Text>(),
+                        Status = child.Find("Status")?.GetComponent<Text>(),
+                        Hotkey = child.Find("Hotkey")?.GetComponent<Text>(),
+                    };
+                    if (notch.Arrow != null && notch.Name != null && notch.Status != null && notch.Hotkey != null)
+                        _notches.Add(notch);
+                }
+            }
+
+            if (_throttleRoot == null && _panel == null)
+            {
+                Debug.LogError("[火车操控] prefab 里找不到 ThrottleQuadrant / SwitchPanel，" +
+                               "结构被改过？跑一次 Tools/Snowrail/UI/生成 TrainControl 静态层级。", this);
+                return false;
+            }
+            if (_dial == null || _arm == null || _needle == null)
+                Debug.LogWarning("[火车操控] 油门缺 Dial/Needle/Arm，油门部分不会显示。", this);
+            return true;
         }
 
-        private void BuildLever(RectTransform root)
+        private static RectTransform Find(RectTransform parent, string name)
         {
-            _leverRoot = NewRect("BrakeLever", root);
-            _leverRoot.anchorMin = _leverRoot.anchorMax = new Vector2(0f, 0.5f);
-            _leverRoot.pivot = new Vector2(0f, 0.5f);
-            _leverRoot.sizeDelta = new Vector2(LeverW, LeverTrackH + LabelH + 8f);
-            _leverRoot.anchoredPosition = new Vector2(LeverX, LeverY);
-
-            _leverTrack = NewRect("Track", _leverRoot);
-            _leverTrack.anchorMin = _leverTrack.anchorMax = new Vector2(0.5f, 1f);
-            _leverTrack.pivot = new Vector2(0.5f, 1f);
-            _leverTrack.sizeDelta = new Vector2(LeverTrackW, LeverTrackH);
-            _leverTrack.anchoredPosition = Vector2.zero;
-
-            var trackImage = _leverTrack.gameObject.AddComponent<Image>();
-            ApplyIcon(trackImage, LeverTrack, Color.white, true);
-            trackImage.raycastTarget = true;
-            var trackHit = _leverTrack.gameObject.AddComponent<TrainLeverKnob>();
-            trackHit.Owner = this; trackHit.Track = _leverTrack; trackHit.Horizontal = false;
-
-            _leverKnob = NewRect("Knob", _leverRoot);
-            _leverKnob.anchorMin = _leverKnob.anchorMax = new Vector2(0.5f, 1f);
-            _leverKnob.pivot = new Vector2(0.5f, 0.5f);
-            _leverKnob.sizeDelta = new Vector2(KnobSize, KnobSize);
-            _leverKnobImage = _leverKnob.gameObject.AddComponent<Image>();
-            ApplyIcon(_leverKnobImage, LeverKnob, ColorRun, false);
-            _leverKnobImage.raycastTarget = true;
-            var knobHit = _leverKnob.gameObject.AddComponent<TrainLeverKnob>();
-            knobHit.Owner = this; knobHit.Track = _leverTrack; knobHit.Horizontal = false;
-
-            _leverLabel = NewText("Label", _leverRoot, "行驶中", 20, ColorText, TextAnchor.MiddleCenter);
-            var labelRt = _leverLabel.rectTransform;
-            labelRt.anchorMin = labelRt.anchorMax = new Vector2(0.5f, 0f);
-            labelRt.pivot = new Vector2(0.5f, 0f);
-            labelRt.sizeDelta = new Vector2(LeverW, LabelH);
-            labelRt.anchoredPosition = Vector2.zero;
-
-            MoveLeverKnob(_leverT);
+            var found = parent.Find(name) as RectTransform;
+            if (found == null && !string.IsNullOrEmpty(name))
+                Debug.LogWarning($"[火车操控] 找不到子节点 {parent.name}/{name}。");
+            return found;
         }
 
-        private void BuildPanel(RectTransform root)
+        private static Text FindText(RectTransform parent, string name)
         {
-            _panel = NewRect("SwitchPanel", root);
-            _panel.anchorMin = _panel.anchorMax = new Vector2(0.5f, 1f);
-            _panel.pivot = new Vector2(0.5f, 1f);
-            _panel.sizeDelta = new Vector2(PanelW, PanelH);
-            _panel.anchoredPosition = new Vector2(PanelX, PanelY);
+            var found = parent.Find(name);
+            return found != null ? found.GetComponent<Text>() : null;
+        }
 
-            var bg = _panel.gameObject.AddComponent<Image>();
-            ApplyIcon(bg, PanelBg, ColorPanel, true);
-            bg.raycastTarget = true;
-
-            // 标题行
-            var titleRow = NewRect("TitleRow", _panel);
-            SetTopBar(titleRow, TitleH);
-
-            var icon = NewRect("Junction", titleRow);
-            icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
-            icon.pivot = new Vector2(0f, 0.5f);
-            icon.sizeDelta = new Vector2(32f, 32f);
-            icon.anchoredPosition = new Vector2(16f, 0f);
-            var iconImage = icon.gameObject.AddComponent<Image>();
-            ApplyIcon(iconImage, Junction, ColorText, false);
-            iconImage.raycastTarget = false;
-
-            _title = NewText("Title", titleRow, "前方岔路", 24, ColorText, TextAnchor.MiddleLeft);
-            var titleRt = _title.rectTransform;
-            titleRt.anchorMin = new Vector2(0f, 0f); titleRt.anchorMax = new Vector2(1f, 1f);
-            titleRt.offsetMin = new Vector2(56f, 0f); titleRt.offsetMax = new Vector2(-160f, 0f);
-
-            _countdown = NewText("Countdown", titleRow, "", 18, ColorTextDim, TextAnchor.MiddleRight);
-            var cdRt = _countdown.rectTransform;
-            cdRt.anchorMin = new Vector2(0f, 0f); cdRt.anchorMax = new Vector2(1f, 1f);
-            cdRt.offsetMin = new Vector2(PanelW - 200f, 0f); cdRt.offsetMax = new Vector2(-16f, 0f);
-
-            // 轨道
-            _switchTrack = NewRect("Track", _panel);
-            _switchTrack.anchorMin = _switchTrack.anchorMax = new Vector2(0.5f, 1f);
-            _switchTrack.pivot = new Vector2(0.5f, 1f);
-            _switchTrack.sizeDelta = new Vector2(TrackW, TrackH);
-            _switchTrack.anchoredPosition = new Vector2(0f, -(TitleH + NameH));
-
-            var switchTrackImage = _switchTrack.gameObject.AddComponent<Image>();
-            ApplyIcon(switchTrackImage, LeverTrack, ColorTrack, true);
-            switchTrackImage.raycastTarget = true;
-            var switchHit = _switchTrack.gameObject.AddComponent<TrainLeverKnob>();
-            switchHit.Owner = this; switchHit.Track = _switchTrack; switchHit.Horizontal = true;
-
-            _switchKnob = NewRect("Knob", _switchTrack);
-            _switchKnob.anchorMin = _switchKnob.anchorMax = new Vector2(0.5f, 0.5f);
-            _switchKnob.pivot = new Vector2(0.5f, 0.5f);
-            _switchKnob.sizeDelta = new Vector2(KnobSize, KnobSize);
-            var switchKnobImage = _switchKnob.gameObject.AddComponent<Image>();
-            ApplyIcon(switchKnobImage, LeverKnob, ColorRun, false);
-            switchKnobImage.raycastTarget = true;
-            var switchKnobHit = _switchKnob.gameObject.AddComponent<TrainLeverKnob>();
-            switchKnobHit.Owner = this; switchKnobHit.Track = _switchTrack; switchKnobHit.Horizontal = true;
-
-            _panel.gameObject.SetActive(false);
+        private void RelinkKnob(RectTransform target, bool angular)
+        {
+            if (target == null) return;
+            var knob = target.GetComponent<TrainLeverKnob>();
+            if (knob == null)
+            {
+                Debug.LogError($"[火车操控] {target.name} 上没有 TrainLeverKnob，prefab 数据不全。", target);
+                return;
+            }
+            knob.Owner = this;
+            knob.Track = angular ? _dial : _switchTrack;
+            knob.Angular = angular;
+            knob.Horizontal = !angular;
         }
 
         // ------------------------------------------------------------------ 每帧
@@ -214,22 +193,13 @@ namespace Snowrail.UI
             if (!_journey)
             {
                 ResolveJourney();
-                if (!_journey)
-                {
-                    // 本模块只属于沙盘（SandboxMap 才有 RegionAtlasView）。
-                    // 万一被放进别的场景，3 秒后自行隐藏，避免出现两根无处可用的杆。
-                    _missingRegionSeconds += Time.unscaledDeltaTime;
-                    if (_missingRegionSeconds > 3f) gameObject.SetActive(false);
-                    return;
-                }
+                if (!_journey) return;
             }
 
-            TickLever();
+            TickThrottle();
             TickSwitch();
             TickKeys();
         }
-
-        private float _missingRegionSeconds;
 
         private void ResolveJourney()
         {
@@ -240,43 +210,60 @@ namespace Snowrail.UI
         private bool CanDrive => _journey != null && _journey.Convoy != null
                                  && !_journey.AtMineLoader && !_journey.Convoy.Stopped;
 
-        // ---------------- 刹车摇杆
+        // ---------------- 油门 ----------------
 
-        private void TickLever()
+        private void TickThrottle()
         {
-            bool enabledNow = CanDrive || _journey.IsStationary;
-            float target = _journey.IsStationary ? 0f : 1f;
+            if (_throttleRoot == null) return;
 
-            if (!_leverDragging)
-                _leverT = Mathf.MoveTowards(_leverT, target, Time.unscaledDeltaTime * 3f);
-
-            MoveLeverKnob(_leverT);
-
-            Color tint = !enabledNow ? ColorIdle : (_journey.IsStationary ? ColorStop : ColorRun);
-            if (_leverKnobImage != null) _leverKnobImage.color = tint;
-
-            if (_leverLabel != null)
+            if (!_commandInitialized)
             {
-                _leverLabel.text = _journey.WaitingForRegion ? "等待前方地区"
+                _commandRun = !_journey.IsStationary;
+                _armT = _commandRun ? 1f : 0f;
+                _needleT = _armT;
+                _commandInitialized = true;
+            }
+
+            bool enabledNow = CanDrive || _journey.IsStationary;
+
+            float speed = _journey.Convoy != null ? _journey.Convoy.CurrentSpeed : 0f;
+            float normal = Mathf.Max(0.01f, _journey.NormalSpeed);
+            float ratio = Mathf.Clamp01(speed / normal);
+            _needleT = Mathf.SmoothDamp(_needleT, ratio, ref _needleVelocity, _needleSmooth, 4f, Time.unscaledDeltaTime);
+
+            if (!_armDragging && _commandInitialized)
+            {
+                float target = _commandRun ? 1f : 0f;
+                float dt = Time.unscaledDeltaTime;
+                float accel = (target - _armT) * _armOmega * _armOmega - _armVelocity * 2f * _armZeta * _armOmega;
+                _armVelocity += accel * dt;
+                _armT += _armVelocity * dt;
+                _armT = Mathf.Clamp(_armT, -0.08f, 1.08f);
+            }
+
+            if (_arm != null) _arm.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(StopZ, RunZ, Mathf.Clamp01(_armT)));
+            if (_needle != null) _needle.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(StopZ, RunZ, Mathf.Clamp01(_needleT)));
+
+            Color tint = !enabledNow ? ColorIdle : (_commandRun ? ColorRun : ColorStop);
+            if (_gripImage != null) _gripImage.color = Color.Lerp(Color.white, tint, 0.55f);
+
+            if (_throttleLabel != null)
+            {
+                _throttleLabel.text = _journey.WaitingForRegion ? "等待前方地区"
                     : _journey.AtMineLoader ? "装车台"
                     : _journey.IsStationary ? "已停稳"
                     : _journey.Paused ? "正在停车"
                     : "行驶中";
-                _leverLabel.color = enabledNow ? ColorText : ColorTextDim;
+                _throttleLabel.color = enabledNow ? ColorText : ColorTextDim;
             }
         }
 
-        private void MoveLeverKnob(float t)
-        {
-            if (_leverKnob == null) return;
-            float travel = LeverTrackH - KnobSize;                     // 96
-            _leverKnob.anchoredPosition = new Vector2(0f, -(KnobSize * 0.5f) - (1f - t) * travel);
-        }
-
-        // ---------------- 道岔拉杆
+        // ---------------- 选路 ----------------
 
         private void TickSwitch()
         {
+            if (_panel == null) return;
+
             int decision = _journey.FindDecision(out float left);
             _decision = decision;
 
@@ -285,26 +272,26 @@ namespace Snowrail.UI
             {
                 float speed = _journey.Convoy != null ? Mathf.Max(_journey.Convoy.CurrentSpeed, _journey.NormalSpeed) : 0f;
                 near = (_journey.Convoy != null && _journey.Convoy.Stopped)
-                       || left <= Mathf.Max(speed, 0.01f) * NoticeSeconds;
+                       || left <= Mathf.Max(speed, 0.01f) * _noticeSeconds;
             }
 
-            float targetSlide = near ? 1f : 0f;
-            _slide = Mathf.MoveTowards(_slide, targetSlide, Time.unscaledDeltaTime * 3.5f);
+            _slide = Mathf.MoveTowards(_slide, near ? 1f : 0f, Time.unscaledDeltaTime * 3.5f);
 
             if (_slide <= 0.001f)
             {
-                if (_panel != null && _panel.gameObject.activeSelf) _panel.gameObject.SetActive(false);
+                if (_panel.gameObject.activeSelf) _panel.gameObject.SetActive(false);
                 return;
             }
 
-            if (_panel != null && !_panel.gameObject.activeSelf) _panel.gameObject.SetActive(true);
-            _panel.anchoredPosition = new Vector2(PanelX,
-                Mathf.Lerp(PanelH + 32f, PanelY, Mathf.SmoothStep(0f, 1f, _slide)));
+            if (!_panel.gameObject.activeSelf) _panel.gameObject.SetActive(true);
+
+            float panelH = _panel.rect.height > 1f ? _panel.rect.height : 264f;
+            _panel.anchoredPosition = new Vector2(_panelShown.x,
+                Mathf.Lerp(_panelShown.y + panelH + 32f, _panelShown.y, Mathf.SmoothStep(0f, 1f, _slide)));
 
             if (decision < 0) return;
 
-            int count = Mathf.Max(1, _journey.ChoiceCount(decision));
-            EnsureNotches(count);
+            int count = Mathf.Clamp(_journey.ChoiceCount(decision), 1, Mathf.Max(1, _notches.Count));
             LayoutNotches(count);
 
             for (int i = 0; i < _notches.Count; i++)
@@ -317,24 +304,28 @@ namespace Snowrail.UI
                 bool selected = _journey.ChoiceSelected(decision, i);
                 notch.Name.text = _journey.ChoiceName(decision, i);
                 notch.Status.text = _journey.ChoiceStatus(decision, i);
-                notch.Arrow.sprite = ArrowFor(i, count);
-                notch.Arrow.color = selected ? ColorText : ColorTextDim;
                 notch.Name.color = selected ? ColorText : ColorTextDim;
                 notch.Status.color = selected ? ColorText : ColorTextDim;
                 notch.Hotkey.text = selected ? "当前" : (i + 1).ToString();
                 notch.Hotkey.color = selected ? ColorRun : ColorTextDim;
             }
 
-            if (!_switchDragging)
-            {
-                int selectedIndex = SelectedIndex(decision, count);
-                _switchT = count <= 1 ? 0.5f : selectedIndex / (float)(count - 1);
-                MoveSwitchKnob(_switchT);
-            }
+            if (!_switchKnobDragging) _switchT = count <= 1 ? 0.5f : SelectedIndex(decision, count) / (float)(count - 1);
+            MoveKnob(_switchT);
 
-            _countdown.text = left > 0f ? $"距锁定 {Mathf.RoundToInt(left)} m" : "即将锁定";
-            _countdown.color = left < 50f ? ColorWarn : (left < 200f ? ColorRun : ColorTextDim);
+            if (_countdown != null)
+            {
+                _countdown.text = left > 0f ? $"距锁定 {Mathf.RoundToInt(left)} m" : "即将锁定";
+                _countdown.color = left < 50f ? new Color(0.85f, 0.35f, 0.37f, 1f)
+                                 : left < 200f ? ColorRun : ColorTextDim;
+            }
+            if (_title != null) _title.text = "前方岔路";
+
+
         }
+
+        private float _switchT;
+        private bool _switchKnobDragging;
 
         private int SelectedIndex(int decision, int count)
         {
@@ -343,127 +334,84 @@ namespace Snowrail.UI
             return 0;
         }
 
-        private void EnsureNotches(int count)
-        {
-            while (_notches.Count < count)
-            {
-                var root = NewRect($"Notch{_notches.Count}", _panel);
-                root.anchorMin = root.anchorMax = new Vector2(0.5f, 1f);
-                root.pivot = new Vector2(0.5f, 1f);
-                root.sizeDelta = new Vector2(NotchW, NameH + TrackH + StatusH + HotkeyH);
-
-                var arrow = NewRect("Arrow", root);
-                arrow.anchorMin = arrow.anchorMax = new Vector2(0.5f, 1f);
-                arrow.pivot = new Vector2(0.5f, 1f);
-                arrow.sizeDelta = new Vector2(ArrowSize, ArrowSize);
-                arrow.anchoredPosition = new Vector2(0f, 0f);
-                var arrowImage = arrow.gameObject.AddComponent<Image>();
-                arrowImage.raycastTarget = false;
-                ApplyIcon(arrowImage, DirStraight, ColorText, false);
-
-                var name = NewText("Name", root, "", 18, ColorText, TextAnchor.UpperCenter);
-                var nameRt = name.rectTransform;
-                nameRt.anchorMin = nameRt.anchorMax = new Vector2(0.5f, 1f);
-                nameRt.pivot = new Vector2(0.5f, 1f);
-                nameRt.sizeDelta = new Vector2(NotchW, NameH - ArrowSize);
-                nameRt.anchoredPosition = new Vector2(0f, -ArrowSize);
-
-                var status = NewText("Status", root, "", 16, ColorTextDim, TextAnchor.MiddleCenter);
-                var statusRt = status.rectTransform;
-                statusRt.anchorMin = statusRt.anchorMax = new Vector2(0.5f, 1f);
-                statusRt.pivot = new Vector2(0.5f, 1f);
-                statusRt.sizeDelta = new Vector2(NotchW, StatusH);
-                statusRt.anchoredPosition = new Vector2(0f, -(NameH + TrackH));
-
-                var hotkey = NewText("Hotkey", root, "", 16, ColorTextDim, TextAnchor.MiddleCenter);
-                var hotkeyRt = hotkey.rectTransform;
-                hotkeyRt.anchorMin = hotkeyRt.anchorMax = new Vector2(0.5f, 1f);
-                hotkeyRt.pivot = new Vector2(0.5f, 1f);
-                hotkeyRt.sizeDelta = new Vector2(NotchW, HotkeyH);
-                hotkeyRt.anchoredPosition = new Vector2(0f, -(NameH + TrackH + StatusH));
-
-                _notches.Add(new Notch { Root = root, Arrow = arrowImage, Name = name, Status = status, Hotkey = hotkey });
-                root.SetAsLastSibling();
-            }
-        }
-
         private void LayoutNotches(int count)
         {
-            float travel = TrackW - KnobSize;                          // 416
-            for (int i = 0; i < count; i++)
+            if (_switchTrack == null || _notches.Count == 0) return;
+
+            float trackWidth = _switchTrack.rect.width;
+            float knobWidth = _switchKnob != null ? _switchKnob.rect.width : 96f;
+            float travel = Mathf.Max(1f, trackWidth - knobWidth);
+            float top = _switchTrack.anchoredPosition.y - _switchTrack.rect.height * 0.5f;
+
+            for (int i = 0; i < count && i < _notches.Count; i++)
             {
                 float t = count <= 1 ? 0.5f : i / (float)(count - 1);
                 var notch = _notches[i];
-                notch.Root.anchoredPosition = new Vector2(-travel * 0.5f + travel * t, -TitleH);
+                notch.Root.anchoredPosition = new Vector2(-travel * 0.5f + travel * t, top);
             }
         }
 
-        private void MoveSwitchKnob(float t)
+        private void MoveKnob(float t)
         {
-            if (_switchKnob == null) return;
-            float travel = TrackW - KnobSize;
+            if (_switchTrack == null || _switchKnob == null) return;
+            float trackWidth = _switchTrack.rect.width;
+            float knobWidth = _switchKnob.rect.width;
+            float travel = Mathf.Max(1f, trackWidth - knobWidth);
             _switchKnob.anchoredPosition = new Vector2(-travel * 0.5f + travel * Mathf.Clamp01(t), 0f);
-        }
-
-        private Sprite ArrowFor(int index, int count)
-        {
-            if (count == 2) return index == 0 ? DirStraight : Junction;
-            if (index == 0) return DirLeft;
-            if (index == 1) return DirStraight;
-            if (index == 2) return DirRight;
-            return Junction;
         }
 
         // ------------------------------------------------------------------ 输入回调
 
-        /// <summary>由 <see cref="TrainLeverKnob"/> 调用：拖动中只跟手，不提交。</summary>
         public void OnKnobMoved(TrainLeverKnob knob, float t)
         {
-            if (knob == null || knob.Track == null) return;
+            if (knob == null) return;
 
-            if (knob.Horizontal)
+            if (knob.Angular)
             {
-                _switchDragging = true;
-                _switchT = t;
-                MoveSwitchKnob(t);
+                _armDragging = true;
+                _armVelocity = 0f;
+                _armT = t;
+                if (_arm != null) _arm.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(StopZ, RunZ, Mathf.Clamp01(_armT)));
             }
             else
             {
-                _leverDragging = true;
-                _leverT = t;
-                MoveLeverKnob(t);
+                _switchKnobDragging = true;
+                _switchT = t;
+                MoveKnob(t);
             }
         }
 
-        /// <summary>松手才提交。</summary>
         public void OnKnobReleased(TrainLeverKnob knob, float t, bool dragged)
         {
             if (knob == null) return;
 
-            if (knob.Horizontal)
+            if (knob.Angular)
             {
-                _switchDragging = false;
-                CommitSwitch(t);
+                _armDragging = false;
+                CommitThrottle(t);
             }
             else
             {
-                _leverDragging = false;
-                CommitLever(t);
+                _switchKnobDragging = false;
+                CommitSwitch(t);
             }
         }
 
-        private void CommitLever(float t)
+        private void CommitThrottle(float t)
         {
             if (!CanDrive && !_journey.IsStationary) return;
 
             bool wantRun = t > 0.5f;
+            _commandRun = wantRun;
+            _commandInitialized = true;
+
             if (wantRun && _journey.IsStationary) _journey.SetDriving(true);
             else if (!wantRun && !_journey.IsStationary) _journey.SetDriving(false);
         }
 
         private void CommitSwitch(float t)
         {
-            if (_decision < 0) return;
+            if (_decision < 0 || _journey == null) return;
 
             int count = Mathf.Max(1, _journey.ChoiceCount(_decision));
             if (count <= 1) return;
@@ -472,79 +420,14 @@ namespace Snowrail.UI
             if (!_journey.ChoiceSelected(_decision, index)) _journey.Choose(_decision, index);
         }
 
-        /// <summary>
-        /// 只保留选路的数字快捷键。
-        /// <para>
-        /// ★ 刹车摇杆**不绑键盘**：W/S 与上下键已被地图相机和第一人称移动占用
-        /// （RegionAtlasView 的相机平移、ExpeditionMapCameraRig、PlayerMoveTest），
-        /// 绑上去等于按一下既走相机又开火车。摇杆只接受拖拽/点击。
-        /// </para>
-        /// </summary>
         private void TickKeys()
         {
-            if (_decision < 0 || _slide <= 0.5f) return;
+            if (_journey == null || _decision < 0 || _slide <= 0.5f) return;
 
             int count = Mathf.Max(1, _journey.ChoiceCount(_decision));
             for (int i = 0; i < count && i < 9; i++)
                 if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !_journey.ChoiceSelected(_decision, i))
                     _journey.Choose(_decision, i);
-        }
-
-        // ------------------------------------------------------------------ 小工具
-
-        private static void ApplyIcon(Image image, Sprite sprite, Color fallback, bool sliced)
-        {
-            if (image == null) return;
-            if (sprite != null)
-            {
-                image.sprite = sprite;
-                image.type = sliced && sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
-                image.color = Color.white;
-            }
-            else
-            {
-                image.color = fallback;
-            }
-        }
-
-        private static void SetTopBar(RectTransform rt, float height)
-        {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(0f, height);
-            rt.anchoredPosition = Vector2.zero;
-        }
-
-        private static RectTransform NewRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            rt.localScale = Vector3.one;
-            return rt;
-        }
-
-        private static Text NewText(string name, Transform parent, string text, int size, Color color, TextAnchor anchor)
-        {
-            var rt = NewRect(name, parent);
-            var t = rt.gameObject.AddComponent<Text>();
-            t.text = text;
-            t.fontSize = size;
-            t.color = color;
-            t.alignment = anchor;
-            t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.font = BuiltinFont();
-            return t;
-        }
-
-        private static Font _font;
-        private static Font BuiltinFont()
-        {
-            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return _font;
         }
     }
 }
