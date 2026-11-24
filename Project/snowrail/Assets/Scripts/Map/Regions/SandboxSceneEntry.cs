@@ -3,6 +3,7 @@ using UnityEngine;
 using Snowrail.Core;
 using Snowrail.Exploration;
 using Snowrail.Interaction;
+using Snowrail.UI;
 namespace Snowrail.Map.Regions {
  // The formal scene stays SandboxMap. Cached geography is content, never a second gameplay scene.
  [DefaultExecutionOrder(-1000)] public sealed class SandboxSceneEntry:MonoBehaviour {
@@ -17,7 +18,6 @@ namespace Snowrail.Map.Regions {
   public static bool ConsumeCabinIntent(){bool value=returnToCabinOnNextSandbox;returnToCabinOnNextSandbox=false;return value;}
   public Transform tabletop;
   public UnityEngine.UI.Button startButton,stopButton;
-  public GameObject disembarkButton;
   [Header("组员车窗视角")]
   [Tooltip("拖入组员控制的 Camera。沙盘仅设置右下窗口；留空按 Cabin 配置接 Evan 车厢视角，关闭 Cabin 后用占位镜头。")]
   public Camera windowCamera;
@@ -26,6 +26,7 @@ namespace Snowrail.Map.Regions {
   public event Action<bool> CabinFocusChanged;
   RegionAtlasView view;SandboxWindowCameraSlot windowSlot;Camera appliedWindow;bool deskLayoutApplied;bool externalCameraLayout;
   InteractableTimeline doorTimeline;bool disembarking;bool doorBindWarned;float doorBindStart;
+  ExpeditionDeparture.PreparedDeparture _prepared;
   public void SetWindowCamera(Camera camera){
    if(windowSlot!=null)windowSlot.Bind(camera);windowCamera=camera;appliedWindow=camera;
    var fallback=Journey?Journey.GetComponentInChildren<SandboxCabinView>():null;
@@ -77,7 +78,6 @@ namespace Snowrail.Map.Regions {
     foreach(var t in tabletop.GetComponentsInChildren<Transform>())t.gameObject.layer=30;view.windowCamera.cullingMask&=~(1<<30);view.tabletopBounds=MeasureTabletop(tabletop);}
    if(startButton)startButton.onClick.AddListener(Drive);
    if(stopButton)stopButton.onClick.AddListener(Stop);
-   if(disembarkButton)disembarkButton.GetComponent<UnityEngine.UI.Button>()?.onClick.AddListener(Disembark);
    windowSlot=new SandboxWindowCameraSlot(view);ApplyWindowCamera();
    if(!content.GetComponent<SandboxAtmosphere>())content.AddComponent<SandboxAtmosphere>();
    doorBindStart=Time.unscaledTime;
@@ -85,7 +85,6 @@ namespace Snowrail.Map.Regions {
   void Drive()=>Journey.SetDriving(true);
   void Stop()=>Journey.SetDriving(false);
   void Update(){
-   if(disembarkButton&&Journey)disembarkButton.SetActive(Journey.IsStationary);
    BindDoorTimeline();
   }
   void OnDestroy(){
@@ -93,7 +92,6 @@ namespace Snowrail.Map.Regions {
    windowSlot?.Dispose();
    if(startButton)startButton.onClick.RemoveListener(Drive);
    if(stopButton)stopButton.onClick.RemoveListener(Stop);
-   if(disembarkButton)disembarkButton.GetComponent<UnityEngine.UI.Button>()?.onClick.RemoveListener(Disembark);
   }
   void Start(){
    SandboxCabinView.Install(this,Journey);
@@ -111,24 +109,67 @@ namespace Snowrail.Map.Regions {
    var all=FindObjectsOfType<InteractableTimeline>(true);
    for(int i=0;i<all.Length;i++){
     if(!all[i]||all[i].gameObject.name!="maindoor")continue;
-    doorTimeline=all[i];doorTimeline.finished+=OnDoorTimelineFinished;return;
+    doorTimeline=all[i];
+    var door=doorTimeline.GetComponent<SandboxDoorInteractable>();
+    if(!door){
+     doorTimeline.notShowOutline=true;
+     Debug.LogError("[沙盘] maindoor 没有 SandboxDoorInteractable，门已禁用交互。请迁移 [列车] prefab 上的组件。",this);
+     return;
+    }
+    door.Bind(this);
+    doorTimeline.finished+=OnDoorTimelineFinished;return;
    }
    if(!doorBindWarned&&Time.unscaledTime-doorBindStart>8f){
     doorBindWarned=true;
     Debug.LogWarning("[沙盘] 8 秒内没有找到 maindoor 的 InteractableTimeline，门下车动画不会触发。",this);
    }
   }
-  void OnDoorTimelineFinished(InteractableTimeline _)=>TryDisembark();
-  public void Disembark()=>TryDisembark();
-  public bool TryDisembark(){
+  void OnDoorTimelineFinished(InteractableTimeline _){
+   if(disembarking)return;
+   if(!CommitDisembark(out string reason)){
+    ShowPrompt("无法下车",reason);return;
+   }
    var director=Services.Director;
-   if(disembarking||director==null||director.IsTransitioning||!Journey||!Journey.world||!Journey.IsStationary||Journey.EventStopHeld||Services.Events!=null&&Services.Events.InChain)return false;
-   if(Journey.cars==null||Journey.cars.Length==0||!Journey.cars[0])return false;
-   // Authored stations keep their layout and boarding gate; other landings carry the full bundle.
+   if(director==null){
+    ShowPrompt("无法返回探险","场景切换服务不可用。");return;
+   }
+   director.RequestSwitch(GameSceneId.Exploration,Color.black);
+  }
+  public bool TryBeginDisembark(out string reason){
+   reason=null;
+   if(disembarking){reason="正在下车。";return false;}
+   CancelDisembark();
+   var director=Services.Director;
+   if(director==null){reason="场景切换服务不可用。";return false;}
+   if(director.IsTransitioning){reason="正在切换场景。";return false;}
+   if(!Journey||!Journey.world||Journey.cars==null||Journey.cars.Length==0||!Journey.cars[0]){
+    reason="沙盘列车尚未生成。";return false;
+   }
+   if(!Journey.IsStationary){reason="列车还没有停稳。";return false;}
+   if(Journey.EventStopHeld){reason="当前事件还没结束。";return false;}
+   if(Services.Events!=null&&Services.Events.InChain){reason="事件链还在进行中。";return false;}
    var landing=doorTimeline?doorTimeline.transform.position:Journey.cars[0].position;
-   if(!ExpeditionDeparture.TryCapture(landing))return false;
-   Journey.Remember();Journey.world.Save();disembarking=true;
-   director.RequestSwitch(GameSceneId.Exploration,Color.black);return true;
+   if(!ExpeditionDeparture.TryPrepare(landing,out _prepared,out reason))return false;
+   return true;
+  }
+  public bool CommitDisembark(out string reason){
+   reason=null;
+   if(_prepared==null){reason="下车地点还没有准备好。";return false;}
+   try{
+    ExpeditionDeparture.Commit(_prepared);
+    Journey.Remember();Journey.world.Save();
+   }catch(Exception error){
+    _prepared=null;
+    reason="保存下车地点失败："+error.Message;return false;
+   }
+   _prepared=null;disembarking=true;return true;
+  }
+  public void CancelDisembark(){_prepared=null;}
+  public void ShowDisembarkPrompt(string message)=>ShowPrompt("无法下车",message);
+  void ShowPrompt(string title,string message){
+   var prompt=FindObjectOfType<UiPromptWindowView>(true);
+   if(prompt)prompt.Show(title,message);
+   else Debug.LogWarning("[沙盘] "+title+"："+message,this);
   }
   public static Bounds MeasureTabletop(Transform table){
    var renderers=table.GetComponentsInChildren<Renderer>();if(renderers.Length==0)return default;

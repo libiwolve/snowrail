@@ -118,9 +118,11 @@ namespace Snowrail.Exploration
             cfg.LayerJitterZ = rules.Node.LayerJitterZ;
             cfg.LinkChance = rules.Node.LinkChance;
 
+            Dictionary<long, float[]> routes = null;
             plan.Nodes = context != null
-                ? ExpeditionContextNodes.Generate(context,cfg,rules)
+                ? ExpeditionContextNodes.Generate(context, cfg, rules, out routes)
                 : ExpeditionNodeField.Generate(cfg);
+            if (routes != null) plan.LinkRoutes = routes;
             if (plan.Nodes.Count == 0) return plan;
 
             byte[] contextTheme = null;
@@ -225,38 +227,108 @@ namespace Snowrail.Exploration
             int seed = context.DeriveContentSeed("expedition-structure", false);
             ExpeditionMapPlan best = null;
             ExpeditionMapReport bestReport = null;
-            int attempts = Math.Max(1, rules.Generation.MaxAttempts);
+            var ladder = BuildDegradeLadder(rules, context);
+            int baseAttempts = Math.Max(1, rules.Generation.MaxAttempts);
 
-            for (int attempt = 0; attempt < attempts; attempt++)
+            for (int profile = 0; profile < ladder.Count; profile++)
             {
-                int attemptSeed = Mix(seed, attempt);
-                var plan = BuildOnceCore(attemptSeed, attempt, rules, context,
-                    assignEvents, validateEvents, advanceEvents);
-
-                var rep = new ExpeditionMapReport { Seed = attemptSeed, Attempt = attempt };
-                if (!plan.EventAssignmentValid)
-                    rep.Violations.Add(new ExpeditionRuleViolation("Events", plan.EventAssignmentError ?? "节点缺少匹配事件"));
-                var violations = ExpeditionTerrainValidator.Validate(plan);
-                rep.Violations.AddRange(violations);
-                rep.Passed = rep.HardViolationCount == 0;
-                rep.Score = ExpeditionTerrainValidator.Score(plan);
-                ExpeditionTerrainValidator.FillStats(plan, rep);
-
-                if (rep.Passed)
+                var active = ladder[profile];
+                int attempts = profile == 0 ? baseAttempts : Math.Max(2, baseAttempts / 2);
+                for (int attempt = 0; attempt < attempts; attempt++)
                 {
-                    report = rep;
-                    return plan;
-                }
+                    int attemptSeed = Mix(seed, attempt + profile * 7919);
+                    var plan = BuildOnceCore(attemptSeed, attempt, active, context,
+                        assignEvents, validateEvents, advanceEvents);
 
-                if (best == null || Better(rep, bestReport))
-                {
-                    best = plan;
-                    bestReport = rep;
+                    var rep = new ExpeditionMapReport
+                    {
+                        Seed = attemptSeed,
+                        Attempt = attempt,
+                        Profile = profile == 0 ? "strict" : "degrade-" + profile,
+                        NodeCount = plan.Nodes != null ? plan.Nodes.Count : 0,
+                    };
+                    if (!plan.EventAssignmentValid)
+                        rep.Violations.Add(new ExpeditionRuleViolation("Events", plan.EventAssignmentError ?? "节点缺少匹配事件"));
+                    var violations = ExpeditionTerrainValidator.Validate(plan);
+                    rep.Violations.AddRange(violations);
+                    rep.Passed = rep.HardViolationCount == 0;
+                    rep.Score = ExpeditionTerrainValidator.Score(plan);
+                    ExpeditionTerrainValidator.FillStats(plan, rep);
+
+                    if (rep.Passed)
+                    {
+                        report = rep;
+                        return plan;
+                    }
+
+                    if (best == null || Better(rep, bestReport))
+                    {
+                        best = plan;
+                        bestReport = rep;
+                    }
                 }
             }
 
             report = bestReport;
             return null; // Explicit failure: invalid geography is never a playable fallback.
+        }
+
+        /// <summary>
+        /// 沙盘上下文的生成降级阶梯：先按用户默认（4 层 8–9 颗）出图；
+        /// 装不下时逐级减少层数/节点、收紧站台半径与间距，最后退到 3 节点小图。
+        /// 只放宽「图结构」，不改水陆/未知等沙盘事实。
+        /// </summary>
+        static List<ExpeditionTerrainRules> BuildDegradeLadder(ExpeditionTerrainRules rules, PcgExplorationContext context)
+        {
+            var ladder = new List<ExpeditionTerrainRules>(4) { rules };
+            if (context == null) return ladder;   // 随机世界不走降级，保持原行为
+
+            ladder.Add(Degrade(rules, r =>
+            {
+                r.Node.Layers = 3;
+                r.Node.MinPerLayer = 2;
+                r.Node.MaxPerLayer = 3;
+                r.Node.StandRadius = 0.60f;
+                r.Node.SameLayerSpacing = 1.70f;
+                r.Node.AnyNodeSpacing = 1.55f;
+                if (r.Node.LinkChance < 0.75f) r.Node.LinkChance = 0.75f;
+            }));
+            ladder.Add(Degrade(rules, r =>
+            {
+                r.Node.Layers = 3;
+                r.Node.MinPerLayer = 2;
+                r.Node.MaxPerLayer = 2;
+                r.Node.StandRadius = 0.50f;
+                r.Node.SameLayerSpacing = 1.40f;
+                r.Node.AnyNodeSpacing = 1.30f;
+                if (r.Node.LinkChance < 0.85f) r.Node.LinkChance = 0.85f;
+                r.Node.EdgeMarginX = Math.Min(r.Node.EdgeMarginX, 2.4f);
+                r.Node.EdgeMarginZ = Math.Min(r.Node.EdgeMarginZ, 1.8f);
+            }));
+            ladder.Add(Degrade(rules, r =>
+            {
+                r.Node.Layers = 3;
+                r.Node.MinPerLayer = 1;
+                r.Node.MaxPerLayer = 1;
+                r.Node.StandRadius = 0.45f;
+                r.Node.SameLayerSpacing = 1.20f;
+                r.Node.AnyNodeSpacing = 1.10f;
+                if (r.Node.LinkChance < 0.90f) r.Node.LinkChance = 0.90f;
+                r.Node.EdgeMarginX = Math.Min(r.Node.EdgeMarginX, 1.8f);
+                r.Node.EdgeMarginZ = Math.Min(r.Node.EdgeMarginZ, 1.4f);
+                r.Node.PropClearRadius = Math.Max(r.Node.StandRadius, 0.80f);
+                r.Node.StartClearingRadius = Math.Min(r.Node.StartClearingRadius, 1.30f);
+                r.Node.GoalClearingRadius = Math.Min(r.Node.GoalClearingRadius, 1.20f);
+            }));
+            return ladder;
+        }
+
+        static ExpeditionTerrainRules Degrade(ExpeditionTerrainRules source, Action<ExpeditionTerrainRules> tweak)
+        {
+            var copy = source.Clone();
+            tweak(copy);
+            copy.Sanitize();
+            return copy;
         }
 
         private static int Mix(int seed, int attempt)
@@ -272,6 +344,9 @@ namespace Snowrail.Exploration
         private static bool Better(ExpeditionMapReport a, ExpeditionMapReport b)
         {
             if (b == null) return true;
+            // 失败候选里优先保留「真的生成了节点」的那次，报告才看得懂为什么失败。
+            bool aEmpty = a.NodeCount <= 0, bEmpty = b.NodeCount <= 0;
+            if (aEmpty != bEmpty) return !aEmpty;
             int ha = a.HardViolationCount, hb = b.HardViolationCount;
             if (ha != hb) return ha < hb;
             if (a.Violations.Count != b.Violations.Count) return a.Violations.Count < b.Violations.Count;

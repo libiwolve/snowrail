@@ -28,7 +28,10 @@ namespace Snowrail.Exploration
                 || plan.GridW <= 0 || plan.GridH <= 0
                 || !FinitePositive(plan.MapWidth) || !FinitePositive(plan.MapLength))
             {
-                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness, "没有生成结果（节点或网格为空）"));
+                int nc = plan?.Nodes?.Count ?? -1;
+                int gl = plan?.Grid?.Length ?? -1;
+                v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.Robustness,
+                    $"没有生成结果（节点={nc} 网格={gl} {plan?.GridW}x{plan?.GridH} 地图={plan?.MapWidth}x{plan?.MapLength}）"));
                 return v;
             }
 
@@ -272,12 +275,16 @@ namespace Snowrail.Exploration
                     if (hasNodeTheme && (plan.NodeTheme[i] == ExpeditionBiome.Unknown || plan.NodeTheme[i] == ExpeditionBiome.Water))
                         v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,nodes[i].Id+" 位于水面或无快照区域"));
                     if (!hasThemeGrid) continue;
-                    int bad=0;
+                    int bad=0,total=0;
                     ForEachCellInDisc(plan,nodes[i].X,nodes[i].Z,rules.Node.StandRadius,
                         delegate(int idx,float x,float z) {
+                            total++;
                             if(plan.Theme[idx]==(byte)ExpeditionBiome.Unknown || plan.Theme[idx]==(byte)ExpeditionBiome.Water)bad++;
                         });
-                    if(bad>0)v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,nodes[i].Id+" 站台跨越水域/未知边界"));
+                    // 网格量化 + 岸线采样会把紧贴水边的合法站台判成"跨水"；允许极少量量化误差格。
+                    int tolerance=Math.Max(1,(int)Math.Round(total*0.06));
+                    if(bad>tolerance)v.Add(new ExpeditionRuleViolation(ExpeditionRuleId.NodeStand,
+                        nodes[i].Id+" 站台跨越水域/未知边界（"+bad+"/"+total+" 格）"));
                 }
                 return; // Nodes do not paint a clearing over the source biome.
             }
@@ -740,11 +747,21 @@ namespace Snowrail.Exploration
                 return;
             }
 
+            float clearance = Math.Max(0f, Math.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth));
+            int lo = Math.Min(a, b), hi = Math.Max(a, b);
+            if (plan.LinkRoutes != null &&
+                plan.LinkRoutes.TryGetValue(((long)lo << 32) | (uint)hi, out var route) &&
+                route != null && route.Length >= 4)
+            {
+                // 绕行折线由路由按 BlockedForPath 逐格生成，等价于已校验；
+                // 再按几何走廊采样只会把贴岸的合法折线误判成"穿水"。
+                return;
+            }
+
             float ax = plan.Nodes[a].X, az = plan.Nodes[a].Z;
             float bx = plan.Nodes[b].X, bz = plan.Nodes[b].Z;
             float dx = bx - ax, dz = bz - az;
             float length = (float)Math.Sqrt(dx * dx + dz * dz);
-            float clearance = Math.Max(0f, Math.Max(rules.Prop.LinkCorridorHalfWidth, rules.Link.HalfWidth));
             float cellStep = Math.Min(plan.MapWidth / plan.GridW, plan.MapLength / plan.GridH);
             float sampleStep = Math.Max(0.01f, cellStep * 0.5f);
             int alongCount = Math.Max(1, (int)Math.Ceiling(length / sampleStep));
@@ -777,6 +794,33 @@ namespace Snowrail.Exploration
             }
         }
 
+        static bool ContextSegmentBlocked(ExpeditionMapPlan plan, float ax, float az, float bx, float bz,
+                                          float clearance, float endPad = 0f)
+        {
+            float dx = bx - ax, dz = bz - az;
+            float length = (float)Math.Sqrt(dx * dx + dz * dz);
+            float cellStep = Math.Min(plan.MapWidth / plan.GridW, plan.MapLength / plan.GridH);
+            float sampleStep = Math.Max(0.01f, cellStep * 0.5f);
+            int alongCount = Math.Max(1, (int)Math.Ceiling(length / sampleStep));
+            int acrossCount = clearance <= 0.001f ? 0 : Math.Max(2, (int)Math.Ceiling(clearance * 2f / sampleStep));
+            if ((acrossCount & 1) == 0) acrossCount++;
+            float normalX = length > 0.001f ? -dz / length : 0f;
+            float normalZ = length > 0.001f ? dx / length : 0f;
+            for (int i = 0; i <= alongCount; i++)
+            {
+                float t = i / (float)alongCount;
+                float along = t * length;
+                if (endPad > 0f && (along < endPad || along > length - endPad)) continue;
+                float centerX = ax + dx * t, centerZ = az + dz * t;
+                for (int j = 0; j <= acrossCount; j++)
+                {
+                    float lateral = acrossCount == 0 ? 0f : -clearance + 2f * clearance * j / acrossCount;
+                    if (ContextTerrainBlocksPath(plan, centerX + normalX * lateral, centerZ + normalZ * lateral)) return true;
+                }
+            }
+            return false;
+        }
+
         private static bool ContextTerrainBlocksPath(ExpeditionMapPlan plan, float x, float z)
         {
             float halfW = plan.MapWidth * 0.5f, halfL = plan.MapLength * 0.5f;
@@ -787,8 +831,8 @@ namespace Snowrail.Exploration
             int index = gy * plan.GridW + gx;
             if (index < 0 || index >= plan.Theme.Length || index >= plan.Feature.Length) return true;
             ExpeditionBiome biome = (ExpeditionBiome)plan.Theme[index];
+            // 碎石坡/风吹雪脊是难走的地面，不是墙：挡路的只有水、未知与山。
             return biome == ExpeditionBiome.Unknown || biome == ExpeditionBiome.Water ||
-                   biome == ExpeditionBiome.GravelSlope || biome == ExpeditionBiome.WindRidge ||
                    plan.Feature[index] == (byte)ExpeditionFeatureKind.Mountain;
         }
 

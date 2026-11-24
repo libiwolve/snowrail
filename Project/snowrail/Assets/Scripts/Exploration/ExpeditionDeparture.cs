@@ -5,91 +5,172 @@ using Snowrail.Map.Regions;
 
 namespace Snowrail.Exploration
 {
-    /// <summary>
-    /// 沙盘侧的「下车」入口：先把下车点附近的沙盘事实捕获成 PcgExplorationContext，
-    /// 放进跨场景槽，再切到探险场景。探险生成器读槽后按地形出图；拿不到上下文才退回随机预览。
-    /// </summary>
+    /// <summary>沙盘侧下车入口：捕获、预检、提交分开，车门只在交互时检查一次。</summary>
     public static class ExpeditionDeparture
     {
         public const int DefaultRadiusCells = 8;
         public const string ContentRevision = "expedition-v1";
 
-        /// <summary>只捕获、不切场景（编辑器/调试用）。</summary>
-        public static bool TryCapture(Vector3 landingWorld, int radiusCells = DefaultRadiusCells,
-                                      float dioramaWidth = 25.46f, int visitSeed = 0)
+        public sealed class PreparedDeparture
         {
-            // The current regional sandbox and the older bootstrap share context v1.
-            // When a regional world exists, failure must not silently capture another map.
+            public AtlasExplorationBundle Bundle;
+            public ExpeditionStationMap Station;
+            public PcgExplorationContext Context;
+            public Vector3 LandingWorld;
+            public string Note;
+        }
+
+        /// <summary>只捕获并检查，不修改 ExpeditionContextSlot。</summary>
+        public static bool TryPrepare(Vector3 landingWorld, out PreparedDeparture prepared, out string reason,
+            int radiusCells = DefaultRadiusCells, float dioramaWidth = 25.46f, int visitSeed = 0)
+        {
+            prepared = null;
+            reason = null;
+
             var atlas = Object.FindObjectOfType<RegionAtlasWorld>();
             if (atlas != null)
             {
                 atlas.Initialize();
-                if (ExpeditionStationMap.TryCapture(atlas, landingWorld, visitSeed, out var station))
+
+                try
                 {
-                    ExpeditionContextSlot.SetStation(station, landingWorld);
-                    return true;
+                    if (ExpeditionStationMap.TryCapture(atlas, landingWorld, visitSeed, out var station))
+                    {
+                        if (!CheckFeasibility(station.Context, out reason)) return false;
+                        prepared = new PreparedDeparture
+                        {
+                            Station = station,
+                            Context = station.Context,
+                            LandingWorld = landingWorld,
+                            Note = "opening-station",
+                        };
+                        return true;
+                    }
                 }
-                float width = Mathf.Sqrt(3f) * atlas.Plan.hexRadius;
-                float scale = dioramaWidth / Mathf.Max(1f, (2 * radiusCells + 1) * width);
-                if (!AtlasExplorationBundle.TryCapture(atlas, landingWorld, radiusCells,
-                    Vector2.zero, Vector2.up, scale, ContentRevision, visitSeed,
-                    out var captured, out var error) || captured.context == null || !captured.context.MapEntrySuitable)
+                catch (System.Exception error)
                 {
-                    Debug.LogWarning("[Expedition] 地区沙盘拒绝下车上下文：" +
-                        (error ?? captured?.context?.Area.Rejection));
+                    reason = "固定站捕获失败：" + error.Message;
                     return false;
                 }
-                ExpeditionContextSlot.Set(captured, landingWorld, "region-atlas-capture");
+
+                float width = Mathf.Sqrt(3f) * atlas.Plan.hexRadius;
+                float scale = dioramaWidth / Mathf.Max(1f, (2 * radiusCells + 1) * width);
+                int seed = visitSeed != 0 ? visitSeed : (System.Environment.TickCount & 0x7FFFFFFF);
+
+                AtlasExplorationBundle bundle;
+                string captureError;
+                try
+                {
+                    if (!AtlasExplorationBundle.TryCapture(atlas, landingWorld, radiusCells,
+                        Vector2.zero, Vector2.up, scale, ContentRevision, seed,
+                        out bundle, out captureError))
+                    {
+                        reason = "无法读取下车地点：" + captureError;
+                        return false;
+                    }
+                }
+                catch (System.Exception error)
+                {
+                    reason = "捕获下车地点失败：" + error.Message;
+                    return false;
+                }
+
+                if (bundle == null || bundle.context == null)
+                {
+                    reason = "下车地点没有可用上下文";
+                    return false;
+                }
+                if (!bundle.context.MapEntrySuitable)
+                {
+                    reason = "地图不接受该下车点：" + bundle.context.Area.Rejection;
+                    return false;
+                }
+                if (!CheckFeasibility(bundle.context, out reason)) return false;
+
+                prepared = new PreparedDeparture
+                {
+                    Bundle = bundle,
+                    Context = bundle.context,
+                    LandingWorld = landingWorld,
+                    Note = "region-atlas-capture",
+                };
                 return true;
             }
 
             var bootstrap = Object.FindObjectOfType<PcgWorldBootstrap>();
             if (bootstrap == null || !bootstrap.IsReady || bootstrap.LocalArea == null)
             {
-                Debug.LogError("[Expedition] 沙盘尚未生成：不能捕获下车上下文。");
+                reason = "沙盘还没准备好";
                 return false;
             }
 
             float cellWidth = bootstrap.mapSystem != null && bootstrap.mapSystem.Data != null
                 ? bootstrap.mapSystem.Data.CellW : 1f;
-            float paperUnitsPerMapUnit = dioramaWidth / Mathf.Max(1f, (2 * radiusCells + 1) * cellWidth);
-
+            float paperUnits = dioramaWidth / Mathf.Max(1f, (2 * radiusCells + 1) * cellWidth);
             PcgExplorationContext context;
             try
             {
                 context = bootstrap.LocalArea.CaptureExploration(landingWorld, radiusCells,
-                    Vector2.zero, Vector2.up, paperUnitsPerMapUnit, ContentRevision,
+                    Vector2.zero, Vector2.up, paperUnits, ContentRevision,
                     visitSeed != 0 ? visitSeed : (System.Environment.TickCount & 0x7FFFFFFF));
             }
             catch (System.Exception error)
             {
-                Debug.LogError("[Expedition] 捕获下车上下文失败：" + error.Message);
+                reason = "捕获下车地点失败：" + error.Message;
                 return false;
             }
 
-            if (!context.MapEntrySuitable)
+            if (context == null || !context.MapEntrySuitable)
             {
-                Debug.LogWarning("[Expedition] 该位置不适合下车：" + context.Area.Rejection);
+                reason = "地图不接受该下车点：" + (context?.Area?.Rejection ?? "缺少上下文");
                 return false;
             }
+            if (!CheckFeasibility(context, out reason)) return false;
 
-            ExpeditionContextSlot.Set(context, landingWorld, "map-capture");
+            prepared = new PreparedDeparture
+            {
+                Context = context,
+                LandingWorld = landingWorld,
+                Note = "map-capture",
+            };
             return true;
         }
 
-        /// <summary>捕获上下文 + 进入探险。from 是下车所在格（逻辑身份，不参与地形生成）。</summary>
-        public static bool CaptureAndEnter(Vector3 landingWorld, HexCoord from,
-                                           int radiusCells = DefaultRadiusCells, float dioramaWidth = 25.46f)
+        /// <summary>兼容旧调用：准备并立即写入 Slot。</summary>
+        public static bool TryCapture(Vector3 landingWorld, int radiusCells = DefaultRadiusCells,
+            float dioramaWidth = 25.46f, int visitSeed = 0)
         {
-            if (!TryCapture(landingWorld, radiusCells, dioramaWidth)) return false;
-
-            var system = Services.Exploration;
-            if (system == null)
+            if (!TryPrepare(landingWorld, out var prepared, out string reason,
+                    radiusCells, dioramaWidth, visitSeed))
             {
-                Debug.LogError("[Expedition] 没有注册 IExplorationSystem：先进入含 ExplorationSystem 的探险场景。");
+                Debug.LogWarning("[Expedition] " + reason);
                 return false;
             }
-            return system.EnterExpedition(from);
+
+            Commit(prepared);
+            return true;
+        }
+
+        /// <summary>动画结束后才提交跨场景上下文。</summary>
+        public static void Commit(PreparedDeparture prepared)
+        {
+            if (prepared == null) return;
+
+            if (prepared.Station != null)
+                ExpeditionContextSlot.SetStation(prepared.Station, prepared.LandingWorld);
+            else if (prepared.Bundle != null)
+                ExpeditionContextSlot.Set(prepared.Bundle, prepared.LandingWorld, prepared.Note);
+            else
+                ExpeditionContextSlot.Set(prepared.Context, prepared.LandingWorld, prepared.Note);
+        }
+
+        static bool CheckFeasibility(PcgExplorationContext context, out string reason)
+        {
+            reason = null;
+            var feasibility = ExpeditionFeasibility.Check(context);
+            if (feasibility.Feasible) return true;
+            reason = "此处地形过碎，无法展开探险：" + feasibility.Reason;
+            return false;
         }
     }
 }
