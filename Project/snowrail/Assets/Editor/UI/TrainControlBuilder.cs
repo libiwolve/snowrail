@@ -26,10 +26,11 @@ namespace Snowrail.UI.EditorTools
         private const string ThrottleMaterialPath = MaterialDir + "/Mat_SandboxThrottle.mat";
 
         // 布局（UI 单位，1920×1080 参考）
-        private const float ThrottleSize = 192f, ThrottleX = 160f, ThrottleY = -80f;
+        // 两个控件都锚在**右侧**（和 StatusBar 锚在左上同理）：距右边缘固定，换分辨率不跑偏
+        private const float ThrottleSize = 192f, ThrottleRight = 197f, ThrottleY = 0f;
         private const float DialSize = 256f;
         private const float ArmLength = 106f;
-        private const float PanelW = 576f, PanelH = 264f, PanelX = 184f, PanelY = -16f;
+        private const float PanelW = 576f, PanelH = 264f, PanelRight = 488f, PanelY = -16f;
         private const float TitleH = 48f, NameH = 72f, TrackH = 32f, StatusH = 48f, HotkeyH = 24f;
         private const float NotchW = 160f, ArrowSize = 48f;
 
@@ -79,7 +80,7 @@ namespace Snowrail.UI.EditorTools
         private static void BuildThrottle(RectTransform root)
         {
             var throttle = Rect("ThrottleQuadrant", root, new Vector2(ThrottleSize, ThrottleSize),
-                new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(ThrottleX, ThrottleY));
+                new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-ThrottleRight, ThrottleY));
 
             // 4 张图共用一份可调饱和度/亮度的材质（改材质就实时生效）
             var throttleMat = EnsureThrottleMaterial();
@@ -119,7 +120,7 @@ namespace Snowrail.UI.EditorTools
         private static void BuildPanel(RectTransform root)
         {
             var panel = Rect("SwitchPanel", root, new Vector2(PanelW, PanelH),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(PanelX, PanelY));
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-PanelRight, PanelY));
 
             var canvas = panel.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
