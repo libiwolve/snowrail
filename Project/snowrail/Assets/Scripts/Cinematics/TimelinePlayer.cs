@@ -25,7 +25,7 @@ namespace Snowrail.Cinematics
     /// 這樣就不用每加一段動畫就加一個 `PlayableDirector`：整個專案只有一個播放器，
     /// 換 `playableAsset` 就好。
     /// </summary>
-    [AddComponentMenu("Snowrail/動畫/Timeline 播放器")]
+    [AddComponentMenu("Snowrail/動畫/Timeline 播放器 (TimelinePlayer)")]
     public sealed class TimelinePlayer : MonoBehaviour
     {
         static TimelinePlayer instance;

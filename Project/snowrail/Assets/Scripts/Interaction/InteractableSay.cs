@@ -9,7 +9,7 @@ namespace Snowrail.Interaction
     ///
     /// 用法：物件加 Collider、Tag = Interactable，掛這個腳本，填 `Lines`。
     /// </summary>
-    [AddComponentMenu("Snowrail/互動/互動說一句話")]
+    [AddComponentMenu("Snowrail/互動/互動說一句話 (InteractableSay)")]
     public sealed class InteractableSay : InteractableBase
     {
         [Tooltip("台詞（一句一行，按鍵推進）。")]

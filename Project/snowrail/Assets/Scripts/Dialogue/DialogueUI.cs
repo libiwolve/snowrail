@@ -23,7 +23,7 @@ namespace Snowrail.Dialogue
     ///   - 對話框只有**一個 Canvas**、只有開關時才 SetActive，不要每幀刷新
     /// </summary>
     [DisallowMultipleComponent]
-    [AddComponentMenu("Snowrail/對話/對話框（DialogueUI）")]
+    [AddComponentMenu("Snowrail/對話/對話框 (DialogueUI)")]
     public sealed class DialogueUI : MonoBehaviour
     {
         static DialogueUI instance;
