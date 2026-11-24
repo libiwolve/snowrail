@@ -164,7 +164,7 @@ namespace Snowrail.Exploration
 #if UNITY_EDITOR
             // 美术资产经常整目录换名（Terrain_C → Terrain_B）。场景里的旧引用一旦断掉，
             // 编辑器里先按路径自动补一次，至少 Play 能出图；正式包装前跑一次「重新绑定」菜单并保存场景。
-            if (!HasAllArt()) EditorAutoBindArt();
+            if (!_worldArt && !HasAllArt()) EditorAutoBindArt();
 #endif
         }
 
@@ -326,13 +326,19 @@ namespace Snowrail.Exploration
             }
             if(context==null && _previewContext!=null)
                 context=Snowrail.Map.PCG.PcgExplorationContext.FromJson(_previewContext.text);
+            var station = ExpeditionContextSlot.Station;
             EventSystem eventSystem = EventSystem.Instance;
             if (Application.isPlaying && eventSystem == null)
             {
                 Debug.LogError("[PCG] 探险地图必须由已初始化的 EventSystem 为每个节点分配真实剧情。");
                 return;
             }
-            if (eventSystem != null)
+            if (station != null)
+            {
+                _worldArt = true;
+                _plan = station.Build(_rules, out _report);
+            }
+            else if (eventSystem != null)
             {
                 Func<ExpeditionMapPlan, bool> assignEvents = eventSystem.AssignExpeditionNodeEvents;
                 Func<ExpeditionMapPlan, bool> validateEvents = eventSystem.ValidateExpeditionNodeEvents;
@@ -365,6 +371,11 @@ namespace Snowrail.Exploration
                 return;
             }
             _specs.Clear();
+            if (station?.Profile.worldArt != null)
+            {
+                _mapWidth = _plan.MapWidth;
+                _mapLength = _plan.MapLength;
+            }
             _specs.AddRange(_plan.Nodes);
             _nodeBiomes = _plan.NodeBiomes;
 
@@ -397,8 +408,8 @@ namespace Snowrail.Exploration
                 BuildLinks();
                 BuildNodeMarkers();
                 LiftOverlaysToGround();
-                BuildWorldNodeProps();
-                BuildStartStation();
+                if (station != null) station.BuildModels(_generatedRoot, GroundY, _mapCenterZ);
+                else { BuildWorldNodeProps(); BuildStartStation(); }
             }
             else
             {
@@ -410,6 +421,11 @@ namespace Snowrail.Exploration
                 PlaceDrifts();
             }
 
+            if (station?.Streets != null && station.Profile.walkEveryCell)
+            {
+                var walk = GetComponent<ExpeditionBoardWalk>() ?? gameObject.AddComponent<ExpeditionBoardWalk>();
+                walk.Build(station, _plan, GroundY, _mapCenterZ, _generatedRoot);
+            }
             BuildFogOfWar();
             if (!_worldArt) BuildLandingBuildings();
             GetComponent<ExplorationSystem>()?.NotifyExpeditionMapGenerated(_plan);
@@ -420,7 +436,8 @@ namespace Snowrail.Exploration
         // ==================================================================
         private void BuildWorldArt(Snowrail.Map.PCG.PcgExplorationContext context)
         {
-            var art = _worldArtAsset != null ? _worldArtAsset
+            var art = ExpeditionContextSlot.Station?.Profile.worldArt;
+            if (art == null) art = _worldArtAsset != null ? _worldArtAsset
                 : Resources.Load<ExpeditionWorldArt>("Expedition/ExpeditionWorld");
             if (art == null)
             {
@@ -446,7 +463,7 @@ namespace Snowrail.Exploration
             table.transform.localScale = new Vector3(_mapWidth * 0.2f, 1f, _mapLength * 0.2f);
             KillCollider(table);
             var tmr = table.GetComponent<MeshRenderer>();
-            tmr.sharedMaterial = SolidMaterial(new Color(0.80f, 0.81f, 0.79f, 1f), PropQueueBase);
+            tmr.sharedMaterial = SolidMaterial(art.boardStyle ? art.boardStyle.frame : new Color(0.80f, 0.81f, 0.79f, 1f), PropQueueBase);
             tmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             tmr.receiveShadows = false;
         }
@@ -455,6 +472,8 @@ namespace Snowrail.Exploration
         private void LiftGraphNodesToGround()
         {
             if (_worldData == null) return;
+            var streets = ExpeditionContextSlot.Station?.Streets;
+            streets?.Ground(GroundY, _mapCenterZ);
             var graph = GetComponent<ExplorationGraph>();
             if (graph == null || graph.Nodes == null) return;
 
@@ -463,7 +482,7 @@ namespace Snowrail.Exploration
                 var def = graph.Nodes[i];
                 if (def == null) continue;
                 var p = def.Position;
-                p.y = GroundY(p.x, p.z - _mapCenterZ);
+                p.y = streets != null ? streets.Height(new Vector2(p.x, p.z - _mapCenterZ)) : GroundY(p.x, p.z - _mapCenterZ);
                 def.Position = p;
             }
         }
@@ -505,7 +524,10 @@ namespace Snowrail.Exploration
 
                 var local = t.localPosition;
                 float gy = GroundY(local.x, local.z - _mapCenterZ);
-                local.y = gy + (isMarker ? ExpeditionLandmarks.MarkerY : 0.02f) + 0.004f;
+                var streets = ExpeditionContextSlot.Station?.Streets;
+                if (streets != null && (isAnchor || isMarker))
+                    gy = streets.Height(new Vector2(local.x, local.z - _mapCenterZ));
+                local.y = streets != null && isAnchor ? gy : gy + (isMarker ? ExpeditionLandmarks.MarkerY : 0.02f) + 0.004f;
                 t.localPosition = local;
             }
 
@@ -739,7 +761,7 @@ namespace Snowrail.Exploration
 
             var fog = GetComponent<ExpeditionFogOfWar>();
             if (fog == null) fog = gameObject.AddComponent<ExpeditionFogOfWar>();
-            fog.Initialize(_rules.Node.MapWidth, _rules.Node.MapLength, _mapCenterZ, graph, system,
+            fog.Initialize(_plan.MapWidth, _plan.MapLength, _mapCenterZ, graph, system,
                 _worldData, _worldRoot != null ? _worldRoot.transform : null);
             if (_verboseLog)
                 Debug.Log("[PCG] 迷雾：初始视野=起点+相邻1格；已访问节点/走过的边常亮。", this);
@@ -850,6 +872,9 @@ namespace Snowrail.Exploration
                     neighbours));
             }
             graph.SetNodes(defs);
+            if (ExpeditionContextSlot.Station != null)
+                graph.ConfigureStation(ExpeditionContextSlot.Station.Profile.boardingNodeId,
+                    ExpeditionContextSlot.Station.Profile.eventAtSpawn);
         }
 
         private string NodeDisplayName(int index, ExpeditionNodeSpec spec)
@@ -886,6 +911,12 @@ namespace Snowrail.Exploration
         // ==================================================================
         private void BuildLinks()
         {
+            var station = ExpeditionContextSlot.Station;
+            if (station?.Streets != null)
+            {
+                Child("HexStreets").gameObject.AddComponent<ExpeditionStreetView>().Build(station, GroundY, _mapCenterZ);
+                return;
+            }
             var root = Child("Links");
             var link = _rules.Link;
             int dashSegments = 0;
@@ -1009,6 +1040,11 @@ namespace Snowrail.Exploration
         private void BuildNodePoi(Transform root)
         {
             if (!_showPoi) return;
+            if (ExpeditionContextSlot.Station != null)
+            {
+                for (int i = 0; i < _specs.Count; i++) BuildPoiTextLabel(root, _specs[i], _plan.NodeEventNames[i]);
+                return;
+            }
 
             // 3D 地标优先；素材缺失时回退到旧的 2D 插画路径，不阻塞出图。
             var poiArt = _poiArt != null ? _poiArt
@@ -1116,6 +1152,7 @@ namespace Snowrail.Exploration
                 s.Z + ExpeditionLandmarks.LabelOffsetZ + _mapCenterZ);
             label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var mesh = label.AddComponent<TextMesh>();
+            mesh.font = font;
             mesh.text = text;
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
@@ -1128,6 +1165,34 @@ namespace Snowrail.Exploration
                 renderer.sharedMaterial = SpriteMaterial(fontTexture, MarkerQueue + 20);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            if (ExpeditionContextSlot.Station != null)
+            {
+                // Fixed stations use map annotations, not text painted beneath a roof.
+                // ExpeditionFogOfWar gates the entire label by the existing known-node set.
+                mesh.characterSize = 0.045f;
+                renderer.sharedMaterial = StationLabelMaterial(fontTexture, Color.white, 4011);
+                var plate = new GameObject("Nameplate");
+                plate.transform.SetParent(label.transform, false);
+                plate.transform.localScale = new Vector3(1.5f, .36f, 1f);
+                plate.AddComponent<MeshFilter>().sharedMesh = CenteredQuad();
+                var plateRenderer = plate.AddComponent<MeshRenderer>();
+                plateRenderer.sharedMaterial = StationLabelMaterial(Texture2D.whiteTexture,
+                    new Color(.94f, .92f, .83f, .95f), 4010);
+                plateRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                plateRenderer.receiveShadows = false;
+                renderer.enabled = plateRenderer.enabled = false;
+            }
+        }
+
+        private Material StationLabelMaterial(Texture texture, Color color, int queue)
+        {
+            var shader = Resources.Load<Shader>("Expedition/StationLabel");
+            if (!shader) throw new System.InvalidOperationException("缺少探险地点标注着色器。");
+            var material = new Material(shader) { name = "StationAnnotation", renderQueue = queue };
+            material.SetTexture("_MainTex", texture);
+            material.SetColor("_Color", color);
+            _runtimeMaterials.Add(material);
+            return material;
         }
 
         /// <summary>
@@ -1992,6 +2057,10 @@ namespace Snowrail.Exploration
         {
             yield return null;
             var rig = FindObjectOfType<ExpeditionMapCameraRig>();
+            var walk = GetComponent<ExpeditionBoardWalk>();
+            if (walk != null) { walk.AttachCamera(); yield break; }
+            var stationEntry = GetComponent<ExpeditionStationEntry>();
+            if (stationEntry != null && stationEntry.FrameOpening(rig)) yield break;
             for (int i = 0; i < _specs.Count; i++)
             {
                 if (!_specs[i].IsStart) continue;

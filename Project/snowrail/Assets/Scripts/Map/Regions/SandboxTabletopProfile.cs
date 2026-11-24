@@ -19,6 +19,18 @@ namespace Snowrail.Map.Regions {
   [Tooltip("摆件距离桌缘的最小余量，按 Intro 原尺寸计；仅修正伸出桌面的边角。")][Min(0)] public float edgeInset=.012f;
   [Tooltip("从 Intro 测得，offset 相对于桌面上表面中心；rotation 相对于桌面朝向。")]
   public SandboxDeskProp[] props=Array.Empty<SandboxDeskProp>();
+  [Header("桌面专用表现，模型与绑定来自 Intro")]
+  public GameObject clockPresentation,thermometerPresentation,lampPresentation;
+  [Min(.05f)] public float instrumentSettleSeconds=.6f;
+  [Header("煤油灯投向桌面与沙盘的暖光")]
+  public bool enabledLampSpill=true;
+  public Color lampSpillColor=new Color(1,.65f,.32f);
+  [Range(0,1)] public float lampSpillStrength=.24f;
+  [Range(.2f,1.5f)] public float lampSpillReach=.85f;
+  [Header("天气球：沿用Intro灯色与原始弱光")]
+  public bool enabledWeatherGlow=true;
+  [Range(0,2)] public float weatherGlowStrength=1;
+  [Range(0,.5f)] public float weatherPaperGlow=.12f;
 
   // Called only on Play instances or disposable editor copies, never on the saved source table.
   public bool Apply(Transform table){

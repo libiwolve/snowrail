@@ -11,7 +11,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class RailTunnelCapture
     {
-        public const string Folder="Assets/Art/RegionAtlasV02/Tunnels";
+        public const string Folder="Assets/Art/Regions/Tunnels";
         public static void Promote(){
             string output=RailTunnelRide.CandidateOutput();string oldScene=File.ReadAllText(WatershedBaseline.Local+"/latest.txt").Trim();
             EditorSceneManager.OpenScene(oldScene);string sourcePath=AssetDatabase.GetAssetPath(Object.FindObjectOfType<RegionAtlasWorld>().profile);

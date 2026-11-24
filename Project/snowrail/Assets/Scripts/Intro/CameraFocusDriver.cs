@@ -75,6 +75,31 @@ namespace Snowrail.Intro
         [Tooltip("焦点距离上限（米）。防止接线出问题时算出一个离谱的值。")]
         [SerializeField] private float _maxFocus = 300f;
 
+        // ---------------------------------------------------------------------
+        //  点击前鼠标聚焦
+        // ---------------------------------------------------------------------
+        [Header("点击前鼠标聚焦")]
+        [Tooltip("开场点击前，焦点跟着鼠标走；点击开始运镜后自动回到目标焦点。")]
+        [SerializeField] private bool _mouseFocusBeforeStart = true;
+
+        [Tooltip("点击开始触发器。留空 = 自动找。")]
+        [SerializeField] private CameraMoveTrigger _trigger;
+
+        [Tooltip("鼠标射线检测哪些层。")]
+        [SerializeField] private LayerMask _mouseMask = ~0;
+
+        [Tooltip("鼠标射线最远距离（米）。")]
+        [SerializeField] private float _mouseMaxDistance = 30f;
+
+        [Tooltip("鼠标焦点平滑时间（秒）。0 = 硬跟。")]
+        [SerializeField] private float _mouseFocusSmooth = 0.08f;
+
+        [Tooltip("点击前光圈。数值越小，其余深度越失焦。")]
+        [SerializeField] private float _mouseAperture = 2f;
+
+        [Tooltip("点击后光圈，回到原来的景深强度。")]
+        [SerializeField] private float _targetAperture = 2.8f;
+
         [Header("没填目标时的备用（手填两端距离）")]
         [Tooltip("进度 0 时的焦点距离（米）。起点姿态到沙盘台面 = 3.33。")]
         [SerializeField] private float _fallbackStartFocus = 3.33f;
@@ -100,6 +125,8 @@ namespace Snowrail.Intro
         // ---------------------------------------------------------------------
         private bool _autoPickedVolume;
         private bool _warnedNoVolume, _warnedNoDof, _warnedWeight, _warnedModeOff;
+        private float _smoothedMouseFocus;
+        private bool _hasSmoothedMouseFocus;
 
         // ---------------------------------------------------------------------
         //  读数（只读；日志与以后的工具都读这几个）
@@ -193,6 +220,7 @@ namespace Snowrail.Intro
         {
             if (_camera == null) _camera = Camera.main;
             if (_move == null) _move = FindObjectOfType<CameraMoveDriver>();
+            if (_trigger == null) _trigger = FindObjectOfType<CameraMoveTrigger>();
             if (_volume == null) _volume = FindVolumeWithDepthOfField();
         }
 
@@ -219,19 +247,71 @@ namespace Snowrail.Intro
         {
             var cam = Cam;
             float raw;
-            if (_target != null && cam != null)
+
+            if (MouseFocusActive && cam != null)
             {
-                CameraToTarget = Vector3.Distance(cam.transform.position, _target.position);
-                raw = CameraToTarget + _offset;
+                CameraToTarget = _target != null
+                    ? Vector3.Distance(cam.transform.position, _target.position)
+                    : -1f;
+                raw = MouseFocusDepth(cam) + _offset;
+
+                if (!_hasSmoothedMouseFocus)
+                {
+                    _smoothedMouseFocus = raw;
+                    _hasSmoothedMouseFocus = true;
+                }
+                else if (_mouseFocusSmooth > 0.0001f)
+                {
+                    float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime / _mouseFocusSmooth);
+                    _smoothedMouseFocus = Mathf.Lerp(_smoothedMouseFocus, raw, k);
+                }
+                else
+                {
+                    _smoothedMouseFocus = raw;
+                }
+
+                raw = _smoothedMouseFocus;
             }
             else
             {
-                CameraToTarget = -1f;
-                // 没填目标时退回「两端手填距离」，用和运镜**同一个缓动**插值
-                float u = CameraMoveProfile.Ease(Progress, _move != null ? _move.EasePower : CameraMoveProfile.DefaultEasePower);
-                raw = Mathf.Lerp(_fallbackStartFocus, _fallbackEndFocus, u) + _offset;
+                _hasSmoothedMouseFocus = false;
+
+                if (_target != null && cam != null)
+                {
+                    CameraToTarget = Vector3.Distance(cam.transform.position, _target.position);
+                    raw = CameraToTarget + _offset;
+                }
+                else
+                {
+                    CameraToTarget = -1f;
+                    // 没填目标时退回「两端手填距离」，用和运镜**同一个缓动**插值
+                    float u = CameraMoveProfile.Ease(Progress, _move != null ? _move.EasePower : CameraMoveProfile.DefaultEasePower);
+                    raw = Mathf.Lerp(_fallbackStartFocus, _fallbackEndFocus, u) + _offset;
+                }
             }
+
             CurrentFocus = Mathf.Clamp(raw, _minFocus, _maxFocus);
+        }
+
+        private bool MouseFocusActive =>
+            _mouseFocusBeforeStart && Application.isPlaying &&
+            _trigger != null && !_trigger.HasFired;
+
+        private float MouseFocusDepth(Camera cam)
+        {
+            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out RaycastHit hit, _mouseMaxDistance, _mouseMask,
+                    QueryTriggerInteraction.Ignore))
+            {
+                // URP 的 focusDistance 是沿相机前方的深度，不是射线长度。
+                float depth = Vector3.Dot(hit.point - cam.transform.position, cam.transform.forward);
+                if (depth > 0.01f) return depth;
+            }
+
+            if (_target != null)
+                return Vector3.Distance(cam.transform.position, _target.position);
+
+            return _fallbackStartFocus;
         }
 
         private void Push()
@@ -269,6 +349,8 @@ namespace Snowrail.Intro
 
             dof.focusDistance.overrideState = true;
             dof.focusDistance.value = CurrentFocus;
+            dof.aperture.overrideState = true;
+            dof.aperture.value = MouseFocusActive ? _mouseAperture : _targetAperture;
         }
 
         private void WarnOnce(ref bool flag, string msg)

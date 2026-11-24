@@ -57,3 +57,7 @@ Assets/Art/WinterGrainRailV01/source-delta.csv text eol=crlf
 Assets/Art/WinterFoodWorldSourceV01/Inputs/ecology.json text eol=crlf
 Assets/StreamingAssets/P1G1c/long_rail_p1.json text eol=crlf
 Assets/Art/WinterExplorationV01/crossings.json text eol=crlf
+
+# Shared atlas SHA-256 is over the published bytes, regardless of checkout platform.
+# Keep this after the general JSON rule in this (more specific) attributes file.
+Assets/Art/Regions/WatershedStudy/SharedAtlas.json -text !eol

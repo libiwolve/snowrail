@@ -262,9 +262,11 @@ MonoBehaviour:
   _farPitch: 76
   _minDistance: 30
   _distance: 40
+  _surfaceHeight: 1.3
   _minZoom: 3.2
   _maxZoom: 7.9
   _zoomStep: 0.12
+  _zoomResponse: 10
   _keyPanSpeed: 6
   _dragSensitivity: 1
   _dragButton: 2
@@ -618,6 +620,7 @@ GameObject:
   - component: {fileID: 870102351}
   - component: {fileID: 870102350}
   - component: {fileID: 870102349}
+  - component: {fileID: 870102354}
   m_Layer: 0
   m_Name: ExpeditionDiorama
   m_TagString: Untagged
@@ -875,48 +878,19 @@ MonoBehaviour:
   _useBiomeEnvironment: 1
   _environmentArt: {fileID: 0}
   _previewContext: {fileID: 0}
-  _snowTexture: {fileID: 2800000, guid: 12f90bed7a3d84ae5a5b93f3227c9b67, type: 3}
-  _forestTexture: {fileID: 2800000, guid: 76f17961ae7954d6a9f44438b9a54915, type: 3}
-  _paperTexture: {fileID: 2800000, guid: 7da76803a3e2945c2b699f327ae33245, type: 3}
-  _treeSprites:
-  - {fileID: 2800000, guid: 432ae6df028f34402bce78d70c6875bc, type: 3}
-  - {fileID: 2800000, guid: ee72661884fbf483fa60c4fa847d552b, type: 3}
-  - {fileID: 2800000, guid: 07c1d22ad12fa4e4f82c0144df169da1, type: 3}
-  - {fileID: 2800000, guid: 2a8da11ba62884244afe133fafe5d923, type: 3}
-  - {fileID: 2800000, guid: 54ca6ade5bc3f4eb88d10af2da4ed836, type: 3}
-  - {fileID: 2800000, guid: e8e231a18307d402fadc50d97a048276, type: 3}
-  _forestClumps:
-  - {fileID: 2800000, guid: 8ace3dca9a42e4f68806efcb6766c39a, type: 3}
-  - {fileID: 2800000, guid: 0a21a0b43f7f246aa8871d2cddfb2347, type: 3}
-  - {fileID: 2800000, guid: 0d71e7d463a9c4358b51ad195ce20479, type: 3}
-  _rockSprites:
-  - {fileID: 2800000, guid: 6072db76c51484d1392743c5db750ca2, type: 3}
-  - {fileID: 2800000, guid: a56bae5482cb84649887748fe1130e4c, type: 3}
-  _cabinSprite: {fileID: 2800000, guid: d58a61dd435a4430fa928f2acb08d100, type: 3}
-  _mountainSprites:
-  - {fileID: 2800000, guid: 33c62f5a4e0c1443e850f41d804b201c, type: 3}
-  - {fileID: 2800000, guid: cf8af2f93a1c644a9a35ee95b7887812, type: 3}
-  - {fileID: 2800000, guid: 4b5e7c460d8b5419995dd893c3ae3013, type: 3}
-  _lakeSprite: {fileID: 2800000, guid: 619bba343b8b84c10aa19c94339abc2c, type: 3}
-  _slopeSprite: {fileID: 2800000, guid: cc9c2295aad49467a82f7c4d6719fca2, type: 3}
-  _tinySlopes:
-  - {fileID: 2800000, guid: 41a4db86e5fed49df823424f8beb2c92, type: 3}
-  - {fileID: 2800000, guid: f85e8fc6e4e5a478a9791e2c31a78d75, type: 3}
-  - {fileID: 2800000, guid: 31f72a3eba1fa4a65ad51c1c9538e80a, type: 3}
-  _poiSprites:
-  - {fileID: 2800000, guid: b302b72be3de04e798350f65ef2e67a1, type: 3}
-  - {fileID: 2800000, guid: 2988fb7e477e84099945725c299d1e46, type: 3}
-  - {fileID: 2800000, guid: e1e5ce2835b34474082e32778d40e16f, type: 3}
-  - {fileID: 2800000, guid: 5a433244983ea485a9cbd985b6ad9361, type: 3}
-  - {fileID: 2800000, guid: 43e2601e8992c471c9ace7ea3f288a7a, type: 3}
-  - {fileID: 2800000, guid: 9c2befca8306942639965054d0f14cd4, type: 3}
-  _poiLabels:
-  - {fileID: 2800000, guid: 9f0412d14541b493b85cd1e2da85c12a, type: 3}
-  - {fileID: 2800000, guid: a4b364e1af24345f2b74e266e14478a9, type: 3}
-  - {fileID: 2800000, guid: 92de06302ce564dbb9303b106165b4a6, type: 3}
-  - {fileID: 2800000, guid: 7426b5cec6e354acebf6733fd9c414aa, type: 3}
-  - {fileID: 2800000, guid: efedd05dbbe89431baa23f04998d5834, type: 3}
-  - {fileID: 2800000, guid: 089d8c8c69c3848d2acb38b1f4f578de, type: 3}
+  _snowTexture: {fileID: 0}
+  _forestTexture: {fileID: 0}
+  _paperTexture: {fileID: 0}
+  _treeSprites: []
+  _forestClumps: []
+  _rockSprites: []
+  _cabinSprite: {fileID: 0}
+  _mountainSprites: []
+  _lakeSprite: {fileID: 0}
+  _slopeSprite: {fileID: 0}
+  _tinySlopes: []
+  _poiSprites: []
+  _poiLabels: []
   _showPoi: 1
   _poiArt: {fileID: 0}
   _use3DPoi: 1
@@ -943,6 +917,21 @@ Transform:
   - {fileID: 700664703}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &870102354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 870102348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78e61598e61b40eaa0824c9943d96ba8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  previewLakeside: 0
+  showBoardingPreview: 1
+  frameSelectedDestination: 1
 --- !u!1 &906163239
 GameObject:
   m_ObjectHideFlags: 0
@@ -1173,7 +1162,7 @@ Light:
   serializedVersion: 10
   m_Type: 1
   m_Shape: 0
-  m_Color: {r: 1, g: 0.88, b: 0.7, a: 1}
+  m_Color: {r: 0.94, g: 0.97, b: 1, a: 1}
   m_Intensity: 1.25
   m_Range: 10
   m_SpotAngle: 30

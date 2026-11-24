@@ -24,9 +24,15 @@ namespace Snowrail.Map.Regions
             return true;
         }
         public static GameObject Build(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,RegionAtlasField field,Transform parent){
-            if(!p.scenery.tundraScrub)return null;
+            GameObject result=null;var task=BuildIncremental(plan,p,data,field,parent,root=>result=root);
+            while(task.MoveNext()){}return result;
+        }
+        public static System.Collections.IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,RegionAtlasField field,Transform parent,Action<GameObject> completed=null){
+            if(!p.scenery.tundraScrub){completed?.Invoke(null);yield break;}
+            var timer=System.Diagnostics.Stopwatch.StartNew();int scanned=0;
             var twigs=new AtlasMesh();var snow=new AtlasMesh();int count=0;
             foreach(var c in data.cells){
+                if((scanned++&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 if(!At(plan,p,data,field,c))continue;count++;
                 var center=plan.CellPosition(data.index,c.column,c.row,c.height);
                 var reg=plan.regions[data.index];int x=reg.x*plan.cellColumns+c.column,z=reg.z*plan.cellRows+c.row;
@@ -46,10 +52,11 @@ namespace Snowrail.Map.Regions
                     if(k%2==0)snow.Box(joint+Vector3.up*.035f,new Vector3(.14f,.07f,.12f)*plan.hexRadius,rotation);
                 }
             }
-            if(count==0)return null;
+            if(count==0){completed?.Invoke(null);yield break;}
             var root=new GameObject(Name);root.transform.SetParent(parent,false);
-            twigs.Build("裸露短枝",root.transform,p.landscape.timber);snow.Build("枝间残雪",root.transform,p.landscape.snow);
-            return root;
+            yield return null;
+            twigs.Build("裸露短枝",root.transform,p.landscape.timber);yield return null;
+            snow.Build("枝间残雪",root.transform,p.landscape.snow);completed?.Invoke(root);
         }
     }
 }

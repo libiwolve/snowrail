@@ -19,7 +19,8 @@ namespace Snowrail.Map.Regions {
    root.transform.position=initialized?Vector3.Lerp(root.transform.position,target,1-Mathf.Exp(-Mathf.Max(0,delta)/Mathf.Max(1,profile.auroraFollowSeconds))):target;
    initialized=true;nightVisibility=profile.Night(hour)*visibility;opacity=nightVisibility*profile.auroraBrightness;
    block.SetColor("_AuroraLow",ColorSpace(profile.auroraLow));block.SetColor("_AuroraHigh",ColorSpace(profile.auroraHigh));
-   time=(float)(Time.realtimeSinceStartupAsDouble*profile.auroraSpeed);block.SetFloat("_AuroraTime",time);
+   time+=Mathf.Max(0,delta)*profile.auroraSpeed;block.SetFloat("_AuroraTime",time);
+   block.SetVector("_AuroraMotion",profile.auroraMotion);
   }
   public void ApplyPaper(Material material){
    material.SetVector("_PaperAurora",new Vector4(nightVisibility*profile.paperAuroraStrength,profile.paperAuroraScale,time,0));

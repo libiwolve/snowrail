@@ -16,7 +16,7 @@ namespace Snowrail.Map.Regions {
    glow=new Material(owner.profile.lampShader);frameMaterial=new Material(owner.Journey.world.profile.landscape.railSteel);snowMaterial=new Material(owner.Journey.world.profile.landscape.snow);
    for(int i=0;i<owner.profile.nearbyPointLights;i++){var l=new GameObject("近处灯光 "+i).AddComponent<Light>();l.transform.SetParent(root);l.type=LightType.Point;l.range=4;l.shadows=LightShadows.None;pool.Add(l);}
   }
-  static bool Inhabited(AtlasSite s)=>s.inhabitedHousehold||s.scale=="City"||s.scale=="Town"||s.scale=="Village";
+  bool Inhabited(AtlasSite s)=>!SandboxOpeningLayout.Contains(owner.Journey.world.Plan.opening,s.id)&&(s.inhabitedHousehold||s.scale=="City"||s.scale=="Town"||s.scale=="Village");
   void Build(int index){
    var world=owner.Journey.world;var plan=world.Plan;var cfg=owner.profile;
    var group=new GameObject("夜灯 "+index);group.transform.SetParent(root);regionLights[index]=group;

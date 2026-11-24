@@ -2071,7 +2071,7 @@ namespace Snowrail.Events
 
             var used = new HashSet<int>();
 
-            for (int i = 0; i < playedCards.Count; i++)
+            for (int i = 0; playedCards != null && i < playedCards.Count; i++)
             {
                 CardInstance instance = playedCards[i];
                 if (instance == null || instance.Data == null)

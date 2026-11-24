@@ -5,6 +5,10 @@ Shader "Snowrail/SandboxVisibility" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
  TEXTURE2D(_Ridge);SAMPLER(sampler_Ridge);
  float4 _Train,_Haze,_WorldRect,_Cloud;float4 _Eye,_HexGrid,_Air;float _MistTime,_WeatherFog;float _Floor,_Core,_ShowTable,_Window; TEXTURE2D(_KnownCells); SAMPLER(sampler_KnownCells);float4x4 _InverseViewProjection;
+ // Optional rectangular knowledge mask for an unfolded expedition board.
+ // Sandbox callers leave this zero and retain their hex-cell memory path.
+ float _CoverageMode;float4 _CoverageRect,_CoverageAir;
+ TEXTURE2D(_Coverage);SAMPLER(sampler_Coverage);
  struct V {float4 vertex:POSITION;};struct O {float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;};
  O Vert(V v){O o;o.vertex=float4(v.vertex.xy,.5,1);o.uv=v.vertex.xy*.5+.5;
  #if UNITY_UV_STARTS_AT_TOP
@@ -52,6 +56,45 @@ Shader "Snowrail/SandboxVisibility" {
    bool empty=depth>.999999;
   #endif
   float3 tint=_WeatherFog>0.5||_Window>0.5?airColor():_Haze.rgb;
+  if(_CoverageMode>.5){
+   // Integrate the SAME knowledge field through shallow air above the board.
+   // Painting only the nearest depth leaves the exact silhouette of every hidden tree.
+   float3 ray=normalize(ComputeWorldSpacePosition(uv,.5,_InverseViewProjection)-_Eye.xyz);
+   float3 lo=float3(_CoverageRect.x-1.5,_Floor,_CoverageRect.y-1.5);
+   float3 hi=float3(_CoverageRect.x+_CoverageRect.z+1.5,_CoverageAir.x,_CoverageRect.y+_CoverageRect.w+1.5);
+   float3 safeRay=float3(ray.x>=0?1:-1,ray.y>=0?1:-1,ray.z>=0?1:-1)*max(abs(ray),.00001);
+   float3 ta=(lo-_Eye.xyz)/safeRay,tb=(hi-_Eye.xyz)/safeRay;
+   float3 nearT=min(ta,tb),farT=max(ta,tb);
+   float enter=max(0,max(nearT.x,max(nearT.y,nearT.z)));
+   float leave=min(farT.x,min(farT.y,farT.z));
+   if(!empty)leave=min(leave,distance(p,_Eye.xyz));
+   if(leave<=enter)discard;
+   float stepLength=(leave-enter)/12;
+   float optical=0;
+   [unroll] for(int s=0;s<12;s++){
+    float3 sample=_Eye.xyz+ray*(enter+(s+.5)*stepLength);
+    float2 kUV=(sample.xz-_CoverageRect.xy)/_CoverageRect.zw;
+    float known=any(kUV<0)||any(kUV>1)?0:SAMPLE_TEXTURE2D_LOD(_Coverage,sampler_Coverage,kUV,0).r;
+    float2 edge=min(sample.xz-lo.xz,hi.xz-sample.xz);
+    float taper=smoothstep(0,1.5,min(edge.x,edge.y))*smoothstep(0,2,hi.y-sample.y);
+    optical+=(1-known)*taper*stepLength*_CoverageAir.y;
+   }
+   // Keep the ground and already-known roofs clear even when a slanted camera
+   // ray enters through unknown air in front of them.
+   float3 groundPoint=_Eye.xyz+ray*((_CoverageAir.w-_Eye.y)/safeRay.y);
+   float2 groundUV=(groundPoint.xz-_CoverageRect.xy)/_CoverageRect.zw;
+   float clear=any(groundUV<0)||any(groundUV>1)?0:SAMPLE_TEXTURE2D_LOD(_Coverage,sampler_Coverage,groundUV,0).r;
+   if(!empty){
+    float2 surfaceUV=(p.xz-_CoverageRect.xy)/_CoverageRect.zw;
+    float surfaceKnown=any(surfaceUV<0)||any(surfaceUV>1)?0:SAMPLE_TEXTURE2D_LOD(_Coverage,sampler_Coverage,surfaceUV,0).r;
+    clear=max(clear,surfaceKnown);
+   }
+   optical*=1-clear;
+   float3 at=_Eye.xyz+ray*(enter+1.5);
+   float2 drift=at.xz/_CoverageAir.z+float2(_MistTime*_Cloud.z,_MistTime*_Cloud.z*.37);
+   float wisp=noise(drift)*.65+noise(drift*2.13)*.35;
+   return half4(airColor()*(1+(wisp-.5)*.12),1-exp(-optical));
+  }
   if(_Window>.5){
    float3 ray=normalize(ComputeWorldSpacePosition(uv,.5,_InverseViewProjection)-_Eye.xyz);
    // A pale horizon merges with the distant terrain; the upper sky keeps the cold blue.
@@ -61,7 +104,7 @@ Shader "Snowrail/SandboxVisibility" {
   }
   if(empty){float3 a=ComputeWorldSpacePosition(uv,.5,_InverseViewProjection);float3 ray=p-a;if(abs(ray.y)<.0001)return half4(tint,1);float t=(_Train.y-a.y)/ray.y;if(t<0)return half4(tint,1);p=a+t*ray;}
   // Table, instruments and room remain readable when zooming out.
-  if(_ShowTable>.5&&(p.y<_Floor-.1||any(p.xz<_WorldRect.xy)||any(p.xz>_WorldRect.zw)))discard;
+  if(_CoverageMode<.5&&_ShowTable>.5&&(p.y<_Floor-.1||any(p.xz<_WorldRect.xy)||any(p.xz>_WorldRect.zw)))discard;
   float d=distance(p.xz,_Window>.5?_Eye.xz:_Train.xz)/max(.01,_Train.w);
   if(_Window<.5&&_WeatherFog<.5){
    // Discovery cover only: no distance tint, clouds or haze over revealed terrain.

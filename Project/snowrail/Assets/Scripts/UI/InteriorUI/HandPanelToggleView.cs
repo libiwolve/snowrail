@@ -57,6 +57,7 @@ namespace Snowrail.UI
 
         /// <summary>当前是否展开。</summary>
         public bool IsExpanded { get; private set; }
+        private Snowrail.Events.EventSystem _events;
 
         /// <summary>
         /// 收起位置：把面板往下推，但**保留 <see cref="_collapsedPeek"/> 的高度在屏幕内**，
@@ -115,10 +116,19 @@ namespace Snowrail.UI
         private void OnDisable()
         {
             if (_interact != null) _interact.Clicked -= OnInteractClicked;
+            if (_events != null) _events.ChainFinished -= OnChainFinished;
+            _events = null;
         }
+
+        private void OnChainFinished(string instanceId) => Collapse();
 
         private void Update()
         {
+            if (_events == null && Snowrail.Events.EventSystem.Instance != null)
+            {
+                _events = Snowrail.Events.EventSystem.Instance;
+                _events.ChainFinished += OnChainFinished;
+            }
             if (_panel == null) return;
 
             var target = IsExpanded ? _expandedPosition : CollapsedPosition;

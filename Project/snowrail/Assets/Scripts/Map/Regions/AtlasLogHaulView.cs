@@ -42,11 +42,14 @@ namespace Snowrail.Map.Regions
         public static void BuildRegion(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,Transform root){
             var build=BuildRegionIncremental(plan,p,data,root);while(build.MoveNext()){}
         }
-        public static IEnumerator BuildRegionIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,Transform root){
+        public static IEnumerator BuildRegionIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,Transform root,RegionAtlasField field=null){
             foreach(var cfg in new[]{p.logHaul,p.fishHaul,p.cityLogHaul}){
                 if(!cfg||!cfg.enabledLayer)continue;
                 foreach(var s in plan.sites)if(s.regionIndex==data.index&&s.scale==cfg.settlementScale&&s.livelihood==cfg.livelihood){
-                    var path=AtlasLogHaulPath.Find(plan,p,data,s,cfg);yield return null;
+                    Vector3[] path=null;
+                    var search=AtlasLogHaulPath.FindIncremental(plan,p,data,s,cfg,result=>path=result,field);
+                    while(search.MoveNext())yield return search.Current;
+                    yield return null;
                     var holder=Build(cfg,s,path,root);yield return null;
                     if(holder&&cfg.stationSteps)AtlasHaulSteps.Build(plan,p,cfg,data,s,path[path.Length-1],holder.transform);
                     yield return null;

@@ -24,7 +24,15 @@ namespace Snowrail.Map.Regions
                 if(f.regionIndex!=region)continue;
                 var g=UnityEngine.Object.Instantiate(profile.iceFish.gear,root);
                 g.name="冰岸捕鱼工具 ["+f.id+"]";g.transform.SetPositionAndRotation(f.position,Quaternion.Euler(0,f.yaw,0));g.transform.localScale=Vector3.one*p.hexRadius;
+                BuildBank(p,profile,f,root);
             }
+        }
+        public static GameObject BuildBank(RegionAtlasPlan p,RegionAtlasProfile profile,AtlasIceFish f,Transform root){
+            if(!profile.iceFish.bankGear)return null;
+            var g=UnityEngine.Object.Instantiate(profile.iceFish.bankGear,root);
+            g.name="湖岸挡风架 ["+f.id+"]";
+            g.transform.SetPositionAndRotation(f.bank-Vector3.up*profile.iceFish.bankSnowInset*p.hexRadius,Quaternion.Euler(0,f.yaw,0));g.transform.localScale=Vector3.one*p.hexRadius;
+            return g;
         }
     }
 }

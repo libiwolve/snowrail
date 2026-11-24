@@ -22,6 +22,10 @@ namespace Snowrail.Map.PCG
     /// </summary>
     public sealed class TreeLayer : IPcgLayer
     {
+        readonly float grouping, crownWidth;
+        readonly bool bareDeadTrees;
+        public TreeLayer(float grouping = 0, float crownWidth = 1, bool bareDeadTrees = false)
+        { this.grouping = Mathf.Clamp01(grouping); this.crownWidth = Mathf.Clamp(crownWidth, .4f, 1.5f); this.bareDeadTrees = bareDeadTrees; }
         public string Name { get { return "树"; } }
         public bool Enabled { get { return true; } }
 
@@ -183,6 +187,7 @@ namespace Snowrail.Map.PCG
             {
                 MapCell c = data.Cells[i];
                 if (c.IsRiver || c.IsLake) continue;
+                if (grouping > 0 && Mathf.PerlinNoise(c.X * .22f + 17, c.Z * .22f + 4) < grouping * .52f) continue;
 
                 int wd = wdist[i];
                 // 河岸退距：贴着水的那几格不长乔木（水面本身已经有水岸留白的亮边）
@@ -331,7 +336,8 @@ namespace Snowrail.Map.PCG
                                     (Hash01(c.Index, 950 + k * 37) - 0.5f) * 0.20f)
                             : needleCol;
                     }
-                    AddTree(mb, px, c.Height, pz, s, yaw, shade, dead, tipped, collared, dens, bCrown, bShape, pal);
+                    if (dead && bareDeadTrees) AddSnag(mb, px, c.Height, pz, s, yaw, bCrown * crownWidth);
+                    else AddTree(mb, px, c.Height, pz, s, yaw, shade, dead, tipped, collared, dens, bCrown * crownWidth, bShape, pal, set.tree.crownSeparation);
                     trees++;
                     if (tipped) snowTip++;
                     if (collared) snowCollar++;
@@ -359,9 +365,43 @@ namespace Snowrail.Map.PCG
 
         /// <summary>一棵树：树干 + 三层平顶锥树冠。s 是整棵树的目标高度（米），
         /// crown 是树冠宽窄倍率（1 = 现在这版针叶；0.6 细高如雪松；0.25 极细如白桦）</summary>
+        private static void AddSnag(MeshBuilder mb, float x, float y, float z, float s, float yaw, float crown)
+        {
+            float unit = s / Unit;
+            var origin = new Vector3(x, y, z);
+            mb.Tint(BarkCol);
+            Branch(mb, origin, origin + new Vector3(.04f, 1.12f, -.02f) * unit, .075f * unit, .025f * unit);
+            for (int i = 0; i < 5; i++)
+            {
+                float angle = (yaw + i * 137.5f) * Mathf.Deg2Rad;
+                float reach = (.30f - i * .025f) * unit * crown;
+                var start = origin + Vector3.up * ((.30f + i * .14f) * unit);
+                var tip = start + new Vector3(Mathf.Cos(angle) * reach, (.10f + i * .01f) * unit, Mathf.Sin(angle) * reach);
+                Branch(mb, start, tip, .038f * unit, .012f * unit);
+            }
+        }
+
+        // Closed tapered five-sided branch; used only by the optional close-view dead-tree silhouette.
+        private static void Branch(MeshBuilder mb, Vector3 a, Vector3 b, float ra, float rb)
+        {
+            var axis = (b - a).normalized;
+            var u = Vector3.Cross(axis, Mathf.Abs(axis.y) > .9f ? Vector3.right : Vector3.up).normalized;
+            var v = Vector3.Cross(axis, u);
+            for (int i = 0; i < 5; i++)
+            {
+                float t = i * Mathf.PI * 2 / 5, next = (i + 1) * Mathf.PI * 2 / 5;
+                var n0 = u * Mathf.Cos(t) + v * Mathf.Sin(t);
+                var n1 = u * Mathf.Cos(next) + v * Mathf.Sin(next);
+                var a0 = a + n0 * ra; var a1 = a + n1 * ra;
+                var b0 = b + n0 * rb; var b1 = b + n1 * rb;
+                mb.AddTri(a0, a1, b1); mb.AddTri(a0, b1, b0);
+                mb.AddTri(a, a1, a0); mb.AddTri(b, b0, b1);
+            }
+        }
+
         private static void AddTree(MeshBuilder mb, float x, float y, float z, float s,
                                     float yaw, float shade, bool dead, bool tipped, bool collared, float dens,
-                                    float crown, int shape, CrownPalette pal)
+                                    float crown, int shape, CrownPalette pal, float separation)
         {
             float unit = s / Unit;
 
@@ -381,6 +421,10 @@ namespace Snowrail.Map.PCG
             // 落叶松每层只 0.14 高（针叶 0.34）—— 薄 + 层间 0.06 的缝，才透得出光
             float tierH = (larch ? 0.14f : 0.34f) * unit;
             float topRatio = larch ? 0.55f : 0.34f;
+            separation = Mathf.Clamp01(separation);
+            // Optional close-view silhouette: expose the tier edges without changing placement or density.
+            tierH *= Mathf.Lerp(1f, 0.78f, separation);
+            topRatio = Mathf.Lerp(topRatio, larch ? 0.3f : 0.08f, separation);
             for (int t = 0; t < tiers; t++)
             {
                 float r = tierR[t] * unit * crown;
@@ -393,7 +437,8 @@ namespace Snowrail.Map.PCG
                     continue;
                 }
 
-                Frustum(mb, x, y0, z, r, 0f, r * topRatio, tierH, 6, yaw + 11f * t, body);
+                Color32 tierColor = Lerp(body, pal.Deep, separation * 0.22f * (1f - (float)t / tiers));
+                Frustum(mb, x, y0, z, r, 0f, r * topRatio, tierH, 6, yaw + 11f * t, tierColor);
 
                 // 挂边：只压下面几层（顶层压了就是"满树白尖"）
                 if (collared && t < tiers - 1)

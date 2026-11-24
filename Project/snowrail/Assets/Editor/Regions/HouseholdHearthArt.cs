@@ -17,7 +17,7 @@ namespace Snowrail.ArtTools.Regions
             if(!Application.isBatchMode)throw new InvalidOperationException("仅供后台制作。");
             CurrentSandbox.Open();var world=Object.FindObjectOfType<RegionAtlasWorld>();var p=world.profile;
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var cfg=p.wildHouseholds;
-            string materialPath="Assets/Art/RegionAtlasV02/WatershedStudy/HearthSmoke.mat";
+            string materialPath="Assets/Art/Regions/WatershedStudy/HearthSmoke.mat";
             var material=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if(!material){material=new Material(p.spring.vapour);material.name="HearthSmoke";material.SetColor("_BaseColor",new Color(.37f,.40f,.42f,1));AssetDatabase.CreateAsset(material,materialPath);}
             cfg.hearthSmoke=material;

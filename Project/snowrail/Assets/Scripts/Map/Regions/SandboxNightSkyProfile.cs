@@ -21,7 +21,9 @@ namespace Snowrail.Map.Regions {
   [Min(1)] public float auroraFollowSeconds=30;
   public Color auroraLow=new Color(.26f,.84f,.56f),auroraHigh=new Color(.56f,.34f,.72f);
   [Range(0,1)] public float auroraBrightness=.68f;
-  [Range(.001f,.1f)] public float auroraSpeed=.018f;
+  [Tooltip("光幕运动相位速度；真实秒驱动，不随游戏时间滑块跳变。0 为静止。")][Range(0,.8f)] public float auroraSpeed=.28f;
+  [Tooltip("预制体局部形变：宽波深度、细褶深度、下缘起伏。保留同一网格，不移动整片天空。") ]
+  public Vector3 auroraMotion=new Vector3(6,2.8f,4);
   [Header("沙盘上方的立体光幕")]
   [Tooltip("拉远时逐渐显现真实光幕；两项为开始/完全显现的正交尺寸。纸图仍由原切换控制。")]
   public Vector2 mapAuroraReveal=new Vector2(12,22);

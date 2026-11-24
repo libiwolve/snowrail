@@ -13,16 +13,20 @@ namespace Snowrail.Map.Regions {
   struct Landmark { public int index;public byte kind;public Vector3 position; }
   readonly Dictionary<string,Landmark> landmarks=new Dictionary<string,Landmark>(StringComparer.Ordinal);
   readonly Dictionary<string,int> observed=new Dictionary<string,int>(StringComparer.Ordinal);
+  readonly Dictionary<int,string> fishingCells=new Dictionary<int,string>();
+  readonly Dictionary<int,(string id,Vector3 position)> warningCells=new Dictionary<int,(string,Vector3)>();
+  readonly HashSet<int> turnoutCells=new HashSet<int>();
   readonly HashSet<string> confirmed=new HashSet<string>(StringComparer.Ordinal);
   readonly HashSet<int> marked=new HashSet<int>(),recorded=new HashSet<int>();bool markersDirty;
   // Co-located crater and broken line are independent observations, not competing cell colours.
-  const byte Gap=4,Crater=6;
+  const byte Gap=4,Crater=6,Boundary=15;
   readonly List<Landmark> structures=new List<Landmark>();
   readonly Dictionary<int,int> signs=new Dictionary<int,int>();
   readonly List<(string local,string full,string report)> hazardKeys=new List<(string,string,string)>();
   readonly HashSet<string> knownHazards=new HashSet<string>(StringComparer.Ordinal);
   readonly HashSet<string> reported=new HashSet<string>();
   readonly Queue<int> pending=new Queue<int>();int consumed,legacyRegion,legacyCell;
+  readonly Queue<(int index,Vector3 center)> pendingRails=new Queue<(int,Vector3)>();
   readonly List<(int index,double time)> developing=new List<(int,double)>();bool restoring=true;
   public Texture2D Cells{get;}public Texture2D Rails{get;}
   public int RecordedCount=>recorded.Count;
@@ -50,6 +54,20 @@ namespace Snowrail.Map.Regions {
    foreach(var s in plan.impacts)Register(s.id,s.position,Crater);
    foreach(var s in plan.reports)Register(s.id,s.position,5);
    foreach(var s in plan.routeDamage)Register(s.id,s.position,4);
+   if(plan.opening!=null&&!string.IsNullOrEmpty(plan.opening.settlementId)){
+    string id=plan.opening.settlementId+"/radiation-boundary";
+    foreach(var anchor in plan.opening.anchors??Array.Empty<SandboxOpeningAnchor>()){
+     if(anchor.role!="warning")continue;int index=Index(anchor.position);if(index<0)continue;
+     if(!landmarks.ContainsKey(plan.worldId+"/"+id))Register(id,anchor.position,Boundary);
+     warningCells[index]=(id,anchor.position);
+    }
+   }
+   foreach(var t in plan.turnouts??Array.Empty<AtlasTurnout>())turnoutCells.Add(t.centerCell);
+   foreach(var f in plan.iceFishing??Array.Empty<AtlasIceFish>()){
+    Register(f.id,f.position,14);
+    // Match the first empty occupied cell in the existing exploration export.
+    if(!fishingCells.ContainsKey(f.centerCell))fishingCells.Add(f.centerCell,f.id);
+   }
    if(plan.UsesRailNetwork)foreach(var hazard in plan.railNetwork.hazards){
     hazardKeys.Add((hazard.id,plan.worldId+"/"+hazard.id,AtlasNetworkReports.ReportId(hazard.id)));
     var edge=Array.Find(plan.railNetwork.edges,e=>e.id==hazard.edgeId);
@@ -145,7 +163,9 @@ namespace Snowrail.Map.Regions {
     }changed=true;
    }
    var timer=System.Diagnostics.Stopwatch.StartNew();
-   for(int n=0;n<32&&pending.Count>0;n++){
+   // Let cheap resident cells use the existing time slice. A 32-cell ceiling
+   // made an already-known starting settlement wait dozens of rendered frames.
+   for(int n=0;n<256&&pending.Count>0;n++){
     int i=pending.Dequeue();if(recorded.Contains(i))continue;
     int gx=i%Width,gz=i/Width,ri=gz/plan.cellRows*plan.regionColumns+gx/plan.cellColumns,x=gx%plan.cellColumns,z=gz%plan.cellRows;
     if(!world.IsKnown(ri,x,z))continue;
@@ -153,13 +173,26 @@ namespace Snowrail.Map.Regions {
     cells[i]=new Color32((byte)Mathf.Clamp(Mathf.RoundToInt((cell.height+16)*2),0,255),(byte)(cell.water?255:cell.tree?100:0),cells[i].b,(byte)(restoring?255:1));
     if(!restoring)developing.Add((i,now));
     // Same occupied-cell precedence as RegionAtlasExploration; station associations do not discover buildings.
-    Observe(!string.IsNullOrEmpty(cell.siteId)?cell.siteId:!string.IsNullOrEmpty(cell.traceId)?cell.traceId:
+    var occupied=!string.IsNullOrEmpty(cell.siteId)?cell.siteId:!string.IsNullOrEmpty(cell.traceId)?cell.traceId:
      !string.IsNullOrEmpty(cell.springId)?cell.springId:!string.IsNullOrEmpty(cell.sanctuaryId)?cell.sanctuaryId:
-     !string.IsNullOrEmpty(cell.impactId)?cell.impactId:!string.IsNullOrEmpty(cell.reportId)?cell.reportId:cell.routeDamageId,i);
-    if(plan.UsesRailNetwork){var gap=AtlasRailNetworkDamage.At(plan.railNetwork,plan.CellPosition(ri,x,z,cell.height));if(gap!=null)Observe(gap.id,i);}
+     !string.IsNullOrEmpty(cell.impactId)?cell.impactId:!string.IsNullOrEmpty(cell.reportId)?cell.reportId:cell.routeDamageId;
+    Observe(occupied,i);
+    if(warningCells.TryGetValue(i,out var warning)&&!observed.ContainsKey(plan.worldId+"/"+warning.id)){
+     // One boundary fact, anchored at its first witnessed sign rather than an unseen fence centre.
+     landmarks[plan.worldId+"/"+warning.id]=new Landmark{index=i,kind=Boundary,position=warning.position};
+     Observe(warning.id,i);
+    }
+    var gap=plan.UsesRailNetwork?AtlasRailNetworkDamage.At(plan.railNetwork,plan.CellPosition(ri,x,z,cell.height)):null;
+    if(gap!=null)Observe(gap.id,i);
+    if(string.IsNullOrEmpty(occupied)&&gap==null&&!turnoutCells.Contains(i)&&fishingCells.TryGetValue(i,out var fishing))Observe(fishing,i);
     recorded.Add(i);changed=true;
-    RecordRail(i,plan.CellPosition(ri,x,z,0));
+    pendingRails.Enqueue((i,plan.CellPosition(ri,x,z,0)));
     if(timer.Elapsed.TotalMilliseconds>1.5)break;
+   }
+   // Terrain and building visibility take priority over paper-only rail strokes.
+   // Both queues share the existing time slice; only recorded cells enter this queue.
+   while(pendingRails.Count>0&&timer.Elapsed.TotalMilliseconds<1.5){
+    var rail=pendingRails.Dequeue();RecordRail(rail.index,rail.center);
    }
    bool uploadCells=changed||markersDirty;
    if(markersDirty)UpdateMarkers();

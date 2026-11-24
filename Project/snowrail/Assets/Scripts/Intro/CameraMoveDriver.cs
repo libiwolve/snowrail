@@ -133,7 +133,7 @@ namespace Snowrail.Intro
         /// <summary>
         /// ★ 2026-10-11 新增：**飞到终点**时抛一次（每次 `Play()` 最多一次）。
         /// 为什么要有它：本组件只管"怎么飞"，不认识"飞完该干什么"（那是各个场景的事）。
-        /// 场景侧订阅它就够了 —— 例：`IntroCabinSceneView` 收到后去加载 HUD。
+        /// 场景侧订阅它就够了 —— 例：`IntroCabinSceneView` 收到后只做场景自己的收尾，不加载 HUD。
         /// ★ 回调发生在 `ApplyAt(1)` **之后** ⇒ 订阅者读到的已经是终点姿态，不是"还差一帧"。
         /// </summary>
         public event System.Action Finished;

@@ -1,0 +1,323 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6af113e69fbc4ea7886d5888c8ee7f9a, type: 3}
+  m_Name: Industrial
+  m_EditorClassIdentifier: 
+  spawnNodeId: A1
+  contextCards: {fileID: 11400000, guid: 19776550836b43678a8b840c4c9c6516, type: 2}
+  rewardPresentation: {fileID: 11400000, guid: a49a942eab094e3e9fce84c2166eb562, type: 2}
+  boardingNodeId: A-boarding
+  eventAtSpawn: 1
+  guidance: {fileID: 11400000, guid: 39db6eaddeb442028958433b695bddc5, type: 2}
+  worldArt: {fileID: 11400000, guid: aa44c45c2b8644cf81bef11f8a8124df, type: 2}
+  nodes:
+  - id: A1
+    label: "\u503C\u73ED\u5BA4"
+    anchorId: A1-duty
+    entryModuleId: NOD-a1-dutyroom
+    neighbours:
+    - A2
+    streetCell: {x: -4, y: -3}
+    buildingOffset: {x: 0, y: 2.8}
+    buildingYaw: 0
+    buildingScale: 1
+    exteriorPrefab: {fileID: 0}
+    exteriorRadius: 0
+    landscapeRevealRadius: 0
+    foundationSize: {x: 2.3, y: 2.3}
+  - id: A2
+    label: "\u50A8\u7269\u95F4"
+    anchorId: A2-stores
+    entryModuleId: NOD-a2-storeroom
+    neighbours:
+    - A1
+    - A3
+    streetCell: {x: 4, y: -1}
+    buildingOffset: {x: 0, y: 2.6}
+    buildingYaw: 0
+    buildingScale: 1
+    exteriorPrefab: {fileID: 0}
+    exteriorRadius: 0
+    landscapeRevealRadius: 0
+    foundationSize: {x: 2.6, y: 2.8}
+  - id: A3
+    label: "\u673A\u4FEE\u68DA"
+    anchorId: A3-repair
+    entryModuleId: NOD-a3-shed
+    neighbours:
+    - A2
+    - A-boarding
+    streetCell: {x: -1, y: 4}
+    buildingOffset: {x: 0, y: 3.5}
+    buildingYaw: 0
+    buildingScale: 0.9
+    exteriorPrefab: {fileID: 0}
+    exteriorRadius: 0
+    landscapeRevealRadius: 0
+    foundationSize: {x: 3.85, y: 3.4}
+  - id: A-boarding
+    label: 工业区站台
+    anchorId: platform
+    entryModuleId:
+    neighbours:
+    - A3
+    streetCell: {x: -3, y: 2}
+    buildingOffset: {x: -2.3, y: 0}
+    buildingYaw: 90
+    buildingScale: 0.4
+    exteriorPrefab: {fileID: 3878272549467396183, guid: a7924a9356a43e442b7065a89ab442ff, type: 3}
+    exteriorRadius: 1.5
+    landscapeRevealRadius: 0
+    foundationSize: {x: 0, y: 0}
+    snowApron: 0
+  useHexStreets: 1
+  walkEveryCell: 1
+  travelerPrefab: {fileID: 0}
+  wayside: {fileID: 11400000, guid: 3c07d364b5766a2458343cfc1c933296, type: 2}
+  minutesPerCell: 1
+  sightCells: 2
+  maximumStepHeight: 0.7
+  followViewHalfHeight: 4.6
+  streetRadius: 1
+  streetOrigin: {x: 0, y: 0}
+  streetColor: {r: 0.5, g: 0.55, b: 0.57, a: 1}
+  streetRimColor: {r: 0.48, g: 0.54, b: 0.55, a: 1}
+  courtyardColor: {r: 0.84, g: 0.87, b: 0.86, a: 1}
+  streetBevel: 0.055
+  streetStairRise: 0.12
+  streets:
+  - from: A3
+    to: A-boarding
+    cells:
+    - {x: -1, y: 4}
+    - {x: -1, y: 3}
+    - {x: -2, y: 3}
+    - {x: -3, y: 3}
+    - {x: -3, y: 2}
+  - from: A1
+    to: A2
+    cells:
+    - {x: -4, y: -3}
+    - {x: -3, y: -3}
+    - {x: -2, y: -3}
+    - {x: -1, y: -3}
+    - {x: 0, y: -3}
+    - {x: 1, y: -3}
+    - {x: 2, y: -3}
+    - {x: 3, y: -3}
+    - {x: 4, y: -3}
+    - {x: 4, y: -2}
+    - {x: 4, y: -1}
+  - from: A2
+    to: A3
+    cells:
+    - {x: 4, y: -1}
+    - {x: 3, y: -1}
+    - {x: 2, y: 0}
+    - {x: 1, y: 1}
+    - {x: 0, y: 2}
+    - {x: -1, y: 3}
+    - {x: -1, y: 4}
+  courtyardCells:
+  - {x: -4, y: -4}
+  - {x: -3, y: -4}
+  - {x: -2, y: -4}
+  - {x: -1, y: -4}
+  - {x: 0, y: -4}
+  - {x: 1, y: -4}
+  - {x: 2, y: -4}
+  - {x: 3, y: -4}
+  - {x: 4, y: -4}
+  - {x: 3, y: -2}
+  - {x: 5, y: -2}
+  - {x: 5, y: -1}
+  - {x: -2, y: 4}
+  - {x: 0, y: 3}
+  - {x: 0, y: 4}
+  - {x: 1, y: 3}
+  props:
+  - label: "\u503C\u73ED\u751F\u6D3B\u914D\u623F"
+    prefab: {fileID: 6651540857022549995, guid: ba49e9beef57ccc4690c5febd126556c,
+      type: 3}
+    position: {x: -13.2, y: -0.5}
+    yaw: 0
+    scale: 0.85
+    footprint: {x: 3.1900003, y: 3.14}
+    foundation: 1
+  - label: "\u4F11\u606F\u957F\u51F3\u4E0E\u6C34\u6876"
+    prefab: {fileID: 7809265405288170363, guid: e692f5fbca24a4f49ad3f477339d0e84,
+      type: 3}
+    position: {x: -12.8, y: -3.1}
+    yaw: 0
+    scale: 0.85
+    footprint: {x: 2.6200001, y: 0.7699999}
+  - label: "\u95E8\u623F\u7EF4\u4FEE\u684C"
+    prefab: {fileID: 5223651928125749557, guid: 21f94a9f422b8454e9f9a268a7a0316e,
+      type: 3}
+    position: {x: -6.5, y: -0.7}
+    yaw: 0
+    scale: 0.85
+    footprint: {x: 2, y: 1.1600001}
+  - label: "\u5165\u53E3\u706F"
+    prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
+      type: 3}
+    position: {x: -7, y: -2.7}
+    yaw: 0
+    scale: 1
+    footprint: {x: 0.67, y: 1.25}
+  - label: "\u50A8\u7269\u95F4\u88C5\u5378\u8D27\u579B\u4E00"
+    prefab: {fileID: 1689938516160190614, guid: 625cf8a78cfe8054c9a64be6af66aebf,
+      type: 3}
+    position: {x: 10.3, y: -3.2}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.07, y: 1.2}
+  - label: "\u50A8\u7269\u95F4\u88C5\u5378\u8D27\u579B\u4E8C"
+    prefab: {fileID: 1689938516160190614, guid: 625cf8a78cfe8054c9a64be6af66aebf,
+      type: 3}
+    position: {x: 12.8, y: -3.2}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.07, y: 1.2}
+  - label: "\u5206\u7C7B\u7BA1\u6750\u67B6"
+    prefab: {fileID: 3600678170299012993, guid: 59e9238a8ea1c7b47ab8b7fd40071293,
+      type: 3}
+    position: {x: 10.6, y: -0.5}
+    yaw: 0
+    scale: 0.9
+    footprint: {x: 2.7500002, y: 1.2}
+  - label: "\u8D27\u573A\u5DE5\u5177\u914D\u623F"
+    prefab: {fileID: 6651540857022549995, guid: ba49e9beef57ccc4690c5febd126556c,
+      type: 3}
+    position: {x: 11, y: 3.3}
+    yaw: 0
+    scale: 0.9
+    footprint: {x: 3.1900003, y: 3.14}
+    foundation: 1
+  - label: "\u88C5\u5378\u9662\u706F"
+    prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
+      type: 3}
+    position: {x: 8.6, y: 0.6}
+    yaw: 0
+    scale: 1
+    footprint: {x: 0.67, y: 1.25}
+  - label: "\u4E1C\u4FA7\u5382\u754C\u4E00"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: 14.4, y: -2.7}
+    yaw: 90
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u4E1C\u4FA7\u5382\u754C\u4E8C"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: 14.4, y: 0}
+    yaw: 90
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u4E1C\u4FA7\u5382\u754C\u4E09"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: 14.4, y: 2.7}
+    yaw: 90
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u673A\u4FEE\u68DA\u5907\u7528\u94A2\u7BA1"
+    prefab: {fileID: 3600678170299012993, guid: 59e9238a8ea1c7b47ab8b7fd40071293,
+      type: 3}
+    position: {x: 6.6, y: 8}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.7500002, y: 1.2}
+  - label: "\u673A\u4FEE\u68DA\u9732\u5929\u864E\u94B3\u53F0"
+    prefab: {fileID: 5223651928125749557, guid: 21f94a9f422b8454e9f9a268a7a0316e,
+      type: 3}
+    position: {x: -4.1, y: 7.5}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2, y: 1.1600001}
+  - label: "\u673A\u4FEE\u5907\u4EF6\u6258\u76D8"
+    prefab: {fileID: 1689938516160190614, guid: 625cf8a78cfe8054c9a64be6af66aebf,
+      type: 3}
+    position: {x: 6.6, y: 5.5}
+    yaw: 0
+    scale: 0.9
+    footprint: {x: 2.07, y: 1.2}
+  - label: "\u5DE5\u4EBA\u4F11\u606F\u914D\u623F"
+    prefab: {fileID: 6651540857022549995, guid: ba49e9beef57ccc4690c5febd126556c,
+      type: 3}
+    position: {x: -5.9, y: 9.7}
+    yaw: 0
+    scale: 0.85
+    footprint: {x: 3.1900003, y: 3.14}
+    foundation: 1
+  - label: "\u4F5C\u4E1A\u573A\u6B47\u811A\u5904"
+    prefab: {fileID: 7809265405288170363, guid: e692f5fbca24a4f49ad3f477339d0e84,
+      type: 3}
+    position: {x: -6.9, y: 6.7}
+    yaw: 0
+    scale: 0.9
+    footprint: {x: 2.6200001, y: 0.7699999}
+  - label: "\u673A\u4FEE\u4F5C\u4E1A\u573A\u706F"
+    prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
+      type: 3}
+    position: {x: 5.9, y: 3.3}
+    yaw: 0
+    scale: 1
+    footprint: {x: 0.67, y: 1.25}
+  - label: "\u673A\u4FEE\u540E\u573A\u8FB9\u680F"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: -5.6, y: 11.9}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u5357\u4FA7\u5382\u754C\u4E00"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: -6, y: -7.9}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u5357\u4FA7\u5382\u754C\u4E8C"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: -3.3, y: -7.9}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u5357\u4FA7\u5382\u754C\u4E09"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: -0.6, y: -7.9}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u5357\u4FA7\u5382\u754C\u56DB"
+    prefab: {fileID: 2408511783076698897, guid: 9cc8b8c92a185544f8061c94fa33a587,
+      type: 3}
+    position: {x: 2.1, y: -7.9}
+    yaw: 0
+    scale: 1
+    footprint: {x: 2.8, y: 0.32999998}
+  - label: "\u5382\u5185\u8DEF\u706F"
+    prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
+      type: 3}
+    position: {x: -0.6, y: -2.7}
+    yaw: 0
+    scale: 1
+    footprint: {x: 0.67, y: 1.25}
+  vegetationMargin: 0.8
+  foundationMaterial: {fileID: 2100000, guid: 90787f8dc97926747bac49a3a91c1d08, type: 2}
+  footsteps: {fileID: 11400000, guid: db47d2a5fe3d4ab79d83448cfb78d7d6, type: 2}
+  weather: {fileID: 11400000, guid: 78113a4795944726bdc2cf1ebc436e04, type: 2}
+  ambience: {fileID: 11400000, guid: 6c3811ed68f541e1a8dcdedc4ae931ca, type: 2}
