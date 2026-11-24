@@ -1,18 +1,15 @@
 // =============================================================================
-//  TrainControlPrefabTool.cs —— 生成「火车操控」模块，并**只**接进 SandboxMap 场景
+//  TrainControlPrefabTool.cs —— 把 TrainControl 接进 SandboxMap（只做接线）
 //  归属：UI/Editor。
 //
-//  用法：Tools/Snowrail/UI/生成火车操控模块（只接 SandboxMap）
+//  结构本身由 TrainControlBuilder 生成（静态层级，可拖）。
+//  本工具只负责两件事，幂等：
+//    ① 从共用 UiRoot.prefab 里删掉可能残留的 TrainControl（它只属于沙盘）；
+//    ② 在 SandboxMap.unity 里确保有一个 TrainControl 实例（挂在 UiRoot 根画布下）。
 //
-//  三件事，幂等：
-//    ① 生成 Assets/Prefabs/UI/Modules/TrainControl.prefab（根节点铺满 + TrainControlView 接线）
-//    ② 从共用 UiRoot.prefab 里删掉可能残留的 TrainControl
-//       —— UiRoot 是所有场景共用的，火车操控只属于沙盘，绝不能放进去
-//    ③ 把模块实例加进 SandboxMap.unity，挂在场景里 UiRoot 的根 Canvas 下（铺满）
-//
-//  ⚠️ 挂进 Canvas 时锚点必须 (0,0)-(1,1)、sizeDelta 0 —— 不要再出现 0×0
-//     （EventUI / InteractWindowUI 就是这么把牌桌窗口顶出屏幕的，见 a403a518）。
+//  ⚠️ UiRoot 是所有场景共用的，火车操控只属于沙盘，绝不能放进去。
 // =============================================================================
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -27,71 +24,34 @@ namespace Snowrail.UI.EditorTools
         private const string ModulePath = "Assets/Prefabs/UI/Modules/TrainControl.prefab";
         private const string ModuleName = "TrainControl";
 
-        private const string IconDir = "Assets/Textures/UI/Sandbox/";
-        private const string EventDir = "Assets/Textures/UI/EventUI/";
-
-        [MenuItem("Tools/Snowrail/UI/生成火车操控模块（只接 SandboxMap）")]
+        [MenuItem("Tools/Snowrail/UI/把 TrainControl 接进 SandboxMap")]
         public static void Run()
         {
-            var stage = PrefabStageUtility.GetCurrentPrefabStage();
-            if (stage != null && (stage.assetPath == UiRootPath || stage.assetPath == ModulePath))
+            if (!System.IO.File.Exists(ModulePath))
             {
-                Debug.LogError("[TrainControl] 请先关掉 UiRoot / TrainControl 的 Prefab Mode 再跑。");
+                Debug.LogError("[TrainControl] 还没有 " + ModulePath + "，先跑「生成 TrainControl 静态层级」。");
                 return;
             }
 
-            var module = BuildModulePrefab();
-            if (module == null) return;
+            var module = AssetDatabase.LoadAssetAtPath<GameObject>(ModulePath);
+            if (module == null)
+            {
+                Debug.LogError("[TrainControl] 载入 prefab 失败。");
+                return;
+            }
 
             int removed = RemoveFromUiRoot();
             int added = AddToSandboxScene(module);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[TrainControl] 完成：模块已生成；从 UiRoot 移除 {removed} 处；接入 SandboxMap {(added > 0 ? "成功" : "已存在/未接入")}。");
+            Debug.Log($"[TrainControl] 完成：从 UiRoot 移除 {removed} 处；SandboxMap {(added > 0 ? "已接入" : "已有实例，跳过")}。");
         }
-
-        // ------------------------------------------------------------------ ① 预制体
-
-        private static GameObject BuildModulePrefab()
-        {
-            var go = new GameObject(ModuleName, typeof(RectTransform));
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            rt.localScale = Vector3.one;
-
-            var view = go.AddComponent<TrainControlView>();
-            view.LeverTrack = LoadSprite(IconDir + "UI_Sandbox_LeverTrack.png");
-            view.LeverKnob = LoadSprite(IconDir + "UI_Sandbox_LeverKnob.png");
-            view.DirStraight = LoadSprite(IconDir + "UI_Sandbox_Dir_Straight.png");
-            view.DirLeft = LoadSprite(IconDir + "UI_Sandbox_Dir_Left.png");
-            view.DirRight = LoadSprite(IconDir + "UI_Sandbox_Dir_Right.png");
-            view.Junction = LoadSprite(IconDir + "UI_Sandbox_Junction.png");
-            view.Unknown = LoadSprite(IconDir + "UI_Sandbox_Unknown.png");
-            view.Broken = LoadSprite(IconDir + "UI_Sandbox_Broken.png");
-            view.PanelBg = LoadSprite(EventDir + "UI_Window_Base.png");
-            view.OptionBg = LoadSprite(EventDir + "UI_Btn_Confirm.png");
-
-            var dir = System.IO.Path.GetDirectoryName(ModulePath);
-            if (!AssetDatabase.IsValidFolder(dir))
-            {
-                Debug.LogError("[TrainControl] 目录不存在：" + dir);
-                Object.DestroyImmediate(go);
-                return null;
-            }
-
-            var prefab = PrefabUtility.SaveAsPrefabAsset(go, ModulePath);
-            Object.DestroyImmediate(go);
-            if (prefab == null) { Debug.LogError("[TrainControl] 保存预制体失败。"); return null; }
-            return prefab;
-        }
-
-        // ------------------------------------------------------------------ ② 从 UiRoot 清掉
 
         private static int RemoveFromUiRoot()
         {
+            if (!System.IO.File.Exists(UiRootPath)) return 0;
+
             var root = PrefabUtility.LoadPrefabContents(UiRootPath);
             if (root == null) return 0;
 
@@ -111,12 +71,8 @@ namespace Snowrail.UI.EditorTools
                 if (removed > 0) PrefabUtility.SaveAsPrefabAsset(root, UiRootPath);
                 PrefabUtility.UnloadPrefabContents(root);
             }
-
-            if (removed > 0) Debug.Log($"[TrainControl] 已从共用 UiRoot 移除 {removed} 处（它只该在沙盘）。");
             return removed;
         }
-
-        // ------------------------------------------------------------------ ③ 加进 SandboxMap
 
         private static int AddToSandboxScene(GameObject module)
         {
@@ -173,14 +129,7 @@ namespace Snowrail.UI.EditorTools
             return added;
         }
 
-        /// <summary>
-        /// 场景里 UiRoot 的根 Canvas（挂模块的父节点）。
-        /// <para>
-        /// ⚠️ 不能直接取「第一个根 Canvas」：SandboxMap 里还有一个旧的 ConstantPixelSize Canvas
-        /// （start/stop/disembark 三个按钮），挂到它下面会按像素缩放、整个模块尺寸全错。
-        /// 所以优先用只存在于 UiRoot 里的 <see cref="CardDragLayer"/> 定位 Canvas。
-        /// </para>
-        /// </summary>
+        /// <summary>SandboxMap 里 UiRoot 的根 Canvas（用 CardDragLayer 定位，避开旧的 ConstantPixelSize Canvas）。</summary>
         private static RectTransform FindRootCanvas(Scene scene)
         {
             foreach (var layer in Object.FindObjectsOfType<CardDragLayer>(true))
@@ -190,7 +139,6 @@ namespace Snowrail.UI.EditorTools
                 if (canvas != null && canvas.isRootCanvas) return (RectTransform)canvas.transform;
             }
 
-            // 退路：名字就是 UiRoot 的根 Canvas
             foreach (var canvas in Object.FindObjectsOfType<Canvas>(true))
             {
                 if (canvas.gameObject.scene != scene) continue;
@@ -201,11 +149,5 @@ namespace Snowrail.UI.EditorTools
             return null;
         }
 
-        private static Sprite LoadSprite(string path)
-        {
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (sprite == null) Debug.LogWarning("[TrainControl] 载入失败：" + path);
-            return sprite;
-        }
     }
 }
