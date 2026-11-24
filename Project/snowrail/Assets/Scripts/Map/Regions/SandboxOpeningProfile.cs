@@ -13,6 +13,7 @@ namespace Snowrail.Map.Regions {
   public SandboxOpeningAnchor[] anchors=Array.Empty<SandboxOpeningAnchor>();
   public SandboxOpeningPath[] paths=Array.Empty<SandboxOpeningPath>();
   public SandboxLakeAccess lakeAccess;
+  public SandboxRepairShedLayout repairShed;
   public static bool Contains(SandboxOpeningLayout layout,string siteId)=>layout!=null&&layout.revision>0&&!string.IsNullOrEmpty(layout.settlementId)&&(siteId==layout.industrialSiteId||siteId==layout.residentialSiteId);
  }
  [Serializable] public sealed class SandboxOpeningPath {public string id;public Vector3[] points=Array.Empty<Vector3>();}
@@ -36,7 +37,11 @@ namespace Snowrail.Map.Regions {
  public sealed class SandboxOpeningProfile:ScriptableObject {
   public string settlementId="opening-lakeside",settlementName="湖湾聚落";
   public SandboxOpeningModel[] models=Array.Empty<SandboxOpeningModel>();
+  public SandboxRepairShedProfile repairShed;
   [Min(4)] public float fenceRailOffset=6;
+  [Header("工业区建筑与列车通道")]
+  [Tooltip("建筑模型水平包络之外，到铁路中心线的保留距离；须覆盖车体宽度及过弯余量。修改列车尺寸后需复核。")]
+  [Min(.1f)] public float industrialRailClearance=2;
   [Header("工业区站口进出弯")]
   [Min(20)] public float stationTurnCut=32;
   [Min(3)] public float stationTurnHandle=16;
@@ -57,6 +62,7 @@ namespace Snowrail.Map.Regions {
   [Min(.1f)] public float lakeMaximumLift=1.6f;
   public Material lakeWalkWood,lakeWalkSnow;
   public GameObject Resolve(string role){
+   if(role=="rail-repair"&&repairShed&&repairShed.prefab)return repairShed.prefab;
    foreach(var entry in models)if(entry.role==role&&entry.prefab)return entry.prefab;
    throw new InvalidOperationException("开头模型未配置："+role);
   }

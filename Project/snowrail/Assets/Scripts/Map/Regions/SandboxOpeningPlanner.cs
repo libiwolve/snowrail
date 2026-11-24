@@ -15,9 +15,11 @@ namespace Snowrail.Map.Regions {
    var layout=new SandboxOpeningLayout{settlementId=art.settlementId,settlementName=art.settlementName,industrialSiteId=industrial.id,residentialSiteId=residential.id};
    var anchors=new List<SandboxOpeningAnchor>();
    void Add(string id,AtlasSite site,string role,Vector3 offset,float yaw,float radius){
-    art.Resolve(role);
+    var prefab=art.Resolve(role);
     if(new Vector2(offset.x,offset.z).magnitude+radius>site.radius)throw new InvalidOperationException("开头建筑超出既有聚落净空："+id);
-    anchors.Add(new SandboxOpeningAnchor{id=id,siteId=site.id,role=role,position=site.position+offset,yaw=yaw,radius=radius});
+    var anchor=new SandboxOpeningAnchor{id=id,siteId=site.id,role=role,position=site.position+offset,yaw=yaw,radius=radius};
+    if(site==industrial)SandboxOpeningClearance.RequireRailSpace(plan,anchor,prefab,art.industrialRailClearance);
+    anchors.Add(anchor);
    }
    Add("A3-repair",industrial,"repair",new Vector3(-1,0,1.5f),0,3.4f);
    Add("A1-duty",industrial,"duty",new Vector3(3.7f,0,1.5f),0,1.7f);

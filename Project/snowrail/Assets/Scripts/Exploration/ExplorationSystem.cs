@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Snowrail.Core;
 using Snowrail.Events;
@@ -24,6 +25,28 @@ namespace Snowrail.Exploration
         private string _pendingArrivalNodeId;
         private string _previousNodeId;
         private readonly HashSet<string> _eventAssignedNodeIds = new HashSet<string>();
+        private readonly HashSet<string> _publishedThisExpedition = new HashSet<string>();
+        public bool HasPublishedVisit(string nodeId) => _publishedThisExpedition.Contains(nodeId);
+        ExpeditionStationProfile StationProfile => ExpeditionContextSlot.Station?.Profile;
+        public bool BoardingVisitsComplete => StationProfile == null ||
+            StationProfile.requiredVisitsBeforeBoarding.All(HasPublishedVisit);
+        public bool AtBoardingPoint => _isExploring && !_isMoving && _graph != null &&
+            _currentNodeId == _graph.BoardingNodeId;
+        public string BoardingBlockReason
+        {
+            get
+            {
+                if (RepairOpeningSession.Active) return "先完成修理棚里的事情。";
+                if (!BoardingVisitsComplete)
+                {
+                    var missing = StationProfile.requiredVisitsBeforeBoarding.Where(id => !HasPublishedVisit(id))
+                        .Select(id => StationProfile.nodes.First(n => n.id == id).label);
+                    return "还不能走。先去" + string.Join("和", missing) + "收拾。";
+                }
+                if (!AtBoardingPoint) return "回到登车点后再登车。";
+                return "请先结束调查、收起牌桌和结算，再登车。";
+            }
+        }
 
         public string SystemName => "Exploration";
         public bool IsExploring => _isExploring;
@@ -33,7 +56,7 @@ namespace Snowrail.Exploration
 
         /// <summary>当前是否允许上车离开探险（UI 可以据此置灰按钮）。</summary>
         public bool CanBoardNow =>
-            _isExploring && !_isMoving && _graph != null &&
+            _isExploring && !_isMoving && _graph != null && BoardingVisitsComplete && !RepairOpeningSession.Active &&
             (!_requireStartNodeToBoard || (!string.IsNullOrEmpty(_graph.BoardingNodeId) && _currentNodeId == _graph.BoardingNodeId)) &&
             (Services.Events == null || !Services.Events.InChain) &&
             (BoardWalk == null || !BoardWalk.InputBlocked);
@@ -130,8 +153,11 @@ namespace Snowrail.Exploration
             _isExploring = true;
             _currentNodeId = _graph.StartNodeId;
             _eventAssignedNodeIds.Clear();
+            _publishedThisExpedition.Clear();
             // 起点只作为落脚点，不抽取事件（自检 ExplorationBoardingCheck 的约定）。
-            if (!_graph.EventAtSpawn) _eventAssignedNodeIds.Add(_currentNodeId);
+            var startRule = StationProfile?.nodes.FirstOrDefault(n => n.id == _currentNodeId);
+            if (!_graph.EventAtSpawn && !(startRule != null && (startRule.requiresBoardingVisits || startRule.repeatOnReturn)))
+                _eventAssignedNodeIds.Add(_currentNodeId);
             TotalMoveTimeSpentMinutes = 0;
             // 新一次探险 = 新地图：清空"本图已摇过的事件"，同一张图内不再重复抽同一事件。
             if (Services.Events is EventSystem events) events.ResetDrawnStoryHistory("进入新探险");
@@ -270,13 +296,15 @@ namespace Snowrail.Exploration
             Debug.Log($"[Exploration] Arrived at {nodeId}; publishing event now.", this);
 
             PublishAssignedNodeEvent(nodeId, GetComponent<ExpeditionPCGGenerator>()?.Plan);
-            // 到过即视为"本节点已处理"：没有事件系统/剧情缺失时也不反复抽取。
-            _eventAssignedNodeIds.Add(nodeId);
+            // Only a successfully published event counts; missing content can be retried later.
         }
 
         private void PublishAssignedNodeEvent(string nodeId, ExpeditionMapPlan plan)
         {
             if (string.IsNullOrEmpty(nodeId) || _eventAssignedNodeIds.Contains(nodeId)) return;
+            if (RepairOpeningSession.Active || (Services.Events != null && Services.Events.InChain)) return;
+            var rule = StationProfile?.nodes.FirstOrDefault(n => n.id == nodeId);
+            if (rule != null && rule.requiresBoardingVisits && !BoardingVisitsComplete) return;
             if (Services.Events is EventSystem eventSystem)
             {
                 if (plan == null)
@@ -287,7 +315,11 @@ namespace Snowrail.Exploration
                 string instanceId = ExpeditionContextSlot.Station != null
                     ? ExpeditionContextSlot.Station.Publish(nodeId, eventSystem)
                     : eventSystem.StartExpeditionNodeEvent(nodeId, plan);
-                if (!string.IsNullOrEmpty(instanceId)) _eventAssignedNodeIds.Add(nodeId);
+                if (!string.IsNullOrEmpty(instanceId))
+                {
+                    _publishedThisExpedition.Add(nodeId);
+                    if (rule == null || !rule.repeatOnReturn) _eventAssignedNodeIds.Add(nodeId);
+                }
             }
             else if (Services.Events != null)
                 Debug.LogWarning($"[Exploration] 到达 {nodeId}，事件系统不支持地形约束抽取，本节点不抽事件。", this);
@@ -306,6 +338,11 @@ namespace Snowrail.Exploration
         public void ExitExpedition()
         {
             if (!_isExploring) return;
+            if (!BoardingVisitsComplete || RepairOpeningSession.Active)
+            {
+                Debug.LogWarning("[Exploration] 上车被拒绝：" + BoardingBlockReason, this);
+                return;
+            }
 
             // 事件链进行中不允许离开，否则未结算的事件会留在状态里。
             if (Services.Events != null && Services.Events.InChain)

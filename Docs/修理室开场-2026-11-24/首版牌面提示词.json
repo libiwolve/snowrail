@@ -1,0 +1,157 @@
+{
+  "note": "仅提示词和参考图文件名；不含凭据。原始两张风格参考图来自用户提供的 pipeline.zip。",
+  "cards": [
+    {
+      "id": "train-fault",
+      "title": "train-fault",
+      "out_name": "train-fault",
+      "scene": "Small squat charcoal locomotive drawn as a simple box with a short hood and tall single-window cabin, three plain circle wheels, one simple side rod, one headlamp. Slightly elevated side view, very shallow perspective, full train visible in the middle 65 percent of the image. Small dusty red linkage plate hangs crooked near a wheel, one hexagonal bolt loosened. Background consists of only three large flat shapes suggesting a blue dawn shed and brown floor. No beams or workshop clutter.",
+      "aspect": "1:1",
+      "seed": 50201,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        }
+      ],
+      "extra": "Same visual abstraction and hand drawn outline as the two attached references: solid desaturated teal, dusty red, cream and charcoal shapes. The entire locomotive should be as simply drawn as a household appliance in the references. No volumetric shading. Not a realistic train photograph with an ink filter. Only 3 large wheels and 4 short vent lines. Wide empty margins. No text."
+    },
+    {
+      "id": "yard-platform",
+      "title": "yard-platform",
+      "out_name": "yard-platform",
+      "scene": "The same small squat charcoal single-window locomotive, one plain rectangular storage wagon and one plain rectangular living wagon; exactly three vehicles. Full side profile across middle of picture, modest small size. Beside a simple short platform and tiny box-shaped duty room at a safe distance. Two simple thin lamp posts with little amber circles, flat blue-gray dawn sky, cream snow ground. Large empty spaces. No overhead wires, no track yard, no realistic passenger train.",
+      "aspect": "1:1",
+      "seed": 50203,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        }
+      ],
+      "extra": "Same visual abstraction and hand drawn outline as the two attached references: solid desaturated teal, dusty red, cream and charcoal shapes. The entire locomotive should be as simply drawn as a household appliance in the references. No volumetric shading. Not a realistic train photograph with an ink filter. Only 3 large wheels and 4 short vent lines. Wide empty margins. No text."
+    },
+    {
+      "id": "repair-room",
+      "title": "repair-room",
+      "out_name": "repair-room",
+      "scene": "Interior of a small snowy railway maintenance shed before sunrise. A broad empty dark wooden workbench spans the lower foreground; room fixtures and tool racks only at the left and right margins; quiet unobstructed central space for game cards. Large rear window shows pale cold blue predawn sky and two small street lamps still lit amber. No people. No lettering.",
+      "aspect": "16:9",
+      "seed": 51200,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        }
+      ],
+      "extra": "Use the identical simple flat drawing language of the two references. Thin slightly irregular outline, large flat muted color areas, only one shadow tone, no realistic light or detailed surface texture, no dense hatching. No letters, no picture frame. Main object modestly sized with wide empty margin."
+    },
+    {
+      "id": "radio",
+      "title": "radio",
+      "out_name": "radio",
+      "scene": "Old rugged portable radio receiver on a wooden railway repair workbench, short antenna, large speaker grille, small illuminated amber tuning indicator, an enamel mug beside it. Snowy pale dawn visible through window, restrained winter survival mood. No letters, no readable numbers, no people.",
+      "aspect": "1:1",
+      "seed": 51202,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        }
+      ],
+      "extra": "Use the identical simple flat drawing language of the two references. Thin slightly irregular outline, large flat muted color areas, only one shadow tone, no realistic light or detailed surface texture, no dense hatching. No letters, no picture frame. Main object modestly sized with wide empty margin."
+    },
+    {
+      "id": "wrench",
+      "title": "wrench",
+      "out_name": "wrench",
+      "scene": "One small plain used adjustable steel wrench on a pale blue-gray workbench. Whole tool visible, about 60 percent of image width. Simple gray steel handle without rubber, a few short wear lines. A humble tool, no dramatic diagonal closeup, no black outline thicker than the reference.",
+      "aspect": "1:1",
+      "seed": 51204,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        }
+      ],
+      "extra": "Use the identical simple flat drawing language of the two references. Thin slightly irregular outline, large flat muted color areas, only one shadow tone, no realistic light or detailed surface texture, no dense hatching. No letters, no picture frame. Main object modestly sized with wide empty margin."
+    },
+    {
+      "id": "water-bottle",
+      "title": "wrench",
+      "out_name": "water-bottle",
+      "scene": "One transparent reusable mineral water bottle, ribbed simple sides, dark blue screw cap, half full of clear water. On a wooden repair bench at cold dawn. No branding, no writing, no people. Flat graphic shapes and bold ink outlines.",
+      "aspect": "1:1",
+      "seed": 51208,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        }
+      ],
+      "extra": "Use the identical simple flat drawing language of the two references. Thin slightly irregular outline, large flat muted color areas, only one shadow tone, no realistic light or detailed surface texture, no dense hatching. No letters, no picture frame. Main object modestly sized with wide empty margin."
+    },
+    {
+      "id": "train-repaired",
+      "title": "train-fault",
+      "out_name": "train-repaired",
+      "scene": "Same small squat simplified locomotive, identical shape, same 3 wheels, same single-window cabin, same side view and background as the supplied train image. The red lower side linkage bracket is now straight and firmly fastened; bolt tightened flush. One pale amber headlight glows as a flat color circle, no halo. Nothing else changes. No wrench in scene.",
+      "aspect": "1:1",
+      "seed": 50209,
+      "refs": [
+        {
+          "path": "style-01-clutter-room.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "style-02-object-pile.png",
+          "kind": "style",
+          "weight": 0.65
+        },
+        {
+          "path": "train-fault.png",
+          "kind": "shape",
+          "weight": 0.4
+        }
+      ],
+      "extra": "Same visual abstraction and hand drawn outline as the two attached references: solid desaturated teal, dusty red, cream and charcoal shapes. The entire locomotive should be as simply drawn as a household appliance in the references. No volumetric shading. Not a realistic train photograph with an ink filter. Only 3 large wheels and 4 short vent lines. Wide empty margins. No text."
+    }
+  ]
+}

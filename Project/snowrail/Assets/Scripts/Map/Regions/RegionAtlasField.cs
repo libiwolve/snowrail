@@ -122,6 +122,7 @@ namespace Snowrail.Map.Regions
             }
             var tunnelCap=AtlasTunnels.Cap(plan,index,col,row);
             if(tunnelCap!=null){height=tunnelCap.surface;clear=true;}
+            if(plan.opening?.repairShed!=null&&plan.opening.repairShed.Contains(p,plan.opening.repairShed.vegetationMargin+plan.hexRadius))clear=true;
             if(plan.opening!=null&&plan.opening.anchors!=null)foreach(var a in plan.opening.anchors){
                 if((a.role=="fence"||a.role=="warning")&&SandboxDemoRouteBuilder.Flat(p,a.position)<a.radius+.5f){clear=true;break;}
             }

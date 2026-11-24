@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e909169dc814345815cbe777dee0f5c, type: 3}
+  m_Name: BoardLighting
+  m_EditorClassIdentifier:
+  sunriseStart: 360
+  sunriseEnd: 450
+  sunsetStart: 1020
+  sunsetEnd: 1110
+  nightAmbient: {r: 0.055, g: 0.085, b: 0.15, a: 1}
+  dayAmbient: {r: 0.48, g: 0.55, b: 0.62, a: 1}
+  nightLight: {r: 0.38, g: 0.52, b: 0.85, a: 1}
+  dayLight: {r: 0.9, g: 0.94, b: 1, a: 1}
+  nightIntensity: 0.18
+  dayIntensity: 0.85
+  nightBackground: {r: 0.025, g: 0.04, b: 0.08, a: 1}
+  lampColor: {r: 1, g: 0.67, b: 0.34, a: 1}
+  lampIntensity: 2.2
+  lampRange: 5
+  bulbRadius: 0.085

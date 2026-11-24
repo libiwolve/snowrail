@@ -110,7 +110,9 @@ namespace Snowrail.UI
             // 开局先摆好位置。注意这里会触发一次 ExpandedChanged，
             // 订阅方（手牌表现层）在自己的 OnEnable 里订阅完后读一次 IsExpanded 对状态，
             // 别指望能收到"开局那一次"。
-            SetExpanded(_startExpanded, instant: true);
+            // PR88 can reactivate this HUD after the table has already opened.
+            var table = FindObjectOfType<EventTableWindowView>();
+            SetExpanded(_startExpanded || table != null, instant: true);
         }
 
         private void OnDisable()

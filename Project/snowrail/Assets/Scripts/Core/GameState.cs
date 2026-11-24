@@ -453,6 +453,8 @@ namespace Snowrail.Core
         public List<string> VisitedNodes;
         /// <summary>已获得的线索 id。</summary>
         public List<string> Clues;
+        /// <summary>本局已实际领取的一次性事件奖励；与地点到访和线索分开保存。</summary>
+        public List<string> ClaimedEventRewards = new List<string>();
 
         public ProgressState()
         {

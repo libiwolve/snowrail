@@ -11,7 +11,8 @@
   "varsInt": {
     "a1_chocolate_taken": 0,
     "a1_log_read": 0,
-    "a1_cup_seen": 0
+    "a1_cup_seen": 0,
+    "maxSteps": 80
   },
   "modules": [
     {
@@ -52,13 +53,12 @@
         {
           "to": "STL-a1-chocolate",
           "label": "收起巧克力",
-          "when": "slot0 == \"ACT-take\"",
-          "onTake": [
-            {
-              "set": "story.a1_chocolate_taken",
-              "value": 1
-            }
-          ]
+          "when": "slot0 == \"ACT-take\" && story.a1_chocolate_taken == 0"
+        },
+        {
+          "to": "NOD-a1-empty",
+          "label": "抽屉已经空了",
+          "when": "slot0 == \"ACT-take\" && story.a1_chocolate_taken == 1"
         },
         {
           "to": "DMD-a1-log",
@@ -113,87 +113,53 @@
       ],
       "exits": [
         {
-          "to": "END-end",
-          "label": "结束"
+          "to": "DMD-a1-desk",
+          "label": "回到桌边"
         }
       ],
       "onResolve": [
         {
           "sfxIndex": 1
+        },
+        {
+          "set": "story.a1_chocolate_taken",
+          "value": 1
         }
       ]
     },
     {
       "id": "DMD-a1-log",
-      "kind": "demand",
+      "kind": "node",
       "label": "交接簿",
-      "tempCards": [
-        "ACT-read",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-read",
-            "ACT-leave"
-          ]
-        }
-      ],
+      "card": "EVT-a1-log",
+      "waitForContinue": true,
       "exits": [
         {
-          "to": "END-end",
-          "label": "读完那一页",
-          "when": "slot0 == \"ACT-read\""
-        },
-        {
-          "to": "END-end",
-          "label": "合上簿，走",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "to": "DMD-a1-desk"
         }
       ]
     },
     {
       "id": "DMD-a1-cup",
-      "kind": "demand",
+      "kind": "node",
       "label": "搪瓷杯",
-      "tempCards": [
-        "ACT-check",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-check",
-            "ACT-leave"
-          ]
-        }
-      ],
+      "card": "EVT-a1-cup",
+      "waitForContinue": true,
       "exits": [
         {
-          "to": "END-end",
-          "label": "看杯底",
-          "when": "slot0 == \"ACT-check\""
-        },
+          "to": "DMD-a1-desk"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a1-empty",
+      "kind": "node",
+      "label": "抽屉已经空了",
+      "card": "EVT-a1-empty",
+      "waitForContinue": true,
+      "exits": [
         {
-          "to": "END-end",
-          "label": "放回杯子，走",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "to": "DMD-a1-desk"
         }
       ]
     }

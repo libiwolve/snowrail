@@ -26,6 +26,7 @@ namespace Snowrail.Dialogue
     public sealed class DialogueUI : MonoBehaviour
     {
         static DialogueUI instance;
+        public static event System.Action Shown;
 
         [Header("面板（留空 = 用自己這個物件）")]
         public GameObject panel;
@@ -105,6 +106,8 @@ namespace Snowrail.Dialogue
         public void Show(string speakerName, string[] lines)
         {
             if (lines == null || lines.Length == 0) return;
+            instance = this;
+            Shown?.Invoke();
 
             // 控制器如果被關掉（放在面板底下很容易發生），先喚醒它，否則協程不會跑
             if (!gameObject.activeInHierarchy)

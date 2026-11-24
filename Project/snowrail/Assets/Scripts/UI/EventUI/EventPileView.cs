@@ -69,18 +69,22 @@ namespace Snowrail.UI
         public Color CardColorRewards = new Color(1.00f, 0.95f, 0.78f, 0.97f);
         public Color InkColor = new Color(0.10f, 0.11f, 0.14f, 1f);
 
-        [Header("入场动画（参数与 EventCardSlideInView 对齐，保证手感只有一处来源）")]
+        [Header("悬挂牌入场（落下、回弹、绕上沿晃停）")]
         [Tooltip("新卡从上方滑到位的时长（秒）。")]
-        public float EntranceDuration = 0.45f;
+        public float EntranceDuration = 0.65f;
 
         [Tooltip("起步位置比最终位置高多少像素。")]
-        public float EntranceRise = 420f;
+        public float EntranceRise = 780f;
+
+        [Min(0)] public float EntranceSwingSeconds = 1.8f;
+        [Range(0,25)] public float EntranceSwingDegrees = 12f;
+        [Min(0)] public float EntranceBounce = 18f;
 
         [Tooltip("淡入时长（秒）。★ 3D 卡没有 CanvasGroup，首版固定 0（只留位移）。")]
         public float EntranceFadeDuration = 0f;
 
         [Tooltip("滑入缓动：x = 归一化时间，y = 归一化位移。")]
-        public AnimationCurve EntranceEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        public AnimationCurve EntranceEase = new AnimationCurve(new Keyframe(0,0,0,0),new Keyframe(1,1,2,2));
 
         [Header("调试")]
         public bool Log = true;
@@ -149,13 +153,15 @@ namespace Snowrail.UI
         }
 
         /// <summary>
-        /// 牌堆自己的渲染层：正交相机 → RT → 透明 RawImage（挂在 [Pile] 下面，只覆盖牌堆区域）。
+        /// 牌堆自己的渲染层：正交相机 → RT → 透明 RawImage，覆盖入场经过的屏幕区域。
         /// ★ 和手牌那个 Stage 是两个实例：牌堆在 Canvas 110、手牌在 100，一个 RawImage 做不到两种排序。
         /// </summary>
         private void EnsureStage()
         {
             if (_stage != null || _pileRoot == null) return;
-            _stage = CardStageRenderer.Create("[CardStage-Pile]", _pileRoot, fullscreen: false);
+            // The fall starts above the pile. A pile-sized render target clips that motion.
+            _stage = CardStageRenderer.Create("[CardStage-Pile]", (RectTransform)transform, fullscreen: true);
+            _stage.Surface.transform.SetSiblingIndex(_pileRoot.GetSiblingIndex()+1);
         }
 
         private void OnDestroy()
@@ -286,7 +292,7 @@ namespace Snowrail.UI
             refs.Group = refs.Root.AddComponent<CanvasGroup>();
             refs.Rt.SetParent(_pileRoot, false);
             refs.Rt.anchorMin = refs.Rt.anchorMax = new Vector2(0f, 1f);   // 容器左上角起排
-            refs.Rt.pivot = new Vector2(0f, 1f);
+            refs.Rt.pivot = new Vector2(.5f, 1f);
             refs.Rt.sizeDelta = CardSize;
             refs.Rt.localScale = Vector3.one;
 
@@ -339,7 +345,7 @@ namespace Snowrail.UI
         private void ApplyCard(CardRefs card, IEventSnapshot snap, int index)
         {
             // 排列：同一高度，纯横向 + sibling 递增（z 轴压叠）
-            card.TargetPosition = new Vector2(index * StepX, 0f);
+            card.TargetPosition = new Vector2(index * StepX + CardSize.x*.5f, 0f);
 
             // ★ 入场动画期间位置由动画接管，这里不能写，否则第一帧就被拽到终点。
             if (!card.Entering) card.Rt.anchoredPosition = card.TargetPosition;
@@ -354,7 +360,7 @@ namespace Snowrail.UI
 
         /// <summary>
         /// 开始入场动画：从上方 <see cref="EntranceRise"/> 处滑到自己的槽位，同时淡入。
-        /// ★ 参数与 <c>EventCardSlideInView</c> 对齐（0.45s / 420px / 0.18s），手感只有一处来源。
+        /// 落下后绕上沿衰减摆动；只对新事件播放，不重播已有卡。
         /// ★ 落地后**常驻**：不淡出、不消失、不需要玩家点击 —— 这是牌堆的卡，不是弹窗。
         /// ★ 推进在 <see cref="Update"/> 里做，不用协程。
         /// </summary>
@@ -365,7 +371,8 @@ namespace Snowrail.UI
             card.Entering = true;
             card.EnterElapsed = 0f;
             card.EnterFrame = Time.frameCount;
-            card.EnterStart = card.TargetPosition + new Vector2(0f, Mathf.Max(0f, EntranceRise));
+            card.EnterStart = card.TargetPosition + new Vector2(0f, Mathf.Max(CardSize.y+Margin.y+40, EntranceRise));
+            card.Rt.localRotation = Quaternion.identity;
 
             card.Rt.anchoredPosition = card.EnterStart;
             if (card.Group != null) card.Group.alpha = EntranceFadeDuration > 0f ? 0f : 1f;
@@ -382,7 +389,7 @@ namespace Snowrail.UI
 
         /// <summary>
         /// 把每张代理的位置/大小写给它的 3D 卡。
-        /// ★ 入场动画只改代呈的 anchoredPosition，这里每帧重算 ⇒ 滑入动画自动生效。
+        /// 代理提供位置和绕上沿的旋转；渲染层跟随，同一命中区域也随之摆动。
         /// </summary>
         private void LateUpdate()
         {
@@ -392,7 +399,7 @@ namespace Snowrail.UI
             {
                 var card = pair.Value;
                 if (card == null || card.Model == null || card.Rt == null) continue;
-                _stage.Place(card.Model, card.Rt, card.Rt.GetSiblingIndex());
+                _stage.Place(card.Model, card.Rt, card.Rt.GetSiblingIndex(), followProxyRoll: true);
             }
         }
 
@@ -418,15 +425,23 @@ namespace Snowrail.UI
                 float t = Mathf.Clamp01(card.EnterElapsed / duration);
 
                 // 终点每帧重读：期间可能有别的卡消失导致 index 前移
-                float eased = EntranceEase != null ? EntranceEase.Evaluate(t) : t;
+                float eased = EntranceEase != null ? EntranceEase.Evaluate(t) : t*t;
                 card.Rt.anchoredPosition = Vector2.LerpUnclamped(card.EnterStart, card.TargetPosition, eased);
+                float settling = Mathf.Max(0, card.EnterElapsed-duration);
+                float settleT = Mathf.Clamp01(settling/Mathf.Max(.0001f,EntranceSwingSeconds));
+                float envelope = (1-settleT)*(1-settleT);
+                float angle = EntranceSwingDegrees*Mathf.Sin(settling*11)*envelope;
+                card.Rt.localRotation = Quaternion.Euler(0,0,angle);
+                if (t>=1f)
+                    card.Rt.anchoredPosition = card.TargetPosition + Vector2.up*(EntranceBounce*Mathf.Sin(settling*15)*Mathf.Exp(-settling*7)*envelope);
 
                 if (card.Group != null && EntranceFadeDuration > 0f)
                     card.Group.alpha = Mathf.Clamp01(card.EnterElapsed / EntranceFadeDuration);
 
-                if (t >= 1f)
+                if (t >= 1f && settling >= EntranceSwingSeconds)
                 {
                     card.Rt.anchoredPosition = card.TargetPosition;
+                    card.Rt.localRotation = Quaternion.identity;
                     if (card.Group != null) card.Group.alpha = 1f;
                     card.Entering = false;
                     _entering.RemoveAt(i);
@@ -465,6 +480,8 @@ namespace Snowrail.UI
             _window.Open();                       // 先开（激活层级），再建/绑定小牌桌
             EnsureTable(instanceId);
         }
+
+        public void OpenEvent(string instanceId) => OnCardClicked(instanceId);
 
         // ---------------------------------------------------------------------
         //  牌桌内容：首次开窗时现建 EventTableView，之后只换事件

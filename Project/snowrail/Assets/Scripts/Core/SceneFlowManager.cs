@@ -119,6 +119,7 @@ namespace Snowrail.Core
 
         private GameObject _overlay;      // 遮罩（运行时创建、跨场景）
         private Image _overlayImage;
+        private Text _loadingLabel;
 
         // ---------------------------------------------------------------------
         //  画面接管（给"自己演过场"的人用）
@@ -296,6 +297,7 @@ namespace Snowrail.Core
 
         private void BeginLoad(GameSceneId target, string sceneName)
         {
+            if (_loadingLabel) _loadingLabel.gameObject.SetActive(true);
             var op = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (op == null)
             {
@@ -306,6 +308,7 @@ namespace Snowrail.Core
 
             op.completed += _ =>
             {
+                if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
                 var manager = GameManager.Instance;
                 if (manager != null) manager.SetScene(target);
 
@@ -359,6 +362,16 @@ namespace Snowrail.Core
 
             _overlayImage = imageGo.GetComponent<Image>();
             _overlayImage.raycastTarget = true;                 // 转场期间挡住点击
+            var label = new GameObject("加载提示", typeof(RectTransform), typeof(Text));
+            label.transform.SetParent(_overlay.transform, false);
+            var labelRect = (RectTransform)label.transform;
+            labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+            _loadingLabel = label.GetComponent<Text>();
+            _loadingLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _loadingLabel.fontSize = 26; _loadingLabel.alignment = TextAnchor.MiddleCenter;
+            _loadingLabel.text = "加载中…"; _loadingLabel.color = Color.white; _loadingLabel.raycastTarget = false;
+            label.SetActive(false);
             _overlay.SetActive(false);
         }
     }

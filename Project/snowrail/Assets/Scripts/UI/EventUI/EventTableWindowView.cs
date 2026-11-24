@@ -38,6 +38,10 @@ namespace Snowrail.UI
         [Tooltip("底部给手牌区留出的高度（像素）：窗口的初始位置放在这条带之上。")]
         public float HandAreaHeight = 430f;
 
+        [Tooltip("打开窗口或画面尺寸变化时，将牌桌收进屏幕并保留底部手牌空间；不改变卡牌缩放。")]
+        public bool FitOnScreen = true;
+        [Min(0f)] public float ScreenMargin = 12f;
+
         [Header("外观")]
         public Color PanelColor = new Color(0.16f, 0.17f, 0.20f, 0.98f);
         public Color TitleColor = new Color(0.96f, 0.94f, 0.88f, 1f);
@@ -67,6 +71,42 @@ namespace Snowrail.UI
 
         private void Awake() => EnsureBuilt();
 
+        private Vector2 _lastParentSize;
+
+        private void Update()
+        {
+            var parent = transform.parent as RectTransform;
+            if (parent != null && parent.rect.size != _lastParentSize) FitWindowToScreen();
+        }
+
+        private void FitWindowToScreen()
+        {
+            var self = (RectTransform)transform;
+            var parent = self.parent as RectTransform;
+            if (parent == null) return;
+            bool parentChanged = parent.rect.size != _lastParentSize;
+            Vector2 previousSize = self.rect.size;
+            _lastParentSize = parent.rect.size;
+            if (!FitOnScreen || parent.rect.width <= 0f || parent.rect.height <= 0f) return;
+
+            float margin = Mathf.Min(ScreenMargin, Mathf.Min(parent.rect.width, parent.rect.height) * .1f);
+            // Keep the authored hand space where possible, even on a wide, short canvas.
+            float reserved = Mathf.Min(HandAreaHeight + 16f,
+                Mathf.Max(margin, parent.rect.height - HeaderHeight - FooterHeight - 120f - margin));
+            var area = Rect.MinMaxRect(parent.rect.xMin + margin, parent.rect.yMin + reserved,
+                parent.rect.xMax - margin, parent.rect.yMax - margin);
+            self.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(self.rect.width, area.width));
+            self.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Min(self.rect.height, area.height));
+            var lower = (Vector2)parent.InverseTransformPoint(self.TransformPoint(self.rect.min));
+            var upper = (Vector2)parent.InverseTransformPoint(self.TransformPoint(self.rect.max));
+            self.anchoredPosition += new Vector2(
+                Mathf.Clamp(lower.x, area.xMin, area.xMax - (upper.x - lower.x)) - lower.x,
+                Mathf.Clamp(lower.y, area.yMin, area.yMax - (upper.y - lower.y)) - lower.y);
+            // Layout can shrink the viewport; reveal its current step after the new bounds settle.
+            if (parentChanged || self.rect.size != previousSize)
+                _table?.GetComponent<EventTableView>()?.RevealCurrentStep();
+        }
+
         private bool _timePauseHeld;
 
         /// <summary>打开/关闭事件桌时暂停/恢复游戏时钟（只影响自动 Tick）。</summary>
@@ -83,6 +123,8 @@ namespace Snowrail.UI
         {
             gameObject.SetActive(true);
             transform.SetAsLastSibling();   // 牌堆是后建的，不抬就被压住
+            Canvas.ForceUpdateCanvases();
+            FitWindowToScreen();
             SetTimePauseHeld(true);
             // The response cards must be visible when the player opens an event.
             FindObjectOfType<HandPanelToggleView>()?.Expand();

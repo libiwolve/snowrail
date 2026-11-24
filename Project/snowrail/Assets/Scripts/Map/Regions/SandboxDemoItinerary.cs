@@ -51,6 +51,7 @@ namespace Snowrail.Map.Regions {
    var station=plan.sites.Single(s=>s.id==config.departureSiteId);
    var lake=plan.iceFishing.Single(f=>f.id==SandboxDemoRouteBuilder.FishingId);
    float at=RegionAtlasPlan.ClosestArc(route.points,station.railPosition);
+   at+=plan.opening?.repairShed?.departureAdvance??0;
    float fishing=RegionAtlasPlan.ClosestArc(route.points,lake.bank);
    bool lakeValid=config.fishingAtDestination?
     SandboxDemoRouteBuilder.Flat(AtlasRailGeometry.At(route.points,route.stopArc),lake.bank)<=config.destinationLakeReach:

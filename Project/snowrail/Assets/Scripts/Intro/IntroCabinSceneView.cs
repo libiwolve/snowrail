@@ -6,7 +6,7 @@
 //
 //  ★ 它只干两件事，别的都不管：
 //      ① 进入本场景时，把相机摆到**起点**还是**终点**
-//      ② 开场运镜飞完之后，只记录已经演过；不再加载 HUD，也不切场景
+//      ② 开场运镜飞完之后记录已经演过；场景可配置继续进入正式沙盘。
 //
 //  ---------------------------------------------------------------------------
 //  ★ 判据（`_arrival = Auto`）：**本局游戏里开场运镜演过没有**（`HasPlayedIntroMove`）
@@ -25,6 +25,8 @@
 //    本组件**绝不直接写相机 transform** —— 它只是把 `CameraMoveDriver.Progress` 设成 0 或 1，
 //    让运镜自己把姿态摆过去（FOV、摇晃强度也会跟着一起对）。
 // =============================================================================
+using System.Collections;
+using Snowrail.Core;
 using UnityEngine;
 
 namespace Snowrail.Intro
@@ -67,6 +69,12 @@ namespace Snowrail.Intro
         [Tooltip("在 Console 报一句。")]
         [SerializeField] private bool _log = true;
 
+        [Header("开场衔接")]
+        [Tooltip("运镜完成后通过现有场景导演进入正式沙盘；关闭可单独预览 Intro。")]
+        [SerializeField] private bool _continueToSandbox;
+        [Min(0), SerializeField] private float _arrivalPause = .6f;
+        private Coroutine _continuation;
+
         // ---------------------------------------------------------------------
         //  运行态
         // ---------------------------------------------------------------------
@@ -86,6 +94,8 @@ namespace Snowrail.Intro
         private void OnDisable()
         {
             if (_move != null) _move.Finished -= OnMoveFinished;
+            if (_continuation != null) StopCoroutine(_continuation);
+            _continuation = null;
         }
 
         private void Start()
@@ -160,6 +170,22 @@ namespace Snowrail.Intro
         private void RunAfterMove()
         {
             HasPlayedIntroMove = true;      // ★ 记住"演过了"：下次从别的场景切回来直接摆终点
+            if (_continueToSandbox && _continuation == null)
+                _continuation = StartCoroutine(ContinueToSandbox());
+        }
+
+        private IEnumerator ContinueToSandbox()
+        {
+            yield return new WaitForSecondsRealtime(_arrivalPause);
+            if (Services.Director == null)
+            {
+                Debug.LogError("[开场场景] 缺少场景导演，无法继续进入沙盘。", this);
+                yield break;
+            }
+            Snowrail.Exploration.RepairOpeningSession.Request();
+            Services.Director.RequestSwitch(GameSceneId.Exploration, Color.black);
+            if (!Services.Director.IsTransitioning)
+                Snowrail.Exploration.RepairOpeningSession.Cancel();
         }
 
         // ---------------------------------------------------------------------

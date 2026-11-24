@@ -32,6 +32,13 @@ namespace Snowrail.ArtTools.Regions {
   }
   [MenuItem("Snowrail/沙盘/准备工业区演示")]
   public static void Prepare(){Prepare(false);}
+  [MenuItem("Snowrail/试玩/从开场开始")]
+  public static void PlayFromIntro(){
+   if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("请先退出 Play。");
+   if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
+   requestedScene="Assets/Scenes/intro-cabin.unity";
+   Prepare(true);
+  }
   [MenuItem("Snowrail/沙盘/两站演示/重新生成本机内容")]
   public static void Rebuild(){
    if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("请先退出 Play。");
@@ -70,9 +77,18 @@ namespace Snowrail.ArtTools.Regions {
    if(enterPlay)resumePlay=true;
   }
   static void OnPlay(PlayModeStateChange state){
-   if(state!=PlayModeStateChange.ExitingEditMode||preparing||Ready)return;
+   if(state!=PlayModeStateChange.ExitingEditMode||preparing)return;
    var entry=Object.FindObjectOfType<SandboxSceneEntry>();
-   if(entry?entry.contentOverride:!Object.FindObjectOfType<Snowrail.Exploration.ExpeditionStationEntry>())return;
+   bool intro=EditorSceneManager.GetActiveScene().name=="intro-cabin";
+   if(!intro && (entry?entry.contentOverride:!Object.FindObjectOfType<Snowrail.Exploration.ExpeditionStationEntry>()))return;
+   try{if(Ready)return;}
+   catch(Exception e){
+    // Exceptions in an editor callback do not themselves cancel the Play transition.
+    needsPrepare=resumePlay=false;requestedScene=null;
+    EditorApplication.isPlaying=false;
+    Debug.LogError("两站地图校验失败，已取消 Play。请核对共享地图和配方；不会加载旧缓存。\n"+e.Message);
+    return;
+   }
    requestedScene=EditorSceneManager.GetActiveScene().path;
    // Cancel this transition before any Awake runs; prepare once and then resume Play.
    needsPrepare=true;EditorApplication.isPlaying=false;

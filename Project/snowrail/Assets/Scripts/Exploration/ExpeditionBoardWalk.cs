@@ -56,6 +56,7 @@ namespace Snowrail.Exploration
         {
             get
             {
+                if (RepairOpeningSession.Active) return true;
                 if (Services.Events!=null && Services.Events.InChain) return true;
                 if (!rewardFeedback) rewardFeedback=GetComponent<ExpeditionRewardFeedback>();
                 if (rewardFeedback && rewardFeedback.IsPresenting) return true;

@@ -28,7 +28,8 @@ namespace Snowrail.ArtTools.Regions {
    Directory.CreateDirectory(Evidence);Directory.CreateDirectory(Local+"/Meshes");AssetDatabase.Refresh();
    var plan=SandboxDemoRouteBuilder.Build(source,original.profile,config);
    plan.railNetwork.endSiteId=config.destinationSiteId;
-   using(var hash=SHA256.Create())plan.worldId+="-journey-"+BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan.railNetwork)))).Replace("-","").Substring(0,8);
+   SandboxRepairShedPlanner.Apply(plan,original.profile,config);
+   using(var hash=SHA256.Create())plan.worldId+="-journey-"+BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(JsonUtility.ToJson(plan)))).Replace("-","").Substring(0,8);
    plan.railNetwork.sourceWorldId=plan.worldId;
    var itinerary=SandboxDemoItinerary.Build(plan,config,original.profile.routeRules.stopBeforeGap);
    File.WriteAllText(Local+"/Atlas.json",JsonUtility.ToJson(plan));AssetDatabase.ImportAsset(Local+"/Atlas.json");
@@ -56,6 +57,8 @@ namespace Snowrail.ArtTools.Regions {
      File.WriteAllText(doc,JsonUtility.ToJson(facts));AssetDatabase.ImportAsset(doc);
      var build=RegionAtlasVisuals.Build(plan,world.profile,facts,field,root.transform);while(build.MoveNext()){}
      foreach(var owner in root.GetComponentsInChildren<AtlasGeneratedMeshOwner>(true)){
+      // Authored prefab meshes are source assets, not newly generated cache meshes.
+      if(!owner.transient)continue;
       var filter=owner.GetComponent<MeshFilter>();var mesh=filter.sharedMesh;string path=Local+"/Meshes/"+meshCount+++".asset";
       filter.sharedMesh=SandboxDemoMeshCache.Save(mesh,path);Object.DestroyImmediate(mesh);
       owner.transient=false;
