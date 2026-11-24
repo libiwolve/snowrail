@@ -2,6 +2,17 @@
 
 **先看 [两站迁移与本次验证](两站迁移-2026-11-24.md)。** 当前基线为已合并 PR89 的 main，地图和两站功能从备份分支逐项迁入；PR85 已关闭。
 
+## 组员首次拉取与生成
+
+1. 检出本 PR 分支 `codex/rebuild-two-station-20261124`（合并后使用 main），安装 Git LFS 并执行 `git lfs pull`。Unity Hub 添加仓库内的 `Project/snowrail`，使用工程记录的 `2022.3.62f3c1`。
+2. 等待 Unity 导入和编译完成，选择 **Snowrail → 探险 → 打开工业区起点**，然后点击 Play。没有缓存时会先暂停进入 Play、生成本机地图，再继续；首次生成期间不要反复点击 Play。
+3. 只看沙盘可打开 `Assets/Scenes/SandboxMap.unity` 再 Play。也可在编辑状态先执行 **Snowrail → 沙盘 → 准备工业区演示**。
+4. 生成结果会保留，退出 Play 或重开编辑器不必重建。若提示配方与旧缓存不匹配，退出 Play，执行 **Snowrail → 沙盘 → 两站演示 → 重新生成本机内容**；该入口先备份已有两站缓存。
+
+共享地图事实与配方已经随源码提交，不需要互传 `localworld` 或本机生成网格。不要手改 `sourceWorldId` 来跳过不匹配校验，也不要运行历史世界生成菜单来替代当前两站入口。`Assets/LocalSandboxDemo/` 和生成绑定属于本机内容，保持 Git 忽略。当前完整 Intro 转场不在本轮验收范围，试玩请使用上面的工业区入口。
+
+## 当前功能入口
+
 - 试玩工业区：Unity 菜单 **Snowrail → 探险 → 打开工业区起点**，随后 Play。沿地点逐格探索，完成准备后去独立站台，用 main 的列车按钮登车。
 - 直接看沙盘：`Assets/Scenes/SandboxMap.unity`。首次 Play 自动准备本机内容，以共享地图 `SharedAtlas.json` 为准；已有有效内容持续复用。
 - 修改配方后需要明确重建：**Snowrail → 沙盘 → 两站演示 → 重新生成本机内容**。本机网格与场景不上传。
