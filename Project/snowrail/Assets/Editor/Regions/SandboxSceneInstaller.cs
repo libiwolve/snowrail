@@ -51,7 +51,6 @@ namespace Snowrail.ArtTools.Regions {
     entry.startButton=canvas.transform.Find("start")?.GetComponent<Button>();entry.stopButton=canvas.transform.Find("stop")?.GetComponent<Button>();
     foreach(var button in new[]{entry.startButton,entry.stopButton})if(button){var so=new SerializedObject(button);so.FindProperty("m_OnClick.m_PersistentCalls.m_Calls").ClearArray();so.ApplyModifiedPropertiesWithoutUndo();button.gameObject.SetActive(false);}
     // Existing IMGUI driving panel already provides inertia controls. Keep designer buttons for later UI integration.
-    var disembark=canvas.GetComponentInChildren<Snowrail.UI.DisembarkButtonView>(true);if(disembark){if(disembark.transform.childCount>0)entry.disembarkButton=disembark.transform.GetChild(0).gameObject;Object.DestroyImmediate(disembark);}
    }
    AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))throw new IOException("正式沙盘入口保存失败。");
    Debug.Log("SANDBOX_FORMAL_INSTALLED scene="+scene.name+" world="+plan.worldId);

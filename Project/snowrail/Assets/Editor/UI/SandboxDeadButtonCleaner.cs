@@ -12,7 +12,7 @@
 //        （`Find(...)?.GetComponent<Button>()` / `if(startButton)`），删掉不会空引用；
 //        以后再跑 SandboxSceneInstaller 也只是拿到 null。
 //
-//  只删 `start` 和 `stop`——`Canvas/disembark` 仍在用（SandboxSceneEntry.disembarkButton），不动。
+//  只删 `start` 和 `stop`；`Canvas/disembark` 已停用，下车只走车门交互。
 // =============================================================================
 using System.Linq;
 using UnityEditor;

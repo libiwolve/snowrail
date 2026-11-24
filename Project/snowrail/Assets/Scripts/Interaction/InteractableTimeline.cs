@@ -48,7 +48,7 @@ namespace Snowrail.Interaction
 {
     [DisallowMultipleComponent]
     [AddComponentMenu("Snowrail/互動/互動觸發 Timeline (InteractableTimeline)")]
-    public sealed class InteractableTimeline : InteractableBase
+    public class InteractableTimeline : InteractableBase
     {
         // ---------------------------------------------------------------------
         //  演出

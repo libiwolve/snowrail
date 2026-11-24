@@ -785,8 +785,6 @@ namespace Snowrail.Player
             if (entry == null) return;
             HideIfActive(entry.startButton);
             HideIfActive(entry.stopButton);
-            if (entry.disembarkButton != null && entry.disembarkButton.activeSelf)
-                entry.disembarkButton.SetActive(false);
         }
 
         static void HideIfActive(UnityEngine.UI.Button b)
@@ -800,9 +798,6 @@ namespace Snowrail.Player
             if (entry == null) return;
             if (entry.startButton != null && startButtonWasActive) entry.startButton.gameObject.SetActive(true);
             if (entry.stopButton != null && stopButtonWasActive) entry.stopButton.gameObject.SetActive(true);
-            // entry 已停用，所以「下車」按鈕的判斷改由我們接手（原本是 SandboxSceneEntry.Update 每幀做）
-            if (entry.disembarkButton != null)
-                entry.disembarkButton.SetActive(journey != null && journey.IsStationary);
         }
 
         void ApplyUiForMode(bool cabin)
