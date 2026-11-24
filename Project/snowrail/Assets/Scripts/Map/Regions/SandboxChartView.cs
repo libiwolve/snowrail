@@ -52,6 +52,8 @@ namespace Snowrail.Map.Regions {
    UpdateScale(camera.orthographicSize,Time.realtimeSinceStartupAsDouble);
    Data.Tick(targetPaper||PaperOnly);if(landmarks==null)landmarks=new SandboxLandmarkDisplay(world);landmarks.Update(Data);
    material.SetColor("_Paper",profile.paper.linear);
+   material.SetVector("_DeskLamp",SandboxDeskLamp.PaperPosition);material.SetColor("_DeskLampColor",SandboxDeskLamp.PaperColor);
+   material.SetVector("_WeatherGlow",SandboxWeatherGlow.PaperPosition);material.SetColor("_WeatherGlowColor",SandboxWeatherGlow.PaperColor);
    material.SetColor("_UnknownBackground",weatherAir??profile.unknownBackground.linear);
    // The table is the only authored geometry drawn by the distant map camera; the window keeps its own mask.
    camera.cullingMask=PaperOnly?(showTable?1<<30:0):(showTable?originalMask|1<<30:originalMask&~(1<<30));

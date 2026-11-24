@@ -131,6 +131,7 @@ namespace Snowrail.UI
 
             /// <summary>入场动画已经跑了多少秒。</summary>
             public float EnterElapsed;
+            public int EnterFrame;
 
             /// <summary>入场动画的终点（= index * StepX）。index 变化时跟着走。</summary>
             public Vector2 TargetPosition;
@@ -363,6 +364,7 @@ namespace Snowrail.UI
 
             card.Entering = true;
             card.EnterElapsed = 0f;
+            card.EnterFrame = Time.frameCount;
             card.EnterStart = card.TargetPosition + new Vector2(0f, Mathf.Max(0f, EntranceRise));
 
             card.Rt.anchoredPosition = card.EnterStart;
@@ -396,7 +398,9 @@ namespace Snowrail.UI
 
         private void StepEntrance()
         {
-            float dt = Time.unscaledDeltaTime;   // 弹窗/暂停期间 timeScale 可能是 0
+            // A loading frame can exceed the entire entrance duration. Keep a visible
+            // entrance after a stall without changing the game clock or pause behavior.
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 20f);
             float duration = Mathf.Max(0.0001f, EntranceDuration);
 
             for (int i = _entering.Count - 1; i >= 0; i--)
@@ -408,6 +412,8 @@ namespace Snowrail.UI
                     continue;
                 }
 
+                // The current frame's delta also includes work before this card existed.
+                if (Time.frameCount == card.EnterFrame) continue;
                 card.EnterElapsed += dt;
                 float t = Mathf.Clamp01(card.EnterElapsed / duration);
 

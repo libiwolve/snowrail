@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4982926583cba814195b189d37e4873d, type: 3}
+  m_Name: JourneyAudio
+  m_EditorClassIdentifier: 
+  enabledAudio: 1
+  music: {fileID: 8300000, guid: 023e4b7370bf333488a480c908b6fdab, type: 3}
+  wind: {fileID: 8300000, guid: c615579019cc6384f82a50e7c7c85bef, type: 3}
+  rail: {fileID: 8300000, guid: 74001c353177abe419467eed9419cf99, type: 3}
+  lake: {fileID: 8300000, guid: aa1e0ee0956ba1a4cac7dca5ea6fab06, type: 3}
+  musicPlayer: {fileID: 7157302864289550778, guid: cac1473115ff58b4db3b21676c6e100d,
+    type: 3}
+  originalRail: {fileID: 8300000, guid: 67019b579121fb34a8cbf6666045a288, type: 3}
+  musicVolume: 0.13
+  windVolume: 0.38
+  railVolume: 0.42
+  lakeVolume: 0.3
+  fadeSeconds: 2
+  referenceSpeed: 8.5
+  lakeReach: 24
+  cabinWind: 0.36
+  eventBackground: 0.5
+  dangerMusic: 0.35
+  enabledGeiger: 1
+  geigerClicks:
+  - {fileID: 8300000, guid: 1c6a7164f9c8db544971599488694988, type: 3}
+  - {fileID: 8300000, guid: 720fed2df2442474287189c5da494035, type: 3}
+  - {fileID: 8300000, guid: b8ecd355dc654474c9d763a3021887b4, type: 3}
+  geigerPresentation: {fileID: 436115871958399740, guid: 1f88f2c655796d94d837f622e8eeb19e,
+    type: 3}
+  geigerVolume: 0.7
+  cabinGeiger: 0.35
+  travelClicks: 0.9
+  idleClicks: 0.25
+  cautionClicks: 7
+  restrictedClicks: 13
+  geigerApproachDistance: 14
+  geigerTablePosition: {x: -0.2, y: -0.74}
+  geigerWarningLamp: 1
+  cautionFlashHz: 1.2
+  restrictedFlashHz: 3
+  geigerWarningColor: {r: 1, g: 0.035, b: 0.012, a: 1}
+  enabledUndertone: 1
+  undertone: {fileID: 8300000, guid: 20722ee307c0c1c4fa2e0cd9b52df8b9, type: 3}
+  undertoneVolume: 0.16
+  undertoneReach: 55
+  undertoneFadeSeconds: 5

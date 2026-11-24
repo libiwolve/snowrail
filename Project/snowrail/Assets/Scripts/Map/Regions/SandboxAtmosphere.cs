@@ -6,6 +6,9 @@ using Unity.Profiling;
 namespace Snowrail.Map.Regions {
  [DefaultExecutionOrder(100)] public sealed class SandboxAtmosphere:MonoBehaviour {
   static readonly ProfilerMarker weatherMarker=new ProfilerMarker("Snowrail.Atmosphere.Update");
+  static readonly ProfilerMarker revealMarker=new ProfilerMarker("Snowrail.Atmosphere.Reveal");
+  static readonly ProfilerMarker snowMarker=new ProfilerMarker("Snowrail.Atmosphere.Snow");
+  static readonly ProfilerMarker cloudsMarker=new ProfilerMarker("Snowrail.Atmosphere.Clouds");
   public SandboxAtmosphereProfile profile;
   public RegionAtlasJourney Journey{get;private set;}
   public float VisibilityRadius{get;private set;}
@@ -31,11 +34,19 @@ namespace Snowrail.Map.Regions {
   Vector4 weatherAppearance;bool weatherAppearanceReady;SandboxClouds clouds;
   float skyClarity,auroraVisibility,moonlightStrength;
   SandboxAurora aurora;
+  SandboxAtmosphereProfile ownedProfile,sourceProfile;
   void Start(){InitializePresentation();Refresh(true);}
   void InitializePresentation(){
    if(snow!=null)return;
    if(!Journey)Journey=GetComponentInChildren<RegionAtlasJourney>();if(!view)view=GetComponentInChildren<RegionAtlasView>();
-   if(!profile)profile=Resources.Load<SandboxAtmosphereProfile>(SandboxAtmosphereProfile.ResourcePath);profile.Validate();
+   if(!profile)profile=Resources.Load<SandboxAtmosphereProfile>(SandboxAtmosphereProfile.ResourcePath);
+   var demo=Journey.GetComponent<SandboxDemoJourney>();
+   if(demo){
+    if(!demo.config||demo.config.visibilityCells<=0)throw new System.InvalidOperationException("演示视距配置缺失。");
+    sourceProfile=profile;ownedProfile=Instantiate(profile);ownedProfile.name=profile.name+" · 两站演示";
+    ownedProfile.visibilityCells=demo.config.visibilityCells;profile=ownedProfile;
+   }
+   profile.Validate();view.SetWeatherProfile(profile);
    view.weatherVisibility=true;view.closeSize=profile.closeSize;view.zoomPerNotch=profile.zoomPerNotch;
    Journey.world.Initialize();foreach(var c in Journey.world.Plan.nature.cells)MapFloor=Mathf.Min(MapFloor,c.bed-2);
    oldAmbient=RenderSettings.ambientLight;oldMode=RenderSettings.ambientMode;oldIntensity=RenderSettings.ambientIntensity;oldFog=RenderSettings.fog;
@@ -97,13 +108,14 @@ namespace Snowrail.Map.Regions {
    var ambient=RenderSettings.ambientLight.linear;var day=DayAmbient.linear;
    Shader.SetGlobalVector(JourneyAmbient,new Vector4(.36f*ambient.r/day.r,.40f*ambient.g/day.g,.44f*ambient.b/day.b,1));
    view.mapCamera.clearFlags=CameraClearFlags.SolidColor;view.mapCamera.backgroundColor=Haze;
-   if(instant||Time.unscaledTime>=nextReveal){nextReveal=Time.unscaledTime+.2f;profile.RevealAroundTrain(Journey.world,Center,Journey.cars[0].position,Journey.cars[0].forward,VisibilityRadius);}
+   if(instant||Time.unscaledTime>=nextReveal){using var reveal=revealMarker.Auto();nextReveal=Time.unscaledTime+.2f;profile.RevealAroundTrain(Journey.world,Center,Journey.cars[0].position,Journey.cars[0].forward,VisibilityRadius);}
    mapWeather.SetWeather(Center,VisibilityRadius,Haze,MapFloor,Weather,sun,weatherAppearance,light.SunIntensity);windowWeather?.SetWeather(Center,VisibilityRadius,Haze,MapFloor,Weather,sun,weatherAppearance,light.SunIntensity);
    mapWeather.SetNightSky(Hour,skyClarity);windowWeather?.SetNightSky(Hour,skyClarity);
    SyncTrainEffects();
    trainEffects?.Tick(profile,VisibilityRadius,Journey.Convoy?Journey.Convoy.CurrentSpeed:0,Night,previewDelta);
-   lamps.Tick(Night,view.Chart?.Data);snow.SetWeather(Center,Journey.cars[0].forward,Weather,Night,previewDelta,Journey.Convoy?Journey.Convoy.CurrentSpeed:0,Hour);
-   clouds.Tick(Center,Weather,Haze,Night,Application.isPlaying?Time.unscaledDeltaTime:previewDelta);
+   lamps.Tick(Night,view.Chart?.Data);
+   using(snowMarker.Auto())snow.SetWeather(Center,Journey.cars[0].forward,Weather,Night,previewDelta,Journey.Convoy?Journey.Convoy.CurrentSpeed:0,Hour);
+   using(cloudsMarker.Auto())clouds.Tick(Center,Weather,Haze,Night,Application.isPlaying?Time.unscaledDeltaTime:previewDelta);
    aurora?.Tick(Center,Hour,auroraVisibility,Application.isPlaying?Time.unscaledDeltaTime:previewDelta);
   }
   void SyncTrainEffects(){
@@ -148,6 +160,7 @@ namespace Snowrail.Map.Regions {
   void OnDestroy()=>ReleasePresentation();
   public void ReleasePresentation(){aurora?.Dispose();aurora=null;trainEffects?.Dispose();trainEffects=null;mapWeather?.Dispose();windowWeather?.Dispose();lamps?.Dispose();snow?.Dispose();clouds?.Dispose();clouds=null;mapWeather=windowWeather=null;lamps=null;snow=null;
    if(boardMaterial){if(Application.isPlaying)Destroy(boardMaterial);else DestroyImmediate(boardMaterial);boardMaterial=null;}
+   if(ownedProfile){profile=sourceProfile;if(Application.isPlaying)Destroy(ownedProfile);else DestroyImmediate(ownedProfile);ownedProfile=null;sourceProfile=null;}
    if(ownsEnvironment){RenderSettings.sun=priorSun;RenderSettings.ambientLight=oldAmbient;RenderSettings.ambientMode=oldMode;RenderSettings.ambientIntensity=oldIntensity;RenderSettings.fog=oldFog;Shader.SetGlobalVector(JourneyAmbient,oldJourneyAmbient);ownsEnvironment=false;}}
  }
 }

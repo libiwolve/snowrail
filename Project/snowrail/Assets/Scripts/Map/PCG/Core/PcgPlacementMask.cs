@@ -82,10 +82,19 @@ namespace Snowrail.Map.PCG
 
         /// <summary>Only reserve supplied exploration paths. No settlements or source rail layout are inferred.</summary>
         public static PcgPlacementMask ForPaths(MapData map, PcgClearanceSettings settings,
-                                                IEnumerable<Vector3[]> paths)
+                                                IEnumerable<Vector3[]> paths, IEnumerable<Bounds> reserved = null)
         {
             if (paths == null) throw new ArgumentNullException(nameof(paths));
-            return new PcgPlacementMask(map, null, settings, paths);
+            var mask = new PcgPlacementMask(map, null, settings, paths);
+            if (reserved != null) foreach (var bounds in reserved)
+                for (int x = Mathf.FloorToInt(bounds.min.x / 4); x <= Mathf.FloorToInt(bounds.max.x / 4); x++)
+                    for (int z = Mathf.FloorToInt(bounds.min.z / 4); z <= Mathf.FloorToInt(bounds.max.z / 4); z++)
+                    {
+                        var key = new Vector2Int(x, z);
+                        if (!mask.branchZones.TryGetValue(key, out var list)) mask.branchZones[key] = list = new List<Bounds>();
+                        list.Add(bounds);
+                    }
+            return mask;
         }
         static Vector3 Point(MapCell c) => new Vector3(c.X, 0, c.Z);
         void Add(Vector3 a, Vector3 b)

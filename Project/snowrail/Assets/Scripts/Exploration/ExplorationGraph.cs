@@ -11,9 +11,19 @@ namespace Snowrail.Exploration
 
         public IReadOnlyList<ExplorationNodeDefinition> Nodes => _nodes;
         public string StartNodeId { get; private set; }
+        string boardingNodeId;
+        public string BoardingNodeId => string.IsNullOrEmpty(boardingNodeId) ? StartNodeId : boardingNodeId;
+        public bool EventAtSpawn { get; private set; }
+        public void ConfigureStation(string boarding, bool eventAtSpawn)
+        {
+            if (!TryGetNode(boarding, out _)) throw new System.ArgumentException("登车点不在当前地图中。");
+            boardingNodeId = boarding;
+            EventAtSpawn = eventAtSpawn;
+        }
 
         public void BuildDefaultGraph()
         {
+            boardingNodeId = null; EventAtSpawn = false;
             _nodes.Clear();
             // Vertical scroll layout (Slay-the-Spire style) matching the Blender
             // expedition map art (Art/ExpeditionMap.blend): start at the bottom,
@@ -37,6 +47,7 @@ namespace Snowrail.Exploration
         /// </summary>
         public void SetNodes(List<ExplorationNodeDefinition> nodes)
         {
+            boardingNodeId = null; EventAtSpawn = false;
             _nodes.Clear();
             if (nodes != null)
                 foreach (var n in nodes)

@@ -80,6 +80,63 @@ Shader "Snowrail/TerrainFlat"
             }
             ENDHLSL
         }
+        // The depth prepass must include miniature terrain and vegetation so
+        // the shared atmosphere follows their silhouettes instead of the table.
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            Cull [_Cull]
+            ZWrite On
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseColor;
+                float4 _MainTex_ST;
+                float _Cull;
+                float _AmbientBoost;
+            CBUFFER_END
+            float4 DepthVert(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
+            half DepthFrag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            Cull [_Cull]
+            ZWrite On
+            HLSLPROGRAM
+            #pragma vertex NormalVert
+            #pragma fragment NormalFrag
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseColor;
+                float4 _MainTex_ST;
+                float _Cull;
+                float _AmbientBoost;
+            CBUFFER_END
+            struct NormalInput { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct NormalOutput { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; };
+            NormalOutput NormalVert(NormalInput i) {
+                NormalOutput o; o.positionCS=TransformObjectToHClip(i.positionOS.xyz);
+                o.normalWS=TransformObjectToWorldNormal(i.normalOS);return o;
+            }
+            half4 NormalFrag(NormalOutput i) : SV_Target {
+                float3 n=normalize(i.normalWS);
+                #if defined(_GBUFFER_NORMALS_OCT)
+                n=PackFloat2To888(saturate(PackNormalOctQuadEncode(n)*.5+.5));
+                #endif
+                return half4(n,0);
+            }
+            ENDHLSL
+        }
     }
     Fallback Off
 }

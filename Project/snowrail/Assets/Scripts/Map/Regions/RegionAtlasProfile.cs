@@ -62,6 +62,7 @@ namespace Snowrail.Map.Regions
         public AtlasSettlementEdgeProfile settlementEdges;
         public AtlasSettlementFringeProfile settlementFringe;
         public CompactSiteProfile miningVillage;
+        public SandboxOpeningProfile openingArt;
         public Material lakeIce;
         [Tooltip("初始四区在编辑器保存；后续按列车位置准备邻区，远区释放。")]
         [Range(1,2)] public int prepareRadius=1;

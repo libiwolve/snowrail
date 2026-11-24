@@ -32,7 +32,7 @@ namespace Snowrail.Exploration
             for (int i = 0; i < data.Cells.Length; i++)
             {
                 MapCell c = data.Cells[i];
-                if (c.IsLake || c.IsRiver) continue;
+                if (c.IsLake || c.IsRiver || (data.Placement != null && data.Placement.Blocks(c.X, c.Z, false, .65f))) continue;
 
                 ExpeditionBiome biome = BiomeOf(c, rules);
                 var rng = new System.Random(c.Index * 7919 + 17);
@@ -40,8 +40,10 @@ namespace Snowrail.Exploration
                 for (int k = 0; k < count; k++)
                 {
                     float ang = (float)rng.NextDouble() * Mathf.PI * 2f;
-                    float rad = Mathf.Sqrt((float)rng.NextDouble()) * 0.62f;
-                    AddDecor(mb, biome, c.X + Mathf.Cos(ang) * rad, c.Height, c.Z + Mathf.Sin(ang) * rad, rng);
+                    float rad = Mathf.Sqrt((float)rng.NextDouble()) * (biome == ExpeditionBiome.PineForest ? .32f : .62f);
+                    float x = c.X + Mathf.Cos(ang) * rad, z = c.Z + Mathf.Sin(ang) * rad;
+                    if (biome == ExpeditionBiome.PineForest && data.Placement != null && data.Placement.Blocks(x, z, false, .38f)) continue;
+                    AddDecor(mb, biome, x, c.Height, z, rng);
                 }
             }
 
@@ -81,7 +83,7 @@ namespace Snowrail.Exploration
                 case ExpeditionBiome.WindRidge: return 2 + rng.Next(3);
                 case ExpeditionBiome.Glacier: return 2 + rng.Next(3);
                 case ExpeditionBiome.Geothermal: return 3 + rng.Next(3);
-                case ExpeditionBiome.PineForest:
+                case ExpeditionBiome.PineForest: return rng.NextDouble() < .4 ? 1 : 0;
                 case ExpeditionBiome.LarchForest:
                 case ExpeditionBiome.BirchForest:
                 case ExpeditionBiome.BroadleafForest: return 2 + rng.Next(3);
@@ -95,7 +97,7 @@ namespace Snowrail.Exploration
             switch (biome)
             {
                 case ExpeditionBiome.Tundra:
-                    if (rng.NextDouble() < 0.6) { mb.Tint(rng.NextDouble() < 0.5 ? Moss : MossDark); mb.AddHexDisc(x, y + 0.015f, z, r); }
+                    if (rng.NextDouble() < 0.6) { mb.Tint(rng.NextDouble() < 0.5 ? Moss : MossDark); AddGroundPatch(mb, x, y + 0.015f, z, r); }
                     else { mb.Tint(DryGrass); AddTuft(mb, x, y, z, r, rng); }
                     break;
                 case ExpeditionBiome.PeatBog:
@@ -112,15 +114,15 @@ namespace Snowrail.Exploration
                     break;
                 case ExpeditionBiome.Glacier:
                     // 冰原：冰面斑块 + 低矮冰丘（不用尖棱，俯视会读成箭头）。
-                    if (rng.NextDouble() < 0.6) { mb.Tint(Ice); mb.AddHexDisc(x, y + 0.02f, z, r * 1.9f); }
+                    if (rng.NextDouble() < 0.6) { mb.Tint(Ice); AddGroundPatch(mb, x, y + 0.02f, z, r * 1.9f); }
                     else { mb.Tint(IceDeep); mb.AddRock(x, z, y - 0.01f, r * 1.1f, r * 0.5f, 6, (uint)rng.Next()); }
                     break;
                 case ExpeditionBiome.Geothermal:
-                    if (rng.NextDouble() < 0.55) { mb.Tint(Sulfur); mb.AddHexDisc(x, y + 0.015f, z, r * 1.5f); }
+                    if (rng.NextDouble() < 0.55) { mb.Tint(Sulfur); AddGroundPatch(mb, x, y + 0.015f, z, r * 1.5f); }
                     else { mb.Tint(Scree); mb.AddRock(x, z, y - 0.02f, r, r * 1.1f, 6, (uint)rng.Next()); }
                     break;
                 case ExpeditionBiome.PineForest:
-                    mb.Tint(Wood); mb.AddRock(x, z, y - 0.01f, r * 0.9f, 0.18f + (float)rng.NextDouble() * 0.15f, 6, (uint)rng.Next());
+                    AddFallenWood(mb, x, y, z, rng);
                     break;
                 case ExpeditionBiome.LarchForest:
                     mb.Tint(MossDark); AddTuft(mb, x, y, z, r * 1.1f, rng);
@@ -129,11 +131,62 @@ namespace Snowrail.Exploration
                     mb.Tint(DryGrass); AddTuft(mb, x, y, z, r, rng);
                     break;
                 case ExpeditionBiome.BroadleafForest:
-                    mb.Tint(Moss); mb.AddHexDisc(x, y + 0.012f, z, r * 1.3f);
+                    mb.Tint(Moss); AddGroundPatch(mb, x, y + 0.012f, z, r * 1.3f);
                     break;
                 default:
                     mb.Tint(Ice); mb.AddBox(x, z, y, y + 0.035f, r * 2f, r * 0.6f, (float)rng.NextDouble() * Mathf.PI);
                     break;
+            }
+        }
+
+        // Keep ground cover distinct from the regular walking hexes. The uneven
+        // footprint stays inside the previous hex; coordinate-based variation
+        // does not consume placement RNG or move subsequent decorations.
+        static void AddGroundPatch(MeshBuilder mb, float x, float y, float z, float radius)
+        {
+            const int sides = 9;
+            float phase = x * 7.13f + z * 9.71f;
+            var center = new Vector3(x, y + radius * .1f, z);
+            Vector3 Rim(int index)
+            {
+                float angle = (index % sides) * Mathf.PI * 2 / sides + phase;
+                float extent = radius * (.66f + .18f * Mathf.Sin(angle * 3 + phase));
+                return new Vector3(x + Mathf.Cos(angle) * extent, y,
+                                   z + Mathf.Sin(angle) * extent * .78f);
+            }
+            for (int i = 0; i < sides; i++) mb.AddTri(center, Rim(i + 1), Rim(i));
+        }
+
+        static void AddFallenWood(MeshBuilder mb, float x, float y, float z, System.Random rng)
+        {
+            float yaw = (float)rng.NextDouble() * Mathf.PI * 2;
+            float length = .44f + (float)rng.NextDouble() * .22f;
+            var axis = new Vector3(Mathf.Cos(yaw), 0, Mathf.Sin(yaw));
+            var side = Vector3.Cross(axis, Vector3.up);
+            var center = new Vector3(x, y + .055f, z);
+            var a = center - axis * (length * .5f); var b = center + axis * (length * .5f);
+            const float radius = .085f;
+            mb.Tint(Wood);
+            for (int i = 0; i < 6; i++)
+            {
+                float t = i * Mathf.PI / 3, next = (i + 1) * Mathf.PI / 3;
+                var n0 = Vector3.up * Mathf.Cos(t) + side * Mathf.Sin(t);
+                var n1 = Vector3.up * Mathf.Cos(next) + side * Mathf.Sin(next);
+                var a0 = a + n0 * radius; var a1 = a + n1 * radius;
+                var b0 = b + n0 * radius; var b1 = b + n1 * radius;
+                mb.AddTri(a0, a1, b1); mb.AddTri(a0, b1, b0);
+                mb.AddTri(a, a1, a0); mb.AddTri(b, b0, b1);
+            }
+            // Snow covers the upper two facets, leaving dark bark and broken ends visible.
+            mb.Tint(new Color32(196, 208, 213, 255));
+            for (int i = -1; i < 1; i++)
+            {
+                var n0 = Vector3.up * Mathf.Cos(i * Mathf.PI / 3) + side * Mathf.Sin(i * Mathf.PI / 3);
+                var n1 = Vector3.up * Mathf.Cos((i + 1) * Mathf.PI / 3) + side * Mathf.Sin((i + 1) * Mathf.PI / 3);
+                var aa = a + axis * (length * .18f) + Vector3.up * .012f;
+                var bb = b - axis * (length * .28f) + Vector3.up * .012f;
+                mb.AddTri(aa + n0 * radius, aa + n1 * radius, bb + n1 * radius);
+                mb.AddTri(aa + n0 * radius, bb + n1 * radius, bb + n0 * radius);
             }
         }
 

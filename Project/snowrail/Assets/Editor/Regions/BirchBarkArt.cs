@@ -8,7 +8,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class BirchBarkArt
     {
-        public const string Folder="Assets/Art/RegionAtlasV02/Forest/BirchBark";
+        public const string Folder="Assets/Art/Regions/Forest/BirchBark";
         public static GameObject[] Create(){
             if(Directory.Exists(Folder))throw new IOException("已有白桦树皮素材，不覆盖。");
             Directory.CreateDirectory(Folder);AssetDatabase.Refresh();

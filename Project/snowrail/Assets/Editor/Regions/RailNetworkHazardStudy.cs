@@ -10,7 +10,7 @@ namespace Snowrail.ArtTools.Regions
 {
     public static class RailNetworkHazardStudy
     {
-        const string Settings="Assets/Art/RegionAtlasV02/WatershedStudy/NetworkHazards.asset";
+        const string Settings="Assets/Art/Regions/WatershedStudy/NetworkHazards.asset";
         public static void CheckSaved(){
             string output=RailNetworkCandidate.Output(),scene=File.ReadAllText(output+"/candidate.txt").Trim();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(File.ReadAllText(Path.GetDirectoryName(scene)+"/Atlas.json"));

@@ -12,7 +12,7 @@ namespace Snowrail.ArtTools.Regions
     {
         public static void Run(){
             CurrentSandbox.Open();var world=Object.FindObjectOfType<RegionAtlasWorld>();world.persist=false;world.Initialize();
-            var rules=AtlasEventRules.Load();var memory=JsonUtility.ToJson(world.Memory);var visited=(bool[])world.Memory.visited.Clone();var knownEdges=world.Memory.knownNetworkEdges.ToArray();
+            var rules=AtlasEventRules.Load();var memory=JsonUtility.ToJson(world.Memory);var visited=(bool[])world.Memory.visited.Clone();var knownEdges=world.Memory.knownNetworkEdges.ToArray();var witnessed=world.Memory.witnessedNetworkHazards.ToArray();
             const string output="../../Docs/Examples/AtlasSandboxEvents";Directory.CreateDirectory(output);
             // Current remote library has exactly these two implemented stories. Others are proposals, not executable stories.
             var loaded=new HashSet<string>{"EVS-bush","EVS-stones"};int assertions=0;
@@ -58,6 +58,8 @@ namespace Snowrail.ArtTools.Regions
                 loaded.Add("EVS-bridge");Check(!Read(bridgePoint,null).decisions.Single(d=>d.storyId=="EVS-bridge").evidence.Single().HasUsableStory,"已加载也不能绕过卡面修订");loaded.Remove("EVS-bridge");
                 File.WriteAllText(output+"/collapsed-bridge.json",JsonUtility.ToJson(atBridge,true));
                 Array.Clear(world.Memory.visited,0,world.Memory.visited.Length);world.Memory.knownNetworkEdges.Add(bridge.edgeId);
+                Check(Read(bridgePoint,null).decisions.Single(d=>d.storyId=="EVS-bridge").evidence.Single().knowledge=="Unrevealed","仅有线路编号不能推断具体断桥");
+                world.Memory.witnessedNetworkHazards.Add(bridge.id);
                 Check(Read(bridgePoint,null).decisions.Single(d=>d.storyId=="EVS-bridge").evidence.Single().knowledge=="KnownRoute","已获线路情报没有参与地点知识");
                 Check(world.Memory.visited.All(v=>!v),"线路情报揭开了地区迷雾");
                 var wrongWorld=new HashSet<string>{"other-world/"+trace.id};
@@ -65,7 +67,7 @@ namespace Snowrail.ArtTools.Regions
                 Check(Read(trace.position,wrongWorld).decisions.Single(d=>d.storyId=="EVS-loggingrelic").evidence.All(e=>e.knowledge=="Unrevealed"),"跨世界地点ID被当作已知");
                 var before=JsonUtility.ToJson(world.Memory);Read(trace.position,known);Check(JsonUtility.ToJson(world.Memory)==before,"读取修改玩家知识");
                 Check(!AtlasEventCandidates.TryRead(world,new Vector3(-999,0,-999),3,rules,null,loaded,out _,out _),"地图外查询应失败");
-            }finally{Array.Copy(visited,world.Memory.visited,visited.Length);world.Memory.knownNetworkEdges.Clear();world.Memory.knownNetworkEdges.AddRange(knownEdges);}
+            }finally{Array.Copy(visited,world.Memory.visited,visited.Length);world.Memory.knownNetworkEdges.Clear();world.Memory.knownNetworkEdges.AddRange(knownEdges);world.Memory.witnessedNetworkHazards.Clear();world.Memory.witnessedNetworkHazards.AddRange(witnessed);}
             Check(JsonUtility.ToJson(world.Memory)==memory,"检查未恢复隔离内存");
             File.WriteAllText(output+"/result.txt","World="+world.Plan.worldId+"\nAssertions="+assertions+"\nMap candidate rules only; no event roll, card UI, exploration visit or save.\n");
             Debug.Log("ATLAS_SANDBOX_EVENT_CANDIDATES_PASS "+assertions);

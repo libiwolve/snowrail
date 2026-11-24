@@ -16,10 +16,53 @@ namespace Snowrail.Exploration
         [SerializeField] private bool _useTint = true;
 
         private Color _baseColor;
+        private Transform _hoverMarker;
+        private Vector3 _markerScale;
+        private Collider _clickCollider;
+        private int _hoverFrame = -1;
+        private bool _pressPending;
+        private Vector3 _pressPosition;
+        [SerializeField, Range(0f, .25f)] private float _hoverEnlargement = .12f;
 
         public string NodeId => _nodeId;
 
         public void SetTintEnabled(bool value) => _useTint = value;
+
+        // Only the existing ground disc responds; buildings and their materials
+        // keep their authored appearance and the click volume never grows.
+        public void BindHoverMarker(Transform marker)
+        {
+            ResetHover();
+            _hoverMarker = marker;
+            if (marker != null) _markerScale = marker.localScale;
+            _clickCollider = GetComponent<Collider>();
+        }
+
+        private void OnMouseOver() => _hoverFrame = Time.frameCount;
+        private void OnMouseExit() => _hoverFrame = -1;
+
+        private void LateUpdate()
+        {
+            if (_hoverMarker == null) return;
+            var system = Services.Exploration as ExplorationSystem;
+            bool hover = _hoverFrame == Time.frameCount && _clickCollider != null && _clickCollider.enabled &&
+                system != null && system.IsExploring && !system.IsMoving && system.Graph != null &&
+                system.CurrentNodeId != _nodeId && system.Graph.IsAdjacent(system.CurrentNodeId, _nodeId) &&
+                (Services.Events == null || !Services.Events.InChain) && !PointerOverUI();
+            var target = _markerScale * (hover ? 1f + _hoverEnlargement : 1f);
+            _hoverMarker.localScale = Vector3.Lerp(_hoverMarker.localScale, target,
+                1f - Mathf.Exp(-Time.unscaledDeltaTime * 18f));
+        }
+
+        private static bool PointerOverUI() => UnityEngine.EventSystems.EventSystem.current != null &&
+            UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+        private void ResetHover()
+        {
+            _hoverFrame = -1;
+            if (_hoverMarker != null) _hoverMarker.localScale = _markerScale;
+        }
+        private void OnDisable() { _pressPending = false; ResetHover(); }
+        private void OnApplicationFocus(bool focused) { if (!focused) { _pressPending = false; ResetHover(); } }
 
         public void Configure(string id, bool isStart, bool isGoal)
         {
@@ -47,8 +90,30 @@ namespace Snowrail.Exploration
             if (system != null) system.NodeMoved -= OnNodeMoved;
         }
 
-        private void OnMouseDown()
+        private void OnMouseDown() => BeginPress(Input.mousePosition);
+        private void OnMouseDrag() => TrackPress(Input.mousePosition);
+        private void OnMouseUpAsButton() => ReleasePress(Input.mousePosition);
+
+        private void BeginPress(Vector3 screenPosition)
         {
+            // A node press may become a map drag. Never move on mouse-down.
+            _pressPending = isActiveAndEnabled && !PointerOverUI();
+            _pressPosition = screenPosition;
+        }
+
+        private void TrackPress(Vector3 screenPosition)
+        {
+            float threshold = ExpeditionMapCameraRig.DragThresholdPixels;
+            if ((screenPosition - _pressPosition).sqrMagnitude >= threshold * threshold) _pressPending = false;
+        }
+
+        private void ReleasePress(Vector3 screenPosition)
+        {
+            TrackPress(screenPosition);
+            bool click = _pressPending;
+            _pressPending = false;
+            var collider = GetComponent<Collider>();
+            if (!click || !isActiveAndEnabled || collider == null || !collider.enabled || !collider.gameObject.activeInHierarchy || PointerOverUI()) return;
             // ★ 原来这里是一句静默的 if：Services.Exploration 为空时什么都不做、什么都不打，
             //   表现就是"点节点毫无反应、Console 干干净净"，极难排查。改成会说话。
             var system = Services.Exploration;

@@ -84,7 +84,7 @@ namespace Snowrail.Map.Regions
                         baseTerrainCode=fact.terrain,climateIceClass=fact.ice,resources=resources.ToArray(),
                         explored=world.IsKnown(ri,c,r),terrain=fact.frozen?"Ice":fact.water?"Water":rail&&!(plan.UsesRailNetwork?gap!=null:plan.InRailGap(center))?"Rail":fact.terrain==0?"Mountain":fact.terrain==3?"Forest":"Snowfield",
                         region=string.IsNullOrEmpty(fact.siteId)&&string.IsNullOrEmpty(fact.sanctuaryId)?"Wilderness":"Settlement",biomeName=fact.biome>=0?plan.nature.biomeNames[fact.biome]:"水域",
-                        placeId=!string.IsNullOrEmpty(fact.siteId)?plan.worldId+"/"+fact.siteId:!string.IsNullOrEmpty(fact.traceId)?plan.worldId+"/"+fact.traceId:!string.IsNullOrEmpty(fact.springId)?plan.worldId+"/"+fact.springId:!string.IsNullOrEmpty(fact.sanctuaryId)?plan.worldId+"/"+fact.sanctuaryId:!string.IsNullOrEmpty(fact.impactId)?plan.worldId+"/"+fact.impactId:!string.IsNullOrEmpty(fact.reportId)?plan.worldId+"/"+fact.reportId:!string.IsNullOrEmpty(scar)?plan.worldId+"/"+scar:"",baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
+                        placeId=FullOccupiedPlace(plan.worldId,fact,scar),baseForestWeight=plan.nature.cells[fact.natureCell].forest,neighbours=neighbours.ToArray()});
                 }
             foreach(var turnout in plan.turnouts??Array.Empty<AtlasTurnout>()){
                 var occupied=cells.FirstOrDefault(c=>c.cellId==turnout.centerCell);
@@ -204,6 +204,12 @@ namespace Snowrail.Map.Regions
             }
             area=JsonUtility.FromJson<PcgLocalAreaSnapshot>(JsonUtility.ToJson(wire));return true;
         }
+        // Share occupied-cell precedence with live discovery. Station associations are not footprints.
+        internal static string OccupiedPlace(RegionCell cell)=>!string.IsNullOrEmpty(cell.siteId)?cell.siteId:
+            !string.IsNullOrEmpty(cell.traceId)?cell.traceId:!string.IsNullOrEmpty(cell.springId)?cell.springId:
+            !string.IsNullOrEmpty(cell.sanctuaryId)?cell.sanctuaryId:!string.IsNullOrEmpty(cell.impactId)?cell.impactId:
+            !string.IsNullOrEmpty(cell.reportId)?cell.reportId:null;
+        static string FullOccupiedPlace(string worldId,RegionCell cell,string scar){var id=OccupiedPlace(cell)??scar;return string.IsNullOrEmpty(id)?"":worldId+"/"+id;}
         static int StableSeed(string text){unchecked{uint h=2166136261;foreach(char c in text)h=(h^c)*16777619;return (int)(h&0x7fffffff);}}
         internal static bool TryLocate(RegionAtlasPlan plan,Vector3 requested,int radius,out int centerRegion,out int col,out int row,out string error){
             centerRegion=col=row=-1;error=null;

@@ -20,9 +20,14 @@ namespace Snowrail.Map.Regions
             return true;
         }
         public static void Build(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root){
-            if(!profile.glacier||!profile.glacier.enabledLayer)return;
+            var task=BuildIncremental(plan,profile,data,field,root);while(task.MoveNext()){}
+        }
+        public static System.Collections.IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile profile,AtlasRegionData data,RegionAtlasField field,Transform root){
+            if(!profile.glacier||!profile.glacier.enabledLayer)yield break;
+            var timer=System.Diagnostics.Stopwatch.StartNew();int scanned=0;
             var ice=new AtlasMesh();var face=new AtlasMesh();var snow=new AtlasMesh();var cracks=new AtlasMesh();
             foreach(var cell in data.cells){
+                if((scanned++&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 if(!At(plan,profile,data,field,cell))continue;
                 var p=plan.CellPosition(data.index,cell.column,cell.row,cell.height);float r=plan.hexRadius;
                 var source=plan.nature.cells[cell.natureCell];var down=Downhill(plan,source);
@@ -65,8 +70,10 @@ namespace Snowrail.Map.Regions
                     Seam(cracks,start,mid,r*.025f);Seam(cracks,mid,end,r*.025f);
                 }
             }
-            ice.Build("冰川来源 · 露冰面",root,profile.glacier.surface);face.Build("冰川来源 · 断面冰层",root,profile.glacier.edge);
-            snow.Build("冰川来源 · 残留雪被",root,profile.landscape.snow);cracks.Build("冰川来源 · 短冰纹",root,profile.glacier.crack);
+            ice.Build("冰川来源 · 露冰面",root,profile.glacier.surface);yield return null;
+            face.Build("冰川来源 · 断面冰层",root,profile.glacier.edge);yield return null;
+            snow.Build("冰川来源 · 残留雪被",root,profile.landscape.snow);yield return null;
+            cracks.Build("冰川来源 · 短冰纹",root,profile.glacier.crack);
         }
         static Vector3 Downhill(RegionAtlasPlan plan,AtlasNaturalCell c){var d=plan.nature.cells[c.downstream].position-c.position;d.y=0;return d.sqrMagnitude>.001f?d.normalized:Vector3.forward;}
         static void Seam(AtlasMesh m,Vector3 a,Vector3 b,float w){var side=Vector3.Cross(Vector3.up,(b-a).normalized)*w*.5f;m.Quad(a+side,a-side,b-side,b+side);}

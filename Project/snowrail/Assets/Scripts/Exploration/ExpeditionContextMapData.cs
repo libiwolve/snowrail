@@ -22,6 +22,7 @@ namespace Snowrail.Exploration
 
             var cells = new MapCellDto[cols * rows];
             var rawHeights = new float[cells.Length];
+            var lakeHeights = new float[cells.Length];
             var biomeIndices = new int[cells.Length];
             var biomeEnums = new ExpeditionBiome[cells.Length];
             float minH = float.MaxValue, maxH = float.MinValue;
@@ -44,6 +45,8 @@ namespace Snowrail.Exploration
 
                     float raw = SampleFactHeight(plan, px, pz);
                     rawHeights[i] = raw;
+                    lakeHeights[i] = cell != null && cell.IsLake && cell.SurfaceKnown
+                        ? cell.MapLocalCenter.y : raw;
                     if (raw < minH) minH = raw;
                     if (raw > maxH) maxH = raw;
 
@@ -54,7 +57,10 @@ namespace Snowrail.Exploration
                         z = z,
                         h = raw,
                         lv = cell != null && cell.HasWater && cell.IsLake ? MapData.LakeLevel : 0,
-                        ice = biome == ExpeditionBiome.Glacier ? 1 : 0,
+                        // This is the snapshot's base climate class, not a live
+                        // weather simulation or a guarantee that ice is walkable.
+                        ice = cell != null ? Mathf.Clamp(cell.ClimateIceClass, 0, MapData.IceKindCount - 1)
+                                            : (biome == ExpeditionBiome.Glacier ? 1 : 0),
                         flat = false,
                         nb = null,
                         dn = -1,
@@ -74,8 +80,13 @@ namespace Snowrail.Exploration
             float span = Mathf.Max(0.001f, maxH - minH);
             for (int i = 0; i < cells.Length; i++)
             {
-                float baseH = (rawHeights[i] - minH) / span * Mathf.Max(0.1f, art.maxRelief);
-                cells[i].h = Mathf.Clamp(baseH + BiomeDetail(biomeEnums[i], cells[i].x, cells[i].z),
+                bool lake = cells[i].lv == MapData.LakeLevel;
+                float raw = lake ? lakeHeights[i] : rawHeights[i];
+                float baseH = (raw - minH) / span * Mathf.Max(0.1f, art.maxRelief);
+                // Preserve a level source lake; decorative land noise must not
+                // turn its surface into a staircase. Keep land normalization unchanged.
+                float detail = lake ? 0f : BiomeDetail(biomeEnums[i], cells[i].x, cells[i].z);
+                cells[i].h = Mathf.Clamp(baseH + detail,
                                          0f, Mathf.Max(0.1f, art.maxRelief) * 1.25f);
             }
 
@@ -94,7 +105,10 @@ namespace Snowrail.Exploration
             // DTO 里没有 biome 字段：沙盘本来就靠 PcgBiome.Apply 现算。
             // 我们不跑那一步，直接把上下文对应到的沙盘群落下标写回格子。
             for (int i = 0; i < data.Cells.Length && i < biomeIndices.Length; i++)
+            {
                 data.Cells[i].Biome = biomeIndices[i];
+                if (data.Cells[i].IsLake) data.Cells[i].LakeSurface = data.Cells[i].Height;
+            }
             return data;
         }
 
@@ -145,6 +159,11 @@ namespace Snowrail.Exploration
         static int TerrainCodeOf(PcgAreaCell cell, ExpeditionBiome biome)
         {
             if (cell != null && cell.HasWater) return cell.IsLake ? 4 : 5;
+            // A biome is not a replacement for the source terrain. A geothermal
+            // forest remains forest; its geothermal palette/decor is assigned
+            // independently through BiomeIndexOf below.
+            if (cell != null && cell.BaseTerrainCode >= 0 && cell.BaseTerrainCode <= 3)
+                return cell.BaseTerrainCode;
             if (biome == ExpeditionBiome.Glacier || biome == ExpeditionBiome.Water) return 1;
             if (biome == ExpeditionBiome.GravelSlope || biome == ExpeditionBiome.WindRidge ||
                 biome == ExpeditionBiome.Geothermal) return 0;

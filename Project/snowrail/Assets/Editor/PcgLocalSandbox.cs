@@ -24,7 +24,8 @@ namespace Snowrail.ArtTools
         {
             if (Application.isBatchMode || state != PlayModeStateChange.ExitingEditMode ||
                 (SceneManager.GetActiveScene().path != TemplatePath && SceneManager.GetActiveScene().path != LocalPath)) return;
-            if(SceneManager.GetActiveScene().path==TemplatePath&&Regions.SandboxSceneInstaller.Ready)return;
+            // The formal entry owns its industrial-demo preparation, including an empty local cache.
+            if(SceneManager.GetActiveScene().path==TemplatePath&&UnityEngine.Object.FindObjectOfType<Snowrail.Map.Regions.SandboxSceneEntry>())return;
             EditorApplication.isPlaying=false;
             EditorApplication.delayCall+=()=>{try{Regions.SandboxSceneInstaller.Prepare(()=>EditorApplication.isPlaying=true);}catch(Exception e){Debug.LogException(e);}};
         }

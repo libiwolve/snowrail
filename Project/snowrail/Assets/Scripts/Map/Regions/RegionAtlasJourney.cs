@@ -11,10 +11,13 @@ namespace Snowrail.Map.Regions
     {
         public RegionAtlasWorld world;public Transform[] cars;public bool classroom;
         public float spacing=1.8f,bogieHalf=.6f;
+        [Tooltip("仅独立演示可覆盖巡航速度；0 使用正常站间节奏。")]
+        [Min(0)] public float cruiseSpeedOverride;
         [Header("驾驶手感（沙盘单位 / 秒²）")]
         [Min(.01f)] public float acceleration=.35f,braking=.55f;
         public TrainConvoy Convoy{get;private set;}
         public bool Paused{get;private set;}=true;
+        public bool EventStopHeld{get;private set;}
         public bool WaitingForRegion{get;private set;}
         public bool IsStationary=>Convoy&&(Convoy.Stopped||Convoy.CurrentSpeed<=.001f);
         public bool Returning=>world.Memory.returning;
@@ -28,6 +31,7 @@ namespace Snowrail.Map.Regions
             }
         }
         public float NormalSpeed=>ReferenceDistance/world.profile.typicalStopSeconds;
+        public float CruiseSpeed=>Speed();
         float saveAt;
         TrainRailSpline scannedTrack;float nextScan,safeUntil;int visualRevision=-1,scannedRegion=-1;bool brakingForRegion;
         const float ChoiceLockDistance=8;
@@ -70,7 +74,8 @@ namespace Snowrail.Map.Regions
         {
             if(NetworkMode){
                 distanceBeforeLock=0;if(!Convoy||Returning||NetworkRoute==null)return -1;
-                var d=AtlasNetworkJunctions.Upcoming(NetworkRoute,Convoy.Progress);if(d==null)return -1;
+                var demo=GetComponent<SandboxDemoJourney>();
+                var d=demo&&demo.SingleChoice?NetworkRoute.decisions.FirstOrDefault(v=>v.arc-3>=Convoy.Progress&&demo.Allows(v)):AtlasNetworkJunctions.Upcoming(NetworkRoute,Convoy.Progress);if(d==null)return -1;
                 distanceBeforeLock=d.arc-3-Convoy.Progress;return d.index;
             }
             distanceBeforeLock=0;if(!Convoy||Returning||MinePhase!=MineVisitPhase.Main||decisionArcs==null)return -1;
@@ -127,6 +132,7 @@ namespace Snowrail.Map.Regions
         }
         float Speed()
         {
+            if(cruiseSpeedOverride>0)return cruiseSpeedOverride;
             if(!classroom)return NormalSpeed;
             if(NetworkMode)return ReferenceDistance/world.profile.landscape.classroomSeconds;
             var leg=world.Plan.legs[0];
@@ -139,8 +145,9 @@ namespace Snowrail.Map.Regions
             if(NetworkMode){
                 if(!Convoy||Returning||NetworkRoute==null||leg<0||leg>=NetworkRoute.decisions.Length)return false;
                 var d=NetworkRoute.decisions[leg];if(choice<0||choice>=d.options.Length||Convoy.Progress>d.arc-3)return false;
+                var demo=GetComponent<SandboxDemoJourney>();if(demo&&demo.SingleChoice&&!demo.Allows(d))return false;
                 if(d.selectedEdgeId==d.options[choice])return true;
-                float at=Convoy.Progress;world.Memory.networkChoices=AtlasNetworkNavigation.Choose(world.Memory.networkChoices,d,d.options[choice]);Install(at);world.Save();return true;
+                float at=Convoy.Progress;world.Memory.networkChoices=demo&&demo.SingleChoice?demo.Choose(d,d.options[choice]):AtlasNetworkNavigation.Choose(world.Memory.networkChoices,d,d.options[choice]);Install(at);world.Save();return true;
             }
             if(!Convoy||Returning||MinePhase!=MineVisitPhase.Main||choice<0||choice>2||leg<0||leg>=world.Plan.legs.Length)return false;
             float fork=decisionArcs[leg];if(float.IsInfinity(fork)||Convoy.Progress>=fork-ChoiceLockDistance)return false;
@@ -152,7 +159,10 @@ namespace Snowrail.Map.Regions
             if(reverse)Array.Reverse(cars);
             world.Memory.mineVisit=phase;Paused=phase==MineVisitPhase.Main;Install(progress);world.Save();
         }
-        public void SetDriving(bool drive){if(!AtMineLoader)Paused=!drive;}
+        public void SetDriving(bool drive){if(!AtMineLoader&&(!drive||!EventStopHeld))Paused=!drive;}
+        // Opening a place card commands normal braking, never freezes the mover.
+        // Closing the card releases the hold, but departure stays a deliberate player action.
+        public void SetEventStop(bool held){if(held&&!EventStopHeld)SetDriving(false);EventStopHeld=held;}
         public void TogglePause()=>SetDriving(Paused);
         public void SetClassroom(bool value){classroom=value;if(Convoy)Convoy.speed=Paused?0:Speed();}
         public void ReverseAtTerminal()
@@ -190,8 +200,14 @@ namespace Snowrail.Map.Regions
         }
         public int ChoiceCount(int index)=>NetworkMode?NetworkRoute.decisions[index].options.Length:3;
         public bool ChoiceSelected(int index,int choice)=>NetworkMode?NetworkRoute.decisions[index].selectedEdgeId==NetworkRoute.decisions[index].options[choice]:world.Memory.choices[index]==choice;
-        public string ChoiceName(int index,int choice)=>NetworkMode?AtlasNetworkNavigation.Direction(world.Plan,NetworkRoute.decisions[index],NetworkRoute.decisions[index].options[choice]):AtlasRouteWayfinding.ChoiceName(world.Plan,index,choice);
+        public string ChoiceName(int index,int choice){
+            if(NetworkMode){var d=NetworkRoute.decisions[index];var demo=GetComponent<SandboxDemoJourney>();
+                if(demo&&demo.SingleChoice&&demo.Allows(d))return d.options[choice]==SandboxDemoBranch.Main?"沿原线前行":"走外侧短线";
+                return AtlasNetworkNavigation.Direction(world.Plan,d,d.options[choice]);}
+            return AtlasRouteWayfinding.ChoiceName(world.Plan,index,choice);
+        }
         public string ChoiceStatus(int index,int choice){
+            var demo=GetComponent<SandboxDemoJourney>();if(NetworkMode&&demo&&demo.SingleChoice&&demo.Allows(NetworkRoute.decisions[index]))return "前方重新汇合，两条线均通往下一站";
             if(!NetworkMode)return world.KnowsRoute(index,choice)?AtlasRouteNotes.Status(world.Plan.legs[index].End(choice)):"通行未核实";
             var d=NetworkRoute.decisions[index];
             return AtlasNetworkReports.KnownObstruction(world,d.nodeId,d.options[choice])?"已知前方阻断":"通行未核实";

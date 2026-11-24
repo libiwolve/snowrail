@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f937565b4de8f784199ae315a1651305, type: 3}
+  m_Name: Opening
+  m_EditorClassIdentifier: 
+  settlementId: opening-lakeside
+  settlementName: "\u6E56\u6E7E\u805A\u843D"
+  models:
+  - role: repair
+    prefab: {fileID: 2501526200335087121, guid: ef940c9e798dbda42bdacddd25499926,
+      type: 3}
+  - role: duty
+    prefab: {fileID: 6967485982528097782, guid: 23c46c399f27d5c49823223e5ac78c54,
+      type: 3}
+  - role: stores
+    prefab: {fileID: 475489788455149493, guid: 4f632466aa05c694dabca407ed2e6ab2, type: 3}
+  - role: heating
+    prefab: {fileID: 5229422730083447927, guid: b207193a25405f148b495834b67bd5d3,
+      type: 3}
+  - role: home
+    prefab: {fileID: 5457157662402421817, guid: 3ce874d46a46a8c4aab5af94cc058a3e,
+      type: 3}
+  - role: records
+    prefab: {fileID: 7962343683332108331, guid: 3424d8f89f51caf48b725738d7050337,
+      type: 3}
+  - role: fence
+    prefab: {fileID: 3974128557476034555, guid: f02b2ce621a6c344093941fd6ab3f0fb,
+      type: 3}
+  - role: warning
+    prefab: {fileID: 1366309851712309341, guid: e46770795ccc64446b7f2ca788718d09,
+      type: 3}
+  fenceRailOffset: 6
+  stationTurnCut: 32
+  stationTurnHandle: 16
+  fenceSegments: 8
+  residentialApproachOffsets:
+  - {x: 0, y: -5.5}
+  - {x: 1.95, y: -5.5}
+  - {x: 1.95, y: 0}
+  - {x: 5.7, y: 0}
+  recordsDoorOffset: {x: 0, y: -4.95}
+  lakeAccessEnabled: 1
+  lakeAccessRail: edge-2
+  lakeAccessOffsets:
+  - {x: 5.699997, y: 0}
+  - {x: 7.794235, y: 7.5}
+  - {x: 9.526291, y: 13.5}
+  lakeCrossingOffset: {x: 14.722412, y: 13.5}
+  lakeAccessWidth: 0.9
+  lakeCrossingHalfSpan: 2.2
+  lakeStepRise: 0.16
+  lakeStepRun: 0.32
+  lakeMaximumLift: 1.6
+  lakeWalkWood: {fileID: 2100000, guid: 05f0c1aa2dca59a46be9baa42ca58d6c, type: 2}
+  lakeWalkSnow: {fileID: 2100000, guid: 8fb6648486dad964babe614a6ec331eb, type: 2}

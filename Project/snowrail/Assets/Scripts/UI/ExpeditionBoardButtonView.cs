@@ -73,6 +73,12 @@ namespace Snowrail.UI
 
         private void TryBoard(ExplorationSystem exploration)
         {
+            var director = Services.Director;
+            if (director == null || director.IsTransitioning)
+            {
+                ShowPrompt("无法返回沙盘", "场景切换尚未就绪，请稍后再试。");
+                return;
+            }
             if (!exploration.CanBoardNow)
             {
                 ShowPrompt("无法上车", "当前还不能离开探险。");
@@ -88,13 +94,6 @@ namespace Snowrail.UI
             _boarding = true;
             ApplyVisible(false);
             SandboxSceneEntry.RequestCabinOnNextSandbox();
-
-            var director = Services.Director;
-            if (director == null)
-            {
-                ShowPrompt("无法返回沙盘", "场景切换服务不可用。");
-                return;
-            }
 
             director.RequestSwitch(GameSceneId.MainMap, Color.black);
         }

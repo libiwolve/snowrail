@@ -90,10 +90,9 @@ namespace Snowrail.UI
 
             var world = manager.State.World;
 
-            int hour = Mathf.FloorToInt(world.HourOfDay);
-            int minute = Mathf.FloorToInt((world.HourOfDay - hour) * 60f);
-            if (minute >= 60) { minute = 0; hour++; }
-            if (hour >= 24) hour -= 24;
+            int minuteOfDay = world.TotalMinutes % 1440;
+            int hour = minuteOfDay / 60;
+            int minute = minuteOfDay % 60;
 
             string text = "";
             if (_showDay) text += $"第 {world.DayCount} 天   ";

@@ -30,9 +30,15 @@ namespace Snowrail.Map.Regions
             return AtlasSceneryView.At(plan,p,data,field,c)==AtlasAccent.None&&!AtlasTundraScrub.At(plan,p,data,field,c);
         }
         public static GameObject Build(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,RegionAtlasField field,Transform parent){
-            if(!p.bankGrass||!p.bankGrass.enabledLayer)return null;
+            GameObject result=null;var task=BuildIncremental(plan,p,data,field,parent,root=>result=root);
+            while(task.MoveNext()){}return result;
+        }
+        public static System.Collections.IEnumerator BuildIncremental(RegionAtlasPlan plan,RegionAtlasProfile p,AtlasRegionData data,RegionAtlasField field,Transform parent,Action<GameObject> completed=null){
+            if(!p.bankGrass||!p.bankGrass.enabledLayer){completed?.Invoke(null);yield break;}
+            var timer=System.Diagnostics.Stopwatch.StartNew();int scanned=0;
             var blades=new AtlasMesh();var seeds=new AtlasMesh();int count=0;
             foreach(var c in data.cells){
+                if((scanned++&31)==0&&timer.Elapsed.TotalMilliseconds>=3){yield return null;timer.Restart();}
                 if(!At(plan,p,data,field,c))continue;count++;
                 var center=plan.CellPosition(data.index,c.column,c.row,c.height);var reg=plan.regions[data.index];
                 int x=reg.x*plan.cellColumns+c.column,z=reg.z*plan.cellRows+c.row;
@@ -51,9 +57,11 @@ namespace Snowrail.Map.Regions
                         seeds.Box(tip-along*.055f*plan.hexRadius,new Vector3(.045f,.12f,.04f)*plan.hexRadius,Quaternion.FromToRotation(Vector3.up,along));}
                 }
             }
-            if(count==0)return null;
+            if(count==0){completed?.Invoke(null);yield break;}
             var root=new GameObject(Name);root.transform.SetParent(parent,false);
-            blades.Build("折弯枯草叶",root.transform,p.bankGrass.dryGrass);seeds.Build("零星残穗",root.transform,p.landscape.timber);return root;
+            yield return null;
+            blades.Build("折弯枯草叶",root.transform,p.bankGrass.dryGrass);yield return null;
+            seeds.Build("零星残穗",root.transform,p.landscape.timber);completed?.Invoke(root);
         }
     }
 }

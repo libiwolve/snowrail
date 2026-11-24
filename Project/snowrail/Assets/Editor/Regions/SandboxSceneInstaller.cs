@@ -16,7 +16,12 @@ namespace Snowrail.ArtTools.Regions {
   public const string Profile="Assets/Resources/Sandbox/Atmosphere.asset";
   public static bool Ready=>File.Exists(Cache)&&Object.FindObjectOfType<SandboxSceneEntry>();
   public int callbackOrder=>0;
-  public void OnPreprocessBuild(BuildReport report){if(!File.Exists(Cache))throw new BuildFailedException("请先运行 Snowrail/沙盘/安装正式入口，保留本机地图缓存再构建。");}
+  public void OnPreprocessBuild(BuildReport report){
+   if(!SandboxDefaultContentSetup.Ready){
+    if(SandboxDefaultContentSetup.SavedDemo)SandboxDefaultContentSetup.BindSavedDemo();
+    else throw new BuildFailedException("请先打开 SandboxMap 并点击 Play，完成工业区演示首次准备后再构建。");
+   }
+  }
   public static void Prepare(Action ready){if(File.Exists(Cache)){Open();ready?.Invoke();}else if(File.Exists(CurrentSandbox.Local+"/latest.txt")){Install();ready?.Invoke();}else CurrentSandbox.GenerateForEntry(()=>{Install();ready?.Invoke();});}
   public static void Open(){
    if(!File.Exists(Cache)){Prepare(null);return;}
@@ -31,24 +36,10 @@ namespace Snowrail.ArtTools.Regions {
    Directory.CreateDirectory(Path.GetDirectoryName(backup));File.Copy(PcgLocalSandbox.TemplatePath,backup);
    if(!File.Exists(CurrentSandbox.Local+"/latest.txt"))throw new InvalidOperationException("本机尚无统一网络地图，请先运行 Snowrail/沙盘/重新生成，再安装正式入口。");
    CurrentSandbox.Open();
-   var scene=EditorSceneManager.GetActiveScene();var roots=scene.GetRootGameObjects();
-   var world=Object.FindObjectOfType<RegionAtlasWorld>();var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
-   var holder=new GameObject("沙盘世界");foreach(var root in roots)root.transform.SetParent(holder.transform,true);
-   world.useLocalVisibility=true;
-   var view=holder.GetComponentInChildren<RegionAtlasView>();view.weatherVisibility=true;view.keepMapInFrame=false;
-   var atmosphere=holder.AddComponent<SandboxAtmosphere>();
-   var profile=AssetDatabase.LoadAssetAtPath<SandboxAtmosphereProfile>(Profile);
-   if(!profile){profile=ScriptableObject.CreateInstance<SandboxAtmosphereProfile>();Directory.CreateDirectory(Path.GetDirectoryName(Profile));AssetDatabase.CreateAsset(profile,Profile);
-    // These explicit source IDs approve lamps only at inhabited station approaches, never whole wilderness lines.
-    var nodes=plan.railNetwork.nodes.Where(n=>plan.sites.Any(s=>s.id==n.siteId&&(s.scale=="Town"||s.scale=="City"||s.scale=="Village"))).Select(n=>n.id).ToArray();
-    profile.maintainedEdgeIds=plan.railNetwork.edges.Where(e=>nodes.Contains(e.fromNodeId)||nodes.Contains(e.toNodeId)).Select(e=>e.id).ToArray();
-   }
-   profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/RegionAtlasV02/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/RegionAtlasV02/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);profile.Validate();EditorUtility.SetDirty(profile);atmosphere.profile=profile;
-   Directory.CreateDirectory(Path.GetDirectoryName(Cache));AssetDatabase.Refresh();
-   SandboxForestCache.Refresh(world);
-   if(!PrefabUtility.SaveAsPrefabAsset(holder,Cache))throw new IOException("沙盘本地缓存保存失败。");
+   SaveCurrentWorldCache();
+   var plan=JsonUtility.FromJson<RegionAtlasPlan>(AssetDatabase.LoadAssetAtPath<GameObject>(Cache).GetComponentInChildren<RegionAtlasWorld>(true).document.text);
    EditorSceneManager.OpenScene(PcgLocalSandbox.TemplatePath);
-   scene=EditorSceneManager.GetActiveScene();
+   var scene=EditorSceneManager.GetActiveScene();
    // Named obsolete map/camera roots only; preserve authored UI, audio and table props.
    string[] obsolete={"CabinShake","Directional Light","Manager","Hex_25_20","月光","[CabinShake]","GameObject","MapSystem","[PCG]","[列车]"};
    foreach(var root in scene.GetRootGameObjects())if(obsolete.Contains(root.name))Object.DestroyImmediate(root);
@@ -64,6 +55,27 @@ namespace Snowrail.ArtTools.Regions {
    }
    AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))throw new IOException("正式沙盘入口保存失败。");
    Debug.Log("SANDBOX_FORMAL_INSTALLED scene="+scene.name+" world="+plan.worldId);
+  }
+  public static void SaveCurrentWorldCache(bool updateWindowShapes=true){
+   var scene=EditorSceneManager.GetActiveScene();var roots=scene.GetRootGameObjects();
+   var world=Object.FindObjectOfType<RegionAtlasWorld>();var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);
+   var holder=new GameObject("沙盘世界");foreach(var root in roots)root.transform.SetParent(holder.transform,true);
+   world.useLocalVisibility=true;
+   var view=holder.GetComponentInChildren<RegionAtlasView>();view.weatherVisibility=true;view.keepMapInFrame=false;
+   var atmosphere=holder.AddComponent<SandboxAtmosphere>();
+   var profile=AssetDatabase.LoadAssetAtPath<SandboxAtmosphereProfile>(Profile);
+   if(!profile){profile=ScriptableObject.CreateInstance<SandboxAtmosphereProfile>();Directory.CreateDirectory(Path.GetDirectoryName(Profile));AssetDatabase.CreateAsset(profile,Profile);
+    // These explicit source IDs approve lamps only at inhabited station approaches, never whole wilderness lines.
+    var nodes=plan.railNetwork.nodes.Where(n=>plan.sites.Any(s=>s.id==n.siteId&&(s.scale=="Town"||s.scale=="City"||s.scale=="Village"))).Select(n=>n.id).ToArray();
+    profile.maintainedEdgeIds=plan.railNetwork.edges.Where(e=>nodes.Contains(e.fromNodeId)||nodes.Contains(e.toNodeId)).Select(e=>e.id).ToArray();
+   }
+   if(updateWindowShapes){
+    profile.visibilityShader=Shader.Find("Snowrail/SandboxVisibility");profile.particleShader=Shader.Find("Snowrail/SandboxSnow");profile.lampShader=Shader.Find("Universal Render Pipeline/Unlit");profile.cottageWindows=AssetDatabase.LoadAssetAtPath<AtlasCottageWearProfile>("Assets/Art/Regions/CottageWear/Settings.asset");profile.buildingWindows=AssetDatabase.LoadAssetAtPath<AtlasBuildingWearProfile>("Assets/Art/Regions/BuildingWear/Settings.asset");SandboxWindowBake.Build(profile,world.profile,plan);EditorUtility.SetDirty(profile);
+   }
+   profile.Validate();atmosphere.profile=profile;
+   Directory.CreateDirectory(Path.GetDirectoryName(Cache));AssetDatabase.Refresh();
+   SandboxForestCache.Refresh(world);
+   if(!PrefabUtility.SaveAsPrefabAsset(holder,Cache))throw new IOException("沙盘本地缓存保存失败。");
   }
   static void FitTable(Transform table,RegionAtlasPlan plan){
    var top=table.Find("台面");if(!top)return;var renderers=top.GetComponentsInChildren<Renderer>();if(renderers.Length==0)return;

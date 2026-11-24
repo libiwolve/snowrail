@@ -17,7 +17,7 @@ namespace Snowrail.ArtTools.Regions
             string output=RailNetworkCandidate.Output(),oldScene=File.ReadAllText(output+"/candidate.txt").Trim(),photos=output+"/households";Directory.CreateDirectory(photos);
             EditorSceneManager.OpenScene(oldScene);var world=Object.FindObjectOfType<RegionAtlasWorld>();
             var plan=JsonUtility.FromJson<RegionAtlasPlan>(world.document.text);var profile=Object.Instantiate(world.profile);
-            var settings=AssetDatabase.LoadAssetAtPath<AtlasHouseholdProfile>("Assets/Art/RegionAtlasV02/WatershedStudy/WildHouseholds.asset");profile.wildHouseholds=settings;
+            var settings=AssetDatabase.LoadAssetAtPath<AtlasHouseholdProfile>("Assets/Art/Regions/WatershedStudy/WildHouseholds.asset");profile.wildHouseholds=settings;
             var added=AtlasWildHouseholds.Populate(plan,profile);if(added.Length==0)throw new InvalidDataException("未找到符合条件的住户位置。");
             var report=new List<string>();
             foreach(var s in added){var water=plan.nature.cells[s.waterSource];float dist=AtlasLateTraceSpace.RailDistance(plan,s.position);

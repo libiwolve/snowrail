@@ -122,12 +122,13 @@ namespace Snowrail.Map.Regions {
    float t=(y-ray.origin.y)/ray.direction.y;if(t<0)return false;p=ray.GetPoint(t);return true;}
   internal static void DrawMap(Camera camera,CommandBuffer cmd,float opacity){if(maps.TryGetValue(camera,out var snow)){snow.mapWind?.Draw(cmd,opacity);snow.map.Draw(cmd,opacity);snow.mapForeground.Draw(cmd,opacity);}}
   public void Dispose(){RenderPipelineManager.beginCameraRendering-=Begin;if(maps.TryGetValue(mapCamera,out var current)&&current==this)maps.Remove(mapCamera);map.Dispose();mapForeground.Dispose();window.Dispose();mapWind?.Dispose();windowWind?.Dispose();}
-  sealed class Volume:IDisposable {
+  internal sealed class Volume:IDisposable {
    readonly ParticleSystem snow;readonly ParticleSystemRenderer renderer;readonly Material material;
    readonly SandboxAtmosphereProfile profile;readonly int budget;readonly float peakSnowfall;readonly System.Random random=new System.Random(7241);
    readonly ParticleSystem.Particle[] particles;
    readonly bool windSnow,foreground;readonly Vector2 lifetime;
    Bounds previous;bool started;float rate,previousSizeScale=1;double nextRecycle;
+   public int LiveParticles=>snow?snow.particleCount:0;
    public Volume(Transform parent,SandboxAtmosphereProfile profile,int budget,string name,bool windSnow=false,bool foreground=false){
     this.profile=profile;this.budget=budget;this.windSnow=windSnow;this.foreground=foreground;lifetime=windSnow?new Vector2(1.5f,3):new Vector2(3.5f,4.8f);particles=new ParticleSystem.Particle[budget];
     foreach(float intensity in profile.snowfall)peakSnowfall=Mathf.Max(peakSnowfall,intensity);

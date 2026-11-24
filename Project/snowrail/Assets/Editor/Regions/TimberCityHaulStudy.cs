@@ -11,14 +11,14 @@ namespace Snowrail.ArtTools.Regions
     public static class TimberCityHaulStudy
     {
         const string Output="../../美术/地区远征-林业城站口搬运";
-        const string Config="Assets/Art/RegionAtlasV02/WatershedStudy/CityLogHaul.asset";
+        const string Config="Assets/Art/Regions/WatershedStudy/CityLogHaul.asset";
         public static void Preview()=>Capture(false);
         public static void Review()=>Capture(true);
         static AtlasLogHaulProfile Trial(RegionAtlasProfile p){
             var cfg=Object.Instantiate(p.logHaul);cfg.name="CityLogHaul";cfg.settlementScale="City";cfg.livelihood="forestry";
             cfg.label="锯木厂至站旁拖材雪迹";cfg.maximumLength=24;cfg.maximumRise=.45f;cfg.halfWidth=.4f;
             cfg.stationSteps=false;cfg.maximumLoadingRise=.65f;
-            cfg.timberYards=new[]{0,1}.Select(i=>AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/RegionAtlasV02/SettlementArt/CitySawmills/Sawmill-"+i+".prefab")).ToArray();cfg.Validate();return cfg;
+            cfg.timberYards=new[]{0,1}.Select(i=>AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Regions/SettlementArt/CitySawmills/Sawmill-"+i+".prefab")).ToArray();cfg.Validate();return cfg;
         }
         public static void Install(){
             if(!File.Exists(Output+"/preview.txt")||File.ReadAllLines(Output+"/preview.txt").Count(l=>l.Contains("cells, length="))!=2)throw new InvalidOperationException("先检查当前两城实际预览。");

@@ -35,30 +35,21 @@ namespace Snowrail.EditorTools
         // ★ 分层创作 · 第 0 层：只用程序化生成的空白羊皮纸，不叠任何地形/图像。
         //   底图由 工具/美术迭代/parchment_gen.py 生成（暖奶油 + 斑驳 + 水渍 + 焦边，无地形）。
         //   之后要叠地形时，把下面这个开关打开、或另写一层构建器往上加东西。
-        private const string ParchmentPath = "Assets/Textures/Exploration/ParchmentBase_Cool.png";
+        private const string ParchmentPath = "Assets/Textures/Exploration/ParchmentBase.png";
         private static readonly bool IncludeTerrainLayer = false;
 
-        // ★ PCG：节点与地形改为**运行时按种子生成**。
-        //   开启后场景里不再手摆锚点（否则 BP_N_<id>_Top 会和运行时生成的重复，
-        //   installer 可能绑到静止的那个），只留纸面板子和相机。
-        private static readonly bool UsePcg = true;
-        // 当前唯一在用套图（旧套图 Terrain/Terrain_B/Agnes/Ink/Unified 已归档到 Assets/_UnusedArt/）
-        private const string PcgArtDir = "Assets/Textures/Exploration/Terrain_D/";
-
-        // 探险者棋子：2026-11-09 起由"立牌卡"换成 3D 半身像棋子（底座 Ø0.6，总高约 0.93）
-        // 探险者棋子（2026-11-09 起替换原卡牌）：运行时由 installer 的 _pawnPrefab 实例化
-        private const string PawnPrefabPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
-        private const string CardModelPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
+        private const string CardModelPath = "Assets/Models/ExplorerCard/ExplorerCard.fbx";
         private const string MatDir = "Assets/Materials/ExplorationDiorama";
 
-        // 地图尺寸（Unity 单位）★ 2026-10-24 起改横版全景：长边在 X
-        private const float MapWidth = 25.46f;
-        private const float MapLength = 16.26f;
+        // 地图尺寸（Unity 单位）
+        private const float MapWidth = 11.5f;
+        private const float MapLength = 18f;
         private const float MapCenterZ = -1.6f;   // 板子中心（和旧图对齐）
 
-        // 相机正交 size（= 半高）。★ 横版全景：16:9 下水平可视 ≈ 2*size*1.78，
-        // 取 7.5 → 可视宽 26.7，刚好把 25.46 宽的地图整张装进画面（上下会露出一点桌面）。
-        private const float CameraViewSize = 7.5f;
+        // 相机正交 size（= 半高）。★ 故意取小：让地图明显大于画面，
+        // 这样才有"文明 VI 式"的平移空间。参考 16:9 下水平可视 ≈ 10 < 11.5。
+        // 想看得更远就把这个数调大（调大到把地图装下时，平移会自动退化成居中）。
+        private const float CameraViewSize = 2.8f;
 
         // 和 ExplorationGraph.BuildDefaultGraph 完全一致的节点布局
         private static readonly (string id, float x, float z)[] Nodes =
@@ -100,8 +91,7 @@ namespace Snowrail.EditorTools
             // 锚点永远要建：installer 靠 BP_N_<id>_Top 找节点，缺了会刷一堆警告。
             // 但**视觉层**（墨圈节点 / 墨线路径 / 棋子树 / 棋子）属于"地形环境"，
             // 第 0 层先不叠 —— 由 IncludeTerrainLayer 控制。
-            if (!UsePcg) BuildNodeMarkers(visuals: IncludeTerrainLayer);
-            else AttachPcgGenerator();
+            BuildNodeMarkers(visuals: IncludeTerrainLayer);
             if (IncludeTerrainLayer)
             {
                 BuildInkPath();
@@ -112,11 +102,9 @@ namespace Snowrail.EditorTools
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log(UsePcg
-                ? $"[Diorama] 场景已保存：{ScenePath}（纸面 + 相机；节点/地形/道具由 PCG 运行时按种子生成）"
-                : (IncludeTerrainLayer
-                    ? $"[Diorama] 场景已保存：{ScenePath}（第 0 层 + 地形层：纸面 / 节点 / 墨线 / 树）"
-                    : $"[Diorama] 场景已保存：{ScenePath}（**仅第 0 层：空白羊皮纸**，节点/路径/树/棋子未叠）"));
+            Debug.Log(IncludeTerrainLayer
+                ? $"[Diorama] 场景已保存：{ScenePath}（第 0 层 + 地形层：纸面 / 节点 / 墨线 / 树）"
+                : $"[Diorama] 场景已保存：{ScenePath}（**仅第 0 层：空白羊皮纸**，节点/路径/树/棋子未叠）");
         }
 
         // ---------------------------------------------------------------------
@@ -414,7 +402,7 @@ namespace Snowrail.EditorTools
             var warm = new GameObject("KeyLight_Warm", typeof(Light)).GetComponent<Light>();
             warm.transform.SetParent(_root, false);
             warm.type = LightType.Directional;
-            warm.color = new Color(1f, 0.88f, 0.70f);
+            warm.color = new Color(0.94f, 0.97f, 1f);
             warm.intensity = 1.25f;
             warm.shadows = LightShadows.Soft;
             warm.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
@@ -434,17 +422,17 @@ namespace Snowrail.EditorTools
             var cam = camGo.GetComponent<Camera>();
 
             // 45° 俯视：相机在注视点的「上 + 后」各 D·sin45 / D·cos45 处
-            const float D = 31.1f;
+            const float D = 22f;
             var target = new Vector3(0f, 0f, MapCenterZ);
             cam.transform.localPosition = target + new Vector3(0f, D * Mathf.Sin(45f * Mathf.Deg2Rad), -D * Mathf.Cos(45f * Mathf.Deg2Rad));
             cam.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
 
-            // ★ 2026-10-26 用户拍板：游戏视角固定用 Perspective（FOV 22）。
-            //   原来这里是正交 5.3；透视下 orthographicSize 不生效，相机 rig 的滚轮缩放
-            //   仍然是按正交写的（要缩放得改成调 fieldOfView）。
-            cam.orthographic = false;
-            cam.fieldOfView = 22f;
-            cam.orthographicSize = CameraViewSize;   // 保留：将来切回正交时用
+            cam.orthographic = true;
+            // ★ 文明 VI 式取景：视野**只覆盖地图的一部分**，让地图明显大于画面，
+            //   再在 Play 里用 ExpeditionMapCameraRig 平移。
+            //   参考 16:9：水平可视 = 2·size·1.78 ≈ 10（< 11.5）、
+            //             竖直可视 = 2·size/sin45 ≈ 7.9（< 18）⇒ 两个方向都装不下。
+            cam.orthographicSize = CameraViewSize;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.10f, 0.09f, 0.08f);
             camGo.tag = "MainCamera";
@@ -459,147 +447,12 @@ namespace Snowrail.EditorTools
         // ---------------------------------------------------------------------
         //  可玩组件（复用既有装配，installer 不改）
         // ---------------------------------------------------------------------
-        /// <summary>
-        /// 挂 PCG 生成器并把当前 Terrain 套图（8 张）接进去。
-        /// 节点与地形都在运行时按种子生成，场景里只留纸面 / 相机 / 灯。
-        /// </summary>
-        private static void AttachPcgGenerator()
-        {
-            var pcg = _root.GetComponent<ExpeditionPCGGenerator>();
-            if (pcg == null) pcg = _root.gameObject.AddComponent<ExpeditionPCGGenerator>();
-
-            var so = new SerializedObject(pcg);
-
-            // 生成坐标系必须和纸面板子对齐（R01），否则节点和地形会错位 1.6 个单位
-            var center = so.FindProperty("_mapCenterZ");
-            if (center != null) center.floatValue = MapCenterZ;
-            var derive = so.FindProperty("_useContextSeed");
-            if (derive != null) derive.boolValue = true;
-            var focus = so.FindProperty("_focusCameraOnStart");
-            if (focus != null) focus.boolValue = true;
-
-            void SetTex(string field, string file)
-            {
-                var prop = so.FindProperty(field);
-                if (prop != null)
-                    prop.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + file);
-            }
-
-            SetTex("_snowTexture", "Ground_Snow.png");
-            SetTex("_forestTexture", "Ground_Forest.png");
-            var paperProp = so.FindProperty("_paperTexture");
-            if (paperProp != null)
-                paperProp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(ParchmentPath);
-            SetTex("_cabinSprite", "Prop_Cabin.png");
-
-            var treeFiles = new[] { "Prop_Pine_A.png", "Prop_Pine_B.png", "Prop_Pine_C.png", "Prop_PineCluster.png",
-                                    "Prop_Pine_D.png", "Prop_Pine_E.png" };
-            var trees = so.FindProperty("_treeSprites");
-            if (trees != null)
-            {
-                trees.arraySize = treeFiles.Length;
-                for (int i = 0; i < treeFiles.Length; i++)
-                    trees.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + treeFiles[i]);
-            }
-
-            var clumps = so.FindProperty("_forestClumps");
-            if (clumps != null)
-            {
-                var files = new[] { "Prop_ForestClump_A.png", "Prop_ForestClump_B.png", "Prop_ForestClump_C.png" };
-                clumps.arraySize = files.Length;
-                for (int i = 0; i < files.Length; i++)
-                    clumps.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + files[i]);
-            }
-
-            var rocks = so.FindProperty("_rockSprites");
-            if (rocks != null)
-            {
-                var files = new[] { "Prop_Rock.png", "Prop_Rock_B.png" };
-                rocks.arraySize = files.Length;
-                for (int i = 0; i < files.Length; i++)
-                    rocks.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + files[i]);
-            }
-
-            var mountains = so.FindProperty("_mountainSprites");
-            if (mountains != null)
-            {
-                var files = new[] { "Prop_Mountain_A.png", "Prop_Mountain_B.png", "Prop_Mountain_C.png" };
-                mountains.arraySize = files.Length;
-                for (int i = 0; i < files.Length; i++)
-                    mountains.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + files[i]);
-            }
-            var lakeProp = so.FindProperty("_lakeSprite");
-            if (lakeProp != null)
-                lakeProp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + "Prop_Lake.png");
-            var slopeProp = so.FindProperty("_slopeSprite");
-            if (slopeProp != null)
-                slopeProp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + "Prop_Slope.png");
-            var tinyProps = so.FindProperty("_tinySlopes");
-            if (tinyProps != null)
-            {
-                var files = new[] { "Prop_TinySlope_A.png", "Prop_TinySlope_B.png", "Prop_TinySlope_C.png" };
-                tinyProps.arraySize = files.Length;
-                for (int i = 0; i < files.Length; i++)
-                    tinyProps.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + files[i]);
-            }
-
-            var poi = so.FindProperty("_poiSprites");
-            if (poi != null)
-            {
-                var files = new[] { "Prop_POI_Camp.png", "Prop_POI_Tower.png", "Prop_POI_Ruins.png",
-                                    "Prop_POI_Chapel.png", "Prop_POI_Depot.png", "Prop_POI_Beacon.png" };
-                poi.arraySize = files.Length;
-                for (int i = 0; i < files.Length; i++)
-                    poi.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + files[i]);
-            }
-            var labels = so.FindProperty("_poiLabels");
-            if (labels != null)
-            {
-                var files = new[] { "Label_Camp.png", "Label_Tower.png", "Label_Ruins.png",
-                                    "Label_Chapel.png", "Label_Depot.png", "Label_Beacon.png" };
-                labels.arraySize = files.Length;
-                for (int i = 0; i < files.Length; i++)
-                    labels.GetArrayElementAtIndex(i).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<Texture2D>(PcgArtDir + files[i]);
-            }
-
-            so.ApplyModifiedPropertiesWithoutUndo();
-            Debug.Log("[Diorama] PCG 生成器已挂载：节点与地形运行时按种子生成（美术用 " + PcgArtDir + "）。");
-        }
-
         private static void AddPlayableComponents(bool includePawn)
         {
             if (_root.GetComponent<ExplorationGraph>() == null) _root.gameObject.AddComponent<ExplorationGraph>();
             if (_root.GetComponent<ExplorationSystem>() == null) _root.gameObject.AddComponent<ExplorationSystem>();
-            var installer = _root.GetComponent<ExpeditionMapPlayableInstaller>();
-            if (installer == null)
-                installer = _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
-            // 运行时 pawn 走 installer._pawnPrefab（否则 EnsurePawn 会造红色方块替身）
-            var pawnPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PawnPrefabPath);
-            if (installer != null && pawnPrefab != null)
-            {
-                var so = new SerializedObject(installer);
-                var prop = so.FindProperty("_pawnPrefab");
-                if (prop != null)
-                {
-                    prop.objectReferenceValue = pawnPrefab;
-                    var off = so.FindProperty("_pawnGroundOffset");
-                    if (off != null)
-                    {
-                        // 棋子站在节点正中、底座贴纸面（不再偏到节点前方）
-                        off.vector3Value = new Vector3(0f, 0.005f, 0f);
-                    }
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                    Debug.Log("[Diorama] 棋子 -> installer._pawnPrefab = " + PawnPrefabPath +
-                              "  offset=" + (off != null ? off.vector3Value.ToString() : "n/a"));
-                }
-            }
+            if (_root.GetComponent<ExpeditionMapPlayableInstaller>() == null)
+                _root.gameObject.AddComponent<ExpeditionMapPlayableInstaller>();
 
             // 棋子属于"地形层"，第 0 层不摆。
             // ⚠️ 注意：第 0 层点 Play 时，installer 的 EnsurePawn 会自己造一个红色方块替身，
