@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Snowrail.Core;
 using Snowrail.Map.PCG;
@@ -83,6 +84,61 @@ namespace Snowrail.Exploration
 
             ExpeditionContextSlot.Set(context, landingWorld, "map-capture");
             return true;
+        }
+
+        /// <summary>
+        /// 给 UI 用的轻量判断：当前位置能不能下车，不能则给出中文原因。
+        /// 只读沙盘事实 + 一次快照捕获（217 格），调用方最好按秒节流。
+        /// </summary>
+        public static bool TryExplainSuitability(Vector3 landingWorld, out string reason)
+        {
+            reason = null;
+            var bootstrap = Object.FindObjectOfType<PcgWorldBootstrap>();
+            if (bootstrap == null || !bootstrap.IsReady || bootstrap.Locations == null)
+            {
+                reason = "沙盘还没准备好";
+                return false;
+            }
+
+            var info = bootstrap.Locations.AtWorldPosition(landingWorld);
+            if (info.Rejection != PcgLocationRejection.None)
+            {
+                reason = "此处不适合下车：" + ExplainRejection(info.Rejection);
+                return false;
+            }
+
+            try
+            {
+                var context = bootstrap.LocalArea.CaptureExploration(landingWorld, DefaultRadiusCells,
+                    Vector2.zero, Vector2.up, 1f, ContentRevision, 1);
+                var feasibility = ExpeditionFeasibility.Check(context);
+                if (!feasibility.Feasible)
+                {
+                    reason = "此处地形过碎，无法展开探险：" + feasibility.Reason;
+                    return false;
+                }
+            }
+            catch (System.Exception error)
+            {
+                reason = "此处无法读取地形：" + error.Message;
+                return false;
+            }
+            return true;
+        }
+
+        static string ExplainRejection(PcgLocationRejection rejection)
+        {
+            var parts = new List<string>(4);
+            if ((rejection & PcgLocationRejection.InvalidPosition) != 0) parts.Add("坐标无效");
+            if ((rejection & PcgLocationRejection.OutsideMap) != 0) parts.Add("超出地图范围");
+            if ((rejection & PcgLocationRejection.Bridge) != 0) parts.Add("在桥面上");
+            if ((rejection & PcgLocationRejection.Water) != 0) parts.Add("水面或水边");
+            if ((rejection & PcgLocationRejection.Tunnel) != 0) parts.Add("隧道里");
+            if ((rejection & PcgLocationRejection.Occupied) != 0) parts.Add("聚落/建筑占地");
+            if ((rejection & PcgLocationRejection.Steep) != 0) parts.Add("坡太陡");
+            if ((rejection & PcgLocationRejection.GroundDiscontinuity) != 0) parts.Add("地面断裂/台阶");
+            if ((rejection & PcgLocationRejection.AboveOrBelowGround) != 0) parts.Add("离地太高或太低");
+            return parts.Count > 0 ? string.Join("、", parts) : rejection.ToString();
         }
 
         /// <summary>捕获上下文 + 进入探险。from 是下车所在格（逻辑身份，不参与地形生成）。</summary>
