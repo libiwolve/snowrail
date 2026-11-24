@@ -25,6 +25,7 @@ namespace Snowrail.Exploration
         void Awake()
         {
             Current = this;
+            Snowrail.Dialogue.DialogueUI.Shown += Interrupt;
             voice = gameObject.AddComponent<AudioSource>();
             voice.playOnAwake = false; voice.spatialBlend = 0;
             overlay = new GameObject("探险 · 连续独白", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -47,8 +48,13 @@ namespace Snowrail.Exploration
 
         public void Replace(string text, AudioClip clip, float seconds = 0, float volume = .85f)
         {
-            pending.Clear(); voice.Stop(); paused=false; remaining=0;
+            Interrupt();
             Enqueue(text,clip,seconds,volume);
+        }
+        void Interrupt()
+        {
+            pending.Clear(); voice.Stop(); paused=false; remaining=0;
+            caption.text=""; overlay.SetActive(false);
         }
         public void Enqueue(string text, AudioClip clip, float seconds = 0, float volume = .85f)
         {
@@ -60,6 +66,7 @@ namespace Snowrail.Exploration
         {
             voice.Stop();
             if(pending.Count==0){remaining=0;caption.text="";overlay.SetActive(false);return;}
+            Snowrail.Dialogue.DialogueUI.HideAll();
             var line=pending.Dequeue(); caption.text=line.text??"";
             remaining=Mathf.Max(line.seconds,line.clip?line.clip.length:0);
             voice.clip=line.clip;voice.volume=line.volume;if(line.clip)voice.Play();
@@ -75,6 +82,6 @@ namespace Snowrail.Exploration
             remaining-=Time.unscaledDeltaTime;
             if(remaining<=0&&!voice.isPlaying)Next();
         }
-        void OnDestroy(){if(Current==this)Current=null;if(overlay)Destroy(overlay);if(voice)Destroy(voice);}
+        void OnDestroy(){Snowrail.Dialogue.DialogueUI.Shown-=Interrupt;if(Current==this)Current=null;if(overlay)Destroy(overlay);if(voice)Destroy(voice);}
     }
 }
