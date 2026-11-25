@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using Snowrail.Player;
 
 namespace Snowrail.Interaction
 {
@@ -21,6 +23,12 @@ namespace Snowrail.Interaction
     ///
     /// ⚠ 這個腳本**不假設任何 tag**：玩家靠 `IInteractable` 介面偵測（比 tag 可靠）。
     ///   若你仍想用 FYP 的 `Interactable` tag，見 <see cref="PlayerInteractor.requireInteractableTag"/>。
+    ///
+    /// ── 鎖玩家（互動時自動鎖，兩種解鎖方式）──────────────────────────
+    /// 勾 `Lock When Interact` 之後，互動當下就會鎖住玩家的移動／視角（並可選關掉互動射線）：
+    ///   - `Unlock By Timer` 打勾 → 幾秒後自動解鎖（`Unlock After Seconds`）
+    ///   - `Unlock By Timer` 取消 → **等子類別呼叫 <see cref="UnlockPlayer"/>**
+    /// 子類別要「達到某條件才解禁」就自己存一個 interactor，之後呼叫 `UnlockPlayer()`。
     /// </summary>
     public abstract class InteractableBase : MonoBehaviour, IInteractable
     {
@@ -38,6 +46,31 @@ namespace Snowrail.Interaction
         [Header("除錯")]
         [Tooltip("每次互動都印一行 Log。")]
         public bool logInteractions = true;
+
+        [Header("互動時鎖玩家")]
+        [Tooltip("勾 = 互動時自動鎖住玩家（移動＋視角）。預設不勾，避免影響既有互動物件。")]
+        public bool lockWhenInteract;
+
+        [Tooltip("一起把互動射線關掉（避免互動中被別的物件搶走按鍵）。")]
+        public bool lockInteractorToo = true;
+
+        [Header("解鎖方式")]
+        [Tooltip("勾 = 倒數解鎖（幾秒後自己解開）。\n"
+                 + "不勾 = 等通知解鎖：子類別在條件達成時呼叫 UnlockPlayer()。")]
+        public bool unlockByTimer = true;
+
+        [Tooltip("倒數解鎖的秒數（Unlock By Timer 才有用）。")]
+        public float unlockAfterSeconds = 2f;
+
+        /// <summary>現在是否鎖著玩家。</summary>
+        public bool IsPlayerLocked { get; private set; }
+
+        PlayerFirstPerson _lockedFp;
+        PlayerInteractor _lockedInteractor;
+        bool _fpWasEnabled;
+        bool _interactorWasEnabled;
+        Coroutine _unlockCoroutine;
+        GameObject _lastInteractor;
 
         /// <summary>子類別可以覆寫成固定提示字（例如「按 E 開門」）。</summary>
         protected virtual string DefaultMassage { get { return "按 E 互動"; } }
@@ -79,10 +112,108 @@ namespace Snowrail.Interaction
             if (logInteractions)
                 Debug.Log("[互動] " + ID + " ← " + (interactor != null ? interactor.name : "?"));
 
+            _lastInteractor = interactor;
+            if (lockWhenInteract) LockPlayer(interactor);
+
             OnInteract(interactor);
+
+            // 倒數解鎖：互動結束後才開始計時（子類別可以在 OnInteract 裡改 unlockAfterSeconds）
+            if (lockWhenInteract && unlockByTimer && IsPlayerLocked)
+                StartUnlockCountdown(unlockAfterSeconds);
+        }
+
+        // ────────────────────────────────────────────────────────────
+        //  鎖 / 解鎖（公開給子類別呼叫）
+        // ────────────────────────────────────────────────────────────
+
+        /// <summary>鎖住玩家（移動＋視角）。重複呼叫安全。</summary>
+        public void LockPlayer(GameObject interactor = null)
+        {
+            if (IsPlayerLocked) return;
+
+            GameObject source = interactor != null ? interactor : _lastInteractor;
+            if (source == null)
+            {
+                PlayerFirstPerson any = Object.FindObjectOfType<PlayerFirstPerson>();
+                if (any != null) source = any.gameObject;
+            }
+            if (source == null)
+            {
+                Debug.LogWarning("[互動] 「" + ID + "」找不到玩家，無法鎖定。");
+                return;
+            }
+
+            _lockedFp = source.GetComponent<PlayerFirstPerson>();
+            if (_lockedFp == null) _lockedFp = source.GetComponentInChildren<PlayerFirstPerson>(true);
+            if (_lockedFp != null)
+            {
+                _fpWasEnabled = _lockedFp.inputEnabled;
+                _lockedFp.SetInputEnabled(false);      // 關移動＋視角＋放開游標
+            }
+
+            if (lockInteractorToo)
+            {
+                _lockedInteractor = source.GetComponent<PlayerInteractor>();
+                if (_lockedInteractor == null) _lockedInteractor = source.GetComponentInChildren<PlayerInteractor>(true);
+                if (_lockedInteractor != null)
+                {
+                    _interactorWasEnabled = _lockedInteractor.inputEnabled;
+                    _lockedInteractor.inputEnabled = false;
+                }
+            }
+
+            IsPlayerLocked = true;
+            if (logInteractions) Debug.Log("[互動] 「" + ID + "」鎖住玩家。");
+        }
+
+        /// <summary>
+        /// 解鎖玩家。子類別在「條件達成」時呼叫它（例如動畫播完、對話關閉）。
+        /// 重複呼叫安全。
+        /// </summary>
+        public void UnlockPlayer()
+        {
+            if (_unlockCoroutine != null)
+            {
+                StopCoroutine(_unlockCoroutine);
+                _unlockCoroutine = null;
+            }
+
+            if (!IsPlayerLocked) return;
+
+            if (_lockedFp != null) _lockedFp.SetInputEnabled(_fpWasEnabled);
+            if (_lockedInteractor != null) _lockedInteractor.inputEnabled = _interactorWasEnabled;
+
+            _lockedFp = null;
+            _lockedInteractor = null;
+            IsPlayerLocked = false;
+
+            if (logInteractions) Debug.Log("[互動] 「" + ID + "」放開玩家。");
+        }
+
+        void StartUnlockCountdown(float seconds)
+        {
+            if (_unlockCoroutine != null) StopCoroutine(_unlockCoroutine);
+            _unlockCoroutine = StartCoroutine(UnlockAfter(Mathf.Max(0f, seconds)));
+        }
+
+        IEnumerator UnlockAfter(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            _unlockCoroutine = null;
+            UnlockPlayer();
         }
 
         /// <summary>互動內容。**這裡就是你要改的地方**（FYP 的 active 函式）。</summary>
         protected abstract void OnInteract(GameObject interactor);
+
+        /// <summary>
+        /// 物件被銷毀時把玩家放開（安全網）。
+        /// 注意：子類別若自己寫 `OnDisable`，那個方法會蓋掉 Unity 的訊息呼叫，
+        /// 請在子類別的 `OnDisable` 裡也呼叫一次 `UnlockPlayer()`。
+        /// </summary>
+        void OnDestroy()
+        {
+            UnlockPlayer();
+        }
     }
 }

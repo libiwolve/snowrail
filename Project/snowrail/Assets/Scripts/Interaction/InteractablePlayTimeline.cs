@@ -95,6 +95,7 @@ namespace Snowrail.Interaction
 
         void OnDisable()
         {
+            UnlockPlayer();     // 安全網：這個 OnDisable 會蓋掉基底訊息，自己補一次
             waiting = false;
             CancelInvoke(nameof(Finish));
             EndCameraOverride();
