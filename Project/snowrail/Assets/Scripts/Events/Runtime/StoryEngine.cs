@@ -673,10 +673,12 @@ namespace Snowrail.Events
             if (module is EventNode node)
             {
                 view.CardId = node.Card;
+                view.Dialogue = node.Dialogue;
             }
             else if (module is ResponseDemand demand)
             {
                 view.Slots = BuildSlots(demand, runtime);
+                view.ReturnCards = demand.ReturnCards.ToArray();
             }
             else if (module is Settlement settlement)
             {

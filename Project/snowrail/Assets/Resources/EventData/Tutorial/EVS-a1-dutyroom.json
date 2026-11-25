@@ -31,21 +31,18 @@
       "kind": "demand",
       "label": "桌上留下的东西",
       "tempCards": [
-        "ACT-take",
-        "ACT-read",
-        "ACT-check",
-        "ACT-leave"
+        "ACT-a1-leave"
       ],
       "slots": [
         {
           "index": 0,
-          "label": "动作卡",
+          "label": "选一件要做的事",
           "optional": false,
           "acceptsCardIds": [
-            "ACT-take",
-            "ACT-read",
-            "ACT-check",
-            "ACT-leave"
+            "ACT-a1-take-chocolate",
+            "ACT-a1-read-log",
+            "ACT-a1-look-cup",
+            "ACT-a1-leave"
           ]
         }
       ],
@@ -53,17 +50,12 @@
         {
           "to": "STL-a1-chocolate",
           "label": "收起巧克力",
-          "when": "slot0 == \"ACT-take\" && story.a1_chocolate_taken == 0"
-        },
-        {
-          "to": "NOD-a1-empty",
-          "label": "抽屉已经空了",
-          "when": "slot0 == \"ACT-take\" && story.a1_chocolate_taken == 1"
+          "when": "slot0 == \"ACT-a1-take-chocolate\" && g.claimed.act1_a1_chocolate == 0"
         },
         {
           "to": "DMD-a1-log",
           "label": "翻看交接簿",
-          "when": "slot0 == \"ACT-read\"",
+          "when": "slot0 == \"ACT-a1-read-log\"",
           "onTake": [
             {
               "set": "story.a1_log_read",
@@ -77,7 +69,7 @@
         {
           "to": "DMD-a1-cup",
           "label": "看看杯子",
-          "when": "slot0 == \"ACT-check\"",
+          "when": "slot0 == \"ACT-a1-look-cup\"",
           "onTake": [
             {
               "set": "story.a1_cup_seen",
@@ -88,12 +80,21 @@
         {
           "to": "END-end",
           "label": "收拾完毕",
-          "when": "slot0 == \"ACT-leave\""
+          "when": "slot0 == \"ACT-a1-leave\""
+        }
+      ],
+      "tempCardRules": [
+        {
+          "card": "ACT-a1-take-chocolate",
+          "when": "g.claimed.act1_a1_chocolate == 0"
         },
         {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "card": "ACT-a1-read-log",
+          "when": "story.a1_log_read == 0"
+        },
+        {
+          "card": "ACT-a1-look-cup",
+          "when": "story.a1_cup_seen == 0"
         }
       ]
     },
@@ -125,7 +126,8 @@
           "set": "story.a1_chocolate_taken",
           "value": 1
         }
-      ]
+      ],
+      "rewardClaimId": "act1_a1_chocolate"
     },
     {
       "id": "DMD-a1-log",
@@ -144,18 +146,6 @@
       "kind": "node",
       "label": "搪瓷杯",
       "card": "EVT-a1-cup",
-      "waitForContinue": true,
-      "exits": [
-        {
-          "to": "DMD-a1-desk"
-        }
-      ]
-    },
-    {
-      "id": "NOD-a1-empty",
-      "kind": "node",
-      "label": "抽屉已经空了",
-      "card": "EVT-a1-empty",
       "waitForContinue": true,
       "exits": [
         {

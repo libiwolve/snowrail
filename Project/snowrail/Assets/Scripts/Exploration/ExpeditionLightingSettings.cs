@@ -12,6 +12,8 @@ namespace Snowrail.Exploration
         public Color dayLight=new Color(.9f,.94f,1);
         [Range(0,2)] public float nightIntensity=.18f, dayIntensity=.85f;
         public Color nightBackground=new Color(.025f,.04f,.08f);
+        [Tooltip("白天地图外围底板与相机背景色；夜间使用 nightBackground。")]
+        public Color dayBackground=new Color(.13f,.17f,.20f);
         public Color lampColor=new Color(1,.67f,.34f);
         [Min(0)] public float lampIntensity=2.2f;
         [Min(.1f)] public float lampRange=5;

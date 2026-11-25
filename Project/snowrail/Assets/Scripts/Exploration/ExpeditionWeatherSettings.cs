@@ -14,8 +14,9 @@ namespace Snowrail.Exploration
         [Range(.2f, 2)] public float speed = .9f;
         [Min(1)] public float height = 5;
         [Min(.5f)] public float edgePadding = 2;
-        [Tooltip("当前棋盘为固定明亮布光，用浅冷灰底色适配沙盘雪色，避免深色粒子像灰尘。后续接入棋盘昼夜光照时可调低。")]
+        [Tooltip("白天雪片底色；与棋盘昼夜光照同步过渡到 nightSnowTint。")]
         public Color boardSnowTint = new Color(.88f, .92f, .94f, 1);
+        public Color nightSnowTint = new Color(.30f, .38f, .50f, 1);
         [Range(0, 1)] public float sourceTintStrength = .18f;
     }
 }

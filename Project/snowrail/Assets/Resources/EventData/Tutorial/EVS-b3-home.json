@@ -31,58 +31,46 @@
     {
       "id": "DMD-b3-home",
       "kind": "demand",
-      "label": "推门",
+      "label": "屋里留下的东西",
       "tempCards": [
-        "ACT-take",
-        "ACT-read",
-        "ACT-check",
-        "ACT-leave"
+        "ACT-b3-leave"
       ],
       "slots": [
         {
           "index": 0,
-          "label": "动作卡",
+          "label": "选一件要做的事",
           "optional": false,
           "acceptsCardIds": [
-            "ACT-take",
-            "ACT-read",
-            "ACT-check",
-            "ACT-leave"
+            "ACT-b3-take-food",
+            "ACT-b3-read-note",
+            "ACT-b3-look-photo",
+            "ACT-b3-take-photo",
+            "ACT-b3-take-rod",
+            "ACT-b3-leave"
           ]
         }
       ],
       "exits": [
         {
           "to": "STL-b3-food",
-          "label": "带上口粮",
-          "when": "slot0 == \"ACT-take\" && story.b3_food_taken == 0",
-          "onTake": [
-            {
-              "set": "story.b3_food_taken",
-              "value": 1
-            }
-          ]
+          "when": "slot0 == \"ACT-b3-take-food\" && g.claimed.act2_b3_food == 0"
         },
         {
-          "to": "DMD-b3-home",
-          "label": "桌上只剩包过食物的布",
-          "when": "slot0 == \"ACT-take\" && story.b3_food_taken == 1"
-        },
-        {
-          "to": "DMD-b3-note",
-          "label": "读留下的纸条",
-          "when": "slot0 == \"ACT-read\"",
+          "to": "NOD-b3-note",
+          "when": "slot0 == \"ACT-b3-read-note\" && story.b3_note_read == 0",
           "onTake": [
             {
               "set": "story.b3_note_read",
               "value": 1
+            },
+            {
+              "sfxIndex": 1
             }
           ]
         },
         {
-          "to": "DMD-b3-photo",
-          "label": "看柜上的合照",
-          "when": "slot0 == \"ACT-check\" && story.b3_photo_seen == 0",
+          "to": "NOD-b3-photo",
+          "when": "slot0 == \"ACT-b3-look-photo\" && story.b3_photo_seen == 0",
           "onTake": [
             {
               "set": "story.b3_photo_seen",
@@ -91,19 +79,38 @@
           ]
         },
         {
-          "to": "DMD-b3-rod",
-          "label": "看墙上的鱼竿",
-          "when": "slot0 == \"ACT-check\" && story.b3_photo_seen == 1"
+          "to": "STL-b3-photo",
+          "when": "slot0 == \"ACT-b3-take-photo\" && story.b3_photo_seen == 1 && g.claimed.act2_b3_photo == 0"
+        },
+        {
+          "to": "STL-b3-rod",
+          "when": "slot0 == \"ACT-b3-take-rod\" && g.claimed.act2_b3_rod == 0"
         },
         {
           "to": "END-end",
-          "label": "收拾完毕",
-          "when": "slot0 == \"ACT-leave\""
+          "when": "slot0 == \"ACT-b3-leave\""
+        }
+      ],
+      "tempCardRules": [
+        {
+          "card": "ACT-b3-take-food",
+          "when": "g.claimed.act2_b3_food == 0"
         },
         {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "card": "ACT-b3-read-note",
+          "when": "story.b3_note_read == 0"
+        },
+        {
+          "card": "ACT-b3-look-photo",
+          "when": "story.b3_photo_seen == 0"
+        },
+        {
+          "card": "ACT-b3-take-photo",
+          "when": "story.b3_photo_seen == 1 && g.claimed.act2_b3_photo == 0"
+        },
+        {
+          "card": "ACT-b3-take-rod",
+          "when": "g.claimed.act2_b3_rod == 0"
         }
       ]
     },
@@ -123,101 +130,19 @@
       ],
       "exits": [
         {
-          "to": "DMD-b3-home",
-          "label": "回到屋里"
+          "to": "DMD-b3-home"
         }
       ],
       "onResolve": [
         {
           "sfxIndex": 0
-        }
-      ]
-    },
-    {
-      "id": "DMD-b3-note",
-      "kind": "demand",
-      "label": "纸条",
-      "tempCards": [
-        "ACT-read",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-read",
-            "ACT-leave"
-          ]
-        }
-      ],
-      "exits": [
-        {
-          "to": "DMD-b3-home",
-          "label": "又读了一遍",
-          "when": "slot0 == \"ACT-read\"",
-          "onTake": [
-            {
-              "set": "story.b3_note_read",
-              "value": 1
-            }
-          ]
         },
         {
-          "to": "DMD-b3-home",
-          "label": "把纸条放回",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
-        }
-      ]
-    },
-    {
-      "id": "DMD-b3-photo",
-      "kind": "demand",
-      "label": "合照",
-      "tempCards": [
-        "ACT-take",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-take",
-            "ACT-leave"
-          ]
+          "set": "story.b3_food_taken",
+          "value": 1
         }
       ],
-      "exits": [
-        {
-          "to": "STL-b3-photo",
-          "label": "带走照片",
-          "when": "slot0 == \"ACT-take\" && story.b3_photo_taken == 0",
-          "onTake": [
-            {
-              "set": "story.b3_photo_taken",
-              "value": 1
-            }
-          ]
-        },
-        {
-          "to": "DMD-b3-home",
-          "label": "留在柜子上",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
-        }
-      ]
+      "rewardClaimId": "act2_b3_food"
     },
     {
       "id": "STL-b3-photo",
@@ -235,58 +160,19 @@
       ],
       "exits": [
         {
-          "to": "DMD-b3-home",
-          "label": "回到屋里"
+          "to": "DMD-b3-home"
         }
       ],
       "onResolve": [
         {
           "sfxIndex": 1
-        }
-      ]
-    },
-    {
-      "id": "DMD-b3-rod",
-      "kind": "demand",
-      "label": "墙上的鱼竿",
-      "tempCards": [
-        "ACT-take",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-take",
-            "ACT-leave"
-          ]
-        }
-      ],
-      "exits": [
-        {
-          "to": "STL-b3-rod",
-          "label": "带上鱼竿",
-          "when": "slot0 == \"ACT-take\"",
-          "onTake": [
-            {
-              "set": "story.b3_rod_taken",
-              "value": 1
-            }
-          ]
         },
         {
-          "to": "DMD-b3-home",
-          "label": "留下鱼竿",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "set": "story.b3_photo_taken",
+          "value": 1
         }
-      ]
+      ],
+      "rewardClaimId": "act2_b3_photo"
     },
     {
       "id": "STL-b3-rod",
@@ -304,13 +190,41 @@
       ],
       "exits": [
         {
-          "to": "END-end",
-          "label": "结束"
+          "to": "DMD-b3-home"
         }
       ],
       "onResolve": [
         {
           "sfxIndex": 2
+        },
+        {
+          "set": "story.b3_rod_taken",
+          "value": 1
+        }
+      ],
+      "rewardClaimId": "act2_b3_rod"
+    },
+    {
+      "id": "NOD-b3-note",
+      "kind": "node",
+      "label": "留下的纸条",
+      "card": "EVT-b3-note",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b3-home"
+        }
+      ]
+    },
+    {
+      "id": "NOD-b3-photo",
+      "kind": "node",
+      "label": "柜上的合照",
+      "card": "EVT-b3-photo",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b3-home"
         }
       ]
     }

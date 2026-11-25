@@ -17,9 +17,12 @@ MonoBehaviour:
   contextCards: {fileID: 11400000, guid: 19776550836b43678a8b840c4c9c6516, type: 2}
   rewardPresentation: {fileID: 11400000, guid: a49a942eab094e3e9fce84c2166eb562, type: 2}
   boardingNodeId: B1
+  boardingActionCardId: ACT-board-train
+  boardingStoryId: EVS-board-train
   eventAtSpawn: 1
   nodes:
   - id: B1
+    repeatOnReturn: 1
     snowApron: 0
     label: "\u6E56\u7554\u7AD9\u53F0"
     anchorId: platform

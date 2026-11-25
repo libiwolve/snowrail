@@ -128,6 +128,7 @@ namespace Snowrail.Events
             {
                 case "node":
                     module = new EventNode { Card = Str(m, "card", where, errors),
+                        Dialogue = Str(m, "dialogue", where, errors),
                         WaitForContinue = BoolOpt(m, "waitForContinue", where, errors) ?? false };
                     break;
 
@@ -136,6 +137,8 @@ namespace Snowrail.Events
                     {
                         Slots = ParseSlots(m, where, errors),
                         TempCards = new List<string>(ParseStringArray(m, "tempCards", where, errors)),
+                        TempCardRules = ParseTempCardRules(m, where, errors),
+                        ReturnCards = new List<string>(ParseStringArray(m, "returnCards", where, errors)),
                     };
                     break;
 
@@ -161,8 +164,36 @@ namespace Snowrail.Events
 
             if (kind != "demand" && m["tempCards"] != null)
                 errors.Add($"{where}：tempCards 只能写在 demand 模块上。");
+            if (kind != "demand" && (m["tempCardRules"] != null || m["returnCards"] != null))
+                errors.Add($"{where}：tempCardRules / returnCards 只能写在 demand 模块上。");
 
             return module;
+        }
+
+        private static List<TemporaryCardRule> ParseTempCardRules(JObject module, string where, List<string> errors)
+        {
+            var rules = new List<TemporaryCardRule>();
+            if (module["tempCardRules"] == null) return rules;
+            if (!(module["tempCardRules"] is JArray array))
+            {
+                errors.Add($"{where}.tempCardRules：应该是数组。");
+                return rules;
+            }
+            for (int i = 0; i < array.Count; i++)
+            {
+                string at = $"{where}.tempCardRules[{i}]";
+                if (!(array[i] is JObject rule))
+                {
+                    errors.Add($"{at}：应该是对象。");
+                    continue;
+                }
+                string card = Str(rule, "card", at, errors);
+                string condition = Str(rule, "when", at, errors);
+                if (string.IsNullOrWhiteSpace(card) || string.IsNullOrWhiteSpace(condition))
+                    errors.Add($"{at}：card 和 when 都不能为空。");
+                rules.Add(new TemporaryCardRule { Card = card, Condition = condition });
+            }
+            return rules;
         }
 
         // =====================================================================

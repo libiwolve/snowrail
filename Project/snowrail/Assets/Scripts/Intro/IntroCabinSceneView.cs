@@ -73,7 +73,10 @@ namespace Snowrail.Intro
         [Tooltip("运镜完成后通过现有场景导演进入正式沙盘；关闭可单独预览 Intro。")]
         [SerializeField] private bool _continueToSandbox;
         [Min(0), SerializeField] private float _arrivalPause = .6f;
+        [Tooltip("运镜末尾提前淡出音乐，降至静音再切场景。")]
+        [Min(.05f), SerializeField] private float _musicExitFadeSeconds = 1.5f;
         private Coroutine _continuation;
+        private MusicLoop[] _exitMusic;
 
         // ---------------------------------------------------------------------
         //  运行态
@@ -87,6 +90,7 @@ namespace Snowrail.Intro
 
         private void OnEnable()
         {
+            _exitMusic = null;
             Resolve();
             if (_move != null) _move.Finished += OnMoveFinished;
         }
@@ -176,7 +180,11 @@ namespace Snowrail.Intro
 
         private IEnumerator ContinueToSandbox()
         {
+            BeginMusicExit();
             yield return new WaitForSecondsRealtime(_arrivalPause);
+            // Normally the fade completes during the camera move. Also handle a skipped move.
+            while (System.Array.Exists(_exitMusic, music => music && music.isActiveAndEnabled &&
+                music.IsPlaying && !music.IsStopped)) yield return null;
             if (Services.Director == null)
             {
                 Debug.LogError("[开场场景] 缺少场景导演，无法继续进入沙盘。", this);
@@ -186,6 +194,21 @@ namespace Snowrail.Intro
             Services.Director.RequestSwitch(GameSceneId.Exploration, Color.black);
             if (!Services.Director.IsTransitioning)
                 Snowrail.Exploration.RepairOpeningSession.Cancel();
+        }
+
+        private void Update()
+        {
+            if (_continueToSandbox && _move && _move.IsPlaying &&
+                (1f - _move.Progress) * _move.DurationSeconds <= _musicExitFadeSeconds)
+                BeginMusicExit();
+        }
+
+        private void BeginMusicExit()
+        {
+            if (_exitMusic != null) return;
+            _exitMusic = System.Array.FindAll(FindObjectsOfType<MusicLoop>(),
+                music => music.gameObject.scene == gameObject.scene);
+            foreach (var music in _exitMusic) music.FadeOutAndStop(_musicExitFadeSeconds);
         }
 
         // ---------------------------------------------------------------------

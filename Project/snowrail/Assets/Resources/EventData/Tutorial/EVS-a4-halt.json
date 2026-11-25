@@ -9,6 +9,9 @@
     }
   },
   "varsInt": {
+    "a4_bench_seen": 0,
+    "a4_sign_seen": 0,
+    "a4_prints_seen": 0,
     "maxSteps": 80
   },
   "modules": [
@@ -29,11 +32,13 @@
       "kind": "demand",
       "label": "看看长椅、棚子、站牌或脚印，也可以离开",
       "tempCards": [
-        "ACT-bench",
-        "ACT-shed",
-        "ACT-sign",
-        "ACT-prints",
         "ACT-leave"
+      ],
+      "tempCardRules": [
+        { "card": "ACT-bench", "when": "story.a4_bench_seen == 0" },
+        { "card": "ACT-shed", "when": "g.claimed.act1_a4_coal == 0" },
+        { "card": "ACT-sign", "when": "story.a4_sign_seen == 0" },
+        { "card": "ACT-prints", "when": "story.a4_prints_seen == 0" }
       ],
       "slots": [
         {
@@ -52,7 +57,8 @@
       "exits": [
         {
           "to": "NOD-a4-bench",
-          "when": "slot0 == \"ACT-bench\""
+          "when": "slot0 == \"ACT-bench\" && story.a4_bench_seen == 0",
+          "onTake": [{ "set": "story.a4_bench_seen", "value": 1 }]
         },
         {
           "to": "NOD-a4-shed",
@@ -60,11 +66,13 @@
         },
         {
           "to": "NOD-a4-sign",
-          "when": "slot0 == \"ACT-sign\""
+          "when": "slot0 == \"ACT-sign\" && story.a4_sign_seen == 0",
+          "onTake": [{ "set": "story.a4_sign_seen", "value": 1 }]
         },
         {
           "to": "NOD-a4-prints",
-          "when": "slot0 == \"ACT-prints\""
+          "when": "slot0 == \"ACT-prints\" && story.a4_prints_seen == 0",
+          "onTake": [{ "set": "story.a4_prints_seen", "value": 1 }]
         },
         {
           "to": "NOD-a4-searched",

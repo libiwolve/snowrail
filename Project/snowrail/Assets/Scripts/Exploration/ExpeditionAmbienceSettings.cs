@@ -17,6 +17,8 @@ namespace Snowrail.Exploration
         [Range(0, 1)] public float windVolume = .42f;
         [Range(0, 1), Tooltip("牌桌打开时背景音量倍率，给卡牌音效留位置。")]
         public float tableBackground = .7f;
+        [Range(0,1), Tooltip("有人声播放时，音乐音量倍率。")]
+        public float voiceBackground = .7f;
         [Min(.1f)] public float fadeSeconds = 2;
     }
 }

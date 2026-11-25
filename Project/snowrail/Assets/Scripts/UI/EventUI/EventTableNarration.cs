@@ -8,27 +8,30 @@ namespace Snowrail.UI
         readonly Transform owner;
         AudioSource source;
         AudioClip shownClip;
-        string instance, module;
+        string instance, module, shownCaption;
         int step, resumeSample;
         bool suspended, wasPlaying;
 
         public EventTableNarration(Transform owner) { this.owner = owner; }
 
-        public void Show(string eventId, string moduleId, int stepIndex, AudioClip clip, float volume)
+        public void Show(string eventId, string moduleId, int stepIndex, AudioClip clip, float volume, string caption = null)
         {
             bool changed = instance != eventId || module != moduleId || step != stepIndex ||
-                shownClip != clip;
+                shownClip != clip || shownCaption != caption;
             if (changed)
             {
                 Stop();
                 instance = eventId; module = moduleId; step = stepIndex;
                 shownClip = clip;
-                if (!clip) return;
+                shownCaption = caption;
+                if (!clip && string.IsNullOrWhiteSpace(caption)) return;
                 if (Snowrail.Exploration.ExpeditionDialogue.Current)
                 {
-                    Snowrail.Exploration.ExpeditionDialogue.Current.Replace(null,clip,clip.length,volume);
+                    float seconds = clip ? clip.length : Mathf.Max(4f, caption.Length / 5f);
+                    Snowrail.Exploration.ExpeditionDialogue.Current.Replace(caption,clip,seconds,volume);
                     return;
                 }
+                if (!clip) return;
                 if (!source)
                 {
                     var go = new GameObject("[EventCardVoice]");
@@ -70,6 +73,7 @@ namespace Snowrail.UI
             if (source) { source.Stop(); source.clip = null; }
             instance = module = null;
             shownClip = null;
+            shownCaption = null;
         }
     }
 }

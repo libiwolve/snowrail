@@ -22,7 +22,7 @@ MonoBehaviour:
   closeTableHint: "\u672c\u6b21\u8c03\u67e5\u7ed3\u675f\u3002\u5173\u95ed\u724c\u684c\uff0c\u7ee7\u7eed\u63a2\u7d22"
   discoveryHint: "看见了{0}。先停下来，看看接下来往哪走。"
   completedVisitHint: "本次调查已结束"
-  boardingObjective: 已回到修车棚。准备好后，点击右下角列车图标登车。
+  boardingObjective: 已回到修车棚。准备好后，打开列车事件，打出「登车」牌。
   places:
   - nodeId: A1
     objective: "\u68c0\u67e5\u503c\u73ed\u5ba4\uff0c\u5bfb\u627e\u53ef\u5e26\u8d70\u7684\u4e1c\u897f"
@@ -31,18 +31,18 @@ MonoBehaviour:
     departure: "\u8fd9\u91cc\u5df2\u7ecf\u67e5\u8fc7\u4e86\u3002\u8def\u4e0a\u603b\u5f97\u6709\u70b9\u8865\u7ed9\u3002"
     departureVoice: {fileID: 0}
   - nodeId: A2
-    objective: "\u6cbf\u94fa\u88c5\u8def\u524d\u5f80\u4ed3\u5e93\uff1b\u4e5f\u53ef\u4ee5\u5148\u53bb\u68c0\u4fee\u68da"
-    arrival: "\u95e8\u8fd8\u6ca1\u9501\u3002\u770b\u770b\u91cc\u9762\u8fd8\u5269\u4e9b\u4ec0\u4e48\u3002"
+    objective: 去储物间取随身补给。
+    arrival: 门里有人在拧水壶。
     arrivalVoice: {fileID: 0}
-    departure: "\u8fd9\u91cc\u4e5f\u67e5\u8fc7\u4e86\u3002\u51fa\u53d1\u524d\uff0c\u770b\u770b\u8fd8\u6709\u6ca1\u6709\u9057\u6f0f\u3002"
+    departure: 回棚里准备登车。
     departureVoice: {fileID: 0}
   - nodeId: A3
-    completionObjective: 收起调查后，点击右下角列车图标登车；也可以继续探索。
-    objective: "\u524d\u5f80\u68c0\u4fee\u68da\u68c0\u67e5\u5217\u8f66\uff0c\u51c6\u5907\u51fa\u53d1"
-    arrival: "\u5c31\u662f\u8fd9\u8f86\u8f66\u4e86\u3002\u51fa\u53d1\u524d\uff0c\u518d\u68c0\u67e5\u4e00\u904d\u3002"
+    completionObjective: 准备好后，打开列车事件，打出「登车」牌；也可以继续探索。
+    objective: 回修车棚，准备登车。
+    arrival: 车还停在棚里。
     arrivalVoice: {fileID: 0}
-    departure: 列车就在棚里。收好东西，准备出发。
-    departureVoice: {fileID: 0}
+    departure: 该走了。
+    departureVoice: {fileID: 8300000, guid: 2d1fff09bd4543b394fd9a73010a0617, type: 3}
   - nodeId: A4
     optional: 1
     objective: 无人乘降所可以自由调查；准备好后回修车棚登车。
@@ -51,26 +51,18 @@ MonoBehaviour:
     arrivalVoice: {fileID: 0}
     departure: 这里没有人。回去看看还有什么要收拾的。
     departureVoice: {fileID: 0}
-  allCompleteObjective: 回修车棚收起调查，点击右下角列车图标登车。
+  allCompleteObjective: 回到修车棚，打开列车事件，打出「登车」牌。
   openEventHint: "\u70b9\u51fb\u573a\u666f\u4e0a\u7684\u4e8b\u4ef6\u5361\uff0c\u67e5\u770b\u773c\u524d\u7684\u7ebf\u7d22"
   continueHint: "\u8bfb\u5b8c\u540e\u70b9\u51fb\u724c\u684c\u53f3\u4e0b\u89d2\u300c\u7ee7\u7eed\u300d"
   confirmActionHint: 行动牌已放好。点击牌桌右下角「确认出牌」；想换一个行动，可以点槽位里的牌取回。
   actions:
   - moduleId: DMD-a1-desk
-    text: "选择「拿走」「读」「检查」或「离开」，拖入动作槽后确认。"
-  - moduleId: DMD-a1-log
-    text: "把「读」或「离开」放进动作槽，再确认。"
-  - moduleId: DMD-a1-cup
-    text: "把「检查」或「离开」放进动作槽，再确认。"
+    text: 选你想做的事；看过或拿过的动作会收起，随时可以离开。
   - moduleId: DMD-a2-prepare
-    text: "用「拿走」收集补给，或用「检查」看看仓库；也可以「离开」。"
+    text: 可以拿包，也可以试试随身物。工具借用后归还；不帮忙也能告别。
   - moduleId: DMD-a3-shed
-    text: "选择「检查」「搜索」或「离开」。离开只收起调查，登车使用地图上的列车按钮。"
-  - moduleId: DMD-a2-coal
-    text: "「拿走」留作燃料；有水时可用「取暖」烧热水，也可以「干等」或「退回」。"
-  - moduleId: DMD-a2-hotwater
-    text: "用「取暖」喝热水；也可以「离开」。把行动牌拖入动作槽后确认。"
-  - moduleId: DMD-a2-kettle
-    text: "用「检查」继续查看水壶，或选择「离开」。"
+    text: 打出「登车」就回到列车；也可以继续探索，余煤按需领取。
   - moduleId: DMD-a4-halt
-    text: 选择查看长椅、搜索棚子、辨认站牌或查看脚印；随时可以离开，不影响登车条件。
+    text: 自由调查，随时可以离开，不影响登车条件。
+  boardingBlockedVoice: {fileID: 8300000, guid: 6d66802d15e04f7082f610d08c7e5d40, type: 3}
+  boardingBlockedCaption: 还不能走。值班室和储物间还没收拾。

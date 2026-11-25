@@ -180,6 +180,7 @@ namespace Snowrail.Intro
         private float _timer;
         private bool _warned;
         private bool _stopAfterFade;
+        private float _fadeOutStartVolume, _stopFadeSeconds;
 
         private int _currentIndex = -1;      // 正在播的那首在"有效曲目表"里的下标（-1 = 单曲兜底模式）
         private float _currentScale = 1f;    // 当前这首的音量倍率
@@ -359,7 +360,7 @@ namespace Snowrail.Intro
                 return;
             }
 
-            float dt = Time.deltaTime;
+            float dt = _stopAfterFade ? Time.unscaledDeltaTime : Time.deltaTime;
 
             switch (_phase)
             {
@@ -387,26 +388,30 @@ namespace Snowrail.Intro
                     {
                         _phase = Phase.FadingOut;
                         _timer = 0f;
+                        _fadeOutStartVolume = _source.volume;
                     }
                     break;
                 }
 
                 case Phase.FadingOut:
+                {
                     _timer += dt;
-                    _source.volume = TargetVolume * (1f - Mathf.Clamp01(_timer / FadeOutSafe));
-                    if (_timer >= FadeOutSafe)
+                    float duration = _stopAfterFade ? _stopFadeSeconds : FadeOutSafe;
+                    _source.volume = _fadeOutStartVolume * (1f - Mathf.SmoothStep(0f, 1f, _timer / duration));
+                    if (_timer >= duration)
                     {
                         _source.Stop();
-                        _source.volume = TargetVolume;
                         if (_stopAfterFade)
                         {
                             _phase = Phase.Stopped;     // 收工：不再挑下一首
                             break;
                         }
+                        _source.volume = TargetVolume;
                         _timer = NextGap();
                         _phase = Phase.Gap;
                     }
                     break;
+                }
 
                 case Phase.Gap:
                     _timer -= dt;
@@ -429,7 +434,9 @@ namespace Snowrail.Intro
         }
 
         /// <summary>淡出然后彻底收工（开场结束、要进沙盘时叫它）。</summary>
-        public void FadeOutAndStop()
+        public void FadeOutAndStop() => FadeOutAndStop(FadeOutSafe);
+
+        public void FadeOutAndStop(float seconds)
         {
             if (_source == null) _source = GetComponent<AudioSource>();
             if (_source == null || !_source.isPlaying)
@@ -439,6 +446,8 @@ namespace Snowrail.Intro
             }
             _phase = Phase.FadingOut;
             _timer = 0f;
+            _fadeOutStartVolume = _source.volume;
+            _stopFadeSeconds = Mathf.Max(.05f, seconds);
             _stopAfterFade = true;
         }
 

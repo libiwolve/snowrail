@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
+  m_Name: "EVT-b3-note"
+  m_EditorClassIdentifier: 
+  Id: "EVT-b3-note"
+  DisplayName: "留下的纸条"
+  Description: "“供暖撑不住了。\n我们随最后一班撤离车走。\n给你留了吃的。\n往北，去值班处看记录。”"
+  Kind: 0
+  ModelPrefab: {fileID: 8750160243482364164, guid: 815ea99937664d86831da3449c9af10e, type: 3}
+  AllowedRegions: 
+  AllowedTerrains: 
+  AllowDisembark: 1
+  Cost: 0
+  Value: 0
+  OnClick: {fileID: 8300000, guid: f88d5f89693ca81478dcc87c4307be2c, type: 3}
+  OnDrop: {fileID: 8300000, guid: 9be0f4dbf469d54439ab310a55399ee3, type: 3}
+  OnCollect: {fileID: 8300000, guid: f88d5f89693ca81478dcc87c4307be2c, type: 3}

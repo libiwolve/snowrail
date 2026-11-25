@@ -32,6 +32,8 @@ namespace Snowrail.Exploration
             StationProfile.requiredVisitsBeforeBoarding.All(HasPublishedVisit);
         public bool AtBoardingPoint => _isExploring && !_isMoving && _graph != null &&
             _currentNodeId == _graph.BoardingNodeId;
+        // Card availability ignores the open table; actual departure still uses CanBoardNow.
+        public bool BoardingLocationReady => AtBoardingPoint && BoardingVisitsComplete && !RepairOpeningSession.Active;
         public string BoardingBlockReason
         {
             get

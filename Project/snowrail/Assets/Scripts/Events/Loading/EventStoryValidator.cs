@@ -360,13 +360,10 @@ namespace Snowrail.Events
         /// </summary>
         private static void ValidateTempCards(ResponseDemand demand, string where, CardCatalog cards, ValidationReport report)
         {
-            if (demand.TempCards == null || demand.TempCards.Count == 0)
+            if (demand.TempCards.Count == 0 && demand.TempCardRules.Count == 0)
             {
                 report.Warning($"{where}：没写 tempCards —— 进这个模块不会插任何临时行动牌（不再有全局池兜底）。");
-                return;
             }
-
-            if (cards == null) return;
 
             var seen = new HashSet<string>();
             for (int i = 0; i < demand.TempCards.Count; i++)
@@ -379,8 +376,34 @@ namespace Snowrail.Events
                 }
                 if (!seen.Add(cardId))
                     report.Warning($"{where}.tempCards[{i}]：卡牌「{cardId}」写了兩遍。");
-                if (cards.Find(cardId) == null)
+                if (cards != null && cards.Find(cardId) == null)
                     report.Error($"{where}.tempCards[{i}]：卡牌 id「{cardId}」不在 CardCatalog 里（改完牌记得重建 索引）。");
+            }
+            for (int i = 0; i < demand.TempCardRules.Count; i++)
+            {
+                var rule = demand.TempCardRules[i];
+                string at = $"{where}.tempCardRules[{i}]";
+                if (rule == null || string.IsNullOrWhiteSpace(rule.Card) || string.IsNullOrWhiteSpace(rule.Condition))
+                {
+                    report.Error($"{at}：card 和 when 都不能为空。");
+                    continue;
+                }
+                if (!seen.Add(rule.Card)) report.Warning($"{at}：重复临时牌 {rule.Card}。");
+                ValidateCondition(rule.Condition, at + ".when", report);
+                if (cards != null && (cards.Find(rule.Card) == null || cards.Find(rule.Card).Kind != CardKind.Action))
+                    report.Error($"{at}：{rule.Card} 必须是索引中的行动牌。");
+            }
+            var returned = new HashSet<string>();
+            foreach (string id in demand.ReturnCards)
+            {
+                if (string.IsNullOrWhiteSpace(id) || !returned.Add(id))
+                    report.Error($"{where}.returnCards：空或重复的卡牌 id。");
+                if (seen.Contains(id)) report.Error($"{where}.returnCards：临时行动牌不能作为借用物品归还。");
+                if (cards != null && (cards.Find(id) == null ||
+                    (cards.Find(id).Kind != CardKind.Item && cards.Find(id).Kind != CardKind.Equipment)))
+                    report.Error($"{where}.returnCards：{id} 必须是索引中的物品或装备。");
+                if (!demand.Slots.Exists(slot => slot != null && slot.AcceptsCardIds.Contains(id)))
+                    report.Error($"{where}.returnCards：{id} 必须列在回应槽的 acceptsCardIds 中。");
             }
         }
 

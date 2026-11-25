@@ -27,6 +27,7 @@ namespace Snowrail.Dialogue
     {
         static DialogueUI instance;
         public static event System.Action Shown;
+        public static bool IsAnyShowing => instance && instance.IsShowing;
 
         [Header("面板（留空 = 用自己這個物件）")]
         public GameObject panel;

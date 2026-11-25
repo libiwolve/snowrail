@@ -87,6 +87,9 @@ namespace Snowrail.Events
         /// <summary>可选的阅读停顿；旧剧情缺省仍自动推进。</summary>
         public bool WaitForContinue;
 
+        /// <summary>可选角色对白。使用现有字幕通道，即使尚未录音也能打断旧对话。</summary>
+        public string Dialogue;
+
         public override ModuleKind Kind => ModuleKind.Node;
 
         public bool HasCard => !string.IsNullOrEmpty(Card);
@@ -107,9 +110,21 @@ namespace Snowrail.Events
         /// </summary>
         public List<string> TempCards = new List<string>();
 
+        /// <summary>进入回应时按当前剧情状态提供的动作；已完成的动作可以不再发放。</summary>
+        public List<TemporaryCardRule> TempCardRules = new List<TemporaryCardRule>();
+
+        /// <summary>展示或借用后归还的物品牌。缺省仍沿用原来的出牌行为。</summary>
+        public List<string> ReturnCards = new List<string>();
+
         public override ModuleKind Kind => ModuleKind.Demand;
 
         public bool HasSlots => Slots != null && Slots.Count > 0;
+    }
+
+    public sealed class TemporaryCardRule
+    {
+        public string Card;
+        public string Condition;
     }
 
     /// <summary>结算节点：把候选牌摊开，玩家按 MinPick / MaxPick 选。</summary>

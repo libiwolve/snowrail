@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
+  m_Name: "ACT-a2-leave"
+  m_EditorClassIdentifier: 
+  Id: "ACT-a2-leave"
+  DisplayName: "向同事告别"
+  Description: "不必把房里的东西都翻一遍。"
+  Kind: 2
+  ModelPrefab: {fileID: 8750160243482364164, guid: 00c0f4a38582422f9f359e0f6caae673, type: 3}
+  AllowedRegions: 
+  AllowedTerrains: 
+  AllowDisembark: 1
+  Cost: 0
+  Value: 0
+  OnClick: {fileID: 8300000, guid: 5d6feb60704307e47938b8ec97a13208, type: 3}
+  OnDrop: {fileID: 8300000, guid: 657165ea731e6954e82b631f56178d22, type: 3}
+  OnCollect: {fileID: 8300000, guid: 5d6feb60704307e47938b8ec97a13208, type: 3}
