@@ -30,7 +30,7 @@ namespace Snowrail.Player
         [Tooltip("多久檢查一次要不要換車廂（秒）。")]
         public float reselectInterval = 0.15f;
 
-        [Tooltip("單幀最多跟多少公尺；超過就當作「平台被瞬間搬走」，這一幀不跟並重設基準。")]
+        [Tooltip("瞬移判定的基础余量。正常行车按车速和帧时长扩大范围，掉帧不会漏掉跟随。")]
         public float maxStepPerFrame = 0.6f;
 
         [Tooltip("超過上限時印一行警告。")]
@@ -58,18 +58,16 @@ namespace Snowrail.Player
         Vector3 lastPos;
         Quaternion lastRot;
         bool primed;
-        float bornTime;
-        float nextStartupLog;
-        Vector3 lastStartupPos;
         float nextReselect;
 
         PlayerFirstPerson fp;
+        CharacterController controller;
+        int carriedFrame = -1;
 
         void Awake()
         {
             fp = GetComponent<PlayerFirstPerson>();
-            bornTime = Time.time;
-            nextStartupLog = Time.time + 1f;
+            controller = GetComponent<CharacterController>();
         }
 
         /// <summary>指定平台並重置基準（換車廂、重生時呼叫）。</summary>
@@ -80,7 +78,7 @@ namespace Snowrail.Player
         }
 
         /// <summary>
-        /// 挑「玩家現在所在的那一節車」。評分＝玩家在該車**縱向**上的距離（越小越近），
+        /// 挑「玩家現在所在的那一節車」。評分＝玩家到車廂中心的水平距離（越小越近），
         /// 換車要贏過目前這節一段距離（hysteresis），避免站在兩車縫隙時每幀來回跳。
         ///
         /// 為什麼一定要換：跟隨平台決定「繞哪個樞紐旋轉」。只綁一節車時，
@@ -100,7 +98,9 @@ namespace Snowrail.Player
                 Transform car = convoy.cars[i];
                 if (car == null) continue;
 
-                float score = Mathf.Abs(car.InverseTransformPoint(pos).z);
+                Vector3 relative = car.InverseTransformPoint(pos);
+                float score = new Vector2(relative.x * Mathf.Abs(car.lossyScale.x),
+                    relative.z * Mathf.Abs(car.lossyScale.z)).magnitude;
                 if (car == platform) currentScore = score;
                 if (score < bestScore) { bestScore = score; best = car; }
             }
@@ -110,7 +110,7 @@ namespace Snowrail.Player
             if (platform == null || (best != platform && bestScore + reselectHysteresis < currentScore))
             {
                 if (logPlatformChanges)
-                    Debug.Log(string.Format("[載具] 跟隨平台 → 「{0}」（縱向距離 {1:0.00} 公尺，原本 {2}）",
+                    Debug.Log(string.Format("[載具] 跟隨平台 → 「{0}」（水平距離 {1:0.00} 公尺，原本 {2}）",
                         best.name, bestScore,
                         platform != null ? platform.name + "／" + currentScore.ToString("0.00") : "無"));
 
@@ -122,20 +122,19 @@ namespace Snowrail.Player
         /// <summary>把「現在的平台位置」當成基準，下一幀才開始補位移。</summary>
         public void ResetBaseline()
         {
-            primed = false;
-            lastPlatform = null;
+            primed = platform != null;
+            lastPlatform = platform;
+            if (platform) { lastPos = platform.position; lastRot = platform.rotation; }
         }
 
-        // ★ 一定要 LateUpdate：等列車（Update）把自己搬到定位、玩家（Update）處理完輸入之後，
-        //   才把平台的位移補上，否則會慢一幀、看起來像「走著走著被追上」。
-        void LateUpdate()
-        {
-            if (convoy != null && Time.time >= nextReselect)
-            {
-                nextReselect = Time.time + Mathf.Max(0.02f, reselectInterval);
-                ReselectCarIfNeeded();
-            }
+        // FirstPerson calls this after the train Update, before walking against its new colliders.
+        // LateUpdate also supports riders without an active FirstPerson controller.
+        void LateUpdate() => CarryBeforeWalking();
 
+        public void CarryBeforeWalking()
+        {
+            if (carriedFrame == Time.frameCount) return;
+            carriedFrame = Time.frameCount;
             if (platform == null) return;
 
             if (!primed || lastPlatform != platform)
@@ -160,24 +159,25 @@ namespace Snowrail.Player
                 Vector3 wanted = pPos + deltaRot * offset;
                 Vector3 step = wanted - transform.position;
 
-                // ★ 安全閥：單幀位移過大（例如列車被 Place() 瞬間搬走、或平台換到別節車）
-                //   就不要硬走，改成「重新對基準」——否則 CharacterController 會被丟進場景幾何裡卡住，
-                //   人看起來就會被丟到很遠的地方（實測 62 公尺）。
-                if (step.magnitude > maxStepPerFrame)
+                // Keep teleport protection, but allow the same elapsed-time budget as TrainConvoy.
+                float travel = convoy ? Mathf.Max(Mathf.Abs(convoy.speed), Mathf.Abs(convoy.CurrentSpeed)) *
+                    Mathf.Min(Time.deltaTime, .64f) : 0f;
+                float turning = offset.magnitude * Quaternion.Angle(lastRot, pRot) * Mathf.Deg2Rad;
+                float allowed = Mathf.Max(.01f, maxStepPerFrame) + travel * 1.5f + turning;
+                if (step.magnitude > allowed)
                 {
-                    if (logBigSteps)
-                        Debug.LogWarning(string.Format("[載具] 單幀位移 {0:0.00} 公尺 > 上限 {1:0.00}："
-                            + "這次不跟，基準重設（平台「{2}」）", step.magnitude, maxStepPerFrame, platform.name));
+                    if (logBigSteps) Debug.LogWarning("[载具] 平台瞬移，重新记录跟随基准。", this);
                     ResetBaseline();
                     return;
                 }
 
-                // ★ 有 CharacterController 一定要走 controller.Move()，不能直接寫 transform.position：
-                //   直接寫等於「傳送」，CC 的內部狀態會落後，下一幀它會用去穿透把玩家推回去 ——
-                //   結果就是「跟著車跑一點點、但越拉越遠」（實測 8 m/s 的車、玩家只跟到 3.3 m/s）。
-                CharacterController cc = GetComponent<CharacterController>();
-                if (cc != null && cc.enabled) cc.Move(step);
-                else transform.position = wanted;
+                // This is transport in the car's reference frame, not a walk through its
+                // already-moved furniture. Re-enable CC at the carried pose before walking.
+                bool restoreController = controller && controller.enabled;
+                if (restoreController) controller.enabled = false;
+                transform.position = wanted;
+                if (restoreController) controller.enabled = true;
+                Physics.SyncTransforms();
 
                 if (applyRotation)
                 {
@@ -195,14 +195,11 @@ namespace Snowrail.Player
             lastPos = pPos;
             lastRot = pRot;
 
-            // 啟動診斷：印出「平台這一秒到底有沒有在動」——查「玩家不跟車」時最先看這個
-            if (startupLogSeconds > 0.01f && Time.time < bornTime + startupLogSeconds && Time.time >= nextStartupLog)
+            // Select after carrying: changing cars must not discard this frame's movement.
+            if (convoy != null && Time.time >= nextReselect)
             {
-                nextStartupLog = Time.time + 1f;
-                float movedThisSecond = (pPos - lastStartupPos).magnitude;
-                lastStartupPos = pPos;
-                // Debug.Log(string.Format("[載具] 平台「{0}」這 1 秒位移 {1:0.00} 公尺；玩家離平台 {2:0.00} 公尺",
-                //     platform.name, movedThisSecond, Vector3.Distance(transform.position, pPos)));
+                nextReselect = Time.time + Mathf.Max(.02f, reselectInterval);
+                ReselectCarIfNeeded();
             }
         }
     }

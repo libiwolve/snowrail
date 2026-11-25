@@ -23,7 +23,6 @@ namespace Snowrail.Exploration
         RepairOpeningSettings.Beat currentBeat;
         RepairOpeningTransition arrival;
         bool arriving=true;
-        bool radioStarted;
         public string InstanceId => instanceId;
 
         void Awake()
@@ -35,29 +34,40 @@ namespace Snowrail.Exploration
         IEnumerator Start()
         {
             settings = Resources.Load<RepairOpeningSettings>("Expedition/RepairOpening");
-            if (!settings || !settings.wrench || !settings.water || !settings.roomBackground || !settings.roomPlaceCard)
+            if (!settings || !settings.wrench || !settings.water || !settings.cannedFood || !settings.roomBackground || !settings.roomPlaceCard)
                 throw new InvalidOperationException("修理室开场配置或卡面缺失：Expedition/RepairOpening。");
             var exploration = GetComponent<ExplorationSystem>();
+            if (!exploration) throw new InvalidOperationException("修理室开场缺少同物体上的 ExplorationSystem。");
             float deadline = Time.realtimeSinceStartup + 30;
-            while (!exploration.IsExploring || !EventSystem.Instance || Services.Hand == null ||
-                   !(window = FindObjectOfType<EventTableWindowView>(true)))
+            while (true)
             {
-                if (Time.realtimeSinceStartup > deadline) throw new InvalidOperationException("修理室等待探险与牌桌初始化超时。");
+                events = EventSystem.Instance;
+                if (events && !string.IsNullOrEmpty(events.InitializationError))
+                    throw new InvalidOperationException("修理室无法启动：事件内容载入失败。\n" + events.InitializationError);
+                var state = GameManager.Instance ? GameManager.Instance.State : null;
+                window = FindObjectOfType<EventTableWindowView>(true);
+                if (exploration.IsExploring && events && events.Library != null && Services.Hand != null &&
+                    state?.World != null && state.ControlledCharacter != null &&
+                    ExpeditionContextSlot.Station != null && window && window.Table) break;
+                if (Time.realtimeSinceStartup > deadline)
+                    throw new InvalidOperationException("修理室初始化超时：请检查前面的 [Events] 错误、角色状态、探险上下文与牌桌。");
                 yield return null;
             }
-            events = EventSystem.Instance;
-            if (events.Library.FindStory(settings.storyId) == null)
-                throw new InvalidOperationException("缺少修理室剧情：" + settings.storyId);
-            foreach (var beat in settings.beats.Where(b => b.automaticContinue))
+            var story = events.Library.FindStory(settings.storyId);
+            if (story == null) throw new InvalidOperationException("缺少修理室剧情：" + settings.storyId);
+            foreach (var beat in (settings.beats ?? Array.Empty<RepairOpeningSettings.Beat>()).Where(b => b != null && b.automaticContinue))
             {
-                var node = events.Library.FindStory(settings.storyId).Modules
+                var node = story.Modules
                     .FirstOrDefault(m => m.Id == beat.moduleId) as EventNode;
                 if (node == null || !node.WaitForContinue || string.IsNullOrWhiteSpace(beat.caption))
                     throw new InvalidOperationException("自动叙事需配置等待继续的 node 与完整字幕：" + beat.moduleId);
             }
             owner = GameManager.Instance.State.ControlledCharacterId;
             GameManager.Instance.State.World.TotalMinutes = settings.dawnMinutes;
-            wrench = EnsureItem(settings.wrench); EnsureItem(settings.water);
+            wrench = EnsureItem(settings.wrench); EnsureItem(settings.water); EnsureItem(settings.cannedFood);
+            var character = GameManager.Instance.State.ControlledCharacter;
+            character.Hydration = Mathf.Min(character.Hydration, settings.startingHydration);
+            GameEvents.RaiseCharacterChanged(character);
             guidance = GetComponent<ExpeditionGuidance>(); if (guidance) guidance.enabled = false;
             places = GetComponent<ExpeditionContextCards>();
             places?.SetOpeningPlace(settings.roomPlaceCard, settings.roomTitle);
@@ -72,7 +82,7 @@ namespace Snowrail.Exploration
             table = window.Table.GetComponent<EventTableView>();
             table.ExternalNarrationInstanceId = instanceId;
             table.ContinuationGate = CanContinue;
-            table.ConfirmLabelOverride=(id,view)=>id==instanceId && view?.ModuleId=="NOD-opening-radio" ? "出棚" : null;
+            table.ConfirmLabelOverride=(id,view)=>id==instanceId && view?.ModuleId=="NOD-opening-repaired" ? "继续" : null;
             // Start the first voice under black, then reveal the prepared room and table together.
             while(Services.Director!=null && Services.Director.IsTransitioning)yield return null;
             yield return arrival.Fade(0,settings.arrivalFadeSeconds);
@@ -101,11 +111,6 @@ namespace Snowrail.Exploration
             if (snapshot == null || snapshot.Status == EventStatus.Resolved) { FinishOpening(); return; }
             var view = events.GetView(instanceId);
             if (view == null) return;
-            if (radioStarted && view.ModuleId != "NOD-opening-radio")
-            {
-                ResolveDeparture();
-                return;
-            }
             if (moduleId != view.ModuleId)
             {
                 moduleId = view.ModuleId;
@@ -113,14 +118,9 @@ namespace Snowrail.Exploration
                 if (beat != null && beat.automaticContinue &&
                     (view.Kind != ModuleKind.Node || string.IsNullOrWhiteSpace(beat.caption)))
                     throw new InvalidOperationException("自动叙事须为有完整字幕的 node：" + moduleId);
-                presentation.Show(moduleId=="NOD-opening-radio" ? null : beat);
-                window.Table.GetComponent<EventTableView>()?.FrameCurrentStep(1f);
+                presentation.Show(beat);
                 if (beat != null && beat.platform) places?.SetOpeningPlace(null, null);
-                if(moduleId=="NOD-opening-radio")
-                {
-                    StartRadio();
-                    radioStarted=true;
-                }
+
             }
             // EventTableView finishes moving the submitted instance during its callback.
             // Return that same tool afterwards, never mint a duplicate reward wrench.
@@ -139,7 +139,7 @@ namespace Snowrail.Exploration
             }
             bool visible = window.gameObject.activeInHierarchy && table.ShownInstanceId == instanceId;
             presentation.TickReading(visible);
-            if (!radioStarted && !arriving && visible && currentBeat != null && currentBeat.automaticContinue && presentation.ReadyToContinue)
+            if (!arriving && visible && currentBeat != null && currentBeat.automaticContinue && presentation.ReadyToContinue)
                 events.Respond(instanceId, owner, Array.Empty<CardInstance>());
         }
 
@@ -148,44 +148,6 @@ namespace Snowrail.Exploration
             if (shownInstance != instanceId || view == null) return true;
             // A new result must first be shown, so a double click cannot skip its first frame.
             return !finishing && !arriving && view.ModuleId==moduleId;
-        }
-
-        void StartRadio()
-        {
-            var dialogue=GetComponent<ExpeditionDialogue>();
-            bool first=true;
-            // Speech may continue across the doorway. It never resolves the visible story card.
-            foreach(var beat in settings.beats.SkipWhile(b=>b.moduleId!="NOD-opening-radio"))
-            {
-                float seconds=Mathf.Max(settings.minimumCaptionSeconds,beat.caption.Length/settings.captionCharactersPerSecond);
-                if(first)
-                {
-                    var node=ExpeditionContextSlot.Station.Profile.nodes.FirstOrDefault(n=>n.id==settings.radioNodeId);
-                    var origin=node==null ? null : transform.Find("[PCG Generated]/"+node.anchorId+" · 同源展开");
-                    var pawn=FindObjectOfType<ExplorationPawnView>();
-                    if(!origin || !pawn)throw new InvalidOperationException("棚内广播缺少房屋锚点或步行棋子："+settings.radioNodeId);
-                    dialogue.ReplaceFrom(beat.caption,beat.voice,origin,pawn.transform,
-                        settings.radioNearDistance,settings.radioFarDistance,seconds,settings.voiceVolume);
-                    first=false;
-                }
-                else dialogue.Enqueue(beat.caption,beat.voice,seconds,settings.voiceVolume);
-            }
-        }
-
-        void ResolveDeparture()
-        {
-            // Called only after the player's explicit departure response. Do not replay speech.
-            for(int i=0;i<settings.beats.Length;i++)
-            {
-                var snapshot=events.ActiveEvents.FirstOrDefault(e=>e.InstanceId==instanceId);
-                if(snapshot==null || snapshot.Status==EventStatus.Resolved)break;
-                var view=events.GetView(instanceId);
-                var beat=settings.beats.FirstOrDefault(b=>b.moduleId==view?.ModuleId);
-                if(view==null || view.Kind!=ModuleKind.Node || beat==null || !beat.automaticContinue)
-                    throw new InvalidOperationException("出棚只允许结束剩余叙事节点。");
-                events.Respond(instanceId,owner,Array.Empty<CardInstance>());
-            }
-            FinishOpening();
         }
 
         void FinishOpening()
@@ -202,13 +164,14 @@ namespace Snowrail.Exploration
             if (table) { table.ContinuationGate = null; table.ConfirmLabelOverride = null; table.ExternalNarrationInstanceId = null; }
             presentation.Release(); places?.SetOpeningPlace(null, null);
             window.Close();
-            FindObjectOfType<HandPanelToggleView>(true)?.Collapse();
+            FindObjectOfType<HandPanelToggleView>(true)?.Expand();
             yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.departureBlackSeconds));
             yield return transition.Fade(0, settings.departureFadeInSeconds);
             transition.Release(); Destroy(transition);
             finished = true; RepairOpeningSession.Complete();
             if (guidance) guidance.enabled = true;
-            Debug.Log("[Opening] 修理完成并开放步行；广播与独白继续，新对话可打断。");
+            ExpeditionShedOpening.Begin(GetComponent<ExplorationSystem>());
+            Debug.Log("[Opening] 修理完成，恢复普通手牌与步行；补水台词结束后延时播放 A3 广播。");
         }
         void OnDestroy()
         {

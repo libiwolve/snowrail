@@ -44,6 +44,14 @@ namespace Snowrail.UI
             public Text Label;
         }
 
+        private System.Func<CardInstance,string> storeItem, takeItem;
+        private System.Action<string> feedback;
+        public void BindContainer(WarehouseState state, System.Func<CardInstance,string> store,
+            System.Func<CardInstance,string> take, System.Action<string> status)
+        {
+            Unsubscribe(); _facilities=null; _warehouse=state; storeItem=store; takeItem=take; feedback=status;
+            EnsureBuilt(); BindHandDropTarget(); Refresh();
+        }
         private WarehouseState _warehouse;
         private IFacilitySystem _facilities;
         private Filter _filter = Filter.All;
@@ -61,6 +69,7 @@ namespace Snowrail.UI
 
         public void Bind(FacilityState state, IFacilitySystem facilities)
         {
+            storeItem=takeItem=null; feedback=null;
             _warehouse = state as WarehouseState;
             _facilities = facilities;
             EnsureBuilt();
@@ -85,13 +94,16 @@ namespace Snowrail.UI
 
         public void OnDrop(PointerEventData eventData)
         {
-            if (eventData == null || eventData.pointerDrag == null || _facilities == null)
+            if (eventData == null || eventData.pointerDrag == null || (_facilities == null && storeItem == null))
                 return;
             var handCard = eventData.pointerDrag.GetComponent<HandCardView>();
             if (handCard == null || handCard.Card == null) return;
 
-            if (!_facilities.TryStore(CurrentCharacterId(), handCard.Card, out string reason))
+            string reason = storeItem != null ? storeItem(handCard.Card) :
+                (_facilities.TryStore(CurrentCharacterId(), handCard.Card, out string why) ? null : why);
+            if (reason != null)
             {
+                feedback?.Invoke(reason);
                 Debug.LogWarning($"[Facilities][Warehouse] 存入失败：{reason}");
                 return;
             }
@@ -104,9 +116,12 @@ namespace Snowrail.UI
 
         public void TryTakeFromWarehouse(WarehouseCardView view)
         {
-            if (view == null || view.Card == null || _facilities == null) return;
-            if (!_facilities.TryTake(CurrentCharacterId(), view.Card, out string reason))
+            if (view == null || view.Card == null || (_facilities == null && takeItem == null)) return;
+            string reason = takeItem != null ? takeItem(view.Card) :
+                (_facilities.TryTake(CurrentCharacterId(), view.Card, out string why) ? null : why);
+            if (reason != null)
             {
+                feedback?.Invoke(reason);
                 Debug.LogWarning($"[Facilities][Warehouse] 取牌失败：{reason}");
                 return;
             }

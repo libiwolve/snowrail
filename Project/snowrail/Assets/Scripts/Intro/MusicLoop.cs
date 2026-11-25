@@ -216,6 +216,8 @@ namespace Snowrail.Intro
             (_source != null && _source.clip != null) ? _source.clip.name : string.Empty;
 
         /// <summary>轮播方式（改完立刻生效，不用重开 Play）。</summary>
+        public void RandomizeRotation() { _random = new System.Random(System.Guid.NewGuid().GetHashCode()); _bag.Clear(); }
+
         public MusicRotation Rotation { get => _rotation; set => _rotation = value; }
 
         /// <summary>开局等多少秒才开始播（那个 n）。</summary>
@@ -381,6 +383,7 @@ namespace Snowrail.Intro
 
                 case Phase.Playing:
                 {
+                    _source.volume = TargetVolume;
                     // 剩 `淡出秒数` 的时候就开始往下压 ⇒ 压到 0 正好是曲子结束
                     float len = Mathf.Max(0.01f, _source.clip.length);
                     float tail = Mathf.Min(_fadeOutSeconds, len * 0.5f);

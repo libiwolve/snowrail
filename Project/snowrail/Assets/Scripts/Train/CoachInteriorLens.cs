@@ -59,7 +59,7 @@ namespace Snowrail.Train
 
         private void LateUpdate()
         {
-            if (!view || !view.isActiveAndEnabled || !volume.enabled || volume.weight <= 0f)
+            if (!view || !depth || !depth.active || !view.isActiveAndEnabled || !volume.enabled || volume.weight <= 0f)
             {
                 focused = false;
                 return;

@@ -117,6 +117,8 @@ namespace Snowrail.Events
         public EventStorySource Source = EventStorySource.Common;
 
         public string StoryId;
+        public bool SkipRewardSummary;
+        public string RoomBackdrop;
 
         /// <summary>显示名（日志 / UI 用）。</summary>
         public string DisplayName;

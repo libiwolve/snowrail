@@ -36,6 +36,11 @@ namespace Snowrail.Core
         // ★ Icon（Sprite）已随 3D 化删除（2026-11-06）：字和图都烤在 face 贴图里，
         //   2D 版手牌/弹窗不再存在。详见 UI/Plan/2026-11-06-手牌3D化设计.md。
 
+        [Header("容器与携带")]
+        public CardContainerProfile Container;
+        [Tooltip("例如长枪：可携带/装备，但不能放入随身包。")]
+        public bool ExcludeFromPortableContainers;
+
         [Header("3D 外观")]
         [Tooltip("这张卡的 3D 预制体（每卡一个 Prefab，由通用 CardModel.fbx + 各自正面贴图生成，" +
                  "见 UI/Plan/2026-11-06-手牌3D化设计.md §三·五）。空着 = 用占位卡 Card_Placeholder，不会变成隐形牌。")]
@@ -57,6 +62,10 @@ namespace Snowrail.Core
 
         [Tooltip("效果数值（先占位，等数值同学定）")]
         public int Value = 0;
+
+        [Header("普通出牌区使用")]
+        [Min(0), Tooltip("饮用后恢复的水分；大于 0 时打出会消耗一份，0 保持原有行为。")]
+        public float HydrationOnUse;
 
         [Header("卡牌音效（只需要三个）")]
         [Tooltip("点击这张牌时播放，不论它在哪里。留空 = 使用 CardSfx 默认点击声。")]

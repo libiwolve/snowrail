@@ -14,7 +14,8 @@ namespace Snowrail.Exploration
             var settings=Resources.Load<RepairOpeningSettings>("Expedition/RepairOpening");
             if(!settings)return;
             if(Snowrail.Core.Services.Director is Snowrail.Core.SceneFlowManager flow)
-                flow.SetLoadingBackground(settings.loadingBackground,settings.loadingReadingSeconds);
+                flow.SetLoadingBackground(settings.loadingBackground,settings.loadingReadingSeconds,
+                    settings.loadingComic,settings.loadingPanelInterval);
             foreach(var beat in settings.beats)if(beat.voice)beat.voice.LoadAudioData();
             if(!settings.repairLeadSound)return;
             var go=new GameObject("开场 · 修理声过渡");DontDestroyOnLoad(go);

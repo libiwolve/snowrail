@@ -141,6 +141,14 @@ namespace Snowrail.UI
             _userInteracted = true;
         }
 
+        public void RevealFirst()
+        {
+            _userInteracted = true;
+            _activeScrollZone = null;
+            _controller.JumpTo(0);
+            _dirty = true;
+        }
+
         public void ScrollWheel(float delta)
         {
             _userInteracted = true;

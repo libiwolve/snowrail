@@ -112,6 +112,7 @@ namespace Snowrail.UI
         private EventTableNarration _narration;
 
         public string ShownInstanceId => _instanceId;
+        bool HasManualView => transform.parent.GetComponent<TablePanZoom>()?.HasUserView == true;
         /// <summary>Optional presentation hold, scoped by event and module. Ordinary tables have none.</summary>
         public System.Func<string, StoryGraphView, bool> ContinuationGate { get; set; }
         public System.Func<string, StoryGraphView, string> ConfirmLabelOverride { get; set; }
@@ -119,6 +120,7 @@ namespace Snowrail.UI
         /// <summary>Explicit presentation request; ordinary tables retain manual pan/zoom.</summary>
         public void FrameCurrentStep(float scale = 1.5f)
         {
+            if (HasManualView) return;
             if (_lastView?.History == null || _lastView.History.Count == 0) return;
             if (!_layout.Steps.TryGetValue(_lastView.History.Count - 1, out var step)) return;
             var content = (RectTransform)transform;
@@ -195,6 +197,7 @@ namespace Snowrail.UI
             if (_instanceId != instanceId)
             {
                 RestoreTableScale();
+                transform.parent.GetComponent<TablePanZoom>()?.ResetUserView();
                 // ★ 换事件之前，把上一条桌上的槽位牌放回原分区
                 if (_registry != null && !string.IsNullOrEmpty(_instanceId))
                     _registry.ReleasePickable(_instanceId);
@@ -235,7 +238,7 @@ namespace Snowrail.UI
             if (_revealPending)
             {
                 _revealPending = false;
-                if (RevealNewSteps && _renderer?.CurrentBounds is Rect bounds)
+                if (RevealNewSteps && !HasManualView && _renderer?.CurrentBounds is Rect bounds)
                 {
                     var pan = transform.parent.GetComponent<TablePanZoom>();
                     if (_frameResultPending && _instanceId != ExternalNarrationInstanceId)
@@ -268,6 +271,7 @@ namespace Snowrail.UI
         private void RestoreTableScale()
         {
             if (!_scaleBeforeResult.HasValue) return;
+            if (HasManualView) { _scaleBeforeResult = null; return; }
             float scale = _scaleBeforeResult.Value;
             transform.localScale = new Vector3(scale, scale, 1);
             _scaleBeforeResult = null;
@@ -398,6 +402,7 @@ namespace Snowrail.UI
         public void StageCard(int slotIndex, CardInstance card)
         {
             if (!CanOperate || card == null) return;
+            if (card.Data && card.Data.Container) { SetStatus("点击值勤包打开，先取出里面的物品。"); return; }
 
             EventSystem.TableCards table = Table;
             if (table == null) return;
@@ -571,7 +576,7 @@ namespace Snowrail.UI
                 {
                     for (int i = 0; i < entries.Count; i++) table.Slots[entries[i].Key] = entries[i].Value;
                 }
-                SetStatus("回应被拒绝（原因看 Console），暂存保留。");
+                SetStatus((_registry as EventSystem)?.LastResponseFailure ?? "当前不能这样出牌，可以取回后再试。");
             }
 
             Refresh();
@@ -687,7 +692,9 @@ namespace Snowrail.UI
                 }
 
                 int havePick = _picked.Count;
-                if (needPick == 0 && havePick == 0) SetConfirm("不要，继续", true);
+                if (havePick > 0 && view.Offers != null && view.Offers.Count == 1 && view.Offers[0].AllOrNone && havePick != maxPick)
+                { SetConfirm($"整组领取（{havePick}/{maxPick}）", false); return; }
+                if (needPick == 0 && havePick == 0) SetConfirm("暂时不拿，继续", true);
                 else if (havePick < needPick) SetConfirm($"确认（{havePick}/{needPick}）", false);
                 else SetConfirm($"确认（{havePick}/{Mathf.Max(needPick, havePick)}）", havePick <= maxPick);
                 return;
@@ -744,6 +751,7 @@ namespace Snowrail.UI
                 }
             }
 
+            if (need == 0 && view.Kind == ModuleKind.Node && string.IsNullOrEmpty(view.CardId)) return "读完后点「继续」";
             if (need == 0) return $"{view.ModuleLabel} · 点「继续」往下走";
             return have >= need
                 ? $"{view.ModuleLabel} · 必填槽位已放满，点「确认出牌」"

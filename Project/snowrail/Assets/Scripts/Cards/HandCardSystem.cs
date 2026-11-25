@@ -23,6 +23,17 @@ namespace Snowrail.Cards
     {
         public static HandCardSystem Instance { get; private set; }
 
+        private readonly HashSet<CardInstance> reservedReturns = new HashSet<CardInstance>();
+        public int Capacity(string owner) => GetState()?.Characters.Get(owner)?.HandCapacity ?? 8;
+        public bool CanReceive(string owner, int count, out string reason)
+        {
+            var hand = GetHandList(owner);
+            int reserved = 0;
+            foreach(var card in reservedReturns) if(card.OwnerCharacterId == owner && card.Zone == CardZone.Pickable) reserved++;
+            bool ok = hand != null && hand.Count + reserved + count <= Capacity(owner);
+            reason = ok ? null : "手牌已满，先把物品放进包里、装备，或留在住所。";
+            return ok;
+        }
         private GameManager _manager;
         private ICardPlayResolver _playResolver;
 
@@ -169,6 +180,9 @@ namespace Snowrail.Cards
                     return Fail($"移动失败：目标列表与分区 {toZone} 不一致。");
             }
 
+            if (to.Contains(card)) return Fail("移动失败：目标列表已有这张牌。");
+            if (toZone == CardZone.Hand && !CanReceive(character.Id, reservedReturns.Contains(card) ? 0 : 1, out string capacityReason))
+                return Fail(capacityReason);
             CharacterState sourceCharacter = from != null ? FindCharacterForList(from) : null;
             CardZone fromZone = card.Zone;
             if (from != null && !from.Remove(card))
@@ -176,6 +190,7 @@ namespace Snowrail.Cards
 
             if (to.Contains(card)) return Fail("移动失败：目标列表已有这张牌。");
 
+            reservedReturns.Remove(card);
             card.Zone = toZone;
             card.OwnerCharacterId = facilityTarget ? null : character.Id;
             to.Add(card);
@@ -221,6 +236,8 @@ namespace Snowrail.Cards
                 if (source != null) source.Remove(card);
             }
 
+            if (zone == CardZone.Pickable && fromZone == CardZone.Hand) reservedReturns.Add(card);
+            if (zone == CardZone.Table) reservedReturns.Remove(card);
             card.Zone = zone;
             NotifyChanged(fromZone, zone);
             return true;
@@ -236,6 +253,7 @@ namespace Snowrail.Cards
             ClearFailure();
             if (card == null) return Fail("丢弃失败：牌实例为空。");
             if (from == null) return Fail("丢弃失败：源列表为空。");
+            if (card.Contents != null) return Fail("值勤包请留在手里，打开后整理物品。");
 
             CharacterState character = FindCharacterForList(from);
             if (character != null && character.Cards != null &&
@@ -315,6 +333,63 @@ namespace Snowrail.Cards
             if (zones == null) return false;
 
             return IsHandLike(zones, instance) || instance.Zone == CardZone.Pickable;
+        }
+
+        // Recipes describe the ingredients; this system alone changes inventory instances.
+        public CardRecipeTable.Recipe FindHandUse(string characterId, CardInstance tool, CardInstance target)
+        {
+            var cards = GetHandList(characterId);
+            if (cards == null || tool == target || tool == null || target == null || !tool.Data || !target.Data ||
+                !cards.Contains(tool) || !cards.Contains(target) || tool.Zone != CardZone.Hand || target.Zone != CardZone.Hand ||
+                tool.OwnerCharacterId != characterId || target.OwnerCharacterId != characterId ||
+                !CanInteract(tool, out _) || !CanInteract(target, out _) || tool.StackCount != 1 || target.StackCount != 1) return null;
+            return HandCraftingSettings.Current?.Find(tool.Data, target.Data);
+        }
+
+        public bool TryUseOnHand(string characterId, CardInstance tool, CardInstance target)
+        {
+            var recipe = FindHandUse(characterId, tool, target);
+            if (recipe == null) return false;
+            ClearFailure();
+            var first = tool.Data == recipe.First ? tool : target;
+            var second = first == tool ? target : tool;
+            var result = recipe.ConsumeSecond ? second : first;
+            var hand = GetHandList(characterId);
+            var sound = tool.Data;
+            // Reuse one consumed instance as the output, keeping its position in the hand.
+            if (recipe.ConsumeFirst && recipe.ConsumeSecond)
+            {
+                hand.Remove(first);
+                first.Zone = CardZone.DiscardPile;
+                first.OwnerCharacterId = null;
+            }
+            result.Data = recipe.Result;
+            NotifyListChanged(hand);
+            NotifyChanged(CardZone.Hand);
+            CardSfx.PlayDrop(sound);
+            CardSfx.PlayCollect(result.Data);
+            return true;
+        }
+
+        public bool TryConsumeFromHand(string owner, string cardId, int count)
+        {
+            var hand = GetHandList(owner);
+            if (hand == null || count <= 0) return false;
+            var candidates = new List<CardInstance>();
+            int available = 0;
+            foreach (var card in hand)
+                if (card != null && card.Id == cardId && card.Zone == CardZone.Hand && CanInteract(card, out _))
+                { candidates.Add(card); available += card.StackCount; }
+            if (available < count) return false;
+            foreach (var card in candidates)
+            {
+                int used = Math.Min(count, card.StackCount);
+                card.StackCount -= used; count -= used;
+                if (card.StackCount == 0) { hand.Remove(card); card.Zone = CardZone.DiscardPile; card.OwnerCharacterId = null; }
+                if (count == 0) break;
+            }
+            NotifyListChanged(hand); NotifyChanged(CardZone.Hand);
+            return true;
         }
 
         public bool MoveInHand(string characterId, CardInstance card, int insertIndex)
@@ -448,6 +523,24 @@ namespace Snowrail.Cards
             if (_playResolver != null && !_playResolver.TryResolvePlay(instance, state, out var resolverFailure))
                 return Fail(string.IsNullOrEmpty(resolverFailure) ? "出牌失败：解析器拒绝了这张牌。" : resolverFailure);
 
+            var data = instance.Data;
+            string owner = instance.OwnerCharacterId;
+            if (data.HydrationOnUse > 0)
+            {
+                if (state == null || !state.Characters.All.TryGetValue(owner ?? "", out var character))
+                    return Fail("饮水失败：角色不存在。");
+                var hand = GetHandList(owner);
+                if (instance.Zone != CardZone.Hand || hand == null || !hand.Contains(instance))
+                    return Fail("饮水失败：请使用手中的水牌。");
+                if (character.Hydration >= GameState.MaxStatValue)
+                    return Fail("现在不渴，先把水留着。");
+                if (instance.StackCount > 1) { instance.StackCount--; NotifyListChanged(hand); NotifyChanged(CardZone.Hand); }
+                else if (!Discard(instance, hand)) return false;
+                character.Hydration += data.HydrationOnUse;
+                GameEvents.RaiseCharacterChanged(character);
+                GameEvents.RaiseCardUsed(owner, data);
+            }
+
             return true;
         }
 
@@ -480,6 +573,11 @@ namespace Snowrail.Cards
             {
                 reason = "临时区只接受 Action 牌。";
                 return false;
+            }
+            if (zone == CardZone.Hand)
+            {
+                var owner = FindCharacterForList(zones.Hand);
+                if (owner == null || !CanReceive(owner.Id, 1, out reason)) return false;
             }
             if (GetList(zones, zone) == null) { reason = $"不支持的卡牌分区：{zone}。"; return false; }
             return true;

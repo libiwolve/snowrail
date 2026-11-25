@@ -35,7 +35,7 @@ namespace Snowrail.UI
 
         public void Accept(WarehouseCardView card)
         {
-            if (_warehouse != null && card != null) _warehouse.TryTakeFromWarehouse(card);
+            if (card != null) card.TakeToHand();
         }
 
         public void AcceptStove(StoveFuelCardView card)

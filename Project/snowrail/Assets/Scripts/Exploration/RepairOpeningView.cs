@@ -126,7 +126,7 @@ namespace Snowrail.Exploration
             if(wood){Destroy(wood);wood=null;}
             if (backdrop) { backdrop.sprite = oldSprite; backdrop.color = oldColor; backdrop = null; }
             if (windowRect) { windowRect.anchoredPosition = oldPosition; windowRect.sizeDelta = oldSize; windowRect = null; }
-            if (content) { content.anchoredPosition = oldContentPosition; content.localScale = oldContentScale; content = null; }
+            if (content) { if (content.parent.GetComponent<TablePanZoom>()?.HasUserView != true) { content.anchoredPosition = oldContentPosition; content.localScale = oldContentScale; } content = null; }
             if (title) { title.text = oldTitle; title = null; }
             if (room) { Destroy(room); room = null; }
             if (captions) { Destroy(captions); captions = null; }

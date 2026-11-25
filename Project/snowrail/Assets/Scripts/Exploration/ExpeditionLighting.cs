@@ -19,11 +19,13 @@ namespace Snowrail.Exploration
         Renderer backdrop;
         MaterialPropertyBlock backdropOriginal,backdropTint;
         readonly Dictionary<Light,GameObject> bulbs=new Dictionary<Light,GameObject>();
+        MaterialPropertyBlock lampTint;
         float nextScan;
         public float Daylight { get; private set; }
         public int LampCount => lamps.Count;
         public void Bind(ExpeditionLightingSettings config)
         {
+            lampTint=new MaterialPropertyBlock();
             settings=config;oldAmbient=RenderSettings.ambientLight;oldMode=RenderSettings.ambientMode;
             oldJourney=Shader.GetGlobalVector("_JourneyAmbient");
             foreach(var rig in FindObjectsOfType<ExpeditionMapCameraRig>())
@@ -83,10 +85,20 @@ namespace Snowrail.Exploration
             }
             foreach(var lamp in lamps)if(lamp)
             {
-                lamp.enabled=Daylight<.9f;lamp.color=settings.lampColor;
-                lamp.intensity=settings.lampIntensity*(1-Daylight);lamp.range=settings.lampRange;
+                var marker=lamp.GetComponentInParent<StationLamp>();
+                var guide=marker ? marker.Guide : null;
+                bool available=!marker || (guide && marker.Lit);
+                var color=guide ? (marker.OptionalUnvisited ? guide.OptionalColor : guide.WarmColor) : settings.lampColor;
+                lamp.enabled=available && Daylight<.9f;lamp.color=color;
+                lamp.intensity=(guide ? guide.Intensity*(marker.OptionalUnvisited?.35f:1) : settings.lampIntensity)*(1-Daylight);
+                lamp.range=guide ? guide.Range : settings.lampRange;
                 lamp.renderMode=LightRenderMode.ForcePixel;
-                if(bulbs.TryGetValue(lamp,out var bulb)&&bulb)bulb.SetActive(lamp.enabled);
+                if(bulbs.TryGetValue(lamp,out var bulb)&&bulb)
+                {
+                    bulb.SetActive(lamp.enabled);
+                    lampTint.SetColor("_BaseColor",color);
+                    bulb.GetComponent<Renderer>().SetPropertyBlock(lampTint);
+                }
             }
             var background=Color.Lerp(settings.nightBackground,settings.dayBackground,Daylight);
             if(view)view.backgroundColor=background;

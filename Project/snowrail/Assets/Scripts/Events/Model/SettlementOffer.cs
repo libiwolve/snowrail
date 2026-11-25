@@ -42,6 +42,8 @@ namespace Snowrail.Events
         /// <summary>至多能选几张（= Cards.Length 表示全给）。</summary>
         public int MaxPick;
 
+        public bool AllOrNone;
+
         public int CardCount => Cards != null ? Cards.Length : 0;
 
         /// <summary>这张牌是本栅的候选吗。</summary>
@@ -58,6 +60,7 @@ namespace Snowrail.Events
         /// <summary>选 <paramref name="pickCount"/> 张合不合法。纯函数，UI 和引擎共用。</summary>
         public bool AcceptsPickCount(int pickCount)
         {
+            if (AllOrNone && pickCount != 0 && pickCount != CardCount) return false;
             if (pickCount < 0) return false;
             if (pickCount > CardCount) return false;
             return pickCount >= MinPick && pickCount <= MaxPick;
