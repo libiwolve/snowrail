@@ -1161,7 +1161,7 @@ namespace Snowrail.Events
 
             // 引擎接受了才真出牌（顺序反过来的话，校验没过时玩家的牌已经被动了）
             if (playedCards != null && playedCards.Count > 0)
-                PlayResponseCards(playedCards, CurrentRespondCharacterId());
+                PlayResponseCards(playedCards, CurrentRespondCharacterId(), module as ResponseDemand);
 
             StoryAdvanceResult advance = _engine.Advance(runtime, UnityEngine.Random.value, CurrentHourOfDay(),
                                                          out ModuleExit taken, out string info);
@@ -2126,7 +2126,7 @@ namespace Snowrail.Events
         }
 
         /// <summary>真的把玩家的牌打出去。</summary>
-        private void PlayResponseCards(IReadOnlyList<CardInstance> playedCards, string characterId)
+        private void PlayResponseCards(IReadOnlyList<CardInstance> playedCards, string characterId, ResponseDemand demand)
         {
             var hand = Services.Hand;
             if (hand == null || playedCards == null) return;
@@ -2134,6 +2134,12 @@ namespace Snowrail.Events
             for (int i = 0; i < playedCards.Count; i++)
             {
                 if (playedCards[i] == null) continue;
+                if (demand != null && demand.ReturnCards.Contains(playedCards[i].Id))
+                {
+                    // Return the original instance, including its stack/state; never award a duplicate tool.
+                    hand.Move(playedCards[i], null, hand.GetHandList(characterId), CardZone.Hand);
+                    continue;
+                }
                 hand.TryPlayInstance(characterId, playedCards[i]);
             }
         }
@@ -2159,7 +2165,15 @@ namespace Snowrail.Events
                 ? runtime.CurrentModule as ResponseDemand
                 : null;
 
-            List<string> ids = demand != null ? demand.TempCards : null;
+            var ids = new List<string>();
+            if (demand != null)
+            {
+                foreach (string id in demand.TempCards)
+                    if (!ids.Contains(id)) ids.Add(id);
+                foreach (TemporaryCardRule rule in demand.TempCardRules)
+                    if (rule != null && EvaluateCondition(rule.Condition, runtime) && !ids.Contains(rule.Card))
+                        ids.Add(rule.Card);
+            }
             string key = ids != null && ids.Count > 0 ? string.Join(",", ids) : string.Empty;
 
             if (string.Equals(key, _temporarySetKey, System.StringComparison.Ordinal)) return;
@@ -2232,6 +2246,8 @@ namespace Snowrail.Events
                     case "terrain": return ExprValue.FromStr(CurrentTerrain().ToString());
                     case "hour": return ExprValue.FromInt(Mathf.FloorToInt(CurrentHourOfDay()));
                     case "hand": return ExprValue.FromList(HandCardIds());
+                    case "boardingReady": return ExprValue.FromInt(
+                        Services.Exploration is ExplorationSystem exploration && exploration.BoardingLocationReady ? 1 : 0);
                     default: return ExprValue.None;
                 }
             }

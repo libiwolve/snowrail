@@ -9,8 +9,7 @@
     }
   },
   "varsInt": {
-    "a3_checked": 0,
-    "maxSteps": 80
+    "maxSteps": 40
   },
   "modules": [
     {
@@ -28,11 +27,9 @@
     {
       "id": "DMD-a3-shed",
       "kind": "demand",
-      "label": "检查列车或搜棚角",
+      "label": "准备登车",
       "tempCards": [
-        "ACT-check",
-        "ACT-search",
-        "ACT-leave"
+        "ACT-a3-leave"
       ],
       "slots": [
         {
@@ -40,56 +37,35 @@
           "label": "动作卡",
           "optional": false,
           "acceptsCardIds": [
-            "ACT-check",
-            "ACT-search",
-            "ACT-leave"
+            "ACT-a3-search",
+            "ACT-a3-leave",
+            "ACT-board-train"
           ]
         }
       ],
       "exits": [
         {
-          "to": "NOD-a3-check",
-          "label": "检查列车",
-          "when": "slot0 == \"ACT-check\""
-        },
-        {
-          "to": "NOD-a3-coal",
-          "label": "看看煤仓",
-          "when": "slot0 == \"ACT-search\" && g.claimed.act1_a3_coal == 0"
-        },
-        {
-          "to": "NOD-a3-searched",
-          "label": "已经搜过了",
-          "when": "slot0 == \"ACT-search\" && g.claimed.act1_a3_coal == 1"
+          "to": "STL-a3-coal",
+          "when": "slot0 == \"ACT-a3-search\" && g.claimed.act1_a3_coal == 0"
         },
         {
           "to": "END-end",
-          "label": "收起调查，前往列车",
-          "when": "slot0 == \"ACT-leave\""
-        }
-      ]
-    },
-    {
-      "id": "NOD-a3-check",
-      "kind": "node",
-      "label": "车况正常",
-      "card": "EVT-a3-check",
-      "waitForContinue": true,
-      "exits": [
+          "when": "slot0 == \"ACT-a3-leave\""
+        },
         {
-          "to": "DMD-a3-shed"
+          "to": "END-end",
+          "label": "登车",
+          "when": "slot0 == \"ACT-board-train\" && g.boardingReady == 1"
         }
-      ]
-    },
-    {
-      "id": "NOD-a3-coal",
-      "kind": "node",
-      "label": "煤仓里的余煤",
-      "card": "EVT-a3-coal",
-      "waitForContinue": true,
-      "exits": [
+      ],
+      "tempCardRules": [
         {
-          "to": "STL-a3-coal"
+          "card": "ACT-a3-search",
+          "when": "g.claimed.act1_a3_coal == 0"
+        },
+        {
+          "card": "ACT-board-train",
+          "when": "g.boardingReady == 1"
         }
       ]
     },
@@ -109,18 +85,6 @@
           "maxPick": 2
         }
       ],
-      "exits": [
-        {
-          "to": "DMD-a3-shed"
-        }
-      ]
-    },
-    {
-      "id": "NOD-a3-searched",
-      "kind": "node",
-      "label": "已经搜过了",
-      "card": "EVT-a3-searched",
-      "waitForContinue": true,
       "exits": [
         {
           "to": "DMD-a3-shed"

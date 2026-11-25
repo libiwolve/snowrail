@@ -9,7 +9,8 @@
     }
   },
   "varsInt": {
-    "b1_note_read": 0
+    "b1_note_read": 0,
+    "b1_platform_seen": 0
   },
   "modules": [
     {
@@ -31,27 +32,35 @@
       "kind": "demand",
       "label": "到站",
       "tempCards": [
-        "ACT-check",
-        "ACT-read",
-        "ACT-leave"
+        "ACT-b1-leave"
       ],
       "slots": [
         {
           "index": 0,
-          "label": "动作卡",
+          "label": "选一件要做的事",
           "optional": false,
           "acceptsCardIds": [
-            "ACT-check",
-            "ACT-read",
-            "ACT-leave"
+            "ACT-b1-look-platform",
+            "ACT-b1-read-note",
+            "ACT-b1-leave",
+            "ACT-board-train"
           ]
         }
       ],
       "exits": [
         {
-          "to": "END-end",
-          "label": "查看站台",
-          "when": "slot0 == \"ACT-check\"",
+          "to": "NOD-b1-tracks",
+          "when": "slot0 == \"ACT-b1-look-platform\" && story.b1_platform_seen == 0",
+          "onTake": [
+            {
+              "set": "story.b1_platform_seen",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "to": "NOD-b1-note",
+          "when": "slot0 == \"ACT-b1-read-note\" && story.b1_note_read == 0",
           "onTake": [
             {
               "set": "story.b1_note_read",
@@ -61,30 +70,54 @@
         },
         {
           "to": "END-end",
-          "label": "读柱子上的便条",
-          "when": "slot0 == \"ACT-read\"",
-          "onTake": [
-            {
-              "set": "story.b1_note_read",
-              "value": 1
-            }
-          ]
+          "when": "slot0 == \"ACT-b1-leave\""
         },
         {
           "to": "END-end",
-          "label": "走向供暖房",
-          "when": "slot0 == \"ACT-leave\"",
-          "onTake": []
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true,
-          "onTake": []
+          "label": "登车",
+          "when": "slot0 == \"ACT-board-train\" && g.boardingReady == 1"
         }
       ],
       "onEnter": [],
-      "onResolve": []
+      "onResolve": [],
+      "tempCardRules": [
+        {
+          "card": "ACT-b1-look-platform",
+          "when": "story.b1_platform_seen == 0"
+        },
+        {
+          "card": "ACT-b1-read-note",
+          "when": "story.b1_note_read == 0"
+        },
+        {
+          "card": "ACT-board-train",
+          "when": "g.boardingReady == 1"
+        }
+      ]
+    },
+    {
+      "id": "NOD-b1-tracks",
+      "kind": "node",
+      "label": "雪里的脚印",
+      "card": "EVT-b1-tracks",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b1-arrive"
+        }
+      ]
+    },
+    {
+      "id": "NOD-b1-note",
+      "kind": "node",
+      "label": "柱上的便条",
+      "card": "EVT-b1-note",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b1-arrive"
+        }
+      ]
     }
   ]
 }

@@ -30,6 +30,21 @@ namespace Snowrail.UI
 
         public void Configure(RectTransform table) => _table = table;
 
+        // Fit a new readable result inside the existing viewport; subsequent input stays manual.
+        public void Frame(Rect bounds, float margin)
+        {
+            var viewport = transform as RectTransform;
+            if (!_table || !viewport || bounds.width <= 0 || bounds.height <= 0) return;
+            var visible = viewport.rect;
+            margin = Mathf.Clamp(margin, 0, Mathf.Min(visible.width, visible.height) * .2f);
+            float scale = Mathf.Min(MaxScale, (visible.width - margin * 2) / bounds.width,
+                (visible.height - margin * 2) / bounds.height);
+            if (scale <= 0) return;
+            _table.localScale = new Vector3(scale, scale, 1);
+            Vector2 centre = viewport.InverseTransformPoint(_table.TransformPoint(bounds.center));
+            _table.anchoredPosition += visible.center - centre;
+        }
+
         // bounds is in table-local coordinates. Move content, never its layout or zoom.
         public void Reveal(Rect bounds, float margin)
         {

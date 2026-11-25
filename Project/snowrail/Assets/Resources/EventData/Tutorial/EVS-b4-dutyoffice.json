@@ -31,33 +31,46 @@
     {
       "id": "DMD-b4-office",
       "kind": "demand",
-      "label": "三样东西",
+      "label": "值班桌上留下的东西",
       "tempCards": [
-        "ACT-read",
-        "ACT-check",
-        "ACT-open",
-        "ACT-share",
-        "ACT-leave"
+        "ACT-b4-leave"
+      ],
+      "tempCardRules": [
+        {
+          "card": "ACT-b4-read-roster",
+          "when": "story.b4_roster_read == 0"
+        },
+        {
+          "card": "ACT-b4-listen-radio",
+          "when": "story.b4_radio_heard == 0"
+        },
+        {
+          "card": "ACT-b4-open-map",
+          "when": "story.b4_map_read == 0"
+        },
+        {
+          "card": "ACT-b4-write-note",
+          "when": "story.b4_note_written == 0"
+        }
       ],
       "slots": [
         {
           "index": 0,
-          "label": "动作卡",
+          "label": "选一件要做的事",
           "optional": false,
           "acceptsCardIds": [
-            "ACT-read",
-            "ACT-check",
-            "ACT-open",
-            "ACT-share",
-            "ACT-leave"
+            "ACT-b4-read-roster",
+            "ACT-b4-listen-radio",
+            "ACT-b4-open-map",
+            "ACT-b4-write-note",
+            "ACT-b4-leave"
           ]
         }
       ],
       "exits": [
         {
-          "to": "DMD-b4-office",
-          "label": "核对撤离名册",
-          "when": "slot0 == \"ACT-read\"",
+          "to": "NOD-b4-roster",
+          "when": "slot0 == \"ACT-b4-read-roster\" && story.b4_roster_read == 0",
           "onTake": [
             {
               "set": "story.b4_roster_read",
@@ -69,9 +82,8 @@
           ]
         },
         {
-          "to": "DMD-b4-office",
-          "label": "接通接收机",
-          "when": "slot0 == \"ACT-check\"",
+          "to": "NOD-b4-radio",
+          "when": "slot0 == \"ACT-b4-listen-radio\" && story.b4_radio_heard == 0",
           "onTake": [
             {
               "set": "story.b4_radio_heard",
@@ -83,9 +95,8 @@
           ]
         },
         {
-          "to": "DMD-b4-office",
-          "label": "展开线路图",
-          "when": "slot0 == \"ACT-open\"",
+          "to": "NOD-b4-map",
+          "when": "slot0 == \"ACT-b4-open-map\" && story.b4_map_read == 0",
           "onTake": [
             {
               "set": "story.b4_map_read",
@@ -97,9 +108,8 @@
           ]
         },
         {
-          "to": "DMD-b4-office",
-          "label": "写下去向",
-          "when": "slot0 == \"ACT-share\"",
+          "to": "NOD-b4-note",
+          "when": "slot0 == \"ACT-b4-write-note\" && story.b4_note_written == 0",
           "onTake": [
             {
               "set": "story.b4_note_written",
@@ -111,64 +121,64 @@
           ]
         },
         {
-          "to": "DMD-b4-return",
-          "label": "返回站台",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
           "to": "END-end",
-          "label": "结束",
-          "fallback": true
-        }
-      ]
-    },
-    {
-      "id": "DMD-b4-return",
-      "kind": "demand",
-      "label": "这次要走得更远",
-      "tempCards": [
-        "ACT-check",
-        "ACT-enter",
-        "ACT-back"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-check",
-            "ACT-enter",
-            "ACT-back"
-          ]
-        }
-      ],
-      "exits": [
-        {
-          "to": "DMD-b4-return",
-          "label": "核对携带",
-          "when": "slot0 == \"ACT-check\""
-        },
-        {
-          "to": "END-end",
-          "label": "返回车上 · 第二次发车",
-          "when": "slot0 == \"ACT-enter\"",
+          "when": "slot0 == \"ACT-b4-leave\"",
+          "label": "离开值班处",
           "onTake": [
             {
               "set": "story.b4_done",
               "value": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "NOD-b4-roster",
+      "kind": "node",
+      "label": "名册最后一页",
+      "card": "EVT-b4-roster",
+      "waitForContinue": true,
+      "exits": [
         {
-          "to": "DMD-b4-office",
-          "label": "回值班处",
-          "when": "slot0 == \"ACT-back\""
-        },
+          "to": "DMD-b4-office"
+        }
+      ]
+    },
+    {
+      "id": "NOD-b4-radio",
+      "kind": "node",
+      "label": "接收机里的声音",
+      "card": "EVT-b4-radio",
+      "waitForContinue": true,
+      "exits": [
         {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "to": "DMD-b4-office"
+        }
+      ],
+      "dialogue": "【接收机】北方接收点，方舟。列车可沿旧线接近，到站后按现场指示登记。"
+    },
+    {
+      "id": "NOD-b4-map",
+      "kind": "node",
+      "label": "图上的旧线",
+      "card": "EVT-b4-map",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b4-office"
+        }
+      ]
+    },
+    {
+      "id": "NOD-b4-note",
+      "kind": "node",
+      "label": "留给后来的人",
+      "card": "EVT-b4-note",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b4-office"
         }
       ]
     }

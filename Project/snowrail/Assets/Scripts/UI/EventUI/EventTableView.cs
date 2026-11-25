@@ -59,6 +59,8 @@ namespace Snowrail.UI
         [Tooltip("新步骤或重新打开牌桌时，将当前内容移入可视区；保留手动缩放，普通点选不会拉回视角。")]
         public bool RevealNewSteps = true;
         [Min(0)] public float RevealMargin = 24f;
+        [Tooltip("进入无出牌槽的结果节点时，将结果牌放大到可视区；离开结果后恢复之前的缩放。")]
+        public bool FrameResultCards = true;
 
         [Header("节点独白")]
         [Range(0, 1)] public float NarrationVolume = .85f;
@@ -102,6 +104,8 @@ namespace Snowrail.UI
         private bool _finished;
         private bool _resolved;
         private bool _revealPending;
+        private bool _frameResultPending;
+        private float? _scaleBeforeResult;
         private int _shownStepCount = -1;
         private string _shownModule;
         private bool _shownLocked;
@@ -190,6 +194,7 @@ namespace Snowrail.UI
             // 换成另一条事件 ⇒ 坐标缓存与已画内容整个作废
             if (_instanceId != instanceId)
             {
+                RestoreTableScale();
                 // ★ 换事件之前，把上一条桌上的槽位牌放回原分区
                 if (_registry != null && !string.IsNullOrEmpty(_instanceId))
                     _registry.ReleasePickable(_instanceId);
@@ -226,12 +231,21 @@ namespace Snowrail.UI
             else
                 _narration.Show(_instanceId, _lastView.ModuleId, (_lastView.History?.Count ?? 0) - 1,
                     _lastView.Kind == ModuleKind.Node ? ResolveCard(_lastView.CardId)?.Voice : null,
-                    NarrationVolume);
+                    NarrationVolume, _lastView.Dialogue);
             if (_revealPending)
             {
                 _revealPending = false;
                 if (RevealNewSteps && _renderer?.CurrentBounds is Rect bounds)
-                    transform.parent.GetComponent<TablePanZoom>()?.Reveal(bounds, RevealMargin);
+                {
+                    var pan = transform.parent.GetComponent<TablePanZoom>();
+                    if (_frameResultPending && _instanceId != ExternalNarrationInstanceId)
+                    {
+                        if (!_scaleBeforeResult.HasValue) _scaleBeforeResult = transform.localScale.x;
+                        pan?.Frame(bounds, RevealMargin);
+                    }
+                    else pan?.Reveal(bounds, RevealMargin);
+                }
+                _frameResultPending = false;
             }
             if (_renderer != null) _renderer.SyncPositions();
             if (ContinuationGate != null && _lastView != null) UpdateConfirm(_lastView, _lastStatus);
@@ -248,6 +262,15 @@ namespace Snowrail.UI
 
             _registry = null;
             _revealPending = false;
+            _frameResultPending = false;
+        }
+
+        private void RestoreTableScale()
+        {
+            if (!_scaleBeforeResult.HasValue) return;
+            float scale = _scaleBeforeResult.Value;
+            transform.localScale = new Vector3(scale, scale, 1);
+            _scaleBeforeResult = null;
         }
 
         private void OnDestroy()
@@ -319,6 +342,12 @@ namespace Snowrail.UI
             Draw(view, snap, status);
 
             int count = view.History?.Count ?? 0;
+            bool readableResult = FrameResultCards && count > 1 && view.Kind == ModuleKind.Node &&
+                !view.ResponseLocked && !string.IsNullOrEmpty(view.CardId) &&
+                (view.Slots == null || view.Slots.Count == 0) && _instanceId != ExternalNarrationInstanceId;
+            if (!readableResult) RestoreTableScale();
+            if (_shownStepCount != count || _shownModule != view.ModuleId)
+                _frameResultPending = readableResult;
             if (_shownStepCount != count || _shownModule != view.ModuleId || _shownLocked != view.ResponseLocked)
                 _revealPending = true;
             _shownStepCount = count;
@@ -525,7 +554,14 @@ namespace Snowrail.UI
             if (_registry.Respond(_instanceId, characterId, cards))
             {
                 // 确认出牌 ⇒ 牌从 Pickable 变成 Table（留在桌上当记录）
-                for (int i = 0; i < cards.Count; i++) MoveCard(cards[i], CardZone.Table);
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    bool returned = false;
+                    if (view != null)
+                        for (int r = 0; r < view.ReturnCards.Count; r++)
+                            if (view.ReturnCards[r] == cards[i].Id) { returned = true; break; }
+                    if (!returned) MoveCard(cards[i], CardZone.Table);
+                }
                 if (Log) Debug.Log($"[Events][UI] 已提交回应（{cards.Count} 张）。");
             }
             else

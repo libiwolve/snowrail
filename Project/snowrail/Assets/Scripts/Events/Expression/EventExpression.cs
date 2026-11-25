@@ -131,7 +131,7 @@ namespace Snowrail.Events
         public IReadOnlyList<string> Paths { get; }
 
         /// <summary>已接入的 <c>g.xxx</c> key。不在表里的 ⇒ 条件恒不成立，载入时给 Warning。</summary>
-        public static readonly string[] KnownGlobalKeys = { "region", "terrain", "hour", "hand" };
+        public static readonly string[] KnownGlobalKeys = { "region", "terrain", "hour", "hand", "boardingReady" };
 
         /// <summary>这个 <c>g.</c> 之后的 key 接过吗。</summary>
         public static bool IsKnownGlobalKey(string key)

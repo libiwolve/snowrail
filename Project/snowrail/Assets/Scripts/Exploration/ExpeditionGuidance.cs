@@ -175,6 +175,7 @@ namespace Snowrail.Exploration
             if(!finished.Add(instance))return;
             remindHandAfterSettlement=true;
             var source=events.ActiveEvents.FirstOrDefault(e=>e.InstanceId==instance)?.SourceNodeId;
+            if(source!=null && source.StartsWith("boarding/",System.StringComparison.Ordinal))return;
             var place=settings.places.FirstOrDefault(p=>source==p.nodeId ||
                 (source!=null && source.EndsWith("/"+p.nodeId,System.StringComparison.Ordinal)));
             if(place==null)return;

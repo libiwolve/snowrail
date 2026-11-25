@@ -53,6 +53,8 @@ namespace Snowrail.Exploration
         Receipt GetReceipt(IEventSnapshot snapshot)
         {
             if(snapshot==null || finished.Contains(snapshot.InstanceId))return null;
+            // A transport choice has no investigation rewards or receipt to confirm.
+            if(snapshot.SourceNodeId != null && snapshot.SourceNodeId.StartsWith("boarding/",System.StringComparison.Ordinal))return null;
             if(receipts.TryGetValue(snapshot.InstanceId,out var existing))return existing;
             var profile=ExpeditionContextSlot.Station?.Profile;
             if(!profile)return null;
@@ -101,7 +103,12 @@ namespace Snowrail.Exploration
             if(table && table.ShownInstanceId!=instance)table=null;
             receipt.history=EventChainFinishView.Capture(events.GetView(instance),events.LookupCard,table);
             // Final ChainFinished can precede Changed: read the moved card instances now.
-            Collect(receipt);finished.Add(instance);receipts.Remove(instance);pending.Enqueue(receipt);
+            Collect(receipt);finished.Add(instance);receipts.Remove(instance);
+            var boardingCard=ExpeditionContextSlot.Station?.Profile.boardingActionCardId;
+            var last=events.GetView(instance)?.History.LastOrDefault();
+            if(receipt.cards.Count==0 && !string.IsNullOrEmpty(boardingCard) && last!=null &&
+                !string.IsNullOrEmpty(last.TakenExitLabel) && last.Placements.Any(p=>p.CardDataId==boardingCard))return;
+            pending.Enqueue(receipt);
             HoldTime(true);
         }
 

@@ -111,7 +111,7 @@ namespace Snowrail.UI
                 var grip = _arm != null ? Find(_arm, _gripNode) : null;
                 _gripImage = grip != null ? grip.GetComponent<Image>() : null;
 
-                RelinkKnob(_dial, true);
+                RelinkKnob(_needle, true);
                 RelinkKnob(_arm, true);
                 if (grip != null) RelinkKnob(grip, true);
             }

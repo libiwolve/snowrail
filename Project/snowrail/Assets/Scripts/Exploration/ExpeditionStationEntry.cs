@@ -24,6 +24,8 @@ namespace Snowrail.Exploration
 
         void Start()
         {
+            if (!string.IsNullOrEmpty(ExpeditionContextSlot.Station?.Profile.boardingActionCardId) && !GetComponent<ExpeditionBoardingCards>())
+                gameObject.AddComponent<ExpeditionBoardingCards>();
             if (!GetComponent<ExpeditionDialogue>()) gameObject.AddComponent<ExpeditionDialogue>();
             var lighting=ExpeditionContextSlot.Station?.Profile.lighting;
             if(lighting && !GetComponent<ExpeditionLighting>())
@@ -131,12 +133,14 @@ namespace Snowrail.Exploration
 
         public void Board()
         {
-            var button = FindObjectOfType<Snowrail.UI.ExpeditionBoardButtonView>(true);
-            if (button != null) { button.OnClick(); return; }
             var director = Services.Director;
             var exploration = Services.Exploration as ExplorationSystem;
             if (director == null || director.IsTransitioning || exploration == null || !exploration.CanBoardNow) return;
-            if (exploration.TryExitExpedition()) director.RequestSwitch(GameSceneId.MainMap, Color.black);
+            if (exploration.TryExitExpedition())
+            {
+                SandboxSceneEntry.RequestCabinOnNextSandbox();
+                director.RequestSwitch(GameSceneId.MainMap, Color.black);
+            }
         }
 
         void OnGUI()

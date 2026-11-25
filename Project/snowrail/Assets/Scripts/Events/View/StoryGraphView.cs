@@ -69,6 +69,7 @@ namespace Snowrail.Events
 
         /// <summary>事件节点出示的卡牌 id（其它模块为 null）。UI 自己 LookupCard 找贴图/模型。</summary>
         public string CardId;
+        public string Dialogue;
 
         // 沙盘地点绑定（探险事件为空）。
         public bool HasEventPlace;
@@ -84,6 +85,7 @@ namespace Snowrail.Events
         public IReadOnlyList<StorySlotView> Slots = Array.Empty<StorySlotView>();
         public IReadOnlyList<StoryExitView> Exits = Array.Empty<StoryExitView>();
         public IReadOnlyList<StoryOfferView> Offers = Array.Empty<StoryOfferView>();
+        public IReadOnlyList<string> ReturnCards = Array.Empty<string>();
 
         /// <summary>本模块是不是已经完成过一次玩家动作。</summary>
         public bool ResponseLocked;

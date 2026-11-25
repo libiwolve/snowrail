@@ -30,27 +30,24 @@
       "kind": "demand",
       "label": "冷炉",
       "tempCards": [
-        "ACT-check",
-        "ACT-read",
-        "ACT-leave"
+        "ACT-b2-leave"
       ],
       "slots": [
         {
           "index": 0,
-          "label": "动作卡",
+          "label": "选一件要做的事",
           "optional": false,
           "acceptsCardIds": [
-            "ACT-check",
-            "ACT-read",
-            "ACT-leave"
+            "ACT-b2-look-pipe",
+            "ACT-b2-read-log",
+            "ACT-b2-leave"
           ]
         }
       ],
       "exits": [
         {
-          "to": "DMD-b2-pipe",
-          "label": "检查管路",
-          "when": "slot0 == \"ACT-check\"",
+          "to": "NOD-b2-pipe",
+          "when": "slot0 == \"ACT-b2-look-pipe\" && story.b2_pipe_seen == 0",
           "onTake": [
             {
               "set": "story.b2_pipe_seen",
@@ -59,9 +56,8 @@
           ]
         },
         {
-          "to": "DMD-b2-log",
-          "label": "查看值班记录",
-          "when": "slot0 == \"ACT-read\"",
+          "to": "NOD-b2-log",
+          "when": "slot0 == \"ACT-b2-read-log\" && story.b2_log_read == 0",
           "onTake": [
             {
               "set": "story.b2_log_read",
@@ -74,87 +70,41 @@
         },
         {
           "to": "END-end",
-          "label": "离开供暖房",
-          "when": "slot0 == \"ACT-leave\""
+          "when": "slot0 == \"ACT-b2-leave\""
+        }
+      ],
+      "tempCardRules": [
+        {
+          "card": "ACT-b2-look-pipe",
+          "when": "story.b2_pipe_seen == 0"
         },
         {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "card": "ACT-b2-read-log",
+          "when": "story.b2_log_read == 0"
         }
       ]
     },
     {
-      "id": "DMD-b2-pipe",
-      "kind": "demand",
+      "id": "NOD-b2-pipe",
+      "kind": "node",
       "label": "裂开的主管",
-      "tempCards": [
-        "ACT-check",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-check",
-            "ACT-leave"
-          ]
-        }
-      ],
+      "card": "EVT-b2-pipe",
+      "waitForContinue": true,
       "exits": [
         {
-          "to": "DMD-b2-pipe",
-          "label": "继续看裂口",
-          "when": "slot0 == \"ACT-check\""
-        },
-        {
-          "to": "DMD-b2-heating",
-          "label": "回值班桌",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "to": "DMD-b2-heating"
         }
       ]
     },
     {
-      "id": "DMD-b2-log",
-      "kind": "demand",
-      "label": "值班记录",
-      "tempCards": [
-        "ACT-read",
-        "ACT-leave"
-      ],
-      "slots": [
-        {
-          "index": 0,
-          "label": "动作卡",
-          "optional": false,
-          "acceptsCardIds": [
-            "ACT-read",
-            "ACT-leave"
-          ]
-        }
-      ],
+      "id": "NOD-b2-log",
+      "kind": "node",
+      "label": "最后的值班记录",
+      "card": "EVT-b2-log",
+      "waitForContinue": true,
       "exits": [
         {
-          "to": "DMD-b2-log",
-          "label": "继续读",
-          "when": "slot0 == \"ACT-read\""
-        },
-        {
-          "to": "DMD-b2-heating",
-          "label": "合上记录，回值班桌",
-          "when": "slot0 == \"ACT-leave\""
-        },
-        {
-          "to": "END-end",
-          "label": "结束",
-          "fallback": true
+          "to": "DMD-b2-heating"
         }
       ]
     }

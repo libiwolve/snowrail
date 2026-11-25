@@ -45,6 +45,10 @@ namespace Snowrail.Exploration
         public Snowrail.UI.RewardSummaryStyle rewardPresentation;
         public ExpeditionContextCardSettings contextCards;
         public string spawnNodeId, boardingNodeId;
+        [Tooltip("登车行动牌；仅在本地区登车点可用。留空沿用按钮入口。")]
+        public string boardingActionCardId;
+        [Tooltip("结束地点调查后仍可打开的登车事件；与登车行动牌配套配置。")]
+        public string boardingStoryId;
         public bool eventAtSpawn = true;
         [Tooltip("登车前须实际发布过事件的地点；只读取本次探险记录。空数组不限制。")]
         public string[] requiredVisitsBeforeBoarding = Array.Empty<string>();
