@@ -138,6 +138,7 @@ namespace Snowrail.Events
         {
             if (string.IsNullOrEmpty(key)) return false;
             if (key.StartsWith("claimed.", StringComparison.Ordinal) && key.Length > 8) return true;
+            if (key.StartsWith("progress.", StringComparison.Ordinal) && key.Length > 9) return true;
             for (int i = 0; i < KnownGlobalKeys.Length; i++)
             {
                 if (string.Equals(KnownGlobalKeys[i], key, StringComparison.Ordinal)) return true;

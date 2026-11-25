@@ -42,6 +42,8 @@ namespace Snowrail.Core
         // ---------------- 卡牌 ----------------
         /// <summary>某个卡牌分区发生变化（手牌/抽牌堆/弃牌堆/背包/临时区）。</summary>
         public static event Action<CardZone> CardsChanged;
+        public static event Action<string, CardData> CardUsed;
+        public static void RaiseCardUsed(string owner, CardData card) => CardUsed?.Invoke(owner, card);
 
         // ---------------- 场景 ----------------
         /// <summary>场景切换完成（from, to）。各子系统据此显示/隐藏、决定是否更新。</summary>
@@ -81,6 +83,7 @@ namespace Snowrail.Core
             WorldChanged = null; TimeAdvanced = null; AutoChanged = null; TimePausedChanged = null; WeatherChanged = null;
             TrainChanged = null; TrainStopped = null; TrainEnteredHex = null;
             ResourcesChanged = null; CardsChanged = null;
+            CardUsed = null;
             SceneChanged = null; HexExplored = null;
         }
     }

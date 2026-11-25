@@ -26,6 +26,9 @@ namespace Snowrail.Exploration
         {
             if (!string.IsNullOrEmpty(ExpeditionContextSlot.Station?.Profile.boardingActionCardId) && !GetComponent<ExpeditionBoardingCards>())
                 gameObject.AddComponent<ExpeditionBoardingCards>();
+            if (!GetComponent<ResidenceStorageAccess>()) gameObject.AddComponent<ResidenceStorageAccess>();
+            if (!GetComponent<StreetLampGuide>()) gameObject.AddComponent<StreetLampGuide>();
+            if (!GetComponent<ExpeditionRoomBackdrop>()) gameObject.AddComponent<ExpeditionRoomBackdrop>();
             if (!GetComponent<ExpeditionDialogue>()) gameObject.AddComponent<ExpeditionDialogue>();
             var lighting=ExpeditionContextSlot.Station?.Profile.lighting;
             if(lighting && !GetComponent<ExpeditionLighting>())
@@ -136,6 +139,9 @@ namespace Snowrail.Exploration
             var director = Services.Director;
             var exploration = Services.Exploration as ExplorationSystem;
             if (director == null || director.IsTransitioning || exploration == null || !exploration.CanBoardNow) return;
+            if (ExpeditionContextSlot.Station?.Profile.unloadPortableCargoOnBoarding == true &&
+                !ExpeditionCargoTransfer.TryUnload(out string reason))
+            { ExpeditionDialogue.Current?.Replace(reason,null,6); return; }
             if (exploration.TryExitExpedition())
             {
                 SandboxSceneEntry.RequestCabinOnNextSandbox();

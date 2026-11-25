@@ -17,7 +17,7 @@ MonoBehaviour:
   showRewardFeedback: 1
   rewardHoldSeconds: 2.2
   boardingObjective: 已回到湖畔站台。打开列车事件，打出「登车」牌。
-  initialObjective: "先看看湖畔站台留下的线索；准备离开时也从这里登车"
+  initialObjective: "煤快不够了，先在村里寻找燃料；列车停在湖畔站台"
   allCompleteObjective: "准备好后回湖畔站台，打开列车事件，打出「登车」牌；也可以继续沿岸探索"
   openEventHint: "点击场景上的事件卡，查看这个地点的线索"
   continueHint: "读完后点击牌桌右下角「继续」"
@@ -30,7 +30,7 @@ MonoBehaviour:
   - nodeId: B1
     objective: "先查看站台留下的线索"
     completionObjective: "可以沿路去供暖房找线索，也可以先查看居住区"
-    arrival: "没人来接车。先看看他们有没有留下消息。"
+    arrival: "煤撑不了太久了。这里怎么连盏灯都没有？"
     departure: "沿路看看，供暖房和住处都在这一片。"
     arrivalVoice: {fileID: 0}
     departureVoice: {fileID: 0}

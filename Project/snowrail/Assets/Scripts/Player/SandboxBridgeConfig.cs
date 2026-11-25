@@ -45,5 +45,9 @@ namespace Snowrail.Player
 
         [Tooltip("一進沙盤就從車內第一人稱開始。")]
         public bool startInFirstPerson = true;
+
+        [Header("车内渲染")]
+        [Tooltip("同时产生实时阴影的最近车内点光源数量。灯光本身保持开启，前照灯不受此限制。设为 6 可恢复当前列车全部灯影。")]
+        [Min(0)] public int cabinShadowLights = 1;
     }
 }

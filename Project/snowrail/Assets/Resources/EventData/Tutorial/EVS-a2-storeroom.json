@@ -1,6 +1,6 @@
 {
   "storyId": "EVS-a2-storeroom",
-  "displayName": "还没走的同事",
+  "displayName": "老周送别",
   "entryModuleId": "NOD-a2-storeroom",
   "rollingWeight": {
     "base": 0.0,
@@ -10,26 +10,53 @@
   },
   "varsInt": {
     "a2_helped": 0,
-    "a2_coal": 0,
-    "maxSteps": 40
+    "a2_stove_fed": 0,
+    "maxSteps": 100
   },
   "modules": [
     {
       "id": "NOD-a2-storeroom",
       "kind": "node",
-      "label": "还没走的同事",
+      "label": "储物间",
       "card": "EVT-a2-storeroom",
+      "dialogue": "主角：“老周，我车修好了，你走不走。”",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "NOD-a2-daughter"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a2-daughter",
+      "kind": "node",
+      "label": "再等等",
+      "card": "EVT-a2-waiting",
+      "dialogue": "老周：“我闺女说她晚点会来接我，我再等等。”",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "NOD-a2-firelit"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a2-firelit",
+      "kind": "node",
+      "label": "炉边",
+      "card": "EVT-a2-firelit",
+      "dialogue": "老周：“包在门后，赶紧前往方舟吧，我过会儿就走。”",
+      "waitForContinue": true,
       "exits": [
         {
           "to": "DMD-a2-prepare"
         }
-      ],
-      "dialogue": "老周：“包在门后。我等东边的车。”"
+      ]
     },
     {
       "id": "DMD-a2-prepare",
       "kind": "demand",
-      "label": "老周手里的壶盖卡住了",
+      "label": "老周身边",
       "tempCards": [
         "ACT-a2-leave"
       ],
@@ -39,82 +66,88 @@
           "when": "g.claimed.act1_a2_pack == 0"
         },
         {
-          "card": "ACT-a2-take-coal",
-          "when": "story.a2_coal == 0 && g.claimed.act1_a2_coal == 0"
+          "card": "ACT-a2-look-stove",
+          "when": "g.claimed.act1_a2_stove == 0"
         },
         {
-          "card": "ACT-a2-warm",
-          "when": "story.a2_coal == 0 && g.claimed.act1_a2_coal == 0 && \"ITM-water\" in g.hand"
+          "card": "ACT-a2-feed-stove",
+          "when": "g.claimed.act1_a2_stove == 1 && g.progress.act1_a2_stove_fed == 0 && \"ITM-firewood\" in g.hand"
         }
       ],
       "returnCards": [
-        "ITM-opening-wrench"
+        "ITM-opening-wrench",
+        "ITM-canned-food"
       ],
       "slots": [
         {
           "index": 0,
-          "label": "做点什么，或递出随身物（工具会归还）",
+          "label": "行动或物品 · 开好的罐头放这里就是送给老周",
           "optional": false,
           "acceptsCardIds": [
             "ACT-a2-take-pack",
-            "ACT-a2-take-coal",
-            "ACT-a2-warm",
+            "ACT-a2-look-stove",
+            "ACT-a2-feed-stove",
             "ACT-a2-leave",
-            "ITM-opening-wrench"
+            "ITM-opening-wrench",
+            "ITM-canned-food",
+            "ITM-opened-canned-food"
           ]
         }
       ],
+      "responseCondition": "(slot0 != \"ACT-a2-take-pack\" || (g.claimed.act1_a2_pack == 0)) && (slot0 != \"ACT-a2-look-stove\" || (g.claimed.act1_a2_stove == 0)) && (slot0 != \"ACT-a2-feed-stove\" || (g.claimed.act1_a2_stove == 1 && g.progress.act1_a2_stove_fed == 0 && \"ITM-firewood\" in g.hand)) && (slot0 != \"ITM-opened-canned-food\" || (g.progress.act1_a2_can_shared == 0))",
+      "responseFailure": "这件事已经做过，或缺少需要的干柴。物品仍留在你手里。",
       "exits": [
         {
           "to": "STL-a2-pack",
           "when": "slot0 == \"ACT-a2-take-pack\" && g.claimed.act1_a2_pack == 0"
         },
         {
-          "to": "STL-a2-fuel",
-          "when": "slot0 == \"ACT-a2-take-coal\" && story.a2_coal == 0 && g.claimed.act1_a2_coal == 0",
+          "to": "NOD-a2-stove",
+          "when": "slot0 == \"ACT-a2-look-stove\" && g.claimed.act1_a2_stove == 0"
+        },
+        {
+          "to": "NOD-a2-stove-fed",
+          "when": "slot0 == \"ACT-a2-feed-stove\" && g.claimed.act1_a2_stove == 1 && g.progress.act1_a2_stove_fed == 0 && \"ITM-firewood\" in g.hand",
           "onTake": [
             {
-              "set": "story.a2_coal",
+              "set": "hand.consume.ITM-firewood",
+              "value": 1
+            },
+            {
+              "set": "progress.act1_a2_stove_fed",
+              "value": 1
+            },
+            {
+              "set": "story.a2_stove_fed",
               "value": 1
             }
           ]
         },
         {
-          "to": "NOD-a2-warm",
-          "when": "slot0 == \"ACT-a2-warm\" && story.a2_coal == 0 && g.claimed.act1_a2_coal == 0 && \"ITM-water\" in g.hand",
-          "onTake": [
-            {
-              "set": "story.a2_coal",
-              "value": 2
-            },
-            {
-              "set": "char.bodyTemperature",
-              "op": "add",
-              "value": 3
-            },
-            {
-              "sfxIndex": 1
-            }
-          ]
+          "to": "NOD-a2-tool",
+          "when": "slot0 == \"ITM-opening-wrench\""
         },
         {
-          "to": "NOD-a2-opened",
-          "when": "slot0 == \"ITM-opening-wrench\" && story.a2_helped == 0",
+          "to": "NOD-a2-can-ready",
+          "when": "slot0 == \"ITM-canned-food\""
+        },
+        {
+          "to": "NOD-a2-can-shared",
+          "when": "slot0 == \"ITM-opened-canned-food\" && g.progress.act1_a2_can_shared == 0",
           "onTake": [
             {
-              "set": "story.a2_helped",
+              "set": "progress.act1_a2_can_shared",
               "value": 1
             }
           ]
         },
         {
-          "to": "DMD-a2-prepare",
-          "when": "slot0 == \"ITM-opening-wrench\" && story.a2_helped == 1",
-          "label": "他摆摆手，把工具还给你"
+          "to": "NOD-a2-farewell",
+          "when": "slot0 == \"ACT-a2-leave\" && g.progress.act1_a2_farewell == 0"
         },
         {
           "to": "END-end",
-          "when": "slot0 == \"ACT-a2-leave\""
+          "when": "slot0 == \"ACT-a2-leave\" && g.progress.act1_a2_farewell == 1"
         }
       ]
     },
@@ -127,36 +160,61 @@
         {
           "kind": "reward",
           "cards": [
-            "ITM-canned-food",
-            "ITM-water"
+            "ITM-duty-bag"
           ],
-          "minPick": 2,
-          "maxPick": 2
+          "minPick": 0,
+          "maxPick": 1
         }
       ],
       "exits": [
         {
-          "to": "DMD-a2-prepare"
-        }
-      ],
-      "onResolve": [
+          "to": "NOD-a2-fuel-hint",
+          "when": "g.claimed.act1_a2_pack == 1"
+        },
         {
-          "sfxIndex": 0
+          "to": "DMD-a2-prepare",
+          "when": "g.claimed.act1_a2_pack == 0"
         }
       ]
     },
     {
-      "id": "STL-a2-fuel",
+      "id": "NOD-a2-fuel-hint",
+      "kind": "node",
+      "label": "修车棚的燃料",
+      "card": "EVT-a2-fuel-hint",
+      "dialogue": "老周：“我记得咱们修车的地方还有多余的燃料，上次他们走了没带完，你记得也拿走。”",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a2-prepare"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a2-stove",
+      "kind": "node",
+      "label": "炉边的干柴",
+      "card": "EVT-a2-stove",
+      "dialogue": "炉边还剩一捆干柴。",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "STL-a2-firewood"
+        }
+      ]
+    },
+    {
+      "id": "STL-a2-firewood",
       "kind": "settlement",
-      "label": "装走余煤",
-      "rewardClaimId": "act1_a2_coal",
+      "label": "拿起干柴",
+      "rewardClaimId": "act1_a2_stove",
       "offers": [
         {
           "kind": "reward",
           "cards": [
-            "ITM-coal"
+            "ITM-firewood"
           ],
-          "minPick": 1,
+          "minPick": 0,
           "maxPick": 1
         }
       ],
@@ -164,42 +222,81 @@
         {
           "to": "DMD-a2-prepare"
         }
-      ],
-      "onResolve": [
+      ]
+    },
+    {
+      "id": "NOD-a2-stove-fed",
+      "kind": "node",
+      "label": "炉火旺了",
+      "card": "EVT-a2-stove-fed",
+      "dialogue": "老周：“你还管这个。……行，添上吧。”",
+      "waitForContinue": true,
+      "exits": [
         {
-          "sfxIndex": 2
+          "to": "DMD-a2-prepare"
         }
       ]
     },
     {
-      "id": "NOD-a2-opened",
+      "id": "NOD-a2-tool",
       "kind": "node",
-      "label": "拧开了",
-      "card": "EVT-a2-opened",
+      "label": "还是这把",
+      "card": "EVT-a2-tool",
+      "dialogue": "老周：“还是这把啊。”",
       "waitForContinue": true,
       "exits": [
         {
           "to": "DMD-a2-prepare"
         }
-      ],
-      "dialogue": "老周：“谢了。快去接家里人吧。”"
+      ]
     },
     {
-      "id": "NOD-a2-warm",
+      "id": "NOD-a2-can-ready",
       "kind": "node",
-      "label": "热水冒着气",
-      "card": "EVT-a2-warm",
+      "label": "他没接",
+      "card": "EVT-a2-can-ready",
+      "dialogue": "老周：“我这边还多，你自己留着吧。”",
       "waitForContinue": true,
       "exits": [
         {
           "to": "DMD-a2-prepare"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a2-can-shared",
+      "kind": "node",
+      "label": "他收下了",
+      "card": "EVT-a2-can-shared",
+      "dialogue": "老周：“还嫌我罐头吃的不够多？你先放这。”",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-a2-prepare"
+        }
+      ]
+    },
+    {
+      "id": "NOD-a2-farewell",
+      "kind": "node",
+      "label": "方舟见",
+      "card": "EVT-a2-farewell",
+      "dialogue": "走到门口，背后传来老周的声音：“方舟见。”",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "END-end"
+        }
+      ],
+      "onResolve": [
+        {
+          "set": "progress.act1_a2_farewell",
+          "value": 1
         }
       ]
     }
   ],
-  "sfx": [
-    "Bag_Pickup_A",
-    "Water_Heat_A",
-    "Coal_Pickup_A"
-  ]
+  "sfx": [],
+  "skipRewardSummary": true,
+  "roomBackdrop": "Expedition/StoreroomBackdrop"
 }

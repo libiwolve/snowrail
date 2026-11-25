@@ -50,6 +50,8 @@ namespace Snowrail.Exploration
         [Tooltip("结束地点调查后仍可打开的登车事件；与登车行动牌配套配置。")]
         public string boardingStoryId;
         public bool eventAtSpawn = true;
+        public bool unloadPortableCargoOnBoarding;
+        public StreetLampGuideSettings lampGuide;
         [Tooltip("登车前须实际发布过事件的地点；只读取本次探险记录。空数组不限制。")]
         public string[] requiredVisitsBeforeBoarding = Array.Empty<string>();
         [Tooltip("可关闭的开局操作提示与主角念白；只读剧情状态，不结算奖励。")]
@@ -107,6 +109,8 @@ namespace Snowrail.Exploration
     public sealed class ExpeditionStationProp
     {
         public string label;
+        [Tooltip("现有路灯关联的地点 ID；留空是普通环境陈设。位置仍由本条陈设配置决定。") ]
+        public string lampLocationId;
         public GameObject prefab;
         public Vector2 position;
         public float yaw;

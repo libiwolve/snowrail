@@ -67,6 +67,7 @@ namespace Snowrail.UI
 
         public void OnDrop(PointerEventData eventData)
         {
+            if (!isActiveAndEnabled || (_action != HandCardDropAction.Custom && EventTableWindowView.IsAnyOpen)) return;
             if (eventData != null && eventData.pointerDrag != null)
             {
                 var warehouseCard = eventData.pointerDrag.GetComponent<WarehouseCardView>();

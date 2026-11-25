@@ -112,7 +112,13 @@ namespace Snowrail.Exploration
             TryRegister();
         }
 
-        private void Start() => TryRegister();
+        private void Start() { TryRegister(); ExpeditionShedOpening.Resume(this); }
+
+        public void PublishCurrentPlace()
+        {
+            if (_isExploring && !_isMoving)
+                PublishAssignedNodeEvent(_currentNodeId, GetComponent<ExpeditionPCGGenerator>()?.Plan);
+        }
 
         private void OnDestroy()
         {

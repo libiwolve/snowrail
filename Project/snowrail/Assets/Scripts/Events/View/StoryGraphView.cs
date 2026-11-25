@@ -56,6 +56,7 @@ namespace Snowrail.Events
         public string[] CardIds;
         public int MinPick;
         public int MaxPick;
+        public bool AllOrNone;
     }
 
     /// <summary>一条事件当前这一帧的全部 UI 数据。</summary>

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f47020a11e7148a4b1f029fbe560a0c6, type: 3}
+  m_Name: IndustrialLampGuide
+  m_EditorClassIdentifier: 
+  WarmColor: {r: 1, g: 0.7, b: 0.35, a: 1}
+  OptionalColor: {r: 0.6, g: 0.75, b: 1, a: 1}
+  Intensity: 0.7
+  Range: 7
+  NextDelay: 0.6
+  SwitchSound: {fileID: 0}
+  Lamps:
+  - LocationId: A1
+    Next: A3
+    Optional: 0
+  - LocationId: A2
+    Next: A1
+    Optional: 0
+  - LocationId: A3
+    Next: A4
+    Optional: 0
+  - LocationId: A4
+    Next: 
+    Optional: 1

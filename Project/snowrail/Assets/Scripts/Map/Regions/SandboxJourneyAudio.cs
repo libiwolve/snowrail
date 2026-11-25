@@ -7,8 +7,7 @@ namespace Snowrail.Map.Regions {
  [DefaultExecutionOrder(-50),DisallowMultipleComponent] public sealed class SandboxJourneyAudio:MonoBehaviour {
   public SandboxAudioProfile profile;
   SandboxSceneEntry entry;RegionAtlasJourney journey;RegionAtlasView view;
-  AudioSource music,wind,rail,lake,undertone;AudioLowPassFilter windFilter,railFilter;
-  Snowrail.Intro.MusicLoop rotation;GameObject player;bool rotationHeld,resumeMusic,lastMusicPlaying;float musicEnvelope,musicGain=1;
+  AudioSource wind,rail,lake,undertone;AudioLowPassFilter windFilter,railFilter;
   float nextOwners;bool otherMusic,otherRail;bool started,suspended;
   public float LakeProximity{get;private set;}
   public bool InFallout{get;private set;}
@@ -20,10 +19,7 @@ namespace Snowrail.Map.Regions {
   }
   void Start(){
    if(!profile||!journey){enabled=false;return;}
-   if(profile.musicPlayer){player=Instantiate(profile.musicPlayer,transform);rotation=player.GetComponent<Snowrail.Intro.MusicLoop>();
-    if(!rotation||!rotation.Source){Debug.LogError("沙盘音乐预制体缺少 Intro MusicLoop 或音源。");enabled=false;return;}
-    music=rotation.Source;rotation.Volume=profile.musicVolume;musicEnvelope=music.volume;
-   }else music=Source("Intro音乐",profile.music,false);
+   Snowrail.Audio.JourneyMusic.Ensure();
    wind=Source("户外风雪",profile.wind,true);
    rail=Source("实际车速·铁轨",profile.rail,true);lake=Source("已发现湖岸·风息",profile.lake,true);
    undertone=Source("已知军址外围·低音推波",profile.undertone,true);
@@ -37,14 +33,6 @@ namespace Snowrail.Map.Regions {
   }
   void ScanOwners(){
    otherMusic=false;otherRail=false;
-   // A live Intro controller also owns its start delay, pause and deliberate silent gaps.
-   // Its AudioSource may be assigned on a different object, so inspect controllers directly.
-   foreach(var controller in FindObjectsOfType<Snowrail.Intro.MusicLoop>()){
-    if(controller==rotation)continue;
-    var source=controller.Source;
-    if(controller.isActiveAndEnabled&&!controller.IsStopped&&controller.TrackCount>0&&
-       source&&source.isActiveAndEnabled&&source!=music)otherMusic=true;
-   }
    foreach(var a in FindObjectsOfType<AudioSource>()){
     if(a.transform.IsChildOf(transform)||!a.isPlaying||!a.clip||a.volume<=.001f)continue;
     otherMusic|=a.clip==profile.music;
@@ -53,7 +41,6 @@ namespace Snowrail.Map.Regions {
    nextOwners=Time.unscaledTime+1;
   }
   void Update(){
-   if(rotation&&music)music.volume=musicEnvelope; // Restore unattenuated envelope before MusicLoop.Update.
    if(!started||!journey.Convoy||journey.cars.Length==0)return;
    if(Time.unscaledTime>=nextOwners)ScanOwners();
    var state=GameManager.Instance.State.World;var head=journey.cars[0].position;var world=journey.world;
@@ -76,13 +63,10 @@ namespace Snowrail.Map.Regions {
    bool paused=!profile.enabledAudio||Time.timeScale<=0||AudioListener.pause;
    if(paused!=suspended){
     suspended=paused;
-    if(paused){foreach(var a in new[]{music,wind,rail,lake,undertone})if(a!=music||!rotation)a.Pause();}
+    if(paused){foreach(var a in new[]{wind,rail,lake,undertone})a.Pause();}
     else ScanOwners(); // Only Mix may resume a source after checking current ownership.
    }
-   if(rotation){
-    HoldRotation(otherMusic||paused);rotation.Volume=profile.musicVolume;
-    musicGain=Mathf.Lerp(musicGain,background*(InFallout?profile.dangerMusic:1),step);
-   }else Mix(music,otherMusic||paused?0:profile.musicVolume*background*(InFallout?profile.dangerMusic:1),step,!otherMusic);
+   Snowrail.Audio.JourneyMusic.Ensure()?.SetLevel(profile.musicVolume*background*(InFallout?profile.dangerMusic:1));
    Mix(wind,paused?0:profile.windVolume*profile.WindStrength(state.Weather)*Mathf.Lerp(1,profile.cabinWind,cabin)*background*(1-LakeProximity*.25f),step,true);
    Mix(rail,otherRail||paused?0:profile.railVolume*Mathf.Sqrt(speed)*background,step,!otherRail);
    Mix(lake,paused?0:profile.lakeVolume*LakeProximity*(1-speed*.7f)*background*Mathf.Lerp(1,.4f,cabin),step,true);
@@ -100,19 +84,11 @@ namespace Snowrail.Map.Regions {
    if(!owns){if(source.isPlaying)source.Pause();return;}
    if(source.clip&&!source.isPlaying&&source.volume>.0001f){
     source.UnPause();
-    if(!source.isPlaying&&(source.loop||!musicPlayed)){source.Play();if(source==music)musicPlayed=true;}
+    if(!source.isPlaying)source.Play();
    }
   }
-  bool musicPlayed;
-  void HoldRotation(bool held){
-   if(!rotation||held==rotationHeld)return;
-   rotationHeld=held;
-   if(held){resumeMusic=music.isPlaying||lastMusicPlaying;rotation.IsPlaying=false;music.Pause();}
-   else{if(resumeMusic)music.UnPause();resumeMusic=false;rotation.IsPlaying=true;}
-  }
-  void LateUpdate(){if(!started||!rotation||!music)return;musicEnvelope=music.volume;music.volume=rotationHeld?0:musicEnvelope*musicGain;if(!rotationHeld&&!AudioListener.pause)lastMusicPlaying=music.isPlaying;}
-  void OnDisable(){if(!started)return;HoldRotation(true);foreach(var a in new[]{music,wind,rail,lake,undertone})if(a)a.Pause();}
+  void OnDisable(){if(!started)return;foreach(var a in new[]{wind,rail,lake,undertone})if(a)a.Pause();}
   void OnEnable(){if(started)nextOwners=0;}
-  void OnDestroy(){foreach(var a in new[]{music,wind,rail,lake,undertone})if(a)Destroy(a.gameObject);if(player)Destroy(player);}
+  void OnDestroy(){foreach(var a in new[]{wind,rail,lake,undertone})if(a)Destroy(a.gameObject);}
  }
 }

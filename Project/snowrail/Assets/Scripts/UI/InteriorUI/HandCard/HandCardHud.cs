@@ -206,6 +206,7 @@ namespace Snowrail.UI
         private void Update()
         {
             if (Instance != this) return;
+            if (!GetComponent<HandCapacityView>()) gameObject.AddComponent<HandCapacityView>();
 
             // HandCardSystem 在某些启动顺序下会比 HUD 晚一帧注册；只在未绑定时重试。
             if (!_isBound) RebindHand();
@@ -228,7 +229,7 @@ namespace Snowrail.UI
         /// </summary>
         private void SyncDropZoneVisibility()
         {
-            bool show = _dragging != null;      // 被销毁的视图是伪 null，正好也算「没在拖」
+            bool show = _dragging != null && !EventTableWindowView.IsAnyOpen;
             if (show == _dropZonesShown) return;
             _dropZonesShown = show;
             SetDropZonesVisible(show);
@@ -318,6 +319,9 @@ namespace Snowrail.UI
         /// 增量同步：按 CardInstance 对齐视图，只增删变化的部分。
         /// ★ 卷动/排序需要稳定视图：不能每次整套 Destroy/Instantiate（会闪、会打断动画）。
         /// </summary>
+
+        private HandCardView _useTarget;
+
         private void RefreshCards()
         {
             var root = CardRoot;
@@ -329,6 +333,15 @@ namespace Snowrail.UI
                 ClearViews();
                 return;
             }
+
+            // Temporary choices lead the shared view; ordinary inventory order stays unchanged.
+            var display = new List<CardInstance>(cards.Count);
+            foreach (var card in cards) if (card != null && card.Zone == CardZone.Temporary) display.Add(card);
+            foreach (var card in cards) if (card != null && card.Zone != CardZone.Temporary) display.Add(card);
+            cards = display;
+            bool newAction = false;
+            foreach (var card in cards)
+                if (card.Zone == CardZone.Temporary && FindView(card) == null) newAction = true;
 
             // ① 删掉已经不在手牌里的视图
             for (int i = _views.Count - 1; i >= 0; i--)
@@ -343,7 +356,17 @@ namespace Snowrail.UI
             {
                 var card = cards[i];
                 if (card == null || card.Data == null) continue;
-                if (FindView(card) != null) continue;
+                var existing = FindView(card);
+                if (existing != null)
+                {
+                    if (existing.DisplayedData != card.Data)
+                    {
+                        _modelPresenter.Forget(existing);
+                        existing.Configure(card, Transparent);
+                        _modelPresenter.Spawn(existing);
+                    }
+                    continue;
+                }
                 _views.Add(CreateCardView(card, root));
             }
 
@@ -365,6 +388,11 @@ namespace Snowrail.UI
 
             _layoutView?.Invalidate();
             _layoutView?.TickAndApply(_views, 0f);
+            if (newAction)
+            {
+                _layoutView?.RevealFirst();
+                _layoutView?.TickAndApply(_views, 0f);
+            }
         }
 
         private static int IndexOf(IReadOnlyList<CardInstance> cards, CardInstance card)
@@ -428,6 +456,7 @@ namespace Snowrail.UI
 
         public void PlayCard(CardInstance card)
         {
+            if (EventTableWindowView.IsAnyOpen) return;
             var system = HandCardSystem.Instance;
             // 两条路都走"实物重载"：TryPlay(string) 是按图纸 id 找第一张可用的，
             // 同图纸有多张时会打错牌（玩家点的是右边那张、打出的却是左边那张）。
@@ -475,7 +504,10 @@ namespace Snowrail.UI
 
         private void OnCardPointerClicked(HandCardView view, PointerEventData eventData)
         {
-            if (view != null) PlayCard(view.Card);
+            if (view?.Card?.Contents != null && view.Card.Zone == CardZone.Hand)
+            { CardContainerWindow.Show(view.Card.Contents,view.Card.DisplayName,view.Card); return; }
+            // Consumables are committed by dropping into PLAY, not an exploratory click.
+            if (view != null && !(view.Card?.Data?.HydrationOnUse > 0)) PlayCard(view.Card);
         }
 
         private void OnCardBeginDrag(HandCardView view, PointerEventData eventData)
@@ -512,13 +544,17 @@ namespace Snowrail.UI
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 layer, eventData.position, eventData.pressEventCamera, out var localPoint);
             view.Rect.localPosition = localPoint;
+            SetUseTarget(FindUseTarget(view, eventData));
         }
 
         private void OnCardEndDrag(HandCardView view, PointerEventData eventData)
         {
             if (view == null) return;
 
-            bool dropped = _droppedThisDrag;
+            bool combined = !_droppedThisDrag && eventData != null &&
+                TryUseOnTarget(view, FindUseTarget(view, eventData));
+            SetUseTarget(null);
+            bool dropped = _droppedThisDrag || combined;
             _droppedThisDrag = false;
 
             view.RestoreDragVisual();
@@ -541,6 +577,38 @@ namespace Snowrail.UI
         /// 拖回手牌区 = 调整顺序（设计 §五）。
         /// 落点在显示区里按"落点 vs 每张牌中心"算插入位；落在左右堆叠区 = 插到最前 / 最后。
         /// </summary>
+        private HandCardView FindUseTarget(HandCardView source, PointerEventData pointer)
+        {
+            if (pointer == null || HandCardSystem.Instance == null) return null;
+            var hits = new List<RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current?.RaycastAll(pointer, hits);
+            foreach (var hit in hits)
+            {
+                var target = hit.gameObject.GetComponentInParent<HandCardView>();
+                if (target == source) continue;
+                // Never combine through a table, menu or unrelated UI covering the hand.
+                if (!target) return null;
+                return HandCardSystem.Instance.FindHandUse(ResolveCharacterId(), source.Card, target.Card) != null
+                    ? target : null;
+            }
+            return null;
+        }
+
+        private bool TryUseOnTarget(HandCardView source, HandCardView target) => target &&
+            HandCardSystem.Instance.TryUseOnHand(ResolveCharacterId(), source.Card, target.Card);
+
+        private void SetUseTarget(HandCardView target)
+        {
+            if (_useTarget == target) return;
+            if (_useTarget) _useTarget.GetComponent<HandCardRoleCue>()?.SetInteractionHint(null);
+            _useTarget = target;
+            if (target && _dragging)
+            {
+                var use = HandCardSystem.Instance.FindHandUse(ResolveCharacterId(), _dragging.Card, target.Card);
+                target.GetComponent<HandCardRoleCue>()?.SetInteractionHint(use?.Label);
+            }
+        }
+
         private void TryReorder(HandCardView view, PointerEventData eventData)
         {
             if (view == null || _hand == null || _layoutView == null || eventData == null) return;
@@ -555,7 +623,11 @@ namespace Snowrail.UI
             if (!root.rect.Contains(local)) return;   // 拖到 UI 外 = 取消
 
             _layoutView.MarkUserInteracted();
-            _hand.MoveInHand(ResolveCharacterId(), view.Card, _layoutView.ComputeInsertIndex(local.x, _views));
+            int displayedIndex = _layoutView.ComputeInsertIndex(local.x, _views);
+            int inventoryIndex = 0;
+            for (int i = 0; i < displayedIndex && i < _views.Count; i++)
+                if (_views[i].Card.Zone != CardZone.Temporary) inventoryIndex++;
+            _hand.MoveInHand(ResolveCharacterId(), view.Card, inventoryIndex);
         }
 
         private void OnDropRequested(HandCardView view, HandCardDropAction action,
@@ -566,6 +638,7 @@ namespace Snowrail.UI
 
         public void HandleDrop(HandCardView view, HandCardDropAction action)
         {
+            if (EventTableWindowView.IsAnyOpen) return;
             if (view == null || view.Card == null) return;
             bool accepted = false;
             var system = HandCardSystem.Instance;

@@ -126,6 +126,7 @@ namespace Snowrail.Events
             var loader = new EventContentLoader();
             if (!loader.Load())
             {
+                InitializationError = string.Join("\n", loader.Report.Errors);
                 for (int i = 0; i < loader.Report.Errors.Count; i++)
                     Debug.LogError("[Events] " + loader.Report.Errors[i]);
                 Debug.LogError("[Events] 事件内容载入失败，事件系统未初始化。");
@@ -196,6 +197,7 @@ namespace Snowrail.Events
         private void ConfigureCore(EventDeckConfig deck, CardCatalog cards, StoryLibrary library,
                                    AtlasEventRules sandboxRules)
         {
+            InitializationError = null;
             _deck = deck;
             _cards = cards;
             _library = library != null ? library : StoryLibrary.LoadAll(cards);
@@ -241,6 +243,7 @@ namespace Snowrail.Events
 
         /// <summary>剧情库（只读，给调试/UI 用）。</summary>
         public StoryLibrary Library => _library;
+        public string InitializationError { get; private set; }
 
         /// <summary>沙盘地点规则；由 EventContentLoader 统一载入。</summary>
         public AtlasEventRules Rules => _sandboxRules;
@@ -1096,8 +1099,15 @@ namespace Snowrail.Events
         /// · 回应需求：按槽位白名单分配
         /// · 结算节点：这里只接受空放（= 不要，继续）；真要选牌走 <see cref="Settle"/>
         /// </summary>
+        public string RoomBackdrop(string instanceId) => Get(instanceId)?.Story?.RoomBackdrop;
+
+        public bool SkipsRewardSummary(string instanceId) => Get(instanceId)?.Story?.SkipRewardSummary == true;
+
+        public string LastResponseFailure { get; private set; }
+
         public bool Respond(string instanceId, string characterId, IReadOnlyList<CardInstance> playedCards)
         {
+            LastResponseFailure = null;
             string previous = _respondingCharacterId;
             _respondingCharacterId = ResolveRespondCharacter(characterId);
             try
@@ -1150,6 +1160,17 @@ namespace Snowrail.Events
             {
                 Debug.LogWarning($"[Events] 回应被拒绝（{instanceId}）：这个模块不需要放牌，直接点继续即可。");
                 return false;
+            }
+
+            if (module is ResponseDemand guarded && !string.IsNullOrEmpty(guarded.ResponseCondition))
+            {
+                EventExpression.TryParse(guarded.ResponseCondition, out var condition, out string conditionError);
+                if (condition == null || !condition.Evaluate(new StoryExpressionContext(runtime, GlobalFact, placements)))
+                {
+                    LastResponseFailure = guarded.ResponseFailure ?? conditionError ?? "当前不能这样使用这张牌。";
+                    Debug.LogWarning(LastResponseFailure);
+                    return false;
+                }
             }
 
             StoryRespondResult outcome = _engine.Respond(runtime, placements, LookupCard, out string why);
@@ -1220,10 +1241,12 @@ namespace Snowrail.Events
                 return false;
             }
 
+            if (Snowrail.Cards.HandCardSystem.Instance &&
+                !Snowrail.Cards.HandCardSystem.Instance.CanReceive(ResolveRewardCharacter(characterId), cardIds?.Count ?? 0, out reason)) return false;
             runtime.Touch();
             var claimId = (runtime.CurrentModule as Settlement)?.RewardClaimId;
             EventRewardClaim claim = null;
-            if (!string.IsNullOrEmpty(claimId) &&
+            if (!string.IsNullOrEmpty(claimId) && cardIds != null && cardIds.Count > 0 &&
                 !EventRewardClaim.TryPrepare(claimId, cardIds, GetTableCards(instanceId),
                     ResolveRewardCharacter(characterId), out claim, out reason)) return false;
 
@@ -2088,6 +2111,7 @@ namespace Snowrail.Events
                     return false;
                 }
 
+                if (instance.Data.Container) { error = "容器不能作为事件回应，请先打开取出物品。"; return false; }
                 EventSlot slot = null;
                 for (int s = 0; s < demand.Slots.Count; s++)
                 {
@@ -2238,6 +2262,8 @@ namespace Snowrail.Events
 
             if (key.StartsWith("g.", StringComparison.Ordinal))
             {
+                if (key.StartsWith("g.progress.", StringComparison.Ordinal))
+                    return ExprValue.FromInt(EventInventoryEffects.HasMilestone(key.Substring(11)) ? 1 : 0);
                 if (key.StartsWith("g.claimed.", StringComparison.Ordinal))
                     return ExprValue.FromInt(EventRewardClaim.IsClaimed(key.Substring(10)) ? 1 : 0);
                 switch (key.Substring(2))
@@ -2283,6 +2309,7 @@ namespace Snowrail.Events
         /// </summary>
         private bool ApplyToGameState(EventEffect effect, StoryRuntime runtime)
         {
+            if (EventInventoryEffects.Apply(effect, CurrentRespondCharacterId())) return true;
             if (effect == null || !EventStateTargets.IsStateKey(effect.Key)) return false;
 
             if (!EventStateTargets.TryResolve(effect.Key, out EventStatField field))

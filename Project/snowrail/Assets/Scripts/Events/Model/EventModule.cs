@@ -98,6 +98,8 @@ namespace Snowrail.Events
     /// <summary>回应需求：给出槽位，玩家必须回应（可以空回应）。</summary>
     public sealed class ResponseDemand : EventModule
     {
+        public string ResponseCondition;
+        public string ResponseFailure;
         /// <summary>
         /// 槽位表。★ 沿用旧模型：<c>EventSlot.Index</c> 必须等于它在表里的位置，
         /// 因为 <c>EventSlotPlacement.SlotIndex</c> 按 Index 回填。

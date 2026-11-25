@@ -80,6 +80,7 @@ namespace Snowrail.Player
         RegionAtlasJourney journey;
         RegionAtlasView view;
         Camera playerCamera;
+        int cabinShadowLights = 1;
         CameraModeSwitcher switcher;
         PlayerFirstPerson playerController;
         Snowrail.Interaction.PlayerInteractor interactor;
@@ -151,6 +152,7 @@ namespace Snowrail.Player
 
             toggleViewKey = cfg.toggleViewKey;
             startInFirstPerson = cfg.startInFirstPerson;
+            cabinShadowLights = cfg.cabinShadowLights;
 
             Debug.Log(string.Format("[橋接] 已套用設定資產：缩放 {0:0.00}、車長覆寫 {1:0.00}、"
                 + "額外車距 {2:0.00}、車廂 {3}、視角鍵 {4}",
@@ -352,6 +354,15 @@ namespace Snowrail.Player
             }
 
             cars = found.ToArray();
+            // Furniture is a compound moving collider, not hundreds of moving static bodies.
+            foreach (var carriage in cars)
+            {
+                var body = carriage.GetComponent<Rigidbody>();
+                if (!body) body = carriage.gameObject.AddComponent<Rigidbody>();
+                body.isKinematic = true;
+                body.useGravity = false;
+                body.interpolation = RigidbodyInterpolation.None; // The rail sampler owns each pose.
+            }
             float measured = carLengthOverride > 0.1f ? carLengthOverride : MeasureCarLength(cars[0]);
             if (measured < 2.5f)
             {
@@ -550,6 +561,9 @@ namespace Snowrail.Player
             }
 
             playerCamera = cam;
+            CoachInteriorLens.BindCamera(cam, cars);
+            var shadowBudget = cam.gameObject.AddComponent<CoachShadowBudget>();
+            shadowBudget.Configure(cam, cars, cabinShadowLights);
 
             SetupFullScreenCameras(cam);
 

@@ -34,6 +34,7 @@ namespace Snowrail.UI
         private Image _background;
 
         public CardInstance Card => _card;
+        public CardData DisplayedData { get; private set; }
         public RectTransform Rect => _rect;
         public bool IsDragging => _dragging;
 
@@ -49,6 +50,7 @@ namespace Snowrail.UI
         public void Configure(CardInstance card, Color color)
         {
             _card = card;
+            DisplayedData = card != null ? card.Data : null;
             _rect = (RectTransform)transform;
             _canvasGroup = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
             _background = GetComponent<Image>() ?? gameObject.AddComponent<Image>();

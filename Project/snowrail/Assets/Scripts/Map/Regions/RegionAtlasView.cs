@@ -23,6 +23,8 @@ namespace Snowrail.Map.Regions
         [Tooltip("按当前运行车速，在不能再改线前多少秒自动打开路线表；设为零则只手动打开。")]
         [Min(0)] public float routeNoticeSeconds=18;
         [Header("旧调试 UI（新「火车操控」已接管，默认关闭）")]
+        [Tooltip("仅供开发调节时间、天气与视角；正式试玩默认隐藏。")]
+        public bool showDebugPanel;
         [Tooltip("旧的 IMGUI 列车控制面板（开车/停车）。正式 UI 是 UiRoot 下的 TrainControl 模块。")]
         public bool showLegacyDrivingUi;
         [Tooltip("旧的 IMGUI 选路卡（SandboxRouteCard 占位）。正式 UI 是 UiRoot 下的 TrainControl 模块。")]
@@ -87,7 +89,7 @@ namespace Snowrail.Map.Regions
         }
         bool OverMapUI(Vector2 position){
             var gui=new Vector2(position.x,Screen.height-position.y);
-            return OverNotes(position)||controlsBounds.Contains(gui)||new Rect(12,Screen.height-172,Mathf.Min(360,Screen.width-24),160).Contains(gui)||
+            return OverNotes(position)||(showDebugPanel&&controlsBounds.Contains(gui))||new Rect(12,Screen.height-172,Mathf.Min(360,Screen.width-24),160).Contains(gui)||
                 atlasOpen&&new Rect(Screen.width-360,24,340,400).Contains(gui)||
                 windowCamera&&windowCamera.enabled&&windowCamera.pixelRect.Contains(position)||
                 UnityEngine.EventSystems.EventSystem.current&&UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
@@ -181,6 +183,7 @@ namespace Snowrail.Map.Regions
         }
         void OnGUI()
         {
+            if(!showDebugPanel){HoldTimePreview(false);holdPreviewTime=false;timeSliderControl=0;controlsBounds=default;}
             if(!journey||journey.world.Memory==null)return;
             // Read each pointer event's own position. Frame polling loses the press origin when a quick drag lands in one frame.
             var pointer=Event.current;
@@ -198,41 +201,45 @@ namespace Snowrail.Map.Regions
             var world=journey.world;
             button.wordWrap=true;
             if(EventTableOpen){HoldTimePreview(holdPreviewTime);DrawDriving();return;}
-            GUILayout.BeginArea(new Rect(12,12,Mathf.Min(330,Screen.width-24),Mathf.Max(100,Screen.height-200)));
-            GUILayout.BeginVertical(panel);
-            GUILayout.Label("沙盘 · "+world.Plan.regions[world.CurrentRegion].name,label);
-            var weatherState=Snowrail.Core.GameManager.Instance?.State.World;
-            if(weatherState!=null)GUILayout.Label(SandboxAtmosphereProfile.WeatherLabel(weatherState.Weather)+"  ·  "+(weatherState.TotalMinutes%1440/60).ToString("00")+":"+(weatherState.TotalMinutes%60).ToString("00"),small);
-            if(weatherState!=null){DrawTimePreview(weatherState);DrawWeatherPreview(weatherState);}
-            if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
-            if(journey.MayVisitMine&&GUILayout.Button("驶入矿场装车线",button))journey.VisitMine();
-            if(journey.MinePhase!=MineVisitPhase.Main)
-                GUILayout.Label(journey.AtMineLoader?"矿场 · 装车台":journey.MinePhase==MineVisitPhase.ClearSwitch?"矿场支线 · 正在越过道岔":
-                    journey.MinePhase==MineVisitPhase.IntoMine?"矿场支线 · 前往煤仓":"矿场支线 · 返回原线路",small);
-            int decision=journey.FindDecision(out float left);
-            if(manualLeg!=decision)manualLeg=-1;
-            bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
-            if(decision>=0&&showLegacyRouteCard&&GUILayout.Button("查看 / 更改前方去向",button)){manualLeg=decision;routeCard.Open();}
-            if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
-            GUILayout.BeginHorizontal();
-            if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
-            if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
-            if(weatherVisibility&&GUILayout.Button("整桌",button))ShowTable();
-            if(GUILayout.Button("地区总览",button))ToggleAtlas();
-            if(GUILayout.Button("路况笔记",button))ToggleNotes();GUILayout.EndHorizontal();
-            var visible=journey.VisibleRouteRecord;
-            var nearby=journey.IsStationary?visible:null;
-            if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
-            if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
-            if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.RecordMatchesDecision(decision,nearby))GUILayout.Label(journey.LastRouteRecord,small);
-            if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
-                if(GUILayout.Button(journey.Returning&&journey.RetreatDecision>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
-            GUILayout.Label("左键拖图 · 滚轮缩放 · Home 跟车 · M 总览 · N 路况",small);
-            if(journey.cruiseSpeedOverride>0)GUILayout.Label("两站演示行程",small);
-            else{bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（参考站间约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);}
-            if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
-            else if(world.PreparingRevisit)GUILayout.Label("正在展开已走过的路段…",small);
-            GUILayout.EndVertical();if(Event.current.type==EventType.Repaint){var bounds=GUILayoutUtility.GetLastRect();controlsBounds=new Rect(bounds.x+12,bounds.y+12,bounds.width,bounds.height);}GUILayout.EndArea();if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
+            if(showDebugPanel)
+            {
+                GUILayout.BeginArea(new Rect(12,12,Mathf.Min(330,Screen.width-24),Mathf.Max(100,Screen.height-200)));
+                GUILayout.BeginVertical(panel);
+                GUILayout.Label("沙盘 · "+world.Plan.regions[world.CurrentRegion].name,label);
+                var weatherState=Snowrail.Core.GameManager.Instance?.State.World;
+                if(weatherState!=null)GUILayout.Label(SandboxAtmosphereProfile.WeatherLabel(weatherState.Weather)+"  ·  "+(weatherState.TotalMinutes%1440/60).ToString("00")+":"+(weatherState.TotalMinutes%60).ToString("00"),small);
+                if(weatherState!=null){DrawTimePreview(weatherState);DrawWeatherPreview(weatherState);}
+                if(journey.NearMineTurnout&&!journey.Paused)GUILayout.Label("附近有矿场装车线，停车可驶入",small);
+                if(journey.MayVisitMine&&GUILayout.Button("驶入矿场装车线",button))journey.VisitMine();
+                if(journey.MinePhase!=MineVisitPhase.Main)
+                    GUILayout.Label(journey.AtMineLoader?"矿场 · 装车台":journey.MinePhase==MineVisitPhase.ClearSwitch?"矿场支线 · 正在越过道岔":
+                        journey.MinePhase==MineVisitPhase.IntoMine?"矿场支线 · 前往煤仓":"矿场支线 · 返回原线路",small);
+                int decision=journey.FindDecision(out float left);
+                if(manualLeg!=decision)manualLeg=-1;
+                bool approaching=ShowApproach(decision,left,journey.Convoy?journey.Convoy.speed:0);
+                if(decision>=0&&showLegacyRouteCard&&GUILayout.Button("查看 / 更改前方去向",button)){manualLeg=decision;routeCard.Open();}
+                if(journey.Returning)GUILayout.Label("沿已选择的路线返回",small);
+                GUILayout.BeginHorizontal();
+                if(journey.AtMineLoader){if(GUILayout.Button("从装车台返回主线",button))journey.LeaveMine();}
+                if(GUILayout.Button(overview?"跟车":"地区俯视",button)){overview=!overview;follow=true;}
+                if(weatherVisibility&&GUILayout.Button("整桌",button))ShowTable();
+                if(GUILayout.Button("地区总览",button))ToggleAtlas();
+                if(GUILayout.Button("路况笔记",button))ToggleNotes();GUILayout.EndHorizontal();
+                var visible=journey.VisibleRouteRecord;
+                var nearby=journey.IsStationary?visible:null;
+                if(showNearbyRecordHint&&!journey.Paused&&visible!=null)GUILayout.Label("路旁有"+visible.ObjectName+" · 可暂停查阅",small);
+                if(nearby!=null&&GUILayout.Button(nearby.dispatchCabinet?"翻看电话箱里的抄件":nearby.departureBoard?"翻看巡道交接簿":"查阅附近养路记录亭",button))journey.ReadLocalReport();
+                if(!string.IsNullOrEmpty(journey.LastRouteRecord)&&(nearby!=null||manualLeg>=0||approaching)&&journey.RecordMatchesDecision(decision,nearby))GUILayout.Label(journey.LastRouteRecord,small);
+                if(journey.Convoy&&journey.Convoy.Stopped&&journey.MinePhase==MineVisitPhase.Main){GUILayout.Label(journey.TerminalMessage,small);
+                    if(GUILayout.Button(journey.Returning&&journey.RetreatDecision>=0?"切回前进，重新选路":"沿原轨返回",button))journey.ReverseAtTerminal();}
+                GUILayout.Label("左键拖图 · 滚轮缩放 · Home 跟车 · M 总览 · N 路况",small);
+                if(journey.cruiseSpeedOverride>0)GUILayout.Label("两站演示行程",small);
+                else{bool fast=GUILayout.Toggle(journey.classroom,"课堂时长（参考站间约 "+world.profile.landscape.classroomSeconds+" 秒）",small);if(fast!=journey.classroom)journey.SetClassroom(fast);}
+                if(world.Failure!=null)GUILayout.Label("地区准备失败："+world.Failure,small);else if(journey.WaitingForRegion)GUILayout.Label("前方地区准备中，列车暂候",small);
+                else if(world.PreparingRevisit)GUILayout.Label("正在展开已走过的路段…",small);
+                GUILayout.EndVertical();if(Event.current.type==EventType.Repaint){var bounds=GUILayoutUtility.GetLastRect();controlsBounds=new Rect(bounds.x+12,bounds.y+12,bounds.width,bounds.height);}GUILayout.EndArea();
+            }
+            if(atlasOpen)DrawAtlas(world);if(routeNotesOpen)DrawNotes(world);
             if(showLegacyDrivingUi)DrawDriving();
             if(showLegacyRouteCard)routeCard.Draw(journey,panel,label,button,small);
         }
