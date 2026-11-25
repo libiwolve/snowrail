@@ -183,11 +183,21 @@ namespace Snowrail.Interaction
             if (_lockedFp != null) _lockedFp.SetInputEnabled(_fpWasEnabled);
             if (_lockedInteractor != null) _lockedInteractor.inputEnabled = _interactorWasEnabled;
 
+            bool hadFp = _lockedFp != null;
+            bool hadInteractor = _lockedInteractor != null;
+            bool fpRestore = _fpWasEnabled;
+            bool rayRestore = _interactorWasEnabled;
+
             _lockedFp = null;
             _lockedInteractor = null;
             IsPlayerLocked = false;
 
-            if (logInteractions) Debug.Log("[互動] 「" + ID + "」放開玩家。");
+            if (logInteractions)
+            {
+                Debug.Log("[互動] 「" + ID + "」放開玩家"
+                    + "（移動／視角 " + (hadFp ? (fpRestore ? "還原成開" : "還原成關") : "未接管")
+                    + "；互動射線 " + (hadInteractor ? (rayRestore ? "還原成開" : "還原成關") : "未接管") + "）。");
+            }
         }
 
         void StartUnlockCountdown(float seconds)
