@@ -550,6 +550,7 @@ namespace Snowrail.Player
             }
 
             playerCamera = cam;
+            CoachInteriorLens.BindCamera(cam, cars);
 
             SetupFullScreenCameras(cam);
 
