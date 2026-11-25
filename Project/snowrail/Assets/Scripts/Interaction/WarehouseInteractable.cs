@@ -25,8 +25,11 @@ namespace Snowrail.Facilities
 
         protected override void OnInteract(GameObject interactor)
         {
-            if (InteractWindowHost.TryOpen(facilityId, interactor))
-                LockPlayer(interactor);
+            // ★ 先鎖再開窗（開窗時 host 會關射線，晚鎖會記錯原本狀態）
+            LockPlayer(interactor);
+
+            if (!InteractWindowHost.TryOpen(facilityId, interactor))
+                UnlockPlayer();
         }
 
         void OnWindowClosed() { UnlockPlayer(); }

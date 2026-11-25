@@ -26,9 +26,15 @@ namespace Snowrail.Facilities
 
         protected override void OnInteract(GameObject interactor)
         {
-            // 先開窗；只有真的開成功才鎖玩家（開失敗就不會鎖死）
-            if (InteractWindowHost.TryOpen(facilityId, interactor))
-                LockPlayer(interactor);
+            // ★ 一定要「先鎖再開窗」：
+            //   開窗時 InteractWindowHost 自己會把射線關掉，若晚一步鎖，
+            //   我們記到的「射線原本是開的」就會變成 false，關窗時反而把射線鎖死。
+            LockPlayer(interactor);
+
+            if (!InteractWindowHost.TryOpen(facilityId, interactor))
+            {
+                UnlockPlayer();   // 開窗失敗就立刻還原，不要鎖著玩家
+            }
         }
 
         /// <summary>窗口關掉（關閉鈕／Esc／程式關）→ 解鎖。</summary>
