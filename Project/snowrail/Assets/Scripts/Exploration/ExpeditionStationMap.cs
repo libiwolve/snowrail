@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Snowrail.Exploration
 {
     // Fixed opening districts use the saved miniature's buildings and terrain.
-    // Random roadside expeditions continue through Harry's ordinary planner.
+    // Roadside expeditions use the shared terrain/events with a free-walking layout.
     public sealed class ExpeditionStationMap
     {
         public ExpeditionStationProfile Profile { get; private set; }

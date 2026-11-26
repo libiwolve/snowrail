@@ -24,28 +24,28 @@ namespace Snowrail.Exploration
 
         void Start()
         {
-            if (!string.IsNullOrEmpty(ExpeditionContextSlot.Station?.Profile.boardingActionCardId) && !GetComponent<ExpeditionBoardingCards>())
+            if (!string.IsNullOrEmpty(ExpeditionContextSlot.ActiveProfile?.boardingActionCardId) && !GetComponent<ExpeditionBoardingCards>())
                 gameObject.AddComponent<ExpeditionBoardingCards>();
             if (!GetComponent<ResidenceStorageAccess>()) gameObject.AddComponent<ResidenceStorageAccess>();
             if (!GetComponent<StreetLampGuide>()) gameObject.AddComponent<StreetLampGuide>();
             if (!GetComponent<ExpeditionRoomBackdrop>()) gameObject.AddComponent<ExpeditionRoomBackdrop>();
             if (!GetComponent<ExpeditionDialogue>()) gameObject.AddComponent<ExpeditionDialogue>();
-            var lighting=ExpeditionContextSlot.Station?.Profile.lighting;
+            var lighting=ExpeditionContextSlot.ActiveProfile?.lighting;
             if(lighting && !GetComponent<ExpeditionLighting>())
                 gameObject.AddComponent<ExpeditionLighting>().Bind(lighting);
             if (RepairOpeningSession.Active && !GetComponent<RepairOpeningController>())
                 gameObject.AddComponent<RepairOpeningController>();
-            var contextCards=ExpeditionContextSlot.Station?.Profile.contextCards;
+            var contextCards=ExpeditionContextSlot.ActiveProfile?.contextCards;
             if(contextCards && !GetComponent<ExpeditionContextCards>())
                 gameObject.AddComponent<ExpeditionContextCards>().Bind(GetComponent<ExplorationSystem>(),contextCards);
-            var ambience=ExpeditionContextSlot.Station?.Profile.ambience;
+            var ambience=ExpeditionContextSlot.ActiveProfile?.ambience;
             if(ambience && !GetComponent<ExpeditionAmbience>())
                 gameObject.AddComponent<ExpeditionAmbience>().Bind(GetComponent<ExplorationSystem>(),ambience);
-            var weather=ExpeditionContextSlot.Station?.Profile.weather;
+            var weather=ExpeditionContextSlot.ActiveProfile?.weather;
             if(weather && !GetComponent<ExpeditionWeather>())
                 gameObject.AddComponent<ExpeditionWeather>().Bind(GetComponent<ExplorationSystem>(),weather);
             var guidance=ExpeditionContextSlot.Station?.Profile.guidance;
-            var rewards=ExpeditionContextSlot.Station?.Profile.rewardPresentation;
+            var rewards=ExpeditionContextSlot.ActiveProfile?.rewardPresentation;
             if(rewards && (!guidance || guidance.showRewardFeedback) && !GetComponent<ExpeditionRewardFeedback>())
                 gameObject.AddComponent<ExpeditionRewardFeedback>().Bind(GetComponent<ExplorationSystem>(),rewards);
             if(guidance && !GetComponent<ExpeditionGuidance>())
@@ -139,7 +139,7 @@ namespace Snowrail.Exploration
             var director = Services.Director;
             var exploration = Services.Exploration as ExplorationSystem;
             if (director == null || director.IsTransitioning || exploration == null || !exploration.CanBoardNow) return;
-            if (ExpeditionContextSlot.Station?.Profile.unloadPortableCargoOnBoarding == true &&
+            if (ExpeditionContextSlot.ActiveProfile?.unloadPortableCargoOnBoarding == true &&
                 !ExpeditionCargoTransfer.TryUnload(out string reason))
             { ExpeditionDialogue.Current?.Replace(reason,null,6); return; }
             if (exploration.TryExitExpedition())
@@ -151,6 +151,7 @@ namespace Snowrail.Exploration
 
         void OnGUI()
         {
+            if (!string.IsNullOrEmpty(ExpeditionContextSlot.ActiveProfile?.boardingActionCardId)) return;
             if (!showBoardingPreview || boardingButton != null || FindObjectOfType<Snowrail.UI.ExpeditionBoardButtonView>(true) != null) return;
             var exploration = Services.Exploration as ExplorationSystem;
             if (exploration == null || !exploration.CanBoardNow) return;

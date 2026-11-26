@@ -38,7 +38,7 @@ namespace Snowrail.Exploration
         {
             get
             {
-                if (RepairOpeningSession.Active) return "先完成修理棚里的事情。";
+                if (RepairOpeningSession.Active) return "先完成修车棚里的事情。";
                 if (!BoardingVisitsComplete)
                 {
                     var missing = StationProfile.requiredVisitsBeforeBoarding.Where(id => !HasPublishedVisit(id))

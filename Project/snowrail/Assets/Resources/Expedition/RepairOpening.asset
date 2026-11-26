@@ -25,7 +25,7 @@ MonoBehaviour:
   roomBackground: {fileID: 2800000, guid: 0484f758fc90478580318741ee1b49be, type: 3}
   platformBackground: {fileID: 2800000, guid: 70c7dc696faf40a690c58bbe0c64da92, type: 3}
   roomPlaceCard: {fileID: 8750160243482364164, guid: 1715e192cb5842feb51026770132030e, type: 3}
-  roomTitle: 当前地点 · 修理室
+  roomTitle: 当前地点 · 修车棚
   tabletop: {r: 0.23, g: 0.17, b: 0.12, a: 1}
   tabletopTexture: {fileID: 2800000, guid: 4acb35d53e2a4653ad1a2cc97133b47a, type: 3}
   repairLeadSound: {fileID: 8300000, guid: ba684d68ccdf4a56a6b679b27df306ad, type: 3}
@@ -50,7 +50,7 @@ MonoBehaviour:
   departureFadeInSeconds: 0.65
   startingHydration: 10
   drinkCaption: "在这之前先补点水吧。"
-  drinkVoice: {fileID: 0}
+  drinkVoice: {fileID: 8300000, guid: f5ac24ee65eb4b13a1febdfdbbc8a295, type: 3}
   radioDelayAfterDrinkCaption: 5
   drinkHint: "把水牌拖到普通「出牌」区喝水；也可以先走动。"
   radioCaption: "【应急广播】预计未来数日气温将继续下降。方舟站接收工作仍在继续。请尚未出发的人员尽快动身。重复：请尚未出发的人员尽快动身。"
@@ -58,7 +58,7 @@ MonoBehaviour:
   beats:
   - moduleId: NOD-opening-fault
     caption: "呼！还差一点就可以修好了，不知道开车能追上他们不。"
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: ea3b9f33c21045208444c74ba31f9ccc, type: 3}
     automaticContinue: 1
   - moduleId: DMD-opening-repair
     caption: ""
@@ -66,6 +66,6 @@ MonoBehaviour:
     voice: {fileID: 0}
   - moduleId: NOD-opening-repaired
     caption: "终于完成了，我先去找老周看他怎么说。"
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 089f7d03f90944d3b21112adaf79f6e7, type: 3}
     minimumVisibleSeconds: 7
     automaticContinue: 1

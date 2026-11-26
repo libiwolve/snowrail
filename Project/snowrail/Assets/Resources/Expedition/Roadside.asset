@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73298ac940e84ac981b952d259f36a33, type: 3}
+  m_Name: Roadside
+  m_EditorClassIdentifier: 
+  rewardPresentation: {fileID: 11400000, guid: a49a942eab094e3e9fce84c2166eb562, type: 2}
+  boardingActionCardId: ACT-board-train
+  boardingStoryId: EVS-board-train
+  footsteps: {fileID: 11400000, guid: db47d2a5fe3d4ab79d83448cfb78d7d6, type: 2}
+  weather: {fileID: 11400000, guid: 78113a4795944726bdc2cf1ebc436e04, type: 2}
+  ambience: {fileID: 11400000, guid: 6c3811ed68f541e1a8dcdedc4ae931ca, type: 2}
+  lighting: {fileID: 11400000, guid: 02dc4cbd520949358640cea36ec1fd56, type: 2}
+  worldArt: {fileID: 11400000, guid: 5e40ac521621a417092e526997287b5d, type: 2}
+  walkEveryCell: 1
+  minutesPerCell: 1
+  sightCells: 2
+  maximumStepHeight: 0.7
+  followViewHalfHeight: 4.6
+  streetRadius: 0.65
+  maximumEncounters: 4
+  encounterSpacing: 4
+  unloadPortableCargoOnBoarding: 1

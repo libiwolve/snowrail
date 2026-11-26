@@ -10,6 +10,9 @@ namespace Snowrail.Exploration
     /// </summary>
     public static class ExpeditionContextSlot
     {
+        public static bool IsRoadside => HasContext && Station == null;
+        public static ExpeditionAreaProfile ActiveProfile => Station != null ? Station.Profile :
+            IsRoadside ? ExpeditionRoadsideProfile.Load() : null;
         public static ExpeditionStationMap Station { get; private set; }
         public static void SetStation(ExpeditionStationMap station, Vector3 landingWorld)
         {

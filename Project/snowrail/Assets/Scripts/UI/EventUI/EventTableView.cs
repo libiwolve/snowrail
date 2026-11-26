@@ -233,7 +233,10 @@ namespace Snowrail.UI
                 _narration.Stop();
             else
                 _narration.Show(_instanceId, _lastView.ModuleId, (_lastView.History?.Count ?? 0) - 1,
-                    _lastView.Kind == ModuleKind.Node ? ResolveCard(_lastView.CardId)?.Voice : null,
+                    _lastView.Kind == ModuleKind.Node
+                        ? (string.IsNullOrWhiteSpace(_lastView.VoiceCue)
+                            ? ResolveCard(_lastView.CardId)?.Voice : _registry.LookupVoice(_lastView.VoiceCue))
+                        : null,
                     NarrationVolume, _lastView.Dialogue);
             if (_revealPending)
             {

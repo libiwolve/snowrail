@@ -122,7 +122,7 @@ namespace Snowrail.Exploration
             string exact = "BP_N_" + nodeId + "_Top";
             string prefix = "BP_N_" + nodeId + "_";
             Transform fallback = null;
-            foreach (var t in FindObjectsOfType<Transform>())
+            foreach (var t in GetComponentsInChildren<Transform>(true))
             {
                 if (t.name == exact) return t;
                 if (fallback == null && t.name.StartsWith(prefix)) fallback = t;
@@ -138,8 +138,8 @@ namespace Snowrail.Exploration
                 existing.GroundOffset = _pawnGroundOffset;
                 return;
             }
-            bool boardPawn = ExpeditionContextSlot.Station?.Profile.walkEveryCell == true;
-            var traveler = ExpeditionContextSlot.Station?.Profile.travelerPrefab;
+            bool boardPawn = ExpeditionContextSlot.ActiveProfile?.walkEveryCell == true;
+            var traveler = ExpeditionContextSlot.ActiveProfile?.travelerPrefab;
             GameObject pawn = boardPawn ? (traveler ? Instantiate(traveler) : ExpeditionTravelerPawn.Create()) :
                 (_pawnPrefab != null ? Instantiate(_pawnPrefab) : CreateFallbackPawn());
             pawn.name = boardPawn ? "Explorer_Pawn" : "ExplorerCard_Pawn";

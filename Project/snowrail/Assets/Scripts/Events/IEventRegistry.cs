@@ -112,6 +112,9 @@ namespace Snowrail.Events
         /// </summary>
         CardData LookupCard(string cardDataId);
 
+        /// <summary>剧情节点配音编号 → 现有音频目录中的录音。</summary>
+        UnityEngine.AudioClip LookupVoice(string cueId);
+
         /// <summary>同时存在的事件上限（不含已结算的；0 = 不限）。</summary>
         int MaxConcurrentEvents { get; set; }
 

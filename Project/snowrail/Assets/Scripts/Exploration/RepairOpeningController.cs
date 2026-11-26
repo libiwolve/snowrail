@@ -35,26 +35,26 @@ namespace Snowrail.Exploration
         {
             settings = Resources.Load<RepairOpeningSettings>("Expedition/RepairOpening");
             if (!settings || !settings.wrench || !settings.water || !settings.cannedFood || !settings.roomBackground || !settings.roomPlaceCard)
-                throw new InvalidOperationException("修理室开场配置或卡面缺失：Expedition/RepairOpening。");
+                throw new InvalidOperationException("修车棚开场配置或卡面缺失：Expedition/RepairOpening。");
             var exploration = GetComponent<ExplorationSystem>();
-            if (!exploration) throw new InvalidOperationException("修理室开场缺少同物体上的 ExplorationSystem。");
+            if (!exploration) throw new InvalidOperationException("修车棚开场缺少同物体上的 ExplorationSystem。");
             float deadline = Time.realtimeSinceStartup + 30;
             while (true)
             {
                 events = EventSystem.Instance;
                 if (events && !string.IsNullOrEmpty(events.InitializationError))
-                    throw new InvalidOperationException("修理室无法启动：事件内容载入失败。\n" + events.InitializationError);
+                    throw new InvalidOperationException("修车棚无法启动：事件内容载入失败。\n" + events.InitializationError);
                 var state = GameManager.Instance ? GameManager.Instance.State : null;
                 window = FindObjectOfType<EventTableWindowView>(true);
                 if (exploration.IsExploring && events && events.Library != null && Services.Hand != null &&
                     state?.World != null && state.ControlledCharacter != null &&
                     ExpeditionContextSlot.Station != null && window && window.Table) break;
                 if (Time.realtimeSinceStartup > deadline)
-                    throw new InvalidOperationException("修理室初始化超时：请检查前面的 [Events] 错误、角色状态、探险上下文与牌桌。");
+                    throw new InvalidOperationException("修车棚初始化超时：请检查前面的 [Events] 错误、角色状态、探险上下文与牌桌。");
                 yield return null;
             }
             var story = events.Library.FindStory(settings.storyId);
-            if (story == null) throw new InvalidOperationException("缺少修理室剧情：" + settings.storyId);
+            if (story == null) throw new InvalidOperationException("缺少修车棚剧情：" + settings.storyId);
             foreach (var beat in (settings.beats ?? Array.Empty<RepairOpeningSettings.Beat>()).Where(b => b != null && b.automaticContinue))
             {
                 var node = story.Modules
@@ -74,7 +74,7 @@ namespace Snowrail.Exploration
             presentation = gameObject.AddComponent<RepairOpeningView>(); presentation.Build(settings, window);
             instanceId = events.Publish(settings.storyId, ExpeditionContextSlot.Station.WorldId + "/opening/repair-intro", 0);
             if (string.IsNullOrEmpty(instanceId) || !events.Focus(instanceId))
-                throw new InvalidOperationException("修理室剧情无法取得焦点。");
+                throw new InvalidOperationException("修车棚剧情无法取得焦点。");
             // Keep the fault node visible before offering the wrench response slot.
             var pile = FindObjectOfType<EventPileView>();
             if (!pile) throw new InvalidOperationException("缺少原事件牌堆，无法打开修理牌桌。");

@@ -131,6 +131,7 @@ namespace Snowrail.Events
                 case "node":
                     module = new EventNode { Card = Str(m, "card", where, errors),
                         Dialogue = Str(m, "dialogue", where, errors),
+                        VoiceCue = Str(m, "voiceCue", where, errors),
                         WaitForContinue = BoolOpt(m, "waitForContinue", where, errors) ?? false };
                     break;
 

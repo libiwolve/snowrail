@@ -29,7 +29,7 @@ namespace Snowrail.Exploration
                 {
                     bool scenery=false;
                     for(var t=mesh.transform;t!=null && t!=root;t=t.parent)
-                        if(t.name=="[PCG树]" || t.name=="[PCG石头]" || t.name=="[群落主景]" || t.name=="[厂院陈设]") { scenery=true; break; }
+                        if(t.name=="[PCG树]" || t.name=="[PCG石头]" || t.name=="[群落主景]" || t.name=="[厂院陈设]" || t.name.StartsWith("Poi3D_",StringComparison.Ordinal)) { scenery=true; break; }
                     if(!scenery || !mesh.sharedMesh) continue;
                     var go=new GameObject("Probe"); go.transform.SetParent(probeRoot.transform,false);
                     go.transform.SetPositionAndRotation(mesh.transform.position,mesh.transform.rotation);
@@ -96,6 +96,61 @@ namespace Snowrail.Exploration
             foreach (var cell in Streets)
                 if (!Cells.ContainsKey(cell)) throw new InvalidOperationException("路格超出棋盘：" + cell);
         }
+        // The lattice is anchored at the captured landing, not at a generated route endpoint.
+        public ExpeditionWalkGrid(Snowrail.Map.PCG.PcgExplorationContext context,
+            ExpeditionRoadsideProfile profile, ExpeditionMapPlan plan, Func<float,float,float> ground)
+        {
+            maxRise = profile.maximumStepHeight;
+            var area = context.Area;
+            var delta = area.GroundWorld - area.MapOriginWorld;
+            var right = area.MapRightWorld; var forward = area.MapForwardWorld;
+            float rr=Vector3.Dot(right,right), ff=Vector3.Dot(forward,forward), rf=Vector3.Dot(right,forward);
+            float determinant=rr*ff-rf*rf;
+            if (determinant < .000001f) throw new InvalidOperationException("下车坐标基底无效。");
+            float dr=Vector3.Dot(delta,right), df=Vector3.Dot(delta,forward);
+            var origin=context.MapLocalToPaper(new Vector3((dr*ff-df*rf)/determinant,0,(df*rr-dr*rf)/determinant));
+            float radius=profile.streetRadius;
+            int extent=Mathf.CeilToInt(Mathf.Max(plan.MapWidth,plan.MapLength)/radius);
+            for(int q=-extent;q<=extent;q++) for(int r=-extent;r<=extent;r++)
+            {
+                var cell=new Vector2Int(q,r);
+                var p=origin+radius*new Vector2(1.7320508f*(q+.5f*r),1.5f*r);
+                if(Mathf.Abs(p.x)+radius>plan.MapWidth*.5f || Mathf.Abs(p.y)+radius>plan.MapLength*.5f) continue;
+                float y=ground(p.x,p.y);
+                bool valid=true;
+                for(int i=0;i<7;i++)
+                {
+                    float a=(30+60*i)*Mathf.Deg2Rad;
+                    var sample=i==6?p:p+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*radius*.8f;
+                    if(!ExpeditionContextSurface.IsWalkable(context,sample.x,sample.y) ||
+                        Mathf.Abs(ground(sample.x,sample.y)-y)>maxRise) {valid=false;break;}
+                }
+                if(valid) Cells.Add(cell,new Vector3(p.x,y+.035f,p.y));
+            }
+            foreach(var cell in Cells.Keys)
+                foreach(var d in Directions)
+                {
+                    var next=cell+d;
+                    if(!Cells.TryGetValue(next,out var target))continue;
+                    var p=Cells[cell];
+                    if(!ExpeditionContextSurface.LandSegment(context,p.x,p.z,target.x,target.z,.22f))
+                        blockedEdges.Add(Edge(cell,next));
+                }
+            if(!Cells.ContainsKey(Vector2Int.zero))
+                throw new InvalidOperationException("实际下车位置没有安全落脚格；请在更平坦的陆地停车。");
+            KeepReachable(Vector2Int.zero);
+        }
+
+        public void KeepReachable(Vector2Int start)
+        {
+            var reached=new HashSet<Vector2Int>(); var queue=new Queue<Vector2Int>();
+            if(Cells.ContainsKey(start)){reached.Add(start);queue.Enqueue(start);}
+            while(queue.Count>0)
+                foreach(var next in Neighbours(queue.Dequeue()))
+                    if(reached.Add(next))queue.Enqueue(next);
+            foreach(var cell in Cells.Keys.ToArray()) if(!reached.Contains(cell)) Cells.Remove(cell);
+        }
+
         public static int Distance(Vector2Int a, Vector2Int b)
         { var d = a-b; return Mathf.Max(Mathf.Abs(d.x),Mathf.Abs(d.y),Mathf.Abs(d.x+d.y)); }
         public IEnumerable<Vector2Int> Neighbours(Vector2Int cell)

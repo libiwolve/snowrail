@@ -90,6 +90,9 @@ namespace Snowrail.Events
         /// <summary>可选角色对白。使用现有字幕通道，即使尚未录音也能打断旧对话。</summary>
         public string Dialogue;
 
+        /// <summary>可选配音编号，来自 AudioCueCatalog；留空使用卡牌自身的 Voice。</summary>
+        public string VoiceCue;
+
         public override ModuleKind Kind => ModuleKind.Node;
 
         public bool HasCard => !string.IsNullOrEmpty(Card);

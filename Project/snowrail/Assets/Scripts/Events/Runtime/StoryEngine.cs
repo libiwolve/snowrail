@@ -674,6 +674,7 @@ namespace Snowrail.Events
             {
                 view.CardId = node.Card;
                 view.Dialogue = node.Dialogue;
+                view.VoiceCue = node.VoiceCue;
             }
             else if (module is ResponseDemand demand)
             {

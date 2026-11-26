@@ -412,6 +412,11 @@ namespace Snowrail.Events
             return _cards != null ? _cards.Find(cardDataId) : null;
         }
 
+        public AudioClip LookupVoice(string cueId)
+        {
+            return string.IsNullOrWhiteSpace(cueId) ? null : _contentLoader?.Audio?.Find(cueId);
+        }
+
         // =====================================================================
         //  IEventRegistry：写
         // =====================================================================
@@ -762,6 +767,7 @@ namespace Snowrail.Events
             for (int nodeIndex = 0; nodeIndex < count; nodeIndex++)
             {
                 var candidates = candidatesByNode[nodeIndex] = new List<EventStory>();
+                if (plan.FreeWalking && plan.Nodes[nodeIndex].IsStart) continue;
                 ExpeditionBiome biome = NodeBiome(plan, nodeIndex);
                 if (biome == ExpeditionBiome.Unknown || biome == ExpeditionBiome.Water) return false;
                 for (int i = 0; i < stories.Count; i++)
@@ -800,6 +806,7 @@ namespace Snowrail.Events
             for (int i = 0; i < candidatesByNode.Length; i++)
             {
                 candidatesByNode[i] = new List<EventStory>();
+                if (plan.FreeWalking && plan.Nodes[i].IsStart) continue;
                 string[] ids = plan.NodeEventCandidateStoryIds[i];
                 if (ids == null) return false;
                 for (int j = 0; j < ids.Length; j++)
@@ -826,7 +833,8 @@ namespace Snowrail.Events
             List<EventStory>[] candidatesByNode, int variant)
         {
             var nodeOrder = new List<int>(candidatesByNode.Length);
-            for (int i = 0; i < candidatesByNode.Length; i++) nodeOrder.Add(i);
+            for (int i = 0; i < candidatesByNode.Length; i++)
+                if (!(plan.FreeWalking && plan.Nodes[i].IsStart)) nodeOrder.Add(i);
             nodeOrder.Sort((a, b) =>
             {
                 int byOptions = candidatesByNode[a].Count.CompareTo(candidatesByNode[b].Count);
@@ -856,6 +864,8 @@ namespace Snowrail.Events
 
             for (int nodeIndex = 0; nodeIndex < candidatesByNode.Length; nodeIndex++)
             {
+                if (plan.FreeWalking && plan.Nodes[nodeIndex].IsStart)
+                { plan.NodeEventNames[nodeIndex] = "列车停靠处"; continue; }
                 EventStory selected = selectedByNode[nodeIndex];
                 string[] kinds = selected.Geography.AllowedLandmarkKinds;
                 var validKinds = new List<int>();
@@ -879,6 +889,7 @@ namespace Snowrail.Events
                 return false;
             for (int i = 0; i < plan.Nodes.Count; i++)
             {
+                if (plan.FreeWalking && plan.Nodes[i].IsStart) continue;
                 EventStory story = _library.FindStory(plan.NodeEventStoryIds[i]);
                 if (!TryMatchExpeditionNode(story, plan, i, out _, out _)) return false;
             }

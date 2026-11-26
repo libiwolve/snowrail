@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Snowrail.Exploration
 {
-    [CreateAssetMenu(menuName = "Snowrail/开场/修理室开场配置")]
+    [CreateAssetMenu(menuName = "Snowrail/开场/修车棚开场配置")]
     public sealed class RepairOpeningSettings : ScriptableObject
     {
         [Header("剧情与初始手牌")]
@@ -22,7 +22,7 @@ namespace Snowrail.Exploration
         public Texture2D roomBackground;
         public Texture2D platformBackground;
         public GameObject roomPlaceCard;
-        public string roomTitle = "当前地点 · 修理室";
+        public string roomTitle = "当前地点 · 修车棚";
         public Color tabletop = new Color(.23f, .17f, .12f, 1);
         public Texture2D tabletopTexture;
         [Header("加载时的修理声与入场")]
