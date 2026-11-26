@@ -7,7 +7,8 @@
 //  和图标图标节点结构完全一样：Image + Button + HudInteractView + 本脚本。
 //
 //  行为：点一下 = 展开手牌区，再点一下 = 收起（面板在两个 anchoredPosition 之间滑动）。
-//        ★ 收起后会把面板的交互关掉（CanvasGroup.blocksRaycasts），否则它会挡住下面的点击。
+//        ★ 展开/收起**只改面板位置**，不关交互：收起时露出的那一小段仍然可点、可拖牌、可接收 drop。
+//          （2026-11-26 用户决定：交互恒开，否则收起状态下连拖出仓库的卡都接不住。）
 //  不干什么：**不碰 IHandCardSystem、不增删牌** —— 手牌内容归 Cards 子系统。
 //  别人怎么用：手牌表现层订阅 ExpandedChanged，收起时屏蔽拖拽即可。
 // =============================================================================
@@ -51,9 +52,11 @@ namespace Snowrail.UI
         [SerializeField] private string _labelWhenExpanded = "Hide Hand";
         [SerializeField] private string _labelWhenCollapsed = "Show Hand";
 
-        [Header("收起时的交互")]
-        [Tooltip("面板的 CanvasGroup（留空 = 自动找，没有就自动加）。收起时关掉它的交互，避免挡住下面的点击。")]
-        [SerializeField] private CanvasGroup _panelGroup;
+        [Header("底板不透明度")]
+        [Tooltip("展开时手牌底板的不透明度。")]
+        [SerializeField] private float _backdropAlphaExpanded = 0.55f;
+        [Tooltip("收起时手牌底板的不透明度。★ 比展开时更实一点，玩家才看得出\"这是收起\"而不是\"空\"。")]
+        [SerializeField] private float _backdropAlphaCollapsed = 0.8f;
 
         /// <summary>当前是否展开。</summary>
         public bool IsExpanded { get; private set; }
@@ -95,12 +98,8 @@ namespace Snowrail.UI
                 if (iconTransform != null) _icon = iconTransform.GetComponent<Image>();
             }
 
-            // ★ 收起时靠 CanvasGroup 关交互，所以没有就补一个（CanvasGroup 不影响显示，只影响交互）
-            if (_panelGroup == null && _panel != null)
-            {
-                _panelGroup = _panel.GetComponent<CanvasGroup>();
-                if (_panelGroup == null) _panelGroup = _panel.gameObject.AddComponent<CanvasGroup>();
-            }
+            ApplyPanelBackdrop();
+
         }
 
         private void OnEnable()
@@ -171,7 +170,7 @@ namespace Snowrail.UI
                 if (sprite != null) _icon.sprite = sprite;   // 没配图就不动，保持美术摆好的样子
             }
 
-            ApplyPanelInteraction();
+            ApplyPanelBackdrop();
 
             if (changed) ExpandedChanged?.Invoke(expanded);
 
@@ -180,12 +179,20 @@ namespace Snowrail.UI
             //                 别在这里判断"有几张牌该不该展开" —— 那是玩法判断。
         }
 
-        /// <summary>收起后把面板的交互关掉，否则它（哪怕滑到屏幕外）会挡住下面的点击。</summary>
-        private void ApplyPanelInteraction()
+        /// <summary>
+        /// 底板不透明度：展开 / 收起两档。
+        /// 收起时面板只露出顶部一段，九宫格的上边框正好成了一条"这里还有手牌"的分界线。
+        /// </summary>
+        private void ApplyPanelBackdrop()
         {
-            if (_panelGroup == null) return;
-            _panelGroup.blocksRaycasts = IsExpanded;
-            _panelGroup.interactable = IsExpanded;
+            if (_panel == null) return;
+            var image = _panel.GetComponent<Image>();
+            if (image == null) return;
+
+            Color color = image.color;
+            color.a = IsExpanded ? _backdropAlphaExpanded : _backdropAlphaCollapsed;
+            image.color = color;
         }
+
     }
 }

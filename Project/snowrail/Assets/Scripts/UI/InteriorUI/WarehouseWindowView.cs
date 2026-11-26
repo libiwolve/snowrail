@@ -36,6 +36,35 @@ namespace Snowrail.UI
         [SerializeField] private Sprite _emptySprite;
 
         private Image _emptyImage;
+        private RectTransform _windowRect;
+        private HandPanelToggleView _handToggle;
+
+        /// <summary>
+        /// 本窗口的外框（向上找 WindowShell，**运行时读取**，不写死坐标）。
+        /// "拖到窗口外"的判定用它，窗口挪位置/改尺寸后自动跟着变。
+        /// </summary>
+        public RectTransform WindowRect
+        {
+            get
+            {
+                if (_windowRect != null) return _windowRect;
+
+                Transform t = transform;
+                while (t != null)
+                {
+                    if (t.name == "WindowShell")
+                    {
+                        _windowRect = (RectTransform)t;
+                        return _windowRect;
+                    }
+                    t = t.parent;
+                }
+
+                Debug.LogWarning($"[Facilities][Warehouse] {name} 的父级里没有 WindowShell，拖出判定退回用自身矩形。");
+                _windowRect = (RectTransform)transform;
+                return _windowRect;
+            }
+        }
 
         private sealed class TabView
         {
@@ -52,7 +81,7 @@ namespace Snowrail.UI
             Unsubscribe(); _facilities=null; _warehouse=state; storeItem=store; takeItem=take; feedback=status;
             EnsureBuilt(); BindHandDropTarget(); Refresh();
         }
-        private WarehouseState _warehouse;
+        [System.NonSerialized] private WarehouseState _warehouse;
         private IFacilitySystem _facilities;
         private Filter _filter = Filter.All;
         private bool _built;
@@ -114,18 +143,30 @@ namespace Snowrail.UI
             Refresh();
         }
 
-        public void TryTakeFromWarehouse(WarehouseCardView view)
+        /// <summary>把一张仓库卡拿到手上；成功返回 true。</summary>
+        public bool TryTakeFromWarehouse(WarehouseCardView view)
         {
-            if (view == null || view.Card == null || (_facilities == null && takeItem == null)) return;
+            if (view == null || view.Card == null || (_facilities == null && takeItem == null)) return false;
+
             string reason = takeItem != null ? takeItem(view.Card) :
                 (_facilities.TryTake(CurrentCharacterId(), view.Card, out string why) ? null : why);
             if (reason != null)
             {
                 feedback?.Invoke(reason);
                 Debug.LogWarning($"[Facilities][Warehouse] 取牌失败：{reason}");
-                return;
+                return false;
             }
+
             Refresh();
+            RevealHandIfCollapsed();
+            return true;
+        }
+
+        /// <summary>拿到牌后，如果手牌区是收起的，自动展开，玩家才看得见牌去哪了。</summary>
+        private void RevealHandIfCollapsed()
+        {
+            if (_handToggle == null) _handToggle = FindObjectOfType<HandPanelToggleView>(true);
+            if (_handToggle != null && !_handToggle.IsExpanded) _handToggle.Expand();
         }
 
         private void EnsureBuilt()

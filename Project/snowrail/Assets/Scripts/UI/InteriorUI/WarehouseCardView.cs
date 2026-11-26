@@ -111,12 +111,27 @@ namespace Snowrail.UI
                 _group.blocksRaycasts = true;
                 _group.alpha = 1f;
             }
+
+            // ★ 拖到本窗口之外松手 = 拿牌。
+            //   判定用窗口的**实时**矩形（WarehouseWindowView.WindowRect），窗口挪位置/换分辨率都不受影响。
+            if (IsOutsideOwnerWindow(eventData) && _owner != null && _owner.TryTakeFromWarehouse(this))
+                return;   // 取牌成功：Refresh 会重建网格，本视图已经不需要回位
+
             if (_originalParent != null && transform.parent == _dragLayer)
             {
                 transform.SetParent(_originalParent, false);
                 transform.SetSiblingIndex(Mathf.Clamp(
                     _originalIndex, 0, Mathf.Max(0, transform.parent.childCount - 1)));
             }
+        }
+
+        private bool IsOutsideOwnerWindow(PointerEventData eventData)
+        {
+            if (eventData == null || _owner == null) return false;
+            var window = _owner.WindowRect;
+            if (window == null) return false;
+            return !RectTransformUtility.RectangleContainsScreenPoint(
+                window, eventData.position, eventData.pressEventCamera);
         }
 
         private void MoveTo(PointerEventData eventData)
