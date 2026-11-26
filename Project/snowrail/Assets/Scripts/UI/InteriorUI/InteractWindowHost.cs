@@ -24,9 +24,6 @@ namespace Snowrail.UI
         [System.NonSerialized] private string _containerOwner;
         private PlayerInteractor _interactor;
         private bool _previousInputEnabled;
-        private bool _hasCursorState;
-        private bool _previousCursorVisible;
-        private CursorLockMode _previousCursorLock;
 
         public static bool IsOpen => Current != null && Current._isOpen;
 
@@ -204,14 +201,8 @@ namespace Snowrail.UI
                 _interactor.inputEnabled = false;
             }
 
-            if (!_hasCursorState)
-            {
-                _previousCursorVisible = Cursor.visible;
-                _previousCursorLock = Cursor.lockState;
-                _hasCursorState = true;
-            }
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
+            // 只登记"这个窗口要用光标"，不保存/还原原始状态——还原是错的根源。
+            CursorController.RequestFree(this);
         }
 
         private void EndOpen()
@@ -222,12 +213,7 @@ namespace Snowrail.UI
                 _interactor = null;
             }
 
-            if (_hasCursorState)
-            {
-                Cursor.visible = _previousCursorVisible;
-                Cursor.lockState = _previousCursorLock;
-                _hasCursorState = false;
-            }
+            CursorController.ReleaseFree(this);
 
             if (Closed != null) Closed();
         }

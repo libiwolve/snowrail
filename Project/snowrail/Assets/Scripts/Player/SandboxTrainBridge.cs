@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Snowrail.Core;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using Snowrail.CameraSystem;
@@ -727,12 +728,6 @@ namespace Snowrail.Player
             if (active != controlsActive) ApplyInput(active);
             ApplyCabinHud();   // 事件桌在沙盤視角開／關時 active 不會變，所以每幀自己對一次
 
-            // 沙盤地圖模式：每一幀保證游標是放開的（別的腳本可能又把游標鎖回去）
-            if (!firstPerson && Cursor.lockState != CursorLockMode.None)
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
         }
 
         /// <summary>
@@ -901,16 +896,8 @@ namespace Snowrail.Player
 
             // ★ 車內（第一人稱）：把游標吃進去，直接轉視角；按 ESC 才放開。
             //   沙盤地圖／事件表：放開游標，讓 UI 點得到。
-            if (active)
-            {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
-            }
-            else
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
+            //   具体写 Cursor 的事情交给 CursorController，这里只表达"玩家层想不想锁"。
+            CursorController.SetGameplayLock(active);
         }
 
         void OnDestroy() { if (entry) entry.CabinFocusChanged -= OnCabinFocus; }
