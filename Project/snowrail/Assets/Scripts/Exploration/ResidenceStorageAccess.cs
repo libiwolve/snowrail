@@ -15,7 +15,11 @@ namespace Snowrail.Exploration
             var b=new GameObject("暂存",typeof(RectTransform),typeof(Image),typeof(Button));b.transform.SetParent(buttonRoot.transform,false);
             var r=(RectTransform)b.transform;r.anchorMin=r.anchorMax=new Vector2(1,0);r.anchoredPosition=new Vector2(-145,350);r.sizeDelta=new Vector2(240,44);
             b.GetComponent<Image>().color=new Color(.2f,.24f,.22f,.96f);
-            b.GetComponent<Button>().onClick.AddListener(()=>CardContainerWindow.Show(GameManager.Instance.State.Facilities.Residence,"住所置物架"));
+            b.GetComponent<Button>().onClick.AddListener(()=>{
+                var state=GameManager.Instance.State.Facilities.Residence;
+                if(!InteractWindowHost.ShowContainer(state,"住所置物架"))
+                    CardContainerWindow.Show(state,"住所置物架");
+            });
             var text=new GameObject("文字",typeof(RectTransform),typeof(Text));text.transform.SetParent(b.transform,false);var tr=(RectTransform)text.transform;tr.anchorMin=Vector2.zero;tr.anchorMax=Vector2.one;tr.offsetMin=tr.offsetMax=Vector2.zero;
             var t=text.GetComponent<Text>();t.text="住所置物架 · 暂存 / 取回";t.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");t.fontSize=18;t.alignment=TextAnchor.MiddleCenter;t.color=Color.white;t.raycastTarget=false;
         }

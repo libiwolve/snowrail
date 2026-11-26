@@ -505,7 +505,11 @@ namespace Snowrail.UI
         private void OnCardPointerClicked(HandCardView view, PointerEventData eventData)
         {
             if (view?.Card?.Contents != null && view.Card.Zone == CardZone.Hand)
-            { CardContainerWindow.Show(view.Card.Contents,view.Card.DisplayName,view.Card); return; }
+            {
+                if (!InteractWindowHost.ShowContainer(view.Card.Contents, view.Card.DisplayName, view.Card))
+                    CardContainerWindow.Show(view.Card.Contents, view.Card.DisplayName, view.Card);
+                return;
+            }
             // Consumables are committed by dropping into PLAY, not an exploratory click.
             if (view != null && !(view.Card?.Data?.HydrationOnUse > 0)) PlayCard(view.Card);
         }
