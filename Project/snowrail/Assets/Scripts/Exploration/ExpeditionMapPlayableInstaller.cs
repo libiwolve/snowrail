@@ -138,8 +138,8 @@ namespace Snowrail.Exploration
                 existing.GroundOffset = _pawnGroundOffset;
                 return;
             }
-            bool boardPawn = ExpeditionContextSlot.Station?.Profile.walkEveryCell == true;
-            var traveler = ExpeditionContextSlot.Station?.Profile.travelerPrefab;
+            bool boardPawn = ExpeditionContextSlot.ActiveProfile?.walkEveryCell == true;
+            var traveler = ExpeditionContextSlot.ActiveProfile?.travelerPrefab;
             GameObject pawn = boardPawn
                 ? (traveler ? Instantiate(traveler) : ExpeditionTravelerPawn.Create())
                 : (_pawnPrefab != null ? Instantiate(_pawnPrefab) : CreateFallbackPawn());

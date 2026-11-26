@@ -152,7 +152,7 @@ namespace Snowrail.Exploration
                 }
             }
             if (d <= 0f) return 0f;
-            return Mathf.SmoothStep(0f, Soft, d);
+            return Mathf.SmoothStep(0f, 1f, d / Soft);
         }
 
         static float SegmentDistance(ExpeditionMapPlan plan, int a, int b, float x, float z)

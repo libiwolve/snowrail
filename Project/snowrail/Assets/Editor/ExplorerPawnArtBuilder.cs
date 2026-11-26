@@ -7,7 +7,7 @@ namespace Snowrail.EditorTools
     public static class ExplorerPawnArtBuilder
     {
         const string FbxPath = "Assets/Models/HY3D/ExplorerPawnBustV2/ExplorerPawnBustV2.fbx";
-        const string PrefabPath = "Assets/Prefabs/Exploration/ExplorerToken.prefab";
+        const string PrefabPath = "Assets/Resources/Expedition/ExplorerToken.prefab";
 
         [MenuItem("Snowrail/探险/应用 hy3d 棋子模型")]
         public static void Build()

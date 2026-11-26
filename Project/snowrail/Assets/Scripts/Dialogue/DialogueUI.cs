@@ -134,11 +134,13 @@ namespace Snowrail.Dialogue
 
         public void Hide()
         {
+            bool wasShowing = IsShowing;
             IsShowing = false;
             _typing = false;
             StopAllCoroutines();
             ResolvePanel();
             if (panel != null) panel.SetActive(false);
+            if (wasShowing) Hidden?.Invoke();
         }
 
         void StartLine()
