@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52f3ade946c54919967e5fb3d50eabd8, type: 3}
+  m_Name: A4NewspaperRack
+  m_EditorClassIdentifier: 
+  Capacity: 6
+  AllowedKinds: 01000000
+  InitialItems:
+  - {fileID: 11400000, guid: c1735df1504d4547819271e68cb8e53b, type: 2}
+  - {fileID: 11400000, guid: 05c84e0f54674964aeb4e6a0b8db7362, type: 2}
+  - {fileID: 11400000, guid: 79f9cc9fbff04e76b24c0fc90581e315, type: 2}
+  - {fileID: 11400000, guid: 40fdcfbc51e24c3f85ecc29f4157ce06, type: 2}
+  - {fileID: 11400000, guid: b2f68472e2124659b818f8a9046ea02e, type: 2}
+  - {fileID: 11400000, guid: 840bfc3c99fb46a9b457bea6c17fc070, type: 2}
+  EventTableKey: industrial.a4.newspaper-rack
+  TableColumns: 3

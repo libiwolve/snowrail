@@ -80,6 +80,8 @@ namespace Snowrail.Core
         [Header("剧情独白")]
         [Tooltip("作为牌桌当前节点显示时播放的录音。留空不播；不替代点击/放下/收集音效。序幕录音仍挂在 RepairOpening 的 Beat 上。")]
         public AudioClip Voice;
+        [TextArea, Tooltip("主动阅读容器中的这张卡时显示的独白；留空只展示卡面正文。")]
+        public string ReadingDialogue;
 
         /// <summary>校验：id 是否填了。策划配错时能早点发现。</summary>
         public bool IsValid => !string.IsNullOrWhiteSpace(Id);

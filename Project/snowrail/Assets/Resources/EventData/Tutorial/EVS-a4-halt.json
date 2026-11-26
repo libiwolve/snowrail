@@ -124,7 +124,7 @@
       "id": "NOD-a4-sign",
       "kind": "node",
       "label": "站牌上的名字",
-      "card": null,
+      "card": "EVT-a4-sign",
       "waitForContinue": true,
       "exits": [
         {
@@ -137,7 +137,7 @@
       "id": "NOD-a4-prints",
       "kind": "node",
       "label": "雪里的熊迹",
-      "card": null,
+      "card": "EVT-a4-prints",
       "waitForContinue": true,
       "exits": [
         {
@@ -150,7 +150,7 @@
       "id": "NOD-a4-clock",
       "kind": "node",
       "label": "停下的旧钟",
-      "card": null,
+      "card": "EVT-a4-clock",
       "waitForContinue": true,
       "exits": [
         {
@@ -163,7 +163,7 @@
       "id": "NOD-a4-store",
       "kind": "node",
       "label": "便利店",
-      "card": null,
+      "card": "EVT-a4-store",
       "waitForContinue": true,
       "exits": [
         {
@@ -175,57 +175,39 @@
     {
       "id": "DMD-a4-store",
       "kind": "demand",
-      "label": "旧报纸可以拿走；把报纸放进槽位，就是放回柜台。",
+      "label": "翻看报刊架，或退回站台",
       "tempCards": [
-        "ACT-back"
-      ],
-      "tempCardRules": [
-        {
-          "card": "ACT-a4-paper",
-          "when": "g.claimed.act1_a4_paper == 0"
-        }
+        "ACT-back",
+        "ACT-a4-paper"
       ],
       "slots": [
         {
           "index": 0,
-          "label": "翻报纸 / 退回站台 / 放回报纸",
+          "label": "翻报纸 / 退回站台",
           "optional": false,
           "acceptsCardIds": [
             "ACT-a4-paper",
-            "ACT-back",
-            "ITM-a4-newspaper"
+            "ACT-back"
           ]
         }
       ],
       "exits": [
         {
-          "to": "STL-a4-paper",
-          "when": "slot0 == \"ACT-a4-paper\" && g.claimed.act1_a4_paper == 0"
-        },
-        {
-          "to": "NOD-a4-paper-returned",
-          "when": "slot0 == \"ITM-a4-newspaper\" && g.claimed.act1_a4_paper == 1",
-          "onTake": [
-            {
-              "set": "reward.return.act1_a4_paper",
-              "value": 1
-            }
-          ]
+          "to": "NOD-a4-rack",
+          "when": "slot0 == \"ACT-a4-paper\""
         },
         {
           "to": "DMD-a4-halt",
           "when": "slot0 == \"ACT-back\""
         }
-      ],
-      "responseCondition": "slot0 != \"ITM-a4-newspaper\" || g.claimed.act1_a4_paper == 1",
-      "responseFailure": "柜台上的报纸状态已变化，请重新打开。"
+      ]
     },
     {
       "id": "NOD-a4-route",
       "kind": "node",
       "label": "湖畔村 ←",
       "voiceCue": "VO-A4-route",
-      "card": null,
+      "card": "EVT-a4-route",
       "waitForContinue": true,
       "exits": [
         {
@@ -235,50 +217,10 @@
       "dialogue": "湖畔么，好久没去那里了。"
     },
     {
-      "id": "STL-a4-paper",
-      "kind": "settlement",
-      "label": "报纸要带走吗？也可以留在柜台上。",
-      "rewardClaimId": "act1_a4_paper",
-      "offers": [
-        {
-          "kind": "reward",
-          "cards": [
-            "ITM-a4-newspaper"
-          ],
-          "minPick": 0,
-          "maxPick": 1
-        }
-      ],
-      "exits": [
-        {
-          "to": "NOD-a4-paper-read",
-          "when": "g.claimed.act1_a4_paper == 1"
-        },
-        {
-          "to": "DMD-a4-store",
-          "when": "g.claimed.act1_a4_paper == 0"
-        }
-      ]
-    },
-    {
-      "id": "NOD-a4-paper-returned",
+      "id": "NOD-a4-rack",
       "kind": "node",
-      "label": "放回报纸",
-      "dialogue": "你把报纸压回柜台上。",
-      "card": null,
-      "waitForContinue": true,
-      "exits": [
-        {
-          "to": "DMD-a4-store"
-        }
-      ]
-    },
-    {
-      "id": "NOD-a4-paper-read",
-      "kind": "node",
-      "label": "核爆报道",
-      "card": "ITM-a4-newspaper",
-      "dialogue": "这对我们所有人都是灾难。",
+      "label": "旧报刊架",
+      "card": "EVT-a4-rack",
       "waitForContinue": true,
       "exits": [
         {

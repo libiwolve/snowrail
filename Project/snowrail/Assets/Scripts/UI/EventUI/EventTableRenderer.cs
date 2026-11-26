@@ -17,7 +17,7 @@ using UnityEngine.UI;
 
 namespace Snowrail.UI
 {
-    internal sealed class EventTableRenderer
+    internal sealed partial class EventTableRenderer
     {
         private readonly EventTableView _view;
         private readonly List<GameObject> _spawned = new List<GameObject>();
@@ -213,6 +213,8 @@ namespace Snowrail.UI
                 // ★ 优先用桌面上的那张实物；没有（历史重放/旧数据）就退回图纸
                 Card(NodeOf(table, i), step.CardId, l.CardX, 0f, _view.CardSize,
                      isCurrent ? _view.CardColor : _view.CardColorPast);
+
+                if (l.HasContainer) DrawContainer(_view.ResolveCard(step.CardId).Container, l, isCurrent);
 
                 if (isCurrent)
                 {

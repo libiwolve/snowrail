@@ -34,10 +34,10 @@ namespace Snowrail.UI
         public void Configure(RectTransform table) => _table = table;
 
         // Fit a new readable result inside the existing viewport; subsequent input stays manual.
-        public void Frame(Rect bounds, float margin)
+        public void Frame(Rect bounds, float margin, bool explicitRequest = false)
         {
             var viewport = transform as RectTransform;
-            if (HasUserView || !_table || !viewport || bounds.width <= 0 || bounds.height <= 0) return;
+            if ((!explicitRequest && HasUserView) || !_table || !viewport || bounds.width <= 0 || bounds.height <= 0) return;
             var visible = viewport.rect;
             margin = Mathf.Clamp(margin, 0, Mathf.Min(visible.width, visible.height) * .2f);
             float scale = Mathf.Min(MaxScale, (visible.width - margin * 2) / bounds.width,
