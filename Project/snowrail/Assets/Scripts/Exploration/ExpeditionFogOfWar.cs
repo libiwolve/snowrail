@@ -21,6 +21,8 @@ namespace Snowrail.Exploration
         [SerializeField] private Color _fogColor = new Color(0.97f, 0.98f, 1f, 1f);
         [Tooltip("云底和背光面的冷灰阴影。")]
         [SerializeField] private Color _fogShadow = new Color(0.68f, 0.75f, 0.84f, 1f);
+        [Tooltip("保留地形时用相机深度雾（沙盘同源着色器）代替漂浮云团；关掉才回到 3D 云层。")]
+        [SerializeField] private bool _depthFog = true;
 
         [SerializeField] private int _renderQueue = 4000;
         private ExpeditionCloudLayer _cloudLayer;
@@ -477,12 +479,43 @@ namespace Snowrail.Exploration
             // gating for labels/landmarks without a thick blanket over the board.
             if (_system != null && _system.BoardWalk != null) return;
             ResolveCamera();
+            if (_depthFog && _fogCamera != null && TryBuildDepthFog())
+            {
+                ApplyTexture();
+                ResetDirtyTiles();
+                return;
+            }
             if (_cloudLayer == null) _cloudLayer = new ExpeditionCloudLayer();
             _cloudLayer.Build(transform, _mapWidth, _mapLength, _mapCenterZ, _fogTex,
                 _renderQueue, _fogColor, _fogShadow, _fogOpacity, _cloudArt,
                 _worldData, _worldRoot, CurrentViewPitch());
             ApplyTexture();
             ResetDirtyTiles();
+        }
+
+        /// <summary>
+        /// 保留地形时用沙盘同源的相机深度雾：覆盖度纹理直接投到真实地形上，
+        /// 不会像 3D 云团那样在揭雾时产生"浮在地图上方"的视差。
+        /// </summary>
+        private bool TryBuildDepthFog()
+        {
+            try
+            {
+                float floor = _worldData != null ? _worldData.MinHeight - 0.6f : -0.6f;
+                float top = _worldData != null ? _worldData.MaxHeight + 3.2f : 6f;
+                float ground = _worldData != null ? _worldData.MinHeight + 0.8f : 1.2f;
+                var rect = new Vector4(-_mapWidth * 0.5f, _mapCenterZ - _mapLength * 0.5f, _mapWidth, _mapLength);
+                var air = new Vector4(top, Mathf.Max(0.2f, _fogAir.y), _fogAir.z, ground);
+                _visibility = new ExpeditionVisibilityOverlay(_fogCamera, _fogTex, rect, floor, air);
+                return true;
+            }
+            catch (System.Exception error)
+            {
+                _visibility?.Dispose();
+                _visibility = null;
+                Debug.LogWarning("[探险] 深度雾初始化失败，回退 3D 云层：" + error.Message, this);
+                return false;
+            }
         }
 
         private void EnsureCoverageBuffers()

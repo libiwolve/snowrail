@@ -11,7 +11,7 @@ namespace Snowrail.Interaction
     public sealed class SandboxDoorInteractable : InteractableTimeline
     {
         private SandboxSceneEntry _entry;
-        private UiPromptWindowView _prompt;
+        private UiPromptWindowView _promptWindow;
 
         public void Bind(SandboxSceneEntry entry)
         {
@@ -61,8 +61,8 @@ namespace Snowrail.Interaction
                 return;
             }
 
-            if (_prompt == null) _prompt = FindObjectOfType<UiPromptWindowView>(true);
-            if (_prompt != null) _prompt.Show("无法下车", message);
+            if (_promptWindow == null) _promptWindow = FindObjectOfType<UiPromptWindowView>(true);
+            if (_promptWindow != null) _promptWindow.Show("无法下车", message);
             else Debug.LogWarning("[下车] " + message, this);
         }
     }

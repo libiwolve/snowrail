@@ -26,6 +26,9 @@ namespace Snowrail.Dialogue
     public sealed class DialogueUI : MonoBehaviour
     {
         static DialogueUI instance;
+
+        /// <summary>任何對話框關閉時通知（最後一句按完、Esc/自動關閉、程式 HideAll 都會走到）。</summary>
+        public static event System.Action Hidden;
         public static event System.Action Shown;
         public static bool IsAnyShowing => instance && instance.IsShowing;
 
@@ -131,11 +134,13 @@ namespace Snowrail.Dialogue
 
         public void Hide()
         {
+            bool wasShowing = IsShowing;
             IsShowing = false;
             _typing = false;
             StopAllCoroutines();
             ResolvePanel();
             if (panel != null) panel.SetActive(false);
+            if (wasShowing) Hidden?.Invoke();
         }
 
         void StartLine()
