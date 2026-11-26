@@ -1,5 +1,6 @@
 using UnityEngine;
 using Snowrail.Core;
+using Snowrail.Cards;
 using Snowrail.Interaction;
 
 namespace Snowrail.UI
@@ -18,6 +19,9 @@ namespace Snowrail.UI
         [SerializeField] private StoveWindowView stoveWindow;
 
         private bool _isOpen;
+        private WarehouseState _containerState;
+        private CardInstance _containerBag;
+        private string _containerOwner;
         private PlayerInteractor _interactor;
         private bool _previousInputEnabled;
         private bool _hasCursorState;
@@ -58,7 +62,18 @@ namespace Snowrail.UI
 
         private void Update()
         {
-            if (_isOpen && Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (!_isOpen) return;
+
+            if (_containerState != null && _containerBag != null &&
+                (Services.Hand == null ||
+                 Services.Hand.GetHandList(_containerOwner) == null ||
+                 !Services.Hand.GetHandList(_containerOwner).Contains(_containerBag)))
+            {
+                Close();
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.Escape)) Close();
         }
 
         public static bool TryOpen(string facilityId, GameObject interactor = null)
@@ -74,6 +89,53 @@ namespace Snowrail.UI
         public static void CloseCurrent()
         {
             if (Current != null) Current.Close();
+        }
+
+        /// <summary>打开执勤包、住所等外部容器，复用正式仓库窗口。</summary>
+        public static bool ShowContainer(WarehouseState state, string title, CardInstance bag = null)
+        {
+            if (Current == null)
+            {
+                Debug.LogWarning("[Facilities][UI] 当前场景没有 InteractWindowUI，无法打开容器窗口。");
+                return false;
+            }
+            return Current.OpenContainer(state, title, bag);
+        }
+
+        private bool OpenContainer(WarehouseState state, string title, CardInstance bag)
+        {
+            if (state == null) return false;
+            if (window == null || warehouseWindow == null)
+            {
+                Debug.LogError("[Facilities][UI] InteractWindowUI 缺少 WindowShell 或 WarehouseWindow。", this);
+                return false;
+            }
+            if (!(window is FacilityWindowShellView shell))
+            {
+                Debug.LogError("[Facilities][UI] WindowShell 不是 FacilityWindowShellView，无法设置容器标题。", this);
+                return false;
+            }
+
+            if (_isOpen) Close();
+            BeginOpen();
+
+            _containerState = state;
+            _containerBag = bag;
+            _containerOwner = GameManager.Instance != null && GameManager.Instance.State != null
+                ? GameManager.Instance.State.ControlledCharacterId : null;
+
+            window.gameObject.SetActive(true);
+            shell.BindContainer(string.IsNullOrWhiteSpace(title) ? "随身物品" : title);
+            if (warehouseWindow != null) warehouseWindow.gameObject.SetActive(true);
+            if (stoveWindow != null) stoveWindow.gameObject.SetActive(false);
+
+            warehouseWindow.BindContainer(state,
+                card => CardContainerTransfer.Store(state, bag, _containerOwner, card),
+                card => CardContainerTransfer.Take(state, bag, _containerOwner, card),
+                message => Debug.LogWarning("[Facilities][UI] " + message));
+
+            _isOpen = true;
+            return true;
         }
 
         private bool OpenInternal(string facilityId, GameObject interactor)
@@ -101,20 +163,10 @@ namespace Snowrail.UI
 
             if (interactor != null) _interactor = interactor.GetComponent<PlayerInteractor>();
             if (_interactor == null) _interactor = FindObjectOfType<PlayerInteractor>();
-            if (_interactor != null)
-            {
-                _previousInputEnabled = _interactor.inputEnabled;
-                _interactor.inputEnabled = false;
-            }
-
-            if (!_hasCursorState)
-            {
-                _previousCursorVisible = Cursor.visible;
-                _previousCursorLock = Cursor.lockState;
-                _hasCursorState = true;
-            }
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
+            BeginOpen();
+            _containerState = null;
+            _containerBag = null;
+            _containerOwner = null;
 
             window.gameObject.SetActive(true);
             window.Bind(state, facilities);
@@ -137,12 +189,27 @@ namespace Snowrail.UI
             return true;
         }
 
-        private void Close()
+        private void BeginOpen()
         {
-            if (!_isOpen) return;
-            _isOpen = false;
-            if (window != null) window.Close();
+            if (_interactor == null) _interactor = FindObjectOfType<PlayerInteractor>();
+            if (_interactor != null)
+            {
+                _previousInputEnabled = _interactor.inputEnabled;
+                _interactor.inputEnabled = false;
+            }
 
+            if (!_hasCursorState)
+            {
+                _previousCursorVisible = Cursor.visible;
+                _previousCursorLock = Cursor.lockState;
+                _hasCursorState = true;
+            }
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+        }
+
+        private void EndOpen()
+        {
             if (_interactor != null)
             {
                 _interactor.inputEnabled = _previousInputEnabled;
@@ -155,6 +222,18 @@ namespace Snowrail.UI
                 Cursor.lockState = _previousCursorLock;
                 _hasCursorState = false;
             }
+        }
+
+        private void Close()
+        {
+            if (!_isOpen) return;
+            _isOpen = false;
+            _containerState = null;
+            _containerBag = null;
+            _containerOwner = null;
+            if (warehouseWindow != null) warehouseWindow.BindContainer(null, null, null, null);
+            if (window != null) window.Close();
+            EndOpen();
         }
     }
 }
