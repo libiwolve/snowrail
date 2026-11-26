@@ -246,7 +246,9 @@ namespace Snowrail.Player
                     else if (!altHeld && _altCursorRelease)
                     {
                         _altCursorRelease = false;
-                        if (CanRecaptureCursor()) SetCursorLocked(true);
+                        // ★ 松手就收回去：这里**不看鼠标是否停在 UI 上**。
+                        //   否则光标停在按钮上松 Alt，就永远收不回来了。
+                        if (CanRecaptureCursor(requirePointerFree: false)) SetCursorLocked(true);
                     }
                 }
 
@@ -255,7 +257,7 @@ namespace Snowrail.Player
                     _altCursorRelease = false;          // Esc = 持续放开，别被 Alt 的松手抢回
                     if (cursorLocked) SetCursorLocked(false);
                 }
-                else if (!cursorLocked && Input.GetMouseButtonDown(0) && CanRecaptureCursor())
+                else if (!cursorLocked && Input.GetMouseButtonDown(0) && CanRecaptureCursor(requirePointerFree: true))
                 {
                     SetCursorLocked(true);
                 }
@@ -274,12 +276,16 @@ namespace Snowrail.Player
         /// 能不能把光标抢回锁定：得有人要它（没窗口/牌桌占着）、鼠标不在 UI 上、窗口在前台。
         /// 任何一个不满足都不抢，免得把正在操作的 UI 锁死。
         /// </summary>
-        static bool CanRecaptureCursor()
+        /// <param name="requirePointerFree">
+        /// 点击重锁要 true（点在 UI 上不抢，否則車廂按鈕點不到）；
+        /// Alt 松手要 false（松手就该收回光标，跟指针停在哪无关）。
+        /// </param>
+        static bool CanRecaptureCursor(bool requirePointerFree)
         {
             if (Snowrail.UI.InteractWindowHost.IsOpen) return false;
             if (Snowrail.UI.EventTableWindowView.IsAnyOpen) return false;
             if (!Application.isFocused) return false;
-            return !PointerOverUI();
+            return !requirePointerFree || !PointerOverUI();
         }
 
         /// <summary>滑鼠是否停在 UI 上（是的話不要用點擊去鎖游標，否則車廂裡的按鈕點不到）。</summary>
