@@ -29,6 +29,9 @@ namespace Snowrail.UI
         private StoveFuelCardView _slotCard;
 
         [Header("贴图（留空 = 退回程序占位：文字「火/灭」+ 纯色块）")]
+        [Tooltip("燃料条满格对应多少游戏分钟。1 游戏分钟 = 1 秒真实时间，300 ≈ 5 分钟。")]
+        [SerializeField] private float _fuelBarFullGameMinutes = 300f;
+
         [SerializeField] private Sprite _flameOnSprite;
         [SerializeField] private Sprite _flameOffSprite;
         [Tooltip("可选：叠加在火焰上的发光（Additive）。留空不加。")]
@@ -253,10 +256,14 @@ namespace Snowrail.UI
             }
             if (_flameGlow != null) _flameGlow.enabled = burning;
 
+            // 燃料条：满格 = _fuelBarFullGameMinutes（默认 300 游戏分钟 ≈ 5 现实分钟），超过直接满。
+            float fuelFull = Mathf.Max(1f, _fuelBarFullGameMinutes);
+            float cdTotal = Mathf.Max(1f, stove.CooldownTotalGameMinutes);
+
             if (_fuelFill != null)
-                SetBarFill(_fuelFill, remaining / 120f);
+                SetBarFill(_fuelFill, remaining / fuelFull);
             if (_cooldownFill != null)
-                SetBarFill(_cooldownFill, cooldown / 30f);
+                SetBarFill(_cooldownFill, cooldown / cdTotal);
 
             // 拖拽中的槽位卡不要被每分钟的燃烧刷新销毁。
             if (_slotCard != null && _slotCard.IsDragging) return;
@@ -270,8 +277,8 @@ namespace Snowrail.UI
             // 槽位三态：冷却中 > 有燃料 > 空
             if (_slotImage != null)
             {
-                Sprite slotSprite = cooldown > 0f && _slotLockedSprite != null ? _slotLockedSprite
-                                  : hasFuel && _slotValidSprite != null ? _slotValidSprite
+                // 冷却中也能放燃料，所以不再用"锁"图标表示冷却。
+                Sprite slotSprite = hasFuel && _slotValidSprite != null ? _slotValidSprite
                                   : _slotEmptySprite;
                 if (slotSprite != null) _slotImage.sprite = slotSprite;
             }

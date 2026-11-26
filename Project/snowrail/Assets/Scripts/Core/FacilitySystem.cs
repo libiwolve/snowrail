@@ -226,6 +226,8 @@ namespace Snowrail.Facilities
                 return false;
             }
 
+            // ★ 冷却期间也可以往槽里放燃料，只是不会被吞（等冷却结束才消耗）。
+
             var hand = Services.Hand;
             if (hand == null)
             {
@@ -251,7 +253,7 @@ namespace Snowrail.Facilities
                 return false;
             }
 
-            // 没在烧、也没在冷却：有燃料就立刻点火。
+            // 没在烧、也没在冷却：有燃料就立刻点火（冷却中则先放在槽里等）。
             if (stove.RemainingFuelGameMinutes <= 0f && stove.CooldownGameMinutes <= 0f)
                 StartBurn(stove);
 
@@ -299,46 +301,37 @@ namespace Snowrail.Facilities
             if (stove == null || gameMinutes <= 0f) return;
 
             bool changed = false;
-            float left = gameMinutes;
-            while (left > 0f)
+
+            // 燃烧与冷却**并行**推进：进入炉子的那一刻两者同时开始。
+            if (stove.RemainingFuelGameMinutes > 0f)
+            {
+                stove.RemainingFuelGameMinutes = Mathf.Max(0f, stove.RemainingFuelGameMinutes - gameMinutes);
+                changed = true;
+            }
+
+            if (stove.CooldownGameMinutes > 0f)
+            {
+                stove.CooldownGameMinutes = Mathf.Max(0f, stove.CooldownGameMinutes - gameMinutes);
+                changed = true;
+            }
+
+            if (stove.FuelSlot.Count > 0)
             {
                 if (stove.RemainingFuelGameMinutes > 0f)
                 {
-                    float step = Mathf.Min(left, stove.RemainingFuelGameMinutes);
-                    stove.RemainingFuelGameMinutes -= step;
-                    left -= step;
-                    changed = true;
-                    if (stove.RemainingFuelGameMinutes <= 0f)
-                    {
-                        stove.RemainingFuelGameMinutes = 0f;
-                        if (stove.FuelSlot.Count > 0)
-                            stove.CooldownGameMinutes = CooldownMinutes;
-                    }
-                    continue;
-                }
-
-                if (stove.CooldownGameMinutes > 0f)
-                {
-                    float step = Mathf.Min(left, stove.CooldownGameMinutes);
-                    stove.CooldownGameMinutes -= step;
-                    left -= step;
-                    changed = true;
+                    // 火还在烧：冷却一结束就把槽里那张续进去（时长叠加）。
                     if (stove.CooldownGameMinutes <= 0f)
                     {
-                        stove.CooldownGameMinutes = 0f;
-                        if (stove.FuelSlot.Count > 0) StartBurn(stove);
+                        FeedNextFuel(stove);
+                        changed = true;
                     }
-                    continue;
                 }
-
-                if (stove.FuelSlot.Count > 0)
+                else if (stove.CooldownGameMinutes <= 0f)
                 {
+                    // 火已经灭了：直接点火。
                     StartBurn(stove);
                     changed = true;
-                    continue;
                 }
-
-                break;
             }
 
             if (changed) NotifyChanged(stove);
@@ -347,6 +340,26 @@ namespace Snowrail.Facilities
         private void OnTimeAdvanced(int day, float hour)
         {
             TickStove(1f);
+        }
+
+        /// <summary>
+        /// 冷却结束：把槽里排队的燃料吞进去，燃烧时长**叠加**到剩余时间上（火续着烧）。
+        /// 这一步和 StartBurn 的区别：StartBurn 是"从没火到有火"，这里是"火还在，加料"。
+        /// </summary>
+        private void FeedNextFuel(StoveState stove)
+        {
+            if (stove == null || stove.FuelSlot == null || stove.FuelSlot.Count == 0) return;
+
+            CardInstance fuel = stove.FuelSlot[0];
+            stove.FuelSlot.RemoveAt(0);
+            if (fuel != null) fuel.Zone = CardZone.Stove;
+
+            float minutes = _stoveProfile != null ? _stoveProfile.GameMinutesFor(fuel) : BurnMinutes;
+            stove.RemainingFuelGameMinutes += minutes;
+
+            stove.CooldownGameMinutes = CooldownMinutes;
+            stove.CooldownTotalGameMinutes = Mathf.Max(1f, CooldownMinutes);
+
         }
 
         private void StartBurn(StoveState stove)
@@ -359,7 +372,13 @@ namespace Snowrail.Facilities
             stove.RemainingFuelGameMinutes = _stoveProfile != null
                 ? _stoveProfile.GameMinutesFor(fuel)
                 : BurnMinutes;
-            stove.CooldownGameMinutes = 0f;
+
+            // ★ 这一张被吞进去的瞬间，冷却倒计时就开始跑（和燃烧并行），
+            //   冷却结束前不能再塞下一张。旧逻辑是"烧完之后才开始冷却"，和预期不符。
+            stove.CooldownGameMinutes = CooldownMinutes;
+            stove.CooldownTotalGameMinutes = Mathf.Max(1f, CooldownMinutes);
+
+
         }
 
         /// <summary>木材、煤都算燃料：先看配置里的主燃料与附加燃料，再退回按 id 认。</summary>
