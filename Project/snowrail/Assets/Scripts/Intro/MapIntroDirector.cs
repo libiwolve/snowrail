@@ -167,6 +167,7 @@ namespace Snowrail.Intro
         private bool _cloudFired;
         private bool _bellFired;
         private float _warpStartHour;
+        private System.Action _beforeSwitch;
 
         // ---------------------------------------------------------------------
         //  对外
@@ -196,6 +197,16 @@ namespace Snowrail.Intro
         /// 开演。**演出与触发解耦** —— 薄板上那个「点击开始游戏」的可点物件、UI 按钮、
         /// 走近触发，谁来调都行。重复调用会被忽略（正在演就不重入）。
         /// </summary>
+        public void PlayTo(GameSceneId target, Color mask, System.Action beforeSwitch = null)
+        {
+            if (_playing) return;
+            _targetSceneId = target;
+            _maskColor = mask;
+            _switchSceneAtEnd = true;
+            _beforeSwitch = beforeSwitch;
+            Play();
+        }
+
         public void Play()
         {
             if (_playing) return;
@@ -360,6 +371,7 @@ namespace Snowrail.Intro
 
             if (!_switchSceneAtEnd)
             {
+                if (Services.Director is SceneFlowManager previewFlow) previewFlow.EndTakeover();
                 Debug.Log("[进沙盘] 演出结束（调试档：不切场景）。");
                 return;
             }
@@ -373,6 +385,9 @@ namespace Snowrail.Intro
             }
 
             if (director is SceneFlowManager flow) flow.EndTakeover();
+            var beforeSwitch = _beforeSwitch;
+            _beforeSwitch = null;
+            beforeSwitch?.Invoke();
             director.RequestSwitch(_targetSceneId, _maskColor);
 
             Debug.Log("[进沙盘] 交棒 → " + _targetSceneId + "（遮罩色 " + _maskColor + "）。");
@@ -382,7 +397,9 @@ namespace Snowrail.Intro
         private void OnDisable()
         {
             if (!_playing) return;
+            if (Services.Director is SceneFlowManager flow) flow.EndTakeover();
             _playing = false;
+            _beforeSwitch = null;
             if (_lighting != null && _restoreSaveTimeOnEnd) _lighting.ManualMode = false;
         }
 

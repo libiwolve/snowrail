@@ -167,7 +167,7 @@ namespace Snowrail.Exploration
         static bool CheckFeasibility(PcgExplorationContext context, out string reason, bool roadside = true)
         {
             reason = null;
-            if (roadside)
+            if (roadside && ExpeditionRoadsideProfile.Load().walkEveryCell)
             {
                 var config=ExpeditionRoadsideProfile.Load();
                 var plan=ExpeditionRoadsideLayout.Build(context,ExpeditionTerrainRules.Default(),config,

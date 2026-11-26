@@ -190,10 +190,13 @@ namespace Snowrail.Intro
                 Debug.LogError("[开场场景] 缺少场景导演，无法继续进入沙盘。", this);
                 yield break;
             }
-            Snowrail.Exploration.RepairOpeningSession.Request();
-            Services.Director.RequestSwitch(GameSceneId.Exploration, Color.black);
-            if (!Services.Director.IsTransitioning)
-                Snowrail.Exploration.RepairOpeningSession.Cancel();
+            var mapIntro = FindObjectOfType<MapIntroDirector>();
+            if (!mapIntro)
+            {
+                Debug.LogError("[开场场景] 缺少 MapIntroDirector，无法播放推镜、时间加速与钟声。", this);
+                yield break;
+            }
+            mapIntro.PlayTo(GameSceneId.Exploration, Color.black, Snowrail.Exploration.RepairOpeningSession.Request);
         }
 
         private void Update()

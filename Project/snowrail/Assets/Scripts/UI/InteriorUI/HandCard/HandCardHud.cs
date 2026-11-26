@@ -30,6 +30,7 @@ namespace Snowrail.UI
     public sealed class HandCardHud : MonoBehaviour, IScrollHandler
     {
         public static HandCardHud Instance { get; private set; }
+        public event Action<CardInstance> ContainerOpened;
 
         [Header("场景里的引用（Inspector 拖）")]
         [Tooltip("手牌面板 = 挂着本脚本的节点。留空 = 用自身。")]
@@ -508,6 +509,7 @@ namespace Snowrail.UI
             {
                 if (!InteractWindowHost.ShowContainer(view.Card.Contents, view.Card.DisplayName, view.Card))
                     CardContainerWindow.Show(view.Card.Contents, view.Card.DisplayName, view.Card);
+                ContainerOpened?.Invoke(view.Card);
                 return;
             }
             // Consumables are committed by dropping into PLAY, not an exploratory click.

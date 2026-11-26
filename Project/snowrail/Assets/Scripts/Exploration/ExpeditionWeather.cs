@@ -61,7 +61,13 @@ namespace Snowrail.Exploration
             if (!local || camera != view || !exploration || !exploration.IsExploring) return;
             var state = GameManager.Instance?.State.World;
             var walk = exploration.BoardWalk;
-            if (state == null || walk == null || !walk.Grid.Cells.TryGetValue(walk.CurrentCell, out var ground)) return;
+            if (state == null) return;
+            Vector3 ground;
+            if (walk != null)
+            {
+                if (!walk.Grid.Cells.TryGetValue(walk.CurrentCell, out ground)) return;
+            }
+            else if (!exploration.TryGetNodePosition(exploration.CurrentNodeId, out ground)) return;
             float low = ground.y - .1f, high = low + settings.height;
             if (!GroundBounds(camera, low, high, 0, .72f, out var middle) ||
                 !GroundBounds(camera, low, high, .6f, 1, out var far)) return;
