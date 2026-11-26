@@ -17,7 +17,13 @@ namespace Snowrail.UI
         protected bool HasCharacter { get; private set; }
 
         /// <summary>当前绑定的角色，可能为空（开局还没建角）。</summary>
-        protected CharacterState Character { get; private set; }
+        [System.NonSerialized] private CharacterState _character;
+
+        protected CharacterState Character
+        {
+            get => _character;
+            private set => _character = value;
+        }
 
         /// <summary>由 InteriorHud 调用：换了个角色（或第一次拿到角色）。</summary>
         public void Bind(CharacterState character)

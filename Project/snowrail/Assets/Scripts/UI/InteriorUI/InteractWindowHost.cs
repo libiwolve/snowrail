@@ -19,9 +19,9 @@ namespace Snowrail.UI
         [SerializeField] private StoveWindowView stoveWindow;
 
         private bool _isOpen;
-        private WarehouseState _containerState;
-        private CardInstance _containerBag;
-        private string _containerOwner;
+        [System.NonSerialized] private WarehouseState _containerState;
+        [System.NonSerialized] private CardInstance _containerBag;
+        [System.NonSerialized] private string _containerOwner;
         private PlayerInteractor _interactor;
         private bool _previousInputEnabled;
         private bool _hasCursorState;

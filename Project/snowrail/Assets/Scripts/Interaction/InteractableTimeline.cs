@@ -200,7 +200,7 @@ namespace Snowrail.Interaction
 
         private void OnDisable()
         {
-            UnlockPlayer();     // 安全網：這個 OnDisable 會蓋掉基底訊息，自己補一次
+            UnlockTimelinePlayer();     // 安全網：這個 OnDisable 會蓋掉基底訊息，自己補一次
             if (_director != null) _director.stopped -= OnDirectorStopped;
 
             // 演出中途被停用（換場景／物件被關）⇒ 至少把玩家放開，別把人鎖死
@@ -208,7 +208,7 @@ namespace Snowrail.Interaction
             {
                 _playing = false;
                 EndCameraOverride();
-                UnlockPlayer();
+                UnlockTimelinePlayer();
             }
         }
 
@@ -257,7 +257,7 @@ namespace Snowrail.Interaction
 
             _used = true;
 
-            LockPlayer(interactor);
+            LockTimelinePlayer(interactor);
             BeginCameraOverride();
             if (_restoreOnFinish) Capture();
 
@@ -506,7 +506,7 @@ namespace Snowrail.Interaction
 
             if (_restoreOnFinish) Restore();
             EndCameraOverride();
-            UnlockPlayer();
+            UnlockTimelinePlayer();
 
             if (logInteractions) Debug.Log("[互動] 「" + ID + "」演出結束。");
 
@@ -522,7 +522,7 @@ namespace Snowrail.Interaction
         /// 玩家的位置歸 `PlayerPlatformRider` 管（它每幀要把車廂位移補給玩家）。
         /// 這裡若順手寫一下 transform，列車開走時人就會被釘在原地。
         /// </summary>
-        private void LockPlayer(GameObject interactor)
+        private void LockTimelinePlayer(GameObject interactor)
         {
             if (!_lockPlayerInput && !_lockInteractor) return;
             if (_locked) return;
@@ -559,7 +559,7 @@ namespace Snowrail.Interaction
         /// 放開玩家。**還原成進場前的值**，不是硬設 true ——
         /// 如果演出被觸發時玩家本來就因為 UI 模式而鎖著，硬解鎖會把 UI 模式一起解掉。
         /// </summary>
-        private void UnlockPlayer()
+        private void UnlockTimelinePlayer()
         {
             if (!_locked) return;
 
