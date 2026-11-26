@@ -85,9 +85,9 @@ namespace Snowrail.Exploration
                 float baseH = (raw - minH) / span * Mathf.Max(0.1f, art.maxRelief);
                 // Preserve a level source lake; decorative land noise must not
                 // turn its surface into a staircase. Keep land normalization unchanged.
-                float detail = lake ? 0f : BiomeDetail(biomeEnums[i], cells[i].x, cells[i].z);
+                float detail = lake ? 0f : ReliefAt(plan, biomeEnums[i], cells[i].x, cells[i].z, art.detailRelief);
                 cells[i].h = Mathf.Clamp(baseH + detail,
-                                         0f, Mathf.Max(0.1f, art.maxRelief) * 1.25f);
+                                         0f, Mathf.Max(0.1f, art.maxRelief) + 1.8f);
             }
 
             AssignNeighbours(cells, cols, rows, cellW, rowStep);
@@ -110,6 +110,75 @@ namespace Snowrail.Exploration
                 if (data.Cells[i].IsLake) data.Cells[i].LakeSurface = data.Cells[i].Height;
             }
             return data;
+        }
+
+        /// <summary>
+        /// 行走走廊之外的起伏：低频噪声叠群落细节；走廊/节点周围用 ReliefMask 平滑压平，
+        /// 保证人物移动、站台和道具仍贴在同一份平坦地面上。
+        /// </summary>
+        static float ReliefAt(ExpeditionMapPlan plan, ExpeditionBiome biome, float x, float z, float scale)
+        {
+            if (scale <= 0.001f) return 0f;
+            float mask = ReliefMask(plan, x, z);
+            if (mask <= 0.001f) return 0f;
+            float broad = (Mathf.PerlinNoise(x * 0.22f + 3.7f, z * 0.22f + 9.1f) - 0.5f) * 1.15f;
+            float mid = (Mathf.PerlinNoise(x * 0.55f + 17.3f, z * 0.55f + 4.2f) - 0.5f) * 0.55f;
+            float fine = BiomeDetail(biome, x, z) * 1.4f;
+            return (broad + mid + fine) * scale * mask;
+        }
+
+        /// <summary>1=完全允许起伏，0=行走走廊/站点（压平）。</summary>
+        static float ReliefMask(ExpeditionMapPlan plan, float x, float z)
+        {
+            if (plan == null || plan.Nodes == null || plan.Nodes.Count == 0) return 1f;
+            const float Stand = 1.1f, Corridor = 1.35f, Soft = 1.6f;
+            float d = float.MaxValue;
+            for (int i = 0; i < plan.Nodes.Count; i++)
+            {
+                var n = plan.Nodes[i];
+                float dx = x - n.X, dz = z - n.Z;
+                d = Mathf.Min(d, Mathf.Sqrt(dx * dx + dz * dz) - Stand);
+            }
+            for (int i = 0; i < plan.Nodes.Count; i++)
+            {
+                var a = plan.Nodes[i];
+                if (a.Links == null) continue;
+                for (int k = 0; k < a.Links.Length; k++)
+                {
+                    int j = a.Links[k];
+                    if (j <= i || j >= plan.Nodes.Count) continue;
+                    var b = plan.Nodes[j];
+                    d = Mathf.Min(d, SegmentDistance(plan, i, j, x, z) - Corridor);
+                }
+            }
+            if (d <= 0f) return 0f;
+            return Mathf.SmoothStep(0f, Soft, d);
+        }
+
+        static float SegmentDistance(ExpeditionMapPlan plan, int a, int b, float x, float z)
+        {
+            if (plan.LinkRoutes != null &&
+                plan.LinkRoutes.TryGetValue(((long)Mathf.Min(a, b) << 32) | (uint)Mathf.Max(a, b), out var route) &&
+                route != null && route.Length >= 4)
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i + 3 < route.Length; i += 2)
+                    best = Mathf.Min(best, PointSegmentDistance(x, z, route[i], route[i + 1], route[i + 2], route[i + 3]));
+                return best;
+            }
+            var na = plan.Nodes[a];
+            var nb = plan.Nodes[b];
+            return PointSegmentDistance(x, z, na.X, na.Z, nb.X, nb.Z);
+        }
+
+        static float PointSegmentDistance(float px, float pz, float ax, float az, float bx, float bz)
+        {
+            float dx = bx - ax, dz = bz - az;
+            float len2 = dx * dx + dz * dz;
+            if (len2 < 0.0001f) return Mathf.Sqrt((px - ax) * (px - ax) + (pz - az) * (pz - az));
+            float t = Mathf.Clamp01(((px - ax) * dx + (pz - az) * dz) / len2);
+            float qx = ax + dx * t, qz = az + dz * t;
+            return Mathf.Sqrt((px - qx) * (px - qx) + (pz - qz) * (pz - qz));
         }
 
         /// <summary>按群落在事实高度上叠一层细节起伏（泥炭丘/碎石/风脊/冰面），幅度控制在 ±0.2。</summary>
