@@ -34,7 +34,7 @@ namespace Snowrail.Exploration
         public string initialObjective;
         [Tooltip("当前已可登车时临时显示的方向；离开站台恢复调查方向。留空保持调查引导，不改变登车条件。")]
         public string boardingObjective;
-        public string allCompleteObjective="准备好后，回检修棚点击右下角列车图标登车";
+        public string allCompleteObjective="准备好后，回修车棚点击右下角列车图标登车";
         public string openEventHint="点击场景上的事件卡，查看眼前的线索";
         public string continueHint="读完后点击牌桌右下角「继续」";
         public string openHandHint="点击左下角卡组，展开行动牌";

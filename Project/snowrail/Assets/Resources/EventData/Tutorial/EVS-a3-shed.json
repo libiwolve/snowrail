@@ -22,7 +22,8 @@
         {
           "to": "DMD-a3-shed"
         }
-      ]
+      ],
+      "dialogue": "这点煤跑不了多远。先到湖畔村停一停，找找能烧的东西。"
     },
     {
       "id": "DMD-a3-shed",
@@ -72,17 +73,19 @@
     {
       "id": "STL-a3-coal",
       "kind": "settlement",
-      "label": "带上两份煤",
+      "label": "带上三份煤",
       "rewardClaimId": "act1_a3_coal",
       "offers": [
         {
           "kind": "reward",
           "cards": [
             "ITM-coal",
+            "ITM-coal",
             "ITM-coal"
           ],
-          "minPick": 2,
-          "maxPick": 2
+          "minPick": 0,
+          "maxPick": 3,
+          "allOrNone": true
         }
       ],
       "exits": [
@@ -94,5 +97,6 @@
   ],
   "sfx": [
     "Ledger_Read_A"
-  ]
+  ],
+  "skipRewardSummary": true
 }

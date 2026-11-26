@@ -587,7 +587,7 @@ namespace Snowrail.UI
         private static string HeaderOf(StoryOfferView offer)
         {
             bool penalty = offer.Kind == SettlementKind.Penalty;
-            string range = offer.MinPick == offer.MaxPick
+            string range = offer.AllOrNone ? $"整组 {offer.MaxPick} 张" : offer.MinPick == offer.MaxPick
                 ? $"选 {offer.MinPick} 张"
                 : $"选 {offer.MinPick}~{offer.MaxPick} 张";
 

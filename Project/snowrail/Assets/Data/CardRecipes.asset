@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd6fda4f30314dc58965d97ceb33457d, type: 3}
+  m_Name: CardRecipes
+  m_EditorClassIdentifier: 
+  Recipes:
+  - Id: open-canned-food
+    Enabled: 1
+    First: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
+    Second: {fileID: 11400000, guid: 96763ff8f9d23c399f28e35d46f9f2d6, type: 2}
+    Result: {fileID: 11400000, guid: 2b82a3f3a78049f5ba8c3ecdd97d0581, type: 2}
+    ConsumeFirst: 0
+    ConsumeSecond: 1
+    AllowReverse: 1
+    Label: 松手撬开罐头

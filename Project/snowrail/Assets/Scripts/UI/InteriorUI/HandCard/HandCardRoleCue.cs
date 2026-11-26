@@ -15,6 +15,14 @@ namespace Snowrail.UI
         Text label;
         Image[] edges;
         bool? temporary;
+        string interactionHint;
+        public void SetInteractionHint(string text)
+        {
+            if (interactionHint == text) return;
+            interactionHint = text;
+            temporary = null;
+            LateUpdate();
+        }
 
         public string Caption => label ? label.text : "";
 
@@ -64,7 +72,7 @@ namespace Snowrail.UI
             bool isTemporary = view.Card.Zone == CardZone.Temporary;
             if (temporary == isTemporary) return;
             temporary = isTemporary;
-            label.text = isTemporary ? "临时行动 · 本次使用" : "持有手牌";
+            label.text = !string.IsNullOrEmpty(interactionHint) ? interactionHint : isTemporary ? "临时行动 · 本次使用" : "持有手牌";
             label.color = isTemporary ? new Color(.16f,.12f,.06f) : new Color(.86f,.9f,.92f);
             ribbon.color = isTemporary ? new Color(.95f,.73f,.29f,.98f) : new Color(.16f,.23f,.27f,.95f);
             foreach (var edge in edges)

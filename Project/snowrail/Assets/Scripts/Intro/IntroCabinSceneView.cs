@@ -206,6 +206,7 @@ namespace Snowrail.Intro
         private void BeginMusicExit()
         {
             if (_exitMusic != null) return;
+            Snowrail.Audio.JourneyMusic.Ensure()?.BeginDeparture();
             _exitMusic = System.Array.FindAll(FindObjectsOfType<MusicLoop>(),
                 music => music.gameObject.scene == gameObject.scene);
             foreach (var music in _exitMusic) music.FadeOutAndStop(_musicExitFadeSeconds);

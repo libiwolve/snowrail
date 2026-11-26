@@ -24,6 +24,7 @@ namespace Snowrail.UI
         private bool _dragging;
 
         public CardInstance Card => _card;
+        public void TakeToHand() => _owner?.TryTakeFromWarehouse(this);
 
         public void Configure(CardInstance card, WarehouseWindowView owner, RectTransform dragLayer)
         {

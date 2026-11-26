@@ -28,13 +28,16 @@ namespace Snowrail.UI
         private Vector2 _dragStartAnchored;
         private Vector2 _dragStartPointer;
 
+        public bool HasUserView { get; private set; }
+        public void ResetUserView() => HasUserView = false;
+
         public void Configure(RectTransform table) => _table = table;
 
         // Fit a new readable result inside the existing viewport; subsequent input stays manual.
         public void Frame(Rect bounds, float margin)
         {
             var viewport = transform as RectTransform;
-            if (!_table || !viewport || bounds.width <= 0 || bounds.height <= 0) return;
+            if (HasUserView || !_table || !viewport || bounds.width <= 0 || bounds.height <= 0) return;
             var visible = viewport.rect;
             margin = Mathf.Clamp(margin, 0, Mathf.Min(visible.width, visible.height) * .2f);
             float scale = Mathf.Min(MaxScale, (visible.width - margin * 2) / bounds.width,
@@ -49,7 +52,7 @@ namespace Snowrail.UI
         public void Reveal(Rect bounds, float margin)
         {
             var viewport = transform as RectTransform;
-            if (!_table || !viewport) return;
+            if (HasUserView || !_table || !viewport) return;
             var a = viewport.InverseTransformPoint(_table.TransformPoint(bounds.min));
             var b = viewport.InverseTransformPoint(_table.TransformPoint(bounds.max));
             var visible = viewport.rect;
@@ -88,6 +91,7 @@ namespace Snowrail.UI
         public void OnDrag(PointerEventData eventData)
         {
             if (_table == null) return;
+            HasUserView = true;
             _table.anchoredPosition = _dragStartAnchored + (eventData.position - _dragStartPointer) / UiScale;
         }
 
@@ -98,6 +102,7 @@ namespace Snowrail.UI
             float oldScale = _table.localScale.x;
             float newScale = Mathf.Clamp(oldScale * (1f + eventData.scrollDelta.y * ZoomStep), MinScale, MaxScale);
             if (Mathf.Approximately(newScale, oldScale)) return;
+            HasUserView = true;
 
             var parent = _table.parent as RectTransform;
             if (parent == null)

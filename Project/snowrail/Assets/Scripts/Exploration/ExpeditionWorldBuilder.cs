@@ -100,6 +100,12 @@ namespace Snowrail.Exploration
                         paths.Add(route);
                         continue;
                     }
+                    if (plan.LinkRoutes.TryGetValue(key,out var points))
+                    {
+                        var route=new Vector3[points.Length/2];
+                        for(int p=0;p<route.Length;p++)route[p]=new Vector3(points[p*2],0,points[p*2+1]);
+                        paths.Add(route);continue;
+                    }
                     paths.Add(new[]
                     {
                         new Vector3(from.X, 0f, from.Z),

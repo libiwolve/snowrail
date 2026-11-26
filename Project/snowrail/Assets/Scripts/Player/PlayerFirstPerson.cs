@@ -16,7 +16,7 @@ namespace Snowrail.Player
     /// 掛法：掛在玩家 prefab 的根節點；把眼睛點（prefab 裡叫 `CameraTarget` 的空物件）拖到 `head`。
     /// 相機不需要是子物件 —— `CameraModeSwitcher` 會每幀把相機擺到 `head` 的位置與朝向。
     /// </summary>
-    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(50), DisallowMultipleComponent]
     public sealed class PlayerFirstPerson : MonoBehaviour
     {
         [Header("轉身 / 視角")]
@@ -106,6 +106,7 @@ namespace Snowrail.Player
         Vector3 startLocal;     // ★ 起始位置要用**區域座標**：玩家是車廂的子物件，車會跑
         Vector3 planarVelocity;
         CharacterController controller;
+        PlayerPlatformRider platformRider;
         float verticalVelocity;
         bool cursorLocked;
 
@@ -232,6 +233,8 @@ namespace Snowrail.Player
             bool canLook = inputEnabled && (!lockCursorOnStart || cursorLocked);
             if (canLook) Look(dt);
 
+            if (!platformRider) platformRider = GetComponent<PlayerPlatformRider>();
+            if (platformRider && platformRider.isActiveAndEnabled) platformRider.CarryBeforeWalking();
             Move(dt);
         }
 

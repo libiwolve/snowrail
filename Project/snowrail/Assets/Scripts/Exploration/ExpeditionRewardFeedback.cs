@@ -101,6 +101,12 @@ namespace Snowrail.Exploration
             if(receipt==null)return;
             var table=FindObjectOfType<EventTableView>();
             if(table && table.ShownInstanceId!=instance)table=null;
+            if(events.SkipsRewardSummary(instance))
+            {
+                finished.Add(instance); receipts.Remove(instance);
+                if(table) table.GetComponentInParent<EventTableWindowView>()?.Close();
+                return;
+            }
             receipt.history=EventChainFinishView.Capture(events.GetView(instance),events.LookupCard,table);
             // Final ChainFinished can precede Changed: read the moved card instances now.
             Collect(receipt);finished.Add(instance);receipts.Remove(instance);

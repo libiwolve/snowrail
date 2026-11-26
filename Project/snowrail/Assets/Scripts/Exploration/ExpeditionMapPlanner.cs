@@ -125,6 +125,15 @@ namespace Snowrail.Exploration
             if (routes != null) plan.LinkRoutes = routes;
             if (plan.Nodes.Count == 0) return plan;
 
+            return CompleteLayout(plan, context, assignEvents, validateEvents, advanceEvents);
+        }
+
+        public static ExpeditionMapPlan CompleteLayout(ExpeditionMapPlan plan, PcgExplorationContext context,
+            Func<ExpeditionMapPlan, bool> assignEvents, Func<ExpeditionMapPlan, bool> validateEvents,
+            Func<ExpeditionMapPlan, bool> advanceEvents)
+        {
+            var rules = plan.Rules;
+            int seed = plan.Seed;
             byte[] contextTheme = null;
             if (context != null)
             {

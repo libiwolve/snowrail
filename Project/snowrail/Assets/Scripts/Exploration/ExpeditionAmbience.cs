@@ -13,11 +13,8 @@ namespace Snowrail.Exploration
         Snowrail.UI.EventTableWindowView table;
         ExpeditionRewardFeedback receipt;
         RepairOpeningView opening;
-        AudioSource wind, music;
-        MusicLoop rotation;
-        GameObject player;
-        float nextScan, envelope, gain = 1;
-        bool externalMusic, held, resumeMusic, lastPlaying;
+        AudioSource wind;
+        float gain = 1;
 
         public void Bind(ExplorationSystem system, ExpeditionAmbienceSettings config)
         {
@@ -33,51 +30,13 @@ namespace Snowrail.Exploration
             wind.playOnAwake = false; wind.loop = true; wind.spatialBlend = 0;
             wind.clip = settings.windClip ? settings.windClip : settings.source.wind;
             wind.volume = 0; wind.priority = 180;
-            nextScan = 0;
-        }
-
-        void ScanMusic()
-        {
-            externalMusic = false;
-            foreach (var other in FindObjectsOfType<MusicLoop>())
-                if (other != rotation && other.isActiveAndEnabled && !other.IsStopped && other.TrackCount > 0 &&
-                    other.Source && other.Source.isActiveAndEnabled) externalMusic = true;
-            foreach (var source in FindObjectsOfType<AudioSource>())
-                if (source != music && source.isPlaying && source.volume > .001f && source.clip &&
-                    source.clip == settings.source.music) externalMusic = true;
-            // Remove our controller when another owner appears, including during its silent gaps.
-            // Keeping two paused controllers would make each wait indefinitely for the other.
-            if (externalMusic) ReleaseMusic();
-            nextScan = Time.unscaledTime + .5f;
-        }
-
-        void EnsureMusic()
-        {
-            var prefab = settings.musicPlayer ? settings.musicPlayer : settings.source.musicPlayer;
-            if (rotation || externalMusic || !settings.music || !prefab) return;
-            player = Instantiate(prefab, transform);
-            player.name = "探险音景 · 音乐轮播";
-            rotation = player.GetComponent<MusicLoop>();
-            music = rotation ? rotation.Source : null;
-            if (!rotation || !music)
-            {
-                Debug.LogWarning("[探险音景] 共享音乐预制体缺少 MusicLoop 或音源。", this);
-                ReleaseMusic(); enabled = false; return;
-            }
-            rotation.Volume = settings.musicVolume;
-            envelope = 0; music.volume = 0; held = false; resumeMusic = false;
         }
 
         void Update()
         {
             if (!wind || !settings) return;
-            if (music) music.volume = envelope; // Restore before the Intro controller updates its fade.
-            if (Time.unscaledTime >= nextScan) ScanMusic();
             bool paused = !settings.source.enabledAudio || !exploration || !exploration.IsExploring ||
                 Time.timeScale <= 0 || AudioListener.pause;
-            if (!paused) EnsureMusic();
-            if (!settings.music) ReleaseMusic();
-            HoldMusic(paused);
             if (paused) { wind.Pause(); return; }
             if (!table) table = FindObjectOfType<Snowrail.UI.EventTableWindowView>(true);
             if (!receipt && exploration) receipt = exploration.GetComponent<ExpeditionRewardFeedback>();
@@ -93,7 +52,7 @@ namespace Snowrail.Exploration
             float target = settings.windVolume * settings.source.WindStrength(GameManager.Instance.State.World.Weather) * background;
             wind.volume = Mathf.Lerp(wind.volume, target, blend);
             gain = Mathf.Lerp(gain, musicBackground, blend);
-            if (rotation) rotation.Volume = settings.musicVolume;
+            Snowrail.Audio.JourneyMusic.Ensure()?.SetLevel(settings.music ? settings.musicVolume * musicBackground : 0);
             if (wind.volume > .0001f && !wind.isPlaying)
             {
                 wind.UnPause();
@@ -101,31 +60,9 @@ namespace Snowrail.Exploration
             }
         }
 
-        void HoldMusic(bool value)
-        {
-            if (!rotation || held == value) return;
-            held = value;
-            if (value) { resumeMusic = music.isPlaying || lastPlaying; music.Pause(); rotation.IsPlaying = false; }
-            else { if (resumeMusic) music.UnPause(); resumeMusic = false; rotation.IsPlaying = true; }
-        }
-        void LateUpdate()
-        {
-            if (!music) return;
-            envelope = music.volume;
-            music.volume = held ? 0 : envelope * gain;
-            if (!held && !AudioListener.pause) lastPlaying = music.isPlaying;
-        }
-        void OnDisable() { if (wind) wind.Pause(); HoldMusic(true); }
-        void OnEnable() { nextScan = 0; }
-        void ReleaseMusic()
-        {
-            if (music) music.Stop();
-            if (player) { player.SetActive(false); Destroy(player); }
-            player = null; rotation = null; music = null; held = false; resumeMusic = false; lastPlaying = false;
-        }
+        void OnDisable() { if (wind) wind.Pause(); }
         void Release()
         {
-            ReleaseMusic();
             if (wind) { wind.Stop(); Destroy(wind.gameObject); }
             wind = null;
         }

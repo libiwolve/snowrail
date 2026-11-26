@@ -56,6 +56,7 @@ namespace Snowrail.Events
         public string[] CardIds;
         public int MinPick;
         public int MaxPick;
+        public bool AllOrNone;
     }
 
     /// <summary>一条事件当前这一帧的全部 UI 数据。</summary>
@@ -70,6 +71,7 @@ namespace Snowrail.Events
         /// <summary>事件节点出示的卡牌 id（其它模块为 null）。UI 自己 LookupCard 找贴图/模型。</summary>
         public string CardId;
         public string Dialogue;
+        public string VoiceCue;
 
         // 沙盘地点绑定（探险事件为空）。
         public bool HasEventPlace;

@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Snowrail.Exploration
 {
     // Fixed opening districts use the saved miniature's buildings and terrain.
-    // Random roadside expeditions continue through Harry's ordinary planner.
+    // Roadside expeditions use the shared terrain/events with a free-walking layout.
     public sealed class ExpeditionStationMap
     {
         public ExpeditionStationProfile Profile { get; private set; }
@@ -234,6 +234,8 @@ namespace Snowrail.Exploration
             {
                 var go = UnityEngine.Object.Instantiate(prop.prefab, dressing.transform);
                 go.name = prop.label;
+                if (!string.IsNullOrEmpty(prop.lampLocationId))
+                    go.AddComponent<StationLamp>().LocationId = prop.lampLocationId;
                 go.transform.localPosition = new Vector3(prop.position.x,
                     ground(prop.position.x, prop.position.y), prop.position.y + centreZ);
                 go.transform.localRotation = Quaternion.Euler(0, prop.yaw, 0);

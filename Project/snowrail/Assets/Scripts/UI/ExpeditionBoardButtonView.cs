@@ -43,7 +43,7 @@ namespace Snowrail.UI
 
             if (exploration != null && exploration.IsExploring)
             {
-                visible = string.IsNullOrEmpty(ExpeditionContextSlot.Station?.Profile.boardingActionCardId) && !_boarding && (exploration.CanBoardNow ||
+                visible = string.IsNullOrEmpty(ExpeditionContextSlot.ActiveProfile?.boardingActionCardId) && !_boarding && (exploration.CanBoardNow ||
                     (exploration.AtBoardingPoint && !exploration.BoardingVisitsComplete && !RepairOpeningSession.Active));
             }
             else if (GameManager.Instance != null &&

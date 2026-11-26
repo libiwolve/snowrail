@@ -19,6 +19,8 @@ MonoBehaviour:
   boardingActionCardId: ACT-board-train
   boardingStoryId: EVS-board-train
   eventAtSpawn: 0
+  unloadPortableCargoOnBoarding: 1
+  lampGuide: {fileID: 11400000, guid: 67be1080c9874ff4a3a839f1d578ccc3, type: 2}
   requiredVisitsBeforeBoarding:
   - A1
   - A2
@@ -28,7 +30,8 @@ MonoBehaviour:
   modelProjectionScale: 0.77
   nodes:
   - id: A1
-    label: "\u503C\u73ED\u5BA4"
+    repeatOnReturn: 1
+    label: 住所
     anchorId: A1-duty
     entryModuleId: NOD-a1-dutyroom
     neighbours:
@@ -42,6 +45,7 @@ MonoBehaviour:
     landscapeRevealRadius: 0
     foundationSize: {x: 2.3, y: 2.3}
   - id: A2
+    repeatOnReturn: 1
     label: "\u50A8\u7269\u95F4"
     anchorId: A2-stores
     entryModuleId: NOD-a2-storeroom
@@ -57,9 +61,9 @@ MonoBehaviour:
     landscapeRevealRadius: 0
     foundationSize: {x: 2.6, y: 2.8}
   - id: A3
-    requiresBoardingVisits: 1
+    requiresBoardingVisits: 0
     repeatOnReturn: 1
-    label: "\u673A\u4FEE\u68DA"
+    label: "修车棚"
     anchorId: A3-repair
     entryModuleId: NOD-a3-shed
     neighbours:
@@ -177,7 +181,8 @@ MonoBehaviour:
     yaw: 0
     scale: 0.85
     footprint: {x: 2, y: 1.1600001}
-  - label: "\u5165\u53E3\u706F"
+  - label: 住所路旁灯
+    lampLocationId: A1
     prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
       type: 3}
     position: {x: -7, y: -2.7}
@@ -213,7 +218,8 @@ MonoBehaviour:
     scale: 0.9
     footprint: {x: 3.1900003, y: 3.14}
     foundation: 1
-  - label: "\u88C5\u5378\u9662\u706F"
+  - label: 储物间院灯
+    lampLocationId: A2
     prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
       type: 3}
     position: {x: 8.6, y: 0.6}
@@ -241,14 +247,14 @@ MonoBehaviour:
     yaw: 90
     scale: 1
     footprint: {x: 2.8, y: 0.32999998}
-  - label: "\u673A\u4FEE\u68DA\u5907\u7528\u94A2\u7BA1"
+  - label: "修车棚\u5907\u7528\u94A2\u7BA1"
     prefab: {fileID: 3600678170299012993, guid: 59e9238a8ea1c7b47ab8b7fd40071293,
       type: 3}
     position: {x: 6.6, y: 8}
     yaw: 0
     scale: 1
     footprint: {x: 2.7500002, y: 1.2}
-  - label: "\u673A\u4FEE\u68DA\u9732\u5929\u864E\u94B3\u53F0"
+  - label: "修车棚\u9732\u5929\u864E\u94B3\u53F0"
     prefab: {fileID: 5223651928125749557, guid: 21f94a9f422b8454e9f9a268a7a0316e,
       type: 3}
     position: {x: -4.1, y: 7.5}
@@ -277,10 +283,11 @@ MonoBehaviour:
     yaw: 0
     scale: 0.9
     footprint: {x: 2.6200001, y: 0.7699999}
-  - label: "\u673A\u4FEE\u4F5C\u4E1A\u573A\u706F"
+  - label: 修车棚入口灯
+    lampLocationId: A3
     prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
       type: 3}
-    position: {x: 5.9, y: 3.3}
+    position: {x: -1.5, y: 7.2}
     yaw: 0
     scale: 1
     footprint: {x: 0.67, y: 1.25}
@@ -319,10 +326,11 @@ MonoBehaviour:
     yaw: 0
     scale: 1
     footprint: {x: 2.8, y: 0.32999998}
-  - label: "\u5382\u5185\u8DEF\u706F"
+  - label: 乘降所路旁灯
+    lampLocationId: A4
     prefab: {fileID: 3617808448097171470, guid: b9007cce8414ab34db8e09b4238de6ed,
       type: 3}
-    position: {x: -0.6, y: -2.7}
+    position: {x: -1.8, y: 2.7}
     yaw: 0
     scale: 1
     footprint: {x: 0.67, y: 1.25}

@@ -68,6 +68,8 @@ namespace Snowrail.Events
             {
                 StoryId = Str(root, "storyId", where, errors),
                 DisplayName = Str(root, "displayName", where, errors),
+                SkipRewardSummary = BoolOpt(root, "skipRewardSummary", where, errors) ?? false,
+                RoomBackdrop = (string)root["roomBackdrop"],
                 EntryModuleId = Str(root, "entryModuleId", where, errors),
                 RollingWeight = ParseRollingWeight(root, where, errors),
                 Geography = ParseGeography(root, where, errors),
@@ -129,6 +131,7 @@ namespace Snowrail.Events
                 case "node":
                     module = new EventNode { Card = Str(m, "card", where, errors),
                         Dialogue = Str(m, "dialogue", where, errors),
+                        VoiceCue = Str(m, "voiceCue", where, errors),
                         WaitForContinue = BoolOpt(m, "waitForContinue", where, errors) ?? false };
                     break;
 
@@ -139,6 +142,8 @@ namespace Snowrail.Events
                         TempCards = new List<string>(ParseStringArray(m, "tempCards", where, errors)),
                         TempCardRules = ParseTempCardRules(m, where, errors),
                         ReturnCards = new List<string>(ParseStringArray(m, "returnCards", where, errors)),
+                        ResponseCondition = (string)m["responseCondition"],
+                        ResponseFailure = (string)m["responseFailure"],
                     };
                     break;
 
@@ -374,6 +379,7 @@ namespace Snowrail.Events
                     Cards = cards,
                     MinPick = minPick,
                     MaxPick = maxPick,
+                    AllOrNone = BoolOpt(o, "allOrNone", ow, errors) ?? false,
                 });
             }
 

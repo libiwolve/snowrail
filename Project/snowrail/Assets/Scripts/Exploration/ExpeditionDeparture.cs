@@ -36,7 +36,7 @@ namespace Snowrail.Exploration
                 {
                     if (ExpeditionStationMap.TryCapture(atlas, landingWorld, visitSeed, out var station))
                     {
-                        if (!CheckFeasibility(station.Context, out reason)) return false;
+                        if (!CheckFeasibility(station.Context, out reason, false)) return false;
                         prepared = new PreparedDeparture
                         {
                             Station = station,
@@ -164,9 +164,18 @@ namespace Snowrail.Exploration
                 ExpeditionContextSlot.Set(prepared.Context, prepared.LandingWorld, prepared.Note);
         }
 
-        static bool CheckFeasibility(PcgExplorationContext context, out string reason)
+        static bool CheckFeasibility(PcgExplorationContext context, out string reason, bool roadside = true)
         {
             reason = null;
+            if (roadside)
+            {
+                var config=ExpeditionRoadsideProfile.Load();
+                var plan=ExpeditionRoadsideLayout.Build(context,ExpeditionTerrainRules.Default(),config,
+                    null,null,null,out _,out var report);
+                if(plan!=null && report.Passed)return true;
+                reason="此处无法安全展开步行探险："+report.Summary();
+                return false;
+            }
             var feasibility = ExpeditionFeasibility.Check(context);
             if (feasibility.Feasible) return true;
             reason = "此处地形过碎，无法展开探险：" + feasibility.Reason;

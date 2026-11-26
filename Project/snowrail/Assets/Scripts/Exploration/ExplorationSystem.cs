@@ -38,7 +38,7 @@ namespace Snowrail.Exploration
         {
             get
             {
-                if (RepairOpeningSession.Active) return "先完成修理棚里的事情。";
+                if (RepairOpeningSession.Active) return "先完成修车棚里的事情。";
                 if (!BoardingVisitsComplete)
                 {
                     var missing = StationProfile.requiredVisitsBeforeBoarding.Where(id => !HasPublishedVisit(id))
@@ -112,7 +112,13 @@ namespace Snowrail.Exploration
             TryRegister();
         }
 
-        private void Start() => TryRegister();
+        private void Start() { TryRegister(); ExpeditionShedOpening.Resume(this); }
+
+        public void PublishCurrentPlace()
+        {
+            if (_isExploring && !_isMoving)
+                PublishAssignedNodeEvent(_currentNodeId, GetComponent<ExpeditionPCGGenerator>()?.Plan);
+        }
 
         private void OnDestroy()
         {
