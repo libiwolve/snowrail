@@ -13,7 +13,7 @@ namespace Snowrail.Exploration
         public static ExpeditionRoadsideProfile Load()
         {
             var result = Resources.Load<ExpeditionRoadsideProfile>("Expedition/Roadside");
-            if (!result || !result.worldArt || !result.walkEveryCell)
+            if (!result || !result.worldArt)
                 throw new InvalidOperationException("沿途探险缺少有效的 Resources/Expedition/Roadside 配置与地形配方。");
             return result;
         }

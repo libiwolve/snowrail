@@ -16,6 +16,7 @@ namespace Snowrail.Exploration
         Camera view;
         CameraClearFlags oldClear;
         Material bulbMaterial;
+        readonly Dictionary<Light, LineRenderer> halos=new Dictionary<Light, LineRenderer>();
         Renderer backdrop;
         MaterialPropertyBlock backdropOriginal,backdropTint;
         readonly Dictionary<Light,GameObject> bulbs=new Dictionary<Light,GameObject>();
@@ -56,6 +57,13 @@ namespace Snowrail.Exploration
                             Destroy(bulb.GetComponent<Collider>());
                             bulb.GetComponent<Renderer>().sharedMaterial=bulbMaterial;
                             bulbs.Add(light,bulb);
+                            var haloGo=new GameObject("Lamp reveal ring");
+                            haloGo.transform.SetParent(light.transform,false);
+                            var halo=haloGo.AddComponent<LineRenderer>();
+                            halo.sharedMaterial=bulbMaterial;halo.useWorldSpace=false;halo.loop=true;
+                            halo.positionCount=40;halo.startWidth=halo.endWidth=.025f;
+                            halo.shadowCastingMode=ShadowCastingMode.Off;halo.receiveShadows=false;
+                            halos.Add(light,halo);
                         }
                     }
                 }
@@ -90,12 +98,27 @@ namespace Snowrail.Exploration
                 bool available=!marker || (guide && marker.Lit);
                 var color=guide ? (marker.OptionalUnvisited ? guide.OptionalColor : guide.WarmColor) : settings.lampColor;
                 lamp.enabled=available && Daylight<.9f;lamp.color=color;
-                lamp.intensity=(guide ? guide.Intensity*(marker.OptionalUnvisited?.35f:1) : settings.lampIntensity)*(1-Daylight);
+                float pulse=marker ? marker.RevealPulse : 0;
+                lamp.intensity=(guide ? guide.Intensity*(marker.OptionalUnvisited?.7f:1) : settings.lampIntensity)*(1-Daylight);
+                if(guide)lamp.intensity*=1+pulse*(guide.RevealBoost-1);
                 lamp.range=guide ? guide.Range : settings.lampRange;
                 lamp.renderMode=LightRenderMode.ForcePixel;
                 if(bulbs.TryGetValue(lamp,out var bulb)&&bulb)
                 {
                     bulb.SetActive(lamp.enabled);
+                    bulb.transform.localScale=Vector3.one*(guide ? guide.BulbRadius : settings.bulbRadius)*2*(1+pulse*.4f);
+                    if(halos.TryGetValue(lamp,out var halo))
+                    {
+                        halo.enabled=lamp.enabled && guide && pulse>0;
+                        if(halo.enabled)
+                        {
+                            float radius=guide.HaloRadius*(1+pulse*.65f);
+                            for(int i=0;i<40;i++){float a=i*Mathf.PI*2/40;halo.SetPosition(i,new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*radius);}
+                            if(view)halo.transform.rotation=view.transform.rotation;
+                            halo.startWidth=halo.endWidth=.035f+pulse*.04f;
+                            lampTint.SetColor("_BaseColor",color*(.45f+pulse*.55f));halo.SetPropertyBlock(lampTint);
+                        }
+                    }
                     lampTint.SetColor("_BaseColor",color);
                     bulb.GetComponent<Renderer>().SetPropertyBlock(lampTint);
                 }
@@ -116,6 +139,7 @@ namespace Snowrail.Exploration
             if(view){view.backgroundColor=oldBackground;view.clearFlags=oldClear;}
             if(backdrop)backdrop.SetPropertyBlock(backdropOriginal);
             foreach(var bulb in bulbs.Values)if(bulb)Destroy(bulb);
+            foreach(var halo in halos.Values)if(halo)Destroy(halo.gameObject);
             if(bulbMaterial)Destroy(bulbMaterial);
         }
     }

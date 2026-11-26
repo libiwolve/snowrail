@@ -125,6 +125,7 @@ namespace Snowrail.Core
         private Texture2D[] _loadingComicImages;
         private float _loadingPanelInterval, _comicElapsed;
         private Snowrail.UI.LoadingComicView _comicView;
+        private Snowrail.UI.TrainTravelTransitionView _travelView;
 
         // Optional, one-transition context supplied by the caller, not by the shared scene service.
         public void SetLoadingBackground(string text, float readingSeconds, Texture2D[] comic = null, float panelInterval = 2.8f)
@@ -244,6 +245,21 @@ namespace Snowrail.Core
             _maskColor = maskColor;
             _arrivalHold = false;      // 新一次转场：上一次的"按住"作废（到达侧会自己重新按住）
             EnsureOverlay();
+            bool boarding = from == GameSceneId.Exploration && to == GameSceneId.MainMap;
+            bool disembarking = from == GameSceneId.MainMap && to == GameSceneId.Exploration;
+            if (boarding || disembarking)
+            {
+                var travel = Resources.Load<TrainTravelTransitionSettings>(TrainTravelTransitionSettings.ResourcePath);
+                if (!travel) Debug.LogError("[SceneFlowManager] 缺少 Resources/TrainTravelTransition 上下车转场配置。");
+                else if ((boarding && travel.boardingDoors) || (disembarking && travel.disembarkSnow))
+                {
+                    if (disembarking && !travel.snowTexture)
+                        Debug.LogError("[SceneFlowManager] 下车转场未绑定 Intro 雪片贴图。");
+                    else _travelView = new Snowrail.UI.TrainTravelTransitionView(_overlay.transform, travel, boarding);
+                    if (_travelView != null && !boarding) _maskColor = _travelView.MaskColor;
+                    _loadingLabel.transform.SetAsLastSibling();
+                }
+            }
             _overlay.SetActive(true);
             _fade = 0f;
             ApplyFade();
@@ -276,7 +292,7 @@ namespace Snowrail.Core
 
             if (_phase == Phase.FadeOut)
             {
-                _fade = Mathf.MoveTowards(_fade, 1f, deltaTime / Mathf.Max(0.01f, FadeOutSeconds));
+                _fade = Mathf.MoveTowards(_fade, 1f, deltaTime / Mathf.Max(0.01f, _travelView?.CoverSeconds ?? FadeOutSeconds));
                 ApplyFade();
 
                 if (_fade >= 1f)
@@ -321,7 +337,7 @@ namespace Snowrail.Core
                     _arrivalHold = false;
                 }
 
-                _fade = Mathf.MoveTowards(_fade, 0f, deltaTime / Mathf.Max(0.01f, FadeInSeconds));
+                _fade = Mathf.MoveTowards(_fade, 0f, deltaTime / Mathf.Max(0.01f, _travelView?.ClearSeconds ?? FadeInSeconds));
                 ApplyFade();
                 _comicView?.Show(_comicElapsed, _fade, true);
 
@@ -380,6 +396,8 @@ namespace Snowrail.Core
             _loadingComicImages = null;
             _comicView?.Release();
             _comicView = null;
+            _travelView?.Release();
+            _travelView = null;
             if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
 
             ApplyFade();
@@ -390,8 +408,9 @@ namespace Snowrail.Core
         {
             if (_overlayImage == null) return;
             var c = _maskColor;
-            c.a = Mathf.Clamp01(_fade);
+            c.a = _travelView?.MaskAlpha(_fade) ?? Mathf.Clamp01(_fade);
             _overlayImage.color = c;
+            _travelView?.Show(_fade);
         }
 
         /// <summary>黑幕：运行时创建、跨场景存活、盖在一切之上（转场期间顺手挡掉点击）。</summary>

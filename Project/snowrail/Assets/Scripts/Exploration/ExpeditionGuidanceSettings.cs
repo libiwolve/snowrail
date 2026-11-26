@@ -47,6 +47,11 @@ namespace Snowrail.Exploration
         public string discoveryHint="看见了{0}。先停下来，看看接下来往哪走。";
         [Tooltip("本次探险中已结束调查的路线标记，不表示收集完所有物品。留空保留原地点意图。")]
         public string completedVisitHint="本次调查已结束";
+        [Header("手牌操作提示")]
+        public bool showHandLearning;
+        public string craftingHint="在手牌里，把「{0}」拖到「{1}」上，试试合成。";
+        public string containerHint="点击手牌里的「{0}」打开背包，可以取出或放入物品。";
+        public string walkHint="点击亮灯旁的地点前往；到达后点击事件牌调查。";
         public Place[] places=Array.Empty<Place>();
         public ActionHint[] actions=Array.Empty<ActionHint>();
     }

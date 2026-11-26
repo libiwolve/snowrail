@@ -43,7 +43,7 @@ namespace Snowrail.Exploration
                 {
                     var missing = StationProfile.requiredVisitsBeforeBoarding.Where(id => !HasPublishedVisit(id))
                         .Select(id => StationProfile.nodes.First(n => n.id == id).label);
-                    return "还不能走。先去" + string.Join("和", missing) + "收拾。";
+                    return "点击路灯旁的地点，先去" + string.Join("和", missing) + "看看；再回修车棚打出「登车」。";
                 }
                 if (!AtBoardingPoint) return "回到登车点后再登车。";
                 return "请先结束调查、收起牌桌和结算，再登车。";

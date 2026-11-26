@@ -33,6 +33,7 @@ namespace Snowrail.Exploration
                     return;
                 }
                 built=true;
+                if(RepairOpeningSession.Active || !exploration.BoardingVisitsComplete) LightUp("A2");
                 // Complete a pending A2 cue on return, but do not light A3 merely because it is the spawn.
                 if(IsVisited("A2")&&!IsLit("A1")){next="A1";nextAt=Time.unscaledTime+settings.NextDelay;}
             }

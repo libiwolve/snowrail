@@ -28,6 +28,26 @@ namespace Snowrail.Exploration
         ExpeditionGuidanceSettings.Place pendingDeparture;
         string explorationObjective;
         float subtitleUntil,nextPoll;
+        HandCardHud observedHand;
+        readonly HashSet<string> openedContainers=new HashSet<string>();
+        void ContainerOpened(CardInstance card){if(card?.Data)openedContainers.Add(card.Id);}
+        string HandLearningHint()
+        {
+            if(!settings.showHandLearning || RepairOpeningSession.Active || Services.Hand==null || !GameManager.Instance)return "";
+            var cards=Services.Hand.GetHandList(GameManager.Instance.State.ControlledCharacterId);
+            var bag=cards.FirstOrDefault(c=>c.Contents!=null && !openedContainers.Contains(c.Id));
+            if(bag!=null)return settings.containerHint.Replace("{0}",bag.DisplayName);
+            var crafting=Snowrail.Cards.HandCraftingSettings.Current;
+            if(crafting)foreach(var recipes in crafting.Tables ?? System.Array.Empty<Snowrail.Cards.CardRecipeTable>())
+            {
+                if(!recipes)continue;
+                foreach(var recipe in recipes.Recipes ?? System.Array.Empty<Snowrail.Cards.CardRecipeTable.Recipe>())
+                    if(recipe!=null && recipe.Enabled && recipe.IsValid &&
+                        cards.Any(c=>c.Data==recipe.First) && cards.Any(c=>c.Data==recipe.Second))
+                        return settings.craftingHint.Replace("{0}",recipe.First.DisplayName).Replace("{1}",recipe.Second.DisplayName);
+            }
+            return "";
+        }
         float nextBoardingVoice;
         bool remindHandAfterSettlement;
         public string CurrentHint => hint ? hint.text : "";
@@ -107,6 +127,12 @@ namespace Snowrail.Exploration
                 if(events)events.ChainFinished+=Finished;
             }
             if(!hand)hand=FindObjectOfType<HandPanelToggleView>(true);
+            if(observedHand!=HandCardHud.Instance)
+            {
+                if(observedHand)observedHand.ContainerOpened-=ContainerOpened;
+                observedHand=HandCardHud.Instance;
+                if(observedHand)observedHand.ContainerOpened+=ContainerOpened;
+            }
             if(!table)table=FindObjectOfType<EventTableWindowView>(true);
             if(!receipt)receipt=GetComponent<ExpeditionRewardFeedback>();
             if(walk!=exploration.BoardWalk)
@@ -151,6 +177,15 @@ namespace Snowrail.Exploration
             }
             else if(table && table.isActiveAndEnabled)instruction=settings.closeTableHint;
             else if(remindHandAfterSettlement && !(receipt && receipt.IsPresenting))instruction=settings.settledHandHint;
+            string learning=HandLearningHint();
+            if(hand && hand.IsExpanded && !string.IsNullOrEmpty(learning))
+            {
+                var current=focus!=null ? events?.GetView(focus.InstanceId) : null;
+                if(!tableOpen || string.IsNullOrEmpty(instruction)) instruction=learning;
+                else if(current?.Kind==ModuleKind.Demand && !current.ResponseLocked &&
+                    !(table.Confirm && table.Confirm.interactable)) instruction+="\n"+learning;
+            }
+            if(string.IsNullOrEmpty(instruction) && !tableOpen)instruction=settings.walkHint;
             bool dialogueVisible=Snowrail.Dialogue.DialogueUI.IsAnyShowing ||
                 (ExpeditionDialogue.Current && !string.IsNullOrWhiteSpace(ExpeditionDialogue.Current.CurrentText));
             hint.text=instruction;
@@ -160,7 +195,7 @@ namespace Snowrail.Exploration
             var hintRect=(RectTransform)hint.transform.parent;
             hintRect.anchorMin=hintRect.anchorMax=new Vector2(.5f,0);
             hintRect.anchoredPosition=tableOpen ? new Vector2(0,270) : new Vector2(0,150);
-            hintRect.sizeDelta=tableOpen ? new Vector2(1000,70) : new Vector2(700,70);
+            hintRect.sizeDelta=tableOpen ? new Vector2(1100,90) : new Vector2(800,70);
             subtitle.transform.parent.gameObject.SetActive(!tableOpen && Time.unscaledTime<subtitleUntil && !string.IsNullOrEmpty(subtitle.text));
             // A persistent direction is useful on the map, but not over the card table.
             // Boarding is a temporary location cue; walking away restores the investigation direction.
@@ -186,6 +221,6 @@ namespace Snowrail.Exploration
             pendingDeparture=place;
         }
         void OnDisable(){pendingDeparture=null;if(overlay)overlay.SetActive(false);if(voice)voice.Stop();}
-        void OnDestroy(){if(events)events.ChainFinished-=Finished;if(walk)walk.LandmarksRevealed-=Discovered;if(overlay)Destroy(overlay);if(voice)Destroy(voice);}
+        void OnDestroy(){if(observedHand)observedHand.ContainerOpened-=ContainerOpened;if(events)events.ChainFinished-=Finished;if(walk)walk.LandmarksRevealed-=Discovered;if(overlay)Destroy(overlay);if(voice)Destroy(voice);}
     }
 }

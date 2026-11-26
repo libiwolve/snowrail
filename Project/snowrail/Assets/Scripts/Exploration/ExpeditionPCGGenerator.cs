@@ -339,7 +339,7 @@ namespace Snowrail.Exploration
                 _worldArt = true;
                 _plan = station.Build(_rules, out _report);
             }
-            else if (context != null)
+            else if (context != null && ExpeditionRoadsideProfile.Load().walkEveryCell)
             {
                 _worldArt=true;
                 var config=ExpeditionRoadsideProfile.Load();
