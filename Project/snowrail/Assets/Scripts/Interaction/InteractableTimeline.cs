@@ -200,6 +200,7 @@ namespace Snowrail.Interaction
 
         private void OnDisable()
         {
+            UnlockPlayer();     // 安全網：這個 OnDisable 會蓋掉基底訊息，自己補一次
             if (_director != null) _director.stopped -= OnDirectorStopped;
 
             // 演出中途被停用（換場景／物件被關）⇒ 至少把玩家放開，別把人鎖死

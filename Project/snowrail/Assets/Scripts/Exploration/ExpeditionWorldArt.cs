@@ -37,6 +37,8 @@ namespace Snowrail.Exploration
         [Header("高度")]
         [Tooltip("地形的世界高度上限（米），按事实高度归一后乘这个数")]
         public float maxRelief = 2.4f;
+        [Range(0f, 3f), Tooltip("行走走廊之外的细节起伏倍率：0=平，1=默认，2=更明显；走廊/站台始终压平。")]
+        public float detailRelief = 1f;
         [Header("地面层次")]
         [Range(0, 1), Tooltip("压低相邻地形格的色差，保留源地形与群落身份。")]
         public float groundPaletteBlend;
