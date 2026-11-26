@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
+  m_Name: "EVT-a2-firelit"
+  m_EditorClassIdentifier: 
+  Id: "EVT-a2-firelit"
+  DisplayName: "炉边"
+  Description: "老周坐在炉边，抬头看着你。\n“包在门后，赶紧前往方舟吧，\n我过会儿就走。”"
+  Kind: 0
+  ModelPrefab: {fileID: 8750160243482364164, guid: a611694402cd4075830a590e91744183, type: 3}
+  AllowedRegions: 
+  AllowedTerrains: 
+  AllowDisembark: 1
+  Cost: 0
+  Value: 0
+  OnClick: {fileID: 8300000, guid: 8b0bcacf2ce74a61be639501b7898212, type: 3}
+  OnDrop: {fileID: 8300000, guid: 181c10fb9eb38d243a270eed1b92fe53, type: 3}
+  OnCollect: {fileID: 8300000, guid: 953eac5271f4b1f4293f653fc6790fcc, type: 3}
+  Voice: {fileID: 8300000, guid: ae9cc0774ee046009e7f1f2f8319fa61, type: 3}

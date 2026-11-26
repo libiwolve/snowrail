@@ -674,6 +674,7 @@ namespace Snowrail.Events
             {
                 view.CardId = node.Card;
                 view.Dialogue = node.Dialogue;
+                view.VoiceCue = node.VoiceCue;
             }
             else if (module is ResponseDemand demand)
             {
@@ -731,6 +732,7 @@ namespace Snowrail.Events
                     CardIds = offer.Cards,
                     MinPick = offer.MinPick,
                     MaxPick = offer.MaxPick,
+                    AllOrNone = offer.AllOrNone,
                 });
             }
             return list;

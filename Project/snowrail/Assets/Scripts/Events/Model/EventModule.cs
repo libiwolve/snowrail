@@ -90,6 +90,9 @@ namespace Snowrail.Events
         /// <summary>可选角色对白。使用现有字幕通道，即使尚未录音也能打断旧对话。</summary>
         public string Dialogue;
 
+        /// <summary>可选配音编号，来自 AudioCueCatalog；留空使用卡牌自身的 Voice。</summary>
+        public string VoiceCue;
+
         public override ModuleKind Kind => ModuleKind.Node;
 
         public bool HasCard => !string.IsNullOrEmpty(Card);
@@ -98,6 +101,8 @@ namespace Snowrail.Events
     /// <summary>回应需求：给出槽位，玩家必须回应（可以空回应）。</summary>
     public sealed class ResponseDemand : EventModule
     {
+        public string ResponseCondition;
+        public string ResponseFailure;
         /// <summary>
         /// 槽位表。★ 沿用旧模型：<c>EventSlot.Index</c> 必须等于它在表里的位置，
         /// 因为 <c>EventSlotPlacement.SlotIndex</c> 按 Index 回填。

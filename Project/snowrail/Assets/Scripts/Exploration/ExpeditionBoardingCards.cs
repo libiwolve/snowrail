@@ -13,7 +13,8 @@ namespace Snowrail.Exploration
         ExplorationSystem exploration;
         EventSystem events;
         string pendingEvent, boardingOffer;
-        ExpeditionStationProfile Profile => ExpeditionContextSlot.Station?.Profile;
+        ExpeditionAreaProfile Profile => ExpeditionContextSlot.ActiveProfile;
+        string BoardingNode => GetComponent<ExplorationGraph>()?.BoardingNodeId;
 
         void Update()
         {
@@ -46,11 +47,11 @@ namespace Snowrail.Exploration
             if (!exploration.CanBoardNow || string.IsNullOrEmpty(Profile.boardingStoryId)) return;
             // An existing station investigation already includes its boarding action.
             if (events.ActiveEvents.Any(e => e.Status != EventStatus.Resolved && Matches(e.SourceNodeId))) return;
-            boardingOffer = events.Publish(Profile.boardingStoryId, "boarding/" + Profile.boardingNodeId, 0);
+            boardingOffer = events.Publish(Profile.boardingStoryId, "boarding/" + BoardingNode, 0);
         }
 
-        bool Matches(string source) => Profile && (source == Profile.boardingNodeId ||
-            (!string.IsNullOrEmpty(source) && source.EndsWith("/" + Profile.boardingNodeId, System.StringComparison.Ordinal)));
+        bool Matches(string source) => Profile && (source == BoardingNode ||
+            (!string.IsNullOrEmpty(source) && source.EndsWith("/" + BoardingNode, System.StringComparison.Ordinal)));
 
         void Finished(string instance)
         {

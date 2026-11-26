@@ -38,7 +38,7 @@ namespace Snowrail.ArtTools.Regions {
    if(Array.Exists(materials,m=>!m))throw new InvalidOperationException("两站公共材质缺失。");
    Save("StoresRoom",Stores);
   }
-  [MenuItem("Snowrail/沙盘/两站演示/更新机修棚外观")]
+  [MenuItem("Snowrail/沙盘/两站演示/更新修车棚外观")]
   public static void BuildRepair(){
    if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("请先退出Play。");
    materials=Array.ConvertAll(new[]{"DarkWood","WornWood","Iron","Ochre","Snow","Canvas"},n=>AssetDatabase.LoadAssetAtPath<Material>(Folder+"/"+n+".mat"));

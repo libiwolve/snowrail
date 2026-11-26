@@ -28,6 +28,11 @@ namespace Snowrail.UI
     [DisallowMultipleComponent]
     public sealed class EventTableWindowView : MonoBehaviour
     {
+        static readonly System.Collections.Generic.HashSet<EventTableWindowView> openWindows = new System.Collections.Generic.HashSet<EventTableWindowView>();
+        public static bool IsAnyOpen => openWindows.Count > 0;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOpenWindows() => openWindows.Clear();
+        void OnEnable() => openWindows.Add(this);
         [Header("布局")]
         [Tooltip("面板宽度（像素）。")]
         public float PanelWidth = 1500f;
@@ -138,7 +143,7 @@ namespace Snowrail.UI
             if (Log) Debug.Log("[Events][UI] 牌桌窗口：关闭。");
         }
 
-        private void OnDisable() => SetTimePauseHeld(false);
+        private void OnDisable() { openWindows.Remove(this); SetTimePauseHeld(false); }
 
         /// <summary>底部那行状态字（缺哪个槽位、被拒原因…）。</summary>
         public void SetStatus(string text)

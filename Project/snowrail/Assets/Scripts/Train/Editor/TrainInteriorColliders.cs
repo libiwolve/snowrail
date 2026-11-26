@@ -69,13 +69,16 @@ namespace Snowrail.TrainVisuals.EditorTools
         }
 
         [MenuItem("Snowrail/列车/⑬ 检查列车·过道·玩家 prefab 契约", false, 81)]
-        public static void CheckContract()
+        public static void CheckContract() => ValidateContract();
+
+        internal static bool ValidateContract()
         {
             var problems = new List<string>();
             var notes = new List<string>();
 
             string path = TrainPrefabPath();
             if (path != null) CheckTrain(path, problems, notes);
+            else problems.Add("没有可以检查的列车 prefab");
             CheckGangway(problems, notes);
             CheckPlayer(problems, notes);
             if (!UnityEditorInternal.InternalEditorUtility.tags.Contains("Interactable"))
@@ -85,6 +88,7 @@ namespace Snowrail.TrainVisuals.EditorTools
                             + "\n" + string.Join("\n", problems.Select(p => "  ✗ " + p))
                             + (problems.Count > 0 ? "\n" : "") + string.Join("\n", notes.Select(n => "  · " + n));
             if (problems.Count == 0) Debug.Log(report); else Debug.LogWarning(report);
+            return problems.Count == 0;
         }
 
         /// <summary>Batch entry: Unity -batchmode -executeMethod Snowrail.TrainVisuals.EditorTools.TrainInteriorColliders.BatchRun</summary>
@@ -105,6 +109,7 @@ namespace Snowrail.TrainVisuals.EditorTools
                 if (cars.Count == 0) { problems.Add(path + " 里找不到 Car_0…Car_N"); return; }
                 for (int i = 0; i < cars.Count; i++)
                     if (cars[i].name != "Car_" + i) problems.Add("车厢编号不连续：第 " + i + " 节叫 " + cars[i].name);
+                TrainCarDressing.CheckInstalled(path, cars, problems);
 
                 int spawns = 0;
                 foreach (Transform car in cars)
@@ -197,14 +202,31 @@ namespace Snowrail.TrainVisuals.EditorTools
                 if (free[ix, iz]) freeCount++;
             }
 
+            // The gangway anchors mark the usable ends of the aisle. On the last coach
+            // the rear anchor is inside the closed observation end wall.
+            Vector2Int AnchorCell(Transform anchor)
+            {
+                Vector3 p = car.InverseTransformPoint(anchor.position);
+                return new Vector2Int(Mathf.Clamp(Mathf.RoundToInt((p.x - shell.min.x - radius) / cell), 0, nx - 1),
+                                      Mathf.Clamp(Mathf.RoundToInt((p.z - shell.min.z - radius) / cell), 0, nz - 1));
+            }
             var reached = new bool[nx, nz];
             var queue = new Queue<Vector2Int>();
-            for (int ix = 0; ix < nx; ix++) if (free[ix, 0]) { reached[ix, 0] = true; queue.Enqueue(new Vector2Int(ix, 0)); }
+            void StartAt(Vector2Int c)
+            {
+                if (!free[c.x, c.y]) return;
+                reached[c.x, c.y] = true;
+                queue.Enqueue(c);
+            }
+            Transform rear = car.Find("Gangway_R"), front = car.Find("Gangway_F");
+            if (rear != null) StartAt(AnchorCell(rear));
+            else for (int ix = 0; ix < nx; ix++) StartAt(new Vector2Int(ix, 0));
+            Vector2Int exit = front != null ? AnchorCell(front) : default;
             bool through = false;
             while (queue.Count > 0)
             {
                 Vector2Int c = queue.Dequeue();
-                if (c.y == nz - 1) { through = true; break; }
+                if (front != null ? c == exit : c.y == nz - 1) { through = true; break; }
                 foreach (Vector2Int d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                 {
                     Vector2Int n = c + d;
@@ -298,6 +320,15 @@ namespace Snowrail.TrainVisuals.EditorTools
             Bounds bounds = default;
             bool any = false;
             Encapsulate(ref bounds, ref any, space.worldToLocalMatrix * box.transform.localToWorldMatrix, new Bounds(box.center, box.size));
+            return bounds;
+        }
+
+        internal static Bounds MeshInSpace(Transform space, MeshFilter filter)
+        {
+            Bounds bounds = default;
+            bool any = false;
+            if (filter.sharedMesh != null)
+                Encapsulate(ref bounds, ref any, space.worldToLocalMatrix * filter.transform.localToWorldMatrix, filter.sharedMesh.bounds);
             return bounds;
         }
 

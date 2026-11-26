@@ -122,7 +122,7 @@ namespace Snowrail.Exploration
             string exact = "BP_N_" + nodeId + "_Top";
             string prefix = "BP_N_" + nodeId + "_";
             Transform fallback = null;
-            foreach (var t in FindObjectsOfType<Transform>())
+            foreach (var t in GetComponentsInChildren<Transform>(true))
             {
                 if (t.name == exact) return t;
                 if (fallback == null && t.name.StartsWith(prefix)) fallback = t;

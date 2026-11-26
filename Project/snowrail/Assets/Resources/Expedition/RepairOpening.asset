@@ -15,6 +15,7 @@ MonoBehaviour:
   storyId: EVS-repair-opening
   wrench: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
   water: {fileID: 11400000, guid: c72933a013b54a1baad41867790c4d24, type: 2}
+  cannedFood: {fileID: 11400000, guid: 96763ff8f9d23c399f28e35d46f9f2d6, type: 2}
   repairDemand: DMD-opening-repair
   repairedNode: NOD-opening-repaired
   dawnMinutes: 330
@@ -24,13 +25,18 @@ MonoBehaviour:
   roomBackground: {fileID: 2800000, guid: 0484f758fc90478580318741ee1b49be, type: 3}
   platformBackground: {fileID: 2800000, guid: 70c7dc696faf40a690c58bbe0c64da92, type: 3}
   roomPlaceCard: {fileID: 8750160243482364164, guid: 1715e192cb5842feb51026770132030e, type: 3}
-  roomTitle: 当前地点 · 修理室
+  roomTitle: 当前地点 · 修车棚
   tabletop: {r: 0.23, g: 0.17, b: 0.12, a: 1}
   tabletopTexture: {fileID: 2800000, guid: 4acb35d53e2a4653ad1a2cc97133b47a, type: 3}
   repairLeadSound: {fileID: 8300000, guid: ba684d68ccdf4a56a6b679b27df306ad, type: 3}
   repairLeadVolume: 0.55
-  loadingBackground: "核战之后，严寒一天比一天漫长。\n你在工业区守着最后一个夜班，家人还在湖区等你。\n天快亮了。先修好这辆车，再回去接他们。"
-  loadingReadingSeconds: 8
+  loadingBackground: "核战之后，严寒一天比一天漫长。\n工业区的最后一个夜班，就要结束了。\n天快亮了。先把这辆车修好。"
+  loadingReadingSeconds: 12
+  loadingPanelInterval: 2.8
+  loadingComic:
+  - {fileID: 2800000, guid: c7fc0597b9444f22a87a8dbc77c15a44, type: 3}
+  - {fileID: 2800000, guid: d3fa3f76ce9d47f99be56eb03d5ef265, type: 3}
+  - {fileID: 2800000, guid: 6b1de35c5b0545d38b66f509131e791e, type: 3}
   arrivalFadeSeconds: 1.2
   maximumSilentCaptionSeconds: 60
   voiceVolume: 0.85
@@ -42,37 +48,24 @@ MonoBehaviour:
   departureFadeOutSeconds: 0.45
   departureBlackSeconds: 0.15
   departureFadeInSeconds: 0.65
+  startingHydration: 10
+  drinkCaption: "在这之前先补点水吧。"
+  drinkVoice: {fileID: 8300000, guid: f5ac24ee65eb4b13a1febdfdbbc8a295, type: 3}
+  radioDelayAfterDrinkCaption: 5
+  drinkHint: "把水牌拖到普通「出牌」区喝水；也可以先走动。"
+  radioCaption: "【应急广播】预计未来数日气温将继续下降。方舟站接收工作仍在继续。请尚未出发的人员尽快动身。重复：请尚未出发的人员尽快动身。"
+  radioVoice: {fileID: 8300000, guid: 1d712fd45309448aaaaf950ced0a8ef8, type: 3}
   beats:
   - moduleId: NOD-opening-fault
-    caption: "天快亮了。就差这个固定支架。"
-    voice: {fileID: 8300000, guid: 4756ba15ff3e45ae907f339ed963e74c, type: 3}
-    waitForReading: 0
-    platform: 0
+    caption: "呼！还差一点就可以修好了，不知道开车能追上他们不。"
+    voice: {fileID: 8300000, guid: ea3b9f33c21045208444c74ba31f9ccc, type: 3}
     automaticContinue: 1
   - moduleId: DMD-opening-repair
-    caption: "撤离前我说过，这车我能修好；修好我就追上去。"
-    voice: {fileID: 8300000, guid: 6c2d022a147341e189615303ca47d45d, type: 3}
-    platform: 0
+    caption: ""
+    continueHint: "把扳手拖到支架上。"
+    voice: {fileID: 0}
   - moduleId: NOD-opening-repaired
+    caption: "终于完成了，我先去找老周看他怎么说。"
+    voice: {fileID: 8300000, guid: 089f7d03f90944d3b21112adaf79f6e7, type: 3}
     minimumVisibleSeconds: 7
-    continueHint: 点击「继续」听广播
-    caption: "这下稳了。"
-    voice: {fileID: 8300000, guid: ab9bf6506e19452f8ee96924087b82d9, type: 3}
-    platform: 0
-    automaticContinue: 0
-  - moduleId: NOD-opening-radio
-    caption: "【应急广播】预计未来数日气温将继续下降。方舟站接收工作仍在继续。\n请尚未出发的人员尽快动身。重复：请尚未出发的人员尽快动身。"
-    voice: {fileID: 8300000, guid: 1d712fd45309448aaaaf950ced0a8ef8, type: 3}
-    waitForReading: 0
-    platform: 0
-    automaticContinue: 1
-  - moduleId: NOD-opening-family
-    caption: "又来通知了。糟糕……他们还在湖区等我。\n我得回去接上家人。"
-    voice: {fileID: 8300000, guid: 550610c10a9e4ec3b2bb3ef1eb6b6d53, type: 3}
-    platform: 0
-    automaticContinue: 1
-  - moduleId: NOD-opening-tidy
-    caption: "我把这里收拾一下，准备走。\n得尽快动身了。"
-    voice: {fileID: 8300000, guid: 7b0fe4ce2c4d419196fd3e0440956235, type: 3}
-    platform: 0
     automaticContinue: 1

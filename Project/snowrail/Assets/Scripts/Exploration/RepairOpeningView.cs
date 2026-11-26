@@ -40,13 +40,13 @@ namespace Snowrail.Exploration
             windowRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 1420);
             title = window.transform.Find("Panel/TitleBar/Title")?.GetComponent<Text>();
             if (title) { oldTitle = title.text; title.text = "最后一个夜班"; }
-            room = Canvas("修理室 · 黎明", UISortingOrder.UILayer - 1);
+            room = Canvas("修车棚 · 黎明", UISortingOrder.UILayer - 1);
             var image = new GameObject("室内背景", typeof(RectTransform), typeof(RawImage));
             image.transform.SetParent(room.transform, false);
             Stretch((RectTransform)image.transform);
             background = image.GetComponent<RawImage>(); background.texture = config.roomBackground;
             image.GetComponent<RawImage>().raycastTarget = false;
-            captions = Canvas("修理室 · 剧情字幕", UISortingOrder.DragLayer + 1);
+            captions = Canvas("修车棚 · 剧情字幕", UISortingOrder.DragLayer + 1);
             captions.AddComponent<GraphicRaycaster>();
             var panel = new GameObject("字幕", typeof(RectTransform), typeof(Image));
             panel.transform.SetParent(captions.transform, false);
@@ -126,7 +126,7 @@ namespace Snowrail.Exploration
             if(wood){Destroy(wood);wood=null;}
             if (backdrop) { backdrop.sprite = oldSprite; backdrop.color = oldColor; backdrop = null; }
             if (windowRect) { windowRect.anchoredPosition = oldPosition; windowRect.sizeDelta = oldSize; windowRect = null; }
-            if (content) { content.anchoredPosition = oldContentPosition; content.localScale = oldContentScale; content = null; }
+            if (content) { if (content.parent.GetComponent<TablePanZoom>()?.HasUserView != true) { content.anchoredPosition = oldContentPosition; content.localScale = oldContentScale; } content = null; }
             if (title) { title.text = oldTitle; title = null; }
             if (room) { Destroy(room); room = null; }
             if (captions) { Destroy(captions); captions = null; }

@@ -4,13 +4,14 @@ using UnityEngine;
 
 namespace Snowrail.Exploration
 {
-    [CreateAssetMenu(menuName = "Snowrail/开场/修理室开场配置")]
+    [CreateAssetMenu(menuName = "Snowrail/开场/修车棚开场配置")]
     public sealed class RepairOpeningSettings : ScriptableObject
     {
         [Header("剧情与初始手牌")]
         public string storyId = "EVS-repair-opening";
         public CardData wrench;
         public CardData water;
+        public CardData cannedFood;
         public string repairDemand = "DMD-opening-repair";
         public string repairedNode = "NOD-opening-repaired";
         [Range(0, 1439)] public int dawnMinutes = 330;
@@ -21,12 +22,15 @@ namespace Snowrail.Exploration
         public Texture2D roomBackground;
         public Texture2D platformBackground;
         public GameObject roomPlaceCard;
-        public string roomTitle = "当前地点 · 修理室";
+        public string roomTitle = "当前地点 · 修车棚";
         public Color tabletop = new Color(.23f, .17f, .12f, 1);
         public Texture2D tabletopTexture;
         [Header("加载时的修理声与入场")]
         [TextArea(3,5)] public string loadingBackground;
         [Min(0)] public float loadingReadingSeconds=8f;
+        [Tooltip("加载转场按顺序显示的三格漫画，文字按 loadingBackground 的换行对应。")]
+        public Texture2D[] loadingComic = Array.Empty<Texture2D>();
+        [Min(.1f)] public float loadingPanelInterval = 2.8f;
         public AudioClip repairLeadSound;
         [Range(0,1)] public float repairLeadVolume=.35f;
         [Min(0)] public float arrivalFadeSeconds=1.2f;
@@ -36,6 +40,15 @@ namespace Snowrail.Exploration
         public string radioNodeId = "A3";
         [Min(0)] public float radioNearDistance = 5f;
         [Min(.01f)] public float radioFarDistance = 24f;
+        [Header("修好后在普通操作中喝水")]
+        [Range(0, 100)] public float startingHydration = 10f;
+        [TextArea] public string drinkCaption = "在这之前先补点水吧。";
+        public AudioClip drinkVoice;
+        [Min(0), Tooltip("补水台词播完后的广播等待秒数；不等待玩家喝水或关闭牌桌。")]
+        public float radioDelayAfterDrinkCaption = 5f;
+        [TextArea] public string drinkHint = "把水牌拖到普通「出牌」区喝水；也可以先走动。";
+        [TextArea] public string radioCaption;
+        public AudioClip radioVoice;
         [Header("无卡独白的阅读停留")]
         [Min(1)] public float captionCharactersPerSecond = 5f;
         [Min(1)] public float minimumCaptionSeconds = 3f;

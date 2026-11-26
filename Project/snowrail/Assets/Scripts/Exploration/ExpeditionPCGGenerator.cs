@@ -327,6 +327,7 @@ namespace Snowrail.Exploration
             if(context==null && _previewContext!=null)
                 context=Snowrail.Map.PCG.PcgExplorationContext.FromJson(_previewContext.text);
             var station = ExpeditionContextSlot.Station;
+            ExpeditionWalkGrid roadsideGrid=null;
             EventSystem eventSystem = EventSystem.Instance;
             if (Application.isPlaying && eventSystem == null)
             {
@@ -337,6 +338,16 @@ namespace Snowrail.Exploration
             {
                 _worldArt = true;
                 _plan = station.Build(_rules, out _report);
+            }
+            else if (context != null)
+            {
+                _worldArt=true;
+                var config=ExpeditionRoadsideProfile.Load();
+                _plan=ExpeditionRoadsideLayout.Build(context,_rules,config,
+                    eventSystem!=null ? eventSystem.AssignExpeditionNodeEvents : (Func<ExpeditionMapPlan,bool>)null,
+                    eventSystem!=null ? eventSystem.ValidateExpeditionNodeEvents : (Func<ExpeditionMapPlan,bool>)null,
+                    eventSystem!=null ? eventSystem.AdvanceExpeditionNodeEventAssignment : (Func<ExpeditionMapPlan,bool>)null,
+                    out roadsideGrid,out _report);
             }
             else if (eventSystem != null)
             {
@@ -371,7 +382,7 @@ namespace Snowrail.Exploration
                 return;
             }
             _specs.Clear();
-            if (station?.Profile.worldArt != null)
+            if (station?.Profile.worldArt != null || roadsideGrid != null)
             {
                 _mapWidth = _plan.MapWidth;
                 _mapLength = _plan.MapLength;
@@ -409,7 +420,7 @@ namespace Snowrail.Exploration
                 BuildNodeMarkers();
                 LiftOverlaysToGround();
                 if (station != null) station.BuildModels(_generatedRoot, GroundY, _mapCenterZ);
-                else { BuildWorldNodeProps(); BuildStartStation(); }
+                else if (!_plan.FreeWalking) { BuildWorldNodeProps(); BuildStartStation(); }
             }
             else
             {
@@ -426,7 +437,24 @@ namespace Snowrail.Exploration
                 var walk = GetComponent<ExpeditionBoardWalk>() ?? gameObject.AddComponent<ExpeditionBoardWalk>();
                 walk.Build(station, _plan, GroundY, _mapCenterZ, _generatedRoot);
             }
-            BuildFogOfWar();
+            else if (roadsideGrid != null)
+            {
+                var walk=GetComponent<ExpeditionBoardWalk>() ?? gameObject.AddComponent<ExpeditionBoardWalk>();
+                try { walk.BuildRoadside(ExpeditionRoadsideProfile.Load(),roadsideGrid,GroundY,_mapCenterZ,_generatedRoot); }
+                catch(System.Exception error)
+                {
+                    _report.Passed=false;
+                    _report.Violations.Add(new ExpeditionRuleViolation("RoadsideClearance",error.Message));
+                    Debug.LogError("[PCG] 沿途行走净空检查失败："+error.Message);
+                    return;
+                }
+            }
+            if (!_plan.FreeWalking) BuildFogOfWar();
+            else
+            {
+                var fog=GetComponent<ExpeditionFogOfWar>();
+                if(fog) { fog.enabled=false; Destroy(fog); }
+            }
             if (!_worldArt) BuildLandingBuildings();
             GetComponent<ExplorationSystem>()?.NotifyExpeditionMapGenerated(_plan);
         }
@@ -436,7 +464,7 @@ namespace Snowrail.Exploration
         // ==================================================================
         private void BuildWorldArt(Snowrail.Map.PCG.PcgExplorationContext context)
         {
-            var art = ExpeditionContextSlot.Station?.Profile.worldArt;
+            var art = ExpeditionContextSlot.ActiveProfile?.worldArt;
             if (art == null) art = _worldArtAsset != null ? _worldArtAsset
                 : Resources.Load<ExpeditionWorldArt>("Expedition/ExpeditionWorld");
             if (art == null)
@@ -911,6 +939,7 @@ namespace Snowrail.Exploration
         // ==================================================================
         private void BuildLinks()
         {
+            if (_plan.FreeWalking) return;
             var station = ExpeditionContextSlot.Station;
             if (station?.Streets != null)
             {
@@ -1118,6 +1147,8 @@ namespace Snowrail.Exploration
                 var s = _specs[i];
                 // ★ 2026-10-26：POI 主题由规则层按 biome 分好（雪原=营地/补给站，林地=教堂/废墟），
                 //   生成器只负责摆，不再自己按序号轮换。
+                if (_plan.FreeWalking && s.IsStart)
+                { BuildPoiTextLabel(root,s,"列车停靠处"); continue; }
                 int kind = _plan != null && _plan.NodePoi != null && i < _plan.NodePoi.Length
                     ? _plan.NodePoi[i] : ExpeditionPoiKinds.Camp;
                 bool endpoint = s.IsStart || s.IsGoal;

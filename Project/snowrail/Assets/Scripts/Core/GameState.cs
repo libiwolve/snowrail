@@ -63,6 +63,7 @@ namespace Snowrail.Core
     {
         /// <summary>指向图纸。可能为空（占位/异常数据），用时先判空。</summary>
         public CardData Data;
+        public WarehouseState Contents;
 
         /// <summary>当前在哪个分区（手牌/抽牌堆/弃牌堆/背包/临时区）。</summary>
         public CardZone Zone;
@@ -97,6 +98,12 @@ namespace Snowrail.Core
             IsFaceDown = isFaceDown;
             RuntimeValue = runtimeValue;
             StackCount = stackCount;
+            if (data && data.Container)
+            {
+                Contents = new WarehouseState { Capacity = data.Container.Capacity, FacilityId = data.Id };
+                foreach (var item in data.Container.InitialItems)
+                    if (item && !item.Container) Contents.Cards.Add(new CardInstance(item, CardZone.Storage, null, false, 0, 1));
+            }
         }
 
         /// <summary>手牌系统的常用造法：未反扣、无临时改值、数量 1。</summary>
@@ -143,6 +150,7 @@ namespace Snowrail.Core
         /// <summary>精神力。策划书标"待补充"，先占位。</summary>
         public float Spirit { get => _spirit; set => _spirit = StatGuard.Clamp(value, 0f, GameState.MaxStatValue); }
         /// <summary>背包上限（物品牌作为手牌带出的容量约束，策划书 4.4）。不允许为负。</summary>
+        public int HandCapacity = 8;
         public int BackpackCapacity { get => _backpackCapacity; set => _backpackCapacity = StatGuard.Clamp(value, 0, GameState.MaxBackpackCapacity); }
 
         /// <summary>是否在车上。外出探险时 = false。</summary>
@@ -424,6 +432,8 @@ namespace Snowrail.Core
     [Serializable]
     public sealed class FacilityStateSet
     {
+        public WarehouseState Residence = new WarehouseState { FacilityId = "industrial.residence" };
+
         public WarehouseState Warehouse = new WarehouseState
         {
             FacilityId = "train.warehouse",
@@ -455,6 +465,8 @@ namespace Snowrail.Core
         public List<string> Clues;
         /// <summary>本局已实际领取的一次性事件奖励；与地点到访和线索分开保存。</summary>
         public List<string> ClaimedEventRewards = new List<string>();
+        /// <summary>已发生的剧情节点，和奖励领取、地点访问分开。</summary>
+        public List<string> StoryMilestones = new List<string>();
 
         public ProgressState()
         {

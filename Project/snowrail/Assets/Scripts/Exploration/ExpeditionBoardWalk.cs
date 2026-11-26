@@ -15,7 +15,9 @@ namespace Snowrail.Exploration
         public IReadOnlyCollection<Vector2Int> KnownCells => known;
         readonly HashSet<Vector2Int> known = new HashSet<Vector2Int>();
         readonly HashSet<string> seenNodes = new HashSet<string>();
-        ExpeditionStationProfile profile;
+        ExpeditionAreaProfile profile;
+        bool roadside;
+        Transform scenery;
         ExplorationSystem system;
         ExplorationPawnView pawn;
         ExpeditionWalkSurface surface;
@@ -43,14 +45,16 @@ namespace Snowrail.Exploration
         {
             if(Grid==null || !known.Contains(cell))return "";
             if(!Grid.Nodes.TryGetValue(cell,out var id))return Grid.Streets.Contains(cell)?"铺装路":"沿途探索";
-            var node=profile.nodes.FirstOrDefault(n=>n.id==id);
+            if(roadside && !seenNodes.Contains(id))return "沿途探索";
+            var graph=GetComponent<ExplorationGraph>();
+            graph.TryGetNode(id,out var node);
             var cue=profile.contextCards ? profile.contextCards.places.FirstOrDefault(p=>p.nodeId==id) : null;
             if(!guidance)guidance=GetComponent<ExpeditionGuidance>();
             var finished=guidance ? guidance.CompletedVisitHint(id) : "";
             // A station platform must continue to advertise the way back to the train.
-            if(id!=profile.boardingNodeId && !string.IsNullOrEmpty(finished))
-                return (node!=null?node.label:id)+" · "+finished;
-            return (node!=null?node.label:id)+(cue!=null && !string.IsNullOrEmpty(cue.routeHint)?" · "+cue.routeHint:"");
+            if(id!=graph.BoardingNodeId && !string.IsNullOrEmpty(finished))
+                return (node!=null?node.DisplayName:id)+" · "+finished;
+            return (node!=null?node.DisplayName:id)+(cue!=null && !string.IsNullOrEmpty(cue.routeHint)?" · "+cue.routeHint:"");
         }
         public bool InputBlocked
         {
@@ -68,13 +72,25 @@ namespace Snowrail.Exploration
         public void Build(ExpeditionStationMap station, ExpeditionMapPlan plan,
             Func<float,float,float> ground, float centreZ, Transform root)
         {
-            profile=station.Profile; system=GetComponent<ExplorationSystem>();
+            roadside=false; profile=station.Profile;
             Grid=new ExpeditionWalkGrid(station,plan,ground,centreZ);
             Grid.ExcludeScenery(root);
+            FinishBuild(station.Profile.nodes.Single(n=>n.id==station.Profile.spawnNodeId).streetCell, ground, centreZ, root);
+        }
+        public void BuildRoadside(ExpeditionRoadsideProfile config, ExpeditionWalkGrid grid,
+            Func<float,float,float> ground, float centreZ, Transform root)
+        {
+            roadside=true; profile=config; Grid=grid;
+            ExpeditionRoadsideLayout.PrepareWalking(grid,ground,centreZ,root);
+            FinishBuild(Vector2Int.zero,ground,centreZ,root);
+        }
+        void FinishBuild(Vector2Int start,Func<float,float,float> ground,float centreZ,Transform root)
+        {
+            scenery=root; system=GetComponent<ExplorationSystem>();
             system.BindBoardWalk(this);
             system.ExpeditionEntered-=Enter; system.ExpeditionEntered+=Enter;
             system.ExpeditionExited-=Exit; system.ExpeditionExited+=Exit;
-            CurrentCell=profile.nodes.Single(n=>n.id==profile.spawnNodeId).streetCell;
+            CurrentCell=start;
             known.Clear(); seenNodes.Clear(); Reveal();
             var go=new GameObject("Walkable hexes"); go.transform.SetParent(root,false);
             surface=go.AddComponent<ExpeditionWalkSurface>();
@@ -86,18 +102,19 @@ namespace Snowrail.Exploration
                 audio.transform.SetParent(root, false);
                 audio.AddComponent<ExpeditionFootsteps>().Bind(this, system, profile.footsteps);
             }
-            if (profile.wayside != null)
+            var stationProfile=profile as ExpeditionStationProfile;
+            if (stationProfile && stationProfile.wayside != null)
             {
                 var wayside = new GameObject("Wayside interactions");
                 wayside.transform.SetParent(root, false);
-                wayside.AddComponent<ExpeditionWayside>().Build(this, system, profile, ground, centreZ);
+                wayside.AddComponent<ExpeditionWayside>().Build(this, system, stationProfile, ground, centreZ);
             }
         }
         void Enter(string id)
         {
             if (routine!=null) StopCoroutine(routine); routine=null;
             ClearRoute();
-            CurrentCell=profile.nodes.Single(n=>n.id==id).streetCell;
+            CurrentCell=Grid.Nodes.Single(n=>n.Value==id).Key;
             known.Clear(); seenNodes.Clear(); Reveal(); surface.ShowKnown(known);
             AttachCamera();
         }
@@ -112,21 +129,33 @@ namespace Snowrail.Exploration
         {
             int before=seenNodes.Count;
             foreach (var c in Grid.Cells.Keys)
-                if (ExpeditionWalkGrid.Distance(c,CurrentCell)<=profile.sightCells) known.Add(c);
+                if (roadside || ExpeditionWalkGrid.Distance(c,CurrentCell)<=profile.sightCells) known.Add(c);
             List<string> discovered=null;
             foreach (var n in Grid.Nodes)
-                if (known.Contains(n.Key) && seenNodes.Add(n.Value) && announce)
+                if ((!roadside ? known.Contains(n.Key) : ExpeditionWalkGrid.Distance(n.Key,CurrentCell)<=profile.sightCells) && seenNodes.Add(n.Value) && announce)
                 {
                     if(discovered==null)discovered=new List<string>();
                     discovered.Add(n.Value);
+                }
+            if(roadside && scenery)
+                foreach(var node in Grid.Nodes)
+                {
+                    bool visible=node.Key==Vector2Int.zero || seenNodes.Contains(node.Value);
+                    var anchor=scenery.Find("Nodes/BP_N_"+node.Value+"_Top");
+                    if(anchor)anchor.gameObject.SetActive(visible);
+                    var markers=scenery.Find("NodeMarkers");
+                    if(markers)foreach(Transform marker in markers)
+                        if((marker.name.StartsWith("Marker_") || marker.name.StartsWith("PoiLabel_")) &&
+                            marker.name.EndsWith("_"+node.Value,StringComparison.Ordinal)) marker.gameObject.SetActive(visible);
                 }
             if(discovered!=null)LandmarksRevealed?.Invoke(discovered);
             return seenNodes.Count>before;
         }
         public bool RequestNode(string id)
         {
-            var node=profile.nodes.FirstOrDefault(n=>n.id==id);
-            return node!=null && RequestCell(node.streetCell);
+            foreach(var node in Grid.Nodes)
+                if(node.Value==id)return RequestCell(node.Key);
+            return false;
         }
         public bool RequestCell(Vector2Int cell)
         {

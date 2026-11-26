@@ -88,6 +88,7 @@ namespace Snowrail.Events
 
                 string mw = $"{at} → 模块 {module.Id}「{module.DisplayName}」";
                 ValidateModule(story, module, mw, cards, report);
+                if(module is ResponseDemand guarded) ValidateCondition(guarded.ResponseCondition, mw + ".responseCondition", report);
             }
 
             ValidateReachability(story, at, report);
@@ -452,7 +453,8 @@ namespace Snowrail.Events
         {
             if (!string.IsNullOrEmpty(settlement.RewardClaimId) && settlement.Offers != null)
                 foreach (var offer in settlement.Offers)
-                    if (offer != null && (offer.MinPick != offer.CardCount || offer.MaxPick != offer.CardCount))
+                    if (offer != null && (offer.MinPick != offer.CardCount || offer.MaxPick != offer.CardCount) &&
+                        !(settlement.Offers.Count == 1 && offer.MinPick == 0 && offer.MaxPick == offer.CardCount && (offer.CardCount == 1 || offer.AllOrNone)))
                         report.Error($"{where}：一次性奖励必须整组领取，避免只拿一部分就永久丢弃余下内容。");
             if (!settlement.HasOffers)
             {
@@ -635,6 +637,11 @@ namespace Snowrail.Events
 
                 // ★ char.* 是第一类目标：必须先分流，
                 //   否则会被下面「必须以 story. / module. 开头」误报成前缀错误。
+                if (EventInventoryEffects.IsKey(key))
+                {
+                    if (!EventInventoryEffects.Validate(effect, out string invalid)) report.Error(ew + ": " + invalid);
+                    continue;
+                }
                 if (EventStateTargets.IsStateKey(key))
                 {
                     ValidateStateEffect(effect, ew, report);

@@ -23,6 +23,7 @@ namespace Snowrail.Events
     public sealed class StoryExpressionContext : IExpressionContext
     {
         private readonly StoryRuntime _runtime;
+        private readonly IReadOnlyList<EventSlotPlacement> _placements;
 
         /// <summary>取值回调：传 <c>g.</c> 之后的 key（region / terrain / hour / hand …）。</summary>
         private readonly Func<string, ExprValue> _global;
@@ -30,10 +31,11 @@ namespace Snowrail.Events
         private const string StoryPrefix = "story.";
         private const string ModulePrefix = "module.";
 
-        public StoryExpressionContext(StoryRuntime runtime, Func<string, ExprValue> global = null)
+        public StoryExpressionContext(StoryRuntime runtime, Func<string, ExprValue> global = null, IReadOnlyList<EventSlotPlacement> placements = null)
         {
             _runtime = runtime;
             _global = global;
+            _placements = placements;
         }
 
         public bool TryGet(string path, out ExprValue value)
@@ -91,7 +93,7 @@ namespace Snowrail.Events
                 bool isSettlement = _runtime.CurrentModule is Settlement;
                 int count = isSettlement
                     ? (_runtime.Picks != null ? _runtime.Picks.Count : 0)
-                    : (_runtime.Placements != null ? _runtime.Placements.Count : 0);
+                    : ((_placements ?? _runtime.Placements)?.Count ?? 0);
                 value = ExprValue.FromInt(count);
                 return true;
             }
@@ -107,7 +109,7 @@ namespace Snowrail.Events
 
         private string FilledOf(int index)
         {
-            List<Snowrail.Events.EventSlotPlacement> placements = _runtime.Placements;
+            IReadOnlyList<EventSlotPlacement> placements = _placements ?? _runtime.Placements;
             if (placements == null) return string.Empty;
 
             for (int i = 0; i < placements.Count; i++)

@@ -105,6 +105,7 @@ namespace Snowrail.Facilities
                 reason = "要存入的牌为空。";
                 return false;
             }
+            if (card.Contents != null) { reason="请先打开值勤包，把里面的物品放入仓库。"; return false; }
             if (!IsAllowed(warehouse, card.Kind))
             {
                 reason = $"仓库不接受 {card.Kind} 类型的牌。";

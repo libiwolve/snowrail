@@ -122,12 +122,17 @@ namespace Snowrail.Core
         private Text _loadingLabel;
         private string _loadingBackground;
         private float _loadingReadingSeconds, _loadingBegan;
+        private Texture2D[] _loadingComicImages;
+        private float _loadingPanelInterval, _comicElapsed;
+        private Snowrail.UI.LoadingComicView _comicView;
 
         // Optional, one-transition context supplied by the caller, not by the shared scene service.
-        public void SetLoadingBackground(string text, float readingSeconds)
+        public void SetLoadingBackground(string text, float readingSeconds, Texture2D[] comic = null, float panelInterval = 2.8f)
         {
             _loadingBackground = text;
             _loadingReadingSeconds = Mathf.Max(0, readingSeconds);
+            _loadingComicImages = comic;
+            _loadingPanelInterval = panelInterval;
         }
 
         // ---------------------------------------------------------------------
@@ -235,6 +240,7 @@ namespace Snowrail.Core
                 return;
             }
 
+            Snowrail.Audio.JourneyMusic.Ensure()?.BeginDeparture();
             _maskColor = maskColor;
             _arrivalHold = false;      // 新一次转场：上一次的"按住"作废（到达侧会自己重新按住）
             EnsureOverlay();
@@ -255,12 +261,18 @@ namespace Snowrail.Core
         //  每帧驱动（自己的 Update）
         // ---------------------------------------------------------------------
 
-        private void Update() => Tick(Time.deltaTime);
+        private void Update() => Tick(Time.unscaledDeltaTime);
 
         /// <summary>推进转场动画（Update 调它；留成 public 只是方便调试/手动快进）。</summary>
         public void Tick(float deltaTime)
         {
             if (_phase == Phase.Idle || deltaTime <= 0f) return;
+            if (_comicView != null)
+            {
+                // A stalled load frame must not skip past unseen panels.
+                _comicElapsed += Mathf.Min(deltaTime, .1f);
+                _comicView.Show(_comicElapsed, _fade, _phase == Phase.FadeIn);
+            }
 
             if (_phase == Phase.FadeOut)
             {
@@ -283,7 +295,15 @@ namespace Snowrail.Core
                 {
                     bool skip = Time.unscaledTime - _loadingBegan > .5f &&
                         (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space));
-                    if (!skip && Time.unscaledTime - _loadingBegan < _loadingReadingSeconds) return;
+                    if (skip && _comicView != null && _comicElapsed < _comicView.FullyVisibleAt)
+                    {
+                        _comicElapsed = _comicView.FullyVisibleAt;
+                        _comicView.Show(_comicElapsed, _fade, true);
+                        return;
+                    }
+                    float elapsed = _comicView != null ? _comicElapsed : Time.unscaledTime - _loadingBegan;
+                    float reading = _comicView != null ? Mathf.Max(_loadingReadingSeconds, _comicView.FullyVisibleAt + 3f) : _loadingReadingSeconds;
+                    if (!skip && elapsed < reading) return;
                     _loadingBackground = null;
                     if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
                 }
@@ -303,6 +323,7 @@ namespace Snowrail.Core
 
                 _fade = Mathf.MoveTowards(_fade, 0f, deltaTime / Mathf.Max(0.01f, FadeInSeconds));
                 ApplyFade();
+                _comicView?.Show(_comicElapsed, _fade, true);
 
                 if (_fade <= 0f) FinishTransition();
             }
@@ -315,9 +336,14 @@ namespace Snowrail.Core
         private void BeginLoad(GameSceneId target, string sceneName)
         {
             _loadingBegan = Time.unscaledTime;
+            _comicElapsed = 0;
+            bool hasComic = _loadingComicImages != null && _loadingComicImages.Length == 3 &&
+                Array.TrueForAll(_loadingComicImages, image => image != null);
+            if (hasComic)
+                _comicView = new Snowrail.UI.LoadingComicView(_overlay.transform, _loadingComicImages, _loadingBackground, _loadingPanelInterval);
             if (_loadingLabel) _loadingLabel.text = string.IsNullOrWhiteSpace(_loadingBackground)
                 ? "加载中…" : _loadingBackground + "\n\n<size=20>加载中…</size>";
-            if (_loadingLabel) _loadingLabel.gameObject.SetActive(true);
+            if (_loadingLabel) _loadingLabel.gameObject.SetActive(!hasComic);
             var op = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (op == null)
             {
@@ -330,7 +356,7 @@ namespace Snowrail.Core
             {
                 if (_loadingLabel)
                 {
-                    if (string.IsNullOrWhiteSpace(_loadingBackground)) _loadingLabel.gameObject.SetActive(false);
+                    if (_comicView != null || string.IsNullOrWhiteSpace(_loadingBackground)) _loadingLabel.gameObject.SetActive(false);
                     else _loadingLabel.text = _loadingBackground + "\n\n<size=20>点击或按空格继续</size>";
                 }
                 var manager = GameManager.Instance;
@@ -351,6 +377,9 @@ namespace Snowrail.Core
             _onFadeOutDone = null;
 
             _loadingBackground = null;
+            _loadingComicImages = null;
+            _comicView?.Release();
+            _comicView = null;
             if (_loadingLabel) _loadingLabel.gameObject.SetActive(false);
 
             ApplyFade();
@@ -376,6 +405,10 @@ namespace Snowrail.Core
             var canvas = _overlay.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = UISortingOrder.FadeOverlay;    // 盖住所有其它 Canvas
+            var scaler = _overlay.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = .5f;
             _overlay.AddComponent<GraphicRaycaster>();          // 有它才能挡住点击
 
             var imageGo = new GameObject("Fade", typeof(RectTransform), typeof(Image));

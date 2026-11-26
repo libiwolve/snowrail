@@ -96,6 +96,7 @@ namespace Snowrail.Exploration
         public Dictionary<long, float[]> LinkRoutes = new Dictionary<long, float[]>();
         /// <summary>本图是否由 PcgExplorationContext 驱动（false = 旧的随机预览）。</summary>
         public bool ContextDriven;
+        public bool FreeWalking;
         public int[] SourceCellIds = new int[0];
         public float[] SourceHeights = new float[0];
         public bool[] HeightKnown = new bool[0];

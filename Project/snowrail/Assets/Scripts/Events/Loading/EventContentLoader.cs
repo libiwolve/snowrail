@@ -109,7 +109,14 @@ namespace Snowrail.Events
             for (int i = 0; i < Stories.Stories.Count; i++)
             {
                 EventStory story = Stories.Stories[i];
-                if (story == null || story.Sfx == null) continue;
+                if (story == null) continue;
+                if (story.Modules != null)
+                    foreach (EventModule module in story.Modules)
+                        if (module is EventNode node && !string.IsNullOrWhiteSpace(node.VoiceCue) &&
+                            Audio.Find(node.VoiceCue) == null)
+                            Report.Error($"剧情「{story.StoryId}」节点「{node.Id}」的 voiceCue「{node.VoiceCue}」不在 AudioCueCatalog 或未挂录音。");
+
+                if (story.Sfx == null) continue;
 
                 for (int s = 0; s < story.Sfx.Count; s++)
                 {
