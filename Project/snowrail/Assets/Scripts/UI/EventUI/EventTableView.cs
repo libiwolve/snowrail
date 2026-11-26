@@ -651,6 +651,8 @@ namespace Snowrail.UI
             if (_window != null) _window.SetStatus(text);
         }
 
+        internal void ShowContainerStatus(string text) => SetStatus(text);
+
         private void SetConfirm(string label, bool interactable)
         {
             if (_window == null) return;
@@ -672,6 +674,13 @@ namespace Snowrail.UI
             if (status == EventStatus.Resolved || _resolved)
             {
                 SetConfirm("已结束", false);
+                return;
+            }
+
+            var container = ResolveCard(view.CardId)?.Container;
+            if (view.Kind == ModuleKind.Node && container && container.IsStationary)
+            {
+                SetConfirm("收起报刊架", !view.ResponseLocked);
                 return;
             }
 

@@ -98,7 +98,7 @@ namespace Snowrail.Core
             IsFaceDown = isFaceDown;
             RuntimeValue = runtimeValue;
             StackCount = stackCount;
-            if (data && data.Container)
+            if (data && data.Container && !data.Container.IsStationary)
             {
                 Contents = new WarehouseState { Capacity = data.Container.Capacity, FacilityId = data.Id };
                 foreach (var item in data.Container.InitialItems)
@@ -432,6 +432,7 @@ namespace Snowrail.Core
     [Serializable]
     public sealed class FacilityStateSet
     {
+        public List<WarehouseState> StoryContainers = new List<WarehouseState>();
         public WarehouseState Residence = new WarehouseState { FacilityId = "industrial.residence" };
 
         public WarehouseState Warehouse = new WarehouseState

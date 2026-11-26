@@ -34,6 +34,7 @@ namespace Snowrail.UI
         public float ContentRight;
 
         public bool HasSlots;
+        public bool HasContainer;
 
         /// <summary>槽位号 → y（开槽一次就定死）。</summary>
         public readonly Dictionary<int, float> SlotY = new Dictionary<int, float>();
@@ -187,7 +188,15 @@ namespace Snowrail.UI
 
                 // ★ 结算步：没有实体方框，内容就是那根箭头 ⇒ 宽度在这里一次性预留。
                 //   用 StoryStep.Kind 判，当前步和已翻篇的步都认得。
-                if (history[i] != null && history[i].Kind == ModuleKind.Settlement)
+                var container = owner.ResolveCard(history[i]?.CardId)?.Container;
+                if (container && container.IsStationary)
+                {
+                    layout.HasContainer = true;
+                    layout.SlotsX = layout.CardRight + owner.Gap;
+                    layout.ContentRight = layout.SlotsX + Mathf.Max(1, container.TableColumns) *
+                        (owner.SmallSize.x + owner.RowGap) + owner.Gap + owner.CardSize.x;
+                }
+                else if (history[i] != null && history[i].Kind == ModuleKind.Settlement)
                 {
                     RowCount up = default, down = default;
                     if (isCurrent) CountOfferRows(offers, out up, out down);
