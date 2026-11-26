@@ -38,5 +38,13 @@ namespace Snowrail.UI
                 }
             }
         }
+
+        /// <summary>容器窗口没有 FacilityState，只设置标题。</summary>
+        public void BindContainer(string title)
+        {
+            EnsureBound();
+            if (TitleText != null)
+                TitleText.text = string.IsNullOrWhiteSpace(title) ? "随身物品" : title;
+        }
     }
 }
