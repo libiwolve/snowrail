@@ -23,6 +23,9 @@ namespace Snowrail.UI
         [Tooltip("线宽（像素）")]
         public float Thickness = 3f;
 
+        [Tooltip("虚线整体偏移（像素）。动画里递增就能做出「虚线流动」的效果。")]
+        public float Phase;
+
         /// <summary>角上留一点内缩，免得线宽被裁一半。</summary>
         private const float Inset = 2f;
 
@@ -68,10 +71,17 @@ namespace Snowrail.UI
             Vector2 half = new Vector2(-dir.y, dir.x) * (Thickness * 0.5f);
 
             float step = Mathf.Max(1f, Dash + Gap);
-            for (float d = 0f; d < length; d += step)
+
+            // ★ Phase：整条虚线沿着边框整体偏移，配合每帧递增就是"蚂蚁线"流动。
+            //   起点往负方向挪一个 step 以内，保证边缘不出现断口。
+            float start = Mathf.Repeat(Phase, step);
+            for (float d = -start; d < length; d += step)
             {
+                float s = Mathf.Max(d, 0f);
                 float e = Mathf.Min(d + Dash, length);
-                Vector2 a = from + dir * d;
+                if (e <= s) continue;
+
+                Vector2 a = from + dir * s;
                 Vector2 b = from + dir * e;
                 AddQuad(vh, a - half, a + half, b + half, b - half);
             }

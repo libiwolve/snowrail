@@ -264,11 +264,11 @@ namespace Snowrail.UI.EditorTools
             var zones = EnsureChild(panel, "DropZones", null, new Vector2(0f, 1f), new Vector2(1f, 1f),
                                     new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, DropZoneStripHeight), out _);
 
-            MakeDropZone(zones, "PLAY CARD", HandCardDropAction.Play, -236f,
+            MakeDropZone(zones, "USE", HandCardDropAction.Play, -288f,
                          new Color(0.12f, 0.34f, 0.55f, 0.95f), new Color(0.22f, 0.56f, 0.84f, 1f));
             MakeDropZone(zones, "DISCARD", HandCardDropAction.Discard, 0f,
                          new Color(0.38f, 0.18f, 0.2f, 0.95f), new Color(0.7f, 0.28f, 0.3f, 1f));
-            MakeDropZone(zones, "EQUIP", HandCardDropAction.Equip, 236f,
+            MakeDropZone(zones, "EQUIP", HandCardDropAction.Equip, 288f,
                          new Color(0.28f, 0.3f, 0.16f, 0.95f), new Color(0.55f, 0.62f, 0.25f, 1f));
 
             return panel;
@@ -301,7 +301,7 @@ namespace Snowrail.UI.EditorTools
                 if (labelCreated)
                 {
                     var tmp = labelRt.GetComponent<TextMeshProUGUI>();
-                    ConfigureLabel(tmp, name, 22f, TextAlignmentOptions.Center);
+                    ConfigureLabel(tmp, name, 28f, TextAlignmentOptions.Center);
                     tmp.color = new Color(1f, 1f, 1f, 0.92f);
                 }
 
@@ -330,7 +330,7 @@ namespace Snowrail.UI.EditorTools
             {
                 var zones = panel.Find("DropZones");
                 zonesProp.arraySize = 3;
-                WireZone(zonesProp, 0, zones, "PLAY CARD");
+                WireZone(zonesProp, 0, zones, "USE");
                 WireZone(zonesProp, 1, zones, "DISCARD");
                 WireZone(zonesProp, 2, zones, "EQUIP");
             }
