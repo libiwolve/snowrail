@@ -65,6 +65,25 @@ namespace Snowrail.UI
         /// <summary>现在鼠标是不是停在这个元素上。</summary>
         public bool IsHovered { get; private set; }
 
+        /// <summary>
+        /// 悬停提示用的标题（可写）。默认取 <see cref="Title"/> 的自动值；
+        /// 行为脚本需要动态文案时（例如手牌按钮的「手牌」）直接赋值。
+        /// </summary>
+        public string TitleText
+        {
+            get => ResolveTitle();
+            set => _title = value ?? string.Empty;
+        }
+
+        /// <summary>
+        /// 场景里所有启用中的 HudInteractView（提示框每帧扫它找"谁被悬停"）。
+        /// 由 OnEnable / OnDisable 维护，不需要外部注册。
+        /// </summary>
+        public static System.Collections.Generic.IReadOnlyList<HudInteractView> All => _all;
+
+        private static readonly System.Collections.Generic.List<HudInteractView> _all =
+            new System.Collections.Generic.List<HudInteractView>();
+
         /// <summary>能不能交互。★ 唯一真相：改这里就行，同节点 Button 的置灰会跟着变。</summary>
         public bool Interactable
         {
@@ -108,10 +127,16 @@ namespace Snowrail.UI
             SyncButtonInteractable();
         }
 
+        private void OnEnable()
+        {
+            if (!_all.Contains(this)) _all.Add(this);
+        }
+
         private void OnDisable()
         {
             // 被禁用/切场景时把悬停态清干净（否则切回来还是"悬停中"）
             SetHover(false, notify: true);
+            _all.Remove(this);
         }
 
         // ---------------------------------------------------------------------
@@ -167,7 +192,7 @@ namespace Snowrail.UI
 
         private string ComposeBody()
         {
-            string value = (_appendValue && _stat != null) ? _stat.FormattedText : "";
+            string value = (_appendValue && _stat != null) ? _stat.HintValue : "";
 
             if (string.IsNullOrEmpty(_hint)) return value;
             if (string.IsNullOrEmpty(value)) return _hint;

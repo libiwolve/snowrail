@@ -1,4 +1,5 @@
 using UnityEngine;
+using Snowrail.Core;
 
 namespace Snowrail.Player
 {
@@ -85,6 +86,12 @@ namespace Snowrail.Player
         [Tooltip("按這個鍵放開游標。")]
         public KeyCode releaseCursorKey = KeyCode.Escape;
 
+        [Tooltip("按住 Alt 臨時放開游標，鬆開自動鎖回（和 Esc 的持續放開不同）。")]
+        public bool altReleasesCursor = true;
+
+        /// <summary>true = 本次「放開」是 Alt 臨時造成的，鬆開時要搶回來。</summary>
+        bool _altCursorRelease;
+
         [Header("物理（重要）")]
         [Tooltip("prefab 上有 Rigidbody 時，自動把它設成 Kinematic 並關掉重力。\n"
                  + "原因：車內目前沒有地板碰撞體，而且玩家是掛在「會移動的車廂」底下 —— "
@@ -108,7 +115,8 @@ namespace Snowrail.Player
         CharacterController controller;
         PlayerPlatformRider platformRider;
         float verticalVelocity;
-        bool cursorLocked;
+        /// <summary>玩家层是否要求锁定；真实光标状态看 <see cref="CursorController.IsLocked"/>。</summary>
+        bool cursorLocked => CursorController.GameplayLock;
 
         void Awake()
         {
@@ -226,11 +234,36 @@ namespace Snowrail.Player
             //   一次點擊就會被這裡重新鎖住游標 → 按鈕永遠點不到。
             if (lockCursorOnStart && inputEnabled)
             {
-                if (Input.GetKeyDown(releaseCursorKey) && cursorLocked) SetCursorLocked(false);
-                else if (!cursorLocked && Input.GetMouseButtonDown(0) && !PointerOverUI()) SetCursorLocked(true);
+                // 按住 Alt = 临时放开；松开且没别的东西占着光标 → 锁回去。
+                if (altReleasesCursor)
+                {
+                    bool altHeld = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+                    if (altHeld && CursorController.IsLocked)
+                    {
+                        SetCursorLocked(false);
+                        _altCursorRelease = true;
+                    }
+                    else if (!altHeld && _altCursorRelease)
+                    {
+                        _altCursorRelease = false;
+                        // ★ 松手就收回去：这里**不看鼠标是否停在 UI 上**。
+                        //   否则光标停在按钮上松 Alt，就永远收不回来了。
+                        if (CanRecaptureCursor(requirePointerFree: false)) SetCursorLocked(true);
+                    }
+                }
+
+                if (Input.GetKeyDown(releaseCursorKey))
+                {
+                    _altCursorRelease = false;          // Esc = 持续放开，别被 Alt 的松手抢回
+                    if (cursorLocked) SetCursorLocked(false);
+                }
+                else if (!cursorLocked && Input.GetMouseButtonDown(0) && CanRecaptureCursor(requirePointerFree: true))
+                {
+                    SetCursorLocked(true);
+                }
             }
 
-            bool canLook = inputEnabled && (!lockCursorOnStart || cursorLocked);
+            bool canLook = inputEnabled && (!lockCursorOnStart || CursorController.IsLocked);
             if (canLook) Look(dt);
 
             if (!platformRider) platformRider = GetComponent<PlayerPlatformRider>();
@@ -238,6 +271,22 @@ namespace Snowrail.Player
             Move(dt);
         }
 
+
+        /// <summary>
+        /// 能不能把光标抢回锁定：得有人要它（没窗口/牌桌占着）、鼠标不在 UI 上、窗口在前台。
+        /// 任何一个不满足都不抢，免得把正在操作的 UI 锁死。
+        /// </summary>
+        /// <param name="requirePointerFree">
+        /// 点击重锁要 true（点在 UI 上不抢，否則車廂按鈕點不到）；
+        /// Alt 松手要 false（松手就该收回光标，跟指针停在哪无关）。
+        /// </param>
+        static bool CanRecaptureCursor(bool requirePointerFree)
+        {
+            if (Snowrail.UI.InteractWindowHost.IsOpen) return false;
+            if (Snowrail.UI.EventTableWindowView.IsAnyOpen) return false;
+            if (!Application.isFocused) return false;
+            return !requirePointerFree || !PointerOverUI();
+        }
 
         /// <summary>滑鼠是否停在 UI 上（是的話不要用點擊去鎖游標，否則車廂裡的按鈕點不到）。</summary>
         static bool PointerOverUI()
@@ -393,9 +442,7 @@ namespace Snowrail.Player
 
         void SetCursorLocked(bool value)
         {
-            cursorLocked = value;
-            Cursor.lockState = value ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !value;
+            CursorController.SetGameplayLock(value);
         }
 
         static Transform FindChildByName(Transform root, string name)

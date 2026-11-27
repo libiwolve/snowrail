@@ -427,6 +427,8 @@ namespace Snowrail.Core
         public List<CardInstance> FuelSlot = new List<CardInstance>();
         public float RemainingFuelGameMinutes;
         public float CooldownGameMinutes;
+        /// <summary>本次冷却一共多久（UI 拿它做分母）。</summary>
+        public float CooldownTotalGameMinutes = 30f;
     }
 
     [Serializable]

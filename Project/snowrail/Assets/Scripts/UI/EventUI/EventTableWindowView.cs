@@ -154,6 +154,24 @@ namespace Snowrail.UI
         public void SetConfirmInteractable(bool on)
         {
             if (_confirm != null) _confirm.interactable = on;
+            ApplyConfirmLabelColor();
+        }
+
+        /// <summary>
+        /// 确认按钮的文字颜色要跟着底板走：
+        /// 可点 + 有奶油色贴图 ⇒ 深墨字；不可点（ColorBlock 会压暗底板）或没有贴图（代码兜底的纯色底）⇒ 白字。
+        /// </summary>
+        private void ApplyConfirmLabelColor()
+        {
+            if (_confirmLabel == null) return;
+
+            var plate = _confirm != null ? _confirm.targetGraphic as Image : null;
+            bool lightPlate = _confirm != null
+                              && _confirm.interactable
+                              && plate != null
+                              && plate.sprite != null;
+
+            _confirmLabel.color = lightPlate ? new Color(0.10f, 0.12f, 0.16f, 1f) : Color.white;
         }
 
         public void SetConfirmLabel(string text)
@@ -247,6 +265,7 @@ namespace Snowrail.UI
             }
 
             EnsureTitleBarDrag();
+            ApplyConfirmLabelColor();
 
             return _table != null && _status != null && _confirm != null;
         }

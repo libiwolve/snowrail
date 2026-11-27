@@ -41,7 +41,19 @@ namespace Snowrail.UI
         [Tooltip("虚线框（子节点 Frame）。留空 = 自动找/自建。")]
         [SerializeField] private Snowrail.UI.DashedRectGraphic _frame;
 
+        [Header("显眼：呼吸 + 流动（只在投放区可见时跑）")]
+        [Tooltip("呼吸频率（Hz）。0 = 不呼吸。")]
+        [SerializeField] private float _pulseHz = 0.7f;
+        [Tooltip("不悬停时，呼吸最暗处的透明度倍率。")]
+        [SerializeField, Range(0f, 1f)] private float _pulseMinAlpha = 0.55f;
+        [Tooltip("悬停时，呼吸最暗处的透明度倍率（幅度减半，避免刺眼）。")]
+        [SerializeField, Range(0f, 1f)] private float _hoverPulseMinAlpha = 0.75f;
+        [Tooltip("虚线流动速度（像素/秒）。0 = 不流动。")]
+        [SerializeField] private float _scrollPixelsPerSecond = 18f;
+
         private Image _image;
+        private bool _hovered;
+        private bool _animating;
 
         public HandCardDropAction Action => _action;
 
@@ -107,7 +119,39 @@ namespace Snowrail.UI
         public void SetHovered(bool hovered)
         {
             EnsureVisual();
-            ApplyColor(hovered ? _hoverColor : _normalColor);
+            _hovered = hovered;
+            ApplyCurrentColor();
+        }
+
+        /// <summary>
+        /// 呼吸 + 虚线流动。★ 只在投放区可见（拖牌中）时推进，平时零开销。
+        /// </summary>
+        private void Update()
+        {
+            if (!_animating) return;
+
+            ApplyCurrentColor();
+
+            if (_frame != null && _scrollPixelsPerSecond != 0f)
+            {
+                _frame.Phase += _scrollPixelsPerSecond * Time.unscaledDeltaTime;
+                _frame.SetVerticesDirty();
+            }
+        }
+
+        /// <summary>按"悬停态 + 呼吸"算出当前该用的颜色。不呼吸时就是纯底色。</summary>
+        private void ApplyCurrentColor()
+        {
+            Color color = _hovered ? _hoverColor : _normalColor;
+
+            if (_animating && _pulseHz > 0f)
+            {
+                float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _pulseHz * Mathf.PI * 2f);
+                float min = _hovered ? _hoverPulseMinAlpha : _pulseMinAlpha;
+                color.a *= Mathf.Lerp(min, 1f, k);
+            }
+
+            ApplyColor(color);
         }
 
         /// <summary>
@@ -119,7 +163,12 @@ namespace Snowrail.UI
             // ★ 不要在这里动态 AddComponent<CanvasGroup>：HUD 的 Awake 早于本组件自己的 Awake，
             //   在那时加组件会拿到伪空引用（!= null 为 false），下一行就 NRE。
             //   投放区没有补间动画，直接用 SetActive 最稳：不可见 = 不渲染、不接射线。
-            if (!visible) SetHovered(false);
+            _animating = visible;
+            if (!visible)
+            {
+                _hovered = false;
+                if (_frame != null) _frame.Phase = 0f;
+            }
             if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
         }
 

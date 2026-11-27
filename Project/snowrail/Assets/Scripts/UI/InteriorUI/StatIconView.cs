@@ -93,8 +93,8 @@ namespace Snowrail.UI
         public bool IsShowingNumber { get; private set; }
 
         /// <summary>
-        /// 这个图标的显示名，例如 "Body Temp"。
-        /// ★ 用英文名：TMP 默认字体没有汉字，中文会渲染成方块（要中文得先做中文字体资产）。
+        /// 这个图标的显示名，用于悬停提示，例如「体温」。
+        /// 提示框用的是思源黑体（UiHoverHintView 指定），所以这里可以写中文。
         /// </summary>
         public string DisplayName
         {
@@ -102,12 +102,27 @@ namespace Snowrail.UI
             {
                 switch (_kind)
                 {
-                    case HudStatKind.Health: return "Health";
-                    case HudStatKind.Satiety: return "Satiety";
-                    case HudStatKind.Hydration: return "Hydration";
-                    case HudStatKind.BodyTemperature: return "Body Temp";
+                    case HudStatKind.Health: return "生命";
+                    case HudStatKind.Satiety: return "饱食";
+                    case HudStatKind.Hydration: return "饮水";
+                    case HudStatKind.BodyTemperature: return "体温";
                     default: return _kind.ToString();
                 }
+            }
+        }
+
+        /// <summary>
+        /// 悬停提示里显示的数值：比例类补上 %（生命/饱食/饮水），体温直接带单位。
+        /// 数字本身仍由 <see cref="FormattedText"/> 负责，这里只是给提示用。
+        /// </summary>
+        public string HintValue
+        {
+            get
+            {
+                string text = FormattedText;
+                if (string.IsNullOrEmpty(text)) return string.Empty;
+                if (_kind == HudStatKind.BodyTemperature) return text;
+                return text.TrimEnd('%') + "%";
             }
         }
 

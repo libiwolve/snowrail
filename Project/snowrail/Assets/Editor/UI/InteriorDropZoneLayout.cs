@@ -1,5 +1,5 @@
 // =============================================================================
-//  InteriorDropZoneLayout.cs —— 三个投放区（PLAY CARD / DISCARD / EQUIP）的竖排布局
+//  InteriorDropZoneLayout.cs —— 三个投放区（USE / DISCARD / EQUIP）的竖排布局
 //  归属：UI/Editor。
 //
 //  布局规格（用户 2026-11-17 指定）：
@@ -25,14 +25,14 @@ namespace Snowrail.UI.EditorTools
     {
         public const string PrefabPath = "Assets/Prefabs/UI/InteriorUI.prefab";
 
-        /// <summary>投放区宽度（2^n 栅格：128）。</summary>
-        public const float ZoneWidth = 128f;
+        /// <summary>投放区宽度（用户 2026-11-27 两轮调大：128 → 168 → 200）。</summary>
+        public const float ZoneWidth = 200f;
 
-        /// <summary>图标边长 = 投放区宽度 ⇒ 图标铺满宽度且不变形（128）。</summary>
+        /// <summary>图标边长 = 投放区宽度 ⇒ 图标铺满宽度且不变形（168）。</summary>
         public const float IconSize = ZoneWidth;
 
-        /// <summary>文字行高（22pt 一行，留出行距）：32。</summary>
-        public const float LabelHeight = 32f;
+        /// <summary>文字行高（28pt 一行，留出行距）：40。</summary>
+        public const float LabelHeight = 40f;
 
         /// <summary>文字与图标之间的空隙：32（栅格档位之一）。</summary>
         public const float LabelGap = 32f;
@@ -42,7 +42,7 @@ namespace Snowrail.UI.EditorTools
 
         public static float ZoneHeight => LabelHeight + LabelGap + IconSize;
 
-        private static readonly string[] ZoneNames = { "PLAY CARD", "DISCARD", "EQUIP" };
+        private static readonly string[] ZoneNames = { "USE", "DISCARD", "EQUIP" };
 
         [MenuItem("Tools/Snowrail/UI/投放区：高度向上拉伸 + 图标占满宽度 + 文字在图标上方")]
         public static void Run()

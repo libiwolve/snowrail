@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 上车
+  m_text: "\u4E0A\u8F66"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -223,6 +223,7 @@ GameObject:
   - component: {fileID: 4017990611298973565}
   - component: {fileID: 4675540765898828160}
   - component: {fileID: 6164224480030675922}
+  - component: {fileID: 3833354680421785422}
   m_Layer: 0
   m_Name: SceneSwitchButton
   m_TagString: Untagged
@@ -346,8 +347,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _interactable: 1
-  _title: 上车
-  _hint: 回到沙盘
+  _title: "\u4E0A\u8F66"
+  _hint: "\u56DE\u5230\u6C99\u76D8"
   _appendValue: 0
   _logClick: 1
   _onHoverEnter:
@@ -374,3 +375,17 @@ MonoBehaviour:
   _button: {fileID: 4017990611298973565}
   _group: {fileID: 0}
   _prompt: {fileID: 0}
+--- !u!114 &3833354680421785422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3522629383643777717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fc13703deb1797458a86e934d1047da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _scale: 1.1
+  _speed: 10

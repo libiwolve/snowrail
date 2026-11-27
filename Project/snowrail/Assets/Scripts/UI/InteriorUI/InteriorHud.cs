@@ -29,7 +29,7 @@ namespace Snowrail.UI
         [SerializeField] private bool _forceRefreshEveryFrame = false;
 
         private HudWidgetBase[] _widgets = new HudWidgetBase[0];
-        private CharacterState _boundCharacter;
+        [System.NonSerialized] private CharacterState _boundCharacter;
         private bool _warnedMissingId;
 
         /// <summary>当前 HUD 显示的角色，可能为空（开局还没建角）。</summary>

@@ -268,7 +268,7 @@ namespace Snowrail.UI.EditorTools
 
             string[,] map =
             {
-                { "PLAY CARD", "UI_DropZone_Play" },
+                { "USE", "UI_DropZone_Play" },
                 { "DISCARD", "UI_DropZone_Discard" },
                 { "EQUIP", "UI_DropZone_Equip" }
             };

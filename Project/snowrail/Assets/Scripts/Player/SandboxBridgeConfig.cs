@@ -41,7 +41,7 @@ namespace Snowrail.Player
 
         [Header("視角")]
         [Tooltip("切換車內第一人稱／沙盤地圖的按鍵。")]
-        public KeyCode toggleViewKey = KeyCode.Tab;
+        public KeyCode toggleViewKey = KeyCode.None;
 
         [Tooltip("一進沙盤就從車內第一人稱開始。")]
         public bool startInFirstPerson = true;

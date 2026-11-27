@@ -80,7 +80,7 @@ namespace Snowrail.CameraSystem
 
         [Header("輸入（測試用）")]
         [Tooltip("勾 = 按快捷鍵切換，方便 Play 裡直接試。")]
-        public bool allowHotkey = true;
+        public bool allowHotkey = false;
 
         /// <summary>
         /// 由外部（例如沙盤橋接）接管時設成 true：
@@ -91,7 +91,7 @@ namespace Snowrail.CameraSystem
         public bool externalControl;
 
         [Tooltip("切換快捷鍵。")]
-        public KeyCode toggleKey = KeyCode.Tab;
+        public KeyCode toggleKey = KeyCode.None;
 
         public Mode CurrentMode { get; private set; }
 
@@ -122,7 +122,7 @@ namespace Snowrail.CameraSystem
 
         void Update()
         {
-            if (!externalControl && allowHotkey && Input.GetKeyDown(toggleKey)) Toggle();
+            if (!externalControl && allowHotkey && toggleKey != KeyCode.None && Input.GetKeyDown(toggleKey)) Toggle();
         }
 
         /// <summary>
