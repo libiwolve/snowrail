@@ -63,9 +63,9 @@ namespace Snowrail.CameraSystem
 
         [Header("輸入（測試）")]
         [Tooltip("允許 Tab 切換。")]
-        public bool allowHotkey = true;
+        public bool allowHotkey = false;
 
         [Tooltip("切換鍵。")]
-        public KeyCode toggleKey = KeyCode.Tab;
+        public KeyCode toggleKey = KeyCode.None;
     }
 }

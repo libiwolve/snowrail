@@ -67,7 +67,7 @@ namespace Snowrail.Player
 
         [Header("兩個視角")]
         [Tooltip("切換「車內第一人稱」與「沙盤地圖」的按鍵。")]
-        public KeyCode toggleViewKey = KeyCode.Tab;
+        public KeyCode toggleViewKey = KeyCode.None;
 
         [Tooltip("一進沙盤就從車內第一人稱開始。")]
         public bool startInFirstPerson = false;
@@ -722,7 +722,7 @@ namespace Snowrail.Player
         {
             WatchConvoy();
             if (!playerController) return;
-            if (Input.GetKeyDown(toggleViewKey)) ApplyView(!firstPerson);
+            if (toggleViewKey != KeyCode.None && Input.GetKeyDown(toggleViewKey)) ApplyView(!firstPerson);
 
             bool active = firstPerson && (view == null || !view.EventTableOpen);
             if (active != controlsActive) ApplyInput(active);

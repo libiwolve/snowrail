@@ -116,6 +116,9 @@ namespace Snowrail.UI
         /// <summary>诊断用：布局视图是否已接线。</summary>
         public bool HasLayout => _layoutView != null && _layoutView.Configured;
 
+        /// <summary>现在有没有卡牌正在被拖动（拖牌时不该让面板收起来，否则投放区会跟着跑）。</summary>
+        public bool IsDragging => _dragging != null;
+
         /// <summary>诊断用：布局跑过多少帧（0 = Update 没跑到布局）。</summary>
         public int LayoutTicks => _layoutView != null ? _layoutView.LayoutTicks : 0;
 
