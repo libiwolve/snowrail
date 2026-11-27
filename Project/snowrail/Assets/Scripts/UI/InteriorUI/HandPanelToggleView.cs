@@ -171,12 +171,24 @@ namespace Snowrail.UI
             }
 
             ApplyPanelBackdrop();
+            ApplyHoverHint(expanded);
 
             if (changed) ExpandedChanged?.Invoke(expanded);
 
             // TODO（UI 同学）：想加"抽牌时自动展开 / 摇一摇按钮 / 声音"，
             //                 订阅 Cards 子系统的 OnHandChanged 后调 Expand() 即可。
             //                 别在这里判断"有几张牌该不该展开" —— 那是玩法判断。
+        }
+
+        /// <summary>
+        /// 悬停提示的文案：标题固定「手牌」，正文随展开/收起切换。
+        /// 具体显示由 UiHoverHintView（HUD 悬停提示框）负责，这里只写内容。
+        /// </summary>
+        private void ApplyHoverHint(bool expanded)
+        {
+            if (_interact == null) return;
+            _interact.TitleText = "手牌";
+            _interact.Hint = expanded ? "收起手牌" : "展开手牌";
         }
 
         /// <summary>

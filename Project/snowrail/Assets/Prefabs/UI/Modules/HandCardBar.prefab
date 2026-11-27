@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1951074170325243}
   - component: {fileID: 3177926144988705833}
   - component: {fileID: 7293611610905316561}
+  - component: {fileID: 2030550970041056262}
   m_Layer: 0
   m_Name: Btn_HandToggle
   m_TagString: Untagged
@@ -174,7 +175,22 @@ MonoBehaviour:
   _startExpanded: 0
   _labelWhenExpanded: Hide Hand
   _labelWhenCollapsed: Show Hand
-  _panelGroup: {fileID: 0}
+  _backdropAlphaExpanded: 0.55
+  _backdropAlphaCollapsed: 0.8
+--- !u!114 &2030550970041056262
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 348041624111542586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fc13703deb1797458a86e934d1047da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _scale: 1.1
+  _speed: 10
 --- !u!1 &1053383133905633327
 GameObject:
   m_ObjectHideFlags: 0
