@@ -1,4 +1,5 @@
 using System;
+using Snowrail.UI;
 using UnityEngine;
 
 namespace Snowrail.Exploration
@@ -48,6 +49,8 @@ namespace Snowrail.Exploration
         public string[] requiredVisitsBeforeBoarding = Array.Empty<string>();
         [Tooltip("可关闭的开局操作提示与主角念白；只读剧情状态，不结算奖励。")]
         public ExpeditionGuidanceSettings guidance;
+        [Tooltip("可选任务清单；留空则不生成任务栏。")]
+        public TaskListDefinition taskList;
         [Min(0), Tooltip("固定地区的地形投影比例下限（棋盘单位/沙盘单位）；0 沿用自动取景。提高时显示更近的同源地形，不改变站台、铁路或地点坐标。")]
         public float minimumTerrainProjectionScale;
         [Min(0), Tooltip("建筑模型的独立展示比例；0 随来源范围自动计算。固定布局可指定，避免某一建筑移动导致其他房屋缩放；不改变地形投影或来源坐标。")]

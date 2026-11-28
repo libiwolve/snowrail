@@ -609,6 +609,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1602505828}
+    - targetCorrespondingSourceObject: {fileID: 3111566880245504751, guid: edc74f3dbc265554f8335ac58836d126,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1602505831}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: edc74f3dbc265554f8335ac58836d126, type: 3}
 --- !u!224 &796254936 stripped
@@ -940,6 +944,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   contextCardsView: {fileID: 1602505829}
+  taskListView: {fileID: 1602505832}
   previewLakeside: 0
   showBoardingPreview: 1
   frameSelectedDestination: 1
@@ -1355,6 +1360,31 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 100002, guid: 6c12532ecb1c4baf9e6c54279ae25a87,
     type: 3}
   m_PrefabInstance: {fileID: 1602505827}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1602505830
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 796254936}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8bef9146cf3c4f0cb114d2632f92d946, type: 3}
+--- !u!224 &1602505831 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 100001, guid: 8bef9146cf3c4f0cb114d2632f92d946,
+    type: 3}
+  m_PrefabInstance: {fileID: 1602505830}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1602505832 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: 8bef9146cf3c4f0cb114d2632f92d946,
+    type: 3}
+  m_PrefabInstance: {fileID: 1602505830}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
