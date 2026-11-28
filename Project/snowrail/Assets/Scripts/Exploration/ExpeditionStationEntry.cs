@@ -9,6 +9,8 @@ namespace Snowrail.Exploration
     [DefaultExecutionOrder(-9500)]
     public sealed class ExpeditionStationEntry : MonoBehaviour
     {
+        [Tooltip("场景 UiRoot 下手动放置的 ContextCardsView；留空则自动查找。")]
+        [SerializeField] ContextCardsView contextCardsView;
         [Tooltip("直接打开探险场景时预览湖畔第一站；默认从工业区开局。已有下车上下文优先。")]
         public bool previewLakeside;
         [Tooltip("地图验收用登车按钮；正式 UI 接 Board() 后可关闭。")]
@@ -37,7 +39,7 @@ namespace Snowrail.Exploration
                 gameObject.AddComponent<RepairOpeningController>();
             var contextCards=ExpeditionContextSlot.ActiveProfile?.contextCards;
             if(contextCards && !GetComponent<ExpeditionContextCards>())
-                gameObject.AddComponent<ExpeditionContextCards>().Bind(GetComponent<ExplorationSystem>(),contextCards);
+                gameObject.AddComponent<ExpeditionContextCards>().Bind(GetComponent<ExplorationSystem>(),contextCards,contextCardsView);
             var ambience=ExpeditionContextSlot.ActiveProfile?.ambience;
             if(ambience && !GetComponent<ExpeditionAmbience>())
                 gameObject.AddComponent<ExpeditionAmbience>().Bind(GetComponent<ExplorationSystem>(),ambience);
