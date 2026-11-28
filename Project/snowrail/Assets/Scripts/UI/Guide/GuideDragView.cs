@@ -74,6 +74,27 @@ namespace Snowrail.UI
             if (table == null) table = FindObjectOfType<EventTableView>(true);
             EnsureSubscriptions();
 
+            if (guide.Entry.endKind == GuideDragEnd.DropZone &&
+                HandContains(guide.Entry.card, out bool hasWater) && !hasWater)
+            {
+                guide.Close();
+                return;
+            }
+            bool handEnd = guide.Entry.endCard != null || !string.IsNullOrEmpty(guide.Entry.endCardId);
+            if (handEnd)
+            {
+                bool startKnown = HandContains(guide.Entry.card, out bool hasStartCard);
+                bool hasEndCard = false;
+                bool endKnown = !string.IsNullOrEmpty(guide.Entry.endCardId)
+                    ? HandContains(guide.Entry.endCardId, out hasEndCard)
+                    : HandContains(guide.Entry.endCard, out hasEndCard);
+                if (startKnown && endKnown && (!hasStartCard || !hasEndCard))
+                {
+                    guide.Close();
+                    return;
+                }
+            }
+
             if (wrench == null && hand != null && guide.Entry.card != null)
                 hand.TryGetCardView(guide.Entry.card, out wrench);
 
@@ -98,17 +119,21 @@ namespace Snowrail.UI
             RectTransform slot = null;
             bool hasEnd = false;
             Rect endRect = default;
-            switch (guide.Entry.endKind)
+            if (handEnd)
+            {
+                HandCardView endView = null;
+                hasEnd = hand != null &&
+                    (guide.Entry.endCard != null
+                        ? hand.TryGetCardView(guide.Entry.endCard, out endView)
+                        : hand.TryGetCardView(guide.Entry.endCardId, out endView)) &&
+                    endView != null;
+                if (hasEnd) slot = endView.Rect;
+            }
+            else switch (guide.Entry.endKind)
             {
                 case GuideDragEnd.EventSlot:
                     hasEnd = table != null && guide.Entry.slotIndex >= 0 &&
                         table.TryGetSlotRect(guide.Entry.slotIndex, out slot) && slot != null;
-                    break;
-                case GuideDragEnd.HandCard:
-                    HandCardView endView = null;
-                    hasEnd = hand != null && guide.Entry.endCard != null &&
-                        hand.TryGetCardView(guide.Entry.endCard, out endView) && endView != null;
-                    if (hasEnd) slot = endView.Rect;
                     break;
                 case GuideDragEnd.DropZone:
                     hasEnd = hand != null && hand.TryGetDropZone(guide.Entry.dropAction, out slot) && slot != null;
@@ -165,7 +190,10 @@ namespace Snowrail.UI
                 table.CardStaged += OnCardStaged;
                 cardStagedHooked = true;
             }
-            if (guide.Entry.endKind == GuideDragEnd.HandCard && !handUseHooked && hand != null)
+            bool handEnd = guide.Entry.endCard != null ||
+                !string.IsNullOrEmpty(guide.Entry.endCardId) ||
+                !string.IsNullOrEmpty(guide.Entry.endResultCardId);
+            if (handEnd && !handUseHooked && hand != null)
             {
                 hand.HandUseSucceeded += OnHandUseSucceeded;
                 handUseHooked = true;
@@ -183,11 +211,51 @@ namespace Snowrail.UI
             guide.Close();
         }
 
+        private bool HandContains(CardData data, out bool known)
+        {
+            known = false;
+            if (data == null) return false;
+            var state = GameManager.Instance != null ? GameManager.Instance.State : null;
+            var hand = Services.Hand;
+            if (state == null || hand == null) return false;
+            var cards = hand.GetHandList(state.ControlledCharacterId);
+            if (cards == null) return false;
+            known = true;
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i] != null && cards[i].Data == data) return true;
+            return false;
+        }
+
+        private bool HandContains(string cardId, out bool known)
+        {
+            known = false;
+            if (string.IsNullOrEmpty(cardId)) return false;
+            var state = GameManager.Instance != null ? GameManager.Instance.State : null;
+            var hand = Services.Hand;
+            if (state == null || hand == null) return false;
+            var cards = hand.GetHandList(state.ControlledCharacterId);
+            if (cards == null) return false;
+            known = true;
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i] != null && cards[i].Data != null &&
+                    cards[i].Data.Id == cardId) return true;
+            return false;
+        }
+
         private void OnHandUseSucceeded(CardInstance source, CardInstance target)
         {
             if (guide == null || source == null || target == null) return;
-            if (source.Data != guide.Entry.card || target.Data != guide.Entry.endCard) return;
-            guide.Close();
+            bool handEnd = guide.Entry.endCard != null ||
+                !string.IsNullOrEmpty(guide.Entry.endCardId) ||
+                !string.IsNullOrEmpty(guide.Entry.endResultCardId);
+            if (!handEnd || source.Data != guide.Entry.card) return;
+
+            bool matchesTarget = target.Data == guide.Entry.endCard ||
+                (!string.IsNullOrEmpty(guide.Entry.endCardId) &&
+                 target.Data != null && target.Data.Id == guide.Entry.endCardId) ||
+                (!string.IsNullOrEmpty(guide.Entry.endResultCardId) &&
+                 target.Data != null && target.Data.Id == guide.Entry.endResultCardId);
+            if (matchesTarget) guide.Close();
         }
 
         private void OnCardStaged(int slotIndex, CardInstance card)

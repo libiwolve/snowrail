@@ -10,6 +10,7 @@ namespace Snowrail.UI
         Drag,
         MapMarker,
         Text,
+        Click,
     }
 
     public enum GuideDragEnd
@@ -30,6 +31,8 @@ namespace Snowrail.UI
         public CardData card;
         public GuideDragEnd endKind;
         public CardData endCard;
+        public string endCardId;
+        public string endResultCardId;
         public HandCardDropAction dropAction;
         public int slotIndex = -1;
     }

@@ -10,6 +10,8 @@ namespace Snowrail.UI
         private Func<bool> canShow;
         private Action unsubscribe;
 
+        public event Action<GuideRuntime> Closed;
+
         public GuideEntry Entry { get; }
         public string Id => Entry != null ? Entry.id : string.Empty;
         public bool HasTriggered { get; private set; }
@@ -33,6 +35,12 @@ namespace Snowrail.UI
             show?.Invoke(this);
         }
 
+        public void CompleteSilently()
+        {
+            if (HasTriggered) return;
+            HasTriggered = true;
+        }
+
         public void Listen<T>(Action<Action<T>> subscribe,
             Action<Action<T>> unsubscribe, Func<T, bool> filter = null)
         {
@@ -54,6 +62,7 @@ namespace Snowrail.UI
             if (!IsOpen) return;
             IsOpen = false;
             close?.Invoke(this);
+            Closed?.Invoke(this);
         }
 
         internal void MarkTriggered() => HasTriggered = true;

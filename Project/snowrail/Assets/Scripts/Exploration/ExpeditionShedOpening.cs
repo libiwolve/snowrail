@@ -16,10 +16,11 @@ namespace Snowrail.Exploration
         ExplorationSystem exploration;
         ExpeditionDialogue dialogue;
         GameGuideDirector guideDirector;
+        GuideRuntime openCanGuide;
         bool prompted, radioStarted;
         float radioDelayRemaining;
         float drinkGuideAt;
-        bool drinkScheduled, drinkTriggered, openCanStarted;
+        bool drinkScheduled, drinkTriggered, openCanStarted, hideHandStarted;
         static bool Has(string id) => GameManager.Instance?.State.Progress.StoryMilestones?.Contains(id) == true;
         static void Mark(string id)
         {
@@ -44,6 +45,8 @@ namespace Snowrail.Exploration
             exploration = GetComponent<ExplorationSystem>();
             dialogue = GetComponent<ExpeditionDialogue>();
             guideDirector = GetComponent<GameGuideDirector>();
+            openCanGuide = guideDirector != null ? guideDirector.Get("open-can") : null;
+            if (openCanGuide != null) openCanGuide.Closed += OnOpenCanClosed;
         }
         void OnEnable()
         {
@@ -52,6 +55,7 @@ namespace Snowrail.Exploration
         void OnDisable()
         {
             GameEvents.CardUsed -= OnCardUsed;
+            if (openCanGuide != null) openCanGuide.Closed -= OnOpenCanClosed;
         }
         void Update()
         {
@@ -78,7 +82,16 @@ namespace Snowrail.Exploration
             if (!drinkTriggered && drinkScheduled && Time.unscaledTime >= drinkGuideAt)
             {
                 drinkTriggered = true;
-                guideDirector?.Get("drink-water")?.Trigger();
+                var drinkGuide = guideDirector != null ? guideDirector.Get("drink-water") : null;
+                if (HasWater())
+                {
+                    drinkGuide?.Trigger();
+                }
+                else
+                {
+                    drinkGuide?.CompleteSilently();
+                    StartOpenCanAfterGap();
+                }
             }
             if (Time.timeScale <= 0 || AudioListener.pause) return;
             if (!Has(Radio))
@@ -102,17 +115,50 @@ namespace Snowrail.Exploration
                 // Do not pull the player back if they walked away during the broadcast.
                 if (exploration.CurrentNodeId == settings.radioNodeId) exploration.PublishCurrentPlace();
             }
-            var openCan = guideDirector != null ? guideDirector.Get("open-can") : null;
-            if (openCan == null || openCan.HasTriggered) enabled = false;
+            var hideHand = guideDirector != null ? guideDirector.Get("hide-hand") : null;
+            if (hideHand == null || hideHand.HasTriggered) enabled = false;
+        }
+
+        bool HasWater()
+        {
+            var state = GameManager.Instance?.State;
+            var hand = Services.Hand;
+            if (state == null || hand == null || settings == null || settings.water == null) return true;
+            var cards = hand.GetHandList(state.ControlledCharacterId);
+            if (cards == null) return true;
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i] != null && cards[i].Data == settings.water) return true;
+            return false;
+        }
+
+        void StartOpenCanAfterGap()
+        {
+            if (openCanStarted) return;
+            openCanStarted = true;
+            StartCoroutine(OpenCanAfterGap());
+        }
+
+        void OnOpenCanClosed(GuideRuntime guide)
+        {
+            if (hideHandStarted || guideDirector == null) return;
+            hideHandStarted = true;
+            StartCoroutine(HideHandAfterGap());
+        }
+
+        IEnumerator HideHandAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            guideDirector?.Get("hide-hand")?.Trigger();
         }
 
         void OnCardUsed(string owner, CardData card)
         {
             if (!settings || card != settings.water || openCanStarted) return;
             drinkTriggered = true;
-            guideDirector?.Get("drink-water")?.Close();
-            openCanStarted = true;
-            StartCoroutine(OpenCanAfterGap());
+            var drinkGuide = guideDirector != null ? guideDirector.Get("drink-water") : null;
+            drinkGuide?.CompleteSilently();
+            drinkGuide?.Close();
+            StartOpenCanAfterGap();
         }
 
         IEnumerator OpenCanAfterGap()

@@ -429,6 +429,23 @@ namespace Snowrail.UI
             return false;
         }
 
+        public bool TryGetCardView(string cardId, out HandCardView view)
+        {
+            view = null;
+            if (string.IsNullOrEmpty(cardId)) return false;
+            for (int i = 0; i < _views.Count; i++)
+            {
+                var candidate = _views[i];
+                if (candidate != null && candidate.Card?.Data != null &&
+                    candidate.Card.Data.Id == cardId)
+                {
+                    view = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public bool TryGetDropZone(HandCardDropAction action, out RectTransform rect)
         {
             rect = null;

@@ -11,6 +11,7 @@ namespace Snowrail.UI
         private GuideArrowGraphic arrow;
         private Text bodyLabel;
         private GuideDragView dragView;
+        private GuideClickView clickView;
         private Image maskTop, maskBottom, maskLeft, maskRight;
         private bool built;
 
@@ -21,15 +22,25 @@ namespace Snowrail.UI
             if (this == null || gameObject == null || guide == null) return;
             EnsureUI();
             gameObject.SetActive(true);
-            if (bodyLabel != null) bodyLabel.text = guide.Entry != null ? guide.Entry.body : "";
-            if (dragView != null) dragView.Bind(guide);
+            if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Click)
+            {
+                dragView?.Unbind();
+                clickView?.Bind(guide);
+            }
+            else
+            {
+                clickView?.Unbind();
+                if (bodyLabel != null) bodyLabel.text = guide.Entry != null ? guide.Entry.body : "";
+                dragView?.Bind(guide);
+            }
         }
 
         public void Hide()
         {
             if (this == null || gameObject == null) return;
             if (!gameObject.activeSelf) return;
-            if (dragView != null) dragView.Unbind();
+            dragView?.Unbind();
+            clickView?.Unbind();
             gameObject.SetActive(false);
             Closed?.Invoke();
         }
@@ -103,6 +114,34 @@ namespace Snowrail.UI
             bubble.gameObject.SetActive(false);
             startFrame.gameObject.SetActive(false);
             endFrame.gameObject.SetActive(false);
+
+            var clickRoot = Child("ClickGuideView", root);
+            clickRoot.anchorMin = Vector2.zero;
+            clickRoot.anchorMax = Vector2.one;
+            clickRoot.offsetMin = clickRoot.offsetMax = Vector2.zero;
+            var clickFrame = BorderFrame("ClickFrame", clickRoot);
+            var clickBubble = Child("ClickBubble", clickRoot);
+            var clickBg = clickBubble.gameObject.AddComponent<Image>();
+            clickBg.color = new Color(.08f, .12f, .15f, .94f);
+            clickBg.raycastTarget = false;
+            clickBubble.sizeDelta = new Vector2(620, 96);
+            var clickBodyGo = Child("Body", clickBubble);
+            var clickBody = clickBodyGo.gameObject.AddComponent<Text>();
+            clickBody.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            clickBody.fontSize = 30;
+            clickBody.fontStyle = FontStyle.Bold;
+            clickBody.alignment = TextAnchor.MiddleCenter;
+            clickBody.color = new Color(1f, .84f, .28f, 1f);
+            clickBody.raycastTarget = false;
+            var clickBodyRt = (RectTransform)clickBodyGo;
+            clickBodyRt.anchorMin = Vector2.zero;
+            clickBodyRt.anchorMax = Vector2.one;
+            clickBodyRt.offsetMin = new Vector2(12, 8);
+            clickBodyRt.offsetMax = new Vector2(-12, -8);
+            clickView = clickRoot.gameObject.AddComponent<GuideClickView>();
+            clickView.Configure(clickRoot, clickFrame, clickBubble, clickBody);
+            clickFrame.gameObject.SetActive(false);
+            clickBubble.gameObject.SetActive(false);
         }
 
         private RectTransform BorderFrame(string name, Transform parent)

@@ -88,6 +88,7 @@ namespace Snowrail.UI
 
         /// <summary>展开状态变了（true = 展开）。★ 手牌表现层订阅这个来开关拖拽。</summary>
         public event Action<bool> ExpandedChanged;
+        public event Action Clicked;
 
         private void Awake()
         {
@@ -151,7 +152,11 @@ namespace Snowrail.UI
 
         private HandCardHud _hud;
 
-        private void OnInteractClicked(HudInteractView _) => Toggle();
+        private void OnInteractClicked(HudInteractView _)
+        {
+            Clicked?.Invoke();
+            Toggle();
+        }
 
         /// <summary>切换展开 / 收起（也可以挂到 HudInteractView 的 _onClicked 上）。</summary>
         public void Toggle() => SetExpanded(!IsExpanded);
