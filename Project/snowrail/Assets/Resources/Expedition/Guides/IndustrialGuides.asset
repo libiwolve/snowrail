@@ -18,4 +18,21 @@ MonoBehaviour:
     presentation: 1
     body: Hold left-click on the wrench, drag it to the slot, then release.
     card: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
+    endKind: 0
     slotIndex: 0
+  - id: drink-water
+    priority: 1
+    presentation: 1
+    body: Drag the water card into the normal Use zone to use the card and drink.
+    card: {fileID: 11400000, guid: c72933a013b54a1baad41867790c4d24, type: 2}
+    endKind: 2
+    dropAction: 0
+    slotIndex: -1
+  - id: open-can
+    priority: 2
+    presentation: 1
+    body: In the hand area below, drag the Adjustable Wrench onto the Canned Food to interact between hand cards.
+    card: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
+    endKind: 1
+    endCard: {fileID: 11400000, guid: 96763ff8f9d23c399f28e35d46f9f2d6, type: 2}
+    slotIndex: -1

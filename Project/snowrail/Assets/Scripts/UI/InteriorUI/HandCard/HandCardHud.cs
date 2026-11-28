@@ -31,6 +31,7 @@ namespace Snowrail.UI
     {
         public static HandCardHud Instance { get; private set; }
         public event Action<CardInstance> ContainerOpened;
+        public event Action<CardInstance, CardInstance> HandUseSucceeded;
 
         [Header("场景里的引用（Inspector 拖）")]
         [Tooltip("手牌面板 = 挂着本脚本的节点。留空 = 用自身。")]
@@ -428,6 +429,22 @@ namespace Snowrail.UI
             return false;
         }
 
+        public bool TryGetDropZone(HandCardDropAction action, out RectTransform rect)
+        {
+            rect = null;
+            if (_dropZones == null) return false;
+            for (int i = 0; i < _dropZones.Length; i++)
+            {
+                var zone = _dropZones[i];
+                if (zone != null && zone.Action == action)
+                {
+                    rect = (RectTransform)zone.transform;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private HandCardView FindView(CardInstance card)
         {
             for (int i = 0; i < _views.Count; i++)
@@ -582,8 +599,10 @@ namespace Snowrail.UI
         {
             if (view == null) return;
 
-            bool combined = !_droppedThisDrag && eventData != null &&
-                TryUseOnTarget(view, FindUseTarget(view, eventData));
+            var target = FindUseTarget(view, eventData);
+            bool combined = !_droppedThisDrag && target != null &&
+                TryUseOnTarget(view, target);
+            if (combined) HandUseSucceeded?.Invoke(view.Card, target.Card);
             SetUseTarget(null);
             bool dropped = _droppedThisDrag || combined;
             _droppedThisDrag = false;

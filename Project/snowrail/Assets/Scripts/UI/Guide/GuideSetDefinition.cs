@@ -12,6 +12,13 @@ namespace Snowrail.UI
         Text,
     }
 
+    public enum GuideDragEnd
+    {
+        EventSlot,
+        HandCard,
+        DropZone,
+    }
+
     [Serializable]
     public sealed class GuideEntry
     {
@@ -21,6 +28,9 @@ namespace Snowrail.UI
 
         [TextArea(2, 5)] public string body;
         public CardData card;
+        public GuideDragEnd endKind;
+        public CardData endCard;
+        public HandCardDropAction dropAction;
         public int slotIndex = -1;
     }
 

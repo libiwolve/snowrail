@@ -44,9 +44,10 @@ namespace Snowrail.Exploration
         [Range(0, 100)] public float startingHydration = 10f;
         [TextArea] public string drinkCaption = "在这之前先补点水吧。";
         public AudioClip drinkVoice;
+        [Min(0)] public float drinkGuideDelaySeconds = 3f;
+        [Min(0)] public float guideSequenceGapSeconds = 1f;
         [Min(0), Tooltip("补水台词播完后的广播等待秒数；不等待玩家喝水或关闭牌桌。")]
         public float radioDelayAfterDrinkCaption = 5f;
-        [TextArea] public string drinkHint = "把水牌拖到普通「出牌」区喝水；也可以先走动。";
         [TextArea] public string radioCaption;
         public AudioClip radioVoice;
         [Header("无卡独白的阅读停留")]

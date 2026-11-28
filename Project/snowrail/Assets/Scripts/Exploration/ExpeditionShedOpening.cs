@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Linq;
 using Snowrail.Core;
 using Snowrail.UI;
@@ -14,8 +15,11 @@ namespace Snowrail.Exploration
         RepairOpeningSettings settings;
         ExplorationSystem exploration;
         ExpeditionDialogue dialogue;
+        GameGuideDirector guideDirector;
         bool prompted, radioStarted;
         float radioDelayRemaining;
+        float drinkGuideAt;
+        bool drinkScheduled, drinkTriggered, openCanStarted;
         static bool Has(string id) => GameManager.Instance?.State.Progress.StoryMilestones?.Contains(id) == true;
         static void Mark(string id)
         {
@@ -39,6 +43,15 @@ namespace Snowrail.Exploration
             settings = Resources.Load<RepairOpeningSettings>("Expedition/RepairOpening");
             exploration = GetComponent<ExplorationSystem>();
             dialogue = GetComponent<ExpeditionDialogue>();
+            guideDirector = GetComponent<GameGuideDirector>();
+        }
+        void OnEnable()
+        {
+            GameEvents.CardUsed += OnCardUsed;
+        }
+        void OnDisable()
+        {
+            GameEvents.CardUsed -= OnCardUsed;
         }
         void Update()
         {
@@ -55,10 +68,17 @@ namespace Snowrail.Exploration
                         (settings.drinkCaption?.Length ?? 0) / Mathf.Max(1, settings.captionCharactersPerSecond));
                     if (settings.drinkVoice) spokenSeconds = Mathf.Max(spokenSeconds, settings.drinkVoice.length);
                     radioDelayRemaining = spokenSeconds + settings.radioDelayAfterDrinkCaption;
-                    dialogue.Replace(settings.drinkCaption + "\n" + settings.drinkHint, settings.drinkVoice,
+                    dialogue.Replace(settings.drinkCaption, settings.drinkVoice,
                         spokenSeconds, settings.voiceVolume);
+                    drinkGuideAt = Time.unscaledTime + Mathf.Max(0, settings.drinkGuideDelaySeconds);
+                    drinkScheduled = true;
                 }
                 return;
+            }
+            if (!drinkTriggered && drinkScheduled && Time.unscaledTime >= drinkGuideAt)
+            {
+                drinkTriggered = true;
+                guideDirector?.Get("drink-water")?.Trigger();
             }
             if (Time.timeScale <= 0 || AudioListener.pause) return;
             if (!Has(Radio))
@@ -82,7 +102,23 @@ namespace Snowrail.Exploration
                 // Do not pull the player back if they walked away during the broadcast.
                 if (exploration.CurrentNodeId == settings.radioNodeId) exploration.PublishCurrentPlace();
             }
-            enabled = false;
+            var openCan = guideDirector != null ? guideDirector.Get("open-can") : null;
+            if (openCan == null || openCan.HasTriggered) enabled = false;
+        }
+
+        void OnCardUsed(string owner, CardData card)
+        {
+            if (!settings || card != settings.water || openCanStarted) return;
+            drinkTriggered = true;
+            guideDirector?.Get("drink-water")?.Close();
+            openCanStarted = true;
+            StartCoroutine(OpenCanAfterGap());
+        }
+
+        IEnumerator OpenCanAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            guideDirector?.Get("open-can")?.Trigger();
         }
     }
 }

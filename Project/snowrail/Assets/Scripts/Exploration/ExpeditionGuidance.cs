@@ -36,15 +36,6 @@ namespace Snowrail.Exploration
             var cards=Services.Hand.GetHandList(GameManager.Instance.State.ControlledCharacterId);
             var bag=cards.FirstOrDefault(c=>c.Contents!=null && !openedContainers.Contains(c.Id));
             if(bag!=null)return settings.containerHint.Replace("{0}",bag.DisplayName);
-            var crafting=Snowrail.Cards.HandCraftingSettings.Current;
-            if(crafting)foreach(var recipes in crafting.Tables ?? System.Array.Empty<Snowrail.Cards.CardRecipeTable>())
-            {
-                if(!recipes)continue;
-                foreach(var recipe in recipes.Recipes ?? System.Array.Empty<Snowrail.Cards.CardRecipeTable.Recipe>())
-                    if(recipe!=null && recipe.Enabled && recipe.IsValid &&
-                        cards.Any(c=>c.Data==recipe.First) && cards.Any(c=>c.Data==recipe.Second))
-                        return settings.craftingHint.Replace("{0}",recipe.First.DisplayName).Replace("{1}",recipe.Second.DisplayName);
-            }
             return "";
         }
         float nextBoardingVoice;

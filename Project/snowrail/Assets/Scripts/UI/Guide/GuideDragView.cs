@@ -17,6 +17,7 @@ namespace Snowrail.UI
         private Rect startRect;
         private bool hasStart;
         private int lastSegments = -1;
+        private bool cardStagedHooked, cardUsedHooked, handUseHooked;
         private Image maskTop, maskBottom, maskLeft, maskRight;
 
         public void Configure(RectTransform root, RectTransform startFrame,
@@ -42,13 +43,15 @@ namespace Snowrail.UI
 
             hand = HandCardHud.Instance;
             table = FindObjectOfType<EventTableView>(true);
-            if (table != null) table.CardStaged += OnCardStaged;
             Refresh(true);
         }
 
         public void Unbind()
         {
-            if (table != null) table.CardStaged -= OnCardStaged;
+            if (cardStagedHooked && table != null) table.CardStaged -= OnCardStaged;
+            if (cardUsedHooked) GameEvents.CardUsed -= OnCardUsed;
+            if (handUseHooked && hand != null) hand.HandUseSucceeded -= OnHandUseSucceeded;
+            cardStagedHooked = cardUsedHooked = handUseHooked = false;
             table = null;
             hand = null;
             wrench = null;
@@ -69,6 +72,7 @@ namespace Snowrail.UI
             if (hand == null) hand = HandCardHud.Instance;
             if (hand == null) hand = FindObjectOfType<HandCardHud>(true);
             if (table == null) table = FindObjectOfType<EventTableView>(true);
+            EnsureSubscriptions();
 
             if (wrench == null && hand != null && guide.Entry.card != null)
                 hand.TryGetCardView(guide.Entry.card, out wrench);
@@ -92,9 +96,25 @@ namespace Snowrail.UI
             }
 
             RectTransform slot = null;
-            bool hasEnd = table != null && guide.Entry.slotIndex >= 0 &&
-                table.TryGetSlotRect(guide.Entry.slotIndex, out slot) && slot != null;
-            Rect endRect = hasEnd ? LocalRect(slot) : default;
+            bool hasEnd = false;
+            Rect endRect = default;
+            switch (guide.Entry.endKind)
+            {
+                case GuideDragEnd.EventSlot:
+                    hasEnd = table != null && guide.Entry.slotIndex >= 0 &&
+                        table.TryGetSlotRect(guide.Entry.slotIndex, out slot) && slot != null;
+                    break;
+                case GuideDragEnd.HandCard:
+                    HandCardView endView = null;
+                    hasEnd = hand != null && guide.Entry.endCard != null &&
+                        hand.TryGetCardView(guide.Entry.endCard, out endView) && endView != null;
+                    if (hasEnd) slot = endView.Rect;
+                    break;
+                case GuideDragEnd.DropZone:
+                    hasEnd = hand != null && hand.TryGetDropZone(guide.Entry.dropAction, out slot) && slot != null;
+                    break;
+            }
+            if (hasEnd) endRect = LocalRect(slot);
             if (hasEnd) SetFrame(endFrame, endRect);
             else endFrame.gameObject.SetActive(false);
 
@@ -137,9 +157,43 @@ namespace Snowrail.UI
                 bubble != null && bubble.gameObject.activeSelf);
         }
 
+        private void EnsureSubscriptions()
+        {
+            if (guide == null || guide.Entry == null) return;
+            if (guide.Entry.endKind == GuideDragEnd.EventSlot && !cardStagedHooked && table != null)
+            {
+                table.CardStaged += OnCardStaged;
+                cardStagedHooked = true;
+            }
+            if (guide.Entry.endKind == GuideDragEnd.HandCard && !handUseHooked && hand != null)
+            {
+                hand.HandUseSucceeded += OnHandUseSucceeded;
+                handUseHooked = true;
+            }
+            if (guide.Entry.endKind == GuideDragEnd.DropZone && !cardUsedHooked)
+            {
+                GameEvents.CardUsed += OnCardUsed;
+                cardUsedHooked = true;
+            }
+        }
+
+        private void OnCardUsed(string owner, CardData card)
+        {
+            if (guide == null || card == null || card != guide.Entry.card) return;
+            guide.Close();
+        }
+
+        private void OnHandUseSucceeded(CardInstance source, CardInstance target)
+        {
+            if (guide == null || source == null || target == null) return;
+            if (source.Data != guide.Entry.card || target.Data != guide.Entry.endCard) return;
+            guide.Close();
+        }
+
         private void OnCardStaged(int slotIndex, CardInstance card)
         {
             if (guide == null || card == null) return;
+            if (guide.Entry.endKind != GuideDragEnd.EventSlot) return;
             if (slotIndex != guide.Entry.slotIndex) return;
             if (guide.Entry.card != null && card.Data != guide.Entry.card) return;
             guide.Close();
