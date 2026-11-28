@@ -9,17 +9,20 @@ namespace Snowrail.UI
     {
         private RectTransform root, bubble;
         private Text body;
+        private GuideArrowGraphic edgeArrow;
         private ExpeditionBoardWalk walk;
         private ExpeditionWalkSurface surface;
         private GuideRuntime guide;
         private Vector2Int target;
         private bool hasTarget;
 
-        public void Configure(RectTransform root, RectTransform bubble, Text body)
+        public void Configure(RectTransform root, RectTransform bubble, Text body,
+            GuideArrowGraphic edgeArrow)
         {
             this.root = root;
             this.bubble = bubble;
             this.body = body;
+            this.edgeArrow = edgeArrow;
         }
 
         public void Bind(GuideRuntime runtime)
@@ -59,6 +62,7 @@ namespace Snowrail.UI
             guide = null;
             hasTarget = false;
             if (bubble != null) bubble.gameObject.SetActive(false);
+            if (edgeArrow != null) edgeArrow.gameObject.SetActive(false);
         }
 
         private void LateUpdate() => PlaceBubble();
@@ -75,7 +79,6 @@ namespace Snowrail.UI
             var camera = Camera.main;
             if (camera == null || !surface.TryGetCellCentre(target, out var world)) return;
             Vector3 screen = camera.WorldToScreenPoint(world);
-            if (screen.z <= 0f) return;
 
             var canvas = root != null ? root.GetComponentInParent<Canvas>() : null;
             var uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
@@ -83,12 +86,48 @@ namespace Snowrail.UI
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     root, screen, uiCamera, out var local)) return;
 
+            bool onScreen = screen.z > 0f &&
+                screen.x >= 0f && screen.x <= Screen.width &&
+                screen.y >= 0f && screen.y <= Screen.height;
+            if (onScreen)
+            {
+                if (edgeArrow != null) edgeArrow.gameObject.SetActive(false);
+                Vector2 pos = ClampBubble(local + new Vector2(0, 96));
+                bubble.anchoredPosition = pos;
+                return;
+            }
+
+            Vector2 dir = (Vector2)local - root.rect.center;
+            if (screen.z <= 0f) dir = -dir;
+            if (dir.sqrMagnitude < .001f) dir = Vector2.up;
+            Vector2 edge = EdgePoint(root.rect, dir, 50f);
+            if (edgeArrow != null)
+            {
+                edgeArrow.gameObject.SetActive(true);
+                edgeArrow.rectTransform.anchoredPosition = edge;
+                edgeArrow.rectTransform.sizeDelta = new Vector2(148, 48);
+                edgeArrow.rectTransform.localRotation =
+                    Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                edgeArrow.SetVerticesDirty();
+            }
+            bubble.anchoredPosition = ClampBubble(edge - dir.normalized * 80f);
+        }
+
+        private Vector2 ClampBubble(Vector2 pos)
+        {
             float halfW = bubble.rect.width * .5f;
             float halfH = bubble.rect.height * .5f;
-            Vector2 pos = local + new Vector2(0, 96);
             pos.x = Mathf.Clamp(pos.x, root.rect.xMin + halfW + 16f, root.rect.xMax - halfW - 16f);
             pos.y = Mathf.Clamp(pos.y, root.rect.yMin + halfH + 16f, root.rect.yMax - halfH - 16f);
-            bubble.anchoredPosition = pos;
+            return pos;
+        }
+
+        private static Vector2 EdgePoint(Rect rect, Vector2 dir, float margin)
+        {
+            Vector2 n = dir.normalized;
+            float x = Mathf.Abs(n.x) > .0001f ? (rect.width * .5f - margin) / Mathf.Abs(n.x) : float.PositiveInfinity;
+            float y = Mathf.Abs(n.y) > .0001f ? (rect.height * .5f - margin) / Mathf.Abs(n.y) : float.PositiveInfinity;
+            return rect.center + n * Mathf.Min(x, y);
         }
     }
 }

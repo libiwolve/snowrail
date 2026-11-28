@@ -175,8 +175,21 @@ namespace Snowrail.UI
             mapBodyRt.anchorMax = Vector2.one;
             mapBodyRt.offsetMin = new Vector2(12, 8);
             mapBodyRt.offsetMax = new Vector2(-12, -8);
+
+            var mapArrowGo = Child("MapEdgeArrow", mapRoot);
+            mapArrowGo.gameObject.AddComponent<CanvasRenderer>();
+            var mapArrow = mapArrowGo.gameObject.AddComponent<GuideArrowGraphic>();
+            mapArrow.color = new Color(1f, .84f, .28f, 1f);
+            mapArrow.Segments = 2;
+            mapArrow.ChevronWidth = 52f;
+            mapArrow.ChevronHeight = 42f;
+            mapArrow.Thickness = 16f;
+            mapArrow.raycastTarget = false;
+            mapArrowGo.sizeDelta = new Vector2(148, 48);
+            mapArrowGo.gameObject.SetActive(false);
+
             mapView = mapRoot.gameObject.AddComponent<GuideMapMarkerView>();
-            mapView.Configure(mapRoot, mapBubble, mapBody);
+            mapView.Configure(mapRoot, mapBubble, mapBody, mapArrow);
             mapBubble.gameObject.SetActive(false);
         }
 
