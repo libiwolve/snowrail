@@ -1,0 +1,32 @@
+using System;
+using Snowrail.Core;
+using UnityEngine;
+
+namespace Snowrail.UI
+{
+    public enum GuidePresentation
+    {
+        Highlight,
+        Drag,
+        MapMarker,
+        Text,
+    }
+
+    [Serializable]
+    public sealed class GuideEntry
+    {
+        public string id;
+        public int priority;
+        public GuidePresentation presentation;
+
+        [TextArea(2, 5)] public string body;
+        public CardData card;
+        public int slotIndex = -1;
+    }
+
+    [CreateAssetMenu(menuName = "Snowrail/游戏指引/Guide Set", fileName = "GuideSet")]
+    public sealed class GuideSetDefinition : ScriptableObject
+    {
+        public GuideEntry[] guides = Array.Empty<GuideEntry>();
+    }
+}

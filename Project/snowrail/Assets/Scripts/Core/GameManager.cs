@@ -40,6 +40,7 @@ namespace Snowrail.Core
         // ---------------------------------------------------------------------
         /// <summary>★ 全局变量总表。谁都能读；写要走各自系统的方法。</summary>
         public GameState State { get; private set; }
+        public Snowrail.UI.GuideRegistry Guides { get; private set; }
 
         /// <summary>自动推进开关：true = 沙盘/车厢，false = 探险。</summary>
         public bool IsAuto => _isAuto;
@@ -111,6 +112,7 @@ namespace Snowrail.Core
             DontDestroyOnLoad(gameObject);
 
             State = new GameState();
+            Guides = new Snowrail.UI.GuideRegistry();
             RegisterSystemsFromInspector();
 
             // Core 自带的场景切换 / 转场：挂到本物体上（它是 MonoBehaviour，自己的 Update 驱动转场），

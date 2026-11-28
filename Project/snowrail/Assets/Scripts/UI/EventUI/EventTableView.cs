@@ -12,6 +12,7 @@
 //    取回/确认时再挪回去或改成 Table。所以不再需要往手牌区登记过滤器。
 //    手牌自己去问"这张该不该画"。本组件失活就自动失效，不需要配对清理。
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using Snowrail.Core;       // CardData / CardInstance / CardZone / Services
 using Snowrail.Cards;      // CardSfx
@@ -110,6 +111,8 @@ namespace Snowrail.UI
         private string _shownModule;
         private bool _shownLocked;
         private EventTableNarration _narration;
+
+        public event Action<int, CardInstance> CardStaged;
 
         public string ShownInstanceId => _instanceId;
         bool HasManualView => transform.parent.GetComponent<TablePanZoom>()?.HasUserView == true;
@@ -419,7 +422,15 @@ namespace Snowrail.UI
 
             CardSfx.PlayDrop(card.Data);
             table.Slots[slotIndex] = new EventSystem.SlotEntry { Card = card, Origin = origin };
+            CardStaged?.Invoke(slotIndex, card);
             Refresh();
+        }
+
+        public bool TryGetSlotRect(int slotIndex, out RectTransform rect)
+        {
+            if (_renderer != null) return _renderer.TryGetSlotRect(slotIndex, out rect);
+            rect = null;
+            return false;
         }
 
         /// <summary>取回某个槽位的牌（回它原来的分区）。</summary>

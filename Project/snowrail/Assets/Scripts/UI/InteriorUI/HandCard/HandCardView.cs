@@ -14,7 +14,8 @@ namespace Snowrail.UI
     [DisallowMultipleComponent]
     public sealed class HandCardView : MonoBehaviour,
         IBeginDragHandler, IDragHandler, IEndDragHandler,
-        IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+        IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler,
+        IPointerDownHandler, IPointerUpHandler
     {
         public event Action<HandCardView, PointerEventData> PointerEntered;
         public event Action<HandCardView, PointerEventData> PointerExited;
@@ -29,6 +30,7 @@ namespace Snowrail.UI
         private Transform _originalParent;
         private int _originalSiblingIndex;
         private bool _dragging;
+        private bool _pressed;
         private bool _hovered;
         private Vector3 _normalScale;
         private Image _background;
@@ -37,6 +39,8 @@ namespace Snowrail.UI
         public CardData DisplayedData { get; private set; }
         public RectTransform Rect => _rect;
         public bool IsDragging => _dragging;
+        public bool IsPressed => _pressed;
+        public bool IsInteracting => _dragging || _pressed;
 
         /// <summary>透明代理的 Image（HUD 用它开关射线：堆叠区的牌不可点）。</summary>
         internal Image Background => _background;
@@ -59,7 +63,19 @@ namespace Snowrail.UI
             _normalScale = transform.localScale;
             _hovered = false;
             _dragging = false;
+            _pressed = false;
             name = "Card_" + (card != null ? card.Id : "Empty");
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData != null && eventData.button == PointerEventData.InputButton.Left)
+                _pressed = true;
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            _pressed = false;
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -149,6 +165,12 @@ namespace Snowrail.UI
                 transform.SetSiblingIndex(Mathf.Clamp(
                     _originalSiblingIndex, 0, Mathf.Max(0, transform.parent.childCount - 1)));
             }
+        }
+
+        private void OnDisable()
+        {
+            _pressed = false;
+            _dragging = false;
         }
     }
 }

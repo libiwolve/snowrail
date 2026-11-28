@@ -30,10 +30,14 @@ namespace Snowrail.UI
         private readonly List<RectTransform> _proxyRects = new List<RectTransform>();
         private readonly List<CardData> _proxyCards = new List<CardData>();
         private readonly List<Transform> _models = new List<Transform>();
+        private readonly Dictionary<int, RectTransform> _slotRects = new Dictionary<int, RectTransform>();
 
         public EventTableRenderer(EventTableView view) => _view = view;
 
         public int SpawnedCount => _spawned.Count;
+
+        public bool TryGetSlotRect(int slotIndex, out RectTransform rect) =>
+            _slotRects.TryGetValue(slotIndex, out rect);
 
         // A read-only position snapshot for the end-of-chain presentation.
         public bool TryCaptureCard(CardData data, ref int after, out Rect screenRect)
@@ -60,6 +64,7 @@ namespace Snowrail.UI
                 else Object.DestroyImmediate(go);
             }
             _spawned.Clear();
+            _slotRects.Clear();
 
             // 3D 卡跟着一起清（Stage 不拆，下次直接复用）
             for (int i = 0; i < _models.Count; i++)
@@ -369,6 +374,7 @@ namespace Snowrail.UI
             CardData shown = staged != null ? staged.Data : engineFilled;
 
             var rt = NewRect("Slot", _view.SlotSize, x, y);
+            _slotRects[slotIndex] = rt;
 
             // 热区：吃投放 / 点击。★ uGUI 射线不看 alpha，全透明也能命中
             var hit = rt.gameObject.AddComponent<Image>();

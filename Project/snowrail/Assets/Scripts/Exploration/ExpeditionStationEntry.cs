@@ -14,6 +14,8 @@ namespace Snowrail.Exploration
         [SerializeField] ContextCardsView contextCardsView;
         [Tooltip("场景中手动放置的 TaskListView；留空则自动查找。")]
         [SerializeField] TaskListView taskListView;
+        [Tooltip("场景 UiRoot 下手动放置的 GuideView；留空则自动查找。")]
+        [SerializeField] GuideView guideView;
         TaskListService taskService;
         TaskListView taskView;
         [Tooltip("直接打开探险场景时预览湖畔第一站；默认从工业区开局。已有下车上下文优先。")]
@@ -52,6 +54,13 @@ namespace Snowrail.Exploration
                     taskService=new TaskListService(taskDefinition);
                     taskView.Bind(taskService);
                 }else Debug.LogWarning("[任务] 当前场景没有放置 TaskListView。",this);
+            }
+            var guideSet=ExpeditionContextSlot.Station?.Profile.guideSet;
+            if(guideSet){
+                guideView=guideView!=null?guideView:FindObjectOfType<GuideView>(true);
+                if(guideView && !GetComponent<GameGuideDirector>())
+                    gameObject.AddComponent<GameGuideDirector>().Bind(guideSet,guideView);
+                else if(!guideView) Debug.LogWarning("[Guide] 当前场景没有放置 GuideView。",this);
             }
             var ambience=ExpeditionContextSlot.ActiveProfile?.ambience;
             if(ambience && !GetComponent<ExpeditionAmbience>())

@@ -406,6 +406,28 @@ namespace Snowrail.UI
             return -1;
         }
 
+        public bool TryGetCardView(CardInstance card, out HandCardView view)
+        {
+            view = FindView(card);
+            return view != null;
+        }
+
+        public bool TryGetCardView(CardData data, out HandCardView view)
+        {
+            view = null;
+            if (data == null) return false;
+            for (int i = 0; i < _views.Count; i++)
+            {
+                var candidate = _views[i];
+                if (candidate != null && candidate.DisplayedData == data)
+                {
+                    view = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private HandCardView FindView(CardInstance card)
         {
             for (int i = 0; i < _views.Count; i++)
