@@ -26,6 +26,13 @@ namespace Snowrail.UI
         Node,
     }
 
+    public enum GuideClickTarget
+    {
+        HandPanel,
+        TaskPanel,
+        EventCard,
+    }
+
     [Serializable]
     public sealed class GuideEntry
     {
@@ -42,6 +49,7 @@ namespace Snowrail.UI
         public HandCardDropAction dropAction;
         public GuideMapTarget mapTarget;
         public string nodeId;
+        public GuideClickTarget clickTarget;
         public int slotIndex = -1;
     }
 

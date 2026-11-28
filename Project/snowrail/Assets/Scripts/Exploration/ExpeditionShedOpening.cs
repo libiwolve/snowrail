@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Snowrail.Core;
 using Snowrail.UI;
@@ -19,10 +20,15 @@ namespace Snowrail.Exploration
         GuideRuntime openCanGuide;
         GuideRuntime hideHandGuide;
         GuideRuntime moveGuide;
+        GuideRuntime taskGuide;
+        GuideRuntime storageGuide;
+        GuideRuntime goHomeGuide;
         bool prompted, radioStarted;
         float radioDelayRemaining;
         float drinkGuideAt;
         bool drinkScheduled, drinkTriggered, openCanStarted, hideHandStarted;
+        bool storageEventFinished;
+        readonly Dictionary<string, string> chainSources = new Dictionary<string, string>();
         static bool Has(string id) => GameManager.Instance?.State.Progress.StoryMilestones?.Contains(id) == true;
         static void Mark(string id)
         {
@@ -50,20 +56,39 @@ namespace Snowrail.Exploration
             openCanGuide = guideDirector != null ? guideDirector.Get("open-can") : null;
             hideHandGuide = guideDirector != null ? guideDirector.Get("hide-hand") : null;
             moveGuide = guideDirector != null ? guideDirector.Get("move-right") : null;
+            taskGuide = guideDirector != null ? guideDirector.Get("task-panel") : null;
+            storageGuide = guideDirector != null ? guideDirector.Get("go-storage") : null;
+            goHomeGuide = guideDirector != null ? guideDirector.Get("go-home") : null;
             if (openCanGuide != null) openCanGuide.Closed += OnOpenCanClosed;
             if (hideHandGuide != null) hideHandGuide.Closed += OnHideHandClosed;
             if (moveGuide != null) moveGuide.Closed += OnMoveGuideClosed;
+            if (taskGuide != null) taskGuide.Closed += OnTaskGuideClosed;
+            if (storageGuide != null) storageGuide.Closed += OnStorageGuideClosed;
+            if (goHomeGuide != null) goHomeGuide.Closed += OnGoHomeClosed;
         }
         void OnEnable()
         {
             GameEvents.CardUsed += OnCardUsed;
+            if (Snowrail.Events.EventSystem.Instance != null)
+            {
+                Snowrail.Events.EventSystem.Instance.ChainStarted += OnChainStarted;
+                Snowrail.Events.EventSystem.Instance.ChainFinished += OnChainFinished;
+            }
         }
         void OnDisable()
         {
             GameEvents.CardUsed -= OnCardUsed;
+            if (Snowrail.Events.EventSystem.Instance != null)
+            {
+                Snowrail.Events.EventSystem.Instance.ChainStarted -= OnChainStarted;
+                Snowrail.Events.EventSystem.Instance.ChainFinished -= OnChainFinished;
+            }
             if (openCanGuide != null) openCanGuide.Closed -= OnOpenCanClosed;
             if (hideHandGuide != null) hideHandGuide.Closed -= OnHideHandClosed;
             if (moveGuide != null) moveGuide.Closed -= OnMoveGuideClosed;
+            if (taskGuide != null) taskGuide.Closed -= OnTaskGuideClosed;
+            if (storageGuide != null) storageGuide.Closed -= OnStorageGuideClosed;
+            if (goHomeGuide != null) goHomeGuide.Closed -= OnGoHomeClosed;
         }
         void Update()
         {
@@ -124,8 +149,7 @@ namespace Snowrail.Exploration
                 if (exploration.CurrentNodeId == settings.radioNodeId) exploration.PublishCurrentPlace();
             }
             var hideHand = guideDirector != null ? guideDirector.Get("hide-hand") : null;
-            var storage = guideDirector != null ? guideDirector.Get("go-storage") : null;
-            var finalGuide = storage ?? moveGuide ?? hideHand;
+            var finalGuide = goHomeGuide ?? storageGuide ?? moveGuide ?? hideHand;
             if (finalGuide == null || finalGuide.HasTriggered) enabled = false;
         }
 
@@ -162,7 +186,44 @@ namespace Snowrail.Exploration
 
         void OnMoveGuideClosed(GuideRuntime guide)
         {
+            StartCoroutine(TaskAfterGap());
+        }
+
+        void OnTaskGuideClosed(GuideRuntime guide)
+        {
             StartCoroutine(StorageAfterGap());
+        }
+
+        void OnStorageGuideClosed(GuideRuntime guide)
+        {
+            if (storageEventFinished) StartCoroutine(GoHomeAfterGap());
+        }
+
+        void OnGoHomeClosed(GuideRuntime guide)
+        {
+            enabled = false;
+        }
+
+        void OnChainStarted(string instanceId)
+        {
+            var events = Snowrail.Events.EventSystem.Instance;
+            var source = events?.ActiveEvents?
+                .FirstOrDefault(e => e.InstanceId == instanceId)?.SourceNodeId;
+            if (!string.IsNullOrEmpty(source)) chainSources[instanceId] = source;
+        }
+
+        void OnChainFinished(string instanceId)
+        {
+            if (!chainSources.TryGetValue(instanceId, out var source) || string.IsNullOrEmpty(source))
+                OnChainStarted(instanceId);
+            chainSources.TryGetValue(instanceId, out source);
+            chainSources.Remove(instanceId);
+            if (string.IsNullOrEmpty(source)) return;
+            if (!source.EndsWith("/A2", System.StringComparison.Ordinal) &&
+                source != "A2") return;
+            storageEventFinished = true;
+            if (storageGuide != null && storageGuide.HasTriggered && !storageGuide.IsOpen)
+                StartCoroutine(GoHomeAfterGap());
         }
 
         IEnumerator HideHandAfterGap()
@@ -177,10 +238,22 @@ namespace Snowrail.Exploration
             guideDirector?.Get("move-right")?.Trigger();
         }
 
+        IEnumerator TaskAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            guideDirector?.Get("task-panel")?.Trigger();
+        }
+
         IEnumerator StorageAfterGap()
         {
             yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
             guideDirector?.Get("go-storage")?.Trigger();
+        }
+
+        IEnumerator GoHomeAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            guideDirector?.Get("go-home")?.Trigger();
         }
 
         void OnCardUsed(string owner, CardData card)

@@ -10,7 +10,8 @@ namespace Snowrail.UI
         [SerializeField] private float collapsedHeight = 36f;
         [SerializeField] private float width = 300f;
 
-        [Header("Prefab 节点")]
+        public RectTransform ToggleRect => toggle;
+        public Button ToggleButton => toggleButton;
         [SerializeField] private RectTransform panel;
         [SerializeField] private RectTransform toggle;
         [SerializeField] private Button toggleButton;

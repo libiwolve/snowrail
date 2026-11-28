@@ -9,6 +9,9 @@ namespace Snowrail.UI
     {
         private GuideGroup group;
         private GuideView view;
+        private GuideRuntime active;
+        private readonly List<GuideRuntime> pending = new List<GuideRuntime>();
+        private bool destroying;
 
         public GuideGroup Group => group;
 
@@ -42,24 +45,53 @@ namespace Snowrail.UI
 
         private void Show(GuideRuntime guide)
         {
-            if (view != null) view.Show(guide);
+            if (view == null || guide == null || active == guide) return;
+            if (active == null)
+            {
+                active = guide;
+                view.Show(guide);
+                return;
+            }
+            if (!pending.Contains(guide))
+            {
+                pending.Add(guide);
+                pending.Sort((a, b) => b.Entry.priority.CompareTo(a.Entry.priority));
+            }
         }
 
         private void Close(GuideRuntime guide)
         {
+            if (guide == null) return;
+            if (guide != active)
+            {
+                pending.Remove(guide);
+                return;
+            }
+
+            active = null;
             if (view != null) view.Hide();
+            ShowNext();
+        }
+
+        private void ShowNext()
+        {
+            if (destroying || active != null || pending.Count == 0 || view == null) return;
+            active = pending[0];
+            pending.RemoveAt(0);
+            view.Show(active);
         }
 
         public void MarkAllTriggered() => group?.MarkAllTriggered();
 
         private void OnDestroy()
         {
-            if (group == null)
+            destroying = true;
+            pending.Clear();
+            if (group != null)
             {
-                view = null;
-                return;
+                foreach (var guide in group.Guides) guide?.Close();
             }
-            foreach (var guide in group.Guides) guide?.Close();
+            active = null;
             if (view != null) view.Hide();
             view = null;
         }

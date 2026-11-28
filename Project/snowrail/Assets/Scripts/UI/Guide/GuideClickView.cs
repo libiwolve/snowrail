@@ -3,12 +3,14 @@ using UnityEngine.UI;
 
 namespace Snowrail.UI
 {
-    /// <summary>单目标点击指引：高亮目标并等待一次点击后的目标状态。</summary>
+    /// <summary>单目标点击指引：高亮目标并等待指定的点击行为。</summary>
     public sealed class GuideClickView : MonoBehaviour
     {
         private RectTransform root, frame, bubble;
         private Text body;
-        private HandPanelToggleView toggle;
+        private HandPanelToggleView handToggle;
+        private TaskListView taskView;
+        private Button taskButton;
         private GuideRuntime guide;
         private bool clicked;
 
@@ -26,23 +28,37 @@ namespace Snowrail.UI
             guide = runtime;
             if (guide == null || guide.Entry == null) return;
             if (body != null) body.text = guide.Entry.body;
-            toggle = FindObjectOfType<HandPanelToggleView>(true);
-            if (toggle != null)
+
+            switch (guide.Entry.clickTarget)
             {
-                toggle.Clicked += OnClicked;
-                toggle.ExpandedChanged += OnExpandedChanged;
+                case GuideClickTarget.TaskPanel:
+                    taskView = FindObjectOfType<TaskListView>(true);
+                    taskButton = taskView != null ? taskView.ToggleButton : null;
+                    if (taskButton != null) taskButton.onClick.AddListener(OnTaskClicked);
+                    break;
+                case GuideClickTarget.HandPanel:
+                    handToggle = FindObjectOfType<HandPanelToggleView>(true);
+                    if (handToggle != null)
+                    {
+                        handToggle.Clicked += OnHandClicked;
+                        handToggle.ExpandedChanged += OnHandExpandedChanged;
+                    }
+                    break;
             }
             Refresh();
         }
 
         public void Unbind()
         {
-            if (toggle != null)
+            if (handToggle != null)
             {
-                toggle.Clicked -= OnClicked;
-                toggle.ExpandedChanged -= OnExpandedChanged;
+                handToggle.Clicked -= OnHandClicked;
+                handToggle.ExpandedChanged -= OnHandExpandedChanged;
             }
-            toggle = null;
+            if (taskButton != null) taskButton.onClick.RemoveListener(OnTaskClicked);
+            handToggle = null;
+            taskView = null;
+            taskButton = null;
             guide = null;
             clicked = false;
             if (frame != null) frame.gameObject.SetActive(false);
@@ -51,18 +67,33 @@ namespace Snowrail.UI
 
         private void LateUpdate() => Refresh();
 
-        private void OnClicked() => clicked = true;
+        private void OnHandClicked() => clicked = true;
 
-        private void OnExpandedChanged(bool expanded)
+        private void OnHandExpandedChanged(bool expanded)
         {
             if (clicked && !expanded) guide?.Close();
         }
 
+        private void OnTaskClicked() => guide?.Close();
+
         private void Refresh()
         {
-            if (guide == null || toggle == null) return;
-            var target = toggle.transform as RectTransform;
+            if (guide == null) return;
+            RectTransform target = null;
+            switch (guide.Entry.clickTarget)
+            {
+                case GuideClickTarget.HandPanel:
+                    target = handToggle != null ? handToggle.transform as RectTransform : null;
+                    break;
+                case GuideClickTarget.TaskPanel:
+                    target = taskView != null ? taskView.ToggleRect : null;
+                    break;
+                case GuideClickTarget.EventCard:
+                    target = guide.Target;
+                    break;
+            }
             if (target == null) return;
+
             Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(root, target);
             Rect rect = Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
             frame.gameObject.SetActive(true);

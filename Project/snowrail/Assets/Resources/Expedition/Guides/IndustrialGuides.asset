@@ -43,16 +43,35 @@ MonoBehaviour:
     presentation: 4
     body: Click the hand button to hide your hand.
     slotIndex: -1
-  - id: move-right
+  - id: task-panel
     priority: 4
+    presentation: 4
+    clickTarget: 1
+    body: Click the task button to expand or collapse the task list.
+    slotIndex: -1
+  - id: move-right
+    priority: 5
     presentation: 2
     body: Click the highlighted tile to the right to move.
     mapTarget: 0
     slotIndex: -1
   - id: go-storage
-    priority: 5
+    priority: 6
     presentation: 2
     body: Move to the storage room.
     mapTarget: 1
     nodeId: A2
+    slotIndex: -1
+  - id: go-home
+    priority: 7
+    presentation: 2
+    body: Move to the residence.
+    mapTarget: 1
+    nodeId: A1
+    slotIndex: -1
+  - id: click-event
+    priority: 100
+    presentation: 4
+    clickTarget: 2
+    body: Click the highlighted event card to start the event.
     slotIndex: -1

@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace Snowrail.UI
 {
@@ -14,6 +15,7 @@ namespace Snowrail.UI
 
         public GuideEntry Entry { get; }
         public string Id => Entry != null ? Entry.id : string.Empty;
+        public RectTransform Target { get; set; }
         public bool HasTriggered { get; private set; }
         public bool IsOpen { get; private set; }
 
@@ -78,6 +80,7 @@ namespace Snowrail.UI
         {
             Close();
             HasTriggered = false;
+            Target = null;
         }
     }
 }
