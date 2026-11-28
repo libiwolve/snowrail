@@ -17,6 +17,8 @@ namespace Snowrail.Exploration
         ExpeditionDialogue dialogue;
         GameGuideDirector guideDirector;
         GuideRuntime openCanGuide;
+        GuideRuntime hideHandGuide;
+        GuideRuntime moveGuide;
         bool prompted, radioStarted;
         float radioDelayRemaining;
         float drinkGuideAt;
@@ -46,7 +48,11 @@ namespace Snowrail.Exploration
             dialogue = GetComponent<ExpeditionDialogue>();
             guideDirector = GetComponent<GameGuideDirector>();
             openCanGuide = guideDirector != null ? guideDirector.Get("open-can") : null;
+            hideHandGuide = guideDirector != null ? guideDirector.Get("hide-hand") : null;
+            moveGuide = guideDirector != null ? guideDirector.Get("move-right") : null;
             if (openCanGuide != null) openCanGuide.Closed += OnOpenCanClosed;
+            if (hideHandGuide != null) hideHandGuide.Closed += OnHideHandClosed;
+            if (moveGuide != null) moveGuide.Closed += OnMoveGuideClosed;
         }
         void OnEnable()
         {
@@ -56,6 +62,8 @@ namespace Snowrail.Exploration
         {
             GameEvents.CardUsed -= OnCardUsed;
             if (openCanGuide != null) openCanGuide.Closed -= OnOpenCanClosed;
+            if (hideHandGuide != null) hideHandGuide.Closed -= OnHideHandClosed;
+            if (moveGuide != null) moveGuide.Closed -= OnMoveGuideClosed;
         }
         void Update()
         {
@@ -116,7 +124,9 @@ namespace Snowrail.Exploration
                 if (exploration.CurrentNodeId == settings.radioNodeId) exploration.PublishCurrentPlace();
             }
             var hideHand = guideDirector != null ? guideDirector.Get("hide-hand") : null;
-            if (hideHand == null || hideHand.HasTriggered) enabled = false;
+            var storage = guideDirector != null ? guideDirector.Get("go-storage") : null;
+            var finalGuide = storage ?? moveGuide ?? hideHand;
+            if (finalGuide == null || finalGuide.HasTriggered) enabled = false;
         }
 
         bool HasWater()
@@ -145,10 +155,32 @@ namespace Snowrail.Exploration
             StartCoroutine(HideHandAfterGap());
         }
 
+        void OnHideHandClosed(GuideRuntime guide)
+        {
+            StartCoroutine(MoveAfterGap());
+        }
+
+        void OnMoveGuideClosed(GuideRuntime guide)
+        {
+            StartCoroutine(StorageAfterGap());
+        }
+
         IEnumerator HideHandAfterGap()
         {
             yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
             guideDirector?.Get("hide-hand")?.Trigger();
+        }
+
+        IEnumerator MoveAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            guideDirector?.Get("move-right")?.Trigger();
+        }
+
+        IEnumerator StorageAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            guideDirector?.Get("go-storage")?.Trigger();
         }
 
         void OnCardUsed(string owner, CardData card)

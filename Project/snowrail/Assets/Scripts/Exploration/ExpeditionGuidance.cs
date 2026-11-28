@@ -171,7 +171,6 @@ namespace Snowrail.Exploration
                 else if(current?.Kind==ModuleKind.Demand && !current.ResponseLocked &&
                     !(table.Confirm && table.Confirm.interactable)) instruction+="\n"+learning;
             }
-            if(string.IsNullOrEmpty(instruction) && !tableOpen)instruction=settings.walkHint;
             bool dialogueVisible=Snowrail.Dialogue.DialogueUI.IsAnyShowing ||
                 (ExpeditionDialogue.Current && !string.IsNullOrWhiteSpace(ExpeditionDialogue.Current.CurrentText));
             hint.text=instruction;

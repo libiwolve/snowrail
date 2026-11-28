@@ -12,6 +12,7 @@ namespace Snowrail.UI
         private Text bodyLabel;
         private GuideDragView dragView;
         private GuideClickView clickView;
+        private GuideMapMarkerView mapView;
         private Image maskTop, maskBottom, maskLeft, maskRight;
         private bool built;
 
@@ -25,11 +26,19 @@ namespace Snowrail.UI
             if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Click)
             {
                 dragView?.Unbind();
+                mapView?.Unbind();
                 clickView?.Bind(guide);
+            }
+            else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.MapMarker)
+            {
+                dragView?.Unbind();
+                clickView?.Unbind();
+                mapView?.Bind(guide);
             }
             else
             {
                 clickView?.Unbind();
+                mapView?.Unbind();
                 if (bodyLabel != null) bodyLabel.text = guide.Entry != null ? guide.Entry.body : "";
                 dragView?.Bind(guide);
             }
@@ -41,6 +50,7 @@ namespace Snowrail.UI
             if (!gameObject.activeSelf) return;
             dragView?.Unbind();
             clickView?.Unbind();
+            mapView?.Unbind();
             gameObject.SetActive(false);
             Closed?.Invoke();
         }
@@ -142,6 +152,32 @@ namespace Snowrail.UI
             clickView.Configure(clickRoot, clickFrame, clickBubble, clickBody);
             clickFrame.gameObject.SetActive(false);
             clickBubble.gameObject.SetActive(false);
+
+            var mapRoot = Child("MapGuideView", root);
+            mapRoot.anchorMin = Vector2.zero;
+            mapRoot.anchorMax = Vector2.one;
+            mapRoot.offsetMin = mapRoot.offsetMax = Vector2.zero;
+            var mapBubble = Child("MapBubble", mapRoot);
+            var mapBg = mapBubble.gameObject.AddComponent<Image>();
+            mapBg.color = new Color(.08f, .12f, .15f, .94f);
+            mapBg.raycastTarget = false;
+            mapBubble.sizeDelta = new Vector2(620, 96);
+            var mapBodyGo = Child("Body", mapBubble);
+            var mapBody = mapBodyGo.gameObject.AddComponent<Text>();
+            mapBody.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mapBody.fontSize = 30;
+            mapBody.fontStyle = FontStyle.Bold;
+            mapBody.alignment = TextAnchor.MiddleCenter;
+            mapBody.color = new Color(1f, .84f, .28f, 1f);
+            mapBody.raycastTarget = false;
+            var mapBodyRt = (RectTransform)mapBodyGo;
+            mapBodyRt.anchorMin = Vector2.zero;
+            mapBodyRt.anchorMax = Vector2.one;
+            mapBodyRt.offsetMin = new Vector2(12, 8);
+            mapBodyRt.offsetMax = new Vector2(-12, -8);
+            mapView = mapRoot.gameObject.AddComponent<GuideMapMarkerView>();
+            mapView.Configure(mapRoot, mapBubble, mapBody);
+            mapBubble.gameObject.SetActive(false);
         }
 
         private RectTransform BorderFrame(string name, Transform parent)

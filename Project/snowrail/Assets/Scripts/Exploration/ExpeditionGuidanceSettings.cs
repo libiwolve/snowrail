@@ -50,7 +50,6 @@ namespace Snowrail.Exploration
         [Header("手牌操作提示")]
         public bool showHandLearning;
         public string containerHint="点击手牌里的「{0}」打开背包，可以取出或放入物品。";
-        public string walkHint="点击亮灯旁的地点前往；到达后点击事件牌调查。";
         public Place[] places=Array.Empty<Place>();
         public ActionHint[] actions=Array.Empty<ActionHint>();
     }

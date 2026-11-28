@@ -20,6 +20,12 @@ namespace Snowrail.UI
         DropZone,
     }
 
+    public enum GuideMapTarget
+    {
+        AdjacentRight,
+        Node,
+    }
+
     [Serializable]
     public sealed class GuideEntry
     {
@@ -34,6 +40,8 @@ namespace Snowrail.UI
         public string endCardId;
         public string endResultCardId;
         public HandCardDropAction dropAction;
+        public GuideMapTarget mapTarget;
+        public string nodeId;
         public int slotIndex = -1;
     }
 

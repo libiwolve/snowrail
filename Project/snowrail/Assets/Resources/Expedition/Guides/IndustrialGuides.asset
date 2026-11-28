@@ -43,3 +43,16 @@ MonoBehaviour:
     presentation: 4
     body: Click the hand button to hide your hand.
     slotIndex: -1
+  - id: move-right
+    priority: 4
+    presentation: 2
+    body: Click the highlighted tile to the right to move.
+    mapTarget: 0
+    slotIndex: -1
+  - id: go-storage
+    priority: 5
+    presentation: 2
+    body: Click the highlighted storage tile to move there.
+    mapTarget: 1
+    nodeId: A2
+    slotIndex: -1
