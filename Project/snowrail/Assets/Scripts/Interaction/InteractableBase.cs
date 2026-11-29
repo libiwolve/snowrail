@@ -43,6 +43,13 @@ namespace Snowrail.Interaction
         [Tooltip("勾 = 不做提示（背景裝飾、只給程式呼叫的互動點）。")]
         public bool notShowOutline;
 
+        [Tooltip("描邊模型；留空會找此物件與子物件的 Mesh/SkinnedMeshRenderer，不包含其他互動物件。")]
+        public Renderer[] outlineRenderers;
+
+        /// <summary>只記本次場景實例；不序列化、不寫存檔。停用再啟用不會重置。</summary>
+        public bool HasInteracted { get; private set; }
+
+
         [Header("除錯")]
         [Tooltip("每次互動都印一行 Log。")]
         public bool logInteractions = true;
@@ -116,6 +123,7 @@ namespace Snowrail.Interaction
             if (lockWhenInteract) LockPlayer(interactor);
 
             OnInteract(interactor);
+            HasInteracted = true;
 
             // 倒數解鎖：互動結束後才開始計時（子類別可以在 OnInteract 裡改 unlockAfterSeconds）
             if (lockWhenInteract && unlockByTimer && IsPlayerLocked)

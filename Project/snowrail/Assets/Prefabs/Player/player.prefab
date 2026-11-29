@@ -97,6 +97,7 @@ MonoBehaviour:
   range: 1.4
   lockCursorOnStart: 1
   releaseCursorKey: 27
+  altReleasesCursor: 1
   makeRigidbodyKinematic: 0
   inputEnabled: 1
 --- !u!143 &484361745899661684
@@ -146,6 +147,12 @@ MonoBehaviour:
   fallbackToInterface: 1
   interactKey: 101
   inputEnabled: 1
+  showOutlines: 1
+  nearbyOutlineDistance: 4
+  nearbyOutlineMaterial: {fileID: 2100000, guid: 791b5c4ccbcb4b845a1ca0a0a299a8eb,
+    type: 2}
+  focusedOutlineMaterial: {fileID: 2100000, guid: a6e4430ad5df2d04884ce53eaf2303d5,
+    type: 2}
   showPrompt: 1
   promptFontSize: 20
   promptOffsetY: 80

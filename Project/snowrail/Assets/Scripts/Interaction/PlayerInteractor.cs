@@ -40,6 +40,26 @@ namespace Snowrail.Interaction
         [Tooltip("關掉 = 不偵測也不吃按鍵（地圖模式／對話中）。")]
         public bool inputEnabled = true;
 
+        [Header("描邊")]
+        public bool showOutlines = true;
+        [Min(0f)] public float nearbyOutlineDistance = 4f;
+        public Material nearbyOutlineMaterial;
+        public Material focusedOutlineMaterial;
+
+        readonly InteractionOutline outlines = new InteractionOutline();
+
+        void Awake()
+        {
+            if (nearbyOutlineMaterial == null)
+                nearbyOutlineMaterial = Resources.Load<Material>("InteractionOutline/Outline");
+            if (focusedOutlineMaterial == null)
+                focusedOutlineMaterial = Resources.Load<Material>("InteractionOutline/RedOutline");
+        }
+
+        void LateUpdate() { outlines.Tick(this); }
+        void OnDisable() { outlines.Clear(); SetCurrent(null); }
+
+
         [Header("提示 UI")]
         [Tooltip("在畫面中央下方顯示提示（不需要任何 UI 系統）。")]
         public bool showPrompt = true;
