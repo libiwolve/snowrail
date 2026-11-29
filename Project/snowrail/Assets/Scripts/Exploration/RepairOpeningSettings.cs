@@ -28,9 +28,12 @@ namespace Snowrail.Exploration
         [Header("加载时的修理声与入场")]
         [TextArea(3,5)] public string loadingBackground;
         [Min(0)] public float loadingReadingSeconds=8f;
-        [Tooltip("加载转场按顺序显示的三格漫画，文字按 loadingBackground 的换行对应。")]
+        [Tooltip("加载转场按顺序显示的五格漫画，文字按 loadingComicCaptions 对应。")]
         public Texture2D[] loadingComic = Array.Empty<Texture2D>();
+        [TextArea]
+        public string[] loadingComicCaptions = Array.Empty<string>();
         [Min(.1f)] public float loadingPanelInterval = 2.8f;
+        [Min(0)] public float loadingComicRevealSeconds = .25f;
         public AudioClip repairLeadSound;
         [Range(0,1)] public float repairLeadVolume=.35f;
         [Min(0)] public float arrivalFadeSeconds=1.2f;
