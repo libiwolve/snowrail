@@ -1,5 +1,7 @@
 using System.Collections;
 using Snowrail.Core;
+using Snowrail.Facilities;
+using Snowrail.Interaction;
 using Snowrail.Map.Regions;
 using Snowrail.Player;
 using Snowrail.UI;
@@ -17,6 +19,10 @@ namespace Snowrail.Exploration
         private GameGuideDirector director;
         private SandboxTrainBridge bridge;
         private TrainControlView trainControl;
+        private PlayerFirstPerson player;
+        private WarehouseInteractable warehouse;
+        private StoveInteractable stove;
+        private SandboxTableInteractable sandboxTable;
         private bool routePanelShown;
         private bool routePanelHidden;
 
@@ -42,6 +48,11 @@ namespace Snowrail.Exploration
 
             yield return null;
             bridge = FindObjectOfType<SandboxTrainBridge>(true);
+            player = FindObjectOfType<PlayerFirstPerson>(true);
+            warehouse = FindObjectOfType<WarehouseInteractable>(true);
+            stove = FindObjectOfType<StoveInteractable>(true);
+            sandboxTable = FindObjectOfType<SandboxTableInteractable>(true);
+            SetAllFacilities(false);
             trainControl = FindObjectOfType<TrainControlView>(true);
             if (trainControl != null)
             {
@@ -50,9 +61,11 @@ namespace Snowrail.Exploration
                 trainControl.SwitchPanelHidden += OnRouteHidden;
             }
             yield return WaitCursor();
-            yield return WaitFacility("warehouse", "train.warehouse");
-            yield return WaitFacility("stove", "train.stove");
+            yield return WaitMove();
+            yield return WaitFacility("warehouse", "train.warehouse", warehouse);
+            yield return WaitFacility("stove", "train.stove", stove);
             yield return WaitSandboxTable();
+            SetAllFacilities(true);
             yield return WaitCabin();
             yield return WaitThrottle();
             yield return WaitRoute();
@@ -68,6 +81,13 @@ namespace Snowrail.Exploration
             if (routePanelShown) routePanelHidden = true;
         }
 
+        private void SetAllFacilities(bool value)
+        {
+            if (warehouse != null) warehouse.SetInteractionEnabled(value);
+            if (stove != null) stove.SetInteractionEnabled(value);
+            if (sandboxTable != null) sandboxTable.SetInteractionEnabled(value);
+        }
+
         private IEnumerator WaitCursor()
         {
             var guide = director.Get("cursor");
@@ -79,13 +99,36 @@ namespace Snowrail.Exploration
             yield return Gap();
         }
 
-        private IEnumerator WaitFacility(string guideId, string facilityId)
+        private IEnumerator WaitMove()
+        {
+            var guide = director.Get("move");
+            if (guide == null || guide.HasTriggered) yield break;
+            while (player == null)
+            {
+                player = FindObjectOfType<PlayerFirstPerson>(true);
+                if (player == null) yield return null;
+            }
+            guide.Trigger();
+            yield return new WaitUntil(() => player != null && player.inputEnabled &&
+                (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.A) ||
+                 Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.D)));
+            guide.Close();
+            yield return Gap();
+        }
+
+        private IEnumerator WaitFacility(string guideId, string facilityId,
+            InteractableBase target)
         {
             var guide = director.Get(guideId);
             if (guide == null || guide.HasTriggered) yield break;
+            SetAllFacilities(false);
+            if (target != null) target.SetInteractionEnabled(true);
+
             if (InteractWindowHost.CurrentFacilityId == facilityId)
             {
                 guide.CompleteSilently();
+                yield return new WaitUntil(() => !InteractWindowHost.IsOpen);
+                SetAllFacilities(false);
                 yield break;
             }
 
@@ -99,6 +142,8 @@ namespace Snowrail.Exploration
             yield return new WaitUntil(() => opened || guide == null || !guide.IsOpen);
             InteractWindowHost.Opened -= OnOpened;
             if (guide != null && guide.IsOpen) guide.Close();
+            yield return new WaitUntil(() => !InteractWindowHost.IsOpen);
+            SetAllFacilities(false);
             yield return Gap();
         }
 
@@ -107,6 +152,8 @@ namespace Snowrail.Exploration
             var guide = director.Get("sandbox-table");
             if (guide == null || guide.HasTriggered) yield break;
             if (bridge == null) bridge = FindObjectOfType<SandboxTrainBridge>(true);
+            SetAllFacilities(false);
+            if (sandboxTable != null) sandboxTable.SetInteractionEnabled(true);
             if (bridge != null && !bridge.IsFirstPerson)
             {
                 guide.CompleteSilently();
@@ -124,6 +171,7 @@ namespace Snowrail.Exploration
             yield return new WaitUntil(() => entered || guide == null || !guide.IsOpen);
             if (bridge != null) bridge.ViewChanged -= OnView;
             if (guide != null && guide.IsOpen) guide.Close();
+            SetAllFacilities(false);
             yield return Gap();
         }
 
