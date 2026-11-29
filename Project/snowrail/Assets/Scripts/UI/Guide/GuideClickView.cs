@@ -11,6 +11,9 @@ namespace Snowrail.UI
         private HandPanelToggleView handToggle;
         private TaskListView taskView;
         private Button taskButton;
+        private HandCardHud handHud;
+        private ExpeditionBoardButtonView cabinButton;
+        private TrainControlView trainControl;
         private GuideRuntime guide;
         private bool clicked;
 
@@ -44,6 +47,16 @@ namespace Snowrail.UI
                         handToggle.ExpandedChanged += OnHandExpandedChanged;
                     }
                     break;
+                case GuideClickTarget.HandCard:
+                    handHud = FindObjectOfType<HandCardHud>(true);
+                    break;
+                case GuideClickTarget.CabinButton:
+                    cabinButton = FindObjectOfType<ExpeditionBoardButtonView>(true);
+                    break;
+                case GuideClickTarget.Throttle:
+                case GuideClickTarget.TrainSwitchKnob:
+                    trainControl = FindObjectOfType<TrainControlView>(true);
+                    break;
             }
             Refresh();
         }
@@ -59,6 +72,9 @@ namespace Snowrail.UI
             handToggle = null;
             taskView = null;
             taskButton = null;
+            handHud = null;
+            cabinButton = null;
+            trainControl = null;
             guide = null;
             clicked = false;
             if (frame != null) frame.gameObject.SetActive(false);
@@ -90,6 +106,23 @@ namespace Snowrail.UI
                     break;
                 case GuideClickTarget.EventCard:
                     target = guide.Target;
+                    break;
+                case GuideClickTarget.HandCard:
+                    if (handHud != null && guide.Entry.card != null &&
+                        handHud.TryGetCardView(guide.Entry.card, out var handView))
+                        target = handView.Rect;
+                    break;
+                case GuideClickTarget.SettlementCard:
+                    target = guide.Target;
+                    break;
+                case GuideClickTarget.CabinButton:
+                    target = cabinButton != null ? cabinButton.transform as RectTransform : null;
+                    break;
+                case GuideClickTarget.Throttle:
+                    target = trainControl != null ? trainControl.ThrottleRect : null;
+                    break;
+                case GuideClickTarget.TrainSwitchKnob:
+                    target = trainControl != null ? trainControl.SwitchKnobRect : null;
                     break;
             }
             if (target == null) return;

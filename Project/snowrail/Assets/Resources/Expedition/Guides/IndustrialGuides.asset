@@ -75,3 +75,16 @@ MonoBehaviour:
     clickTarget: 2
     body: Click the highlighted event card to start the event.
     slotIndex: -1
+  - id: reward-pick
+    priority: 80
+    presentation: 4
+    clickTarget: 4
+    body: Click a highlighted reward card to choose it.
+    slotIndex: -1
+  - id: duty-bag
+    priority: 70
+    presentation: 4
+    clickTarget: 3
+    card: {fileID: 11400000, guid: 02587107c5e74ba5a031251f18baa441, type: 2}
+    body: Click the duty bag to open it.
+    slotIndex: -1

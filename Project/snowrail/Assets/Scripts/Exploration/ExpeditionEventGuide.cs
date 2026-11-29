@@ -21,6 +21,11 @@ namespace Snowrail.Exploration
         private void Update()
         {
             if (pile == null) TryBindPile();
+            if (guide != null && guide.IsOpen && guide.Target == null)
+            {
+                guide.CompleteSilently();
+                guide.Close();
+            }
         }
 
         private void TryBindPile()

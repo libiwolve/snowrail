@@ -31,6 +31,7 @@ namespace Snowrail.UI
     {
         public static HandCardHud Instance { get; private set; }
         public event Action<CardInstance> ContainerOpened;
+        public event Action<HandCardView> CardShown;
         public event Action<CardInstance, CardInstance> HandUseSucceeded;
 
         [Header("场景里的引用（Inspector 拖）")]
@@ -511,6 +512,7 @@ namespace Snowrail.UI
             SubscribeToView(view);
 
             _modelPresenter.Spawn(view);
+            CardShown?.Invoke(view);
             return view;
         }
 

@@ -63,6 +63,10 @@ namespace Snowrail.Exploration
                 else if(!guideView) Debug.LogWarning("[Guide] 当前场景没有放置 GuideView。",this);
                 if(guideSet && !GetComponent<ExpeditionEventGuide>())
                     gameObject.AddComponent<ExpeditionEventGuide>();
+                if(guideSet && !GetComponent<ExpeditionRewardGuide>())
+                    gameObject.AddComponent<ExpeditionRewardGuide>();
+                if(guideSet && !GetComponent<ExpeditionDutyBagGuide>())
+                    gameObject.AddComponent<ExpeditionDutyBagGuide>();
             }
             var ambience=ExpeditionContextSlot.ActiveProfile?.ambience;
             if(ambience && !GetComponent<ExpeditionAmbience>())

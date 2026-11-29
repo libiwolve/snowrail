@@ -113,6 +113,8 @@ namespace Snowrail.UI
         private EventTableNarration _narration;
 
         public event Action<int, CardInstance> CardStaged;
+        public event Action<RectTransform> SettlementShown;
+        public event Action<CardInstance> OfferPicked;
 
         public string ShownInstanceId => _instanceId;
         bool HasManualView => transform.parent.GetComponent<TablePanZoom>()?.HasUserView == true;
@@ -395,6 +397,9 @@ namespace Snowrail.UI
 
             _renderer.Render(history, slots, edges, status, showNext, chainEnd,
                              snap, offers, _picked, table, _layout);
+            if (view.Kind == ModuleKind.Settlement &&
+                _renderer.TryGetOfferRect(out var offerRect))
+                SettlementShown?.Invoke(offerRect);
         }
 
         // ---------------------------------------------------------------------
@@ -429,6 +434,13 @@ namespace Snowrail.UI
         public bool TryGetSlotRect(int slotIndex, out RectTransform rect)
         {
             if (_renderer != null) return _renderer.TryGetSlotRect(slotIndex, out rect);
+            rect = null;
+            return false;
+        }
+
+        public bool TryGetSettlementOfferRect(out RectTransform rect)
+        {
+            if (_renderer != null) return _renderer.TryGetOfferRect(out rect);
             rect = null;
             return false;
         }
@@ -505,6 +517,7 @@ namespace Snowrail.UI
             }
 
             _picked.Add(card);
+            OfferPicked?.Invoke(card);
             Refresh();
         }
 

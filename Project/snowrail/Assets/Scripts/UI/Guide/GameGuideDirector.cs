@@ -11,6 +11,8 @@ namespace Snowrail.UI
         private GuideView view;
         private GuideRuntime active;
         private readonly List<GuideRuntime> pending = new List<GuideRuntime>();
+        private readonly Dictionary<GuideRuntime, int> pendingOrder = new Dictionary<GuideRuntime, int>();
+        private int nextOrder;
         private bool destroying;
 
         public GuideGroup Group => group;
@@ -55,7 +57,14 @@ namespace Snowrail.UI
             if (!pending.Contains(guide))
             {
                 pending.Add(guide);
-                pending.Sort((a, b) => b.Entry.priority.CompareTo(a.Entry.priority));
+                pendingOrder[guide] = nextOrder++;
+                pending.Sort((a, b) =>
+                {
+                    int byPriority = b.Entry.priority.CompareTo(a.Entry.priority);
+                    return byPriority != 0
+                        ? byPriority
+                        : pendingOrder[a].CompareTo(pendingOrder[b]);
+                });
             }
         }
 
@@ -65,6 +74,7 @@ namespace Snowrail.UI
             if (guide != active)
             {
                 pending.Remove(guide);
+                pendingOrder.Remove(guide);
                 return;
             }
 
@@ -78,6 +88,7 @@ namespace Snowrail.UI
             if (destroying || active != null || pending.Count == 0 || view == null) return;
             active = pending[0];
             pending.RemoveAt(0);
+            pendingOrder.Remove(active);
             view.Show(active);
         }
 
@@ -87,6 +98,7 @@ namespace Snowrail.UI
         {
             destroying = true;
             pending.Clear();
+            pendingOrder.Clear();
             if (group != null)
             {
                 foreach (var guide in group.Guides) guide?.Close();

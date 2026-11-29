@@ -13,6 +13,8 @@ namespace Snowrail.UI
         private GuideDragView dragView;
         private GuideClickView clickView;
         private GuideMapMarkerView mapView;
+        private GuideTextView textView;
+        private GuideWorldMarkerView worldView;
         private Image maskTop, maskBottom, maskLeft, maskRight;
         private bool built;
 
@@ -27,18 +29,40 @@ namespace Snowrail.UI
             {
                 dragView?.Unbind();
                 mapView?.Unbind();
+                textView?.Unbind();
+                worldView?.Unbind();
                 clickView?.Bind(guide);
             }
             else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.MapMarker)
             {
                 dragView?.Unbind();
                 clickView?.Unbind();
+                textView?.Unbind();
+                worldView?.Unbind();
                 mapView?.Bind(guide);
+            }
+            else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Text)
+            {
+                dragView?.Unbind();
+                clickView?.Unbind();
+                mapView?.Unbind();
+                worldView?.Unbind();
+                textView?.Bind(guide);
+            }
+            else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.WorldMarker)
+            {
+                dragView?.Unbind();
+                clickView?.Unbind();
+                mapView?.Unbind();
+                textView?.Unbind();
+                worldView?.Bind(guide);
             }
             else
             {
                 clickView?.Unbind();
                 mapView?.Unbind();
+                textView?.Unbind();
+                worldView?.Unbind();
                 if (bodyLabel != null) bodyLabel.text = guide.Entry != null ? guide.Entry.body : "";
                 dragView?.Bind(guide);
             }
@@ -51,6 +75,8 @@ namespace Snowrail.UI
             dragView?.Unbind();
             clickView?.Unbind();
             mapView?.Unbind();
+            textView?.Unbind();
+            worldView?.Unbind();
             gameObject.SetActive(false);
             Closed?.Invoke();
         }
@@ -191,6 +217,70 @@ namespace Snowrail.UI
             mapView = mapRoot.gameObject.AddComponent<GuideMapMarkerView>();
             mapView.Configure(mapRoot, mapBubble, mapBody, mapArrow);
             mapBubble.gameObject.SetActive(false);
+
+            var textRoot = Child("TextGuideView", root);
+            textRoot.anchorMin = Vector2.zero;
+            textRoot.anchorMax = Vector2.one;
+            textRoot.offsetMin = textRoot.offsetMax = Vector2.zero;
+            var textBubble = Child("TextBubble", textRoot);
+            var textBg = textBubble.gameObject.AddComponent<Image>();
+            textBg.color = new Color(.08f, .12f, .15f, .94f);
+            textBg.raycastTarget = false;
+            textBubble.sizeDelta = new Vector2(660, 96);
+            var textBodyGo = Child("Body", textBubble);
+            var textBody = textBodyGo.gameObject.AddComponent<Text>();
+            textBody.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            textBody.fontSize = 30;
+            textBody.fontStyle = FontStyle.Bold;
+            textBody.alignment = TextAnchor.MiddleCenter;
+            textBody.color = new Color(1f, .84f, .28f, 1f);
+            textBody.raycastTarget = false;
+            var textBodyRt = (RectTransform)textBodyGo;
+            textBodyRt.anchorMin = Vector2.zero;
+            textBodyRt.anchorMax = Vector2.one;
+            textBodyRt.offsetMin = new Vector2(12, 8);
+            textBodyRt.offsetMax = new Vector2(-12, -8);
+            textView = textRoot.gameObject.AddComponent<GuideTextView>();
+            textView.Configure(textRoot, textBubble, textBody);
+            textBubble.gameObject.SetActive(false);
+
+            var worldRoot = Child("WorldGuideView", root);
+            worldRoot.anchorMin = Vector2.zero;
+            worldRoot.anchorMax = Vector2.one;
+            worldRoot.offsetMin = worldRoot.offsetMax = Vector2.zero;
+            var worldFrame = BorderFrame("WorldFrame", worldRoot);
+            var worldBubble = Child("WorldBubble", worldRoot);
+            var worldBg = worldBubble.gameObject.AddComponent<Image>();
+            worldBg.color = new Color(.08f, .12f, .15f, .94f);
+            worldBg.raycastTarget = false;
+            worldBubble.sizeDelta = new Vector2(620, 96);
+            var worldBodyGo = Child("Body", worldBubble);
+            var worldBody = worldBodyGo.gameObject.AddComponent<Text>();
+            worldBody.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            worldBody.fontSize = 30;
+            worldBody.fontStyle = FontStyle.Bold;
+            worldBody.alignment = TextAnchor.MiddleCenter;
+            worldBody.color = new Color(1f, .84f, .28f, 1f);
+            worldBody.raycastTarget = false;
+            var worldBodyRt = (RectTransform)worldBodyGo;
+            worldBodyRt.anchorMin = Vector2.zero;
+            worldBodyRt.anchorMax = Vector2.one;
+            worldBodyRt.offsetMin = new Vector2(12, 8);
+            worldBodyRt.offsetMax = new Vector2(-12, -8);
+            var worldArrowGo = Child("WorldEdgeArrow", worldRoot);
+            worldArrowGo.gameObject.AddComponent<CanvasRenderer>();
+            var worldArrow = worldArrowGo.gameObject.AddComponent<GuideArrowGraphic>();
+            worldArrow.color = new Color(1f, .84f, .28f, 1f);
+            worldArrow.Segments = 2;
+            worldArrow.ChevronWidth = 52f;
+            worldArrow.ChevronHeight = 42f;
+            worldArrow.Thickness = 16f;
+            worldArrow.raycastTarget = false;
+            worldArrowGo.sizeDelta = new Vector2(148, 48);
+            worldArrowGo.gameObject.SetActive(false);
+            worldView = worldRoot.gameObject.AddComponent<GuideWorldMarkerView>();
+            worldView.Configure(worldRoot, worldFrame, worldBubble, worldBody, worldArrow);
+            worldBubble.gameObject.SetActive(false);
         }
 
         private RectTransform BorderFrame(string name, Transform parent)

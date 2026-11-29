@@ -31,6 +31,13 @@ namespace Snowrail.UI
         private readonly List<CardData> _proxyCards = new List<CardData>();
         private readonly List<Transform> _models = new List<Transform>();
         private readonly Dictionary<int, RectTransform> _slotRects = new Dictionary<int, RectTransform>();
+        private RectTransform _firstOfferRect;
+
+        public bool TryGetOfferRect(out RectTransform rect)
+        {
+            rect = _firstOfferRect;
+            return rect != null;
+        }
 
         public EventTableRenderer(EventTableView view) => _view = view;
 
@@ -456,6 +463,7 @@ namespace Snowrail.UI
         private void DrawSettlement(IReadOnlyList<StoryOfferView> offers, IReadOnlyList<CardInstance> picked,
                                     EventSystem.TableCards table, float x)
         {
+            _firstOfferRect = null;
             var up = new List<OfferItem>();
             var down = new List<OfferItem>();
 
@@ -541,6 +549,8 @@ namespace Snowrail.UI
 
                 // 没有实物（图纸缺失 / 已结束）就不给点
                 if (!interactive || _view.IsFinished || it.Card == null) continue;
+                if (_firstOfferRect == null)
+                    _firstOfferRect = NewRect("GuideOfferTarget", size, cardX, rowY);
 
                 bool lastOfGroup = k + 1 >= items.Count || items[k + 1].Source != it.Source;
                 float hitWidth = lastOfGroup ? size.x : stepX;

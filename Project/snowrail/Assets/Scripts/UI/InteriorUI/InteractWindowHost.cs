@@ -26,12 +26,14 @@ namespace Snowrail.UI
         private bool _previousInputEnabled;
 
         public static bool IsOpen => Current != null && Current._isOpen;
+        public static string CurrentFacilityId { get; private set; }
 
         /// <summary>
         /// 任何設施窗口關閉時通知（關閉鈕、Esc、程式呼叫 CloseCurrent 都會走到這裡）。
         /// 互動物件靠這個事件把「開窗時鎖住的玩家」放開 —— 關窗的判斷留在 host，互動物件不用自己輪詢。
         /// </summary>
         public static event System.Action Closed;
+        public static event System.Action<string> Opened;
 
         private void Awake()
         {
@@ -189,6 +191,8 @@ namespace Snowrail.UI
             }
 
             _isOpen = true;
+            CurrentFacilityId = facilityId;
+            Opened?.Invoke(facilityId);
             return true;
         }
 
@@ -222,6 +226,7 @@ namespace Snowrail.UI
         {
             if (!_isOpen) return;
             _isOpen = false;
+            CurrentFacilityId = null;
             _containerState = null;
             _containerBag = null;
             _containerOwner = null;

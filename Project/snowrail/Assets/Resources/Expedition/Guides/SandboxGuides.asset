@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8fb62ef7cf04c56bf26fadfee4fc3ad, type: 3}
+  m_Name: SandboxGuides
+  m_EditorClassIdentifier: 
+  guides:
+  - id: cursor
+    priority: 60
+    presentation: 3
+    body: Hold Alt to show the cursor.
+    slotIndex: -1
+  - id: warehouse
+    priority: 55
+    presentation: 5
+    body: Interact with the storage.
+    worldTarget: 1
+    targetKey: warehouse
+    slotIndex: -1
+  - id: stove
+    priority: 50
+    presentation: 5
+    body: Interact with the stove.
+    worldTarget: 2
+    targetKey: stove
+    slotIndex: -1
+  - id: sandbox-table
+    priority: 45
+    presentation: 5
+    body: Interact with the sandbox table to enter sandbox view.
+    worldTarget: 3
+    targetKey: sandbox-table
+    slotIndex: -1
+  - id: cabin
+    priority: 40
+    presentation: 4
+    clickTarget: 5
+    body: Click the button to return to the cabin view.
+    targetKey: cabin-button
+    slotIndex: -1
+  - id: throttle
+    priority: 30
+    presentation: 4
+    clickTarget: 6
+    body: Use cursor to start the throttle.
+    targetKey: throttle
+    slotIndex: -1
+  - id: route
+    priority: 90
+    presentation: 4
+    clickTarget: 7
+    body: Drag the slider to choose a route.
+    targetKey: route-knob
+    slotIndex: -1

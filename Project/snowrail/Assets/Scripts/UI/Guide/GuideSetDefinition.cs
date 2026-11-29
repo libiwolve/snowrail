@@ -11,6 +11,7 @@ namespace Snowrail.UI
         MapMarker,
         Text,
         Click,
+        WorldMarker,
     }
 
     public enum GuideDragEnd
@@ -31,6 +32,19 @@ namespace Snowrail.UI
         HandPanel,
         TaskPanel,
         EventCard,
+        HandCard,
+        SettlementCard,
+        CabinButton,
+        Throttle,
+        TrainSwitchKnob,
+    }
+
+    public enum GuideWorldTarget
+    {
+        None,
+        Warehouse,
+        Stove,
+        SandboxTable,
     }
 
     [Serializable]
@@ -50,6 +64,8 @@ namespace Snowrail.UI
         public GuideMapTarget mapTarget;
         public string nodeId;
         public GuideClickTarget clickTarget;
+        public GuideWorldTarget worldTarget;
+        public string targetKey;
         public int slotIndex = -1;
     }
 
