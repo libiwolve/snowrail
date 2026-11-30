@@ -43,6 +43,7 @@ namespace Snowrail.Train
         [Header("到站停车")]
         [Tooltip("站台标记（场景里的空物体 + TrainStation）。留空 = 全程匀速，不停车。")]
         public TrainStation[] stations = new TrainStation[0];
+        public event System.Action<TrainStation> StationStopped;
 
         [Tooltip("刹车减速度（米/秒²）。8 米/秒 在 1.2 时要 27 米才停得住。")]
         public float decel = 1.2f;
@@ -199,6 +200,7 @@ namespace Snowrail.Train
             //   并把前转向架夹在端点上）。以后要"继续行驶"走 Resume()，不靠超大 dwell 糊过去。
             bool terminal = stations[index] != null && stations[index].terminal;
             if (terminal) { dwellLeft = 0f; stopped = true; }
+            StationStopped?.Invoke(stations[index]);
             if (logStops)
                 Debug.Log(string.Format("[列车] 到站 {0}{1}：车头弧长 {2:F2} 米 / 全长 {3:F2} 米",
                     stations[index] != null ? stations[index].stationName : "#" + index,

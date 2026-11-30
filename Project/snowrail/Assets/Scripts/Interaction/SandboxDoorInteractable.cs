@@ -12,6 +12,7 @@ namespace Snowrail.Interaction
     {
         private SandboxSceneEntry _entry;
         private UiPromptWindowView _promptWindow;
+        public event System.Action Interacted;
 
         public void Bind(SandboxSceneEntry entry)
         {
@@ -50,7 +51,9 @@ namespace Snowrail.Interaction
             {
                 _entry.CancelDisembark();
                 ShowPrompt("下车动画没有开始。");
+                return;
             }
+            Interacted?.Invoke();
         }
 
         void ShowPrompt(string message)

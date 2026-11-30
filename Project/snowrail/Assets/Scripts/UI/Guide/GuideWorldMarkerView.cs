@@ -1,4 +1,5 @@
 using Snowrail.Facilities;
+using Snowrail.Interaction;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -60,6 +61,9 @@ namespace Snowrail.UI
                 case GuideWorldTarget.SandboxTable:
                     var table = FindObjectOfType<SandboxTableInteractable>(true);
                     return table != null ? table.transform : null;
+                case GuideWorldTarget.SandboxDoor:
+                    var door = FindObjectOfType<SandboxDoorInteractable>(true);
+                    return door != null ? door.transform : null;
                 default:
                     return null;
             }

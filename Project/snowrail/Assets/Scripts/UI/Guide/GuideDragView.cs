@@ -14,6 +14,7 @@ namespace Snowrail.UI
         private HandCardView wrench;
         private HandCardHud hand;
         private EventTableView table;
+        private StoveWindowView stove;
         private Rect startRect;
         private bool hasStart;
         private int lastSegments = -1;
@@ -72,6 +73,7 @@ namespace Snowrail.UI
             if (hand == null) hand = HandCardHud.Instance;
             if (hand == null) hand = FindObjectOfType<HandCardHud>(true);
             if (table == null) table = FindObjectOfType<EventTableView>(true);
+            if (stove == null) stove = FindObjectOfType<StoveWindowView>(true);
             EnsureSubscriptions();
 
             if (guide.Entry.endKind == GuideDragEnd.DropZone &&
@@ -137,6 +139,10 @@ namespace Snowrail.UI
                     break;
                 case GuideDragEnd.DropZone:
                     hasEnd = hand != null && hand.TryGetDropZone(guide.Entry.dropAction, out slot) && slot != null;
+                    break;
+                case GuideDragEnd.StoveSlot:
+                    hasEnd = stove != null && stove.FuelSlotRect != null;
+                    if (hasEnd) slot = stove.FuelSlotRect;
                     break;
             }
             if (hasEnd) endRect = LocalRect(slot);

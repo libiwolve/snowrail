@@ -95,6 +95,7 @@ namespace Snowrail.UI
         private TabView _itemTab;
         private TabView _equipmentTab;
         private readonly List<WarehouseCardView> _cards = new List<WarehouseCardView>();
+        public event System.Action<CardInstance> CardTaken;
 
         public void Bind(FacilityState state, IFacilitySystem facilities)
         {
@@ -157,9 +158,32 @@ namespace Snowrail.UI
                 return false;
             }
 
+            CardInstance taken = view.Card;
             Refresh();
             RevealHandIfCollapsed();
+            CardTaken?.Invoke(taken);
             return true;
+        }
+
+        public bool TryGetCardView(string cardId, out WarehouseCardView view)
+        {
+            view = null;
+            if (string.IsNullOrEmpty(cardId)) return false;
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                var candidate = _cards[i];
+                if (candidate == null || candidate.Card == null ||
+                    candidate.Card.Data == null) continue;
+                if (candidate.Card.Data.Id != cardId) continue;
+                view = candidate;
+                return true;
+            }
+            return false;
+        }
+
+        public void ShowAllCards()
+        {
+            SetFilter(Filter.All);
         }
 
         /// <summary>拿到牌后，如果手牌区是收起的，自动展开，玩家才看得见牌去哪了。</summary>
