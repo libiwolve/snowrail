@@ -12,6 +12,7 @@ namespace Snowrail.UI
         private TaskListView taskView;
         private Button taskButton;
         private HandCardHud handHud;
+        private WarehouseWindowView warehouseWindow;
         private ExpeditionBoardButtonView cabinButton;
         private TrainControlView trainControl;
         private GuideRuntime guide;
@@ -50,6 +51,9 @@ namespace Snowrail.UI
                 case GuideClickTarget.HandCard:
                     handHud = FindObjectOfType<HandCardHud>(true);
                     break;
+                case GuideClickTarget.WarehouseCard:
+                    warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
+                    break;
                 case GuideClickTarget.CabinButton:
                     cabinButton = FindObjectOfType<ExpeditionBoardButtonView>(true);
                     break;
@@ -73,6 +77,7 @@ namespace Snowrail.UI
             taskView = null;
             taskButton = null;
             handHud = null;
+            warehouseWindow = null;
             cabinButton = null;
             trainControl = null;
             guide = null;
@@ -111,6 +116,11 @@ namespace Snowrail.UI
                     if (handHud != null && guide.Entry.card != null &&
                         handHud.TryGetCardView(guide.Entry.card, out var handView))
                         target = handView.Rect;
+                    break;
+                case GuideClickTarget.WarehouseCard:
+                    if (warehouseWindow != null && guide.Entry.card != null &&
+                        warehouseWindow.TryGetCardView(guide.Entry.card.Id, out var warehouseCard))
+                        target = warehouseCard.transform as RectTransform;
                     break;
                 case GuideClickTarget.SettlementCard:
                     target = guide.Target;

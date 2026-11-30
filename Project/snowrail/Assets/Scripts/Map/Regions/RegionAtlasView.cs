@@ -44,8 +44,15 @@ namespace Snowrail.Map.Regions
         public bool weatherVisibility;
         public Bounds tabletopBounds;
         public float closeSize=3.2f,zoomPerNotch=.18f;
+        public event System.Action Zoomed;
         public float MaximumSize=>tabletopBounds.size.sqrMagnitude>1?Mathf.Max(tabletopBounds.extents.x/mapCamera.aspect,tabletopBounds.extents.z)*1.15f:120;
-        public void Zoom(float notches){if(overview)BeginPan(PanPlane);nearSize=Mathf.Clamp(nearSize*Mathf.Exp(-notches*zoomPerNotch),closeSize,MaximumSize);}
+        public void Zoom(float notches)
+        {
+            if(overview)BeginPan(PanPlane);
+            float previous=nearSize;
+            nearSize=Mathf.Clamp(nearSize*Mathf.Exp(-notches*zoomPerNotch),closeSize,MaximumSize);
+            if(!Mathf.Approximately(previous,nearSize))Zoomed?.Invoke();
+        }
         public void FollowTrain(){overview=false;follow=true;if(weatherVisibility)nearSize=Mathf.Max(closeSize,3.5f);}
         public void ShowTable(){nearSize=MaximumSize;overview=false;follow=true;}
         readonly SandboxRouteCard routeCard=new SandboxRouteCard();

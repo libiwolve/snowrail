@@ -4,6 +4,7 @@ using Snowrail.Facilities;
 using Snowrail.Interaction;
 using Snowrail.Map.Regions;
 using Snowrail.Player;
+using Snowrail.Train;
 using Snowrail.UI;
 using UnityEngine;
 
@@ -23,6 +24,13 @@ namespace Snowrail.Exploration
         private WarehouseInteractable warehouse;
         private StoveInteractable stove;
         private SandboxTableInteractable sandboxTable;
+        private WarehouseWindowView warehouseWindow;
+        private StoveWindowView stoveWindow;
+        private RegionAtlasView atlasView;
+        private TrainConvoy convoy;
+        private SandboxDoorInteractable door;
+        private float departureProgress;
+        private bool hasDeparted;
         private bool routePanelShown;
         private bool routePanelHidden;
 
@@ -52,6 +60,14 @@ namespace Snowrail.Exploration
             warehouse = FindObjectOfType<WarehouseInteractable>(true);
             stove = FindObjectOfType<StoveInteractable>(true);
             sandboxTable = FindObjectOfType<SandboxTableInteractable>(true);
+            warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
+            stoveWindow = FindObjectOfType<StoveWindowView>(true);
+            atlasView = FindObjectOfType<RegionAtlasView>(true);
+            door = FindObjectOfType<SandboxDoorInteractable>(true);
+            var journey = FindObjectOfType<RegionAtlasJourney>(true);
+            convoy = journey != null ? journey.Convoy : null;
+            departureProgress = convoy != null ? convoy.Progress : 0f;
+            hasDeparted = convoy != null && !convoy.Stopped;
             SetAllFacilities(false);
             trainControl = FindObjectOfType<TrainControlView>(true);
             if (trainControl != null)
@@ -62,13 +78,15 @@ namespace Snowrail.Exploration
             }
             yield return WaitCursor();
             yield return WaitMove();
-            yield return WaitFacility("warehouse", "train.warehouse", warehouse);
-            yield return WaitFacility("stove", "train.stove", stove);
+            yield return WaitWarehouse();
+            yield return WaitStove();
             yield return WaitSandboxTable();
             SetAllFacilities(true);
+            yield return WaitZoom();
             yield return WaitCabin();
             yield return WaitThrottle();
             yield return WaitRoute();
+            yield return WaitDoor();
         }
 
         private void OnRouteShown()
@@ -116,35 +134,168 @@ namespace Snowrail.Exploration
             yield return Gap();
         }
 
-        private IEnumerator WaitFacility(string guideId, string facilityId,
-            InteractableBase target)
+        private IEnumerator WaitWarehouse()
         {
-            var guide = director.Get(guideId);
+            var guide = director.Get("warehouse");
             if (guide == null || guide.HasTriggered) yield break;
-            SetAllFacilities(false);
-            if (target != null) target.SetInteractionEnabled(true);
 
-            if (InteractWindowHost.CurrentFacilityId == facilityId)
+            SetAllFacilities(false);
+            if (warehouse != null) warehouse.SetInteractionEnabled(true);
+
+            if (InteractWindowHost.CurrentFacilityId == "train.warehouse")
             {
                 guide.CompleteSilently();
-                yield return new WaitUntil(() => !InteractWindowHost.IsOpen);
-                SetAllFacilities(false);
-                yield break;
+            }
+            else
+            {
+                bool opened = false;
+                void OnOpened(string id)
+                {
+                    if (id == "train.warehouse") opened = true;
+                }
+                InteractWindowHost.Opened += OnOpened;
+                guide.Trigger();
+                yield return new WaitUntil(() => opened || guide == null || !guide.IsOpen);
+                InteractWindowHost.Opened -= OnOpened;
+                if (guide != null && guide.IsOpen) guide.Close();
             }
 
-            bool opened = false;
-            void OnOpened(string id)
-            {
-                if (id == facilityId) opened = true;
-            }
-            InteractWindowHost.Opened += OnOpened;
-            guide.Trigger();
-            yield return new WaitUntil(() => opened || guide == null || !guide.IsOpen);
-            InteractWindowHost.Opened -= OnOpened;
-            if (guide != null && guide.IsOpen) guide.Close();
+            if (warehouseWindow == null) warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
+            yield return WaitWoodTake();
             yield return new WaitUntil(() => !InteractWindowHost.IsOpen);
             SetAllFacilities(false);
             yield return Gap();
+        }
+
+        private IEnumerator WaitWoodTake()
+        {
+            var guide = director.Get("wood-take");
+            if (guide == null || guide.HasTriggered) yield break;
+            if (WoodInHand() || !WoodInWarehouse())
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+            if (warehouseWindow == null) warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
+            if (warehouseWindow == null)
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+
+            warehouseWindow.ShowAllCards();
+            bool taken = false;
+            void OnTaken(CardInstance card)
+            {
+                if (card != null && card.Data != null && card.Data.Id == "ITM-firewood")
+                    taken = true;
+            }
+            warehouseWindow.CardTaken += OnTaken;
+            guide.Trigger();
+            yield return new WaitUntil(() => taken || !InteractWindowHost.IsOpen ||
+                guide == null || !guide.IsOpen);
+            warehouseWindow.CardTaken -= OnTaken;
+            if (!taken) guide.CompleteSilently();
+            if (guide != null && guide.IsOpen) guide.Close();
+            yield return Gap();
+        }
+
+        private IEnumerator WaitStove()
+        {
+            var guide = director.Get("stove");
+            if (guide == null || guide.HasTriggered) yield break;
+
+            SetAllFacilities(false);
+            if (stove != null) stove.SetInteractionEnabled(true);
+
+            if (InteractWindowHost.CurrentFacilityId == "train.stove")
+            {
+                guide.CompleteSilently();
+            }
+            else
+            {
+                bool opened = false;
+                void OnOpened(string id)
+                {
+                    if (id == "train.stove") opened = true;
+                }
+                InteractWindowHost.Opened += OnOpened;
+                guide.Trigger();
+                yield return new WaitUntil(() => opened || guide == null || !guide.IsOpen);
+                InteractWindowHost.Opened -= OnOpened;
+                if (guide != null && guide.IsOpen) guide.Close();
+            }
+
+            if (stoveWindow == null) stoveWindow = FindObjectOfType<StoveWindowView>(true);
+            yield return WaitLoadWood();
+            yield return new WaitUntil(() => !InteractWindowHost.IsOpen);
+            SetAllFacilities(false);
+            yield return Gap();
+        }
+
+        private IEnumerator WaitLoadWood()
+        {
+            var guide = director.Get("load-wood");
+            if (guide == null || guide.HasTriggered) yield break;
+            if (WoodInStove() || !WoodInHand())
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+            if (stoveWindow == null) stoveWindow = FindObjectOfType<StoveWindowView>(true);
+            if (stoveWindow == null)
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+
+            bool added = false;
+            void OnFuelAdded(CardInstance card)
+            {
+                if (card != null && card.Data != null && card.Data.Id == "ITM-firewood")
+                    added = true;
+            }
+            stoveWindow.FuelAdded += OnFuelAdded;
+            guide.Trigger();
+            yield return new WaitUntil(() => added || !InteractWindowHost.IsOpen ||
+                guide == null || !guide.IsOpen);
+            stoveWindow.FuelAdded -= OnFuelAdded;
+            if (!added) guide.CompleteSilently();
+            if (guide != null && guide.IsOpen) guide.Close();
+            yield return Gap();
+        }
+
+        private static bool WoodInHand()
+        {
+            var hand = Services.Hand;
+            var manager = GameManager.Instance;
+            if (hand == null || manager == null || manager.State == null) return false;
+            var cards = hand.GetHandList(manager.State.ControlledCharacterId);
+            if (cards == null) return false;
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i] != null && cards[i].Data != null && cards[i].Data.Id == "ITM-firewood")
+                    return true;
+            return false;
+        }
+
+        private static bool WoodInWarehouse()
+        {
+            var cards = Services.Facilities != null ? Services.Facilities.Warehouse?.Cards : null;
+            if (cards == null) return false;
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i] != null && cards[i].Data != null && cards[i].Data.Id == "ITM-firewood")
+                    return true;
+            return false;
+        }
+
+        private static bool WoodInStove()
+        {
+            var fuel = Services.Facilities != null ? Services.Facilities.Stove?.FuelSlot : null;
+            if (fuel == null) return false;
+            for (int i = 0; i < fuel.Count; i++)
+                if (fuel[i] != null && fuel[i].Data != null && fuel[i].Data.Id == "ITM-firewood")
+                    return true;
+            return false;
         }
 
         private IEnumerator WaitSandboxTable()
@@ -248,6 +399,71 @@ namespace Snowrail.Exploration
             guide.Trigger();
             if (!trainControl.SwitchPanelVisible) routePanelHidden = true;
             yield return new WaitUntil(() => routePanelHidden || guide == null || !guide.IsOpen);
+            if (guide != null && guide.IsOpen) guide.Close();
+            yield return Gap();
+        }
+
+        private IEnumerator WaitZoom()
+        {
+            var guide = director.Get("zooming");
+            if (guide == null || guide.HasTriggered) yield break;
+            if (bridge != null && bridge.IsFirstPerson)
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+            if (atlasView == null) atlasView = FindObjectOfType<RegionAtlasView>(true);
+            if (atlasView == null)
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+
+            bool zoomed = false;
+            void OnZoomed() => zoomed = true;
+            atlasView.Zoomed += OnZoomed;
+            guide.Trigger();
+            yield return new WaitUntil(() => zoomed || guide == null || !guide.IsOpen);
+            atlasView.Zoomed -= OnZoomed;
+            if (guide != null && guide.IsOpen) guide.Close();
+            yield return Gap();
+        }
+
+        private IEnumerator WaitDoor()
+        {
+            var guide = director.Get("door");
+            if (guide == null || guide.HasTriggered) yield break;
+            if (convoy == null)
+            {
+                var journey = FindObjectOfType<RegionAtlasJourney>(true);
+                convoy = journey != null ? journey.Convoy : null;
+            }
+            if (door == null) door = FindObjectOfType<SandboxDoorInteractable>(true);
+            if (convoy == null || door == null)
+            {
+                guide.CompleteSilently();
+                yield break;
+            }
+
+            if (convoy.Progress > departureProgress + .5f) hasDeparted = true;
+            while (!hasDeparted)
+            {
+                if (!convoy.Stopped) hasDeparted = true;
+                if (!hasDeparted) yield return null;
+            }
+
+            bool stopped = convoy.Stopped;
+            bool interacted = false;
+            void OnStation(TrainStation station) => stopped = true;
+            void OnInteracted() => interacted = true;
+            convoy.StationStopped += OnStation;
+            door.Interacted += OnInteracted;
+
+            yield return new WaitUntil(() => stopped);
+            guide.Trigger();
+            yield return new WaitUntil(() => interacted || guide == null || !guide.IsOpen);
+            convoy.StationStopped -= OnStation;
+            door.Interacted -= OnInteracted;
             if (guide != null && guide.IsOpen) guide.Close();
             yield return Gap();
         }

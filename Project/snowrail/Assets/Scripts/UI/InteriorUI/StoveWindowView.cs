@@ -27,6 +27,8 @@ namespace Snowrail.UI
         private Text _fuelLabel;
         private Text _cooldownLabel;
         private StoveFuelCardView _slotCard;
+        public RectTransform FuelSlotRect => _slotRoot;
+        public event System.Action<CardInstance> FuelAdded;
 
         [Header("贴图（留空 = 退回程序占位：文字「火/灭」+ 纯色块）")]
         [Tooltip("燃料条满格对应多少游戏分钟。1 游戏分钟 = 1 秒真实时间，300 ≈ 5 分钟。")]
@@ -85,8 +87,10 @@ namespace Snowrail.UI
                 Debug.LogWarning($"[Facilities][Stove] 加燃料失败：{reason}");
                 return;
             }
+            CardInstance added = handCard.Card;
             CardSfx.PlayDrop(handCard.Card.Data);
             Refresh();
+            FuelAdded?.Invoke(added);
         }
 
         public void TryTakeFuelCard(StoveFuelCardView view)

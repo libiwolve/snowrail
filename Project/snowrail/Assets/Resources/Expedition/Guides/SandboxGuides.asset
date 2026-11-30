@@ -30,6 +30,13 @@ MonoBehaviour:
     worldTarget: 1
     targetKey: warehouse
     slotIndex: -1
+  - id: wood-take
+    priority: 52
+    presentation: 1
+    card: {fileID: 11400000, guid: da4286cb58f26a044b87c3b5fcd7e3c9, type: 2}
+    endKind: 4
+    body: Drag the firewood from storage into your hand.
+    slotIndex: -1
   - id: stove
     priority: 50
     presentation: 5
@@ -37,12 +44,24 @@ MonoBehaviour:
     worldTarget: 2
     targetKey: stove
     slotIndex: -1
+  - id: load-wood
+    priority: 47
+    presentation: 1
+    card: {fileID: 11400000, guid: da4286cb58f26a044b87c3b5fcd7e3c9, type: 2}
+    endKind: 3
+    body: Drag the firewood into the stove.
+    slotIndex: -1
   - id: sandbox-table
     priority: 45
     presentation: 5
     body: Interact with the sandbox table to enter sandbox view.
     worldTarget: 3
     targetKey: sandbox-table
+    slotIndex: -1
+  - id: zooming
+    priority: 43
+    presentation: 3
+    body: Use the mouse wheel to zoom the map in or out.
     slotIndex: -1
   - id: cabin
     priority: 40
@@ -64,4 +83,11 @@ MonoBehaviour:
     clickTarget: 7
     body: Drag the slider to choose a route.
     targetKey: route-knob
+    slotIndex: -1
+  - id: door
+    priority: 85
+    presentation: 5
+    worldTarget: 4
+    body: Interact with the door to leave the train.
+    targetKey: sandbox-door
     slotIndex: -1

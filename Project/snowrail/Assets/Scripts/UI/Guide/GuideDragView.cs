@@ -12,12 +12,15 @@ namespace Snowrail.UI
         private GuideArrowGraphic arrow;
         private GuideRuntime guide;
         private HandCardView wrench;
+        private WarehouseCardView warehouseCard;
+        private WarehouseWindowView warehouseWindow;
         private HandCardHud hand;
         private EventTableView table;
+        private StoveWindowView stove;
         private Rect startRect;
         private bool hasStart;
         private int lastSegments = -1;
-        private bool cardStagedHooked, cardUsedHooked, handUseHooked;
+        private bool cardStagedHooked, cardUsedHooked, handUseHooked, warehouseTakenHooked;
         private Image maskTop, maskBottom, maskLeft, maskRight;
 
         public void Configure(RectTransform root, RectTransform startFrame,
@@ -43,6 +46,8 @@ namespace Snowrail.UI
 
             hand = HandCardHud.Instance;
             table = FindObjectOfType<EventTableView>(true);
+            if (guide.Entry.endKind == GuideDragEnd.HandArea)
+                warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
             Refresh(true);
         }
 
@@ -51,10 +56,13 @@ namespace Snowrail.UI
             if (cardStagedHooked && table != null) table.CardStaged -= OnCardStaged;
             if (cardUsedHooked) GameEvents.CardUsed -= OnCardUsed;
             if (handUseHooked && hand != null) hand.HandUseSucceeded -= OnHandUseSucceeded;
-            cardStagedHooked = cardUsedHooked = handUseHooked = false;
+            if (warehouseTakenHooked && warehouseWindow != null) warehouseWindow.CardTaken -= OnWarehouseTaken;
+            cardStagedHooked = cardUsedHooked = handUseHooked = warehouseTakenHooked = false;
             table = null;
             hand = null;
             wrench = null;
+            warehouseCard = null;
+            warehouseWindow = null;
             guide = null;
             hasStart = false;
             HideVisuals();
@@ -72,6 +80,9 @@ namespace Snowrail.UI
             if (hand == null) hand = HandCardHud.Instance;
             if (hand == null) hand = FindObjectOfType<HandCardHud>(true);
             if (table == null) table = FindObjectOfType<EventTableView>(true);
+            if (stove == null) stove = FindObjectOfType<StoveWindowView>(true);
+            if (guide.Entry.endKind == GuideDragEnd.HandArea && warehouseWindow == null)
+                warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
             EnsureSubscriptions();
 
             if (guide.Entry.endKind == GuideDragEnd.DropZone &&
@@ -83,38 +94,85 @@ namespace Snowrail.UI
             bool handEnd = guide.Entry.endCard != null || !string.IsNullOrEmpty(guide.Entry.endCardId);
             if (handEnd)
             {
+                // UI views are the most reliable source while the hand HUD is
+                // rebuilding after a combine. If the target view is gone while
+                // the start view remains, the interaction is already done.
+                if (hand != null && guide.Entry.card != null &&
+                    hand.TryGetCardView(guide.Entry.card, out _))
+                {
+                    bool endViewExists = guide.Entry.endCard != null
+                        ? hand.TryGetCardView(guide.Entry.endCard, out _)
+                        : hand.TryGetCardView(guide.Entry.endCardId, out _);
+                    if (!endViewExists)
+                    {
+                        guide.Close();
+                        return;
+                    }
+                }
+
                 bool startKnown = HandContains(guide.Entry.card, out bool hasStartCard);
                 bool hasEndCard = false;
                 bool endKnown = !string.IsNullOrEmpty(guide.Entry.endCardId)
                     ? HandContains(guide.Entry.endCardId, out hasEndCard)
                     : HandContains(guide.Entry.endCard, out hasEndCard);
-                if (startKnown && endKnown && (!hasStartCard || !hasEndCard))
+                if (endKnown && !hasEndCard)
+                {
+                    guide.Close();
+                    return;
+                }
+                if (startKnown && !hasStartCard)
                 {
                     guide.Close();
                     return;
                 }
             }
 
-            if (wrench == null && hand != null && guide.Entry.card != null)
-                hand.TryGetCardView(guide.Entry.card, out wrench);
-
-            bool visible = wrench != null && wrench.gameObject.activeInHierarchy;
-            if (visible)
+            bool warehouseStart = guide.Entry.endKind == GuideDragEnd.HandArea;
+            if (warehouseStart)
             {
-                // 交互中保持交互开始前的框选位置。
-                if (force || !wrench.IsInteracting)
+                if (warehouseWindow == null) warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
+                if (warehouseCard == null && warehouseWindow != null && guide.Entry.card != null)
+                    warehouseWindow.TryGetCardView(guide.Entry.card.Id, out warehouseCard);
+
+                bool visibleWarehouse = warehouseCard != null &&
+                    warehouseCard.gameObject.activeInHierarchy;
+                if (visibleWarehouse)
                 {
-                    startRect = LocalRect(wrench.Rect);
+                    startRect = LocalRect((RectTransform)warehouseCard.transform);
                     hasStart = true;
+                    SetFrame(startFrame, startRect);
                 }
-                if (!hasStart) startFrame.gameObject.SetActive(false);
-                else SetFrame(startFrame, startRect);
+                else
+                {
+                    hasStart = false;
+                    startFrame.gameObject.SetActive(false);
+                }
             }
             else
             {
-                hasStart = false;
-                startFrame.gameObject.SetActive(false);
+                if (wrench == null && hand != null && guide.Entry.card != null)
+                    hand.TryGetCardView(guide.Entry.card, out wrench);
+
+                bool visibleHand = wrench != null && wrench.gameObject.activeInHierarchy;
+                if (visibleHand)
+                {
+                    // 交互中保持交互开始前的框选位置。
+                    if (force || !wrench.IsInteracting)
+                    {
+                        startRect = LocalRect(wrench.Rect);
+                        hasStart = true;
+                    }
+                    if (!hasStart) startFrame.gameObject.SetActive(false);
+                    else SetFrame(startFrame, startRect);
+                }
+                else
+                {
+                    hasStart = false;
+                    startFrame.gameObject.SetActive(false);
+                }
             }
+
+            bool visible = hasStart;
 
             RectTransform slot = null;
             bool hasEnd = false;
@@ -137,6 +195,14 @@ namespace Snowrail.UI
                     break;
                 case GuideDragEnd.DropZone:
                     hasEnd = hand != null && hand.TryGetDropZone(guide.Entry.dropAction, out slot) && slot != null;
+                    break;
+                case GuideDragEnd.StoveSlot:
+                    hasEnd = stove != null && stove.FuelSlotRect != null;
+                    if (hasEnd) slot = stove.FuelSlotRect;
+                    break;
+                case GuideDragEnd.HandArea:
+                    hasEnd = hand != null && hand.Panel != null;
+                    if (hasEnd) slot = hand.Panel;
                     break;
             }
             if (hasEnd) endRect = LocalRect(slot);
@@ -203,6 +269,19 @@ namespace Snowrail.UI
                 GameEvents.CardUsed += OnCardUsed;
                 cardUsedHooked = true;
             }
+            if (guide.Entry.endKind == GuideDragEnd.HandArea && !warehouseTakenHooked &&
+                warehouseWindow != null)
+            {
+                warehouseWindow.CardTaken += OnWarehouseTaken;
+                warehouseTakenHooked = true;
+            }
+        }
+
+        private void OnWarehouseTaken(CardInstance card)
+        {
+            if (guide == null || card == null || card.Data == null) return;
+            if (guide.Entry.card != null && card.Data != guide.Entry.card) return;
+            guide.Close();
         }
 
         private void OnCardUsed(string owner, CardData card)

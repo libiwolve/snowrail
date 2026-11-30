@@ -19,6 +19,8 @@ namespace Snowrail.UI
         EventSlot,
         HandCard,
         DropZone,
+        StoveSlot,
+        HandArea,
     }
 
     public enum GuideMapTarget
@@ -37,6 +39,7 @@ namespace Snowrail.UI
         CabinButton,
         Throttle,
         TrainSwitchKnob,
+        WarehouseCard,
     }
 
     public enum GuideWorldTarget
@@ -45,6 +48,7 @@ namespace Snowrail.UI
         Warehouse,
         Stove,
         SandboxTable,
+        SandboxDoor,
     }
 
     [Serializable]
