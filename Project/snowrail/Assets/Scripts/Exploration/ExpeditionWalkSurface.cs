@@ -15,6 +15,7 @@ namespace Snowrail.Exploration
         Material ink, routeMaterial;
         LineRenderer route;
         Vector2Int[] cellOrder;
+        LineRenderer guideLine;
         public void Build(ExpeditionWalkGrid data,float cellRadius,Func<float,float,float> height,float z)
         {
             grid=data; radius=cellRadius; ground=height; centreZ=z;
@@ -66,6 +67,41 @@ namespace Snowrail.Exploration
             if (index<0 || index>=cellOrder.Length) return false;
             cell=cellOrder[index]; return true;
         }
+
+        public bool TryGetCellCentre(Vector2Int cell, out Vector3 centre)
+        {
+            centre = default;
+            if (grid == null || !grid.Cells.TryGetValue(cell, out centre)) return false;
+            return true;
+        }
+
+        public void ShowGuideCell(Vector2Int cell)
+        {
+            if (grid == null || !grid.Cells.ContainsKey(cell)) return;
+            if (guideLine == null)
+            {
+                var go = new GameObject("Guide highlight");
+                go.transform.SetParent(transform, false);
+                guideLine = go.AddComponent<LineRenderer>();
+                guideLine.loop = true;
+                guideLine.useWorldSpace = true;
+                guideLine.widthMultiplier = .07f;
+                guideLine.positionCount = 6;
+                guideLine.material = new Material(Shader.Find("Universal Render Pipeline/Unlit"))
+                {
+                    color = new Color(1f, .78f, .2f, 1f),
+                };
+            }
+            guideLine.gameObject.SetActive(true);
+            for (int i = 0; i < 6; i++)
+                guideLine.SetPosition(i, Corner(cell, i, .96f) + Vector3.up * .08f);
+        }
+
+        public void ClearGuideCell()
+        {
+            if (guideLine != null) guideLine.gameObject.SetActive(false);
+        }
+
         public void Preview(List<Vector2Int> path,Vector2Int current,int completed=0)
         {
             if (path==null || completed>=path.Count) { route.positionCount=0; return; }

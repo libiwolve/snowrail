@@ -16,6 +16,7 @@ namespace Snowrail.Exploration
         EventTableWindowView window;
         ExpeditionContextCards places;
         ExpeditionGuidance guidance;
+        GameGuideDirector guideDirector;
         CardInstance wrench;
         string instanceId, moduleId, owner;
         bool restored, finished, finishing;
@@ -69,6 +70,7 @@ namespace Snowrail.Exploration
             character.Hydration = Mathf.Min(character.Hydration, settings.startingHydration);
             GameEvents.RaiseCharacterChanged(character);
             guidance = GetComponent<ExpeditionGuidance>(); if (guidance) guidance.enabled = false;
+            guideDirector = GetComponent<GameGuideDirector>();
             places = GetComponent<ExpeditionContextCards>();
             places?.SetOpeningPlace(settings.roomPlaceCard, settings.roomTitle);
             presentation = gameObject.AddComponent<RepairOpeningView>(); presentation.Build(settings, window);
@@ -119,6 +121,8 @@ namespace Snowrail.Exploration
                     (view.Kind != ModuleKind.Node || string.IsNullOrWhiteSpace(beat.caption)))
                     throw new InvalidOperationException("自动叙事须为有完整字幕的 node：" + moduleId);
                 presentation.Show(beat);
+                if (moduleId == settings.repairDemand)
+                    guideDirector?.Get("repair-wrench")?.Trigger();
                 if (beat != null && beat.platform) places?.SetOpeningPlace(null, null);
 
             }

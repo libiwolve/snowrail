@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8fb62ef7cf04c56bf26fadfee4fc3ad, type: 3}
+  m_Name: IndustrialGuides
+  m_EditorClassIdentifier: 
+  guides:
+  - id: repair-wrench
+    priority: 0
+    presentation: 1
+    body: Hold left-click on the wrench, drag it to the slot, then release.
+    card: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
+    endKind: 0
+    slotIndex: 0
+  - id: drink-water
+    priority: 1
+    presentation: 1
+    body: Drag the water card into the normal Use zone to use the card and drink.
+    card: {fileID: 11400000, guid: c72933a013b54a1baad41867790c4d24, type: 2}
+    endKind: 2
+    dropAction: 0
+    slotIndex: -1
+  - id: open-can
+    priority: 2
+    presentation: 1
+    body: In the hand area below, drag the Adjustable Wrench onto the Canned Food to interact between hand cards.
+    card: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
+    endKind: 1
+    endCard: {fileID: 11400000, guid: 96763ff8f9d23c399f28e35d46f9f2d6, type: 2}
+    endCardId: ITM-canned-food
+    endResultCardId: ITM-opened-canned-food
+    slotIndex: -1
+  - id: hide-hand
+    priority: 3
+    presentation: 4
+    body: Click the hand button to hide your hand.
+    slotIndex: -1
+  - id: task-panel
+    priority: 4
+    presentation: 4
+    clickTarget: 1
+    body: Click the task button to expand or collapse the task list.
+    slotIndex: -1
+  - id: move-right
+    priority: 5
+    presentation: 2
+    body: Click the highlighted tile to the right to move.
+    mapTarget: 0
+    slotIndex: -1
+  - id: go-storage
+    priority: 6
+    presentation: 2
+    body: Move to the storage room.
+    mapTarget: 1
+    nodeId: A2
+    slotIndex: -1
+  - id: go-home
+    priority: 7
+    presentation: 2
+    body: Move to the residence.
+    mapTarget: 1
+    nodeId: A1
+    slotIndex: -1
+  - id: click-event
+    priority: 100
+    presentation: 4
+    clickTarget: 2
+    body: Click the highlighted event card to start the event.
+    slotIndex: -1
+  - id: reward-pick
+    priority: 80
+    presentation: 4
+    clickTarget: 4
+    body: Click a highlighted reward card to choose it.
+    slotIndex: -1
+  - id: duty-bag
+    priority: 70
+    presentation: 4
+    clickTarget: 3
+    card: {fileID: 11400000, guid: 02587107c5e74ba5a031251f18baa441, type: 2}
+    body: Click the duty bag to open it.
+    slotIndex: -1

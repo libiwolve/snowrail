@@ -33,6 +33,10 @@ namespace Snowrail.Exploration
         [Min(0)] public float leftMargin=24, topMargin=210;
         [Min(32)] public float collapsedHeight=44;
         public bool startExpanded=true;
+        [Header("倾斜堆叠与切牌")]
+        [Range(0, 20)] public float stackAngle = 7;
+        [Min(.05f)] public float switchDuration = .32f;
+        [Min(1f)] public float switchSplitGap = 12f;
         public Place[] places=Array.Empty<Place>();
         public Weather[] weather=Array.Empty<Weather>();
     }

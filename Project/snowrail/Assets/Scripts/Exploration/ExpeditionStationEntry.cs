@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Snowrail.Map.Regions;
 using Snowrail.Core;
+using Snowrail.UI;
 using UnityEngine;
 
 namespace Snowrail.Exploration
@@ -9,6 +10,14 @@ namespace Snowrail.Exploration
     [DefaultExecutionOrder(-9500)]
     public sealed class ExpeditionStationEntry : MonoBehaviour
     {
+        [Tooltip("场景 UiRoot 下手动放置的 ContextCardsView；留空则自动查找。")]
+        [SerializeField] ContextCardsView contextCardsView;
+        [Tooltip("场景中手动放置的 TaskListView；留空则自动查找。")]
+        [SerializeField] TaskListView taskListView;
+        [Tooltip("场景 UiRoot 下手动放置的 GuideView；留空则自动查找。")]
+        [SerializeField] GuideView guideView;
+        TaskListService taskService;
+        TaskListView taskView;
         [Tooltip("直接打开探险场景时预览湖畔第一站；默认从工业区开局。已有下车上下文优先。")]
         public bool previewLakeside;
         [Tooltip("地图验收用登车按钮；正式 UI 接 Board() 后可关闭。")]
@@ -37,7 +46,28 @@ namespace Snowrail.Exploration
                 gameObject.AddComponent<RepairOpeningController>();
             var contextCards=ExpeditionContextSlot.ActiveProfile?.contextCards;
             if(contextCards && !GetComponent<ExpeditionContextCards>())
-                gameObject.AddComponent<ExpeditionContextCards>().Bind(GetComponent<ExplorationSystem>(),contextCards);
+                gameObject.AddComponent<ExpeditionContextCards>().Bind(GetComponent<ExplorationSystem>(),contextCards,contextCardsView);
+            var taskDefinition=ExpeditionContextSlot.Station?.Profile.taskList;
+            if(taskDefinition){
+                taskView=taskListView!=null?taskListView:FindObjectOfType<TaskListView>(true);
+                if(taskView){
+                    taskService=new TaskListService(taskDefinition);
+                    taskView.Bind(taskService);
+                }else Debug.LogWarning("[任务] 当前场景没有放置 TaskListView。",this);
+            }
+            var guideSet=ExpeditionContextSlot.Station?.Profile.guideSet;
+            if(guideSet){
+                guideView=guideView!=null?guideView:FindObjectOfType<GuideView>(true);
+                if(guideView && !GetComponent<GameGuideDirector>())
+                    gameObject.AddComponent<GameGuideDirector>().Bind(guideSet,guideView);
+                else if(!guideView) Debug.LogWarning("[Guide] 当前场景没有放置 GuideView。",this);
+                if(guideSet && !GetComponent<ExpeditionEventGuide>())
+                    gameObject.AddComponent<ExpeditionEventGuide>();
+                if(guideSet && !GetComponent<ExpeditionRewardGuide>())
+                    gameObject.AddComponent<ExpeditionRewardGuide>();
+                if(guideSet && !GetComponent<ExpeditionDutyBagGuide>())
+                    gameObject.AddComponent<ExpeditionDutyBagGuide>();
+            }
             var ambience=ExpeditionContextSlot.ActiveProfile?.ambience;
             if(ambience && !GetComponent<ExpeditionAmbience>())
                 gameObject.AddComponent<ExpeditionAmbience>().Bind(GetComponent<ExplorationSystem>(),ambience);
@@ -81,6 +111,10 @@ namespace Snowrail.Exploration
             if (explorationSystem != null) explorationSystem.NodeMoved -= FrameDestination;
             if (debugPanel != null && restoreDebugPanel) debugPanel.enabled = true;
             if (boardingButton != null) boardingButton.Clicked -= OnBoardClicked;
+            taskService?.Dispose();
+            if (taskView != null) taskView.Unbind();
+            taskView = null;
+            taskService = null;
         }
 
         void OnBoardClicked(Snowrail.UI.HudInteractView _) => Board();
@@ -144,6 +178,7 @@ namespace Snowrail.Exploration
             { ExpeditionDialogue.Current?.Replace(reason,null,6); return; }
             if (exploration.TryExitExpedition())
             {
+                taskService?.CompleteByKey("board");
                 SandboxSceneEntry.RequestCabinOnNextSandbox();
                 director.RequestSwitch(GameSceneId.MainMap, Color.black);
             }

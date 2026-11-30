@@ -30,10 +30,21 @@ namespace Snowrail.UI
         private readonly List<RectTransform> _proxyRects = new List<RectTransform>();
         private readonly List<CardData> _proxyCards = new List<CardData>();
         private readonly List<Transform> _models = new List<Transform>();
+        private readonly Dictionary<int, RectTransform> _slotRects = new Dictionary<int, RectTransform>();
+        private RectTransform _firstOfferRect;
+
+        public bool TryGetOfferRect(out RectTransform rect)
+        {
+            rect = _firstOfferRect;
+            return rect != null;
+        }
 
         public EventTableRenderer(EventTableView view) => _view = view;
 
         public int SpawnedCount => _spawned.Count;
+
+        public bool TryGetSlotRect(int slotIndex, out RectTransform rect) =>
+            _slotRects.TryGetValue(slotIndex, out rect);
 
         // A read-only position snapshot for the end-of-chain presentation.
         public bool TryCaptureCard(CardData data, ref int after, out Rect screenRect)
@@ -60,6 +71,7 @@ namespace Snowrail.UI
                 else Object.DestroyImmediate(go);
             }
             _spawned.Clear();
+            _slotRects.Clear();
 
             // 3D 卡跟着一起清（Stage 不拆，下次直接复用）
             for (int i = 0; i < _models.Count; i++)
@@ -369,6 +381,7 @@ namespace Snowrail.UI
             CardData shown = staged != null ? staged.Data : engineFilled;
 
             var rt = NewRect("Slot", _view.SlotSize, x, y);
+            _slotRects[slotIndex] = rt;
 
             // 热区：吃投放 / 点击。★ uGUI 射线不看 alpha，全透明也能命中
             var hit = rt.gameObject.AddComponent<Image>();
@@ -450,6 +463,7 @@ namespace Snowrail.UI
         private void DrawSettlement(IReadOnlyList<StoryOfferView> offers, IReadOnlyList<CardInstance> picked,
                                     EventSystem.TableCards table, float x)
         {
+            _firstOfferRect = null;
             var up = new List<OfferItem>();
             var down = new List<OfferItem>();
 
@@ -535,6 +549,8 @@ namespace Snowrail.UI
 
                 // 没有实物（图纸缺失 / 已结束）就不给点
                 if (!interactive || _view.IsFinished || it.Card == null) continue;
+                if (_firstOfferRect == null)
+                    _firstOfferRect = NewRect("GuideOfferTarget", size, cardX, rowY);
 
                 bool lastOfGroup = k + 1 >= items.Count || items[k + 1].Source != it.Source;
                 float hitWidth = lastOfGroup ? size.x : stepX;

@@ -104,6 +104,7 @@ namespace Snowrail.Player
 
         bool firstPerson = true;
         public bool IsFirstPerson => firstPerson;
+        public event System.Action<bool> ViewChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
@@ -257,6 +258,9 @@ namespace Snowrail.Player
 
             Invoke(nameof(DumpUiOnce), 1.5f);
             ApplyView(SandboxSceneEntry.ConsumeCabinIntent() || startInFirstPerson);
+
+            if (GetComponent<Snowrail.Exploration.SandboxGuideFlow>() == null)
+                gameObject.AddComponent<Snowrail.Exploration.SandboxGuideFlow>();
 
             StartCoroutine(Diagnose(spawnCar != null ? spawnCar : cars[index], player.transform));
         }
@@ -738,6 +742,7 @@ namespace Snowrail.Player
         /// </summary>
         public void ApplyView(bool cabin)
         {
+            bool changed = firstPerson != cabin;
             firstPerson = cabin;
 
             if (playerCamera != null) playerCamera.enabled = cabin;
@@ -767,6 +772,7 @@ namespace Snowrail.Player
 
             ApplyUiForMode(cabin);
             ApplyInput(cabin);
+            if (changed) ViewChanged?.Invoke(cabin);
         }
 
         /// <summary>（保留給外部呼叫）切到車內／沙盤。</summary>

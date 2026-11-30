@@ -12,6 +12,7 @@
 //    取回/确认时再挪回去或改成 Table。所以不再需要往手牌区登记过滤器。
 //    手牌自己去问"这张该不该画"。本组件失活就自动失效，不需要配对清理。
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using Snowrail.Core;       // CardData / CardInstance / CardZone / Services
 using Snowrail.Cards;      // CardSfx
@@ -110,6 +111,10 @@ namespace Snowrail.UI
         private string _shownModule;
         private bool _shownLocked;
         private EventTableNarration _narration;
+
+        public event Action<int, CardInstance> CardStaged;
+        public event Action<RectTransform> SettlementShown;
+        public event Action<CardInstance> OfferPicked;
 
         public string ShownInstanceId => _instanceId;
         bool HasManualView => transform.parent.GetComponent<TablePanZoom>()?.HasUserView == true;
@@ -392,6 +397,9 @@ namespace Snowrail.UI
 
             _renderer.Render(history, slots, edges, status, showNext, chainEnd,
                              snap, offers, _picked, table, _layout);
+            if (view.Kind == ModuleKind.Settlement &&
+                _renderer.TryGetOfferRect(out var offerRect))
+                SettlementShown?.Invoke(offerRect);
         }
 
         // ---------------------------------------------------------------------
@@ -419,7 +427,22 @@ namespace Snowrail.UI
 
             CardSfx.PlayDrop(card.Data);
             table.Slots[slotIndex] = new EventSystem.SlotEntry { Card = card, Origin = origin };
+            CardStaged?.Invoke(slotIndex, card);
             Refresh();
+        }
+
+        public bool TryGetSlotRect(int slotIndex, out RectTransform rect)
+        {
+            if (_renderer != null) return _renderer.TryGetSlotRect(slotIndex, out rect);
+            rect = null;
+            return false;
+        }
+
+        public bool TryGetSettlementOfferRect(out RectTransform rect)
+        {
+            if (_renderer != null) return _renderer.TryGetOfferRect(out rect);
+            rect = null;
+            return false;
         }
 
         /// <summary>取回某个槽位的牌（回它原来的分区）。</summary>
@@ -494,6 +517,7 @@ namespace Snowrail.UI
             }
 
             _picked.Add(card);
+            OfferPicked?.Invoke(card);
             Refresh();
         }
 

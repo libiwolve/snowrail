@@ -11,8 +11,10 @@ namespace Snowrail.Exploration
     public sealed class ExpeditionBoardWalk : MonoBehaviour
     {
         public ExpeditionWalkGrid Grid { get; private set; }
+        public ExpeditionWalkSurface Surface => surface;
         public Vector2Int CurrentCell { get; private set; }
         public IReadOnlyCollection<Vector2Int> KnownCells => known;
+        public event Action<Vector2Int> CellSettled;
         readonly HashSet<Vector2Int> known = new HashSet<Vector2Int>();
         readonly HashSet<string> seenNodes = new HashSet<string>();
         ExpeditionAreaProfile profile;
@@ -157,6 +159,19 @@ namespace Snowrail.Exploration
                 if(node.Value==id)return RequestCell(node.Key);
             return false;
         }
+
+        public bool TryGetNodeCell(string id, out Vector2Int cell)
+        {
+            cell = default;
+            if (string.IsNullOrEmpty(id) || Grid == null) return false;
+            foreach (var node in Grid.Nodes)
+            {
+                if (node.Value != id) continue;
+                cell = node.Key;
+                return true;
+            }
+            return false;
+        }
         public bool RequestCell(Vector2Int cell)
         {
             if (!isActiveAndEnabled || !system.IsExploring || InputBlocked) return false;
@@ -200,6 +215,7 @@ namespace Snowrail.Exploration
                     yield return null;
                 }
                 pawn.transform.position=end; CurrentCell=cell;
+                CellSettled?.Invoke(cell);
                 bool discovery=Reveal(true); surface.ShowKnown(known);
                 Grid.Nodes.TryGetValue(cell,out var node);
                 system.SettleCellStep(node,Grid.Cells[cell],profile.minutesPerCell);
