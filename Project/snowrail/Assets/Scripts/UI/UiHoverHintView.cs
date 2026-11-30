@@ -16,6 +16,7 @@
 //
 //  调试：按 F10 强制弹一个样例框（验证"能不能渲染"和"悬停逻辑"分开排查）。
 // =============================================================================
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,7 +25,7 @@ namespace Snowrail.UI
     [DisallowMultipleComponent]
     public sealed class UiHoverHintView : MonoBehaviour
     {
-        private const string CjkFontResource = "Fonts & Materials/SourceHanSansSC-VF";
+        private const string CjkFontResource = "Fonts & Materials/SourceHanSansSC-VF SDF";
         private const float PanelWidth = 320f;
         private const float PanelHeight = 72f;
         private const int FontSize = 20;
@@ -43,8 +44,8 @@ namespace Snowrail.UI
 
         private RectTransform _panel;
         private Image _plate;
-        private Text _titleText;
-        private Font _font;
+        private TextMeshProUGUI _titleText;
+        private TMP_FontAsset _font;
 
         private HudInteractView _target;
         private float _hoverTime;
@@ -70,11 +71,11 @@ namespace Snowrail.UI
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
-            _font = Resources.Load<Font>(CjkFontResource);
+            _font = Resources.Load<TMP_FontAsset>(CjkFontResource);
             if (_font == null)
             {
-                _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                Debug.LogWarning($"[UI] 没找到中文字体 {CjkFontResource}，悬停提示会退回默认字体（中文会是方块）。");
+                _font = TMP_Settings.defaultFontAsset;
+                Debug.LogWarning($"[UI] 没找到中文字体 {CjkFontResource}，悬停提示会退回默认字体（中文会缺字）。");
             }
 
             BuildPanel();
@@ -100,10 +101,11 @@ namespace Snowrail.UI
             outline.useGraphicAlpha = true;
 
             // ★ 单栏：标题和正文合成一行（2026-11-27 用户要求）
-            _titleText = NewText("Text", 12f, -10f, FontSize, _titleColor, FontStyle.Normal);
+            _titleText = NewText("Text", 12f, -10f, FontSize, _titleColor, FontStyles.Normal);
         }
 
-        private Text NewText(string name, float x, float y, int size, Color color, FontStyle style)
+        private TextMeshProUGUI NewText(string name, float x, float y, int size,
+            Color color, FontStyles style)
         {
             var go = new GameObject(name, typeof(RectTransform));
             var rt = (RectTransform)go.transform;
@@ -113,14 +115,14 @@ namespace Snowrail.UI
             rt.sizeDelta = new Vector2(PanelWidth - 24f, 28f);
             rt.anchoredPosition = new Vector2(x, y);
 
-            var text = go.AddComponent<Text>();
+            var text = go.AddComponent<TextMeshProUGUI>();
             text.font = _font;
             text.fontStyle = style;
             text.fontSize = size;
             text.color = color;
-            text.alignment = TextAnchor.UpperLeft;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
             text.raycastTarget = false;
             return text;
         }
@@ -204,6 +206,7 @@ namespace Snowrail.UI
                        : title + " · " + body;
 
             if (_titleText != null) _titleText.text = line;
+            if (_titleText != null) _titleText.ForceMeshUpdate();
             FitPanel();
         }
 
