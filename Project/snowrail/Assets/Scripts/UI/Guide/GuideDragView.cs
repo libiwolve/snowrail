@@ -85,14 +85,27 @@ namespace Snowrail.UI
             bool handEnd = guide.Entry.endCard != null || !string.IsNullOrEmpty(guide.Entry.endCardId);
             if (handEnd)
             {
+                // UI views are the most reliable source while the hand HUD is
+                // rebuilding after a combine. If the target view is gone while
+                // the start view remains, the interaction is already done.
+                if (hand != null && guide.Entry.card != null &&
+                    hand.TryGetCardView(guide.Entry.card, out _))
+                {
+                    bool endViewExists = guide.Entry.endCard != null
+                        ? hand.TryGetCardView(guide.Entry.endCard, out _)
+                        : hand.TryGetCardView(guide.Entry.endCardId, out _);
+                    if (!endViewExists)
+                    {
+                        guide.Close();
+                        return;
+                    }
+                }
+
                 bool startKnown = HandContains(guide.Entry.card, out bool hasStartCard);
                 bool hasEndCard = false;
                 bool endKnown = !string.IsNullOrEmpty(guide.Entry.endCardId)
                     ? HandContains(guide.Entry.endCardId, out hasEndCard)
                     : HandContains(guide.Entry.endCard, out hasEndCard);
-                // A missing target is enough to finish. Do not require the start card
-                // to still resolve: the wrench can remain while the can has already
-                // become an opened can.
                 if (endKnown && !hasEndCard)
                 {
                     guide.Close();
