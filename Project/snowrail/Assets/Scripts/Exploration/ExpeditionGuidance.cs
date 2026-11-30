@@ -20,13 +20,12 @@ namespace Snowrail.Exploration
         readonly HashSet<string> arrived=new HashSet<string>();
         readonly HashSet<string> finished=new HashSet<string>();
         readonly HashSet<string> finishedPlaces=new HashSet<string>();
-        Text subtitle,objective,hint;
+        Text subtitle,hint;
         GameObject overlay;
         ExpeditionRewardFeedback receipt;
         ExpeditionBoardWalk walk;
         AudioSource voice;
         ExpeditionGuidanceSettings.Place pendingDeparture;
-        string explorationObjective;
         float subtitleUntil,nextPoll;
         HandCardHud observedHand;
         readonly HashSet<string> openedContainers=new HashSet<string>();
@@ -37,21 +36,11 @@ namespace Snowrail.Exploration
             var cards=Services.Hand.GetHandList(GameManager.Instance.State.ControlledCharacterId);
             var bag=cards.FirstOrDefault(c=>c.Contents!=null && !openedContainers.Contains(c.Id));
             if(bag!=null)return settings.containerHint.Replace("{0}",bag.DisplayName);
-            var crafting=Snowrail.Cards.HandCraftingSettings.Current;
-            if(crafting)foreach(var recipes in crafting.Tables ?? System.Array.Empty<Snowrail.Cards.CardRecipeTable>())
-            {
-                if(!recipes)continue;
-                foreach(var recipe in recipes.Recipes ?? System.Array.Empty<Snowrail.Cards.CardRecipeTable.Recipe>())
-                    if(recipe!=null && recipe.Enabled && recipe.IsValid &&
-                        cards.Any(c=>c.Data==recipe.First) && cards.Any(c=>c.Data==recipe.Second))
-                        return settings.craftingHint.Replace("{0}",recipe.First.DisplayName).Replace("{1}",recipe.Second.DisplayName);
-            }
             return "";
         }
         float nextBoardingVoice;
         bool remindHandAfterSettlement;
         public string CurrentHint => hint ? hint.text : "";
-        public string CurrentObjective => objective ? objective.text : "";
         public string CurrentSubtitle => subtitle ? subtitle.text : "";
         public string CompletedVisitHint(string nodeId) => settings && finishedPlaces.Contains(nodeId)
             ? settings.completedVisitHint : "";
@@ -66,10 +55,7 @@ namespace Snowrail.Exploration
             scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
             // No raycaster: guidance must never intercept a card or map click.
             subtitle=Label("念白",new Vector2(.5f,0),new Vector2(0,390),new Vector2(900,62),22,TextAnchor.MiddleCenter);
-            objective=Label("当前方向",new Vector2(1,1),new Vector2(-260,-108),new Vector2(440,62),19,TextAnchor.MiddleLeft);
             hint=Label("操作提示",new Vector2(.5f,0),new Vector2(0,390),new Vector2(1000,70),22,TextAnchor.MiddleCenter);
-            explorationObjective=settings.initialObjective;
-            objective.text=explorationObjective;
             voice=gameObject.AddComponent<AudioSource>();voice.playOnAwake=false;voice.spatialBlend=0;voice.volume=settings.voiceVolume;
         }
         Text Label(string name,Vector2 anchor,Vector2 position,Vector2 size,int fontSize,TextAnchor alignment)
@@ -185,7 +171,6 @@ namespace Snowrail.Exploration
                 else if(current?.Kind==ModuleKind.Demand && !current.ResponseLocked &&
                     !(table.Confirm && table.Confirm.interactable)) instruction+="\n"+learning;
             }
-            if(string.IsNullOrEmpty(instruction) && !tableOpen)instruction=settings.walkHint;
             bool dialogueVisible=Snowrail.Dialogue.DialogueUI.IsAnyShowing ||
                 (ExpeditionDialogue.Current && !string.IsNullOrWhiteSpace(ExpeditionDialogue.Current.CurrentText));
             hint.text=instruction;
@@ -197,12 +182,6 @@ namespace Snowrail.Exploration
             hintRect.anchoredPosition=tableOpen ? new Vector2(0,270) : new Vector2(0,150);
             hintRect.sizeDelta=tableOpen ? new Vector2(1100,90) : new Vector2(800,70);
             subtitle.transform.parent.gameObject.SetActive(!tableOpen && Time.unscaledTime<subtitleUntil && !string.IsNullOrEmpty(subtitle.text));
-            // A persistent direction is useful on the map, but not over the card table.
-            // Boarding is a temporary location cue; walking away restores the investigation direction.
-            objective.text=exploration.CanBoardNow && !string.IsNullOrEmpty(settings.boardingObjective)
-                ? settings.boardingObjective : explorationObjective;
-            if (!exploration.BoardingVisitsComplete) objective.text = exploration.BoardingBlockReason;
-            objective.transform.parent.gameObject.SetActive(!(table && table.isActiveAndEnabled) && !string.IsNullOrEmpty(objective.text));
         }
         void Finished(string instance)
         {
@@ -215,9 +194,6 @@ namespace Snowrail.Exploration
                 (source!=null && source.EndsWith("/"+p.nodeId,System.StringComparison.Ordinal)));
             if(place==null)return;
             finishedPlaces.Add(place.nodeId);
-            var next=settings.places.FirstOrDefault(p=>!p.optional && !finishedPlaces.Contains(p.nodeId));
-            explorationObjective=!string.IsNullOrEmpty(place.completionObjective) ? place.completionObjective :
-                next!=null ? next.objective : settings.allCompleteObjective;
             pendingDeparture=place;
         }
         void OnDisable(){pendingDeparture=null;if(overlay)overlay.SetActive(false);if(voice)voice.Stop();}

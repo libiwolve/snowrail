@@ -48,7 +48,13 @@ namespace Snowrail.UI
         [Tooltip("提前多少秒（按车速折算）弹出选路面板。")]
         [SerializeField] private float _noticeSeconds = 18f;
 
-        // ---- 油门 ----
+        public RectTransform ThrottleRect => _throttleRoot;
+        public RectTransform SwitchKnobRect => _switchKnob;
+        public bool SwitchPanelVisible => _panel != null && _panel.gameObject.activeSelf;
+        public event System.Action ThrottleStarted;
+        public event System.Action SwitchPanelShown;
+        public event System.Action SwitchPanelHidden;
+
         private RectTransform _throttleRoot, _dial, _needle, _arm;
         private Image _gripImage;
         private Text _throttleLabel;
@@ -279,11 +285,19 @@ namespace Snowrail.UI
 
             if (_slide <= 0.001f)
             {
-                if (_panel.gameObject.activeSelf) _panel.gameObject.SetActive(false);
+                if (_panel.gameObject.activeSelf)
+                {
+                    _panel.gameObject.SetActive(false);
+                    SwitchPanelHidden?.Invoke();
+                }
                 return;
             }
 
-            if (!_panel.gameObject.activeSelf) _panel.gameObject.SetActive(true);
+            if (!_panel.gameObject.activeSelf)
+            {
+                _panel.gameObject.SetActive(true);
+                SwitchPanelShown?.Invoke();
+            }
 
             float panelH = _panel.rect.height > 1f ? _panel.rect.height : 264f;
             _panel.anchoredPosition = new Vector2(_panelShown.x,
@@ -402,11 +416,13 @@ namespace Snowrail.UI
             if (!CanDrive && !_journey.IsStationary) return;
 
             bool wantRun = t > 0.5f;
+            bool wasRun = _commandRun;
             _commandRun = wantRun;
             _commandInitialized = true;
 
             if (wantRun && _journey.IsStationary) _journey.SetDriving(true);
             else if (!wantRun && !_journey.IsStationary) _journey.SetDriving(false);
+            if (wantRun && !wasRun) ThrottleStarted?.Invoke();
         }
 
         private void CommitSwitch(float t)

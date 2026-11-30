@@ -28,9 +28,12 @@ namespace Snowrail.Exploration
         [Header("加载时的修理声与入场")]
         [TextArea(3,5)] public string loadingBackground;
         [Min(0)] public float loadingReadingSeconds=8f;
-        [Tooltip("加载转场按顺序显示的三格漫画，文字按 loadingBackground 的换行对应。")]
+        [Tooltip("加载转场按顺序显示的五格漫画，文字按 loadingComicCaptions 对应。")]
         public Texture2D[] loadingComic = Array.Empty<Texture2D>();
+        [TextArea]
+        public string[] loadingComicCaptions = Array.Empty<string>();
         [Min(.1f)] public float loadingPanelInterval = 2.8f;
+        [Min(0)] public float loadingComicRevealSeconds = .25f;
         public AudioClip repairLeadSound;
         [Range(0,1)] public float repairLeadVolume=.35f;
         [Min(0)] public float arrivalFadeSeconds=1.2f;
@@ -44,9 +47,10 @@ namespace Snowrail.Exploration
         [Range(0, 100)] public float startingHydration = 10f;
         [TextArea] public string drinkCaption = "在这之前先补点水吧。";
         public AudioClip drinkVoice;
+        [Min(0)] public float drinkGuideDelaySeconds = 3f;
+        [Min(0)] public float guideSequenceGapSeconds = 1f;
         [Min(0), Tooltip("补水台词播完后的广播等待秒数；不等待玩家喝水或关闭牌桌。")]
         public float radioDelayAfterDrinkCaption = 5f;
-        [TextArea] public string drinkHint = "把水牌拖到普通「出牌」区喝水；也可以先走动。";
         [TextArea] public string radioCaption;
         public AudioClip radioVoice;
         [Header("无卡独白的阅读停留")]

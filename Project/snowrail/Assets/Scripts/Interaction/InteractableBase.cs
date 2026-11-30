@@ -97,6 +97,14 @@ namespace Snowrail.Interaction
             return notShowOutline;
         }
 
+        /// <summary>开关交互组件，但不关闭模型、碰撞体和 Transform。</summary>
+        public void SetInteractionEnabled(bool value)
+        {
+            if (enabled == value) return;
+            enabled = value;
+            if (!value) UnlockPlayer();
+        }
+
         public void TriggerAction(GameObject interactor)
         {
             if (!enabled) return;

@@ -30,6 +30,7 @@
 //    Services.Get<IEventRegistry>() 正常已经可用。为防万一（比如你在编辑器里手动换过牌库），
 //    TryBind 仍会在 Start / Update 里重试，拿到就订阅并停掉重试。
 // =============================================================================
+using System;
 using System.Collections.Generic;
 using Snowrail.Cards;     // HandCardDropZone / HandCardDropAction（牌桌的回应投放区）
 using Snowrail.Core;      // Services
@@ -62,6 +63,8 @@ namespace Snowrail.UI
         [Header("Canvas")]
         [Tooltip("要低于转场黑幕，高于 UIManager 的 [UILayer]。默认取 UISortingOrder.EventUI(110)。")]
         public int SortingOrder = UISortingOrder.EventUI;
+        public event Action<string, RectTransform> CardShown;
+        public event Action<string> CardOpened;
 
         [Header("配色")]
         public Color CardColorPublished = new Color(0.93f, 0.90f, 0.82f, 0.97f);
@@ -271,6 +274,7 @@ namespace Snowrail.UI
                 // ★ 只有新建的卡播入场动画。已有卡不重播；"前面有卡被移除导致 index 前移"也不播，
                 //   否则列表一变就集体滑动，像在发牌。
                 if (isNew) BeginEntrance(card);
+                if (isNew) CardShown?.Invoke(snap.InstanceId, card.Rt);
             }
 
             // ④ 容器宽度**固定**（按 MaxCards 算），张数变化时不动 ⇒ 新卡往右长、旧卡不左移。
@@ -479,6 +483,7 @@ namespace Snowrail.UI
 
             _window.Open();                       // 先开（激活层级），再建/绑定小牌桌
             EnsureTable(instanceId);
+            CardOpened?.Invoke(instanceId);
         }
 
         public void OpenEvent(string instanceId) => OnCardClicked(instanceId);
