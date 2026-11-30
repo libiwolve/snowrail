@@ -90,7 +90,15 @@ namespace Snowrail.UI
                 bool endKnown = !string.IsNullOrEmpty(guide.Entry.endCardId)
                     ? HandContains(guide.Entry.endCardId, out hasEndCard)
                     : HandContains(guide.Entry.endCard, out hasEndCard);
-                if (startKnown && endKnown && (!hasStartCard || !hasEndCard))
+                // A missing target is enough to finish. Do not require the start card
+                // to still resolve: the wrench can remain while the can has already
+                // become an opened can.
+                if (endKnown && !hasEndCard)
+                {
+                    guide.Close();
+                    return;
+                }
+                if (startKnown && !hasStartCard)
                 {
                     guide.Close();
                     return;
