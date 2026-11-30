@@ -20,6 +20,7 @@ namespace Snowrail.UI
         HandCard,
         DropZone,
         StoveSlot,
+        HandArea,
     }
 
     public enum GuideMapTarget
