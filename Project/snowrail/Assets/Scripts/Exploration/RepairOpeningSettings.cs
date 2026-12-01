@@ -12,6 +12,7 @@ namespace Snowrail.Exploration
         public CardData wrench;
         public CardData water;
         public CardData cannedFood;
+        public CardData map;
         public string repairDemand = "DMD-opening-repair";
         public string repairedNode = "NOD-opening-repaired";
         [Range(0, 1439)] public int dawnMinutes = 330;

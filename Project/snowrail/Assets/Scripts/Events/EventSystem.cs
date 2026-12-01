@@ -1253,7 +1253,8 @@ namespace Snowrail.Events
             }
 
             if (Snowrail.Cards.HandCardSystem.Instance &&
-                !Snowrail.Cards.HandCardSystem.Instance.CanReceive(ResolveRewardCharacter(characterId), cardIds?.Count ?? 0, out reason)) return false;
+                !Snowrail.Cards.HandCardSystem.Instance.CanReceiveRewards(ResolveRewardCharacter(characterId),
+                    cardIds?.Select(LookupCard).ToArray(), out reason)) return false;
             runtime.Touch();
             var claimId = (runtime.CurrentModule as Settlement)?.RewardClaimId;
             EventRewardClaim claim = null;
@@ -1378,15 +1379,21 @@ namespace Snowrail.Events
 
             TableCards table = runtime != null ? GetTableCards(runtime.InstanceId) : null;
 
-            for (int i = 0; i < cardIds.Count; i++)
+            // Replace first so a full hand can receive an upgrade before any additional rewards.
+            var orderedIds = cardIds.OrderByDescending(id => Snowrail.Cards.HandCardSystem.Instance &&
+                Snowrail.Cards.HandCardSystem.Instance.FindRewardReplacement(LookupCard(id), targetCharacterId) != null).ToArray();
+            for (int i = 0; i < orderedIds.Length; i++)
             {
-                string id = cardIds[i];
+                string id = orderedIds[i];
 
                 CardInstance onTable = FindPickable(table, id);
                 if (onTable != null)
                 {
                     onTable.OwnerCharacterId = targetCharacterId;
-                    if (!hand.Move(onTable, null, targetHand, CardZone.Hand))
+                    bool received = Snowrail.Cards.HandCardSystem.Instance
+                        ? Snowrail.Cards.HandCardSystem.Instance.ReceiveReward(onTable, targetCharacterId)
+                        : hand.Move(onTable, null, targetHand, CardZone.Hand);
+                    if (!received)
                         Debug.LogWarning($"[Events] 结算的《{id}》收不进手牌，先留在牌桌上。");
                     continue;
                 }
@@ -2175,6 +2182,14 @@ namespace Snowrail.Events
                     hand.Move(playedCards[i], null, hand.GetHandList(characterId), CardZone.Hand);
                     continue;
                 }
+                // 回应槽已把实物交给牌桌；送给NPC不等于角色自己吃/喝。
+                // 普通出牌区的恢复效果只由玩家主动使用触发。
+                var data = playedCards[i].Data;
+                if (data != null && (data.SatietyOnUse > 0 || data.HydrationOnUse > 0))
+                {
+                    hand.MoveToTable(playedCards[i], CardZone.Table);
+                    continue;
+                }
                 hand.TryPlayInstance(characterId, playedCards[i]);
             }
         }
@@ -2320,6 +2335,7 @@ namespace Snowrail.Events
         /// </summary>
         private bool ApplyToGameState(EventEffect effect, StoryRuntime runtime)
         {
+            if (EventStatusEffects.Apply(effect, CurrentRespondCharacterId())) return true;
             if (EventInventoryEffects.Apply(effect, CurrentRespondCharacterId())) return true;
             if (effect == null || !EventStateTargets.IsStateKey(effect.Key)) return false;
 

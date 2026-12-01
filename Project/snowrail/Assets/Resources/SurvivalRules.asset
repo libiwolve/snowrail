@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32ff1ffc92f047a9a678095b765a2690, type: 3}
+  m_Name: SurvivalRules
+  m_EditorClassIdentifier:
+  consumptionEnabled: 1
+  satietyPerMinute: 0.25
+  hydrationPerMinute: 0.35
+  effortMultiplier: 1.5
+  comfortableTemperature: 10
+  degreesPerColdResistance: 0.5
+  coolingPerDegreeMinute: 0.002
+  minimumBodyTemperature: 35
+  minimumWeatherHealth: 1
+  weatherRates:
+  - weather: 0
+    satiety: 0.8
+    hydration: 1
+    cooling: 0.75
+    healthLossPerMinute: 0
+  - weather: 1
+    satiety: 1
+    hydration: 1
+    cooling: 1
+    healthLossPerMinute: 0
+  - weather: 2
+    satiety: 1.25
+    hydration: 1.15
+    cooling: 1.5
+    healthLossPerMinute: 0
+  - weather: 3
+    satiety: 1.5
+    hydration: 1.25
+    cooling: 2
+    healthLossPerMinute: 0
+  - weather: 4
+    satiety: 1.15
+    hydration: 1
+    cooling: 1.25
+    healthLossPerMinute: 0.2
+  - weather: 5
+    satiety: 1
+    hydration: 1.15
+    cooling: 1.5
+    healthLossPerMinute: 0
+  - weather: 6
+    satiety: 0.75
+    hydration: 0.75
+    cooling: 1
+    healthLossPerMinute: 0
+  - weather: 7
+    satiety: 0.9
+    hydration: 0.9
+    cooling: 1.25
+    healthLossPerMinute: 0
+  maximumModifierMultiplier: 3

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
+  m_Name: "ITM-regional-rail-map"
+  m_EditorClassIdentifier:
+  Id: "ITM-regional-rail-map"
+  DisplayName: "地区铁路总图"
+  Description: "湖畔值班处留下的旧图。\n两站之外，还有河谷、聚落和旧线。\n右键展开，通行情况仍需查明。"
+  Kind: 1
+  ModelPrefab: {fileID: 8750160243482364164, guid: d7e5912be4b54d0192c66be7215f0bfd, type: 3}
+  AllowedRegions:
+  AllowedTerrains:
+  AllowDisembark: 1
+  Cost: 0
+  Value: 0
+  OnClick: {fileID: 8300000, guid: d3f2645df9d1480cb060c7ab3436a0ad, type: 3}
+  OnDrop: {fileID: 8300000, guid: 657165ea731e6954e82b631f56178d22, type: 3}
+  OnCollect: {fileID: 8300000, guid: 953eac5271f4b1f4293f653fc6790fcc, type: 3}
+  Reading: {fileID: 11400000, guid: 6d6184db2c5142ecba7b38ca76fc95d5, type: 2}
+  RewardReplaces: {fileID: 11400000, guid: 98969175a2f3fb95ed4760d8638167ed, type: 2}

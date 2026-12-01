@@ -38,6 +38,10 @@ namespace Snowrail.Core
 
         [Header("容器与携带")]
         public CardContainerProfile Container;
+        [Tooltip("右键阅读的地图、报纸等内容。留空时普通手牌仍可翻面。")]
+        public CardReadingProfile Reading;
+        [Tooltip("作为事件奖励领取时，可替换手中这张旧牌并沿用其手牌位置。旧牌不在手中则正常领取；不替换容器或堆叠。")]
+        public CardData RewardReplaces;
         [Tooltip("例如长枪：可携带/装备，但不能放入随身包。")]
         public bool ExcludeFromPortableContainers;
 
@@ -66,6 +70,11 @@ namespace Snowrail.Core
         [Header("普通出牌区使用")]
         [Min(0), Tooltip("饮用后恢复的水分；大于 0 时打出会消耗一份，0 保持原有行为。")]
         public float HydrationOnUse;
+        [Min(0), Tooltip("普通出牌区食用后恢复饱食，消耗一份；剧情赠送仍由事件处理。")]
+        public float SatietyOnUse;
+        [Header("随身效果")]
+        [Tooltip("放在角色手牌、背包或随身容器中生效；仓库不生效。同来源不叠层，次数须为-1。")]
+        public SurvivalModifier CarriedSurvivalModifier;
 
         [Header("卡牌音效（只需要三个）")]
         [Tooltip("点击这张牌时播放，不论它在哪里。留空 = 使用 CardSfx 默认点击声。")]

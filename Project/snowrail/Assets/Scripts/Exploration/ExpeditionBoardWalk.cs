@@ -62,6 +62,8 @@ namespace Snowrail.Exploration
         {
             get
             {
+                if (Snowrail.UI.CardReadingWindow.IsOpen || Snowrail.UI.InteractWindowHost.IsOpen ||
+                    Snowrail.UI.CardContainerWindow.IsOpen) return true;
                 if (RepairOpeningSession.Active) return true;
                 if (Services.Events!=null && Services.Events.InChain) return true;
                 if (!rewardFeedback) rewardFeedback=GetComponent<ExpeditionRewardFeedback>();
@@ -251,7 +253,7 @@ namespace Snowrail.Exploration
                 surface.Preview(null,CurrentCell);
                 return;
             }
-            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape)) StopAfterStep();
+            if ((Input.GetMouseButtonDown(1) && !OverUI()) || Input.GetKeyDown(KeyCode.Escape)) StopAfterStep();
             var camera=Camera.main;
             hasHover=camera && !OverUI() && surface.TryHit(camera.ScreenPointToRay(Input.mousePosition),out hover);
             if (hasHover && !known.Contains(hover)) hasHover=false;

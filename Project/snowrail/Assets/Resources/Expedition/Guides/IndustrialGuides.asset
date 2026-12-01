@@ -38,6 +38,14 @@ MonoBehaviour:
     endCardId: ITM-canned-food
     endResultCardId: ITM-opened-canned-food
     slotIndex: -1
+  - id: read-map
+    priority: 3
+    presentation: 4
+    clickTarget: 3
+    card: {fileID: 11400000, guid: 98969175a2f3fb95ed4760d8638167ed, type: 2}
+    bubbleAboveTarget: 1
+    body: "Right-click the Map to read it.\nPress Esc to put it away."
+    slotIndex: -1
   - id: hide-hand
     priority: 3
     presentation: 4
@@ -86,5 +94,6 @@ MonoBehaviour:
     presentation: 4
     clickTarget: 3
     card: {fileID: 11400000, guid: 02587107c5e74ba5a031251f18baa441, type: 2}
-    body: Click the duty bag to open it.
+    bubbleAboveTarget: 1
+    body: "Right-click the Duty Bag to open it.\nMedical kits open the same way."
     slotIndex: -1

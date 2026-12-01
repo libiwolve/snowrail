@@ -19,6 +19,13 @@ namespace Snowrail.UI
     {
         private CardStageRenderer _stage;
         private readonly Dictionary<HandCardView, Transform> _models = new Dictionary<HandCardView, Transform>();
+        private sealed class FlipPose
+        {
+            public Quaternion Front;
+            public float Angle;
+            public bool Back;
+        }
+        private readonly Dictionary<HandCardView, FlipPose> _flips = new Dictionary<HandCardView, FlipPose>();
         private static GameObject _placeholderPrefab;
 
         /// <summary>诊断用：当前手牌的渲染层。</summary>
@@ -51,6 +58,25 @@ namespace Snowrail.UI
             model.name = "Model_" + view.Card.Id;
             _stage.Track(model.transform);      // Track 会量基准高度 + 设 CardLayer
             _models[view] = model.transform;
+            _flips[view] = new FlipPose { Front = model.transform.localRotation };
+        }
+
+        // Presentation only: CardInstance.IsFaceDown controls gameplay and must not be changed here.
+        public bool ToggleFlip(HandCardView view)
+        {
+            if (view == null || !_flips.TryGetValue(view, out var pose)) return false;
+            pose.Back = !pose.Back;
+            return true;
+        }
+
+        public void ShowFront(HandCardView view)
+        {
+            if (view == null || !_flips.TryGetValue(view, out var pose)) return;
+            pose.Back = false;
+            pose.Angle = 0f;
+            if (_models.TryGetValue(view, out var model) && model != null)
+                model.localRotation = pose.Front;
+            _stage?.SetDirty();
         }
 
         /// <summary>代理被销毁时，连带销毁它的 3D 卡。</summary>
@@ -60,6 +86,7 @@ namespace Snowrail.UI
             if (!_models.TryGetValue(view, out var model)) return;
 
             _models.Remove(view);
+            _flips.Remove(view);
             if (_stage != null) _stage.Untrack(model);
             if (model != null) UnityEngine.Object.Destroy(model.gameObject);
         }
@@ -73,6 +100,7 @@ namespace Snowrail.UI
                 if (pair.Value != null) UnityEngine.Object.Destroy(pair.Value.gameObject);
             }
             _models.Clear();
+            _flips.Clear();
         }
 
         /// <summary>每帧把代理的位置/尺寸写给 3D 卡。</summary>
@@ -85,6 +113,19 @@ namespace Snowrail.UI
                 var view = pair.Key;
                 if (view == null || pair.Value == null) continue;
                 _stage.Place(pair.Value, view.Rect, orderOf(view));
+                if (_flips.TryGetValue(view, out var pose))
+                {
+                    // A full turn takes 0.22 seconds, including when the world clock is paused.
+                    float angle = Mathf.MoveTowards(pose.Angle, pose.Back ? 180f : 0f,
+                        180f / .22f * Time.unscaledDeltaTime);
+                    if (!Mathf.Approximately(angle, pose.Angle))
+                    {
+                        pose.Angle = angle;
+                        float eased = Mathf.SmoothStep(0f, 180f, angle / 180f);
+                        pair.Value.localRotation = Quaternion.AngleAxis(eased, Vector3.up) * pose.Front;
+                        _stage.SetDirty();
+                    }
+                }
             }
         }
 

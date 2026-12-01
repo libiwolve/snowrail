@@ -48,6 +48,12 @@
       "label": "列车修好了",
       "card": "EVT-opening-repaired",
       "waitForContinue": true,
+      "onResolve": [
+        {
+          "set": "status.repair-fatigue",
+          "value": 1
+        }
+      ],
       "exits": [
         {
           "to": "END-end"

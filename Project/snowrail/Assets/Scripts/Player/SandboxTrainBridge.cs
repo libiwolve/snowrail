@@ -104,6 +104,7 @@ namespace Snowrail.Player
 
         bool firstPerson = true;
         public bool IsFirstPerson => firstPerson;
+        public Camera CabinCamera => playerCamera;
         public event System.Action<bool> ViewChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

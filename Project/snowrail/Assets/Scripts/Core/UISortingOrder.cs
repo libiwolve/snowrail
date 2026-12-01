@@ -39,6 +39,8 @@ namespace Snowrail.Core
         /// 必须高于 <see cref="EventUI"/>，否则拖着牌经过牌桌时会被面板盖住看不见。
         /// </summary>
         public const int DragLayer = 130;
+        /// <summary>手牌地图、刊物阅读层，遮挡手牌与事件窗口。</summary>
+        public const int CardReading = 160;
 
         /// <summary>开场小屋的「下车」按钮这类一次性覆盖层。</summary>
         public const int IntroOverlay = 200;

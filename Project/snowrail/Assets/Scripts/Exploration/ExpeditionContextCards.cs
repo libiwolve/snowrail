@@ -24,6 +24,7 @@ namespace Snowrail.Exploration
         string openingTitle;
         GameObject shownPlace;
         string shownWeather;
+        SurvivalProfile survival;
         public string PlaceTitle { get; private set; } = "";
         public string WeatherTitle { get; private set; } = "";
         public bool Expanded => view != null && view.gameObject.activeSelf;
@@ -45,6 +46,7 @@ namespace Snowrail.Exploration
         {
             exploration = system;
             settings = config;
+            survival = Resources.Load<SurvivalProfile>(SurvivalProfile.ResourcePath);
             view = boundView != null ? boundView : FindView();
             if (view == null)
             {
@@ -96,6 +98,13 @@ namespace Snowrail.Exploration
                     shownWeather = WeatherTitle;
                     view.SetWeather(weather?.modelPrefab, WeatherTitle);
                 }
+            }
+            var player = GameManager.Instance.State.ControlledCharacter;
+            if (player != null && Services.Survival?.IsReady == true)
+            {
+                string carried = SurvivalDescription.Carried(player);
+                view.SetWeatherDetails(WeatherTitle + "\n" + SurvivalDescription.Weather(survival, state.Weather) +
+                    (string.IsNullOrEmpty(carried) ? "" : "\n\n" + carried));
             }
         }
 

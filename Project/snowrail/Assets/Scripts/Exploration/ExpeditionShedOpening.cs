@@ -18,6 +18,8 @@ namespace Snowrail.Exploration
         ExpeditionDialogue dialogue;
         GameGuideDirector guideDirector;
         GuideRuntime openCanGuide;
+        GuideRuntime readMapGuide;
+        HandCardHud handHud;
         GuideRuntime hideHandGuide;
         GuideRuntime moveGuide;
         GuideRuntime taskGuide;
@@ -26,7 +28,7 @@ namespace Snowrail.Exploration
         bool prompted, radioStarted;
         float radioDelayRemaining;
         float drinkGuideAt;
-        bool drinkScheduled, drinkTriggered, openCanStarted, hideHandStarted;
+        bool drinkScheduled, drinkTriggered, openCanStarted, readMapStarted, hideHandStarted;
         bool storageEventFinished;
         readonly Dictionary<string, string> chainSources = new Dictionary<string, string>();
         static bool Has(string id) => GameManager.Instance?.State.Progress.StoryMilestones?.Contains(id) == true;
@@ -54,6 +56,7 @@ namespace Snowrail.Exploration
             dialogue = GetComponent<ExpeditionDialogue>();
             guideDirector = GetComponent<GameGuideDirector>();
             openCanGuide = guideDirector != null ? guideDirector.Get("open-can") : null;
+            readMapGuide = guideDirector != null ? guideDirector.Get("read-map") : null;
             hideHandGuide = guideDirector != null ? guideDirector.Get("hide-hand") : null;
             moveGuide = guideDirector != null ? guideDirector.Get("move-right") : null;
             taskGuide = guideDirector != null ? guideDirector.Get("task-panel") : null;
@@ -69,6 +72,7 @@ namespace Snowrail.Exploration
         void OnEnable()
         {
             GameEvents.CardUsed += OnCardUsed;
+            BindHand();
             if (Snowrail.Events.EventSystem.Instance != null)
             {
                 Snowrail.Events.EventSystem.Instance.ChainStarted += OnChainStarted;
@@ -78,6 +82,8 @@ namespace Snowrail.Exploration
         void OnDisable()
         {
             GameEvents.CardUsed -= OnCardUsed;
+            if (handHud) handHud.ReadingOpened -= OnReadingOpened;
+            handHud = null;
             if (Snowrail.Events.EventSystem.Instance != null)
             {
                 Snowrail.Events.EventSystem.Instance.ChainStarted -= OnChainStarted;
@@ -92,6 +98,7 @@ namespace Snowrail.Exploration
         }
         void Update()
         {
+            BindHand();
             if (!dialogue) dialogue = GetComponent<ExpeditionDialogue>();
             if (!settings || !exploration.IsExploring || !dialogue || RepairOpeningSession.Active ||
                 Services.Director?.IsTransitioning == true) return;
@@ -174,9 +181,50 @@ namespace Snowrail.Exploration
 
         void OnOpenCanClosed(GuideRuntime guide)
         {
-            if (hideHandStarted || guideDirector == null) return;
+            if (readMapStarted || guideDirector == null) return;
+            readMapStarted = true;
+            StartCoroutine(ReadMapAfterGap());
+        }
+
+        void BindHand()
+        {
+            if (handHud == HandCardHud.Instance) return;
+            if (handHud) handHud.ReadingOpened -= OnReadingOpened;
+            handHud = HandCardHud.Instance;
+            if (handHud) handHud.ReadingOpened += OnReadingOpened;
+        }
+
+        void OnReadingOpened(CardInstance card)
+        {
+            if (readMapGuide == null || card?.Data != readMapGuide.Entry.card) return;
+            readMapGuide.CompleteSilently();
+            readMapGuide.Close();
+        }
+
+        bool HasGuideMap()
+        {
+            var state = GameManager.Instance?.State;
+            return state != null && readMapGuide?.Entry.card != null &&
+                Services.Hand?.GetHandList(state.ControlledCharacterId)?
+                    .Any(card => card?.Data == readMapGuide.Entry.card) == true;
+        }
+
+        IEnumerator ReadMapAfterGap()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0, settings.guideSequenceGapSeconds));
+            if (readMapGuide != null && !readMapGuide.HasTriggered && HasGuideMap())
+            {
+                FindObjectOfType<HandPanelToggleView>(true)?.Expand();
+                readMapGuide.Trigger();
+                while (readMapGuide.IsOpen && HasGuideMap()) yield return null;
+            }
+            // A discarded/stored map must not strand the remaining opening tutorials.
+            readMapGuide?.CompleteSilently();
+            readMapGuide?.Close();
+            while (CardReadingWindow.IsOpen) yield return null;
+            if (hideHandStarted) yield break;
             hideHandStarted = true;
-            StartCoroutine(HideHandAfterGap());
+            yield return HideHandAfterGap();
         }
 
         void OnHideHandClosed(GuideRuntime guide)

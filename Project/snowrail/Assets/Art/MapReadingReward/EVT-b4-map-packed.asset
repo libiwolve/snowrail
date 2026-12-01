@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
+  m_Name: "EVT-b4-map-packed"
+  m_EditorClassIdentifier:
+  Id: "EVT-b4-map-packed"
+  DisplayName: "地图收好了"
+  Description: "两站之外的旧线，也在手中了。\n右键地区图，展开查看。\n沿途能否通车，还要亲眼确认。"
+  Kind: 0
+  ModelPrefab: {fileID: 8750160243482364164, guid: 1d196f0253c7436887f8c3f323665936, type: 3}
+  AllowedRegions:
+  AllowedTerrains:
+  AllowDisembark: 1
+  Cost: 0
+  Value: 0
+  OnClick: {fileID: 8300000, guid: d3f2645df9d1480cb060c7ab3436a0ad, type: 3}
+  OnDrop: {fileID: 8300000, guid: 657165ea731e6954e82b631f56178d22, type: 3}
+  OnCollect: {fileID: 8300000, guid: 953eac5271f4b1f4293f653fc6790fcc, type: 3}

@@ -31,6 +31,7 @@ namespace Snowrail.UI
     {
         public static HandCardHud Instance { get; private set; }
         public event Action<CardInstance> ContainerOpened;
+        public event Action<CardInstance> ReadingOpened;
         public event Action<HandCardView> CardShown;
         public event Action<CardInstance, CardInstance> HandUseSucceeded;
 
@@ -73,6 +74,8 @@ namespace Snowrail.UI
         private HandCardView _dragging;
         private bool _droppedThisDrag;
         private HandCardView _hovered;
+        private Text _actionFeedback;
+        private float _feedbackUntil;
 
         /// <summary>
         /// 三个投放区当前是否显示。★ 预置 true：预制体里它们本来就是常显的，
@@ -212,6 +215,7 @@ namespace Snowrail.UI
         private void Update()
         {
             if (Instance != this) return;
+            if (_actionFeedback && Time.unscaledTime > _feedbackUntil) _actionFeedback.transform.parent.gameObject.SetActive(false);
             if (!GetComponent<HandCapacityView>()) gameObject.AddComponent<HandCapacityView>();
 
             // HandCardSystem 在某些启动顺序下会比 HUD 晚一帧注册；只在未绑定时重试。
@@ -534,6 +538,7 @@ namespace Snowrail.UI
             view.PointerEntered += OnCardPointerEntered;
             view.PointerExited += OnCardPointerExited;
             view.PointerClicked += OnCardPointerClicked;
+            view.FlipRequested += OnCardFlipRequested;
             view.BeginDragRequested += OnCardBeginDrag;
             view.Dragged += OnCardDragged;
             view.EndDragRequested += OnCardEndDrag;
@@ -545,6 +550,7 @@ namespace Snowrail.UI
             view.PointerEntered -= OnCardPointerEntered;
             view.PointerExited -= OnCardPointerExited;
             view.PointerClicked -= OnCardPointerClicked;
+            view.FlipRequested -= OnCardFlipRequested;
             view.BeginDragRequested -= OnCardBeginDrag;
             view.Dragged -= OnCardDragged;
             view.EndDragRequested -= OnCardEndDrag;
@@ -564,17 +570,42 @@ namespace Snowrail.UI
             if (_hovered == view) _hovered = null;
         }
 
-        private void OnCardPointerClicked(HandCardView view, PointerEventData eventData)
+        private void OnCardFlipRequested(HandCardView view)
         {
-            if (view?.Card?.Contents != null && view.Card.Zone == CardZone.Hand)
+            if (_dragging != null || view == null) return;
+            if (view.Card == null || view.Card.IsFaceDown) return;
+            if (TryOpenCardContainer(view)) { CardSfx.PlayClick(view.Card.Data); return; }
+            if (view.Card.Data != null && view.Card.Data.Reading != null)
             {
-                if (!InteractWindowHost.ShowContainer(view.Card.Contents, view.Card.DisplayName, view.Card))
-                    CardContainerWindow.Show(view.Card.Contents, view.Card.DisplayName, view.Card);
-                ContainerOpened?.Invoke(view.Card);
+                _modelPresenter.ShowFront(view);
+                if (CardReadingWindow.Show(view.Card, GetComponentInParent<Canvas>()))
+                {
+                    CardSfx.PlayFlip();
+                    ReadingOpened?.Invoke(view.Card);
+                }
                 return;
             }
+            if (_modelPresenter.ToggleFlip(view)) CardSfx.PlayFlip();
+        }
+
+        private bool TryOpenCardContainer(HandCardView view)
+        {
+            if (view?.Card?.Contents == null || view.Card.Zone != CardZone.Hand) return false;
+            _modelPresenter.ShowFront(view);
+            if (!InteractWindowHost.ShowContainer(view.Card.Contents, view.Card.DisplayName, view.Card))
+                CardContainerWindow.Show(view.Card.Contents, view.Card.DisplayName, view.Card);
+            ContainerOpened?.Invoke(view.Card);
+            return true;
+        }
+
+        private void OnCardPointerClicked(HandCardView view, PointerEventData eventData)
+        {
+            _modelPresenter.ShowFront(view);
+            if (TryOpenCardContainer(view)) return;
+            // Reading is never a play/consume action, including an exploratory left click.
+            if (view?.Card?.Data?.Reading != null) return;
             // Consumables are committed by dropping into PLAY, not an exploratory click.
-            if (view != null && !(view.Card?.Data?.HydrationOnUse > 0)) PlayCard(view.Card);
+            if (view != null && !(view.Card?.Data?.HydrationOnUse > 0) && !(view.Card?.Data?.SatietyOnUse > 0)) PlayCard(view.Card);
         }
 
         private void OnCardBeginDrag(HandCardView view, PointerEventData eventData)
@@ -582,6 +613,7 @@ namespace Snowrail.UI
             var layer = DragLayer;
             if (view == null || layer == null) return;
 
+            _modelPresenter.ShowFront(view);
             _dragging = view;
             _droppedThisDrag = false;
             _layoutView?.StopAndSnap();      // 卷动与拖拽互斥
@@ -732,6 +764,29 @@ namespace Snowrail.UI
                 _droppedThisDrag = true;
                 RefreshCards();
             }
+            else if (!string.IsNullOrEmpty(system.LastFailure)) ShowActionFeedback(system.LastFailure);
+        }
+
+        private void ShowActionFeedback(string message)
+        {
+            if (!_actionFeedback)
+            {
+                var box = new GameObject("手牌操作提示", typeof(RectTransform), typeof(Canvas), typeof(Image));
+                box.transform.SetParent(transform, false);
+                var rect = (RectTransform)box.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1);
+                rect.anchoredPosition = new Vector2(0, 65); rect.sizeDelta = new Vector2(620, 52);
+                var canvas = box.GetComponent<Canvas>(); canvas.overrideSorting = true; canvas.sortingOrder = UISortingOrder.CardReading - 1;
+                var bg = box.GetComponent<Image>(); bg.color = new Color(.12f, .16f, .16f, .97f); bg.raycastTarget = false;
+                var label = new GameObject("正文", typeof(RectTransform), typeof(Text)); label.transform.SetParent(rect, false);
+                var textRect = (RectTransform)label.transform; textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
+                textRect.offsetMin = new Vector2(12, 4); textRect.offsetMax = new Vector2(-12, -4);
+                _actionFeedback = label.GetComponent<Text>(); _actionFeedback.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                _actionFeedback.fontSize = 22; _actionFeedback.color = new Color(.97f, .88f, .65f);
+                _actionFeedback.alignment = TextAnchor.MiddleCenter; _actionFeedback.raycastTarget = false;
+            }
+            _actionFeedback.text = message; _actionFeedback.transform.parent.gameObject.SetActive(true);
+            _feedbackUntil = Time.unscaledTime + 4;
         }
 
         private bool DiscardCard(HandCardSystem system, CardInstance card)

@@ -20,6 +20,7 @@ namespace Snowrail.UI
         public event Action<HandCardView, PointerEventData> PointerEntered;
         public event Action<HandCardView, PointerEventData> PointerExited;
         public event Action<HandCardView, PointerEventData> PointerClicked;
+        public event Action<HandCardView> FlipRequested;
         public event Action<HandCardView, PointerEventData> BeginDragRequested;
         public event Action<HandCardView, PointerEventData> Dragged;
         public event Action<HandCardView, PointerEventData> EndDragRequested;
@@ -80,8 +81,13 @@ namespace Snowrail.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (_dragging || eventData == null || eventData.button != PointerEventData.InputButton.Left)
+            if (_dragging || eventData == null) return;
+            if (eventData.button == PointerEventData.InputButton.Right)
+            {
+                FlipRequested?.Invoke(this);
                 return;
+            }
+            if (eventData.button != PointerEventData.InputButton.Left) return;
             CardSfx.PlayClick(_card != null ? _card.Data : null);
             PointerClicked?.Invoke(this, eventData);
         }
@@ -100,7 +106,8 @@ namespace Snowrail.UI
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (_dragging || _card == null || eventData == null) return;
+            if (_dragging || _card == null || eventData == null ||
+                eventData.button != PointerEventData.InputButton.Left) return;
 
             _dragging = true;
             _originalParent = transform.parent;

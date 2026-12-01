@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c351fcf757499d9601b6125b22e16f, type: 3}
+  m_Name: CabinMap
+  m_EditorClassIdentifier:
+  startingMap: {fileID: 11400000, guid: d5a9c95c053546219e28269f83e91dcf, type: 2}
+  regionalMap: {fileID: 11400000, guid: 6d6184db2c5142ecba7b38ca76fc95d5, type: 2}
+  paperMaterial: {fileID: 2100000, guid: 46729ee00ab340258e3e59d274c96085, type: 2}
+  paperFootprint: {x: 1.1, y: 0.5}
+  rewardClaimId: act2_b4_regional_map
+  noticeMilestone: cabin.regional-map-shown
+  noticeText: 已展开新的线路图
+  readingHint: 点击地图 · 放大阅读
+  noticeSeconds: 3
+  fadeSeconds: 0.5
+  viewingDistance: 3
+  noticeWorldOffset: {x: 0, y: 0.18, z: 0}
+  noticeSize: {x: 350, y: 84}
+  noticeBackground: {r: 0.1, g: 0.14, b: 0.14, a: 0.94}
+  noticeColor: {r: 0.96, g: 0.9, b: 0.73, a: 1}
+  unfoldSound: {fileID: 8300000, guid: d3f2645df9d1480cb060c7ab3436a0ad, type: 3}
+  volume: 0.35

@@ -26,6 +26,16 @@ namespace Snowrail.Core
         void OnSceneChanged(GameSceneId from, GameSceneId to);
     }
 
+    /// <summary>统一行动消耗；AdvanceAction 已推进时间，调用方不要再次 AdvanceMinutes。</summary>
+    public interface ISurvivalSystem : IGameSystem
+    {
+        bool IsReady { get; }
+        SurvivalCost Preview(SurvivalAction action, int minutes);
+        int AdvanceAction(SurvivalAction action, int minutes);
+        void SetModifier(string characterId, SurvivalModifier modifier);
+        void RemoveModifier(string characterId, string sourceId);
+    }
+
     // =========================================================================
     //  ① 主场景地图（Map/）
     //  负责人职责：六边形网格铺设、逐格地形查询、区域划分、

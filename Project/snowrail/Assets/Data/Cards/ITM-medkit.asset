@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: ITM-medkit
   DisplayName: "\u6025\u6551\u5305"
-  Description: "\u4E00\u53EA\u65E7\u5E06\u5E03\u6025\u6551\u5305\uFF0C\u91CC\u9762\u6709\u7EF7\u5E26\u3001\u836F\u74F6\u548C\u4E00\u628A\u5C0F\u526A\u5200\u3002"
+  Description: "旧帆布急救包，内有布料和抗生素。右键打开，取出或收纳物品。"
   Kind: 1
   ModelPrefab: {fileID: 8750160243482364164, guid: 82ca0ffd354cd7f2186d691493800e51,
     type: 3}
@@ -23,6 +23,7 @@ MonoBehaviour:
   AllowDisembark: 1
   Cost: 0
   Value: 0
-  OnClick: {fileID: 8300000, guid: f88d5f89693ca81478dcc87c4307be2c, type: 3}
+  OnClick: {fileID: 8300000, guid: 25d13976c39e4d3d936dbebca1249036, type: 3}
   OnDrop: {fileID: 8300000, guid: 9be0f4dbf469d54439ab310a55399ee3, type: 3}
-  OnCollect: {fileID: 8300000, guid: 953eac5271f4b1f4293f653fc6790fcc, type: 3}
+  OnCollect: {fileID: 8300000, guid: 25d13976c39e4d3d936dbebca1249036, type: 3}
+  Container: {fileID: 11400000, guid: f78282a220c04bf390302b3bbb6e3c42, type: 2}

@@ -35,7 +35,7 @@ namespace Snowrail.Exploration
         IEnumerator Start()
         {
             settings = Resources.Load<RepairOpeningSettings>("Expedition/RepairOpening");
-            if (!settings || !settings.wrench || !settings.water || !settings.cannedFood || !settings.roomBackground || !settings.roomPlaceCard)
+            if (!settings || !settings.wrench || !settings.water || !settings.cannedFood || !settings.map || !settings.roomBackground || !settings.roomPlaceCard)
                 throw new InvalidOperationException("修车棚开场配置或卡面缺失：Expedition/RepairOpening。");
             var exploration = GetComponent<ExplorationSystem>();
             if (!exploration) throw new InvalidOperationException("修车棚开场缺少同物体上的 ExplorationSystem。");
@@ -66,6 +66,7 @@ namespace Snowrail.Exploration
             owner = GameManager.Instance.State.ControlledCharacterId;
             GameManager.Instance.State.World.TotalMinutes = settings.dawnMinutes;
             wrench = EnsureItem(settings.wrench); EnsureItem(settings.water); EnsureItem(settings.cannedFood);
+            EnsureItem(settings.map);
             var character = GameManager.Instance.State.ControlledCharacter;
             character.Hydration = Mathf.Min(character.Hydration, settings.startingHydration);
             GameEvents.RaiseCharacterChanged(character);

@@ -68,6 +68,8 @@ namespace Snowrail.UI
         public GuideMapTarget mapTarget;
         public string nodeId;
         public GuideClickTarget clickTarget;
+        [Tooltip("点击提示放在目标上方，避免遮住手牌画面。")]
+        public bool bubbleAboveTarget;
         public GuideWorldTarget worldTarget;
         public string targetKey;
         public int slotIndex = -1;

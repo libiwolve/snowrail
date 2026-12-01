@@ -75,6 +75,7 @@ namespace Snowrail.Exploration
         internal bool BeginCellStep()
         {
             if (!_isExploring || _isMoving || (Services.Events != null && Services.Events.InChain)) return false;
+            if (!CanSettleWalk()) return false;
             _isMoving = true;
             return true;
         }
@@ -91,8 +92,7 @@ namespace Snowrail.Exploration
             string previous = _currentNodeId;
             _currentNodeId = nodeId;
             var clock = _manager != null ? _manager : GameManager.Instance;
-            int settled = clock != null ? Mathf.Max(0, minutes) : 0;
-            if (settled > 0) clock.AdvanceMinutes(settled);
+            int settled = SettleWalk(minutes);
             TotalMoveTimeSpentMinutes += settled;
             CellStepSettled?.Invoke(position, settled);
             if (string.IsNullOrEmpty(nodeId)) return;
@@ -100,6 +100,27 @@ namespace Snowrail.Exploration
             var progress = clock != null ? clock.State.Progress : null;
             if (progress != null && !progress.VisitedNodes.Contains(nodeId)) progress.VisitedNodes.Add(nodeId);
             PublishAssignedNodeEvent(nodeId, GetComponent<ExpeditionPCGGenerator>()?.Plan);
+        }
+
+        bool CanSettleWalk()
+        {
+            if (Services.Survival == null || !Services.Survival.IsReady)
+            {
+                Debug.LogError("[Exploration] 生存配置缺失或无效，不能开始行走；检查 Resources/SurvivalRules.asset。", this);
+                return false;
+            }
+            return GameManager.Instance?.State.ControlledCharacter?.IsAlive == true;
+        }
+
+        int SettleWalk(int minutes)
+        {
+            if (minutes <= 0) return 0;
+            var clock = _manager != null ? _manager : GameManager.Instance;
+            if (clock == null || Services.Survival == null)
+                throw new InvalidOperationException("行走到达时缺少时间或生存服务。");
+            // 棋盘移动表示建筑之间的室外路程；到达室内地点不豁免刚走完的室外消耗。
+            return Services.Survival.AdvanceAction(new SurvivalAction(clock.State.ControlledCharacterId,
+                "探险行走", SurvivalActivity.Walk, SurvivalExposure.Outdoor), minutes);
         }
         /// <summary>棋子真正到达节点（补间结束/兜底触发）后才发；雾、时间、访客记录都跟这个走。</summary>
         public event Action<string, string> NodeArrived;
@@ -226,6 +247,8 @@ namespace Snowrail.Exploration
                 return;
             }
 
+            if (!CanSettleWalk()) return;
+
             // ★ 位置/时间/访问记录都等棋子真正到达再落账（见 CompleteArrival）：
             //   否则雾会提前揭开、时间也会在跳棋动画播完前扣掉。
             string previous = _currentNodeId;
@@ -284,15 +307,8 @@ namespace Snowrail.Exploration
             // 到达才算数：当前位置、移动耗时、访问记录、雾的可见集合统一在这里更新。
             string previous = _previousNodeId;
             _currentNodeId = nodeId;
+            TotalMoveTimeSpentMinutes += SettleWalk(_moveTimeCostMinutes);
             NodeArrived?.Invoke(previous, nodeId);
-
-            TotalMoveTimeSpentMinutes += _moveTimeCostMinutes;
-            if (_moveTimeCostMinutes > 0)
-            {
-                var clock = _manager != null ? _manager : GameManager.Instance;
-                if (clock != null) clock.AdvanceMinutes(_moveTimeCostMinutes);
-                else Debug.LogWarning("[Exploration] 找不到 GameManager，移动时间没有推进全局时钟。", this);
-            }
             var state = _manager != null ? _manager.State : GameManager.Instance != null ? GameManager.Instance.State : null;
             if (state != null && state.Progress != null && !state.Progress.VisitedNodes.Contains(nodeId))
                 state.Progress.VisitedNodes.Add(nodeId);

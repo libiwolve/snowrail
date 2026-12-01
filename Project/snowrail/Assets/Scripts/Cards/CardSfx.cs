@@ -18,6 +18,12 @@ namespace Snowrail.Cards
         private static AudioClip _defaultDrop;
         private static AudioClip _defaultCollect;
 
+        /// <summary>查看卡背用纸张滑动声，不触发物品使用音。</summary>
+        public static void PlayFlip()
+        {
+            Play(Resolve(null, ref _defaultCollect, DefaultCollectPath));
+        }
+
         /// <summary>点击卡牌。</summary>
         public static void PlayClick(CardData data)
         {

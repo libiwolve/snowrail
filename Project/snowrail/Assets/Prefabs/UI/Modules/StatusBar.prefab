@@ -1602,6 +1602,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6137770613853357526}
   - component: {fileID: 962237753215419933}
+  - component: {fileID: 8915896949301366596}
   m_Layer: 0
   m_Name: StatusBar
   m_TagString: Untagged
@@ -1646,6 +1647,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _characterId: 
   _forceRefreshEveryFrame: 0
+--- !u!114 &8915896949301366596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6555279373614740310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 283406b451f6beb42b972844d5262137, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  settings: {fileID: 11400000, guid: 8ceb3a01cb9a41efbb098a2d4fab8f59, type: 2}
 --- !u!1 &6870987143932847707
 GameObject:
   m_ObjectHideFlags: 0

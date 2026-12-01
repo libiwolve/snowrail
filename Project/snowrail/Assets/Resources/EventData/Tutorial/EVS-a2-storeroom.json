@@ -49,7 +49,12 @@
       "waitForContinue": true,
       "exits": [
         {
-          "to": "DMD-a2-prepare"
+          "to": "NOD-a2-heater",
+          "when": "g.claimed.act1_a2_heater == 0"
+        },
+        {
+          "to": "DMD-a2-prepare",
+          "when": "g.claimed.act1_a2_heater == 1"
         }
       ]
     },
@@ -292,6 +297,44 @@
         {
           "set": "progress.act1_a2_farewell",
           "value": 1
+        },
+        {
+          "set": "status.laozhou-resolve",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "NOD-a2-heater",
+      "kind": "node",
+      "label": "揣着这点暖",
+      "card": "EVT-a2-heater",
+      "dialogue": "老周从炉边拿起一只保温炉：“这个揣着，路上能少挨点冻。放随身包里也行，别落在仓库了。”",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "STL-a2-heater"
+        }
+      ]
+    },
+    {
+      "id": "STL-a2-heater",
+      "kind": "settlement",
+      "label": "拿上保温炉 · 随身降温减少50%",
+      "rewardClaimId": "act1_a2_heater",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-pocket-heater"
+          ],
+          "minPick": 0,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "DMD-a2-prepare"
         }
       ]
     }
