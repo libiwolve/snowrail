@@ -38,15 +38,12 @@ namespace Snowrail.Exploration
                     Vector3 delta = b - a;
                     if (delta.sqrMagnitude < .0001f) continue;
                     Vector3 direction = delta.normalized;
-                    Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;
-                    Vector3 mid = (a + b) * .5f;
-                    Vector3 tip = mid + direction * .42f;
-                    Vector3 left = mid - direction * .18f + side * .28f;
-                    Vector3 right = mid - direction * .18f - side * .28f;
-                    int n = vertices.Count;
-                    vertices.Add(tip); vertices.Add(left); vertices.Add(right);
-                    triangles.Add(n); triangles.Add(n + 1); triangles.Add(n + 2);
-                    triangles.Add(n); triangles.Add(n + 2); triangles.Add(n + 1);
+                    int count = Mathf.Clamp(Mathf.RoundToInt(delta.magnitude / .55f), 1, 4);
+                    for (int k = 0; k < count; k++)
+                    {
+                        float t = (k + 1f) / (count + 1f);
+                        AddChevron(vertices, triangles, Vector3.Lerp(a, b, t), direction);
+                    }
                 }
             }
             _mesh.Clear();
@@ -54,6 +51,34 @@ namespace Snowrail.Exploration
             _mesh.SetTriangles(triangles, 0);
             _mesh.RecalculateBounds();
             gameObject.SetActive(points != null && points.Count > 1);
+        }
+
+        private static void AddChevron(List<Vector3> vertices, List<int> triangles,
+            Vector3 center, Vector3 direction)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;
+            Vector3 tip = center + direction * .30f;
+            Vector3 left = center - direction * .02f + side * .30f;
+            Vector3 right = center - direction * .02f - side * .30f;
+            AddArm(vertices, triangles, tip, left);
+            AddArm(vertices, triangles, tip, right);
+        }
+
+        private static void AddArm(List<Vector3> vertices, List<int> triangles,
+            Vector3 start, Vector3 end)
+        {
+            Vector3 arm = end - start;
+            if (arm.sqrMagnitude < .0001f) return;
+            Vector3 side = Vector3.Cross(Vector3.up, arm).normalized * .055f;
+            int n = vertices.Count;
+            vertices.Add(start + side);
+            vertices.Add(start - side);
+            vertices.Add(end + side);
+            vertices.Add(end - side);
+            triangles.Add(n); triangles.Add(n + 1); triangles.Add(n + 2);
+            triangles.Add(n + 2); triangles.Add(n + 1); triangles.Add(n + 3);
+            triangles.Add(n); triangles.Add(n + 2); triangles.Add(n + 1);
+            triangles.Add(n + 2); triangles.Add(n + 3); triangles.Add(n + 1);
         }
 
         public void Clear()

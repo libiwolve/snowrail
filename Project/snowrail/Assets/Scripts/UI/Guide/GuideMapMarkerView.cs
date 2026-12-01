@@ -104,7 +104,20 @@ namespace Snowrail.UI
             {
                 path = new List<Vector2Int> { walk.CurrentCell, target };
             }
-            guidePath = path != null && path.Count >= 2 ? path : null;
+
+            if (path != null && path.Count >= 2)
+            {
+                // Grid.Path returns the cells after the start cell. The 3D
+                // route must begin at the player's actual cell.
+                var route = new List<Vector2Int>(path.Count + 1);
+                if (path[0] != walk.CurrentCell) route.Add(walk.CurrentCell);
+                route.AddRange(path);
+                guidePath = route;
+            }
+            else
+            {
+                guidePath = null;
+            }
             if (guidePath != null)
             {
                 surface.ShowGuideRoute(guidePath);
