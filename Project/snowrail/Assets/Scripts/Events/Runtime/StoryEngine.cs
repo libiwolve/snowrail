@@ -704,6 +704,10 @@ namespace Snowrail.Events
                     Label = slot.Label,
                     Optional = slot.Optional,
                     Requirement = EventSlots.DescribeSlot(slot),
+                    AcceptsCardIds = slot.AcceptsCardIds != null
+                        ? new List<string>(slot.AcceptsCardIds).ToArray() : null,
+                    AcceptsKinds = slot.AcceptsKinds != null
+                        ? new List<CardKind>(slot.AcceptsKinds).ToArray() : null,
                 };
 
                 for (int k = 0; k < runtime.Placements.Count; k++)

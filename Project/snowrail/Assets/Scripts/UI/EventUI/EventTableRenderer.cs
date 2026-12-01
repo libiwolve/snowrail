@@ -429,7 +429,7 @@ namespace Snowrail.UI
 
             // 投放：★ 复用现成的 HandCardDropZone（Custom），不再自己写一套 IDropHandler
             //   平时不铺底色（只有虚线框），拖牌悬停时才亮成 SlotHoverColor
-            if (!_view.IsFinished && !filled)
+            if (!_view.IsFinished)
             {
                 var zone = rt.gameObject.AddComponent<HandCardDropZone>();
                 zone.Configure(HandCardDropAction.Custom, Color.clear, _view.SlotHoverColor);

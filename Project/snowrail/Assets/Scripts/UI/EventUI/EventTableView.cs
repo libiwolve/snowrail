@@ -417,6 +417,15 @@ namespace Snowrail.UI
 
             EventSystem.TableCards table = Table;
             if (table == null) return;
+            if (!SlotAccepts(slotIndex, card.Data))
+            {
+                SetStatus("这个槽位不接受这张牌。");
+                return;
+            }
+
+            if (table.Slots.TryGetValue(slotIndex, out EventSystem.SlotEntry existing) &&
+                existing.Card == card)
+                return;
 
             CardZone origin = card.Zone;
             if (!MoveCard(card, CardZone.Pickable))
@@ -425,10 +434,38 @@ namespace Snowrail.UI
                 return;
             }
 
+            if (table.Slots.TryGetValue(slotIndex, out existing) && existing.Card != null)
+            {
+                // Move the new card into Pickable first, then return the old
+                // card. If returning the old card fails, undo the new move so
+                // the table never ends in a half-replaced state.
+                if (!MoveCard(existing.Card, existing.Origin))
+                {
+                    MoveCard(card, origin);
+                    SetStatus("替换失败：旧牌无法回到原位置。");
+                    return;
+                }
+            }
+
             CardSfx.PlayDrop(card.Data);
             table.Slots[slotIndex] = new EventSystem.SlotEntry { Card = card, Origin = origin };
             CardStaged?.Invoke(slotIndex, card);
             Refresh();
+        }
+
+        private bool SlotAccepts(int slotIndex, CardData card)
+        {
+            if (card == null) return false;
+            StoryGraphView view = _registry != null && !string.IsNullOrEmpty(_instanceId)
+                ? _registry.GetView(_instanceId) : null;
+            if (view == null || view.Slots == null) return true;
+            for (int i = 0; i < view.Slots.Count; i++)
+            {
+                StorySlotView slot = view.Slots[i];
+                if (slot.Index != slotIndex) continue;
+                return slot.Accepts(card);
+            }
+            return true;
         }
 
         public bool TryGetSlotRect(int slotIndex, out RectTransform rect)
