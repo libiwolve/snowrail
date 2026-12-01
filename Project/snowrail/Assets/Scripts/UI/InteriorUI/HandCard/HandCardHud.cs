@@ -110,6 +110,8 @@ namespace Snowrail.UI
 
         /// <summary>卡牌视图的父节点（_cardRoot 没拖时 = 面板自身）。</summary>
         public RectTransform CardRoot => _cardRoot != null ? _cardRoot : Panel;
+        public HandScrollZone ScrollLeftZone => _scrollLeft;
+        public HandScrollZone ScrollRightZone => _scrollRight;
 
         /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
         public RectTransform DragLayer

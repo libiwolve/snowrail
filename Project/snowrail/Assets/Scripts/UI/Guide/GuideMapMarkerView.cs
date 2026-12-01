@@ -92,6 +92,18 @@ namespace Snowrail.UI
             if (walk == null || walk.Grid == null || surface == null || !hasTarget) return;
             var path = walk.Grid.Path(walk.CurrentCell, target,
                 c => walk.KnownCells.Contains(c));
+            // The guide is allowed to point at a destination outside the
+            // currently known fog. If the known-cell route is unavailable,
+            // fall back to the full walkable graph so the 3D guide still
+            // shows the physical direction instead of only an edge arrow.
+            if (path == null || path.Count < 2)
+                path = walk.Grid.Path(walk.CurrentCell, target, _ => true);
+            if ((path == null || path.Count < 2) &&
+                walk.Grid.Cells.ContainsKey(walk.CurrentCell) &&
+                walk.Grid.Cells.ContainsKey(target))
+            {
+                path = new List<Vector2Int> { walk.CurrentCell, target };
+            }
             guidePath = path != null && path.Count >= 2 ? path : null;
             if (guidePath != null)
             {
