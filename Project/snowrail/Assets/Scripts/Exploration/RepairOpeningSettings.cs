@@ -42,8 +42,10 @@ namespace Snowrail.Exploration
         [Range(0, 1)] public float voiceVolume = .85f;
         [Header("棚内广播（以步行棋子到房屋的距离衰减，不受镜头缩放影响）")]
         public string radioNodeId = "A3";
-        [Min(0)] public float radioNearDistance = 5f;
-        [Min(.01f)] public float radioFarDistance = 24f;
+        [Min(0), Tooltip("距修车棚中心的满音量范围；默认到棚前出生格，离棚即开始渐弱。")]
+        public float radioNearDistance = 3.5f;
+        [Min(.01f), Tooltip("距修车棚中心超过此距离时听不见；往回走会恢复，跳跃高度和镜头缩放不影响音量。")]
+        public float radioFarDistance = 14f;
         [Header("修好后在普通操作中喝水")]
         [Range(0, 100)] public float startingHydration = 10f;
         [TextArea] public string drinkCaption = "在这之前先补点水吧。";
