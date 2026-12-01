@@ -32,8 +32,22 @@ namespace Snowrail.Core
     public readonly struct SurvivalCost
     {
         public readonly float Satiety, Hydration, BodyTemperature, Health;
-        public SurvivalCost(float satiety, float hydration, float bodyTemperature, float health = 0)
-        { Satiety = satiety; Hydration = hydration; BodyTemperature = bodyTemperature; Health = health; }
+        public readonly float WeatherHealth, StarvationHealth, DehydrationHealth;
+
+        public SurvivalCost(float satiety, float hydration, float bodyTemperature, float health = 0,
+            float weatherHealth = 0, float starvationHealth = 0, float dehydrationHealth = 0)
+        {
+            Satiety = satiety;
+            Hydration = hydration;
+            BodyTemperature = bodyTemperature;
+            Health = health;
+            WeatherHealth = weatherHealth;
+            StarvationHealth = starvationHealth;
+            DehydrationHealth = dehydrationHealth;
+        }
+
+        /// <summary>饥饿/干渴造成的伤害；不受天气保护下限约束。</summary>
+        public float ZeroStatHealth => StarvationHealth + DehydrationHealth;
     }
 
     /// <summary>实际扣除回执：表现与音效只读，不再扣一次数值。</summary>

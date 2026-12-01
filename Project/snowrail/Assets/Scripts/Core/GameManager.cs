@@ -124,6 +124,7 @@ namespace Snowrail.Core
             // Core 自带的 UI 系统（骨架）：同样挂在本物体上，外部通过 Services.UI 访问。
             _uiManager = gameObject.AddComponent<UIManager>();
             RegisterSystem(_uiManager);
+            gameObject.AddComponent<Snowrail.UI.CharacterDeathOverlay>();
 
             // 事件系统：同样挂在本物体上（它的 Awake 里读 Resources 里的全局默认牌库）。
             // ★ 不删 Events/EventSystemGameBoot.cs 的话，会和这里各初始化一次 ⇒ 日志出现两遍。
@@ -447,5 +448,15 @@ namespace Snowrail.Core
 
         /// <summary>清空所有订阅。切场景重载时如果发现事件被重复触发，先来这里。</summary>
         public void ResetEventSubscriptions() => GameEvents.ClearAll();
+
+        /// <summary>重开一局：重建初始角色/世界/进度，并清除上一局的持久 Guide 状态。</summary>
+        public void ResetRun()
+        {
+            GameSceneId scene = State != null ? State.CurrentScene : GameSceneId.Boot;
+            State = new GameState();
+            State.CurrentScene = scene;
+            Guides = new Snowrail.UI.GuideRegistry();
+            SetTimePause(false);
+        }
     }
 }
