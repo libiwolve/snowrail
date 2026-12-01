@@ -16,6 +16,9 @@ namespace Snowrail.Exploration
         LineRenderer route;
         Vector2Int[] cellOrder;
         LineRenderer guideLine;
+        LineRenderer guideRoute;
+        Material guideRouteMaterial;
+        GuidePathArrowMesh guideArrows;
         public void Build(ExpeditionWalkGrid data,float cellRadius,Func<float,float,float> height,float z)
         {
             grid=data; radius=cellRadius; ground=height; centreZ=z;
@@ -102,6 +105,66 @@ namespace Snowrail.Exploration
             if (guideLine != null) guideLine.gameObject.SetActive(false);
         }
 
+        public void ShowGuideRoute(IReadOnlyList<Vector2Int> path)
+        {
+            if (grid == null || path == null || path.Count < 2)
+            {
+                ClearGuideRoute();
+                return;
+            }
+
+            var points = new List<Vector3>(path.Count);
+            for (int i = 0; i < path.Count; i++)
+            {
+                if (!grid.Cells.TryGetValue(path[i], out var centre)) continue;
+                points.Add(centre + Vector3.up * .14f);
+            }
+            if (points.Count < 2)
+            {
+                ClearGuideRoute();
+                return;
+            }
+
+            if (guideRoute == null)
+            {
+                var go = new GameObject("Guide route");
+                go.transform.SetParent(transform, false);
+                guideRoute = go.AddComponent<LineRenderer>();
+                guideRoute.useWorldSpace = true;
+                guideRoute.widthMultiplier = .11f;
+                guideRoute.positionCount = 0;
+                guideRoute.loop = false;
+                guideRoute.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                guideRoute.receiveShadows = false;
+                var shader = Shader.Find("Universal Render Pipeline/Unlit");
+                if (shader == null) shader = Shader.Find("Sprites/Default");
+                guideRouteMaterial = new Material(shader) { color = new Color(1f, .78f, .2f, 1f) };
+                guideRoute.sharedMaterial = guideRouteMaterial;
+            }
+
+            guideRoute.gameObject.SetActive(true);
+            guideRoute.positionCount = points.Count;
+            for (int i = 0; i < points.Count; i++) guideRoute.SetPosition(i, points[i]);
+
+            if (guideArrows == null)
+            {
+                var go = new GameObject("Guide route arrows");
+                go.transform.SetParent(transform, false);
+                guideArrows = go.AddComponent<GuidePathArrowMesh>();
+            }
+            guideArrows.Show(points, new Color(1f, .78f, .2f, 1f));
+        }
+
+        public void ClearGuideRoute()
+        {
+            if (guideRoute != null)
+            {
+                guideRoute.positionCount = 0;
+                guideRoute.gameObject.SetActive(false);
+            }
+            if (guideArrows != null) guideArrows.Clear();
+        }
+
         public void Preview(List<Vector2Int> path,Vector2Int current,int completed=0)
         {
             if (path==null || completed>=path.Count) { route.positionCount=0; return; }
@@ -110,6 +173,6 @@ namespace Snowrail.Exploration
         }
         static void Triangle(List<Vector3> vertices,List<int> indices,Vector3 a,Vector3 b,Vector3 c)
         { int n=vertices.Count; vertices.Add(a); vertices.Add(b); vertices.Add(c); indices.Add(n); indices.Add(n+1); indices.Add(n+2); }
-        void OnDestroy() { Destroy(hitMesh); Destroy(inkMesh); Destroy(ink); Destroy(routeMaterial); }
+        void OnDestroy() { Destroy(hitMesh); Destroy(inkMesh); Destroy(ink); Destroy(routeMaterial); Destroy(guideRouteMaterial); }
     }
 }

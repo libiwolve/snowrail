@@ -67,6 +67,8 @@ namespace Snowrail.Exploration
                     gameObject.AddComponent<ExpeditionRewardGuide>();
                 if(guideSet && !GetComponent<ExpeditionDutyBagGuide>())
                     gameObject.AddComponent<ExpeditionDutyBagGuide>();
+                if(guideSet && !GetComponent<ExpeditionHandFanGuide>())
+                    gameObject.AddComponent<ExpeditionHandFanGuide>();
             }
             var ambience=ExpeditionContextSlot.ActiveProfile?.ambience;
             if(ambience && !GetComponent<ExpeditionAmbience>())

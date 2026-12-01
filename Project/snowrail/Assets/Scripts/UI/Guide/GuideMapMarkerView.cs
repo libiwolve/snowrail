@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Snowrail.Exploration;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +17,7 @@ namespace Snowrail.UI
         private GuideRuntime guide;
         private Vector2Int target;
         private bool hasTarget;
+        private List<Vector2Int> guidePath;
 
         public void Configure(RectTransform root, RectTransform bubble, Text body,
             GuideArrowGraphic edgeArrow)
@@ -48,6 +51,7 @@ namespace Snowrail.UI
 
             if (!hasTarget) return;
             if (surface != null) surface.ShowGuideCell(target);
+            RefreshGuideRoute();
             walk.CellSettled += OnCellSettled;
             if (bubble != null) bubble.gameObject.SetActive(true);
             PlaceBubble();
@@ -56,11 +60,16 @@ namespace Snowrail.UI
         public void Unbind()
         {
             if (walk != null) walk.CellSettled -= OnCellSettled;
-            if (surface != null) surface.ClearGuideCell();
+            if (surface != null)
+            {
+                surface.ClearGuideCell();
+                surface.ClearGuideRoute();
+            }
             walk = null;
             surface = null;
             guide = null;
             hasTarget = false;
+            guidePath = null;
             if (bubble != null) bubble.gameObject.SetActive(false);
             if (edgeArrow != null) edgeArrow.gameObject.SetActive(false);
         }
@@ -69,8 +78,29 @@ namespace Snowrail.UI
 
         private void OnCellSettled(Vector2Int cell)
         {
-            if (guide == null || !hasTarget || cell != target) return;
-            guide.Close();
+            if (guide == null || !hasTarget) return;
+            if (cell == target)
+            {
+                guide.Close();
+                return;
+            }
+            RefreshGuideRoute();
+        }
+
+        private void RefreshGuideRoute()
+        {
+            if (walk == null || walk.Grid == null || surface == null || !hasTarget) return;
+            var path = walk.Grid.Path(walk.CurrentCell, target,
+                c => walk.KnownCells.Contains(c));
+            guidePath = path != null && path.Count >= 2 ? path : null;
+            if (guidePath != null)
+            {
+                surface.ShowGuideRoute(guidePath);
+            }
+            else
+            {
+                surface.ClearGuideRoute();
+            }
         }
 
         private void PlaceBubble()
@@ -94,6 +124,13 @@ namespace Snowrail.UI
                 if (edgeArrow != null) edgeArrow.gameObject.SetActive(false);
                 Vector2 pos = ClampBubble(local + new Vector2(0, 96));
                 bubble.anchoredPosition = pos;
+                return;
+            }
+
+            if (guidePath != null)
+            {
+                if (edgeArrow != null) edgeArrow.gameObject.SetActive(false);
+                bubble.anchoredPosition = ClampBubble(local + new Vector2(0, 96));
                 return;
             }
 

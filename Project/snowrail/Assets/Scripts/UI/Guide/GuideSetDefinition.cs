@@ -40,6 +40,7 @@ namespace Snowrail.UI
         Throttle,
         TrainSwitchKnob,
         WarehouseCard,
+        HandArea,
     }
 
     public enum GuideWorldTarget
