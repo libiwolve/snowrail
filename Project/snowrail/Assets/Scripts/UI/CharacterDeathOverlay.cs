@@ -61,6 +61,7 @@ namespace Snowrail.UI
             if (Time.unscaledTime < nextTry) return;
 
             nextTry = Time.unscaledTime + RetrySeconds;
+            Snowrail.Intro.IntroCabinSceneView.ResetIntroMove();
             Services.Director.RequestSwitch(GameSceneId.IntroCabin, Color.black);
         }
 
