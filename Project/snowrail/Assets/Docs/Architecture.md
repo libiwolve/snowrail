@@ -5,6 +5,8 @@
 > **本文档的定位**：把「谁负责哪块、彼此怎么说话、全局变量叫什么」先钉死。
 > **本轮不做的事：不写任何玩法方程。** 所有功能都留成接口 + TODO，谁领了谁往里填。
 
+> 2026-11-30 更新：上句为开工版历史范围。当前探险行走已接入 `ISurvivalSystem`，到达时统一推进时间并扣饱食、水分、体温；详见下方 6.1。
+
 ---
 
 ## 0 先说三条红线（组员开工前必读）
@@ -80,6 +82,7 @@ Assets/
 | `ColdResistance` 耐寒度 | float | 够就不掉体温，不够按时间掉 | 2.3 |
 | `Spirit` 精神力 | float | 占位（策划书待补充） | 六、6.2 |
 | `IsOnTrain` | bool | 外出探险时 = false | 4.4 |
+| `SurvivalModifiers` | `List<SurvivalModifier>` | 按来源保存行动消耗修正与剩余行动次数，跨场景保留；通过 `Services.Survival` 修改 | 2026-11-30 |
 
 ### 3.1b 角色名册 `Characters`（`GameState.Characters`）★ 2026-09-22 改
 
@@ -232,10 +235,64 @@ public interface IGameSystem {
 | `ITrainSystem` | `void Stop()` / `void MoveForward()` / `void MoveBackward()` / `bool TrySetDirection(...)` / `bool IsStopped` |
 | `IInteriorSystem` | `void EnterCarriage(string)` / `void LeaveCarriage()` / `event Action<string> HotspotClicked` |
 | `IExplorationSystem` | `bool EnterExpedition(HexCoord)` / `void MoveToNode(string)` / `void ExitExpedition()` / `bool IsExploring` |
+| `ISurvivalSystem` | `IsReady` / `Preview(SurvivalAction, int minutes)` / `AdvanceAction(SurvivalAction, int minutes)` / `SetModifier(string characterId, SurvivalModifier)` / `RemoveModifier(string characterId, string sourceId)`；`AdvanceAction` 已含时间推进，不再额外调用 `AdvanceMinutes` |
 | `IHandCardSystem` | `CardInstance Add(CardData, CardZone, string ownerId)` / `bool TryPlay(string)` / `void Discard(string)` / `bool MoveToBackpack(string, string)` / `void AddTemporary(IReadOnlyList<CardData>)` / `void RecycleTemporary()` / `IReadOnlyList<CardInstance> Hand` / `CardInstance FindInHand(string)` / **`bool TryPlayInstance(CardInstance)` / `bool DiscardInstance(CardInstance)` / `bool IsInHand(CardInstance)`** ★新 / `event Action OnHandChanged`。⚠️ 带 `string` 的重载按**图纸 id** 找牌（同图纸多张时命运不定），UI 拖拽与事件回应一律走 `CardInstance` 重载 |
 | **`IEventSystem`** ★新 | `IReadOnlyList<CardData> GetEventPool(RegionType, TerrainType)`（丙·节点事件池）/ `IReadOnlyList<CardData> RequestStopActions(HexCoord)`（**乙·停车动作牌：下车/休息**）/ `CardData RollTravelEvent()`（**甲·行驶突发事件 → 触发机制待定**）/ `string StartChain(string sourceNodeId, string storyId = null)` ★2026-10-25 改（原来传 CardData 当事件）/ `CardData CurrentEvent` / `void Respond(IReadOnlyList<CardInstance> playedCards)` / `void ClaimReward(string, string toCharacterId)`（= Settle 的单张转发）/ `void FinishChain()` / `bool InChain` / `event Action<string> ChainStarted / ChainFinished`。★ 巨变：**已删 `OfferedRewards`**（奖励只来自剧情里的 `settlement`），详细见 `Assets/Resources/EventData/README.md` |
 | `ICameraDirector` | `void PlayIntro()` / `void PlayTransition(GameSceneId, GameSceneId, Action onDone)` / `bool IsTransitioning` |
 | `IUISystem` | `void ShowEventCard(CardData)` / `void RequestSceneSwitch(GameSceneId)` / `void ShowSettlement(...)` / `event Action StopOrDepartClicked` / `void RefreshWorldHud()` / **其余留空给 UI 同学** |
+
+---
+
+## 6.1 行动消耗（2026-11-30）
+
+`GameManager` 启动时注册 `SurvivalSystem`，加载 `Assets/Resources/SurvivalRules.asset`。配置缺失或无效会明确报错并阻止新行走，不静默改用备用数值。配置资产可编辑或关闭消耗；计算、角色状态与反馈分开。
+
+- 已接入口：棋盘逐格到达，以及旧节点到达。取消/重复到达不重复扣；读牌、暂停等待、普通 `AdvanceMinutes` 和自动行车不产生这套角色消耗。其他行动由负责模块显式接入。
+- 初版每游戏分钟：饱食 −0.25、水分 −0.35。室外降温为 `max(0, 10 - 室外温度 - 耐寒度 × 0.5) × 0.002 × 分钟`；默认 −30℃、耐寒50时为 −0.03℃/分钟。体温保护线35℃，已低于35℃不自动回升；本批不增加饥饿/脱水/低温扣血或死亡规则。
+- `Walk` 为普通行动，`Effort` 默认饱食/水分消耗 ×1.5；`Sheltered` 不受室外降温及天气倍率影响，`Outdoor` 读取全局天气与室外温度。调用方明确声明暴露条件，不从镜头或 `IsOnTrain` 猜测。
+- 八种天气已有实际差异，见下表；极光改为减少饥渴消耗，不引入幸运新属性。天气牌使用短句描述，只列变化项；旁边动态说明直接读取 SurvivalRules 和当前携带物品，不再列普通行走的每格总消耗。
+- `SurvivalModifiers`：同 `sourceId` 刷新替换，不同来源的百分比相加，例如 −0.25 与 +0.25 抵消；最后倍率限制在0至配置上限（默认3）。`remainingActions=-1` 持续到移除，正数每次成功的有耗时行动减1，0移除。按行动次数，不按分钟；仅作用于本框架结算。状态跨场景保留，尚不代表存档系统完成。
+- `Preview` 只读；`GameEvents.SurvivalSettled` 给音效/表现提供角色、原因、实际分钟及实际扣除量。监听者只表现，不再扣数值；`CharacterChanged` 同步通知现有 HUD。现有探险反馈已能显示小数体温变化。
+
+```csharp
+var characterId = GameManager.Instance.State.ControlledCharacterId;
+// 搜索等行动确认完成时调用一次；不要同时再调用 AdvanceMinutes。
+Services.Survival.AdvanceAction(new SurvivalAction(characterId, "室外搜索",
+    SurvivalActivity.Effort, SurvivalExposure.Outdoor), 2);
+
+// 地点奖励示例（调用示范，当前剧情未自动授予）：未来三次行动水分消耗减少25%。
+Services.Survival.SetModifier(characterId, new SurvivalModifier {
+    sourceId = "location:supply-rest", displayName = "补给充足",
+    hydrationPercent = -.25f, remainingActions = 3
+});
+```
+
+事件接入时避免把同一项行走基础消耗又写进剧情扣值；剧情独立代价/奖励仍走原效果系统。
+
+### 携带、食物与天气内容（2026-11-30 后续）
+
+修车棚开场四张物品为原有罐头、扳手、水与地图残页。水仍受原补水教学影响：实际喝掉后会消耗，离开时并不凭空补发。
+
+老周剧情在炉边对话后增加 `EVT-a2-heater` → `STL-a2-heater`，通过原一次性奖励领取 `ITM-pocket-heater`，ClaimId 为 `act1_a2_heater`；再次拜访已领取则跳过。领取仍受原手牌容量规则约束，可以不领；不改老周原配音和已有对话音频。
+
+`CardData.CarriedSurvivalModifier` 为随身消耗修正：保温炉 `coolingPercent=-0.5`，即降温减少50%。只读角色 Hand/Backpack 及其中便携容器内容，不遍历仓库；拿取、放回、丢弃后预览立即变化，不授予残留的永久 buff。同 sourceId 的多个物品只算一次，随身配置 remainingActions 必须为−1。新物品沿用公共 Data/Cards、Cards/Textures/Faces、Cards/Materials、Prefabs/Cards 与 CardCatalog。
+
+`CardData.SatietyOnUse` 与原 `HydrationOnUse` 共用普通出牌区消耗逻辑。开好的罐头恢复25饱食，净水恢复35水分；满值不消耗；一次只吃/喝一份，恢复按原属性上限夹取。点击查看不食用。剧情回应将实物交给牌桌，送给老周的食物不触发玩家恢复。原扳手开罐配方保留。
+
+| 天气 | 饱食消耗倍率 | 水分消耗倍率 | 降温倍率 | 生命损失/室外行动分钟 |
+|---|---:|---:|---:|---:|
+| 晴朗 | 0.8 | 1 | 0.75 | 0 |
+| 小雪 | 1 | 1 | 1 | 0 |
+| 风雪 | 1.25 | 1.15 | 1.5 | 0 |
+| 暴风雪 | 1.5 | 1.25 | 2 | 0 |
+| 冰雹 | 1.15 | 1 | 1.25 | 0.2 |
+| 冰雾 | 1 | 1.15 | 1.5 | 0 |
+| 极光 | 0.75 | 0.75 | 1 | 0 |
+| 月夜 | 0.9 | 0.9 | 1.25 | 0 |
+
+保温炉与天气相乘：默认环境小雪每分钟降0.03℃，携带后0.015℃；暴风雪为0.06℃，携带后0.03℃。冰雹生命最低保留1，不治疗原本更低的生命；室内行动免除天气倍率、降温和天气伤害。仍不增加自动行车消耗、读牌损失、饥饿扣血、天气自动切换或保温炉燃料管理。
+
+天气卡静态文字与 ContextCards.description 已按当前配置同步；未来调整倍率时也要同步卡面，动态说明始终读实际配置。用户后续要求文案不列无变化项：倍率1和生命损失0不显示，也不显示没有携带的装备；只保留天气短句和实际效果。验证入口 `Snowrail.EditorChecks.SurvivalChecks.Run` 在临时空场景验证基础与互动流程，包括文案一致性、领取/回访、赠送不自食、携带包/仓库切换、八天气与伤害保护线。不是两站鼠标全流程验收。
 
 ---
 

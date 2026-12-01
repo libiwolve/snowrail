@@ -11,11 +11,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 07d3bc804d8143a3a782c27087790b12, type: 3}
   m_Name: RepairOpening
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   storyId: EVS-repair-opening
   wrench: {fileID: 11400000, guid: 2de149a2862944449e3cddcaf7df6cc0, type: 2}
   water: {fileID: 11400000, guid: c72933a013b54a1baad41867790c4d24, type: 2}
   cannedFood: {fileID: 11400000, guid: 96763ff8f9d23c399f28e35d46f9f2d6, type: 2}
+  map: {fileID: 11400000, guid: 98969175a2f3fb95ed4760d8638167ed, type: 2}
   repairDemand: DMD-opening-repair
   repairedNode: NOD-opening-repaired
   dawnMinutes: 330
@@ -24,15 +25,13 @@ MonoBehaviour:
   dawnLightIntensity: 0.65
   roomBackground: {fileID: 2800000, guid: 0484f758fc90478580318741ee1b49be, type: 3}
   platformBackground: {fileID: 2800000, guid: 70c7dc696faf40a690c58bbe0c64da92, type: 3}
-  roomPlaceCard: {fileID: 8750160243482364164, guid: 1715e192cb5842feb51026770132030e, type: 3}
-  roomTitle: 当前地点 · 修车棚
+  roomPlaceCard: {fileID: 8750160243482364164, guid: 1715e192cb5842feb51026770132030e,
+    type: 3}
+  roomTitle: "\u5F53\u524D\u5730\u70B9 \xB7 \u4FEE\u8F66\u68DA"
   tabletop: {r: 0.23, g: 0.17, b: 0.12, a: 1}
   tabletopTexture: {fileID: 2800000, guid: 4acb35d53e2a4653ad1a2cc97133b47a, type: 3}
-  repairLeadSound: {fileID: 8300000, guid: ba684d68ccdf4a56a6b679b27df306ad, type: 3}
-  repairLeadVolume: 0.55
-  loadingBackground: "核战之后，严寒一天比一天漫长。\n工业区的最后一个夜班，就要结束了。\n天快亮了。先把这辆车修好。"
+  loadingBackground: "\u6838\u6218\u4E4B\u540E\uFF0C\u4E25\u5BD2\u4E00\u5929\u6BD4\u4E00\u5929\u6F2B\u957F\u3002\n\u5DE5\u4E1A\u533A\u7684\u6700\u540E\u4E00\u4E2A\u591C\u73ED\uFF0C\u5C31\u8981\u7ED3\u675F\u4E86\u3002\n\u5929\u5FEB\u4EAE\u4E86\u3002\u5148\u628A\u8FD9\u8F86\u8F66\u4FEE\u597D\u3002"
   loadingReadingSeconds: 12
-  loadingPanelInterval: 2.8
   loadingComic:
   - {fileID: 2800000, guid: c7fc0597b9444f22a87a8dbc77c15a44, type: 3}
   - {fileID: 2800000, guid: d3fa3f76ce9d47f99be56eb03d5ef265, type: 3}
@@ -40,42 +39,56 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 911d43325119445d9f59215c10405f05, type: 3}
   - {fileID: 2800000, guid: 090fab038acb4c64a3a926084bccd4ff, type: 3}
   loadingComicCaptions:
-  - "核战争结束后，灰白色迷雾遮住了太阳。\n白昼一天天暗下去，冬天却没有离开。"
-  - "铁轨埋在雪里，旧工业区的修车棚还留着一点炉火。"
-  - "车头停在棚内，锅炉里最后一块煤烧得发红。\n你把扳手卡进最后一颗螺栓。"
-  - "远处的无线电重复着一个名字。\n北方接收点。方舟。"
-  - "扳手转动，车头重新响起来。\n该上路了。"
+  - "\u6838\u6218\u4E89\u7ED3\u675F\u540E\uFF0C\u7070\u767D\u8272\u8FF7\u96FE\u906E\u4F4F\u4E86\u592A\u9633\u3002\n\u767D\u663C\u4E00\u5929\u5929\u6697\u4E0B\u53BB\uFF0C\u51AC\u5929\u5374\u6CA1\u6709\u79BB\u5F00\u3002"
+  - "\u94C1\u8F68\u57CB\u5728\u96EA\u91CC\uFF0C\u65E7\u5DE5\u4E1A\u533A\u7684\u4FEE\u8F66\u68DA\u8FD8\u7559\u7740\u4E00\u70B9\u7089\u706B\u3002"
+  - "\u8F66\u5934\u505C\u5728\u68DA\u5185\uFF0C\u9505\u7089\u91CC\u6700\u540E\u4E00\u5757\u7164\u70E7\u5F97\u53D1\u7EA2\u3002\n\u4F60\u628A\u6273\u624B\u5361\u8FDB\u6700\u540E\u4E00\u9897\u87BA\u6813\u3002"
+  - "\u8FDC\u5904\u7684\u65E0\u7EBF\u7535\u91CD\u590D\u7740\u4E00\u4E2A\u540D\u5B57\u3002\n\u5317\u65B9\u63A5\u6536\u70B9\u3002\u65B9\u821F\u3002"
+  - "\u6273\u624B\u8F6C\u52A8\uFF0C\u8F66\u5934\u91CD\u65B0\u54CD\u8D77\u6765\u3002\n\u8BE5\u4E0A\u8DEF\u4E86\u3002"
+  loadingPanelInterval: 2.8
   loadingComicRevealSeconds: 0.25
+  repairLeadSound: {fileID: 8300000, guid: ba684d68ccdf4a56a6b679b27df306ad, type: 3}
+  repairLeadVolume: 0.55
   arrivalFadeSeconds: 1.2
   maximumSilentCaptionSeconds: 60
   voiceVolume: 0.85
   radioNodeId: A3
-  radioNearDistance: 5
-  radioFarDistance: 24
+  radioNearDistance: 3.5
+  radioFarDistance: 14
+  startingHydration: 10
+  drinkCaption: "\u5728\u8FD9\u4E4B\u524D\u5148\u8865\u70B9\u6C34\u5427\u3002"
+  drinkVoice: {fileID: 8300000, guid: f5ac24ee65eb4b13a1febdfdbbc8a295, type: 3}
+  drinkGuideDelaySeconds: 3
+  guideSequenceGapSeconds: 1
+  radioDelayAfterDrinkCaption: 5
+  radioCaption: "\u3010\u5E94\u6025\u5E7F\u64AD\u3011\u9884\u8BA1\u672A\u6765\u6570\u65E5\u6C14\u6E29\u5C06\u7EE7\u7EED\u4E0B\u964D\u3002\u65B9\u821F\u7AD9\u63A5\u6536\u5DE5\u4F5C\u4ECD\u5728\u7EE7\u7EED\u3002\u8BF7\u5C1A\u672A\u51FA\u53D1\u7684\u4EBA\u5458\u5C3D\u5FEB\u52A8\u8EAB\u3002\u91CD\u590D\uFF1A\u8BF7\u5C1A\u672A\u51FA\u53D1\u7684\u4EBA\u5458\u5C3D\u5FEB\u52A8\u8EAB\u3002"
+  radioVoice: {fileID: 8300000, guid: 1d712fd45309448aaaaf950ced0a8ef8, type: 3}
   captionCharactersPerSecond: 5
   minimumCaptionSeconds: 4
   departureFadeOutSeconds: 0.45
   departureBlackSeconds: 0.15
   departureFadeInSeconds: 0.65
-  startingHydration: 10
-  drinkCaption: "在这之前先补点水吧。"
-  drinkVoice: {fileID: 8300000, guid: f5ac24ee65eb4b13a1febdfdbbc8a295, type: 3}
-  drinkGuideDelaySeconds: 3
-  guideSequenceGapSeconds: 1
-  radioDelayAfterDrinkCaption: 5
-  radioCaption: "【应急广播】预计未来数日气温将继续下降。方舟站接收工作仍在继续。请尚未出发的人员尽快动身。重复：请尚未出发的人员尽快动身。"
-  radioVoice: {fileID: 8300000, guid: 1d712fd45309448aaaaf950ced0a8ef8, type: 3}
   beats:
   - moduleId: NOD-opening-fault
-    caption: "呼！还差一点就可以修好了，不知道开车能追上他们不。"
+    caption: "\u547C\uFF01\u8FD8\u5DEE\u4E00\u70B9\u5C31\u53EF\u4EE5\u4FEE\u597D\u4E86\uFF0C\u4E0D\u77E5\u9053\u5F00\u8F66\u80FD\u8FFD\u4E0A\u4ED6\u4EEC\u4E0D\u3002"
     voice: {fileID: 8300000, guid: ea3b9f33c21045208444c74ba31f9ccc, type: 3}
+    continueHint:
+    minimumVisibleSeconds: 0
+    waitForReading: 0
+    platform: 0
     automaticContinue: 1
   - moduleId: DMD-opening-repair
-    caption: ""
-    continueHint: ""
+    caption:
     voice: {fileID: 0}
+    continueHint:
+    minimumVisibleSeconds: 0
+    waitForReading: 0
+    platform: 0
+    automaticContinue: 0
   - moduleId: NOD-opening-repaired
-    caption: "终于完成了，我先去找老周看他怎么说。"
+    caption: "\u7EC8\u4E8E\u5B8C\u6210\u4E86\uFF0C\u6211\u5148\u53BB\u627E\u8001\u5468\u770B\u4ED6\u600E\u4E48\u8BF4\u3002"
     voice: {fileID: 8300000, guid: 089f7d03f90944d3b21112adaf79f6e7, type: 3}
+    continueHint:
     minimumVisibleSeconds: 7
+    waitForReading: 0
+    platform: 0
     automaticContinue: 1

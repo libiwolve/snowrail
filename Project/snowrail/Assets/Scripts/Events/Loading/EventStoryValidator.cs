@@ -637,6 +637,11 @@ namespace Snowrail.Events
 
                 // ★ char.* 是第一类目标：必须先分流，
                 //   否则会被下面「必须以 story. / module. 开头」误报成前缀错误。
+                if (EventStatusEffects.IsKey(key))
+                {
+                    if (!EventStatusEffects.Validate(effect, out string invalidStatus)) report.Error(ew + ": " + invalidStatus);
+                    continue;
+                }
                 if (EventInventoryEffects.IsKey(key))
                 {
                     if (!EventInventoryEffects.Validate(effect, out string invalid)) report.Error(ew + ": " + invalid);

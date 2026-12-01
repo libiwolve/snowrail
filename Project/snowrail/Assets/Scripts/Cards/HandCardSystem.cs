@@ -19,7 +19,7 @@ namespace Snowrail.Cards
     /// </summary>
     [DefaultExecutionOrder(-9000)]
     [DisallowMultipleComponent]
-    public sealed class HandCardSystem : MonoBehaviour, IHandCardSystem
+    public sealed partial class HandCardSystem : MonoBehaviour, IHandCardSystem
     {
         public static HandCardSystem Instance { get; private set; }
 
@@ -253,7 +253,8 @@ namespace Snowrail.Cards
             ClearFailure();
             if (card == null) return Fail("丢弃失败：牌实例为空。");
             if (from == null) return Fail("丢弃失败：源列表为空。");
-            if (card.Contents != null) return Fail("值勤包请留在手里，打开后整理物品。");
+            if (card.Contents != null && card.Contents.Cards.Count > 0)
+                return Fail("请先取出包内物品，再丢弃空包。");
 
             CharacterState character = FindCharacterForList(from);
             if (character != null && character.Cards != null &&
@@ -525,18 +526,20 @@ namespace Snowrail.Cards
 
             var data = instance.Data;
             string owner = instance.OwnerCharacterId;
-            if (data.HydrationOnUse > 0)
+            if (data.HydrationOnUse > 0 || data.SatietyOnUse > 0)
             {
                 if (state == null || !state.Characters.All.TryGetValue(owner ?? "", out var character))
-                    return Fail("饮水失败：角色不存在。");
+                    return Fail("使用失败：角色不存在。");
                 var hand = GetHandList(owner);
                 if (instance.Zone != CardZone.Hand || hand == null || !hand.Contains(instance))
-                    return Fail("饮水失败：请使用手中的水牌。");
-                if (character.Hydration >= GameState.MaxStatValue)
-                    return Fail("现在不渴，先把水留着。");
+                    return Fail("使用失败：请使用手中的食物或水。");
+                if ((data.HydrationOnUse <= 0 || character.Hydration >= GameState.MaxStatValue) &&
+                    (data.SatietyOnUse <= 0 || character.Satiety >= GameState.MaxStatValue))
+                    return Fail("现在不需要补充，先留着。");
                 if (instance.StackCount > 1) { instance.StackCount--; NotifyListChanged(hand); NotifyChanged(CardZone.Hand); }
                 else if (!Discard(instance, hand)) return false;
                 character.Hydration += data.HydrationOnUse;
+                character.Satiety += data.SatietyOnUse;
                 GameEvents.RaiseCharacterChanged(character);
                 GameEvents.RaiseCardUsed(owner, data);
             }

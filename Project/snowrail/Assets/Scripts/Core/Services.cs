@@ -37,6 +37,7 @@ namespace Snowrail.Core
         public static void Clear() => Registry.Clear();
 
         // ---------------- 便利访问器（对应架构文档的分工表） ----------------
+        public static ISurvivalSystem Survival => Get<ISurvivalSystem>();          // 行动消耗与来源修正
         public static IMapSystem Map => Get<IMapSystem>();                          // ① 主场景地图
         public static ITrainSystem Train => Get<ITrainSystem>();                    // ② 列车
         public static IInteriorSystem Interior => Get<IInteriorSystem>();           // ③ 横版剖面

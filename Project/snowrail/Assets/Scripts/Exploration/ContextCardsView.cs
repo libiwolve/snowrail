@@ -18,6 +18,7 @@ namespace Snowrail.Exploration
         private RectTransform stackHitArea, stageSurface;
         private RectTransform locationSlot, weatherSlot;
         private Text locationLabel, weatherLabel;
+        private Text weatherDetails;
         private Transform locationModel, weatherModel;
         private string locationTitle = "", weatherTitle = "";
         private bool frontLocation = true;
@@ -58,6 +59,35 @@ namespace Snowrail.Exploration
             UpdateFrontAfterPresence(hadLocation, hadWeather);
         }
 
+        public void SetWeatherDetails(string description)
+        {
+            if (weatherDetails == null)
+            {
+                var panel = new GameObject("WeatherEffects", typeof(RectTransform), typeof(Image));
+                panel.transform.SetParent(transform, false);
+                panel.GetComponent<Image>().color = new Color(.055f, .10f, .12f, .94f);
+                panel.GetComponent<Image>().raycastTarget = false;
+                var rect = (RectTransform)panel.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+                rect.anchoredPosition = new Vector2(settings.leftMargin,
+                    -settings.topMargin - Mathf.Max(184, settings.cardWidth) * 715f / 512f - 24);
+                rect.sizeDelta = new Vector2(304, 230);
+                var label = new GameObject("Description", typeof(RectTransform), typeof(Text));
+                label.transform.SetParent(rect, false);
+                weatherDetails = label.GetComponent<Text>();
+                var area = weatherDetails.rectTransform;
+                area.anchorMin = Vector2.zero; area.anchorMax = Vector2.one;
+                area.offsetMin = new Vector2(12, 8); area.offsetMax = new Vector2(-12, -8);
+                weatherDetails.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                weatherDetails.fontSize = 20; weatherDetails.lineSpacing = 1.12f;
+                weatherDetails.color = new Color(.94f, .92f, .82f);
+                weatherDetails.raycastTarget = false;
+            }
+            weatherDetails.text = description;
+            ((RectTransform)weatherDetails.transform.parent).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                weatherDetails.preferredHeight + 16);
+        }
+
         private void UpdateFrontAfterPresence(bool hadLocation, bool hadWeather)
         {
             bool hasLocation = locationModel != null;
@@ -80,6 +110,7 @@ namespace Snowrail.Exploration
             Replace(ref locationModel, null, "地点");
             Replace(ref weatherModel, null, "天气");
             locationTitle = weatherTitle = "";
+            if (weatherDetails) weatherDetails.text = "";
             ApplyLabel(locationLabel, null, "");
             ApplyLabel(weatherLabel, null, "");
         }

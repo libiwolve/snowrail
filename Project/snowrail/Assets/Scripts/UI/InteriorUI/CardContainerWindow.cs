@@ -7,6 +7,7 @@ namespace Snowrail.UI
     public sealed class CardContainerWindow : MonoBehaviour
     {
         static CardContainerWindow current;
+        public static bool IsOpen => current != null && current.isActiveAndEnabled;
         WarehouseState state; CardInstance bag; string owner,title;
         Text heading, message; float messageUntil;
         public static void Show(WarehouseState storage, string title, CardInstance bag=null)
@@ -36,6 +37,7 @@ namespace Snowrail.UI
         public void Report(string text){message.text=text;messageUntil=Time.unscaledTime+5;}
         void Update()
         {
+            if(Input.GetKeyDown(KeyCode.Escape)){Destroy(gameObject);return;}
             if(Services.Director?.IsTransitioning==true || (bag!=null && Services.Hand?.GetHandList(owner)?.Contains(bag)!=true)) {Destroy(gameObject);return;}
             if(bag==null && state==GameManager.Instance?.State?.Facilities?.Residence &&
                 (Services.Exploration as Snowrail.Exploration.ExplorationSystem)?.CurrentNodeId!="A1")

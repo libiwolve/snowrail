@@ -155,6 +155,9 @@ namespace Snowrail.Core
 
         /// <summary>是否在车上。外出探险时 = false。</summary>
         public bool IsOnTrain;
+
+        /// <summary>来源明确的行动消耗修正，跨场景保留；通过 Services.Survival 管理。</summary>
+        public List<SurvivalModifier> SurvivalModifiers = new List<SurvivalModifier>();
         /// <summary>已装备的牌（装备后挂在角色卡上，以"标签条"形式显示，策划书 7.1）。构造时建空表。</summary>
         public List<CardInstance> Equipped;
 

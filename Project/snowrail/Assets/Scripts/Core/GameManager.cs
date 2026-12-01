@@ -112,6 +112,7 @@ namespace Snowrail.Core
             DontDestroyOnLoad(gameObject);
 
             State = new GameState();
+            RegisterSystem(new SurvivalSystem());
             Guides = new Snowrail.UI.GuideRegistry();
             RegisterSystemsFromInspector();
 
@@ -312,7 +313,8 @@ namespace Snowrail.Core
 
             // =================================================================
             //  TODO（数值负责人）：随时间生效的方程都挂在这里，或另建 TimeEffects 系统
-            //   —— 饱食度 / 饥渴度 随时间下降
+            //   —— 探险行动消耗已由 Services.Survival.AdvanceAction 接入；不要在此重复扣除。
+            //   —— 自动行车 / 车内随时间消耗尚未接入
             //   —— 清零后开始扣生命值                      （策划书 2.3）
             //   —— 体温按 耐寒度 vs 外部温度 的差值下降     （策划书 2.3）
             //   —— 天气切换、列车磨损随时间累积             （策划书 5.3 / 5.4）

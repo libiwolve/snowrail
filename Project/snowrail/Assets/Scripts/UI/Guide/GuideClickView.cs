@@ -148,6 +148,8 @@ namespace Snowrail.UI
             Vector2 bubblePos = rect.center + new Vector2(0, 86);
             float halfWidth = bubble.rect.width * .5f;
             float halfHeight = bubble.rect.height * .5f;
+            if (guide.Entry.bubbleAboveTarget)
+                bubblePos.y = rect.yMax + halfHeight + 16f;
             bubblePos.x = Mathf.Clamp(bubblePos.x,
                 root.rect.xMin + halfWidth + 16f, root.rect.xMax - halfWidth - 16f);
             bubblePos.y = Mathf.Clamp(bubblePos.y,

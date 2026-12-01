@@ -19,7 +19,7 @@ namespace Snowrail.Exploration
         readonly float[] previous=new float[4];
         readonly float[] pending=new float[4];
         readonly float[] values=new float[4];
-        static readonly string[] Names={"生命","食物","水分","体温"};
+        static readonly string[] Names={"生命","饱食","水分","体温"};
         float nextReport;
         float visibleTime;
         GUIStyle textStyle;
@@ -69,9 +69,9 @@ namespace Snowrail.Exploration
             { System.Array.Clear(pending,0,pending.Length);notices.Clear();return; }
             if(system && system.BoardWalk!=null && system.BoardWalk.InputBlocked)return;
             if (Time.unscaledTime<nextReport) return;
-            for(int i=0;i<4;i++) if (Mathf.Abs(pending[i])>=.1f)
+            for(int i=0;i<4;i++) if (Mathf.Abs(pending[i])>=.005f)
             {
-                Add(Names[i]+" "+pending[i].ToString("+0.#;-0.#"),pending[i]>0 ? gainColor : lossColor);
+                Add(Names[i]+" "+pending[i].ToString("+0.##;-0.##")+(i==3?"℃":""),pending[i]>0 ? gainColor : lossColor);
                 pending[i]=0;
             }
             nextReport=Time.unscaledTime+.65f;

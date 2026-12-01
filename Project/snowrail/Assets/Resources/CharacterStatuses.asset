@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b8dc33d59c44fb2bd6be754f841ecc1, type: 3}
+  m_Name: CharacterStatuses
+  m_EditorClassIdentifier:
+  statuses:
+  - id: warmth
+    title: 暖意
+    sourceId: equipment:pocket-heater
+    description: "揣着老周给的保温炉，手指没那么僵了。"
+    illustration: {fileID: 2800000, guid: 0b30fc8e5afc42c6a8fd3df07b999154, type: 3}
+    onceMilestone: ""
+    grantedModifier:
+      sourceId: equipment:pocket-heater
+      displayName: 暖意
+      satietyPercent: 0
+      hydrationPercent: 0
+      coolingPercent: 0
+      remainingActions: 0
+  - id: laozhou-resolve
+    title: 振作
+    sourceId: story:laozhou-farewell
+    description: "“方舟见。”\n你提紧肩带，继续赶路。"
+    illustration: {fileID: 2800000, guid: 1b050380615a4666ac504a874ea84542, type: 3}
+    onceMilestone: "status:laozhou-resolve"
+    grantedModifier:
+      sourceId: story:laozhou-farewell
+      displayName: 振作
+      satietyPercent: -0.25
+      hydrationPercent: 0
+      coolingPercent: 0
+      remainingActions: 6
+  - id: repair-fatigue
+    title: 疲惫
+    sourceId: story:repair-finished
+    description: "最后一颗螺栓拧紧了。\n你撑着膝盖喘口气，肩背还在发酸。\n缓一缓就好，不增加行动消耗。"
+    illustration: {fileID: 2800000, guid: c98c51b908824788a95644a79049ea36, type: 3}
+    onceMilestone: "status:repair-fatigue"
+    grantedModifier:
+      sourceId: story:repair-finished
+      displayName: 疲惫
+      satietyPercent: 0
+      hydrationPercent: 0
+      coolingPercent: 0
+      remainingActions: 3
+  offset: {x: 236, y: -148}
+  cardSize: {x: 128, y: 176}
+  gap: 12

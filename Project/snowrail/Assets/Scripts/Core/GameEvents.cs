@@ -14,6 +14,7 @@ namespace Snowrail.Core
         // ---------------- 角色 ----------------
         /// <summary>某个角色的属性发生变化（生命/饱食/饥渴/体温…）。</summary>
         public static event Action<CharacterState> CharacterChanged;
+        public static event Action<SurvivalSettlement> SurvivalSettled;
         /// <summary>有角色死亡（策划书 2.3：生命值或体温清零）。</summary>
         public static event Action<CharacterState> CharacterDied;
 
@@ -59,6 +60,7 @@ namespace Snowrail.Core
         // =====================================================================
 
         public static void RaiseCharacterChanged(CharacterState c) { if (c != null) CharacterChanged?.Invoke(c); }
+        public static void RaiseSurvivalSettled(SurvivalSettlement result) => SurvivalSettled?.Invoke(result);
         public static void RaiseCharacterDied(CharacterState c) { if (c != null) CharacterDied?.Invoke(c); }
 
         public static void RaiseWorldChanged(WorldState w) { if (w != null) WorldChanged?.Invoke(w); }
@@ -80,6 +82,7 @@ namespace Snowrail.Core
         public static void ClearAll()
         {
             CharacterChanged = null; CharacterDied = null;
+            SurvivalSettled = null;
             WorldChanged = null; TimeAdvanced = null; AutoChanged = null; TimePausedChanged = null; WeatherChanged = null;
             TrainChanged = null; TrainStopped = null; TrainEnteredHex = null;
             ResourcesChanged = null; CardsChanged = null;

@@ -10,18 +10,32 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3fe3f6c8e2c01cc48a6e37622d351930, type: 3}
-  m_Name: "ITM-opened-canned-food"
+  m_Name: ITM-opened-canned-food
   m_EditorClassIdentifier: 
-  Id: "ITM-opened-canned-food"
-  DisplayName: "开好的罐头"
-  Description: "盖子翘起了一角。可以递给老周，也可以留着。"
+  Id: ITM-opened-canned-food
+  DisplayName: "\u5F00\u597D\u7684\u7F50\u5934"
+  Description: "\u5F00\u597D\u7684\u7F50\u5934\u3002\u62D6\u5165\u51FA\u724C\u533A\u98DF\u7528\uFF0C\u9971\u98DF+25\uFF1B\u4E5F\u53EF\u9001\u7ED9\u8001\u5468\u3002"
   Kind: 1
-  ModelPrefab: {fileID: 8750160243482364164, guid: 418983e3c0a445749aea6fa5330f333f, type: 3}
+  Container: {fileID: 0}
+  ExcludeFromPortableContainers: 0
+  ModelPrefab: {fileID: 8750160243482364164, guid: 418983e3c0a445749aea6fa5330f333f,
+    type: 3}
   AllowedRegions: 
   AllowedTerrains: 
   AllowDisembark: 1
   Cost: 0
   Value: 0
+  HydrationOnUse: 0
+  SatietyOnUse: 25
+  CarriedSurvivalModifier:
+    sourceId:
+    displayName:
+    satietyPercent: 0
+    hydrationPercent: 0
+    coolingPercent: 0
+    remainingActions: -1
   OnClick: {fileID: 8300000, guid: 8b0bcacf2ce74a61be639501b7898212, type: 3}
   OnDrop: {fileID: 8300000, guid: 181c10fb9eb38d243a270eed1b92fe53, type: 3}
   OnCollect: {fileID: 8300000, guid: 953eac5271f4b1f4293f653fc6790fcc, type: 3}
+  Voice: {fileID: 0}
+  ReadingDialogue:

@@ -46,11 +46,15 @@
         },
         {
           "card": "ACT-b4-open-map",
-          "when": "story.b4_map_read == 0"
+          "when": "story.b4_map_read == 0 && g.claimed.act2_b4_regional_map == 0"
         },
         {
           "card": "ACT-b4-write-note",
           "when": "story.b4_note_written == 0"
+        },
+        {
+          "card": "ACT-b4-take-map",
+          "when": "story.b4_map_read == 1 && g.claimed.act2_b4_regional_map == 0"
         }
       ],
       "slots": [
@@ -63,7 +67,8 @@
             "ACT-b4-listen-radio",
             "ACT-b4-open-map",
             "ACT-b4-write-note",
-            "ACT-b4-leave"
+            "ACT-b4-leave",
+            "ACT-b4-take-map"
           ]
         }
       ],
@@ -121,6 +126,10 @@
           ]
         },
         {
+          "to": "STL-b4-map",
+          "when": "slot0 == \"ACT-b4-take-map\" && g.claimed.act2_b4_regional_map == 0"
+        },
+        {
           "to": "END-end",
           "when": "slot0 == \"ACT-b4-leave\"",
           "label": "离开值班处",
@@ -175,6 +184,39 @@
       "kind": "node",
       "label": "留给后来的人",
       "card": "EVT-b4-note",
+      "waitForContinue": true,
+      "exits": [
+        {
+          "to": "DMD-b4-office"
+        }
+      ]
+    },
+    {
+      "id": "STL-b4-map",
+      "kind": "settlement",
+      "label": "带走地区图",
+      "rewardClaimId": "act2_b4_regional_map",
+      "offers": [
+        {
+          "kind": "reward",
+          "cards": [
+            "ITM-regional-rail-map"
+          ],
+          "minPick": 1,
+          "maxPick": 1
+        }
+      ],
+      "exits": [
+        {
+          "to": "NOD-b4-map-packed"
+        }
+      ]
+    },
+    {
+      "id": "NOD-b4-map-packed",
+      "kind": "node",
+      "label": "地图收好了",
+      "card": "EVT-b4-map-packed",
       "waitForContinue": true,
       "exits": [
         {
