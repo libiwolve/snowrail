@@ -1,11 +1,15 @@
-# 余烬背景音乐
+# 《余烬》演示版背景音乐清单
 
-2026-12-01 用户选定并提供三首 AI 生成音乐：Waiting for the Train、Frozen Tundra Ember、Ice Train Pulse。原 MP3 完整导入，未重新编码或改编；沿用游戏已有随机轮播、音量和淡入淡出设置。
+当前版本使用以下五首背景音乐。播放器沿用游戏已有的随机轮播、音量和淡入淡出设置；导入的是原 MP3，没有重新编码或改编。
 
-替换 Intro、共享旅程音乐、独立探险播放器、CabinKit 和 JourneyAudio 后备引用。两首 HOYO-MiX 和 Snowfall 移出 Assets，避免继续进入构建；本地备份在仓库忽略的 tmp/music-replacement-20261201/legacy。Git 历史中的旧文件没有清除。
+| 曲目 | 文件位置 | 制作来源 |
+| --- | --- | --- |
+| Ice Train Pulse | `Assets/Audio/EmberMusic/Ice Train Pulse.mp3` | 用户使用 **suno.cn** 生成并选定，2026-12-01 新加入 |
+| Frozen Tundra Ember | `Assets/Audio/EmberMusic/Frozen Tundra Ember.mp3` | 用户使用 **suno.cn** 生成并选定，2026-12-01 新加入 |
+| Waiting for the Train | `Assets/Audio/EmberMusic/Waiting for the Train.mp3` | 用户使用 **suno.cn** 生成并选定，2026-12-01 新加入 |
+| Winter Solitude | `Assets/Audio/ExpeditionMusic/Winter Solitude.mp3` | 团队此前自行生成并使用；具体生成服务未记录 |
+| snow | `Assets/Audio/ExpeditionMusic/snow.mp3` | 团队此前自行生成并使用；具体生成服务未记录 |
 
-创作方向由用户与 AI 助手讨论，用户通过外部音乐生成服务制作并挑选。具体曲目生成链接、服务主体、模型、套餐和发布许可尚待用户补充；AI 生成身份不代表已完成许可核验，不标注为 CC0 或 royalty-free。
+音乐动机和编曲方向由用户与 AI 助手讨论，前三首由用户在 suno.cn 制作和挑选。来源说明只记录制作过程，不等于授权证明；公开发布的使用范围仍取决于生成时所用账户及平台条款。
 
-本次不涉及环境声、音效或人声素材的授权核对。音频可解码、文件哈希和资源引用已检查；尚未完成 Unity 实机听审。
-
-2026-12-02 更正：原有 snow 与 Winter Solitude 经用户确认也是团队自行生成，已恢复原文件及 GUID。四处播放列表统一为五首（新选三首 + 原有两首）。之前将这两首一并移除属于范围理解错误，现已纠正。
+原先使用的两首 HOYO-MiX 音乐及 Øneheart 的 *Snowfall* 已从当前 `Assets` 移除，当前构建不再引用。旧文件仍存在于 Git 历史中。本清单只覆盖背景音乐，不涵盖环境声、物品音效或配音。
