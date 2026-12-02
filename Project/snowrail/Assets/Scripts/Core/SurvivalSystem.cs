@@ -73,7 +73,10 @@ namespace Snowrail.Core
             var character = manager.State.ControlledCharacter;
             if (character == null || !character.IsAlive) return;
 
-            var cost = SurvivalCalculator.CalculatePassive(profile, character, 1);
+            bool sheltered = scene == GameSceneId.MainMap ||
+                scene == GameSceneId.InteriorCutaway;
+            float multiplier = sheltered ? profile.shelteredConsumptionMultiplier : 1f;
+            var cost = SurvivalCalculator.CalculatePassive(profile, character, 1, multiplier);
             bool wasAlive = character.IsAlive;
             ApplyCost(character, cost, 0f);
             character.Satiety -= cost.Satiety;
