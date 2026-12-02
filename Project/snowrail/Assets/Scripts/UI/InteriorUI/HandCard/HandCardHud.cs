@@ -34,6 +34,9 @@ namespace Snowrail.UI
         public event Action<CardInstance> ReadingOpened;
         public event Action<HandCardView> CardShown;
         public event Action<CardInstance, CardInstance> HandUseSucceeded;
+        public event Action<bool> StackingChanged;
+        public event Action HandScrolled;
+        public event Action<HandScrollZone> ScrollZoneHovered;
 
         [Header("场景里的引用（Inspector 拖）")]
         [Tooltip("手牌面板 = 挂着本脚本的节点。留空 = 用自身。")]
@@ -88,6 +91,8 @@ namespace Snowrail.UI
         // 3D 卡（渲染层 + 模型）→ HandCardModelPresenter
         private HandCardLayoutView _layoutView;
         private readonly HandCardModelPresenter _modelPresenter = new HandCardModelPresenter();
+        private bool _wasStacked;
+        private bool _scrollZonesHooked;
 
         // ---- 3D 化（见 UI/Plan/2026-11-06-手牌3D化设计.md）----
         // 每张手牌 = 透明 UI 代理（管点击/拖拽）+ 一个 3D 卡实例（管好看）
@@ -95,11 +100,18 @@ namespace Snowrail.UI
         internal const float CardWidth = 224f;    // 与事件卡同尺寸（EventPileView.CardSize 也是 224×300）
         internal const float CardHeight = 300f;
 
+        public bool IsStacked =>
+            _layoutView != null &&
+            _layoutView.Window != null &&
+            _layoutView.Window.MaxFirst > 0;
+
         /// <summary>面板本体（_panel 没拖时 = 本节点）。</summary>
         public RectTransform Panel => _panel != null ? _panel : (RectTransform)transform;
 
         /// <summary>卡牌视图的父节点（_cardRoot 没拖时 = 面板自身）。</summary>
         public RectTransform CardRoot => _cardRoot != null ? _cardRoot : Panel;
+        public HandScrollZone ScrollLeftZone => _scrollLeft;
+        public HandScrollZone ScrollRightZone => _scrollRight;
 
         /// <summary>拖拽层；没拖时退化用卡牌容器（拖拽会被布局组拉回，但不会崩）。</summary>
         public RectTransform DragLayer
@@ -136,6 +148,7 @@ namespace Snowrail.UI
                 ? eventData.scrollDelta.x : -eventData.scrollDelta.y;
             if (Mathf.Abs(delta) < .001f) return;
             _layoutView?.ScrollWheel(delta);
+            HandScrolled?.Invoke();
             eventData.Use();
         }
 
@@ -222,6 +235,13 @@ namespace Snowrail.UI
             if (!_isBound) RebindHand();
             _layoutView?.TickAndApply(_views, Time.deltaTime);
 
+            bool stacked = IsStacked;
+            if (stacked != _wasStacked)
+            {
+                _wasStacked = stacked;
+                StackingChanged?.Invoke(stacked);
+            }
+
             // ★ 投放区显隐每帧对账（唯一真相 = 当前是否在拖牌）。
             SyncDropZoneVisibility();
         }
@@ -248,11 +268,13 @@ namespace Snowrail.UI
         private void OnEnable()
         {
             SubscribeDropZones(true);
+            SubscribeScrollZones(true);
         }
 
         private void OnDisable()
         {
             SubscribeDropZones(false);
+            SubscribeScrollZones(false);
 
             // 停用期间没人对账，别把投放区留在屏幕上。
             SetDropZonesVisible(false);
@@ -263,10 +285,32 @@ namespace Snowrail.UI
         {
             // The hand service survives scene changes; this scene-owned HUD does not.
             UnbindHand();
+            SubscribeScrollZones(false);
             _layoutView?.Dispose();
             _modelPresenter.Dispose();
 
             if (Instance == this) Instance = null;
+        }
+
+        private void SubscribeScrollZones(bool subscribe)
+        {
+            if (subscribe == _scrollZonesHooked) return;
+            _scrollZonesHooked = subscribe;
+            if (_scrollLeft != null)
+            {
+                if (subscribe) _scrollLeft.HoverChanged += OnScrollZoneHoverChanged;
+                else _scrollLeft.HoverChanged -= OnScrollZoneHoverChanged;
+            }
+            if (_scrollRight != null)
+            {
+                if (subscribe) _scrollRight.HoverChanged += OnScrollZoneHoverChanged;
+                else _scrollRight.HoverChanged -= OnScrollZoneHoverChanged;
+            }
+        }
+
+        private void OnScrollZoneHoverChanged(HandScrollZone zone, bool hovered)
+        {
+            if (hovered && zone != null) ScrollZoneHovered?.Invoke(zone);
         }
 
         /// <summary>投放区的 DropRequested 只在这里订阅/退订（场景里它们的引用是固定的）。</summary>

@@ -84,6 +84,9 @@ namespace Snowrail.Intro
         /// <summary>★ 本局游戏里开场运镜演完过没有（static ⇒ 一局一次、跨场景保持）。</summary>
         public static bool HasPlayedIntroMove { get; private set; }
 
+        /// <summary>死亡回到标题时重置：下一局重新显示封面并等待点击。</summary>
+        public static void ResetIntroMove() => HasPlayedIntroMove = false;
+
         // ---------------------------------------------------------------------
         //  生命周期
         // ---------------------------------------------------------------------

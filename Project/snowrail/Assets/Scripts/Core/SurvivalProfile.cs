@@ -21,6 +21,9 @@ namespace Snowrail.Core
         [Range(0, 40)] public float minimumBodyTemperature = 35f;
         [Min(1), Tooltip("天气伤害不低于此生命值；不会把低于此值的角色治好。")]
         public float minimumWeatherHealth = 1f;
+        [Header("零饱食/零水分逐分钟生命伤害（不受天气保护下限约束）")]
+        [Min(0)] public float starvationHealthLossPerMinute = 3f;
+        [Min(0)] public float dehydrationHealthLossPerMinute = 5f;
         [Header("天气对室外行动的倍率与生命损失；只在行动完成时结算")]
         public SurvivalWeatherRate[] weatherRates = DefaultWeatherRates();
         [Header("不同来源百分比加总后的倍率上限；下限为0")]
@@ -34,6 +37,7 @@ namespace Snowrail.Core
                 !NonNegative(degreesPerColdResistance) || !NonNegative(coolingPerDegreeMinute) ||
                 !NonNegative(minimumBodyTemperature) || minimumBodyTemperature > GameState.MaxBodyTemperature ||
                 !SurvivalModifier.Finite(minimumWeatherHealth) || minimumWeatherHealth < 1 || minimumWeatherHealth > GameState.MaxStatValue ||
+                !NonNegative(starvationHealthLossPerMinute) || !NonNegative(dehydrationHealthLossPerMinute) ||
                 !SurvivalModifier.Finite(maximumModifierMultiplier) || maximumModifierMultiplier < 1f)
                 error = "行动消耗参数必须是有效有限值，保护线与倍率上限须在允许范围内。";
             var types = (WeatherType[])Enum.GetValues(typeof(WeatherType));

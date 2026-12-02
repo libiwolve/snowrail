@@ -47,6 +47,28 @@ namespace Snowrail.Events
 
         /// <summary>已经放进来的牌（图纸 id）；没放为 null。</summary>
         public string FilledCardDataId;
+
+        public string[] AcceptsCardIds;
+        public CardKind[] AcceptsKinds;
+
+        public bool Accepts(CardData card)
+        {
+            if (card == null) return false;
+            bool hasIds = AcceptsCardIds != null && AcceptsCardIds.Length > 0;
+            bool hasKinds = AcceptsKinds != null && AcceptsKinds.Length > 0;
+            if (!hasIds && !hasKinds) return true;
+            if (hasIds)
+            {
+                for (int i = 0; i < AcceptsCardIds.Length; i++)
+                    if (AcceptsCardIds[i] == card.Id) return true;
+            }
+            if (hasKinds)
+            {
+                for (int i = 0; i < AcceptsKinds.Length; i++)
+                    if (AcceptsKinds[i] == card.Kind) return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>结算节点里的一栏。</summary>

@@ -53,6 +53,8 @@ namespace Snowrail.Exploration
             director = GetComponent<GameGuideDirector>();
             if (director == null) director = gameObject.AddComponent<GameGuideDirector>();
             director.Bind(guideSet, guideView);
+            if (GetComponent<ExpeditionHandFanGuide>() == null)
+                gameObject.AddComponent<ExpeditionHandFanGuide>();
 
             yield return null;
             bridge = FindObjectOfType<SandboxTrainBridge>(true);

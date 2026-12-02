@@ -44,12 +44,51 @@ namespace Snowrail.Core
                 ? Math.Max(0, profile.comfortableTemperature - world.OutsideTemperature -
                     character.ColdResistance * profile.degreesPerColdResistance) * profile.coolingPerDegreeMinute : 0;
             float Limit(float value) => Math.Min(profile.maximumModifierMultiplier, Math.Max(0, value));
-            return new SurvivalCost(
-                Math.Min(character.Satiety, minutes * profile.satietyPerMinute * effort * weatherFood * Limit(food)),
-                Math.Min(character.Hydration, minutes * profile.hydrationPerMinute * effort * weatherWater * Limit(water)),
-                Math.Min(Math.Max(0, character.BodyTemperature - profile.minimumBodyTemperature),
-                    minutes * cooling * weatherCold * Limit(cold)),
-                Math.Min(Math.Max(0, character.Health - profile.minimumWeatherHealth), healthLoss));
+            float foodLoss = Math.Min(character.Satiety,
+                minutes * profile.satietyPerMinute * effort * weatherFood * Limit(food));
+            float waterLoss = Math.Min(character.Hydration,
+                minutes * profile.hydrationPerMinute * effort * weatherWater * Limit(water));
+            float warmthLoss = Math.Min(Math.Max(0, character.BodyTemperature - profile.minimumBodyTemperature),
+                minutes * cooling * weatherCold * Limit(cold));
+            float weatherHealth = Math.Min(Math.Max(0, character.Health - profile.minimumWeatherHealth),
+                healthLoss);
+            float starvationHealth = ZeroMinutes(character.Satiety, foodLoss, minutes) *
+                profile.starvationHealthLossPerMinute;
+            float dehydrationHealth = ZeroMinutes(character.Hydration, waterLoss, minutes) *
+                profile.dehydrationHealthLossPerMinute;
+            float totalHealth = Math.Min(character.Health, weatherHealth + starvationHealth + dehydrationHealth);
+            return new SurvivalCost(foodLoss, waterLoss, warmthLoss, totalHealth,
+                weatherHealth, starvationHealth, dehydrationHealth);
+        }
+
+        /// <summary>
+        /// 自动时间推进的被动分钟消耗：只走基础饱食/水分与零值伤害，
+        /// 不叠加天气，避免和探险行走的 AdvanceAction 重复。
+        /// </summary>
+        public static SurvivalCost CalculatePassive(SurvivalProfile profile, CharacterState character, int minutes)
+        {
+            if (profile == null || character == null || minutes <= 0 ||
+                !profile.consumptionEnabled || !character.IsAlive)
+                return default;
+
+            float foodLoss = Math.Min(character.Satiety, minutes * profile.satietyPerMinute);
+            float waterLoss = Math.Min(character.Hydration, minutes * profile.hydrationPerMinute);
+            float starvationHealth = ZeroMinutes(character.Satiety, foodLoss, minutes) *
+                profile.starvationHealthLossPerMinute;
+            float dehydrationHealth = ZeroMinutes(character.Hydration, waterLoss, minutes) *
+                profile.dehydrationHealthLossPerMinute;
+            float totalHealth = Math.Min(character.Health, starvationHealth + dehydrationHealth);
+            return new SurvivalCost(foodLoss, waterLoss, 0f, totalHealth,
+                0f, starvationHealth, dehydrationHealth);
+        }
+
+        private static float ZeroMinutes(float current, float consumed, int minutes)
+        {
+            if (current <= 0f) return minutes;
+            if (consumed <= 0f || minutes <= 0) return 0f;
+            float rate = consumed / minutes;
+            if (rate <= 0f) return 0f;
+            return Math.Max(0f, minutes - current / rate);
         }
     }
 }

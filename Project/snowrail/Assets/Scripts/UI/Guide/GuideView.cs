@@ -15,6 +15,7 @@ namespace Snowrail.UI
         private GuideMapMarkerView mapView;
         private GuideTextView textView;
         private GuideWorldMarkerView worldView;
+        private GuideHandFanView handFanView;
         private Image maskTop, maskBottom, maskLeft, maskRight;
         private bool built;
 
@@ -25,12 +26,23 @@ namespace Snowrail.UI
             if (this == null || gameObject == null || guide == null) return;
             EnsureUI();
             gameObject.SetActive(true);
-            if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Click)
+            if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Click &&
+                guide.Entry.clickTarget == GuideClickTarget.HandArea)
             {
                 dragView?.Unbind();
                 mapView?.Unbind();
                 textView?.Unbind();
                 worldView?.Unbind();
+                clickView?.Unbind();
+                handFanView?.Bind(guide);
+            }
+            else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Click)
+            {
+                dragView?.Unbind();
+                mapView?.Unbind();
+                textView?.Unbind();
+                worldView?.Unbind();
+                handFanView?.Unbind();
                 clickView?.Bind(guide);
             }
             else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.MapMarker)
@@ -39,6 +51,7 @@ namespace Snowrail.UI
                 clickView?.Unbind();
                 textView?.Unbind();
                 worldView?.Unbind();
+                handFanView?.Unbind();
                 mapView?.Bind(guide);
             }
             else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.Text)
@@ -47,6 +60,7 @@ namespace Snowrail.UI
                 clickView?.Unbind();
                 mapView?.Unbind();
                 worldView?.Unbind();
+                handFanView?.Unbind();
                 textView?.Bind(guide);
             }
             else if (guide.Entry != null && guide.Entry.presentation == GuidePresentation.WorldMarker)
@@ -55,6 +69,7 @@ namespace Snowrail.UI
                 clickView?.Unbind();
                 mapView?.Unbind();
                 textView?.Unbind();
+                handFanView?.Unbind();
                 worldView?.Bind(guide);
             }
             else
@@ -63,6 +78,7 @@ namespace Snowrail.UI
                 mapView?.Unbind();
                 textView?.Unbind();
                 worldView?.Unbind();
+                handFanView?.Unbind();
                 if (bodyLabel != null) bodyLabel.text = guide.Entry != null ? guide.Entry.body : "";
                 dragView?.Bind(guide);
             }
@@ -77,6 +93,7 @@ namespace Snowrail.UI
             mapView?.Unbind();
             textView?.Unbind();
             worldView?.Unbind();
+            handFanView?.Unbind();
             gameObject.SetActive(false);
             Closed?.Invoke();
         }
@@ -281,6 +298,36 @@ namespace Snowrail.UI
             worldView = worldRoot.gameObject.AddComponent<GuideWorldMarkerView>();
             worldView.Configure(worldRoot, worldFrame, worldBubble, worldBody, worldArrow);
             worldBubble.gameObject.SetActive(false);
+
+            var handFanRoot = Child("HandFanGuideView", root);
+            handFanRoot.anchorMin = Vector2.zero;
+            handFanRoot.anchorMax = Vector2.one;
+            handFanRoot.offsetMin = handFanRoot.offsetMax = Vector2.zero;
+            var handFanHand = BorderFrame("HandFanHandArea", handFanRoot);
+            var handFanLeft = BorderFrame("HandFanLeftZone", handFanRoot);
+            var handFanRight = BorderFrame("HandFanRightZone", handFanRoot);
+            var handFanBubble = Child("HandFanBubble", handFanRoot);
+            var handFanBg = handFanBubble.gameObject.AddComponent<Image>();
+            handFanBg.color = new Color(.08f, .12f, .15f, .94f);
+            handFanBg.raycastTarget = false;
+            handFanBubble.sizeDelta = new Vector2(760, 100);
+            var handFanBodyGo = Child("Body", handFanBubble);
+            var handFanBody = handFanBodyGo.gameObject.AddComponent<Text>();
+            handFanBody.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            handFanBody.fontSize = 27;
+            handFanBody.fontStyle = FontStyle.Bold;
+            handFanBody.alignment = TextAnchor.MiddleCenter;
+            handFanBody.color = new Color(1f, .84f, .28f, 1f);
+            handFanBody.raycastTarget = false;
+            var handFanBodyRt = (RectTransform)handFanBodyGo;
+            handFanBodyRt.anchorMin = Vector2.zero;
+            handFanBodyRt.anchorMax = Vector2.one;
+            handFanBodyRt.offsetMin = new Vector2(12, 8);
+            handFanBodyRt.offsetMax = new Vector2(-12, -8);
+            handFanView = handFanRoot.gameObject.AddComponent<GuideHandFanView>();
+            handFanView.Configure(handFanRoot, handFanHand, handFanLeft, handFanRight,
+                handFanBubble, handFanBody);
+            handFanBubble.gameObject.SetActive(false);
         }
 
         private RectTransform BorderFrame(string name, Transform parent)

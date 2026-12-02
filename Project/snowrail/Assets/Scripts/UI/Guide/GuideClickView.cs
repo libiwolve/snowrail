@@ -51,6 +51,9 @@ namespace Snowrail.UI
                 case GuideClickTarget.HandCard:
                     handHud = FindObjectOfType<HandCardHud>(true);
                     break;
+                case GuideClickTarget.HandArea:
+                    handHud = FindObjectOfType<HandCardHud>(true);
+                    break;
                 case GuideClickTarget.WarehouseCard:
                     warehouseWindow = FindObjectOfType<WarehouseWindowView>(true);
                     break;
@@ -116,6 +119,9 @@ namespace Snowrail.UI
                     if (handHud != null && guide.Entry.card != null &&
                         handHud.TryGetCardView(guide.Entry.card, out var handView))
                         target = handView.Rect;
+                    break;
+                case GuideClickTarget.HandArea:
+                    target = handHud != null ? handHud.Panel : null;
                     break;
                 case GuideClickTarget.WarehouseCard:
                     if (warehouseWindow != null && guide.Entry.card != null &&

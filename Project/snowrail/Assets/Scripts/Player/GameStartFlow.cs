@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Snowrail.Core;
 using Snowrail.Player;
 using Snowrail.CameraSystem;
 
@@ -83,6 +84,10 @@ namespace Snowrail.Gameplay
                 return;
             }
 
+            var manager = GameManager.Instance;
+            if (manager != null && manager.State.ControlledCharacter?.IsAlive != true)
+                manager.ResetRun();
+
             waiting = true;
 
             if (SceneManager.GetActiveScene().name == sandboxSceneName)
@@ -100,6 +105,12 @@ namespace Snowrail.Gameplay
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (scene.name == "intro-cabin")
+            {
+                waiting = false;
+                started = false;
+                return;
+            }
             if (!waiting) return;
             if (scene.name != sandboxSceneName) return;
 
