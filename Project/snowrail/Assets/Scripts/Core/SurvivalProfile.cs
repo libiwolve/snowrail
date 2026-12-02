@@ -13,7 +13,7 @@ namespace Snowrail.Core
         [Min(0)] public float satietyPerMinute = .25f;
         [Min(0)] public float hydrationPerMinute = .35f;
         [Range(0f, 1f), Tooltip("车内被动消耗倍率；只影响自动时间推进的饱食/水分消耗。")]
-        public float shelteredConsumptionMultiplier = .05f;
+        public float shelteredConsumptionMultiplier = .1f;
         [Min(0)] public float effortMultiplier = 1.5f;
         [Header("室外降温：max(0, 舒适温度-室外温度-耐寒度×抵御温差)×速率")]
         public float comfortableTemperature = 10f;
