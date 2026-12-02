@@ -65,14 +65,18 @@ namespace Snowrail.Core
         /// 自动时间推进的被动分钟消耗：只走基础饱食/水分与零值伤害，
         /// 不叠加天气，避免和探险行走的 AdvanceAction 重复。
         /// </summary>
-        public static SurvivalCost CalculatePassive(SurvivalProfile profile, CharacterState character, int minutes)
+        public static SurvivalCost CalculatePassive(SurvivalProfile profile, CharacterState character,
+            int minutes, float consumptionMultiplier = 1f)
         {
             if (profile == null || character == null || minutes <= 0 ||
                 !profile.consumptionEnabled || !character.IsAlive)
                 return default;
 
-            float foodLoss = Math.Min(character.Satiety, minutes * profile.satietyPerMinute);
-            float waterLoss = Math.Min(character.Hydration, minutes * profile.hydrationPerMinute);
+            float scale = Math.Max(0f, Math.Min(1f, consumptionMultiplier));
+            float foodLoss = Math.Min(character.Satiety,
+                minutes * profile.satietyPerMinute * scale);
+            float waterLoss = Math.Min(character.Hydration,
+                minutes * profile.hydrationPerMinute * scale);
             float starvationHealth = ZeroMinutes(character.Satiety, foodLoss, minutes) *
                 profile.starvationHealthLossPerMinute;
             float dehydrationHealth = ZeroMinutes(character.Hydration, waterLoss, minutes) *

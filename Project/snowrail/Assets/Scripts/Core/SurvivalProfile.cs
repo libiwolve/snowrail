@@ -12,6 +12,8 @@ namespace Snowrail.Core
         [Header("每游戏分钟；仅明确提交的行动，读牌/等待不扣")]
         [Min(0)] public float satietyPerMinute = .25f;
         [Min(0)] public float hydrationPerMinute = .35f;
+        [Range(0f, 1f), Tooltip("车内被动消耗倍率；只影响自动时间推进的饱食/水分消耗。")]
+        public float shelteredConsumptionMultiplier = .05f;
         [Min(0)] public float effortMultiplier = 1.5f;
         [Header("室外降温：max(0, 舒适温度-室外温度-耐寒度×抵御温差)×速率")]
         public float comfortableTemperature = 10f;
@@ -33,6 +35,7 @@ namespace Snowrail.Core
         {
             error = null;
             if (!NonNegative(satietyPerMinute) || !NonNegative(hydrationPerMinute) ||
+                !NonNegative(shelteredConsumptionMultiplier) || shelteredConsumptionMultiplier > 1f ||
                 !NonNegative(effortMultiplier) || !SurvivalModifier.Finite(comfortableTemperature) ||
                 !NonNegative(degreesPerColdResistance) || !NonNegative(coolingPerDegreeMinute) ||
                 !NonNegative(minimumBodyTemperature) || minimumBodyTemperature > GameState.MaxBodyTemperature ||
